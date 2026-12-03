@@ -99,7 +99,35 @@ jobs:
       # The workspace, then the MiSTer feature set (presenters, dual head).
       - name: just test
         run: just test
+
+  hosted-check:
+    name: Hosted check
+    needs: toolchain
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    env:
+      ZAPAROO_TOOLCHAIN_IMAGE: ${{ needs.toolchain.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: taiki-e/install-action@ab49d3c64680143e184118bed66a46419fc15519 # v2.90.5
+        with:
+          tool: just@1.58.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            rust/target/docker
+            rust/target/docker-cargo
+          key: hosted-${{ hashFiles('scripts/toolchain/VERSION') }}-${{ hashFiles('rust/Cargo.lock') }}
+          restore-keys: hosted-${{ hashFiles('scripts/toolchain/VERSION') }}-
       # The hosted library on the software renderer: clippy and its tests.
+      # Its own job so it runs alongside the workspace tests.
       - name: just hosted-check
         run: just hosted-check
 
