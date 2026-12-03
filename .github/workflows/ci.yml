@@ -41,7 +41,7 @@ jobs:
   lint:
     name: Lint
     needs: toolchain
-    runs-on: ubicloud-standard-8
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: read
@@ -73,7 +73,7 @@ jobs:
   test:
     name: Tests
     needs: toolchain
-    runs-on: ubicloud-standard-8
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: read
@@ -106,7 +106,7 @@ jobs:
   arm32:
     name: MiSTer ARM32 build
     needs: toolchain
-    runs-on: ubicloud-standard-8
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: read
