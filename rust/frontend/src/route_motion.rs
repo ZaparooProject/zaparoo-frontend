@@ -13557,6 +13557,106 @@ fn a_core_picker_opens_on_the_preselected_choice_and_closes_when_resolved() {
     frame(&window);
 }
 
+fn core_download(id: &str, done: u64, total: Option<u64>, dismissible: bool) -> serde_json::Value {
+    let mut progress = serde_json::json!({ "stage": "download", "bytesDone": done });
+    if let Some(total) = total {
+        progress["bytesTotal"] = serde_json::json!(total);
+        progress["percent"] = serde_json::json!(done * 100 / total);
+    }
+    serde_json::json!({
+        "id": id, "kind": "loader", "dismissible": dismissible,
+        "message": "Downloading Super Metroid...",
+        "params": { "name": "Super Metroid" },
+        "createdAt": "2026-07-16T12:00:00Z",
+        "progress": progress
+    })
+}
+
+#[test]
+fn a_download_shows_its_panel_takes_updates_and_cancels() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let view = app.global::<crate::CoreUiView>();
+    let mb = 1024 * 1024;
+
+    // A loader with progress is the download panel, not the header line.
+    crate::core_ui::apply_state(
+        &ctx,
+        &app,
+        core_state(
+            1,
+            &serde_json::json!([core_download("d1", 0, Some(27 * mb), true)]),
+        ),
+    );
+    frame(&window);
+    assert_eq!(view.get_kind(), crate::CoreUiKind::Download);
+    assert_eq!(
+        view.get_download_stage(),
+        crate::CoreDownloadStage::Download
+    );
+    assert_eq!(view.get_download_name(), "Super Metroid");
+    assert_eq!(view.get_download_done(), "0.0");
+    assert_eq!(view.get_download_total(), "27.0");
+    assert_eq!(view.get_download_percent(), 0);
+    assert!(view.get_dismissible());
+
+    // `ui.updated` moves it on in place; one for another event is dropped.
+    let update = |value: serde_json::Value| {
+        serde_json::from_value::<zaparoo_core::ui_events::UiEvent>(value).unwrap_or_default()
+    };
+    crate::core_ui::apply_update(
+        &ctx,
+        &app,
+        update(core_download("d1", 13 * mb, Some(27 * mb), true)),
+    );
+    assert_eq!(view.get_download_done(), "13.0");
+    assert_eq!(view.get_download_percent(), 48);
+    crate::core_ui::apply_update(
+        &ctx,
+        &app,
+        update(core_download("old", 26 * mb, Some(27 * mb), true)),
+    );
+    assert_eq!(view.get_download_percent(), 48);
+    // A size Core does not know: no total, no fill.
+    crate::core_ui::apply_update(&ctx, &app, update(core_download("d1", 5 * mb, None, true)));
+    assert_eq!(view.get_download_total(), "");
+    assert_eq!(view.get_download_percent(), -1);
+    frame(&window);
+
+    // The panel owns input: a move does nothing, and Cancel stops it.
+    crate::router::handle_action(&ctx, &app, "down");
+    assert_eq!(view.get_kind(), crate::CoreUiKind::Download);
+    crate::router::handle_action(&ctx, &app, "accept");
+    advance(zaparoo_app::input::PRESS_FEEDBACK_MS);
+    frame(&window);
+    assert_eq!(view.get_kind(), crate::CoreUiKind::None);
+}
+
+#[test]
+fn a_download_core_will_not_stop_has_no_cancel() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let view = app.global::<crate::CoreUiView>();
+    crate::core_ui::apply_state(
+        &ctx,
+        &app,
+        core_state(1, &serde_json::json!([core_download("d1", 0, None, false)])),
+    );
+    assert_eq!(view.get_kind(), crate::CoreUiKind::Download);
+    crate::router::handle_action(&ctx, &app, "accept");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert_eq!(
+        view.get_kind(),
+        crate::CoreUiKind::Download,
+        "only Core ends it"
+    );
+    // Done: Core lists it no more.
+    crate::core_ui::apply_state(&ctx, &app, core_state(2, &serde_json::json!([])));
+    assert_eq!(view.get_kind(), crate::CoreUiKind::None);
+}
+
 #[test]
 fn answering_a_core_picker_closes_it_for_good() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());

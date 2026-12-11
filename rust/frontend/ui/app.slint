@@ -8,8 +8,8 @@
 // logic; forward orchestration lives in the router.
 
 import { Theme, Backdrop, GlassCard, Sizing, Motion, Layout } from "theme.slint";
-import { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose } from "state_types.slint";
-export { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose }
+import { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose } from "state_types.slint";
+export { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose }
 import { FastScrollRail, GlyphSource, Brand, Buttons, HelpEntry, Status, HeaderBar, StatusLine, ProgressTrack, WaitCue, TopStatusStrip, FooterIndicator, ActiveLabel, HelpBar, SectionHeader, Divider, CheckBox, ScrollCue, ModalShell, QrPlate, StateCue } from "chrome.slint";
 import { GridCell, MarqueeCaption, PressableSurface, Tile, PagedGridView, PageStrip } from "tiles.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip, FocusCursor } from "focus.slint";
@@ -74,9 +74,9 @@ export struct CorePickerRow {
     detail: string,
 }
 
-// Core's current UI event (`ui` / `ui.changed`), as Rust resolved it. Only
-// the picker draws from here; a confirmation is the decision dialog and a
-// loader or notice the header line.
+// Core's current UI event (`ui` / `ui.changed`), as Rust resolved it. The
+// picker and the download panel draw from here; a confirmation is the
+// decision dialog, and any other loader or notice the header line.
 export global CoreUiView {
     in-out property <CoreUiKind> kind: CoreUiKind.none;
     in-out property <string> title: "";
@@ -92,6 +92,14 @@ export global CoreUiView {
     // The painted cover box in physical pixels, so the cover is asked for
     // and fitted at that size.
     callback art-box(int, int);
+    // A loader with progress (`ui.updated`): the download panel. The
+    // amounts are megabytes to one decimal; `download-total` is empty and
+    // `download-percent` -1 while Core does not know the size.
+    in-out property <CoreDownloadStage> download-stage: CoreDownloadStage.download;
+    in-out property <string> download-name: "";
+    in-out property <string> download-done: "";
+    in-out property <string> download-total: "";
+    in-out property <int> download-percent: -1;
 }
 
 // Context-menu row: `id` is the dispatch key the router switches on,
@@ -2823,6 +2831,113 @@ component DialogModal inherits ModalShell {
         }
 }
 
+
+// Core's download panel: a loader whose work reports progress (a RomM
+// game or a URL being fetched, then unpacked). A one-button dialog in
+// shape (`DialogModal`'s width rule, title, body and action), with the
+// music player's progress row between body and button: the amount done,
+// the header's `ProgressTrack` at its own cell count, the total. The
+// track's leading cell blinks as it does in the header, a task under way;
+// with no size known it marches. Cancel stops the download, and shows only
+// while Core lets it.
+component CoreDownloadModal inherits ModalShell {
+    property <bool> known: CoreUiView.download-percent >= 0;
+    property <string> title-text: CoreUiView.download-stage == CoreDownloadStage.download ? @tr("Downloading")
+        : CoreUiView.download-stage == CoreDownloadStage.extract ? @tr("Extracting")
+        : @tr("Loading…");
+    property <string> done-text: @tr("{} MB", CoreUiView.download-done);
+    property <string> total-text: CoreUiView.download-total == "" ? "" : @tr("{} MB", CoreUiView.download-total);
+
+    title-measure := Text { visible: false; text: root.title-text; font-size: Sizing.font-title; }
+    body-measure := Text { visible: false; text: CoreUiView.download-name; font-size: Sizing.font-body; }
+    line-measure := Text { visible: false; text: "abcdefghijklmnopqrstuvwxyz"; font-size: Sizing.font-body; }
+    // The widest amount the row holds, so both sides keep one width.
+    amount-measure := Text { visible: false; text: @tr("{} MB", "0000.0"); font-size: Sizing.font-caption; }
+    caption-measure := Text { visible: false; text: @tr("Cancel"); font-size: Sizing.font-body; }
+    track-measure := ProgressTrack { visible: false; }
+
+    property <length> button-w: caption-measure.preferred-width + Sizing.pct-w(8);
+    property <length> amount-w: Math.ceil(amount-measure.preferred-width / 1px) * 1px;
+    property <length> row-w: 2 * (root.amount-w + root.pad) + track-measure.width;
+    property <length> desired-w: Math.max(Math.max(title-measure.preferred-width, root.row-w),
+        Math.max(Math.min(body-measure.preferred-width, line-measure.preferred-width * 45 / 26),
+            root.button-w)) + 2 * root.pad;
+    // Even on the pixel grid, so the centered body starts on a whole pixel.
+    property <length> panel-w-step: Sizing.pixel-grid ? 2px : 1px;
+    property <length> btn-h: Sizing.pct-h(7);
+    property <length> body-h: body-t.preferred-height;
+    property <length> row-h: Math.ceil(amount-measure.preferred-height / 1px) * 1px;
+    property <length> row-y: root.content-y + root.body-h + root.pad;
+    property <length> button-y: root.row-y + root.row-h + root.pad;
+
+    title: root.title-text;
+    panel-width: Math.ceil(Math.min(Math.min(root.width * 0.92,
+            Math.max(Sizing.pct-h(90), root.button-w + 2 * root.pad)),
+        Math.max(Sizing.pct-w(30), root.desired-w)) / root.panel-w-step) * root.panel-w-step;
+    content-height: CoreUiView.dismissible
+        ? root.button-y + root.btn-h - root.content-y
+        : root.row-y + root.row-h - root.content-y;
+
+    body-t := Text {
+        x: Sizing.snap((root.panel-width - self.width) / 2);
+        y: root.content-y;
+        width: Math.min(Math.ceil(body-measure.preferred-width / 1px) * 1px, root.content-width);
+        wrap: word-wrap;
+        text: CoreUiView.download-name;
+        color: Theme.text-primary;
+        font-size: Sizing.font-body;
+        horizontal-alignment: center;
+    }
+    Text {
+        x: root.pad;
+        y: root.row-y;
+        width: root.amount-w;
+        height: root.row-h;
+        text: root.done-text;
+        color: Theme.text-label;
+        font-size: Sizing.font-caption;
+        vertical-alignment: center;
+    }
+    ProgressTrack {
+        x: Sizing.snap((root.panel-width - self.width) / 2);
+        y: root.row-y + Sizing.snap((root.row-h - self.height) / 2);
+        active: true;
+        total-known: root.known;
+        current-step: Math.max(0, CoreUiView.download-percent);
+        total-steps: 100;
+    }
+    Text {
+        x: root.panel-width - root.pad - root.amount-w;
+        y: root.row-y;
+        width: root.amount-w;
+        height: root.row-h;
+        text: root.total-text;
+        color: Theme.text-label;
+        font-size: Sizing.font-caption;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+    }
+    if CoreUiView.dismissible: button := PressableSurface {
+        x: Sizing.snap((root.panel-width - self.width) / 2);
+        y: root.button-y;
+        width: Math.min(root.button-w, root.content-width);
+        height: root.btn-h;
+        focused: true;
+        pressed: PressFeedback.active(PressOwner.core-picker, 0);
+        Text {
+            x: Sizing.snap((parent.width - self.width) / 2);
+            y: Sizing.snap((button.face-height - self.height) / 2);
+            text: @tr("Cancel");
+            color: Theme.text-primary;
+            font-size: Sizing.font-body;
+        }
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => { Overlays.pointer-choice(PressOwner.core-picker, 0, true); }
+        }
+    }
+}
+
 // Item-scoped context menu: the panel positions itself beside the
 // anchored tile (right, then left, then below/above) and clamps to the
 // window; the scrim is four bands drawn AROUND the anchor so the tile the
@@ -3689,7 +3804,8 @@ export component App inherits Window {
     pure function has-modal() -> bool {
         return LogUploadView.open || SetupModalView.open || GameInfoView.modal-open || Overlays.card-write-open || Overlays.qr-open
             || Overlays.pair-open || Overlays.online-open || Overlays.online-list-open || Overlays.launcher-prefs-open || Overlays.dialog-open || Overlays.list-open || Overlays.letter-open
-            || Overlays.context-open || CoreUiView.kind == CoreUiKind.picker || PinView.open;
+            || Overlays.context-open || CoreUiView.kind == CoreUiKind.picker
+            || CoreUiView.kind == CoreUiKind.download || PinView.open;
     }
 
     // Router state, owned by Rust.
@@ -4032,6 +4148,14 @@ export component App inherits Window {
     }
     pure function help-entries() -> [HelpEntry] {
         if (Shell.boot-curtain) {
+            return [];
+        }
+        // Core's download panel: one button, which stops the download, and
+        // only while Core lets it.
+        if (CoreUiView.kind == CoreUiKind.download && !Overlays.dialog-open) {
+            if (CoreUiView.dismissible) {
+                return [{ buttons: ["ButtonA"], label: @tr("Cancel") }];
+            }
             return [];
         }
         // Core's picker is above every surface but the decision dialog.
@@ -5024,6 +5148,7 @@ export component App inherits Window {
     }
     // Core's picker sits above every other surface but the decision dialog.
     if CoreUiView.kind == CoreUiKind.picker: CorePickerModal {}
+    if CoreUiView.kind == CoreUiKind.download: CoreDownloadModal {}
 
     if Overlays.dialog-open: DialogModal {}
 

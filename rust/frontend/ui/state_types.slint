@@ -62,7 +62,10 @@ export enum ContentState { ready, loading, empty, error }
 // What Core's current UI event puts on screen (`ui` / `ui.changed`). A
 // confirmation uses the decision dialog, a loader and a notice the header
 // line; only a picker has a surface of its own.
-export enum CoreUiKind { none, picker, confirm, loader, notice }
+export enum CoreUiKind { none, picker, confirm, loader, notice, download }
+// What the work behind Core's download panel is doing; a stage the
+// frontend does not know shows no stage name.
+export enum CoreDownloadStage { download, extract, other }
 // The header line's app cue. A wait (`launching` to `cancelling`) follows
 // the shared delay and hold; a confirmation shows at once for a fixed time.
 export enum AppCue {

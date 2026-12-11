@@ -114,10 +114,16 @@ fn log_target(app: &App) -> Option<Target> {
     })
 }
 
-/// Core's picker, above every surface but the decision dialog.
+/// Core's picker, or the download panel's Cancel, above every surface but
+/// the decision dialog.
 fn core_picker_target(app: &App) -> Option<Target> {
     let core = app.global::<crate::CoreUiView>();
-    if core.get_kind() != crate::CoreUiKind::Picker {
+    let pressable = match core.get_kind() {
+        crate::CoreUiKind::Picker => true,
+        crate::CoreUiKind::Download => core.get_dismissible(),
+        _ => false,
+    };
+    if !pressable {
         return None;
     }
     let index = core.get_index();
