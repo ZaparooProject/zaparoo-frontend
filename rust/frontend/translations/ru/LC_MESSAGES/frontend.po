@@ -2960,7 +2960,7 @@ msgstr "Плагин {} для этой системы не установлен
 #: rust/frontend/ui/labels.slint:717
 #, python-brace-format
 msgid "{}'s {} plugin isn't installed."
-msgstr "Плагин {} для {} не установлен."
+msgstr "Плагин {1} для {0} не установлен."
 
 #: rust/frontend/ui/labels.slint:720
 msgid ""
@@ -5142,7 +5142,7 @@ msgstr "1 секунда"
 #: rust/frontend/ui/settings.slint:856 rust/frontend/ui/settings.slint:1048
 #, python-brace-format
 msgid "{} seconds"
-msgstr "{} секунд"
+msgstr "{} с"
 
 #: rust/frontend/ui/settings.slint:861
 msgid "No limit"
