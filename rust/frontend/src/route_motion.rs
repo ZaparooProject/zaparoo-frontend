@@ -13201,12 +13201,51 @@ fn choose_cover_image_browses_cores_image_folders() {
         );
     }
 
-    // Back climbs to the root's Place.
+    // Back climbs to the parent folder, then to Places.
+    let fat = files_listing(serde_json::json!({
+        "root": "r-fat", "path": "", "total": 1, "truncated": false,
+        "entries": [
+            { "name": "covers", "path": "covers", "isDir": true, "size": 0,
+              "modified": "2026-01-01T00:00:00Z" }
+        ]
+    }));
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert!(shell.get_transitioning());
+    crate::file_browser::land_core_images_now(
+        &ctx,
+        &app,
+        &roots,
+        Some(("/media/fat", Some(&fat))),
+        "/media/fat/covers",
+    );
+    settle(&window);
+    assert!(!view.get_places());
+    assert_eq!(grid_names(&app), ["covers"]);
     crate::router::handle_action(&ctx, &app, "cancel");
     assert!(shell.get_transitioning());
     crate::file_browser::land_core_images_now(&ctx, &app, &roots, None, "/media/fat");
     settle(&window);
     assert!(view.get_places());
+}
+
+#[test]
+fn a_deck_cover_picker_saved_by_an_earlier_build_restores_through_core() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    crate::router::lock(&ctx.shared).persist.file_browser =
+        zaparoo_core::persist::FileBrowserState {
+            mode: "images".into(),
+            dir: "/media/fat/zaparoo/custom".into(),
+            deck_id: "deck1".into(),
+            ..Default::default()
+        };
+    crate::file_browser::restore(&ctx, &app);
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(
+        shared.file_browser_mode(),
+        zaparoo_app::file_browser::Mode::CoreImages
+    );
 }
 
 #[test]

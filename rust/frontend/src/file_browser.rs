@@ -903,7 +903,14 @@ pub(crate) fn open_deck_cover(ctx: &Ctx, app: &App, deck_id: &str, source: crate
 /// from is not restored behind it.
 pub(crate) fn restore(ctx: &Ctx, app: &App) {
     let saved = lock(&ctx.shared).persist.file_browser.clone();
-    let mode = Mode::parse(&saved.mode);
+    // A deck's cover is always picked through Core. One saved by an
+    // earlier build read the local disk (`images`): it restores through
+    // Core too, and a local folder Core does not hold falls back to Places.
+    let mode = if saved.deck_id.is_empty() {
+        Mode::parse(&saved.mode)
+    } else {
+        Mode::CoreImages
+    };
     let purpose = if saved.header_logo {
         Purpose::HeaderLogo
     } else if saved.deck_id.is_empty() {
@@ -1845,6 +1852,12 @@ impl Shared {
     #[cfg(all(test, feature = "mister"))]
     pub(crate) fn file_browser_sliding(&self) -> bool {
         self.file_browser.page.sliding
+    }
+
+    /// The browser's mode, for route tests.
+    #[cfg(all(test, feature = "mister"))]
+    pub(crate) fn file_browser_mode(&self) -> Mode {
+        self.file_browser.mode
     }
 
     /// The paths of the rows on screen, for route tests.
