@@ -1880,6 +1880,9 @@ fn game_rows(name: &str, count: usize) -> Vec<crate::games::GameRow> {
                 version_count: Some(1),
                 ..Default::default()
             });
+            // Counted with hidden versions too, so the menu has nothing to
+            // ask before it opens.
+            row.versions_with_hidden = true;
             row.display.clone_from(&row.name);
             row
         })
@@ -2442,6 +2445,56 @@ fn options_on_a_recent_game_asks_core_for_its_versions_first() {
     crate::games::versions_answered(&ctx, &app, &request, None);
     assert!(overlays.get_context_open());
     assert!(!context_ids(&app).iter().any(|id| id == "choose_version"));
+}
+
+#[test]
+#[allow(clippy::expect_used, reason = "Options on a game asks Core first")]
+fn a_browse_count_without_hidden_versions_is_asked_again_once() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seat_visibility_list(&ctx, &app, GamesMode::Browse);
+    // Show hidden is off and Core counted one version, without the
+    // versions in a hidden `_alternatives` folder.
+    crate::router::lock(&ctx.shared).games.rows[0].versions_with_hidden = false;
+    let overlays = app.global::<crate::Overlays>();
+
+    // Options asks Core again, counting hidden versions, and offers them.
+    crate::router::handle_action(&ctx, &app, "context_menu");
+    assert!(!overlays.get_context_open());
+    let request = crate::games::pending_versions_request(&ctx).expect("asked");
+    crate::games::versions_answered(&ctx, &app, &request, Some(4));
+    assert!(overlays.get_context_open());
+    assert!(context_ids(&app).iter().any(|id| id == "choose_version"));
+    crate::router::close_context_menu(&ctx, &app);
+
+    // A game with no other version is asked once, then opens at once.
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let row = &mut shared.games.rows[0];
+        row.version_count = Some(1);
+        row.versions_with_hidden = false;
+    }
+    crate::router::handle_action(&ctx, &app, "context_menu");
+    let request = crate::games::pending_versions_request(&ctx).expect("asked");
+    crate::games::versions_answered(&ctx, &app, &request, Some(1));
+    assert!(overlays.get_context_open());
+    assert!(!context_ids(&app).iter().any(|id| id == "choose_version"));
+    crate::router::close_context_menu(&ctx, &app);
+    crate::router::handle_action(&ctx, &app, "context_menu");
+    assert!(overlays.get_context_open(), "counted with hidden: no ask");
+    crate::router::close_context_menu(&ctx, &app);
+
+    // With Show hidden on, Core's browse count already includes them.
+    crate::router::lock(&ctx.shared).show_hidden = true;
+    crate::router::lock(&ctx.shared).games.rows[1].versions_with_hidden = false;
+    crate::router::lock(&ctx.shared)
+        .games
+        .grid
+        .set_current_index_immediate(1);
+    crate::games::render(&ctx, &app);
+    crate::router::handle_action(&ctx, &app, "context_menu");
+    assert!(overlays.get_context_open(), "Show hidden on: no ask");
 }
 
 /// Which of the strip's four buttons are on, in its order.
