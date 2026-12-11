@@ -210,6 +210,14 @@ pub struct SettingsConfig {
     pub screensaver_bouncing: Option<String>,
     pub media_image_type: Option<String>,
     pub favorites_grouping: Option<String>,
+    /// The other lists' order and grouping (`LIST_VIEW_KEYS`).
+    pub liked_sort: Option<String>,
+    pub liked_grouping: Option<String>,
+    pub play_later_sort: Option<String>,
+    pub play_later_grouping: Option<String>,
+    pub disliked_sort: Option<String>,
+    pub disliked_grouping: Option<String>,
+    pub top_played_grouping: Option<String>,
     pub show_hidden: Option<bool>,
     pub show_original_filenames: Option<bool>,
     pub show_tags: Option<bool>,
@@ -466,6 +474,13 @@ struct RawSettings {
     favorites_grouping: Option<String>,
     // Pre-release compatibility: early grouped-Favorites builds wrote a bool.
     favorites_grouped: Option<bool>,
+    liked_sort: Option<String>,
+    liked_grouping: Option<String>,
+    play_later_sort: Option<String>,
+    play_later_grouping: Option<String>,
+    disliked_sort: Option<String>,
+    disliked_grouping: Option<String>,
+    top_played_grouping: Option<String>,
     show_hidden: Option<bool>,
     show_original_filenames: Option<bool>,
     show_tags: Option<bool>,
@@ -651,6 +666,13 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
             raw.favorites_grouped
                 .map(|grouped| if grouped { "system" } else { "none" }.to_string())
         }),
+        liked_sort: trim_opt(raw.liked_sort),
+        liked_grouping: trim_opt(raw.liked_grouping),
+        play_later_sort: trim_opt(raw.play_later_sort),
+        play_later_grouping: trim_opt(raw.play_later_grouping),
+        disliked_sort: trim_opt(raw.disliked_sort),
+        disliked_grouping: trim_opt(raw.disliked_grouping),
+        top_played_grouping: trim_opt(raw.top_played_grouping),
         show_hidden: raw.show_hidden,
         show_original_filenames: raw.show_original_filenames,
         show_tags: raw.show_tags,
@@ -954,15 +976,42 @@ pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(
 ///
 /// Empty restores Core's default order and removes the optional key.
 pub fn save_favorites_sort(path: &Path, sort: &str) -> Result<(), String> {
+    save_optional_setting(path, "favorites_sort", sort)
+}
+
+/// The `[settings]` keys that keep the other lists' order and grouping.
+pub const LIST_VIEW_KEYS: [&str; 7] = [
+    "liked_sort",
+    "liked_grouping",
+    "play_later_sort",
+    "play_later_grouping",
+    "disliked_sort",
+    "disliked_grouping",
+    "top_played_grouping",
+];
+
+/// Persist one list's order or grouping (a `LIST_VIEW_KEYS` key) into
+/// `frontend.toml`. Durable like Favorites' own, so `MiSTer`'s `/tmp`
+/// state file must not carry it. Empty removes the key.
+pub fn save_list_view(path: &Path, key: &str, value: &str) -> Result<(), String> {
+    let key = LIST_VIEW_KEYS
+        .into_iter()
+        .find(|known| *known == key)
+        .ok_or_else(|| format!("unknown list view key {key}"))?;
+    save_optional_setting(path, key, value)
+}
+
+/// Set one `[settings]` string, or remove it when the value is empty.
+fn save_optional_setting(path: &Path, key: &'static str, value: &str) -> Result<(), String> {
     let mut file = read_config_document(path)?;
     let doc = &mut file.doc;
 
     let settings = section_mut(doc, "settings", path)?;
-    let normalized = sort.trim();
+    let normalized = value.trim();
     if normalized.is_empty() {
-        settings.remove("favorites_sort");
+        settings.remove(key);
     } else {
-        set_str(settings, "favorites_sort", normalized);
+        set_str(settings, key, normalized);
     }
 
     file.write_if_changed(path)
@@ -1177,8 +1226,8 @@ mod tests {
 
     use super::{
         backup_path, load_config, save_artwork_choice, save_favorites_sort,
-        save_hidden_browse_prefs, save_notice_ack, save_settings_mirror, Config, ConfigFault,
-        SettingsMirror,
+        save_hidden_browse_prefs, save_list_view, save_notice_ack, save_settings_mirror, Config,
+        ConfigFault, SettingsMirror,
     };
     use std::io::Write;
 
@@ -1533,6 +1582,25 @@ mod tests {
         save_favorites_sort(f.path(), "").expect("save default sort");
         let cfg = load_config(f.path());
         assert_eq!(cfg.settings.favorites_sort, None);
+    }
+
+    #[test]
+    fn list_views_round_trip_and_keep_other_config() {
+        let _env = env_guard();
+        let f = write_tmp("[settings]\nbutton_layout = \"b\"\n");
+        save_list_view(f.path(), "liked_sort", "name").expect("liked sort");
+        save_list_view(f.path(), "liked_grouping", "system").expect("liked grouping");
+        save_list_view(f.path(), "top_played_grouping", "none").expect("top grouping");
+        let cfg = load_config(f.path());
+        assert_eq!(cfg.settings.button_layout.as_deref(), Some("b"));
+        assert_eq!(cfg.settings.liked_sort.as_deref(), Some("name"));
+        assert_eq!(cfg.settings.liked_grouping.as_deref(), Some("system"));
+        assert_eq!(cfg.settings.top_played_grouping.as_deref(), Some("none"));
+        assert_eq!(cfg.settings.play_later_sort, None);
+
+        save_list_view(f.path(), "liked_sort", "").expect("default sort");
+        assert_eq!(load_config(f.path()).settings.liked_sort, None);
+        assert!(save_list_view(f.path(), "favorites_grouping", "system").is_err());
     }
 
     #[test]
