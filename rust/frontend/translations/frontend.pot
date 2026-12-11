@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: frontend VERSION\n"
-"POT-Creation-Date: 2026-12-11 01:54+0000\n"
+"POT-Creation-Date: 2026-12-11 21:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -338,7 +338,7 @@ msgstr[1] ""
 msgid "Some files"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2435 rust/frontend/ui/settings.slint:1276
+#: rust/frontend/ui/app.slint:2435 rust/frontend/ui/settings.slint:1277
 msgid "{}, {}"
 msgstr ""
 
@@ -2172,7 +2172,7 @@ msgstr ""
 #: rust/frontend/ui/labels.slint:411 rust/frontend/ui/settings.slint:632
 #: rust/frontend/ui/labels.slint:411 rust/frontend/ui/settings.slint:632 rust/frontend/ui/settings.slint:687
 #: rust/frontend/ui/labels.slint:411 rust/frontend/ui/settings.slint:632 rust/frontend/ui/settings.slint:687 rust/frontend/ui/settings.slint:698
-#: rust/frontend/ui/labels.slint:411 rust/frontend/ui/settings.slint:632 rust/frontend/ui/settings.slint:687 rust/frontend/ui/settings.slint:698 rust/frontend/ui/settings.slint:1074
+#: rust/frontend/ui/labels.slint:411 rust/frontend/ui/settings.slint:632 rust/frontend/ui/settings.slint:687 rust/frontend/ui/settings.slint:698 rust/frontend/ui/settings.slint:1075
 msgid "Automatic"
 msgstr ""
 
@@ -3552,7 +3552,7 @@ msgstr ""
 msgid "Color intensity"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:270 rust/frontend/ui/settings.slint:1052
+#: rust/frontend/ui/settings.slint:270 rust/frontend/ui/settings.slint:1053
 msgid "System logos"
 msgstr ""
 
@@ -3588,7 +3588,7 @@ msgstr ""
 msgid "Style"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:280 rust/frontend/ui/settings.slint:1064
+#: rust/frontend/ui/settings.slint:280 rust/frontend/ui/settings.slint:1065
 msgid "Bouncing"
 msgstr ""
 
@@ -5021,7 +5021,7 @@ msgstr ""
 msgid "Rest of today"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:842 rust/frontend/ui/settings.slint:1045
+#: rust/frontend/ui/settings.slint:842 rust/frontend/ui/settings.slint:1046
 msgid "15 minutes"
 msgstr ""
 
@@ -5029,11 +5029,11 @@ msgstr ""
 msgid "Set"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:855 rust/frontend/ui/settings.slint:1040
+#: rust/frontend/ui/settings.slint:855 rust/frontend/ui/settings.slint:1041
 msgid "1 second"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:856 rust/frontend/ui/settings.slint:1047
+#: rust/frontend/ui/settings.slint:856 rust/frontend/ui/settings.slint:1048
 msgid "{} seconds"
 msgstr ""
 
@@ -5041,7 +5041,7 @@ msgstr ""
 msgid "No limit"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:862 rust/frontend/ui/settings.slint:1046
+#: rust/frontend/ui/settings.slint:862 rust/frontend/ui/settings.slint:1047
 msgid "30 minutes"
 msgstr ""
 
@@ -5306,158 +5306,162 @@ msgid "Classic Purple"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1019
-msgid "Amber Phosphor"
+msgid "True Black"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1020
-msgid "Game Boy"
+msgid "Amber Phosphor"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1021
-msgid "Green Phosphor"
+msgid "Game Boy"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1022
-msgid "Neo Geo"
+msgid "Green Phosphor"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1023
-msgid "NES"
+msgid "Neo Geo"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1024
-msgid "Virtual Boy"
+msgid "NES"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1025
-msgid "Dracula"
+msgid "Virtual Boy"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1026
-msgid "Everforest"
+msgid "Dracula"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1027
-msgid "Gruvbox"
+msgid "Everforest"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1028
-msgid "Nord"
+msgid "Gruvbox"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1029
-msgid "Oxocarbon"
+msgid "Nord"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1030
-msgid "Rosé Pine"
+msgid "Oxocarbon"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1031
-msgid "Solarized Dark"
+msgid "Rosé Pine"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1032
-msgid "Synthwave '84"
+msgid "Solarized Dark"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1033
-msgid "Flexoki Paper"
+msgid "Synthwave '84"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1034
-msgid "Solarized Light"
+msgid "Flexoki Paper"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:1035
+msgid "Solarized Light"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1036
 msgid "Zaparoo Dark"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1041
+#: rust/frontend/ui/settings.slint:1042
 msgid "1 minute"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1042
+#: rust/frontend/ui/settings.slint:1043
 msgid "2 minutes"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1043
+#: rust/frontend/ui/settings.slint:1044
 msgid "5 minutes"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1044
+#: rust/frontend/ui/settings.slint:1045
 msgid "10 minutes"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1051
+#: rust/frontend/ui/settings.slint:1052
 msgid "Spinning logo"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1053
+#: rust/frontend/ui/settings.slint:1054
 msgid "Cover wall"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1054
+#: rust/frontend/ui/settings.slint:1055
 msgid "Recent games"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1055
+#: rust/frontend/ui/settings.slint:1056
 msgid "Paddle clock"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1056
+#: rust/frontend/ui/settings.slint:1057
 msgid "Starfield"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1057
+#: rust/frontend/ui/settings.slint:1058
 msgid "Flyby"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1058
+#: rust/frontend/ui/settings.slint:1059
 msgid "Aquarium"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1059
+#: rust/frontend/ui/settings.slint:1060
 msgid "Polygons"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1060
+#: rust/frontend/ui/settings.slint:1061
 msgid "Snakes"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1061
+#: rust/frontend/ui/settings.slint:1062
 msgid "Life"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1062
+#: rust/frontend/ui/settings.slint:1063
 msgid "Maze"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1063
+#: rust/frontend/ui/settings.slint:1064
 msgid "Random"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1068
+#: rust/frontend/ui/settings.slint:1069
 msgid "Clock"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1069
+#: rust/frontend/ui/settings.slint:1070
 msgid "Recent game"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1070
+#: rust/frontend/ui/settings.slint:1071
 msgid "Logo"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1244
+#: rust/frontend/ui/settings.slint:1245
 msgid "Pro"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1271
+#: rust/frontend/ui/settings.slint:1272
 msgid "Linked as {}"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1273
+#: rust/frontend/ui/settings.slint:1274
 msgid "Logged in as {}"
 msgstr ""
 
