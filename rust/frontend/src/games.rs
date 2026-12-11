@@ -5618,6 +5618,12 @@ fn options_available(app: &App, shared: &Shared) -> bool {
         .is_some_and(|row| !row_menu(app, shared, row).is_empty())
 }
 
+/// Drop an Options menu still waiting on Core for its version count: the
+/// answer finds a newer ticket and opens nothing.
+pub(crate) fn abandon_pending_menu(ctx: &Ctx) {
+    lock(&ctx.shared).games.menu_seq += 1;
+}
+
 /// Options on the focused row, for every list of games.
 /// An Options menu waiting on Core for the focused game's version count,
 /// which Core did not send with the row.

@@ -2449,6 +2449,28 @@ fn options_on_a_recent_game_asks_core_for_its_versions_first() {
 
 #[test]
 #[allow(clippy::expect_used, reason = "Options on a game asks Core first")]
+fn accept_abandons_options_still_waiting_on_core() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seat_visibility_list(&ctx, &app, GamesMode::Browse);
+    crate::router::lock(&ctx.shared).games.rows[0].versions_with_hidden = false;
+    crate::games::render(&ctx, &app);
+    frame(&window);
+    let overlays = app.global::<crate::Overlays>();
+
+    // Options waits on Core; Accept arrives and waits out its press cue.
+    crate::router::handle_action(&ctx, &app, "context_menu");
+    let request = crate::games::pending_versions_request(&ctx).expect("asked");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(crate::press_feedback::pending(&app), "the press is held");
+    // Core answers inside the press: the menu the press left stays shut.
+    crate::games::versions_answered(&ctx, &app, &request, Some(3));
+    assert!(!overlays.get_context_open());
+}
+
+#[test]
+#[allow(clippy::expect_used, reason = "Options on a game asks Core first")]
 fn a_browse_count_without_hidden_versions_is_asked_again_once() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, _window) = boot();

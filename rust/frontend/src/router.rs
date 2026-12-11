@@ -1424,6 +1424,10 @@ pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
         crate::press_feedback::cancel(app);
     }
     if action == actions::ACCEPT {
+        // Accept waits out its press cue before it reaches the screen, and
+        // an Options menu still waiting on Core must not open in between:
+        // the press abandons it now, as any other input does at once.
+        crate::games::abandon_pending_menu(ctx);
         if let Some(target) = crate::press_feedback::prepare(ctx, app) {
             reset_idle(ctx, app);
             let ctx = ctx.clone();
