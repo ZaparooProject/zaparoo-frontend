@@ -303,6 +303,45 @@ fn mirror_game_picker(primary: &App, crt: &App) {
     target.set_row_height(g.row_height as f32);
 }
 
+/// "Who is playing?" at the CRT head's own geometry, showing the slice of
+/// the HDMI list around its focus.
+fn mirror_profile_picker(primary: &App, crt: &App) {
+    let source = primary.global::<crate::ProfilePickerView>();
+    let target = crt.global::<crate::ProfilePickerView>();
+    let sizing = crt.global::<crate::Sizing>();
+    let scene = crate::sizing::Scene::of(
+        crt,
+        f64::from(sizing.get_screen_width()),
+        f64::from(sizing.get_screen_height()),
+        true,
+    );
+    let g = crate::games::list_geometry_for(
+        &scene.inputs(),
+        false,
+        0,
+        zaparoo_app::media_list::list_visible_rows(true, false),
+    );
+    let capacity = i32::try_from(g.visible_rows.max(1)).unwrap_or(1);
+    let (rows, selected, _) = project_page(
+        &source.get_list_rows(),
+        &target.get_list_rows(),
+        source.get_list_sel(),
+        capacity,
+    );
+    if let Some(rows) = rows {
+        target.set_list_rows(rows);
+    }
+    set_if_changed!(target, get_list_sel => set_list_sel, selected);
+    set_if_changed!(target, get_list_view_top => set_list_view_top, 0);
+    set_if_changed!(target, get_list_scroll_top => set_list_scroll_top, 0);
+    set_if_changed!(target, get_list_glide => set_list_glide, false);
+    target.set_card_x(g.card_x as f32);
+    target.set_card_y(g.card_y as f32);
+    target.set_card_width(g.card_width as f32);
+    target.set_card_height(g.card_height as f32);
+    target.set_row_height(g.row_height as f32);
+}
+
 /// The music player at the CRT head's own geometry: the now-playing card
 /// and its list solved for the CRT scene, showing the slice of the HDMI
 /// list around the focus.
@@ -340,7 +379,13 @@ fn mirror_music(primary: &App, crt: &App) {
         get_rail_letters => set_rail_letters,
         get_rail_index => set_rail_index,
         get_rail_letter => set_rail_letter,
+        get_primary => set_primary,
+        get_visualizer_on => set_visualizer_on,
+        get_visualizer_style => set_visualizer_style,
     );
+    // The level model is written in place at the frame rate: both heads
+    // share the one model rather than copying it.
+    target.set_levels(source.get_levels());
     let cover = source.get_cover();
     if !same_image(&target.get_cover(), &cover) {
         target.set_cover(cover);
@@ -431,6 +476,8 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_has_battery => set_has_battery,
         get_battery_percent => set_battery_percent,
         get_profile_name => set_profile_name,
+        get_playtime_hours => set_playtime_hours,
+        get_playtime_minutes => set_playtime_minutes,
         get_boot_curtain => set_boot_curtain,
         get_boot_complete => set_boot_complete,
         get_boot_status => set_boot_status,
@@ -953,6 +1000,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
     mirror_file_browser(primary, crt);
     mirror_credits(primary, crt);
     mirror_game_picker(primary, crt);
+    mirror_profile_picker(primary, crt);
     mirror_music(primary, crt);
 
     let source = primary.global::<GamesView>();

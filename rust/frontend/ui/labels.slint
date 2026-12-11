@@ -89,6 +89,16 @@ export global Labels {
         if (key == "search") { return @tr("Search"); }
         return name;
     }
+    // A row of "Who is playing?": the shared profile by its key, any
+    // other by the profile's own name.
+    public pure function profile-row(key: string, name: string) -> string {
+        if (key == "shared") { return @tr("Shared profile"); }
+        return name;
+    }
+    // The dim note after the active profile's row in "Who is playing?".
+    public pure function profile-active() -> string {
+        return @tr("Active");
+    }
     // The file browser's last row when a folder holds more than it lists.
     public pure function more-not-shown(n: int) -> string {
         return @tr("{n} more not shown" | "{n} more not shown" % n);
@@ -183,15 +193,17 @@ export global Labels {
         if (list == UserFlag.play-later) { return @tr("{n} game" | "{n} games" % n); }
         return @tr("{n} favorite" | "{n} favorites" % n);
     }
-    // The values the two favorites rows can carry, named on their own so
-    // the row that shows one can compose it (a Slint function cannot
-    // call itself).
+    // The values the favorites rows and the visualizer style row can
+    // carry, named on their own so the row that shows one can compose it
+    // (a Slint function cannot call itself).
     public pure function menu-value(key: string) -> string {
         if (key == "sort:name") { return @tr("A-Z"); }
         if (key == "sort:default") { return @tr("Default"); }
         if (key == "sort:added") { return @tr("Recently added"); }
         if (key == "group:none") { return @tr("None"); }
         if (key == "group:system") { return @tr("System"); }
+        if (key == "visualizer:bars") { return @tr("Bars"); }
+        if (key == "visualizer:mirror") { return @tr("Mirror"); }
         return "";
     }
 
@@ -230,6 +242,8 @@ export global Labels {
         if (key == "music_volume") { return @tr("Volume"); }
         if (key == "music_autoplay") { return @tr("Play on startup"); }
         if (key == "music_pause_games") { return @tr("Pause during games"); }
+        if (key == "music_visualizer") { return @tr("Visualizer"); }
+        if (key == "music_visualizer_style") { return @tr("Visualizer style"); }
         if (key == "favorites_sort") { return @tr("Sort"); }
         if (key == "favorites_grouping") { return @tr("Group by"); }
         return Labels.menu(key, name);
@@ -240,6 +254,7 @@ export global Labels {
     public pure function menu-row-value(key: string, name: string) -> string {
         if (key == "filter") { return Labels.filter-value(name); }
         if (key == "music_volume") { return @tr("{}%", name); }
+        if (key == "music_visualizer_style") { return Labels.menu-value(name); }
         if (key == "favorites_sort" || key == "favorites_grouping") { return Labels.menu-value(name); }
         return "";
     }
@@ -344,9 +359,10 @@ export global Labels {
         if (key == "filter:none") { return @tr("No tags available"); }
         if (Labels.filter-category(key, name) != "") { return Labels.filter-category(key, name); }
         // Hub rows and its Menu.
+        if (key == "hub_search") { return @tr("Search…"); }
         if (key == "hub_add") { return @tr("Add item…"); }
         // The Add item row that picks a folder from disk.
-        if (key == "hub_add:folder") { return @tr("Custom folder…"); }
+        if (key == "hub_add:folder") { return @tr("Browse…"); }
         if (key == "hub_move:tile") { return @tr("Move tile"); }
         if (key == "hub_rename:tile") { return @tr("Rename tile…"); }
         if (key == "hub_icon:tile") { return @tr("Change tile icon…"); }
@@ -370,6 +386,8 @@ export global Labels {
         if (key == "music_volume") { return @tr("Volume: {}%", name); }
         if (key == "music_autoplay") { return @tr("Play on startup"); }
         if (key == "music_pause_games") { return @tr("Pause during games"); }
+        if (key == "music_visualizer") { return @tr("Visualizer"); }
+        if (key == "music_visualizer_style") { return @tr("Visualizer: {}", Labels.menu-value(name)); }
         if (key == "music_play_folder") { return @tr("Play folder"); }
         if (key == "music_shuffle_folder") { return @tr("Shuffle folder"); }
         if (key == "music_play_all") { return @tr("Play all"); }
@@ -469,10 +487,10 @@ export global DialogLabels {
         if (kind == DialogKind.notice) { return @tr("Welcome to Zaparoo Frontend"); }
         if (kind == DialogKind.core-version) { return @tr("Update Zaparoo Core"); }
         if (kind == DialogKind.first-run) { return @tr("First-time setup"); }
-        if (kind == DialogKind.hub-full) { return @tr("Nothing left to add"); }
         if (kind == DialogKind.unlink-online) { return @tr("Unlink Online account?"); }
         if (kind == DialogKind.ra-log-out) { return @tr("Log out of RetroAchievements?"); }
         if (kind == DialogKind.restore-online-backup) { return @tr("Restore this backup?"); }
+        if (kind == DialogKind.delete-local-backup) { return @tr("Delete this backup?"); }
         if (kind == DialogKind.update-stop) { return @tr("Stop update?"); }
         if (kind == DialogKind.delete-deck) { return @tr("Delete deck?"); }
         if (kind == DialogKind.forget-controller) { return @tr("Forget controller?"); }
@@ -494,6 +512,7 @@ export global DialogLabels {
         if (kind == DialogKind.restart-setting) { return @tr("This setting needs a frontend restart to take effect."); }
         if (kind == DialogKind.unlink-online) { return @tr("This device stops backing up and syncing with your Zaparoo Online account. Local play history stays on this device."); }
         if (kind == DialogKind.restore-online-backup) { return @tr("This replaces this device's settings and data with the backup from {}. Zaparoo restarts when it finishes.", detail); }
+        if (kind == DialogKind.delete-local-backup) { return @tr("The local backup from {} is deleted from this device. This cannot be undone.", detail); }
         if (kind == DialogKind.update-stop) { return @tr("An update is still running. Leaving this screen stops it."); }
         if (kind == DialogKind.ra-log-out) { return @tr("Games stop earning achievements until you log in again."); }
         if (kind == DialogKind.delete-deck) { return @tr("{} and the list of what is in it are deleted. This cannot be undone.", detail); }
@@ -530,9 +549,6 @@ export global DialogLabels {
         }
         if (kind == DialogKind.first-run) {
             return @tr("Start a media database update to find your games. It runs in the background, and systems appear as they are indexed.");
-        }
-        if (kind == DialogKind.hub-full) {
-            return @tr("All categories and actions are already on the Hub. To add a game or system, open its Options menu and choose \"Add to Hub\".");
         }
         if (kind == DialogKind.action-error) {
             return DialogLabels.error-body(error, arg, repair-reason, repair-launcher, repair-plugin);
@@ -580,6 +596,7 @@ export global DialogLabels {
         if (kind == ErrorKind.card-write) { return @tr("Token write failed"); }
         if (kind == ErrorKind.image-picker) { return @tr("Image picker failed"); }
         if (kind == ErrorKind.setting) { return @tr("Setting not saved"); }
+        if (kind == ErrorKind.playtime-extend) { return @tr("Extra time not added"); }
         if (kind == ErrorKind.mapping) {
             return context == "delete" ? @tr("Mapping not removed") : @tr("Mapping not saved");
         }
@@ -588,6 +605,7 @@ export global DialogLabels {
         if (kind == ErrorKind.bluetooth) { return @tr("Bluetooth request failed"); }
         if (kind == ErrorKind.online) { return @tr("Online account unavailable"); }
         if (kind == ErrorKind.backup) { return @tr("Cloud backup failed"); }
+        if (kind == ErrorKind.local-backup) { return @tr("Backup not deleted"); }
         if (kind == ErrorKind.config-file) { return @tr("Config file not loaded"); }
         return @tr("Action failed");
     }
@@ -639,6 +657,7 @@ export global DialogLabels {
         if (kind == ErrorKind.card-write) { return @tr("Could not write to this token. Check that it is writable and try again."); }
         if (kind == ErrorKind.image-picker) { return @tr("Could not open an image picker, or the image chosen could not be read."); }
         if (kind == ErrorKind.setting) { return @tr("Could not save this setting. Try again."); }
+        if (kind == ErrorKind.playtime-extend) { return @tr("Could not add extra time. Try again."); }
         // `context` is "delete" for a removal, empty for a save.
         if (kind == ErrorKind.mapping) {
             if (context == "delete") { return @tr("Could not remove this mapping. Check Zaparoo Core and try again."); }
@@ -670,6 +689,7 @@ export global DialogLabels {
             if (context == "disk_space") { return @tr("Free some storage space on this device, then try again."); }
             return @tr("Could not finish the cloud backup. Check the network connection and try again.");
         }
+        if (kind == ErrorKind.local-backup) { return @tr("Could not delete this backup. Check Zaparoo Core and try again."); }
         // `context` is the path of the file that did not load.
         if (kind == ErrorKind.config-file) { return @tr("{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart.", context); }
         return @tr("The action could not be completed. Check Zaparoo Core and try again.");

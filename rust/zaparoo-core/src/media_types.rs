@@ -1442,6 +1442,112 @@ pub fn is_background_slot(slot: &str) -> bool {
     slot.eq_ignore_ascii_case(SLOT_BACKGROUND) || slot.eq_ignore_ascii_case("bg")
 }
 
+/// Whether `slot` names the primary slot, where games run. Empty is
+/// Core's compatibility spelling for it.
+pub fn is_primary_slot(slot: &str) -> bool {
+    slot.is_empty() || slot.eq_ignore_ascii_case(SLOT_PRIMARY)
+}
+
+/// The primary media slot, where games run and an album or audio CD
+/// plays in place of one.
+pub const SLOT_PRIMARY: &str = "primary";
+
+/// Core's in-process audio player: music files, audio CD tracks and cue
+/// sheets. It plays without taking the screen.
+pub const NATIVE_AUDIO_LAUNCHER: &str = "native-audio";
+
+/// The system Core files native audio under.
+const AUDIO_SYSTEM: &str = "Audio";
+
+/// Whether `media` is native audio: music that plays while the frontend
+/// stays on screen. A `media.started` push carries no launcher, so one
+/// on the Audio system without a launcher counts as well.
+pub fn is_native_audio(media: &ActiveMediaInfo) -> bool {
+    if media.launcher_id.is_empty() {
+        return media.system_id.eq_ignore_ascii_case(AUDIO_SYSTEM);
+    }
+    media.launcher_id == NATIVE_AUDIO_LAUNCHER
+}
+
+/// How many bands a `media.levels` reading has: log-spaced from 40 Hz to
+/// 16 kHz, lowest first.
+pub const LEVEL_BANDS: usize = 16;
+
+/// One slot's latest `media.levels` reading. Plain data, copied out of
+/// the client's channel without allocating.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct SlotLevels {
+    /// Bumped with each reading, so a reader can tell a new one from the
+    /// last it saw. Zero is none since the connection opened.
+    pub seq: u64,
+    pub peak: f32,
+    pub bands: [f32; LEVEL_BANDS],
+}
+
+/// The latest levels of both slots.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct MediaLevels {
+    pub primary: SlotLevels,
+    pub background: SlotLevels,
+}
+
+impl MediaLevels {
+    /// The slot named `slot`; anything not background is primary.
+    pub fn slot(&self, slot: &str) -> &SlotLevels {
+        if is_background_slot(slot) {
+            &self.background
+        } else {
+            &self.primary
+        }
+    }
+
+    /// Fold one `media.levels` push in. Values are clamped to 0..1 and
+    /// missing bands read as zero. Returns false, changing nothing, when
+    /// the push names no known slot or carries no bands.
+    pub fn apply(&mut self, params: &serde_json::Value) -> bool {
+        let Some(slot) = params.get("slot").and_then(serde_json::Value::as_str) else {
+            return false;
+        };
+        let target = if is_background_slot(slot) {
+            &mut self.background
+        } else if is_primary_slot(slot) {
+            &mut self.primary
+        } else {
+            return false;
+        };
+        let Some(bands) = params.get("bands").and_then(serde_json::Value::as_array) else {
+            return false;
+        };
+        for (i, band) in target.bands.iter_mut().enumerate() {
+            *band = unit_level(bands.get(i));
+        }
+        target.peak = unit_level(params.get("peak"));
+        target.seq = target.seq.wrapping_add(1).max(1);
+        true
+    }
+}
+
+/// A level off the wire, kept within 0..1; anything else is silence.
+fn unit_level(value: Option<&serde_json::Value>) -> f32 {
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "a level is 0..1, and f32 holds it finely enough to draw"
+    )]
+    let value = value.and_then(serde_json::Value::as_f64).unwrap_or(0.0) as f32;
+    if value.is_finite() {
+        value.clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
+}
+
+/// `media.levels.subscribe`: turn the `media.levels` push on or off for
+/// this connection.
+#[derive(Debug, Clone, Copy, Default, Serialize)]
+pub struct MediaLevelsSubscribeParams {
+    pub enabled: bool,
+}
+
 /// A native audio track's tags, as Core read them from the file. Every
 /// field is optional: most files carry only some of them.
 #[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
@@ -1627,6 +1733,10 @@ pub struct SettingsResult {
     /// "daily", "weekly", or "manual".
     #[serde(default)]
     pub backup_remote_schedule: Option<String>,
+    /// Auto Backup; unset in Core's config means on. `None` when Core
+    /// predates it (v2.23.0).
+    #[serde(default)]
+    pub backup_remote_auto_backup: Option<bool>,
     /// The global launcher preference: launcher ids and groups, tried in
     /// order for every system. `None` when Core predates it (v2.21.0).
     #[serde(default)]
@@ -1665,8 +1775,7 @@ pub struct SettingsResult {
     pub readers_connect: Option<Vec<crate::readers_types::ReaderConnection>>,
     /// Per-driver overrides; a driver missing here runs on its defaults.
     #[serde(default)]
-    pub readers_drivers:
-        Option<std::collections::BTreeMap<String, crate::readers_types::DriverConfig>>,
+    pub readers_drivers: Option<Vec<crate::readers_types::DriverConfig>>,
     #[serde(default)]
     pub audio_scan_feedback: Option<bool>,
     #[serde(default)]
@@ -1805,6 +1914,88 @@ pub struct BackupStatusEntry {
     /// stored.
     #[serde(default)]
     pub last_run_no_changes: bool,
+    /// Auto Backup: back up shortly after each game stops. Remote side
+    /// only; `None` from a Core that predates it (v2.23.0).
+    #[serde(default)]
+    pub auto_backup: Option<bool>,
+    /// The Online service's view of this device's backups. Remote side
+    /// only; absent when unlinked or when the service did not say.
+    #[serde(default)]
+    pub protection: Option<BackupProtection>,
+    /// The last scheduled backup that failed or was skipped, until a
+    /// later one succeeds. Remote side only.
+    #[serde(default)]
+    pub last_attempt: Option<BackupAttempt>,
+}
+
+/// The Online service's protection state for this device.
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct BackupProtection {
+    /// "never", "removed", "failed", "stale", or "protected"; any other
+    /// value is unknown.
+    #[serde(default)]
+    pub state: String,
+    #[serde(default)]
+    pub recovery_points: i64,
+    #[serde(default)]
+    pub last_success_at: Option<String>,
+    #[serde(default)]
+    pub last_verified_at: Option<String>,
+}
+
+/// A scheduled backup that ended without a snapshot.
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct BackupAttempt {
+    #[serde(default)]
+    pub at: String,
+    /// "failed" or "skipped".
+    #[serde(default)]
+    pub status: String,
+    /// A short lowercase code such as `quota_exceeded` or `offline`.
+    #[serde(default)]
+    pub reason: String,
+}
+
+/// One local backup ZIP from `settings.backup.list`: metadata only.
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct LocalBackupListItem {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub path: Option<String>,
+    #[serde(default)]
+    pub created_at: String,
+    #[serde(default)]
+    pub size: i64,
+}
+
+/// A local backup ZIP with its manifest, from `settings.backup.inspect`.
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct LocalBackup {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub path: Option<String>,
+    #[serde(default)]
+    pub created_at: String,
+    #[serde(default)]
+    pub size: i64,
+    /// "success", or "partial" when files were skipped.
+    #[serde(default)]
+    pub status: String,
+    /// "valid" or "unchecked".
+    #[serde(default)]
+    pub integrity: String,
+    #[serde(default)]
+    pub categories: HashMap<String, BackupCategoryStatus>,
+    #[serde(default)]
+    pub warnings: Vec<BackupWarning>,
+    #[serde(default)]
+    pub error: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
@@ -2038,6 +2229,8 @@ pub struct UpdateSettingsParams {
     /// "daily", "weekly", or "manual"; Core rejects any other value.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub backup_remote_schedule: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub backup_remote_auto_backup: Option<bool>,
     /// Replaces the whole global launcher preference; an empty list clears
     /// it. Core refuses an entry that names no launcher or group unless the
     /// stored list already holds it.
@@ -2068,10 +2261,9 @@ pub struct UpdateSettingsParams {
     /// Replaces the whole manual connection list.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub readers_connect: Option<Vec<crate::readers_types::ReaderConnection>>,
-    /// Replaces the named drivers' overrides; others are untouched.
+    /// Replaces the whole driver list.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub readers_drivers:
-        Option<std::collections::BTreeMap<String, crate::readers_types::DriverConfig>>,
+    pub readers_drivers: Option<Vec<crate::readers_types::DriverConfig>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub audio_scan_feedback: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2238,6 +2430,50 @@ mod tests {
         clippy::panic,
         reason = "tests should fail-fast on unexpected errors"
     )]
+
+    #[test]
+    fn a_levels_push_lands_on_its_slot_clamped() {
+        let mut levels = super::MediaLevels::default();
+        let mut bands = vec![0.5; 15];
+        bands[0] = 1.5;
+        bands[1] = -0.2;
+        assert!(levels.apply(&serde_json::json!({
+            "slot": "primary", "peak": 0.75, "bands": bands
+        })));
+        assert_eq!(levels.primary.seq, 1);
+        assert!((levels.primary.peak - 0.75).abs() < f32::EPSILON);
+        assert!((levels.primary.bands[0] - 1.0).abs() < f32::EPSILON);
+        assert!(levels.primary.bands[1].abs() < f32::EPSILON);
+        assert!((levels.primary.bands[2] - 0.5).abs() < f32::EPSILON);
+        assert!(
+            levels.primary.bands[15].abs() < f32::EPSILON,
+            "a missing band is silence"
+        );
+        assert_eq!(levels.background, super::SlotLevels::default());
+        assert!(levels.apply(&serde_json::json!({
+            "slot": "background", "peak": 0.1, "bands": [0.2]
+        })));
+        assert_eq!(levels.background.seq, 1);
+        assert_eq!(levels.slot("bg").seq, 1);
+        assert_eq!(levels.slot("").seq, 1);
+        assert!(!levels.apply(&serde_json::json!({ "slot": "other", "bands": [] })));
+        assert!(!levels.apply(&serde_json::json!({ "slot": "primary" })));
+        assert_eq!(levels.primary.seq, 1, "a bad push changes nothing");
+    }
+
+    #[test]
+    fn native_audio_is_told_by_launcher_or_the_audio_system() {
+        let media = |launcher: &str, system: &str| super::ActiveMediaInfo {
+            launcher_id: launcher.to_string(),
+            system_id: system.to_string(),
+            ..super::ActiveMediaInfo::default()
+        };
+        assert!(super::is_native_audio(&media("native-audio", "Audio")));
+        assert!(super::is_native_audio(&media("", "Audio")));
+        assert!(!super::is_native_audio(&media("PSXCDPlayer", "Audio")));
+        assert!(!super::is_native_audio(&media("", "PSX")));
+        assert!(!super::is_native_audio(&media("Steam", "PC")));
+    }
 
     #[test]
     fn similar_games_carry_their_reasons() {

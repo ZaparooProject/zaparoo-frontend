@@ -9,7 +9,6 @@
 // A change is shown at once and sent; a refusal reports and fetches
 // Core's answer again.
 
-use std::collections::BTreeMap;
 use std::future::Future;
 
 use zaparoo_app::readers::{self as readers_rules, Mode};
@@ -20,7 +19,9 @@ use zaparoo_core::profile_types::{
     NewProfileParams, PairedClient, PlaytimeLimits, Profile, UpdatePlaytimeLimitsParams,
     UpdateProfileParams,
 };
-use zaparoo_core::readers_types::{DriverConfig, DriverInfo, Mapping, PortInfo, ReaderConnection};
+use zaparoo_core::readers_types::{
+    find_driver, set_driver, DriverInfo, Mapping, PortInfo, ReaderConnection,
+};
 
 use crate::router::{lock, Ctx, Shared};
 use crate::{App, DialogButton, DialogKind, SettingsPage, SettingsRow};
@@ -174,9 +175,9 @@ impl Model {
         let config = self
             .settings
             .as_ref()
-            .and_then(|s| s.readers_drivers.as_ref())
-            .and_then(|map| map.get(driver))
-            .copied()
+            .and_then(|s| s.readers_drivers.as_deref())
+            .and_then(|list| find_driver(list, driver))
+            .cloned()
             .unwrap_or_default();
         readers_rules::Config {
             enabled: config.enabled,
@@ -337,6 +338,7 @@ pub(crate) fn current_value(shared: &Shared, id: &str) -> Option<String> {
         "profileSessionLimit" => {
             rules::limit_token(profile.and_then(|p| p.session_limit.as_deref()))
         }
+        zaparoo_app::playtime::EXTRA_TIME_ROW => crate::playtime::extra_time_value(shared),
         "playtimeDaily" => rules::limit_token(Some(
             core.limits
                 .as_ref()
@@ -408,6 +410,7 @@ pub(crate) fn refused(shared: &Shared, id: &str) -> bool {
                     .is_some_and(|p| !p.is_admin() && !p.has_pin)
         }
         "profileClearPin" => core.editing_profile().is_some_and(Profile::is_admin),
+        zaparoo_app::playtime::EXTRA_TIME_ROW => !crate::playtime::can_extend(shared),
         _ => false,
     }
 }
@@ -960,6 +963,7 @@ fn update_limits(
                 crate::router::report_action_error(&ctx2, &app, "setting", "");
             }
             fetch_limits(&ctx2, &app);
+            crate::playtime::refresh(&ctx2, &app);
         });
     });
 }
@@ -1016,6 +1020,7 @@ pub(crate) fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) -> bo
         "profileRole" | "profileLimits" | "profileDailyLimit" | "profileSessionLimit" => {
             update_profile_field(ctx, app, id, value);
         }
+        zaparoo_app::playtime::EXTRA_TIME_ROW => crate::playtime::extend(ctx, app, value),
         _ => return false,
     }
     true
@@ -1026,19 +1031,24 @@ fn set_driver_mode(ctx: &Ctx, app: &App, index: usize, mode: Mode) {
         return;
     };
     let config = readers_rules::config_for(mode, Model::defaults(&driver));
-    let config = DriverConfig {
-        enabled: config.enabled,
-        auto_detect: config.auto_detect,
+    // Core replaces the whole list, so the update carries every driver's
+    // entry with this one changed. Before the settings have loaded there is
+    // no list to change, and sending one would wipe the others.
+    let Some(mut list) = lock(&ctx.shared)
+        .core
+        .settings
+        .as_ref()
+        .map(|s| s.readers_drivers.clone().unwrap_or_default())
+    else {
+        return;
     };
-    let id = driver.id.clone();
+    set_driver(&mut list, &driver.id, config.enabled, config.auto_detect);
     let params = UpdateSettingsParams {
-        readers_drivers: Some(BTreeMap::from([(id.clone(), config)])),
+        readers_drivers: Some(list.clone()),
         ..UpdateSettingsParams::default()
     };
     update(ctx, app, params, move |s| {
-        s.readers_drivers
-            .get_or_insert_with(BTreeMap::new)
-            .insert(id, config);
+        s.readers_drivers = Some(list);
     });
 }
 
@@ -1119,6 +1129,8 @@ fn update_profile(
                 }
             }
             fetch_profiles(&ctx2, &app);
+            // A profile's own limits move the time left.
+            crate::playtime::refresh(&ctx2, &app);
         });
     });
 }

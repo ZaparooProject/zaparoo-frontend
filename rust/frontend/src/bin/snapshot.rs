@@ -270,13 +270,15 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     status.set_total_steps(12);
     status.set_percent(42);
     // "…-status-scan": a token that did not start, held in the status
-    // line, with an active profile in the header.
+    // line, with an active profile and its playtime left in the header.
     if screen.ends_with("status-scan") {
         status.set_kind(StatusKind::ScanPlaytimeLimit);
         status.set_arg("".into());
         status.set_show_track(false);
         status.set_percent(-1);
         shell.set_profile_name("Sam".into());
+        shell.set_playtime_hours(1);
+        shell.set_playtime_minutes(5);
     }
     // Background music plays on the Hub and the music screens, so the
     // header's music note renders there.
@@ -931,6 +933,22 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
                 true,
                 "",
             ),
+            row(
+                "music_visualizer",
+                "music_visualizer",
+                "",
+                generated::MenuRole::ToggleOn,
+                true,
+                "",
+            ),
+            row(
+                "music_visualizer_style",
+                "music_visualizer_style",
+                "visualizer:bars",
+                option,
+                true,
+                "",
+            ),
         ])));
         // list-slider focuses the volume slider, list-toggles a toggle.
         ov.set_list_index(if screen.ends_with("list-slider") {
@@ -1127,9 +1145,15 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         let ov = app.global::<generated::Overlays>();
         let row = |id: &str, label: &str, detail: &str, enabled: bool, this_device: bool| {
             generated::OnlineListRow {
+                kind: if id == "run" {
+                    generated::OnlineListRowKind::Run
+                } else {
+                    generated::OnlineListRowKind::Entry
+                },
                 id: id.into(),
                 label: label.into(),
                 detail: detail.into(),
+                count: 0,
                 enabled,
                 this_device,
             }
@@ -1476,6 +1500,9 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     }
     if screen.contains("game-picker") {
         fixture_game_picker(&app, scene_w, scene_h, crt, screen);
+    }
+    if screen.contains("profile-picker") {
+        fixture_profile_picker(&app, scene_w, scene_h, crt);
     }
     if screen.starts_with("calibration") {
         let overlays = app.global::<generated::Overlays>();
@@ -2160,8 +2187,8 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
     use zaparoo_app::layouts::{self, Body, ThemeId, View};
     let view = app.global::<FileBrowserView>();
     let places = screen.contains("places");
-    // The Custom folder… picker: folders only, under the row that picks
-    // the folder on screen.
+    // The Hub's Browse… picker: Core's folders, then its launchable files,
+    // under the row that picks the folder on screen.
     let pick = screen.contains("folders");
     let list = screen.contains("list") || pick;
     let pick_label = app
@@ -2175,6 +2202,8 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
             ("_Computer", ""),
             ("_RA_Cores", ""),
             ("_Utility", ""),
+            ("menu", ""),
+            ("Super Metroid", ""),
         ]
     } else if places {
         vec![
@@ -2195,7 +2224,13 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
             ("settings.webp", ""),
         ]
     };
-    let folders = if places || pick { names.len() } else { 2 };
+    let folders = if places {
+        names.len()
+    } else if pick {
+        5
+    } else {
+        2
+    };
     let cell = |i: usize, (name, path): (&str, &str)| GridCell {
         name: if list && !places && i < folders && !(pick && i == 0) {
             format!("{name}/").into()
@@ -2318,8 +2353,10 @@ fn fixture_list(screen: &str) -> Option<generated::UserFlag> {
 
 /// The music player: `music` plays a tagged track with Play/Pause focused,
 /// `music-paused` has it paused with Repeat focused, `music-idle` has
-/// nothing on the slot, `music-playlist` is the open playlist's page, and
-/// `music-library` lists a folder of the Audio index.
+/// nothing on the slot, `music-playlist` is the open playlist's page,
+/// `music-library` lists a folder of the Audio index, and
+/// `music-visualizer` plays an album on the primary slot with the level
+/// visualizer up (mirrored on a digital scene, bars on the CRT).
 #[allow(
     clippy::too_many_lines,
     reason = "one fixture fills the player and both list pages"
@@ -2380,6 +2417,22 @@ fn fixture_music(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &str)
     view.set_title("Tunnel Vision".into());
     view.set_artist("Neon Harbor".into());
     view.set_album("Night Drive".into());
+    let visualizer = screen.contains("visualizer");
+    view.set_primary(visualizer);
+    view.set_visualizer_on(visualizer);
+    if visualizer {
+        let steps = zaparoo_app::music::LEVEL_STEPS;
+        let levels: Vec<i32> = [30, 27, 25, 22, 26, 20, 17, 19, 15, 12, 14, 10, 8, 7, 5, 3]
+            .into_iter()
+            .map(|level| level.min(steps))
+            .collect();
+        view.set_levels(slint::ModelRc::new(slint::VecModel::from(levels)));
+        view.set_visualizer_style(if crt {
+            generated::VisualizerStyle::Bars
+        } else {
+            generated::VisualizerStyle::Mirror
+        });
+    }
     view.set_up_next(if idle { "" } else { "Rearview" }.into());
     view.set_playlist_name(if idle { "" } else { "Night Drive" }.into());
     view.set_track_number(if idle { 0 } else { 3 });
@@ -2656,11 +2709,55 @@ fn fixture_game_picker(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen:
     view.set_can_search(search);
 }
 
+/// "Who is playing?" on a fresh start: three profiles and the shared
+/// one, the cursor on the active profile.
+fn fixture_profile_picker(app: &App, scene_w: f64, scene_h: f64, crt: bool) {
+    use generated::ProfilePickerView;
+    let inputs = sizing::Scene::of(app, scene_w, scene_h, crt).inputs();
+    let rotated = inputs.swap_percentage_axes;
+    let g = zaparoo_app::media_list::scene_list_geometry(
+        &inputs,
+        rotated,
+        0,
+        zaparoo_app::media_list::list_visible_rows(crt, rotated),
+    );
+    let view = app.global::<ProfilePickerView>();
+    view.set_card_x(g.card_x as f32);
+    view.set_card_y(g.card_y as f32);
+    view.set_card_width(g.card_width as f32);
+    view.set_card_height(g.card_height as f32);
+    view.set_row_height(g.row_height as f32);
+    let labels = app.global::<generated::Labels>();
+    let cells: Vec<GridCell> = [
+        ("", "Alex", false),
+        ("", "Sam", true),
+        ("", "Jo", false),
+        ("shared", "", false),
+    ]
+    .into_iter()
+    .map(|(key, name, active)| GridCell {
+        name: labels.invoke_profile_row(key.into(), name.into()),
+        tags: if active {
+            labels.invoke_profile_active()
+        } else {
+            slint::SharedString::default()
+        },
+        ..Default::default()
+    })
+    .collect();
+    view.set_list_rows(slint::ModelRc::new(slint::VecModel::from(cells)));
+    view.set_list_view_top(0);
+    view.set_list_scroll_top(0);
+    view.set_list_sel(1);
+}
+
 fn fixture_screen(screen: &str) -> Screen {
     if screen.ends_with("blank-token-game") {
         Screen::Games
     } else if screen.contains("game-picker") {
         Screen::GamePicker
+    } else if screen.contains("profile-picker") {
+        Screen::ProfilePicker
     } else if screen.contains("credits") {
         Screen::Credits
     } else if screen.starts_with("route-")
@@ -3390,7 +3487,6 @@ fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize
         resume_known_unavailable: false,
         update_enabled: false,
         internet_available: true,
-        pick_folders: false,
     };
     let inputs = sizing::Scene::of(app, scene_w, scene_h, crt).inputs();
     let derived = zaparoo_app::sizing::derive(&inputs);
@@ -3870,6 +3966,9 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         can_request_playtime_access: playtime,
         can_link_online: online,
         online_linked: online && !unlinked,
+        online_auto_backup: online,
+        online_backup_protection: online && !unlinked,
+        online_backup_last_attempt: online && !unlinked,
         launcher_preference: ra,
         retro_achievements: ra,
         ra_logged_in: ra && !ra_setup,
@@ -4003,7 +4102,7 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
                                         | "playtimeEnabled"
                                         | "encryption"
                                 )
-                                || (id == "playtimeSync" && !unlinked)
+                                || (matches!(id, "playtimeSync" | "onlineAutoBackup") && !unlinked)
                                 || (!ra_setup
                                     && matches!(
                                         id,
@@ -4024,6 +4123,9 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
                                 "onlineWarp" => "active",
                                 "onlineBackupSchedule" => "daily",
                                 "onlineRemoteStatus" => "waiting",
+                                "onlineBackupProtection" => "protected",
+                                "onlineBackupRecoveryPoints" => "12",
+                                "onlineBackupLastAttempt" => "offline",
                                 "raAccount" if ra_setup => "loggedOut",
                                 "raAccount" => "loggedIn",
                                 "raPopupPosition" => "left",
@@ -4045,6 +4147,7 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
                             out.value_name = match id {
                                 "raAccount" => "Callan",
                                 "raConflict" => "Super Nintendo",
+                                "onlineBackupLastAttempt" => "3 Oct 02:00",
                                 _ => "",
                             }
                             .into();
@@ -4330,6 +4433,7 @@ fn fixture_chips(app: &App, mode: GamesMode) {
     let bar = app.global::<generated::PageBar>();
     bar.set_games_chips(slint::ModelRc::new(slint::VecModel::from(games)));
     bar.set_hub_chips(slint::ModelRc::new(slint::VecModel::from(vec![
+        chip("hub_search", "hub_search", ""),
         chip("hub_add", "hub_add", ""),
         chip("more", "more", ""),
     ])));
@@ -4867,6 +4971,8 @@ mod fixture_tests {
             ("game-picker", Screen::GamePicker),
             ("game-picker-search", Screen::GamePicker),
             ("crt-game-picker-games", Screen::GamePicker),
+            ("profile-picker", Screen::ProfilePicker),
+            ("crt-profile-picker", Screen::ProfilePicker),
             ("settings-page-profiles-pin", Screen::Settings),
             ("settings-page-profiles-pin-first", Screen::Settings),
             ("crt-settings-page-profiles-pin-first", Screen::Settings),

@@ -30,7 +30,8 @@ tokens!(Screen {
     Settings => "settings", About => "about", Credits => "credits", Update => "update", Rename => "rename",
     RaLogin => "ra-login", FileBrowser => "file-browser", Decks => "decks", Deck => "deck",
     TopPlayed => "top-played", TopPlayedSystems => "top-played-systems", Music => "music",
-    GamePicker => "game-picker", Recommended => "recommended", None => "",
+    GamePicker => "game-picker", Recommended => "recommended",
+    ProfilePicker => "profile-picker", None => "",
 });
 tokens!(SettingsPage {
     Root => "", Appearance => "pageAppearance", Library => "pageLibraryData",
@@ -59,9 +60,10 @@ tokens!(ErrorKind {
     MediaCancel => "media_cancel", Launcher => "launcher", LauncherSave => "launcher_save",
     DiscList => "disc_list", VersionList => "version_list", SimilarList => "similar_list",
     QrCode => "qr_code", CardWrite => "card_write", Setting => "setting",
-    Pairing => "pairing", Online => "online", Backup => "backup", ConfigFile => "config_file",
+    Pairing => "pairing", Online => "online", Backup => "backup", LocalBackup => "local_backup",
+    ConfigFile => "config_file",
     ImagePicker => "image_picker", Music => "music", Bluetooth => "bluetooth",
-    Mapping => "mapping",
+    Mapping => "mapping", PlaytimeExtend => "playtime_extend",
 });
 
 impl From<zaparoo_app::branding::HeaderLogo> for crate::HeaderLogo {
@@ -263,6 +265,10 @@ impl From<zaparoo_app::status_line::Kind> for crate::StatusKind {
             Kind::ImportFailed => Self::ImportFailed,
             Kind::Imported => Self::Imported,
             Kind::PlaytimeWarning => Self::PlaytimeWarning,
+            Kind::PlaytimeSessionReached => Self::PlaytimeSessionReached,
+            Kind::PlaytimeDailyReached => Self::PlaytimeDailyReached,
+            Kind::PlaytimeExtended => Self::PlaytimeExtended,
+            Kind::PlaytimeWaived => Self::PlaytimeWaived,
             Kind::Inbox => Self::Inbox,
             Kind::CoreLoader => Self::CoreLoader,
             Kind::CoreNotice => Self::CoreNotice,
@@ -309,6 +315,7 @@ mod tests {
             Screen::Music,
             Screen::GamePicker,
             Screen::Recommended,
+            Screen::ProfilePicker,
             Screen::None,
         ] {
             assert_eq!(Screen::try_from(value.token()), Ok(value));

@@ -228,6 +228,17 @@ pub struct Inputs {
     /// joins it. Every other row on the page still shows either way
     /// (linking again resets them, so there is always something to see).
     pub online_linked: bool,
+    /// Core has the Auto Backup setting (v2.23.0 and later).
+    pub online_auto_backup: bool,
+    /// The cloud backup schedule is Manual, so Auto Backup does nothing.
+    pub online_backup_manual: bool,
+    /// A backup or restore is running in Core right now.
+    pub online_backup_running: bool,
+    /// Zaparoo Online reported this device's backup protection.
+    pub online_backup_protection: bool,
+    /// A scheduled backup failed or was skipped and none has succeeded
+    /// since.
+    pub online_backup_last_attempt: bool,
     /// `MiSTer`: the resolution and analog-video rows only exist there.
     pub is_mister: bool,
     /// The frontend is already running the native CRT path.
@@ -304,6 +315,7 @@ const TOGGLES: &[&str] = &[
     "misterNames",
     "debugLogging",
     "reduceMotion",
+    "chooseProfileAtStartup",
     "showMenuRow",
     "showHelpBar",
     "crtEnabled",
@@ -313,6 +325,7 @@ const TOGGLES: &[&str] = &[
     "onlineRemoteControl",
     "onlineLibrarySync",
     "onlineCloudBackup",
+    "onlineAutoBackup",
     "raLaunchers",
     "raHardcore",
     "raProgressPopups",
@@ -345,6 +358,7 @@ const NAVIGATES: &[&str] = &[
     "pairedControllers",
     "headerLogoImage",
     "onlineManageBackups",
+    "onlineLocalBackups",
     "onlineRemoteActivity",
     "screensaver",
     LANGUAGE_PAGE,
@@ -387,6 +401,10 @@ const INFOS: &[&str] = &[
     "onlineStatus",
     "onlineWarp",
     "onlineRemoteStatus",
+    "onlineBackupActivity",
+    "onlineBackupProtection",
+    "onlineBackupRecoveryPoints",
+    "onlineBackupLastAttempt",
     "raAccount",
     "noPairedDevices",
     "noProfiles",
@@ -633,7 +651,8 @@ fn game_version_rows(inputs: &Inputs) -> Vec<Row> {
 }
 
 /// Profiles: who is playing, picked from the list, and a way to leave;
-/// then the rows that manage them.
+/// then the rows that manage them, and whether a start asks who is
+/// playing.
 fn profiles_rows(inputs: &Inputs) -> Vec<Row> {
     let mut rows: Vec<Row> = if inputs.profiles == 0 {
         vec![field("noProfiles")]
@@ -647,6 +666,7 @@ fn profiles_rows(inputs: &Inputs) -> Vec<Row> {
         Row::Header("manage"),
         field("newProfile"),
         field(PLAYTIME_LIMITS_PAGE),
+        field("chooseProfileAtStartup"),
     ]);
     rows
 }
@@ -675,12 +695,15 @@ fn profile_edit_rows(inputs: &Inputs) -> Vec<Row> {
 }
 
 /// Playtime limits: the switch, the limits every profile inherits while
-/// it is on, and whether a profile must be picked to play at all.
+/// it is on, extra time for the session being limited now (a profile's
+/// own limits can apply with the switch off), and whether a profile must
+/// be picked to play at all.
 fn playtime_limit_rows(inputs: &Inputs) -> Vec<Row> {
     let mut rows = vec![field("playtimeEnabled")];
     if inputs.playtime_enabled {
         rows.extend([field("playtimeDaily"), field("playtimeSession")]);
     }
+    rows.push(field(crate::playtime::EXTRA_TIME_ROW));
     rows.push(field("profilesRequireForLaunch"));
     rows
 }
@@ -804,9 +827,25 @@ pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
                 field("onlineRemoteStatus"),
                 field("onlineRemoteActivity"),
                 Row::Header("backup"),
-                field("onlineBackupSchedule"),
-                field("onlineManageBackups"),
             ]);
+            // What is running and how the account stands lead the
+            // section, as reports; the settings and the two lists follow.
+            if inputs.online_backup_running {
+                rows.push(field("onlineBackupActivity"));
+            }
+            if inputs.online_backup_protection {
+                rows.push(field("onlineBackupProtection"));
+                rows.push(field("onlineBackupRecoveryPoints"));
+            }
+            if inputs.online_backup_last_attempt {
+                rows.push(field("onlineBackupLastAttempt"));
+            }
+            rows.push(field("onlineBackupSchedule"));
+            if inputs.online_auto_backup {
+                rows.push(field("onlineAutoBackup"));
+            }
+            rows.push(field("onlineManageBackups"));
+            rows.push(field("onlineLocalBackups"));
             rows
         }
         SYSTEM_PAGE => system_rows(inputs),
@@ -899,6 +938,7 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "profileLimits" => PROFILE_LIMIT_MODES,
         "profileDailyLimit" | "profileSessionLimit" => PROFILE_PLAYTIME_LIMITS,
         "playtimeDaily" | "playtimeSession" => PLAYTIME_LIMITS,
+        crate::playtime::EXTRA_TIME_ROW => &crate::playtime::EXTRA_TIME,
         "gameBackground" => crate::background::GAME_BACKGROUND_TYPES,
         "backgroundListStyle" => crate::background::LIST_STYLES,
         "headerLogo" => crate::branding::HEADER_LOGOS,
@@ -976,8 +1016,15 @@ pub fn needs_online_link(id: &str) -> bool {
             | "onlineLibrarySync"
             | "onlineCloudBackup"
             | "onlineBackupSchedule"
+            | "onlineAutoBackup"
             | "onlineManageBackups"
     )
+}
+
+/// Auto Backup does nothing while the schedule is Manual. It stays on the
+/// page, dimmed, and keeps its value, the same as Core's own TUI.
+pub fn needs_backup_schedule(id: &str) -> bool {
+    id == "onlineAutoBackup"
 }
 
 /// The `RetroAchievements` launcher switch does nothing until
@@ -1103,6 +1150,7 @@ pub fn gated_row(id: &str) -> bool {
             | "encryption"
             | "errorReporting"
             | "newProfile"
+            | "chooseProfileAtStartup"
             | "readersScanMode"
             | "readersScanExitDelay"
             | "readersScanIgnoreSystems"
@@ -1157,9 +1205,15 @@ pub fn debug_logging_on(frontend: bool, core: Option<bool>) -> bool {
 /// Fractions of a minute round to the nearest one. Anything else is
 /// `None`.
 pub fn duration_minutes(value: &str) -> Option<u64> {
+    duration_seconds(value).map(|seconds| (seconds / 60.0).round() as u64)
+}
+
+/// Seconds in a Go duration string ("1h4m58.5s", "90m", "0"). A
+/// negative or malformed value is `None`.
+pub fn duration_seconds(value: &str) -> Option<f64> {
     let value = value.trim();
     if value == "0" {
-        return Some(0);
+        return Some(0.0);
     }
     if value.is_empty() {
         return None;
@@ -1190,7 +1244,7 @@ pub fn duration_minutes(value: &str) -> Option<u64> {
         seconds += amount * scale;
         rest = &rest[unit..];
     }
-    Some((seconds / 60.0).round() as u64)
+    Some(seconds)
 }
 
 /// A limit's picker token: minutes, or "default" while a profile inherits
@@ -1574,7 +1628,8 @@ mod tests {
                 "onlineLinkAccount"
                 | "onlineStatus"
                 | "onlineRemoteStatus"
-                | "onlineRemoteActivity" => assert!(!waits, "{}", row.id()),
+                | "onlineRemoteActivity"
+                | "onlineLocalBackups" => assert!(!waits, "{}", row.id()),
                 _ if row.is_field() => assert!(waits, "{}", row.id()),
                 _ => {}
             }
@@ -1609,7 +1664,11 @@ mod tests {
             "the all-features switch leads the Features group"
         );
         let last = seek_navigable(&page, seat, -1);
-        assert_eq!(page[last].id(), "onlineManageBackups");
+        assert_eq!(
+            page[last].id(),
+            "onlineLocalBackups",
+            "local backups need no account and close the page"
+        );
         let activity = seat_of(&page, "onlineRemoteActivity");
         assert_eq!(
             page[seek_navigable(&page, activity, -1)].id(),
@@ -1622,6 +1681,66 @@ mod tests {
                 row.id(),
                 "onlineStatus" | "onlineWarp" | "onlineRemoteStatus"
             )));
+    }
+
+    #[test]
+    fn the_backup_section_shows_what_core_reports() {
+        let base = Inputs {
+            can_link_online: true,
+            online_linked: true,
+            ..Inputs::default()
+        };
+        let backup = |inputs: &Inputs| -> Vec<&'static str> {
+            let rows = page_rows("pageOnline", inputs);
+            let start = rows
+                .iter()
+                .position(|row| *row == Row::Header("backup"))
+                .unwrap_or(rows.len());
+            rows[start + 1..].iter().map(|row| row.id()).collect()
+        };
+        assert_eq!(
+            backup(&base),
+            [
+                "onlineBackupSchedule",
+                "onlineManageBackups",
+                "onlineLocalBackups"
+            ],
+            "a Core without Auto Backup, protection or a running backup"
+        );
+        let full = Inputs {
+            online_auto_backup: true,
+            online_backup_running: true,
+            online_backup_protection: true,
+            online_backup_last_attempt: true,
+            ..base
+        };
+        assert_eq!(
+            backup(&full),
+            [
+                "onlineBackupActivity",
+                "onlineBackupProtection",
+                "onlineBackupRecoveryPoints",
+                "onlineBackupLastAttempt",
+                "onlineBackupSchedule",
+                "onlineAutoBackup",
+                "onlineManageBackups",
+                "onlineLocalBackups",
+            ]
+        );
+        assert_eq!(control("onlineAutoBackup"), Control::Toggle);
+        assert_eq!(control("onlineLocalBackups"), Control::Navigate);
+        for id in [
+            "onlineBackupActivity",
+            "onlineBackupProtection",
+            "onlineBackupRecoveryPoints",
+            "onlineBackupLastAttempt",
+        ] {
+            assert_eq!(control(id), Control::Info, "{id}");
+            assert!(!needs_online_link(id), "{id} only reports");
+        }
+        assert!(needs_online_link("onlineAutoBackup"));
+        assert!(needs_backup_schedule("onlineAutoBackup"));
+        assert!(!needs_backup_schedule("onlineBackupSchedule"));
     }
 
     #[test]
@@ -2499,6 +2618,7 @@ mod profile_rules_tests {
             "pairDevice",
             "encryption",
             "newProfile",
+            "chooseProfileAtStartup",
             "mapToken",
         ] {
             assert!(gated_row(row), "{row}");
@@ -2554,6 +2674,8 @@ mod profile_rules_tests {
         assert_eq!(duration_minutes(""), None);
         assert_eq!(duration_minutes("soon"), None);
         assert_eq!(duration_minutes("5x"), None);
+        assert_eq!(duration_seconds("1h4m58.5s"), Some(3898.5));
+        assert_eq!(duration_seconds("-1m"), None);
         assert_eq!(limit_token(None), "default");
         assert_eq!(limit_token(Some("1h0m0s")), "60");
         assert_eq!(limit_duration("90"), "90m");
@@ -2649,6 +2771,9 @@ mod profile_rules_tests {
         );
         assert_eq!(some[1].item(), Some(1));
         assert_eq!(some[2].id(), "leaveProfile");
+        let last = some.last().copied();
+        assert_eq!(last.map(Row::id), Some("chooseProfileAtStartup"));
+        assert_eq!(last.and_then(Row::control), Some(Control::Toggle));
 
         let edit = |inputs: &Inputs| -> Vec<&str> {
             page_rows(PROFILE_EDIT_PAGE, inputs)
@@ -2664,8 +2789,8 @@ mod profile_rules_tests {
         assert!(!off.contains(&"profileSessionLimit"));
 
         let limits = |inputs: &Inputs| page_rows(PLAYTIME_LIMITS_PAGE, inputs).len();
-        assert_eq!(limits(&Inputs::default()), 2);
-        assert_eq!(limits(&with(|i| i.playtime_enabled = true)), 4);
+        assert_eq!(limits(&Inputs::default()), 3);
+        assert_eq!(limits(&with(|i| i.playtime_enabled = true)), 5);
     }
 
     #[test]

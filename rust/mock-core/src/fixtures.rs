@@ -178,6 +178,14 @@ pub fn settings_response() -> Value {
         "audioMusicVolume": crate::music::settings().0,
         "audioMusicAutoplay": crate::music::settings().1,
         "audioMusicPauseOnLaunch": crate::music::settings().2,
+        // Zaparoo Online's consent settings, all off, so Settings > Online
+        // opens on an unlinked device.
+        "playtimeSyncEnabled": false,
+        "remoteControlEnabled": false,
+        "librarySyncEnabled": false,
+        "backupRemoteEnabled": false,
+        "backupRemoteSchedule": "daily",
+        "backupRemoteAutoBackup": true,
     });
     stored_settings(|stored| {
         if let Some(out) = out.as_object_mut() {
@@ -235,16 +243,7 @@ pub fn settings_update_response(params: &Value) -> Result<Value, String> {
             return;
         };
         for (k, v) in params {
-            if k == "readersDrivers" {
-                // Update replaces the given drivers' entries only.
-                if let (Some(next), Some(Value::Object(cur))) =
-                    (v.as_object(), stored.get_mut("readersDrivers"))
-                {
-                    for (driver, config) in next {
-                        cur.insert(driver.clone(), config.clone());
-                    }
-                }
-            } else if STORED_KEYS.contains(&k.as_str()) || stored.contains_key(k) {
+            if STORED_KEYS.contains(&k.as_str()) || stored.contains_key(k) {
                 stored.insert(k.clone(), v.clone());
             }
         }
@@ -921,6 +920,27 @@ fn media_browse_live_response(path: &str, max: usize, offset: usize) -> Value {
     })
 }
 
+/// `live: true` with no path: Core's browse roots, the folders a live
+/// browse starts from, as a `MiSTer` with one USB drive lists them.
+fn media_browse_live_roots() -> Value {
+    let entries: Vec<Value> = ["/media/fat", "/media/usb0"]
+        .iter()
+        .map(|path| {
+            json!({
+                "name": path.rsplit('/').next().unwrap_or(path),
+                "path": path,
+                "type": "root",
+            })
+        })
+        .collect();
+    json!({
+        "path": "",
+        "totalFiles": 0,
+        "totalDirs": entries.len(),
+        "entries": entries,
+    })
+}
+
 /// A saved row's page, or a page by position, as Core serves them.
 fn browse_position(
     params: &Value,
@@ -960,6 +980,9 @@ pub fn media_browse_response(params: &Value) -> Value {
             .and_then(Value::as_str)
             .and_then(|cursor| cursor.parse::<usize>().ok())
             .unwrap_or(0);
+        if path.is_empty() {
+            return media_browse_live_roots();
+        }
         return media_browse_live_response(path, max, offset);
     }
     let systems = params

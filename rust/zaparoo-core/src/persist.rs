@@ -689,6 +689,11 @@ pub struct SettingsState {
     pub mouse_enabled: bool,
     #[serde(default)]
     pub reduce_motion: bool,
+    /// Open on "Who is playing?" at a fresh start (a power-on on `MiSTer`,
+    /// every start on desktop). A state file from before the setting
+    /// existed reads as off.
+    #[serde(default)]
+    pub choose_profile_at_startup: bool,
     /// The Menu chip row above 240p. Off, the Menu button opens the Menu
     /// list at every tier. A state file from before the setting existed
     /// keeps the row.
@@ -799,6 +804,14 @@ pub struct SettingsState {
     /// range (-8..=2, 1/64-pixel-period steps, 0 = unity).
     #[serde(default)]
     pub crt_h_size: i32,
+    /// The music player's visualizer over the art box, drawn from Core's
+    /// level feed where Core has one.
+    #[serde(default = "default_music_visualizer")]
+    pub music_visualizer: bool,
+    /// The visualizer's look (`zaparoo_app::music::VisualizerStyle`):
+    /// `bars` or `mirror`. Anything unknown reads as `bars`.
+    #[serde(default = "default_music_visualizer_style")]
+    pub music_visualizer_style: String,
 }
 
 impl Default for SettingsState {
@@ -820,6 +833,7 @@ impl Default for SettingsState {
             button_layout: default_button_layout(),
             mouse_enabled: default_mouse_enabled(),
             reduce_motion: false,
+            choose_profile_at_startup: false,
             show_menu_row: default_show_menu_row(),
             show_help_bar: default_show_help_bar(),
             background_image: String::new(),
@@ -846,8 +860,18 @@ impl Default for SettingsState {
             crt_h_offset: 0,
             crt_v_offset: 0,
             crt_h_size: 0,
+            music_visualizer: default_music_visualizer(),
+            music_visualizer_style: default_music_visualizer_style(),
         }
     }
+}
+
+fn default_music_visualizer() -> bool {
+    true
+}
+
+fn default_music_visualizer_style() -> String {
+    "bars".into()
 }
 
 fn default_interface_profile() -> String {
@@ -1417,6 +1441,7 @@ mod tests {
                 button_layout: "b".into(),
                 mouse_enabled: false,
                 reduce_motion: true,
+                choose_profile_at_startup: true,
                 show_menu_row: true,
                 show_help_bar: true,
                 background_image: "/media/fat/Wallpapers".into(),
@@ -1443,6 +1468,8 @@ mod tests {
                 crt_h_offset: -3,
                 crt_v_offset: 2,
                 crt_h_size: -5,
+                music_visualizer: false,
+                music_visualizer_style: "mirror".into(),
             },
             rename: RenameState {
                 target: HubTarget {
@@ -1599,6 +1626,8 @@ resolution = "1920x1080"
         assert_eq!(state.favorite_systems, FavoriteSystemsState::default());
         // reduce_motion absent from an older state file defaults to false.
         assert!(!state.settings.reduce_motion);
+        // choose_profile_at_startup absent from an older state file is off.
+        assert!(!state.settings.choose_profile_at_startup);
         // mister_names absent from an older state file defaults to false.
         assert!(!state.settings.mister_names);
         // swap_confirm_cancel absent from an older state file defaults to false.
@@ -1807,6 +1836,8 @@ resolution = "1920x1080"
         assert_eq!(state.settings.crt_h_size, 0);
         assert!(state.settings.show_tags);
         assert_eq!(state.settings.list_left_right, "page");
+        assert!(state.settings.music_visualizer);
+        assert_eq!(state.settings.music_visualizer_style, "bars");
     }
 
     #[test]

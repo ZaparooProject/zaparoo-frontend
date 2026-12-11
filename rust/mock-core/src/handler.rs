@@ -10,7 +10,7 @@ use serde_json::Value;
 use tracing::{debug, info, warn};
 
 use crate::media_state::{self, Notifier};
-use crate::{decks, device, fixtures, library, music, profiles, readers, ui_events};
+use crate::{backup, decks, device, fixtures, library, music, profiles, readers, ui_events};
 
 #[derive(Deserialize)]
 struct RpcRequest {
@@ -69,7 +69,8 @@ pub fn dispatch(text: &str, notifier: &Notifier) -> String {
         .or_else(|| device::route(&req.method, &req.params, notifier))
         .or_else(|| ui_events::route(&req.method, &req.params, notifier))
         .or_else(|| readers::route(&req.method, &req.params, notifier))
-        .or_else(|| profiles::route(&req.method, &req.params, notifier));
+        .or_else(|| profiles::route(&req.method, &req.params, notifier))
+        .or_else(|| backup::route(&req.method, &req.params));
     let outcome: Option<Result<Value, String>> = routed.or_else(|| match req.method.as_str() {
         "systems" => Some(Ok(fixtures::systems_response(&req.params))),
         "launchers" => Some(Ok(fixtures::launchers_response())),
@@ -590,6 +591,20 @@ mod tests {
     }
 
     #[test]
+    fn a_live_browse_without_a_path_lists_the_roots() {
+        let req = r#"{"jsonrpc":"2.0","id":"1","method":"media.browse","params":{"live":true}}"#;
+        let resp = parse(&dispatch(req));
+        let entries = resp["result"]["entries"].as_array().expect("array");
+        let paths: Vec<&str> = entries
+            .iter()
+            .map(|entry| entry["path"].as_str().expect("a path"))
+            .collect();
+        assert_eq!(paths, ["/media/fat", "/media/usb0"]);
+        assert!(entries.iter().all(|entry| entry["type"] == "root"));
+        assert_eq!(entries[0]["name"], "fat");
+    }
+
+    #[test]
     fn media_browse_filters_and_pages_favorites() {
         let first = parse(&dispatch(
             r#"{"jsonrpc":"2.0","id":"1","method":"media.browse","params":{"path":"/games","maxResults":2,"tags":["user:favorite"]}}"#,
@@ -993,6 +1008,19 @@ mod tests {
             r#"{"jsonrpc":"2.0","id":"6","method":"media.active","params":{"slot":"background"}}"#,
         ));
         assert!(idle["result"].is_null());
+    }
+
+    #[tokio::test]
+    async fn media_levels_subscribe_answers_null() {
+        for enabled in [true, false] {
+            let req = serde_json::json!({
+                "jsonrpc": "2.0", "id": "1", "method": "media.levels.subscribe",
+                "params": { "enabled": enabled },
+            });
+            let resp = parse(&dispatch(&req.to_string()));
+            assert!(resp["error"].is_null());
+            assert!(resp["result"].is_null());
+        }
     }
 
     #[test]

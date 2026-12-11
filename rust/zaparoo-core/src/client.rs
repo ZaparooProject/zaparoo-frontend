@@ -20,24 +20,25 @@ use crate::device::{BluetoothDeviceParams, BluetoothScanParams, BluetoothState, 
 use crate::media_types::{
     ActiveMediaInfo, AuthLinkStatus, AuthStatusResult, BackupRemoteListResult,
     BackupRemoteRestoreResult, BackupRemoteRunResult, BackupStatusResponse, HealthResult,
-    LaunchersResult, LogDownloadResult, MediaActiveImageParams, MediaActiveParams,
-    MediaAssetParams, MediaAssetResult, MediaBrowseIndexParams, MediaBrowseIndexResult,
-    MediaBrowseParams, MediaBrowseResult, MediaControlParams, MediaHistoryLatestResult,
-    MediaHistoryParams, MediaHistoryResult, MediaHistoryTopParams, MediaHistoryTopResult,
-    MediaImageParams, MediaImageResult, MediaIndexParams, MediaLookupParams, MediaLookupResult,
-    MediaMetaParams, MediaMetaResult, MediaMetaUpdateParams, MediaRecommendedParams,
-    MediaRecommendedResult, MediaResult, MediaScrapeParams, MediaSearchParams, MediaSearchResult,
-    MediaSimilarParams, MediaSimilarResult, MediaTagsParams, MediaTagsResult,
-    MediaTagsUpdateParams, MediaTagsUpdateResult, MediaVersionsParams, MediaVersionsResult,
-    OnlineStatusResult, PairStartResult, PlaylistsUpdateParams, ReadersResult, ReadersWriteParams,
+    LaunchersResult, LocalBackup, LocalBackupListItem, LogDownloadResult, MediaActiveImageParams,
+    MediaActiveParams, MediaAssetParams, MediaAssetResult, MediaBrowseIndexParams,
+    MediaBrowseIndexResult, MediaBrowseParams, MediaBrowseResult, MediaControlParams,
+    MediaHistoryLatestResult, MediaHistoryParams, MediaHistoryResult, MediaHistoryTopParams,
+    MediaHistoryTopResult, MediaImageParams, MediaImageResult, MediaIndexParams, MediaLevels,
+    MediaLevelsSubscribeParams, MediaLookupParams, MediaLookupResult, MediaMetaParams,
+    MediaMetaResult, MediaMetaUpdateParams, MediaRecommendedParams, MediaRecommendedResult,
+    MediaResult, MediaScrapeParams, MediaSearchParams, MediaSearchResult, MediaSimilarParams,
+    MediaSimilarResult, MediaTagsParams, MediaTagsResult, MediaTagsUpdateParams,
+    MediaTagsUpdateResult, MediaVersionsParams, MediaVersionsResult, OnlineStatusResult,
+    PairStartResult, PlaylistsUpdateParams, ReadersResult, ReadersWriteParams,
     RemoteActivityResult, RunParams, ScrapersResult, ScrapingStatusResponse, SettingsResult,
     SystemsParams, SystemsResult, TokensHistoryResult, TokensResult, UpdateSettingsParams,
     VersionResult,
 };
 use crate::profile_types::{
-    ActiveProfile, ClientsResult, NewProfileParams, PlaytimeLimits, Profile, ProfilesResult,
-    SwitchProfileParams, UpdatePlaytimeLimitsParams, UpdateProfileParams, VerifiedProfile,
-    VerifyProfileParams,
+    ActiveProfile, ClientsResult, ExtendPlaytimeParams, KioskState, NewProfileParams,
+    PlaytimeLimits, PlaytimeStatus, Profile, ProfilesResult, SwitchProfileParams,
+    UpdatePlaytimeLimitsParams, UpdateProfileParams, VerifiedProfile, VerifyProfileParams,
 };
 use crate::readers_types::{
     DriversResult, MappingsResult, NewMappingParams, PortsResult, TokenResolution,
@@ -161,6 +162,10 @@ struct RpcResponse {
 /// The wire category (`error.data.category`) meaning the launch stopped for
 /// something the user can act on. See `ClientError::is_launch_repair`.
 const LAUNCH_REPAIR_CATEGORY: &str = "launch_repair";
+/// JSON-RPC's "method not found" error code.
+const METHOD_NOT_FOUND: i64 = -32601;
+/// The visualizer's level push, routed to `Client::subscribe_levels`.
+const MEDIA_LEVELS: &str = "media.levels";
 /// Core's `error.data.category` for a request refused because something
 /// else holds what it needs.
 const BUSY_CATEGORY: &str = "busy";
@@ -206,6 +211,8 @@ struct RpcErrorData {
 
 #[derive(Debug, Deserialize, Clone)]
 struct RpcError {
+    #[serde(default)]
+    code: Option<i64>,
     message: String,
     #[serde(default)]
     data: Option<RpcErrorData>,
@@ -227,6 +234,8 @@ pub struct ClientError {
     /// inline `HashMap` would make every `Result<_, ClientError>` carry its
     /// size whether or not this field is ever set.
     pub params: Option<Box<HashMap<String, String>>>,
+    /// The JSON-RPC `error.code`, when Core answered with one.
+    code: Option<i64>,
     /// The request never got an answer because there was no live link:
     /// not connected, or the session ended while it waited. Retrying once
     /// Core is connected again can succeed; nothing Core said applies.
@@ -240,6 +249,7 @@ impl ClientError {
             category: None,
             reason: None,
             params: None,
+            code: None,
             transport: false,
         }
     }
@@ -262,6 +272,7 @@ impl ClientError {
             category: data.category,
             reason: data.reason,
             params: data.params.map(Box::new),
+            code: err.code,
             transport: false,
         }
     }
@@ -270,6 +281,13 @@ impl ClientError {
     /// not an answer from Core.
     pub fn is_transport(&self) -> bool {
         self.transport
+    }
+
+    /// Whether Core answered that it has no such method: a Core older than
+    /// the method. A reply Core sent but this client could not read is
+    /// not this.
+    pub fn is_method_not_found(&self) -> bool {
+        self.code == Some(METHOD_NOT_FOUND)
     }
 
     /// Whether Core refused this because something else holds what the
@@ -359,6 +377,7 @@ fn handle_incoming(
     resp: RpcResponse,
     pending: &PendingMap,
     notifications: &broadcast::Sender<Notification>,
+    levels: &watch::Sender<MediaLevels>,
 ) {
     if let Some(id) = resp.id {
         let sender = pending.lock().unwrap().remove(&id);
@@ -371,6 +390,15 @@ fn handle_incoming(
             let _ = tx.send(result);
         }
     } else if let Some(method) = resp.method {
+        // Levels arrive about 30 times a second per playing slot. They go
+        // to their own channel, read at the visualizer's own pace, so they
+        // never crowd the notification stream or lag its receivers.
+        if method == MEDIA_LEVELS {
+            if let Some(params) = resp.params.as_ref() {
+                levels.send_if_modified(|current| current.apply(params));
+            }
+            return;
+        }
         let _ = notifications.send(Notification {
             method,
             params: resp.params.unwrap_or(Value::Null),
@@ -392,6 +420,7 @@ async fn serve_session(
     mut outgoing: mpsc::UnboundedReceiver<String>,
     pending: &PendingMap,
     notifications: &broadcast::Sender<Notification>,
+    levels: &watch::Sender<MediaLevels>,
 ) -> SessionEnd {
     let (mut write, mut read) = socket.split();
     loop {
@@ -425,7 +454,7 @@ async fn serve_session(
                             if current.as_ref() == Some(transport)
                                 && !target.has_changed().unwrap_or(true)
                             {
-                                handle_incoming(response, pending, notifications);
+                                handle_incoming(response, pending, notifications, levels);
                             }
                         }
                     }
@@ -528,6 +557,8 @@ pub struct Client {
     tx: OutboundSlot,
     pending: PendingMap,
     notifications: broadcast::Sender<Notification>,
+    /// The latest `media.levels` of each slot, kept off `notifications`.
+    levels: Arc<watch::Sender<MediaLevels>>,
     pub connection: Arc<watch::Sender<ConnectionState>>,
     transport: watch::Sender<Option<Transport>>,
 }
@@ -546,6 +577,10 @@ impl Client {
         Self::with_optional_transport(None, runtime)
     }
 
+    #[allow(
+        clippy::too_many_lines,
+        reason = "one connection task that owns every channel a session feeds"
+    )]
     fn with_optional_transport(
         transport: Option<Transport>,
         runtime: &tokio::runtime::Handle,
@@ -560,11 +595,14 @@ impl Client {
         let tx_slot_clone = tx_slot.clone();
         let (notification_tx, _) = broadcast::channel(64);
         let notification_tx_clone = notification_tx.clone();
+        let levels = Arc::new(watch::channel(MediaLevels::default()).0);
+        let levels_clone = levels.clone();
 
         let client = Arc::new(Self {
             tx: tx_slot,
             pending,
             notifications: notification_tx,
+            levels,
             connection: connection_arc,
             transport: transport_tx,
         });
@@ -651,9 +689,11 @@ impl Client {
 
                         let ended = serve_session(
                             ws_stream, &transport, &mut transport_rx, msg_rx,
-                            &pending_clone, &notification_tx_clone,
+                            &pending_clone, &notification_tx_clone, &levels_clone,
                         ).await;
                         teardown_session(&tx_slot_clone, &pending_clone);
+                        // A subscription ends with its connection.
+                        levels_clone.send_replace(MediaLevels::default());
                         match ended {
                             SessionEnd::Replaced => continue,
                             SessionEnd::Closed => return,
@@ -691,6 +731,7 @@ impl Client {
                 return false;
             }
             teardown_session(&self.tx, &self.pending);
+            self.levels.send_replace(MediaLevels::default());
             self.connection.send_if_modified(|state| {
                 if matches!(state, ConnectionState::Connected) {
                     *state = ConnectionState::Reconnecting;
@@ -719,6 +760,13 @@ impl Client {
 
     pub fn subscribe_notifications(&self) -> broadcast::Receiver<Notification> {
         self.notifications.subscribe()
+    }
+
+    /// The latest `media.levels` of each slot. Core sends them only to a
+    /// connection that asked (`media_levels_subscribe`); they reset to
+    /// silence when the connection ends.
+    pub fn subscribe_levels(&self) -> watch::Receiver<MediaLevels> {
+        self.levels.subscribe()
     }
 
     async fn call<P: Serialize>(&self, method: &str, params: &P) -> Result<Value, ClientError> {
@@ -922,6 +970,38 @@ impl Client {
         struct P {}
         let val = self.call("settings.backup.status", &P {}).await?;
         serde_json::from_value(val).map_err(|e| ClientError::plain(e.to_string()))
+    }
+
+    /// This device's local backup ZIPs, metadata only.
+    pub async fn settings_backup_list(&self) -> Result<Vec<LocalBackupListItem>, ClientError> {
+        #[derive(Serialize)]
+        struct P {}
+        let val = self.call("settings.backup.list", &P {}).await?;
+        // A list with nothing in it may come back as null.
+        if val.is_null() {
+            return Ok(Vec::new());
+        }
+        serde_json::from_value(val).map_err(|e| ClientError::plain(e.to_string()))
+    }
+
+    /// One local backup's manifest, read without hashing its payloads.
+    pub async fn settings_backup_inspect(&self, name: &str) -> Result<LocalBackup, ClientError> {
+        #[derive(Serialize)]
+        struct P<'a> {
+            name: &'a str,
+        }
+        let val = self.call("settings.backup.inspect", &P { name }).await?;
+        serde_json::from_value(val).map_err(|e| ClientError::plain(e.to_string()))
+    }
+
+    /// Delete one local backup ZIP.
+    pub async fn settings_backup_delete(&self, name: &str) -> Result<(), ClientError> {
+        #[derive(Serialize)]
+        struct P<'a> {
+            name: &'a str,
+        }
+        self.call("settings.backup.delete", &P { name }).await?;
+        Ok(())
     }
 
     /// Back up this device to the cloud now, outside its schedule.
@@ -1363,6 +1443,18 @@ impl Client {
         Ok(())
     }
 
+    /// Turn the `media.levels` push on or off for this connection
+    /// (`media.levels.subscribe`). A Core without it answers method not
+    /// found (`ClientError::is_method_not_found`).
+    pub async fn media_levels_subscribe(&self, enabled: bool) -> Result<(), ClientError> {
+        self.call(
+            "media.levels.subscribe",
+            &MediaLevelsSubscribeParams { enabled },
+        )
+        .await?;
+        Ok(())
+    }
+
     /// Shuffle an open playlist or change its repeat mode
     /// (`playlists.update`). The new state arrives as `playlists.changed`.
     pub async fn playlists_update(&self, params: PlaylistsUpdateParams) -> Result<(), ClientError> {
@@ -1543,6 +1635,15 @@ impl Client {
         serde_json::from_value(val).map_err(|e| ClientError::plain(e.to_string()))
     }
 
+    /// The kiosk lock. A Core without kiosk mode answers with an error,
+    /// which callers read as off.
+    pub async fn kiosk(&self) -> Result<KioskState, ClientError> {
+        #[derive(Serialize)]
+        struct P {}
+        let val = self.call("kiosk", &P {}).await?;
+        serde_json::from_value(val).map_err(|e| ClientError::plain(e.to_string()))
+    }
+
     pub async fn profiles_switch(&self, params: SwitchProfileParams) -> Result<(), ClientError> {
         self.call("profiles.switch", &params).await?;
         Ok(())
@@ -1616,6 +1717,21 @@ impl Client {
     ) -> Result<(), ClientError> {
         self.call("settings.playtime.limits.update", &params)
             .await?;
+        Ok(())
+    }
+
+    /// Where playtime stands now: time left, and any extra time.
+    pub async fn playtime(&self) -> Result<PlaytimeStatus, ClientError> {
+        #[derive(Serialize)]
+        struct P {}
+        let val = self.call("playtime", &P {}).await?;
+        serde_json::from_value(val).map_err(|e| ClientError::plain(e.to_string()))
+    }
+
+    /// Grant extra time to the session being limited now. Core answers
+    /// with what it granted; the caller refetches `playtime` for the rest.
+    pub async fn playtime_extend(&self, params: ExtendPlaytimeParams) -> Result<(), ClientError> {
+        self.call("playtime.extend", &params).await?;
         Ok(())
     }
 
@@ -1721,6 +1837,7 @@ mod tests {
                     outgoing_rx,
                     &pending,
                     &notifications,
+                    &watch::channel(MediaLevels::default()).0,
                 )
                 .await
             });
@@ -1743,6 +1860,7 @@ mod tests {
             tx: Arc::new(Mutex::new(None)),
             pending: PendingMap::default(),
             notifications: notifications.clone(),
+            levels: Arc::new(watch::channel(MediaLevels::default()).0),
             connection: Arc::new(watch::channel(ConnectionState::Connecting).0),
             transport: watch::channel(None).0,
         };
@@ -1766,11 +1884,53 @@ mod tests {
             "id": "refused", "error": {"message": "not allowed"}
         }))
         .unwrap();
-        handle_incoming(response, &pending, &notifications);
+        handle_incoming(
+            response,
+            &pending,
+            &notifications,
+            &watch::channel(MediaLevels::default()).0,
+        );
         assert!(
             !rx.await.unwrap().unwrap_err().is_transport(),
             "Core's own refusal"
         );
+    }
+
+    /// Levels skip the notification stream: a burst of them must not lag
+    /// the stores that fold every other push.
+    #[test]
+    #[allow(clippy::unwrap_used, reason = "test constructs known-good JSON")]
+    fn levels_go_to_their_own_channel() {
+        let pending = PendingMap::default();
+        let (notifications, mut rx) = broadcast::channel(1);
+        let (levels, levels_rx) = watch::channel(MediaLevels::default());
+        let push = |method: &str, params: Value| -> RpcResponse {
+            serde_json::from_value(serde_json::json!({
+                "jsonrpc": "2.0", "method": method, "params": params
+            }))
+            .unwrap()
+        };
+        for _ in 0..3 {
+            handle_incoming(
+                push(
+                    "media.levels",
+                    serde_json::json!({"slot": "background", "peak": 0.5, "bands": [0.25]}),
+                ),
+                &pending,
+                &notifications,
+                &levels,
+            );
+        }
+        assert!(rx.try_recv().is_err(), "no level reached the stream");
+        assert_eq!(levels_rx.borrow().background.seq, 3);
+        assert!((levels_rx.borrow().background.bands[0] - 0.25).abs() < f32::EPSILON);
+        handle_incoming(
+            push("media.started", serde_json::json!({"slot": "background"})),
+            &pending,
+            &notifications,
+            &levels,
+        );
+        assert_eq!(rx.try_recv().unwrap().method, "media.started");
     }
 
     #[allow(clippy::unwrap_used, reason = "test constructs known-good JSON")]
@@ -1807,6 +1967,21 @@ mod tests {
             err.message,
             "this launcher's plugin for this system is not installed"
         );
+    }
+
+    #[test]
+    fn only_core_s_method_not_found_code_reads_as_an_unknown_method() {
+        let err = error_from(&serde_json::json!({
+            "code": -32601,
+            "message": "method not found",
+        }));
+        assert!(err.is_method_not_found());
+        let err = error_from(&serde_json::json!({
+            "code": -32603,
+            "message": "internal error",
+        }));
+        assert!(!err.is_method_not_found());
+        assert!(!ClientError::plain("bad reply").is_method_not_found());
     }
 
     #[test]
@@ -1963,6 +2138,7 @@ mod tests {
             notifications,
             connection: Arc::new(connection),
             transport: watch::channel(None).0,
+            levels: Arc::new(watch::channel(MediaLevels::default()).0),
         });
         let barrier = Arc::new(tokio::sync::Barrier::new(2));
 
@@ -2002,6 +2178,7 @@ mod tests {
             notifications,
             connection: Arc::new(connection),
             transport: watch::channel(None).0,
+            levels: Arc::new(watch::channel(MediaLevels::default()).0),
         };
         (client, msg_rx, pending)
     }

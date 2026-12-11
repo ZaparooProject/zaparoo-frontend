@@ -8295,7 +8295,7 @@ fn about_starts_at_top_only_on_fresh_entry_and_back_keeps_settings_focus() {
         shared.persist.active_screen = "about".into();
         shared.persist.about_scroll_milli = 725;
     }
-    crate::restore_core_independent(&ctx, &app);
+    assert!(crate::restore_core_independent(&ctx, &app));
     settle(&window);
     assert_eq!(app.global::<crate::AboutView>().get_scroll_milli(), 725);
     crate::router::enter_about(&ctx, &app, EntryMode::Fresh);
@@ -11972,11 +11972,14 @@ fn the_hubs_more_chip_holds_quit_and_backing_out_returns_to_it() {
     crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 1280.0, 720.0, false));
     settle(&window);
     assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Hub);
-    assert_eq!(crate::page_bar::chip_ids(&app), ["hub_add", "more"]);
+    assert_eq!(
+        crate::page_bar::chip_ids(&app),
+        ["hub_search", "hub_add", "more"]
+    );
     let bar = app.global::<crate::PageBar>();
     let overlays = app.global::<crate::Overlays>();
     crate::router::handle_action(&ctx, &app, "page_menu");
-    crate::router::handle_action(&ctx, &app, "right");
+    crate::router::handle_action(&ctx, &app, "left");
     crate::router::handle_action(&ctx, &app, "accept");
     assert!(overlays.get_list_open());
     assert_eq!(overlays.get_list_title(), "title:more");
@@ -11989,7 +11992,7 @@ fn the_hubs_more_chip_holds_quit_and_backing_out_returns_to_it() {
     crate::router::handle_action(&ctx, &app, "cancel");
     assert!(!overlays.get_list_open());
     assert!(bar.get_focused());
-    assert_eq!(bar.get_index(), 1);
+    assert_eq!(bar.get_index(), 2);
     // Quit still asks first.
     crate::router::handle_action(&ctx, &app, "accept");
     crate::router::handle_action(&ctx, &app, "up");
@@ -11997,6 +12000,28 @@ fn the_hubs_more_chip_holds_quit_and_backing_out_returns_to_it() {
     advance(zaparoo_app::input::PRESS_FEEDBACK_MS + 10);
     assert!(overlays.get_dialog_open());
     assert_eq!(overlays.get_dialog_kind(), DialogKind::QuitConfirm);
+}
+
+#[test]
+fn menu_then_accept_on_the_hub_opens_search_and_back_returns() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 1280.0, 720.0, false));
+    settle(&window);
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    crate::router::lock(&ctx.shared).persist.search.query = "stale".into();
+    crate::router::handle_action(&ctx, &app, "page_menu");
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Search);
+    // A fresh search, as the Search tile opens it.
+    assert_eq!(app.global::<crate::SearchView>().get_before(), "");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
 }
 
 #[test]
@@ -13040,66 +13065,187 @@ fn a_launch_refills_a_browse_list_only_when_it_holds_a_multi_disc_folder() {
     assert_eq!(crate::router::lock(&ctx.shared).games.ticket, ticket + 1);
 }
 
+/// One of Core's live browse entries.
+fn live_entry(
+    kind: &str,
+    path: &str,
+    name: &str,
+    script: &str,
+) -> zaparoo_core::media_types::BrowseEntry {
+    zaparoo_core::media_types::BrowseEntry {
+        name: name.into(),
+        path: path.into(),
+        entry_type: kind.into(),
+        zap_script: script.into(),
+        ..Default::default()
+    }
+}
+
+/// Core's live browse roots: the SD card and one USB drive.
+fn live_roots() -> zaparoo_core::media_types::MediaBrowseResult {
+    zaparoo_core::media_types::MediaBrowseResult {
+        entries: vec![
+            live_entry("root", "/media/fat", "fat", ""),
+            live_entry("root", "/media/usb0", "usb0", ""),
+        ],
+        total_dirs: Some(2),
+        ..Default::default()
+    }
+}
+
+/// One live page of `dir`.
+fn live_page(
+    dir: &str,
+    entries: Vec<zaparoo_core::media_types::BrowseEntry>,
+) -> zaparoo_core::media_types::MediaBrowseResult {
+    let dirs = entries
+        .iter()
+        .filter(|entry| entry.entry_type == "directory")
+        .count();
+    zaparoo_core::media_types::MediaBrowseResult {
+        path: dir.into(),
+        total_files: u32::try_from(entries.len() - dirs).unwrap_or(0),
+        total_dirs: Some(u32::try_from(dirs).unwrap_or(0)),
+        entries,
+        ..Default::default()
+    }
+}
+
+fn list_names(app: &App) -> Vec<String> {
+    app.global::<crate::FileBrowserView>()
+        .get_list_rows()
+        .iter()
+        .map(|c| c.name.to_string())
+        .collect()
+}
+
 #[test]
 #[allow(
     clippy::expect_used,
     clippy::too_many_lines,
-    reason = "one walk from Add item to a placed live folder tile, failing fast on a missing row"
+    reason = "one walk from Add item through Core's folders to a pinned file and folder, failing fast on a missing row"
 )]
-fn add_item_picks_a_folder_from_disk_for_a_live_folder_tile() {
+fn add_item_browses_core_and_pins_a_file_or_a_folder() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, window) = boot();
-    let (_runtime, mut ctx) = offline_ctx();
-    // Folders are picked where the frontend shares Core's disk.
-    ctx.is_mister = true;
+    let (_runtime, ctx) = offline_ctx();
     crate::sizing::apply_scene(
         &app,
         crate::sizing::Scene::of(&app, f64::from(W), f64::from(H), false),
     );
-    let root = std::env::temp_dir().join(format!("zaparoo-live-pick-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
-    std::fs::create_dir_all(root.join("_RA_Cores")).expect("folder");
-    std::fs::create_dir_all(root.join("_Arcade")).expect("folder");
-    std::fs::write(root.join("menu.rbf"), b"x").expect("file");
     hub_with_saved_search(&ctx, &app);
     let shell = app.global::<Shell>();
+    let view = app.global::<crate::FileBrowserView>();
     settle(&window);
+    let script = "**launch.rbf:/media/fat/menu.rbf";
+    let fat = || {
+        live_page(
+            "/media/fat",
+            vec![
+                live_entry("directory", "/media/fat/_Arcade", "_Arcade", ""),
+                live_entry("directory", "/media/fat/_RA_Cores", "_RA_Cores", ""),
+                live_entry("media", "/media/fat/menu.rbf", "menu", script),
+            ],
+        )
+    };
 
     crate::hub::add_picked(&ctx, &app, zaparoo_app::hub::CUSTOM_FOLDER_ENTRY);
-    assert!(
-        shell.get_transitioning(),
-        "the folder read is a deferred route"
+    assert!(shell.get_transitioning(), "Core's read is a deferred route");
+    crate::file_browser::land_core_now(
+        &ctx,
+        &app,
+        &live_roots(),
+        Some(("/media/fat", Some(&fat()))),
+        "",
     );
-    let fat = root.to_string_lossy().into_owned();
-    crate::file_browser::land_now(&ctx, &app, Some(&fat), "");
     settle(&window);
     assert_eq!(shell.get_active_screen(), Screen::FileBrowser);
-    let view = app.global::<crate::FileBrowserView>();
     assert_eq!(view.get_mode(), crate::FileBrowserMode::Plain);
     assert!(!view.get_has_menu());
-    let names: Vec<String> = view
-        .get_list_rows()
-        .iter()
-        .map(|c| c.name.to_string())
-        .collect();
+    assert_eq!(view.get_title(), "fat");
     assert_eq!(
-        names,
-        ["Add this folder", "_Arcade/", "_RA_Cores/"],
-        "the pick row, then folders only"
+        list_names(&app),
+        ["Add this folder", "_Arcade/", "_RA_Cores/", "menu"],
+        "the pick row, then Core's folders and files"
     );
-    assert!(view.get_focused_picks());
     assert_eq!(
         crate::router::lock(&ctx.shared).persist.file_browser.mode,
         "folders"
     );
 
-    // Into a folder, then pick it.
+    // A file: a zapscript tile at Add item's cell, armed for Move.
+    for _ in 0..3 {
+        crate::router::handle_action(&ctx, &app, "down");
+    }
+    assert!(view.get_focused_picks());
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        let tile = shared
+            .hub
+            .layout
+            .visible()
+            .find(|item| item.kind_raw == "zapscript")
+            .expect("the file's tile");
+        assert_eq!(tile.path, "/media/fat/menu.rbf");
+        assert_eq!(tile.script, script);
+        assert_eq!(tile.name, "menu");
+        assert!(tile.system.is_empty());
+        assert!(shared.hub.move_armed(), "handed to the user to carry");
+    }
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert!(!crate::router::lock(&ctx.shared).hub.move_armed());
+
+    // The same file again: no second tile.
+    crate::hub::add_picked(&ctx, &app, zaparoo_app::hub::CUSTOM_FOLDER_ENTRY);
+    crate::file_browser::land_core_now(
+        &ctx,
+        &app,
+        &live_roots(),
+        Some(("/media/fat", Some(&fat()))),
+        "/media/fat/menu.rbf",
+    );
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        let tiles = shared
+            .hub
+            .layout
+            .visible()
+            .filter(|item| item.kind_raw == "zapscript")
+            .count();
+        assert_eq!(tiles, 1);
+        assert!(!shared.hub.move_armed(), "focused, not carried");
+    }
+
+    // A folder: into it, then pick it for a live folder tile.
+    crate::hub::add_picked(&ctx, &app, zaparoo_app::hub::CUSTOM_FOLDER_ENTRY);
+    crate::file_browser::land_core_now(
+        &ctx,
+        &app,
+        &live_roots(),
+        Some(("/media/fat", Some(&fat()))),
+        "",
+    );
     crate::router::handle_action(&ctx, &app, "down");
     crate::router::handle_action(&ctx, &app, "down");
     crate::router::handle_action(&ctx, &app, "accept");
-    let cores = root.join("_RA_Cores").to_string_lossy().into_owned();
-    crate::file_browser::land_now(&ctx, &app, Some(&cores), "");
+    assert!(shell.get_transitioning());
+    let cores = "/media/fat/_RA_Cores";
+    crate::file_browser::land_core_now(
+        &ctx,
+        &app,
+        &live_roots(),
+        Some((cores, Some(&live_page(cores, Vec::new())))),
+        "",
+    );
     assert_eq!(view.get_title(), "_RA_Cores");
+    assert_eq!(list_names(&app), ["Add this folder"]);
     crate::router::handle_action(&ctx, &app, "accept");
     settle(&window);
     assert_eq!(shell.get_active_screen(), Screen::Hub);
@@ -13112,37 +13258,67 @@ fn add_item_picks_a_folder_from_disk_for_a_live_folder_tile() {
             .find(|item| item.is_live_folder())
             .expect("the live folder tile");
         assert_eq!(tile.path, cores);
-        assert!(tile.system.is_empty());
-        let entry = shared
-            .hub
-            .entries
-            .iter()
-            .find(|entry| entry.live)
-            .expect("its entry");
-        assert_eq!(entry.name, "_RA_Cores");
-        assert!(shared.hub.move_armed(), "handed to the user to carry");
+        assert!(shared.hub.move_armed());
     }
+}
 
-    // Back out of an empty pick returns to Add item.
+#[test]
+fn browse_climbs_to_cores_roots_and_shows_cores_errors() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    crate::sizing::apply_scene(
+        &app,
+        crate::sizing::Scene::of(&app, f64::from(W), f64::from(H), false),
+    );
+    hub_with_saved_search(&ctx, &app);
+    let shell = app.global::<Shell>();
+    let view = app.global::<crate::FileBrowserView>();
+    settle(&window);
+
     crate::hub::add_picked(&ctx, &app, zaparoo_app::hub::CUSTOM_FOLDER_ENTRY);
-    crate::file_browser::land_now(&ctx, &app, None, "");
+    crate::file_browser::land_core_now(
+        &ctx,
+        &app,
+        &live_roots(),
+        Some(("/media/fat", Some(&live_page("/media/fat", Vec::new())))),
+        "",
+    );
+    // Back from a root shows Core's roots as Places, on the one it left.
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert!(shell.get_transitioning());
+    crate::file_browser::land_core_now(&ctx, &app, &live_roots(), None, "/media/fat");
+    assert!(view.get_places());
+    assert_eq!(list_names(&app), ["SD card", "USB 0"]);
+    assert_eq!(view.get_current_index(), 0);
+
+    // A folder Core will not list shows the error.
+    crate::router::handle_action(&ctx, &app, "down");
+    crate::router::handle_action(&ctx, &app, "accept");
+    crate::file_browser::land_core_now(&ctx, &app, &live_roots(), Some(("/media/usb0", None)), "");
+    assert_eq!(view.get_state(), crate::ContentState::Error);
+
+    // A Core without roots: an error on Places, and Back returns to Add item.
+    crate::router::handle_action(&ctx, &app, "cancel");
+    crate::file_browser::land_core_now(
+        &ctx,
+        &app,
+        &zaparoo_core::media_types::MediaBrowseResult::default(),
+        None,
+        "",
+    );
     assert!(view.get_places());
     crate::router::handle_action(&ctx, &app, "cancel");
     settle(&window);
     assert_eq!(shell.get_active_screen(), Screen::Hub);
     assert!(app.global::<crate::Overlays>().get_list_open());
-    let _ = std::fs::remove_dir_all(&root);
 }
 
 #[test]
-fn a_folder_pick_restores_on_its_folder_after_a_kill() {
+fn a_browse_restores_on_its_folder_after_a_kill() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, _window) = boot();
     let (_runtime, ctx) = offline_ctx();
-    let root = std::env::temp_dir().join(format!("zaparoo-live-restore-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
-    let _ = std::fs::create_dir_all(root.join("_Favorites"));
-    let dir = root.to_string_lossy().into_owned();
     {
         let mut shared = crate::router::lock(&ctx.shared);
         shared.persist.active_screen = "file-browser".into();
@@ -13152,7 +13328,7 @@ fn a_folder_pick_restores_on_its_folder_after_a_kill() {
                 identity: String::new(),
             },
             mode: "folders".into(),
-            dir: dir.clone(),
+            dir: "/media/fat".into(),
             selected: "_Favorites".into(),
             deck_id: String::new(),
             header_logo: false,
@@ -13160,16 +13336,23 @@ fn a_folder_pick_restores_on_its_folder_after_a_kill() {
     }
     crate::file_browser::restore(&ctx, &app);
     assert!(app.global::<Shell>().get_transitioning());
-    crate::file_browser::land_now(
+    let page = live_page(
+        "/media/fat",
+        vec![
+            live_entry("directory", "/media/fat/_Arcade", "_Arcade", ""),
+            live_entry("directory", "/media/fat/_Favorites", "_Favorites", ""),
+        ],
+    );
+    crate::file_browser::land_core_now(
         &ctx,
         &app,
-        Some(&dir),
-        &root.join("_Favorites").to_string_lossy(),
+        &live_roots(),
+        Some(("/media/fat", Some(&page))),
+        "/media/fat/_Favorites",
     );
     let view = app.global::<crate::FileBrowserView>();
-    assert_eq!(view.get_current_index(), 1, "the folder it was on");
-    assert!(!view.get_has_menu(), "still a folder pick");
-    let _ = std::fs::remove_dir_all(&root);
+    assert_eq!(view.get_current_index(), 2, "the folder it was on");
+    assert!(!view.get_has_menu(), "still a Browse pick");
 }
 
 #[test]
@@ -13485,13 +13668,34 @@ fn core_loaders_and_notices_take_the_header_line() {
 }
 
 /// A background slot with a two-track playlist, the second track playing.
-fn music_state(playing: bool) -> zaparoo_core::store::BackgroundMediaState {
-    use zaparoo_core::media_types::{ActiveMediaInfo, PlaylistItem, PlaylistState};
-    zaparoo_core::store::BackgroundMediaState {
+fn music_state(playing: bool) -> zaparoo_core::store::MusicMediaState {
+    zaparoo_core::store::MusicMediaState {
         seeded: true,
         pushes_playback: false,
+        background: music_slot("background", playing),
+        primary: zaparoo_core::store::SlotMedia::default(),
+    }
+}
+
+/// The same album playing natively on the primary slot, the background
+/// slot idle.
+fn primary_music_state(playing: bool) -> zaparoo_core::store::MusicMediaState {
+    zaparoo_core::store::MusicMediaState {
+        seeded: true,
+        pushes_playback: true,
+        background: zaparoo_core::store::SlotMedia::default(),
+        primary: music_slot("primary", playing),
+    }
+}
+
+/// A slot with a two-track playlist, the second track playing.
+fn music_slot(slot: &str, playing: bool) -> zaparoo_core::store::SlotMedia {
+    use zaparoo_core::media_types::{ActiveMediaInfo, PlaylistItem, PlaylistState};
+    zaparoo_core::store::SlotMedia {
         track: Some(ActiveMediaInfo {
-            slot: "background".into(),
+            slot: slot.into(),
+            system_id: "Audio".into(),
+            launcher_id: "native-audio".into(),
             media_path: "/m/2.mp3".into(),
             media_name: "Two".into(),
             playback_state: if playing { "playing" } else { "paused" }.into(),
@@ -13507,7 +13711,7 @@ fn music_state(playing: bool) -> zaparoo_core::store::BackgroundMediaState {
         playlist: Some(std::sync::Arc::new(PlaylistState {
             id: "/m".into(),
             name: "Mix".into(),
-            slot: "background".into(),
+            slot: slot.into(),
             repeat: "all".into(),
             items: vec![
                 PlaylistItem {
@@ -13555,6 +13759,61 @@ fn a_pinned_music_tile_returns_to_the_hub() {
     );
 }
 
+/// An album or audio CD starting on the primary slot opens the player
+/// from the Hub, shows its tags, and controls that slot.
+#[test]
+fn music_starting_on_the_primary_slot_opens_the_player() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    // Background music already heard: it does not take the screen.
+    crate::music::media_changed(&ctx, &app, music_state(true));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+
+    let mut state = primary_music_state(true);
+    if let Some(track) = state.primary.track.as_mut() {
+        track.track = Some(zaparoo_core::media_types::TrackInfo {
+            title: "Track Two".into(),
+            artist: "The Band".into(),
+            album: "Disc".into(),
+            ..zaparoo_core::media_types::TrackInfo::default()
+        });
+    }
+    crate::music::media_changed(&ctx, &app, state.clone());
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Music);
+    let view = app.global::<crate::MusicView>();
+    assert!(view.get_primary(), "the primary slot is the one shown");
+    assert_eq!(view.get_title(), "Track Two");
+    assert_eq!(view.get_artist(), "The Band");
+    assert_eq!(view.get_album(), "Disc");
+    assert_eq!(view.get_playback(), crate::PlaybackState::Playing);
+
+    // The visualizer's bars are a fixed row, down until Core's feed speaks.
+    assert_eq!(Model::row_count(&view.get_levels()), 16);
+    assert!(!view.get_visualizer_on());
+    assert_eq!(view.get_visualizer_style(), crate::VisualizerStyle::Bars);
+    crate::music::page_action(&ctx, &app, "music_visualizer_style", true);
+    assert_eq!(view.get_visualizer_style(), crate::VisualizerStyle::Mirror);
+    crate::music::page_action(&ctx, &app, "music_visualizer", true);
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        assert!(!shared.persist.settings.music_visualizer);
+        assert_eq!(shared.persist.settings.music_visualizer_style, "mirror");
+    }
+
+    // A later answer about the same album does not reopen anything; the
+    // player stays on the primary slot while it plays.
+    crate::music::media_changed(&ctx, &app, state);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Music);
+    assert!(view.get_primary());
+}
+
 /// The background slot drives the player and the header's music note; the
 /// focus walks the transport row into the playlist and back.
 #[test]
@@ -13564,7 +13823,7 @@ fn the_player_follows_the_background_slot_and_walks_into_the_playlist() {
     let (_runtime, ctx) = offline_ctx();
     app.global::<crate::Motion>().set_enabled(false);
     crate::music::enter(&ctx, &app);
-    crate::music::background_changed(&ctx, &app, music_state(true));
+    crate::music::media_changed(&ctx, &app, music_state(true));
     settle(&window);
     let view = app.global::<crate::MusicView>();
     assert!(view.get_has_track());
@@ -13620,17 +13879,17 @@ fn the_player_follows_the_background_slot_and_walks_into_the_playlist() {
 
     // The marker follows the track when only the playlist index changes.
     let mut first = music_state(true);
-    if let Some(list) = first.playlist.as_mut() {
+    if let Some(list) = first.background.playlist.as_mut() {
         std::sync::Arc::make_mut(list).index = 0;
     }
-    crate::music::background_changed(&ctx, &app, first);
+    crate::music::media_changed(&ctx, &app, first);
     let marked: Vec<bool> = view.get_list_rows().iter().map(|r| r.now_playing).collect();
     assert_eq!(
         marked,
         vec![true, false],
         "the marker moved to the new track"
     );
-    crate::music::background_changed(&ctx, &app, music_state(true));
+    crate::music::media_changed(&ctx, &app, music_state(true));
 
     // Back returns to the player with its control kept.
     crate::router::handle_action(&ctx, &app, "cancel");
@@ -13638,7 +13897,7 @@ fn the_player_follows_the_background_slot_and_walks_into_the_playlist() {
     assert_eq!(view.get_control_index(), 2);
 
     // Pausing shows at once and clears the header's note.
-    crate::music::background_changed(&ctx, &app, music_state(false));
+    crate::music::media_changed(&ctx, &app, music_state(false));
     assert_eq!(view.get_playback(), crate::PlaybackState::Paused);
     assert!(!app.global::<Shell>().get_music_playing());
 }
@@ -13713,7 +13972,7 @@ fn a_track_change_updates_the_card() {
     app.global::<crate::Motion>().set_enabled(false);
     crate::music::enter(&ctx, &app);
     let mut state = music_state(true);
-    if let Some(track) = state.track.as_mut() {
+    if let Some(track) = state.background.track.as_mut() {
         track.track = Some(TrackInfo {
             title: "Two".into(),
             artist: "Artist A".into(),
@@ -13721,7 +13980,7 @@ fn a_track_change_updates_the_card() {
             ..TrackInfo::default()
         });
     }
-    crate::music::background_changed(&ctx, &app, state);
+    crate::music::media_changed(&ctx, &app, state);
     settle(&window);
     let view = app.global::<crate::MusicView>();
     assert_eq!(view.get_title(), "Two");
@@ -13731,7 +13990,7 @@ fn a_track_change_updates_the_card() {
 
     // Core moves on to the first item: a new track, a new index.
     let mut next = music_state(true);
-    if let Some(track) = next.track.as_mut() {
+    if let Some(track) = next.background.track.as_mut() {
         track.media_path = "/m/1.mp3".into();
         track.media_name = "One".into();
         track.track = Some(TrackInfo {
@@ -13741,10 +14000,10 @@ fn a_track_change_updates_the_card() {
             ..TrackInfo::default()
         });
     }
-    if let Some(list) = next.playlist.as_mut() {
+    if let Some(list) = next.background.playlist.as_mut() {
         std::sync::Arc::make_mut(list).index = 0;
     }
-    crate::music::background_changed(&ctx, &app, next);
+    crate::music::media_changed(&ctx, &app, next);
     settle(&window);
     assert_eq!(view.get_title(), "One");
     assert_eq!(view.get_artist(), "Artist B");
@@ -13845,7 +14104,7 @@ fn without_a_chip_row_the_menu_list_holds_the_volume_slider() {
     app.global::<crate::Motion>().set_enabled(false);
     crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 352.0, 240.0, false));
     crate::music::enter(&ctx, &app);
-    crate::music::background_changed(&ctx, &app, music_state(true));
+    crate::music::media_changed(&ctx, &app, music_state(true));
     crate::router::lock(&ctx.shared).music_settings_for_test(Some(70));
     settle(&window);
     assert!(!app.global::<Sizing>().get_menu_row());
@@ -13904,7 +14163,7 @@ fn the_volume_chip_opens_the_slider_on_its_own() {
     crate::music::enter(&ctx, &app);
     crate::router::lock(&ctx.shared).music_settings_for_test(Some(70));
     // The chip shows once Core's settings are known, at the next render.
-    crate::music::background_changed(&ctx, &app, music_state(true));
+    crate::music::media_changed(&ctx, &app, music_state(true));
     settle(&window);
     crate::router::handle_action(&ctx, &app, "page_menu");
     let ids = crate::page_bar::chip_ids(&app);
@@ -14603,4 +14862,427 @@ fn pin_message_clears_after_its_own_timeout() {
         crate::PinError::None,
         "the line went back to its hint"
     );
+}
+
+fn picker_profiles() -> Vec<zaparoo_core::profile_types::Profile> {
+    let profile = |id: &str, role: &str, has_pin: bool| zaparoo_core::profile_types::Profile {
+        profile_id: id.into(),
+        name: id.to_uppercase(),
+        role: role.into(),
+        has_pin,
+        ..Default::default()
+    };
+    vec![
+        profile("mum", "admin", true),
+        profile("kid", "member", false),
+        profile("sam", "member", true),
+    ]
+}
+
+/// A fresh start owed the picker: the catalog is in and `begin` has asked
+/// Core who there is. Returns the fetch's ticket.
+fn picker_start(
+    screen: &str,
+) -> (
+    App,
+    tokio::runtime::Runtime,
+    std::sync::Arc<crate::router::Ctx>,
+    u64,
+) {
+    let (app, _window, runtime, ctx) = cold_start(screen);
+    crate::profile_picker::owe(&mut crate::router::lock(&ctx.shared));
+    app.global::<Shell>().set_boot_complete(true);
+    let restore = screen != "hub";
+    crate::profile_picker::begin(&ctx, &app, restore);
+    let ticket = crate::profile_picker::ticket_for_test(&crate::router::lock(&ctx.shared));
+    (app, runtime, ctx, ticket)
+}
+
+fn active(id: &str) -> zaparoo_core::profile_types::ActiveProfile {
+    zaparoo_core::profile_types::ActiveProfile {
+        profile_id: id.into(),
+        name: id.to_uppercase(),
+        ..Default::default()
+    }
+}
+
+fn picker_names(app: &App) -> Vec<String> {
+    let rows = app.global::<crate::ProfilePickerView>().get_list_rows();
+    (0..rows.row_count())
+        .filter_map(|i| rows.row_data(i))
+        .map(|cell| cell.name.to_string())
+        .collect()
+}
+
+/// The curtain lifts onto the picker, focused on the active profile; Back
+/// keeps that profile and lands on the Hub.
+#[test]
+fn a_fresh_start_lifts_the_curtain_onto_the_picker_and_back_lands_on_the_hub() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _runtime, ctx, ticket) = picker_start("hub");
+    let shell = app.global::<Shell>();
+    assert!(shell.get_boot_curtain(), "the curtain waits for Core");
+    crate::router::lock(&ctx.shared).active_profile = Some(active("kid"));
+    crate::profile_picker::landed_for_test(
+        &ctx,
+        &app,
+        ticket,
+        picker_profiles(),
+        Some("kid"),
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    assert!(!shell.get_boot_curtain());
+    assert_eq!(shell.get_active_screen(), Screen::ProfilePicker);
+    assert_eq!(picker_names(&app), ["MUM", "KID", "SAM", "Shared profile"]);
+    let view = app.global::<crate::ProfilePickerView>();
+    assert_eq!(
+        view.get_list_sel(),
+        1,
+        "the cursor starts on the active profile"
+    );
+    let rows = view.get_list_rows();
+    assert_eq!(
+        rows.row_data(1).map(|c| c.tags.to_string()),
+        Some("Active".into())
+    );
+    assert_ne!(
+        crate::router::lock(&ctx.shared).persist.active_screen,
+        "profile-picker",
+        "the picker is never saved as the screen to restore"
+    );
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).active_profile,
+        Some(active("kid")),
+        "Back keeps whoever is active"
+    );
+}
+
+/// A profile without a PIN switches at once and the start carries on once
+/// Core has switched; input waits meanwhile, and a refusal stays on the
+/// picker.
+#[test]
+fn picking_a_profile_switches_then_carries_on() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _runtime, ctx, ticket) = picker_start("hub");
+    crate::profile_picker::landed_for_test(
+        &ctx,
+        &app,
+        ticket,
+        picker_profiles(),
+        None,
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    let shell = app.global::<Shell>();
+    let view = app.global::<crate::ProfilePickerView>();
+    assert_eq!(view.get_list_sel(), 3, "no profile active: the shared row");
+    crate::router::handle_action(&ctx, &app, "up");
+    crate::router::handle_action(&ctx, &app, "up");
+    assert_eq!(view.get_list_sel(), 1);
+    crate::router::handle_action(&ctx, &app, "accept");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert_eq!(
+        shell.get_active_screen(),
+        Screen::ProfilePicker,
+        "input waits for Core's answer"
+    );
+    crate::pin::switch_answered_for_test(&ctx, &app, Err("nope".into()));
+    assert_eq!(shell.get_active_screen(), Screen::ProfilePicker);
+    // The error alert takes the first Accept.
+    crate::router::handle_action(&ctx, &app, "accept");
+    advance(zaparoo_app::input::PRESS_FEEDBACK_MS + 10);
+    assert_eq!(shell.get_active_screen(), Screen::ProfilePicker);
+    crate::router::handle_action(&ctx, &app, "accept");
+    crate::pin::switch_answered_for_test(&ctx, &app, Ok(()));
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+}
+
+/// A profile with a PIN asks for it over the picker; Cancel on the pad
+/// leaves the picker as it was.
+#[test]
+fn a_pin_profile_asks_for_its_pin_over_the_picker() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _runtime, ctx, ticket) = picker_start("hub");
+    crate::profile_picker::landed_for_test(
+        &ctx,
+        &app,
+        ticket,
+        picker_profiles(),
+        Some("kid"),
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    let shell = app.global::<Shell>();
+    crate::router::handle_action(&ctx, &app, "down");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(crate::pin::is_open(&app), "Sam's PIN is asked for");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert!(!crate::pin::is_open(&app));
+    assert_eq!(shell.get_active_screen(), Screen::ProfilePicker);
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(crate::pin::is_open(&app));
+    crate::pin::switch_answered_for_test(&ctx, &app, Ok(()));
+    assert!(!crate::pin::is_open(&app));
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+}
+
+/// The shared row leaves the active profile; a kiosk lock hides it and
+/// the admins.
+#[test]
+fn the_shared_row_leaves_and_a_lock_hides_it_and_the_admins() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _runtime, ctx, ticket) = picker_start("hub");
+    crate::router::lock(&ctx.shared).active_profile = Some(active("kid"));
+    crate::profile_picker::landed_for_test(
+        &ctx,
+        &app,
+        ticket,
+        picker_profiles(),
+        Some("kid"),
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    let shell = app.global::<Shell>();
+    crate::router::handle_action(&ctx, &app, "down");
+    crate::router::handle_action(&ctx, &app, "down");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert_eq!(shell.get_active_screen(), Screen::ProfilePicker);
+    crate::pin::leave_answered_for_test(&ctx, &app, true);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+
+    let locked = zaparoo_core::profile_types::KioskState {
+        state: "locked".into(),
+        settings: Some(zaparoo_core::profile_types::KioskSettings {
+            profile_switching: true,
+        }),
+    };
+    let (app, _runtime, ctx, ticket) = picker_start("hub");
+    crate::profile_picker::landed_for_test(&ctx, &app, ticket, picker_profiles(), None, locked);
+    assert_eq!(picker_names(&app), ["KID", "SAM"]);
+    // Unlocked while open: everyone is back.
+    crate::router::lock(&ctx.shared).kiosk = zaparoo_core::profile_types::KioskState::default();
+    crate::profile_picker::kiosk_changed(&ctx, &app);
+    assert_eq!(picker_names(&app), ["MUM", "KID", "SAM", "Shared profile"]);
+}
+
+/// No profile to pick, or a lock that keeps the active profile: the start
+/// goes on as if the setting were off.
+#[test]
+fn the_picker_is_skipped_without_a_choice() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _runtime, ctx, ticket) = picker_start("hub");
+    crate::profile_picker::landed_for_test(
+        &ctx,
+        &app,
+        ticket,
+        vec![],
+        None,
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert!(!shell.get_boot_curtain());
+
+    let fixed = zaparoo_core::profile_types::KioskState {
+        state: "locked".into(),
+        settings: Some(zaparoo_core::profile_types::KioskSettings {
+            profile_switching: false,
+        }),
+    };
+    let (app, _runtime, ctx, ticket) = picker_start("hub");
+    crate::profile_picker::landed_for_test(&ctx, &app, ticket, picker_profiles(), None, fixed);
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert!(!shell.get_boot_curtain());
+}
+
+/// A desktop start with a saved screen goes there after the pick.
+#[test]
+fn the_saved_screen_comes_back_after_the_pick() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _runtime, ctx, ticket) = picker_start("settings");
+    crate::profile_picker::landed_for_test(
+        &ctx,
+        &app,
+        ticket,
+        picker_profiles(),
+        Some("kid"),
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::ProfilePicker);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+}
+
+/// Core never answers: the Hub shows, and a late answer never puts the
+/// picker over it.
+#[test]
+fn an_unreachable_core_shows_the_hub_and_never_the_picker_later() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _runtime, ctx, ticket) = picker_start("hub");
+    advance(crate::router::RESTORE_TIMEOUT.as_millis() as u64 + 1);
+    let shell = app.global::<Shell>();
+    assert!(!shell.get_boot_curtain());
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    crate::profile_picker::landed_for_test(
+        &ctx,
+        &app,
+        ticket,
+        picker_profiles(),
+        None,
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+
+    // Before the catalog ever came in.
+    let (app, _window, _runtime, ctx) = cold_start("hub");
+    crate::profile_picker::owe(&mut crate::router::lock(&ctx.shared));
+    crate::give_up_boot_restore(&ctx, &app);
+    assert!(!crate::profile_picker::owed(&crate::router::lock(
+        &ctx.shared
+    )));
+    assert!(!app.global::<Shell>().get_boot_curtain());
+}
+
+fn kiosk_locked(profile_switching: bool) -> zaparoo_core::profile_types::KioskState {
+    zaparoo_core::profile_types::KioskState {
+        state: "locked".into(),
+        settings: Some(zaparoo_core::profile_types::KioskSettings { profile_switching }),
+    }
+}
+
+/// A `kiosk.state` or `profiles.active` notification that lands while the
+/// picker's fetch is out is newer than its reply, and wins.
+#[test]
+fn notifications_during_the_fetch_win_over_its_reply() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _runtime, ctx, ticket) = picker_start("hub");
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.kiosk = kiosk_locked(true);
+        shared.kiosk_seq += 1;
+    }
+    crate::router::store_active_profile(&ctx, &app, Some(active("sam")));
+    crate::profile_picker::landed_for_test(
+        &ctx,
+        &app,
+        ticket,
+        picker_profiles(),
+        Some("kid"),
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    assert_eq!(picker_names(&app), ["KID", "SAM"], "the lock still holds");
+    let shared = crate::router::lock(&ctx.shared);
+    assert!(shared.kiosk.is_locked());
+    assert_eq!(shared.active_profile, Some(active("sam")));
+    drop(shared);
+    let view = app.global::<crate::ProfilePickerView>();
+    assert_eq!(
+        view.get_list_sel(),
+        1,
+        "focus is on the newer active profile"
+    );
+    assert_eq!(
+        view.get_list_rows().row_data(1).map(|c| c.tags.to_string()),
+        Some("Active".into()),
+        "the marker is on the same row"
+    );
+}
+
+/// A kiosk state Core could not report skips the picker; a launch policy
+/// that could not be read keeps the profiles but hides Shared profile.
+#[test]
+fn an_unread_lock_skips_the_picker_and_an_unread_policy_hides_shared() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _runtime, ctx, ticket) = picker_start("hub");
+    crate::profile_picker::landed_partly_for_test(
+        &ctx,
+        &app,
+        ticket,
+        picker_profiles(),
+        None,
+        Some(false),
+    );
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert!(!shell.get_boot_curtain());
+
+    let (app, _runtime, ctx, ticket) = picker_start("hub");
+    crate::profile_picker::landed_partly_for_test(
+        &ctx,
+        &app,
+        ticket,
+        picker_profiles(),
+        Some(zaparoo_core::profile_types::KioskState::default()),
+        None,
+    );
+    assert_eq!(picker_names(&app), ["MUM", "KID", "SAM"]);
+}
+
+/// A lock that stops profile switching while the picker is open ends it,
+/// as it would have skipped it at the start.
+#[test]
+fn a_lock_without_switching_ends_the_open_picker() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _runtime, ctx, ticket) = picker_start("hub");
+    crate::profile_picker::landed_for_test(
+        &ctx,
+        &app,
+        ticket,
+        picker_profiles(),
+        Some("kid"),
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::ProfilePicker);
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(false);
+    crate::profile_picker::kiosk_changed(&ctx, &app);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+}
+
+/// Cancel under the curtain while the fetch is out drops the picker: its
+/// late answer never opens it.
+#[test]
+fn cancel_under_the_curtain_retires_the_picker_fetch() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _runtime, ctx, ticket) = picker_start("hub");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    shell.set_boot_curtain(true);
+    crate::profile_picker::landed_for_test(
+        &ctx,
+        &app,
+        ticket,
+        picker_profiles(),
+        None,
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+}
+
+/// A saved Settings waited for the picker; when the start drops the
+/// picker without Core, Settings still comes back.
+#[test]
+fn a_saved_settings_comes_back_when_the_picker_is_dropped() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window, _runtime, ctx) = cold_start("settings");
+    crate::profile_picker::owe(&mut crate::router::lock(&ctx.shared));
+    crate::give_up_boot_restore(&ctx, &app);
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+    assert!(!shell.get_boot_curtain());
+
+    // Cancel once the catalog is in and the fetch is out.
+    let (app, _runtime, ctx, _ticket) = picker_start("settings");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+    assert!(!shell.get_boot_curtain());
+    // The fetch never answers.
+    let (app, _runtime, _ctx, _ticket) = picker_start("settings");
+    advance(crate::router::RESTORE_TIMEOUT.as_millis() as u64 + 1);
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+    assert!(!shell.get_boot_curtain());
 }
