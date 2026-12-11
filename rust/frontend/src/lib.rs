@@ -445,6 +445,28 @@ fn merge_config_settings(
     s.crt_h_offset = h;
     s.crt_v_offset = v;
     s.crt_h_size = zaparoo_core::config::clamp_crt_h_size(c.crt_h_size.unwrap_or(s.crt_h_size));
+    merge_list_views(persisted, c);
+}
+
+/// The other lists' order and grouping, which only the config keeps.
+fn merge_list_views(
+    persisted: &mut persist::PersistedState,
+    c: &zaparoo_core::config::SettingsConfig,
+) {
+    let lists = &mut persisted.lists;
+    for (list, sort, grouping) in [
+        (&mut lists.liked, &c.liked_sort, &c.liked_grouping),
+        (
+            &mut lists.play_later,
+            &c.play_later_sort,
+            &c.play_later_grouping,
+        ),
+        (&mut lists.disliked, &c.disliked_sort, &c.disliked_grouping),
+    ] {
+        list.sort = sort.clone().unwrap_or_default();
+        list.grouping = grouping.clone().unwrap_or_default();
+    }
+    persisted.top_played.grouping = c.top_played_grouping.clone().unwrap_or_default();
 }
 
 /// Runtimes that present like a console rather than a desktop: held in
@@ -2756,6 +2778,24 @@ mod tests {
     fn fullscreen_is_never_requested_on_mister() {
         let on = vec!["--fullscreen".to_string()];
         assert!(!fullscreen_requested(Some(true), true, false, &on));
+    }
+
+    #[test]
+    fn list_order_and_grouping_come_from_the_config() {
+        let mut persisted = persist::PersistedState::default();
+        let mut config = zaparoo_core::config::Config::default();
+        config.settings.liked_sort = Some("name".to_string());
+        config.settings.liked_grouping = Some("system".to_string());
+        config.settings.disliked_grouping = Some("none".to_string());
+        config.settings.top_played_grouping = Some("system".to_string());
+
+        merge_config_settings(&mut persisted, &config);
+
+        assert_eq!(persisted.lists.liked.sort, "name");
+        assert_eq!(persisted.lists.liked.grouping, "system");
+        assert_eq!(persisted.lists.disliked.grouping, "none");
+        assert_eq!(persisted.lists.play_later.sort, "");
+        assert_eq!(persisted.top_played.grouping, "system");
     }
 
     #[test]

@@ -133,10 +133,20 @@ private `_` recipe. Container builds write to `rust/target/docker/`.
   edit. See `docs/translations.md`.
 - After editing Rust or `.slint` files, run `just lint`. Run `just test` when
   the change can affect runtime behavior.
-- Keep user-visible state persistent. Selected screen, row/grid positions,
-  focus, settings, and similar state must be serialized to disk and restored
-  before the first frame. MiSTer's wrapper can kill and relaunch the process at
-  any time.
+- Keep user-visible state persistent, in the right file. MiSTer's wrapper can
+  kill and relaunch the process at any time, and a power cycle wipes `/tmp`.
+  - Where the user is (active screen, selection, scroll, focus, drafts, a
+    browse filter) goes in `state.toml` through `zaparoo_core::persist`,
+    restored before the first frame. On MiSTer it lives in `/tmp`: it
+    survives a kill and relaunch, not a power cycle.
+  - What the user chose (any setting, a list's sort or grouping, a layout,
+    any option picked from a menu to keep) goes in `frontend.toml` through
+    `zaparoo_core::config`: read in `merge_config_settings` at startup and
+    saved when it changes. Never in `state.toml`. A filter is session state;
+    a saved filter preset is a choice.
+  - A new `state.toml` key fails `persist::tests::state_file_keys_are_approved`
+    until it is added to that allowlist; add it only if it is where the user
+    is. See `docs/architecture.md` → "Where state lives".
 
 ## Ask First
 

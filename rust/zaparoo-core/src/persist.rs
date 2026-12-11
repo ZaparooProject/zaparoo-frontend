@@ -393,8 +393,8 @@ pub struct FavoritesState {
 pub const LIST_FAVORITE: &str = "favorite";
 
 /// The built-in lists after Favorites, which keeps its older sections
-/// (`favorites`, `favorite_systems`, and its order and grouping in the
-/// config and settings).
+/// (`favorites`, `favorite_systems`). Every list's order and grouping are
+/// in the config, not here.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ListsState {
@@ -411,9 +411,14 @@ pub struct ListsState {
 pub struct UserListState {
     pub selected_path: String,
     pub list_top: Option<usize>,
-    /// `name`, `added` or empty for the list's default order.
+    /// `name`, `added` or empty for the list's default order. A durable
+    /// preference: it lives in `frontend.toml` (`<list>_sort`), which
+    /// survives a power cycle on `MiSTer`, and is never written here.
+    #[serde(skip)]
     pub sort: String,
-    /// `system` or empty for none.
+    /// `system`, `none` or empty for none. Kept in `frontend.toml`
+    /// (`<list>_grouping`) like `sort`.
+    #[serde(skip)]
     pub grouping: String,
     /// The system focused on the list's systems screen, which is also the
     /// system a grouped list was entered for.
@@ -1171,14 +1176,172 @@ mod tests {
     }
 
     #[test]
+    fn save_then_load_round_trips_all_sections() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("state.toml");
+        let original = every_section();
+        save_to(&path, &original);
+        let loaded = load_from(&path);
+        assert_eq!(loaded, original);
+    }
+
+    /// Every key `state.toml` may hold. On `MiSTer` the file is in `/tmp` and
+    /// a power cycle wipes it, so it is for where the user is: screen,
+    /// selection, scroll, focus, drafts, a browse filter. What the user
+    /// chose (a setting, a list's sort or grouping, a layout) belongs in
+    /// `frontend.toml` through `config`. Add a key here only if it is the
+    /// first kind. `settings.*` is the one exception: a snapshot that
+    /// `frontend.toml` overrides at startup.
+    const APPROVED_STATE_KEYS: &[&str] = &[
+        "about_scroll_milli",
+        "active_screen",
+        "credits.list_top",
+        "credits.reading",
+        "credits.scroll_milli",
+        "credits.selected",
+        "deck.deck_id",
+        "deck.entered_from_hub",
+        "deck.list_top",
+        "deck.selected_item",
+        "decks.list_top",
+        "decks.selected_deck",
+        "favorite_systems.list_top",
+        "favorite_systems.selected_path",
+        "favorites.list_top",
+        "favorites.selected_path",
+        "file_browser.deck_id",
+        "file_browser.dir",
+        "file_browser.header_logo",
+        "file_browser.mode",
+        "file_browser.selected",
+        "file_browser.target.hub_index",
+        "file_browser.target.identity",
+        "games.entered_from_hub",
+        "games.filters[].system_id",
+        "games.filters[].tags",
+        "games.list_top_at_level",
+        "games.live",
+        "games.path_stack",
+        "games.selected_at_level",
+        "games.system_focus[].list_top_at_level",
+        "games.system_focus[].path_stack",
+        "games.system_focus[].selected_at_level",
+        "games.system_focus[].system_id",
+        "games.system_id",
+        "hub.category",
+        "hub.selected_action",
+        "hub.selected_item",
+        "hub.selected_row",
+        "lists.active",
+        "lists.disliked.selected_path",
+        "lists.disliked.system_id",
+        "lists.liked.list_top",
+        "lists.liked.selected_path",
+        "lists.liked.system_id",
+        "lists.liked.systems_list_top",
+        "lists.play_later.list_top",
+        "lists.play_later.selected_path",
+        "lists.play_later.system_id",
+        "music.control",
+        "music.entered_from_hub",
+        "music.library_list_top_at_level",
+        "music.library_path_stack",
+        "music.library_selected_at_level",
+        "music.page",
+        "music.playlist_index",
+        "music.playlist_item",
+        "recents.list_top",
+        "recents.selected_path",
+        "recommended.list_top",
+        "recommended.selected_path",
+        "rename.caret",
+        "rename.deck_id",
+        "rename.deck_path",
+        "rename.deck_system",
+        "rename.draft",
+        "rename.purpose",
+        "rename.target.hub_index",
+        "rename.target.identity",
+        "search.from_hub",
+        "search.list_top",
+        "search.query",
+        "search.recent[].query",
+        "search.recent[].systems",
+        "search.recent[].tags",
+        "search.scope_category",
+        "search.scope_kind",
+        "search.scope_name",
+        "search.scope_path",
+        "search.scoped",
+        "search.selected_path",
+        "search.systems",
+        "search.tags",
+        "settings_page.page",
+        "settings_page.row",
+        "systems.list_top",
+        "systems.system_id",
+        "top_played.list_top",
+        "top_played.selected_path",
+        "top_played.system_id",
+        "top_played.systems_list_top",
+    ];
+
+    /// Every key path in a TOML table: `section.key`, with `[]` for an
+    /// array of tables.
+    fn key_paths(table: &toml::Table, prefix: &str, out: &mut Vec<String>) {
+        for (key, value) in table {
+            let path = if prefix.is_empty() {
+                key.clone()
+            } else {
+                format!("{prefix}.{key}")
+            };
+            match value {
+                toml::Value::Table(inner) => key_paths(inner, &path, out),
+                toml::Value::Array(items) if items.first().is_some_and(toml::Value::is_table) => {
+                    let path = format!("{path}[]");
+                    for item in items {
+                        if let toml::Value::Table(inner) = item {
+                            key_paths(inner, &path, out);
+                        }
+                    }
+                }
+                _ => out.push(path),
+            }
+        }
+    }
+
+    #[test]
+    fn state_file_keys_are_approved() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("state.toml");
+        save_to(&path, &every_section());
+        let text = std::fs::read_to_string(&path).expect("read state");
+        let mut keys = Vec::new();
+        key_paths(&text.parse().expect("parse state"), "", &mut keys);
+        keys.sort();
+        keys.dedup();
+        let unapproved: Vec<&String> = keys
+            .iter()
+            .filter(|key| !key.starts_with("settings."))
+            .filter(|key| !APPROVED_STATE_KEYS.contains(&key.as_str()))
+            .collect();
+        assert!(
+            unapproved.is_empty(),
+            "state.toml gained keys {unapproved:#?}. It is wiped on a MiSTer power cycle: \\
+             keep a user's choice in frontend.toml (zaparoo_core::config) instead, or add \\
+             the key to APPROVED_STATE_KEYS if it is where the user is (AGENTS.md)."
+        );
+    }
+
+    /// A state with every section and field filled. Fill a new field here,
+    /// an `Option` with `Some`: a `None` is not written, so
+    /// `state_file_keys_are_approved` could not see it.
     #[allow(
         clippy::too_many_lines,
         reason = "one fixture fills every persisted section"
     )]
-    fn save_then_load_round_trips_all_sections() {
-        let dir = tempfile::tempdir().expect("tempdir");
-        let path = dir.path().join("state.toml");
-        let original = PersistedState {
+    fn every_section() -> PersistedState {
+        PersistedState {
             about_scroll_milli: 1234,
             active_screen: "games".into(),
             hub: HubState {
@@ -1229,13 +1392,12 @@ mod tests {
                 liked: UserListState {
                     selected_path: "/roms/snes/mario.sfc".into(),
                     list_top: Some(4),
-                    sort: "name".into(),
-                    grouping: "system".into(),
                     system_id: "SNES".into(),
                     systems_list_top: Some(1),
+                    ..UserListState::default()
                 },
                 play_later: UserListState {
-                    sort: "added".into(),
+                    list_top: Some(7),
                     ..UserListState::default()
                 },
                 disliked: UserListState::default(),
@@ -1345,10 +1507,9 @@ mod tests {
             top_played: UserListState {
                 selected_path: "/games/snes/mario.sfc".into(),
                 list_top: Some(3),
-                sort: String::new(),
-                grouping: "system".into(),
                 system_id: "SNES".into(),
                 systems_list_top: Some(1),
+                ..UserListState::default()
             },
             recommended: RecentsState {
                 selected_path: "/games/nes/contra.nes".into(),
@@ -1370,10 +1531,39 @@ mod tests {
                 reading: true,
                 scroll_milli: 250,
             },
-        };
-        save_to(&path, &original);
+        }
+    }
+
+    #[test]
+    fn list_order_and_grouping_stay_out_of_the_state_file() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("state.toml");
+        let mut state = PersistedState::default();
+        state.lists.liked.sort = "name".into();
+        state.lists.liked.grouping = "system".into();
+        state.lists.liked.selected_path = "/roms/snes/mario.sfc".into();
+        state.top_played.grouping = "system".into();
+        save_to(&path, &state);
+        let text = std::fs::read_to_string(&path).expect("read state");
+        let doc: toml::Table = text.parse().expect("parse state");
+        let liked = doc["lists"]["liked"].as_table().expect("liked table");
+        let top = doc["top_played"].as_table().expect("top played table");
+        assert!(!liked.contains_key("sort") && !liked.contains_key("grouping"));
+        assert!(!top.contains_key("grouping"));
         let loaded = load_from(&path);
-        assert_eq!(loaded, original);
+        assert_eq!(loaded.lists.liked.selected_path, "/roms/snes/mario.sfc");
+        assert_eq!(loaded.lists.liked.sort, "");
+        assert_eq!(loaded.top_played.grouping, "");
+
+        // A state file written before the move still loads its positions.
+        std::fs::write(
+            &path,
+            "[lists.liked]\nselected_path = \"/a.nes\"\nsort = \"name\"\ngrouping = \"system\"\n",
+        )
+        .expect("write old state");
+        let loaded = load_from(&path);
+        assert_eq!(loaded.lists.liked.selected_path, "/a.nes");
+        assert_eq!(loaded.lists.liked.grouping, "");
     }
 
     #[test]

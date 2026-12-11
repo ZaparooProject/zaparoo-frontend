@@ -7,7 +7,9 @@
 // which list is on them and where each keeps its state. Favorites keeps the
 // sections and settings it had before the other lists (`persist.favorites`,
 // `persist.favorite_systems`, `favorites_sort` in the config, the
-// `favorites_grouping` setting); the others keep theirs in `persist.lists`.
+// `favorites_grouping` setting); the others keep their places in
+// `persist.lists` and their order and grouping in the config
+// (`config_keys`), which survives a power cycle on `MiSTer`.
 
 use slint::ComponentHandle;
 use zaparoo_app::user_flags::Flag;
@@ -43,6 +45,17 @@ pub(crate) const fn user_list(flag: Flag) -> UserList {
         Flag::Like => UserList::Liked,
         Flag::Dislike => UserList::Disliked,
         Flag::PlayLater => UserList::PlayLater,
+    }
+}
+
+/// A list's `[settings]` keys for its order and its grouping; None for
+/// Favorites, whose own keys predate the other lists.
+pub(crate) const fn config_keys(flag: Flag) -> Option<(&'static str, &'static str)> {
+    match flag {
+        Flag::Favorite => None,
+        Flag::Like => Some(("liked_sort", "liked_grouping")),
+        Flag::Dislike => Some(("disliked_sort", "disliked_grouping")),
+        Flag::PlayLater => Some(("play_later_sort", "play_later_grouping")),
     }
 }
 
@@ -115,6 +128,12 @@ pub(crate) fn set_grouped(shared: &mut Shared, flag: Flag, on: bool) -> bool {
         None => value.clone_into(&mut shared.persist.settings.favorites_grouping),
     }
     true
+}
+
+/// A list's stored order and grouping, as the config keeps them; None for
+/// Favorites.
+pub(crate) fn stored_view(persist: &PersistedState, flag: Flag) -> Option<(String, String)> {
+    state(persist, flag).map(|list| (list.sort.clone(), list.grouping.clone()))
 }
 
 /// The game focused on a list, and the first row its list layout shows.
