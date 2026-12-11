@@ -331,9 +331,7 @@ fn page_rows(shared: &Shared, deck_id: &str, with_play: bool) -> Vec<crate::Menu
     ));
     if input.editable {
         rows.push(menu_row("deck_rename"));
-        if input.can_choose_cover {
-            rows.push(menu_row("deck_cover_choose"));
-        }
+        rows.push(menu_row("deck_cover_choose"));
         if input.has_cover {
             rows.push(menu_row("deck_cover_remove"));
         }
@@ -393,7 +391,6 @@ fn input(shared: &Shared, deck_id: &str, tile: bool) -> menu::DeckInput {
             editable: deck.editable(),
             has_items: deck.item_count > 0,
             has_cover: deck.has_image && deck.editable(),
-            can_choose_cover: crate::media_cache::should_request_local_path(256),
             on_hub,
             tile,
             has_nfc: shared.has_nfc,

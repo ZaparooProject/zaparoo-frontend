@@ -13119,6 +13119,96 @@ fn list_names(app: &App) -> Vec<String> {
         .collect()
 }
 
+fn files_listing(value: serde_json::Value) -> zaparoo_core::files_types::FilesBrowseResult {
+    serde_json::from_value(value).unwrap_or_default()
+}
+
+fn grid_names(app: &App) -> Vec<String> {
+    app.global::<crate::FileBrowserView>()
+        .get_cells()
+        .iter()
+        .map(|cell| cell.name.to_string())
+        .collect()
+}
+
+#[test]
+fn choose_cover_image_browses_cores_image_folders() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    crate::sizing::apply_scene(
+        &app,
+        crate::sizing::Scene::of(&app, f64::from(W), f64::from(H), false),
+    );
+    let shell = app.global::<Shell>();
+    let view = app.global::<crate::FileBrowserView>();
+    let roots = files_listing(serde_json::json!({
+        "path": "", "entries": [], "total": 0, "truncated": false,
+        "roots": [{ "id": "r-fat", "name": "/media/fat" }]
+    }));
+    let folder = files_listing(serde_json::json!({
+        "root": "r-fat", "path": "covers", "total": 3, "truncated": false,
+        "entries": [
+            { "name": "old", "path": "covers/old", "isDir": true, "size": 0,
+              "modified": "2026-01-01T00:00:00Z" },
+            { "name": "a.png", "path": "covers/a.png", "isDir": false, "size": 9,
+              "modified": "2026-01-01T00:00:00Z" },
+            { "name": "b.jpg", "path": "covers/b.jpg", "isDir": false, "size": 9,
+              "modified": "2026-01-01T00:00:00Z" }
+        ]
+    }));
+
+    // Choose cover image… asks Core for its image roots: the Places.
+    crate::file_browser::open_deck_cover(&ctx, &app, "deck1", Screen::Decks);
+    assert!(shell.get_transitioning(), "Core's read is a deferred route");
+    crate::file_browser::land_core_images_now(&ctx, &app, &roots, None, "");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::FileBrowser);
+    assert_eq!(view.get_mode(), crate::FileBrowserMode::Images);
+    assert!(view.get_places());
+    assert_eq!(
+        crate::router::lock(&ctx.shared).persist.file_browser.mode,
+        "core-images"
+    );
+
+    // A folder lists Core's folders, then its images, at their paths on
+    // the Core host; the previews wait on Core.
+    crate::router::handle_action(&ctx, &app, "accept");
+    advance(zaparoo_app::input::PRESS_FEEDBACK_MS);
+    settle(&window);
+    assert!(shell.get_transitioning(), "the folder is Core's read too");
+    crate::file_browser::land_core_images_now(
+        &ctx,
+        &app,
+        &roots,
+        Some(("/media/fat/covers", Some(&folder))),
+        "",
+    );
+    settle(&window);
+    assert!(!view.get_places());
+    assert_eq!(view.get_title(), "covers");
+    assert_eq!(grid_names(&app), ["old", "a.png", "b.jpg"]);
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.persist.file_browser.dir, "/media/fat/covers");
+        assert_eq!(
+            shared.file_browser_row_paths(),
+            [
+                "/media/fat/covers/old",
+                "/media/fat/covers/a.png",
+                "/media/fat/covers/b.jpg"
+            ]
+        );
+    }
+
+    // Back climbs to the root's Place.
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert!(shell.get_transitioning());
+    crate::file_browser::land_core_images_now(&ctx, &app, &roots, None, "/media/fat");
+    settle(&window);
+    assert!(view.get_places());
+}
+
 #[test]
 #[allow(
     clippy::expect_used,

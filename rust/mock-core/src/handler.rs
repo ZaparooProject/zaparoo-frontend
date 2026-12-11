@@ -10,7 +10,7 @@ use serde_json::Value;
 use tracing::{debug, info, warn};
 
 use crate::media_state::{self, Notifier};
-use crate::{backup, decks, device, fixtures, library, music, profiles, readers, ui_events};
+use crate::{backup, decks, device, files, fixtures, library, music, profiles, readers, ui_events};
 
 #[derive(Deserialize)]
 struct RpcRequest {
@@ -70,7 +70,9 @@ pub fn dispatch(text: &str, notifier: &Notifier) -> String {
         .or_else(|| ui_events::route(&req.method, &req.params, notifier))
         .or_else(|| readers::route(&req.method, &req.params, notifier))
         .or_else(|| profiles::route(&req.method, &req.params, notifier))
-        .or_else(|| backup::route(&req.method, &req.params));
+        .or_else(|| backup::route(&req.method, &req.params))
+        .or_else(|| decks::route(&req.method, &req.params, notifier))
+        .or_else(|| files::route(&req.method, &req.params));
     let outcome: Option<Result<Value, String>> = routed.or_else(|| match req.method.as_str() {
         "systems" => Some(Ok(fixtures::systems_response(&req.params))),
         "launchers" => Some(Ok(fixtures::launchers_response())),
@@ -90,12 +92,6 @@ pub fn dispatch(text: &str, notifier: &Notifier) -> String {
         "media.image" => Some(fixtures::media_image_response(&req.params)),
         "media.asset" => Some(fixtures::media_asset_response(&req.params)),
         "media.tags" => Some(Ok(fixtures::media_tags_response(&req.params))),
-        "decks" => Some(decks::list(&req.params)),
-        "decks.get" => Some(decks::get(&req.params)),
-        "decks.new" => Some(decks::new(&req.params, notifier)),
-        "decks.update" => Some(decks::update(&req.params, notifier)),
-        "decks.delete" => Some(decks::delete(&req.params, notifier)),
-        "decks.image" => Some(decks::image(&req.params)),
         "media.tags.update" => Some(library::tags_update(&req.params, notifier)),
         "media.history" => Some(Ok(fixtures::media_history_response(&req.params))),
         "media.history.latest" => Some(Ok(fixtures::media_history_latest_response())),

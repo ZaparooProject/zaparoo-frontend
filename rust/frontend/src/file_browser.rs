@@ -21,11 +21,15 @@ use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use zaparoo_app::file_browser::{self as rules, EntryKind, Mode, Place, PlaceKind, Platform, Up};
 use zaparoo_app::media_list::{self as list_rules, SelectionPersist};
 use zaparoo_app::paged_grid::Grid;
+use zaparoo_core::files_types::{
+    FilesBrowseParams, FilesBrowseResult, FILES_PAGE_MAX, FILES_PURPOSE_IMAGE,
+};
 use zaparoo_core::input_actions::actions;
 use zaparoo_core::media_types::{MediaBrowseParams, MediaBrowseResult};
 use zaparoo_core::persist::{FileBrowserState, HubTarget};
 
 use crate::browse_motion::Rapid;
+use crate::media_cache::{MediaCache, MediaKey};
 use crate::page_motion::PageMotion;
 use crate::router::{lock, Ctx, Shared};
 use crate::{App, ContentState, FileBrowserInput, FileBrowserView, GridCell};
@@ -56,7 +60,9 @@ impl Purpose {
         match mode {
             Mode::Folders => Self::HubFolder(target),
             Mode::ImageOrFolder => Self::Background,
-            Mode::Plain | Mode::Images => Self::HubIcon(target),
+            // A deck's cover is restored by its saved deck id, never by its
+            // mode alone.
+            Mode::Plain | Mode::Images | Mode::CoreImages => Self::HubIcon(target),
         }
     }
 }
@@ -97,6 +103,9 @@ pub struct Model {
     places: Vec<Place>,
     /// The folder on screen; `None` for Places.
     dir: Option<String>,
+    /// `Mode::CoreImages`: Core's `files.browse` roots as `(id, name)`,
+    /// which turn a folder or file on screen back into what Core is asked.
+    core_roots: Vec<(String, String)>,
     rows: Vec<Row>,
     grid: Grid,
     list_top: usize,
@@ -121,6 +130,7 @@ impl Default for Model {
             mode: Mode::default(),
             places: Vec::new(),
             dir: None,
+            core_roots: Vec::new(),
             rows: Vec::new(),
             grid: Grid::new(1, 1),
             list_top: 0,
@@ -142,6 +152,8 @@ impl Default for Model {
 /// What a folder read hands back to the event loop.
 struct Landing {
     places: Vec<Place>,
+    /// `Mode::CoreImages`'s roots; empty for every other mode.
+    core_roots: Vec<(String, String)>,
     dir: Option<String>,
     rows: Vec<Row>,
     letters: rules::Letters,
@@ -269,6 +281,7 @@ fn read(platform: Platform, custom_dir: &str, dir: Option<String>, mode: Mode) -
     let places = read_places(platform, custom_dir);
     match dir {
         None => Landing {
+            core_roots: Vec::new(),
             rows: place_rows(&places),
             places,
             dir: None,
@@ -277,6 +290,7 @@ fn read(platform: Platform, custom_dir: &str, dir: Option<String>, mode: Mode) -
         },
         Some(dir) => match read_folder(&dir, mode) {
             Ok((rows, letters, fill)) => Landing {
+                core_roots: Vec::new(),
                 places,
                 dir: Some(dir),
                 rows,
@@ -286,6 +300,7 @@ fn read(platform: Platform, custom_dir: &str, dir: Option<String>, mode: Mode) -
             Err(error) => {
                 tracing::warn!("file browser: cannot read a folder: {error}");
                 Landing {
+                    core_roots: Vec::new(),
                     places,
                     dir: Some(dir),
                     rows: Vec::new(),
@@ -299,6 +314,7 @@ fn read(platform: Platform, custom_dir: &str, dir: Option<String>, mode: Mode) -
 
 fn places_landing(places: Vec<Place>) -> Landing {
     Landing {
+        core_roots: Vec::new(),
         rows: place_rows(&places),
         places,
         dir: None,
@@ -309,6 +325,7 @@ fn places_landing(places: Vec<Place>) -> Landing {
 
 fn error_landing(places: Vec<Place>, dir: Option<String>) -> Landing {
     Landing {
+        core_roots: Vec::new(),
         places,
         dir,
         rows: Vec::new(),
@@ -377,6 +394,7 @@ fn core_folder(places: Vec<Place>, dir: String, pages: &[MediaBrowseResult]) -> 
         });
     }
     Landing {
+        core_roots: Vec::new(),
         places,
         dir: Some(dir),
         rows,
@@ -477,6 +495,163 @@ async fn read_core(
     }
 }
 
+/// Every page of one folder of image files, up to the list cap.
+async fn read_core_image_pages(
+    client: &zaparoo_core::client::Client,
+    root_id: &str,
+    under: &str,
+) -> Result<Vec<FilesBrowseResult>, zaparoo_core::client::ClientError> {
+    let mut pages: Vec<FilesBrowseResult> = Vec::new();
+    let mut offset = 0u32;
+    loop {
+        let page = client
+            .files_browse(FilesBrowseParams {
+                purpose: FILES_PURPOSE_IMAGE.to_string(),
+                root: root_id.to_string(),
+                path: under.to_string(),
+                offset: Some(offset),
+                limit: Some(FILES_PAGE_MAX),
+            })
+            .await?;
+        let read = page.entries.len();
+        let total = page.total as usize;
+        pages.push(page);
+        offset = offset.saturating_add(u32::try_from(read).unwrap_or(u32::MAX));
+        let listed: usize = pages.iter().map(|page| page.entries.len()).sum();
+        if read == 0 || listed >= rules::LIST_CAP || offset as usize >= total {
+            return Ok(pages);
+        }
+    }
+}
+
+/// Core's image roots as `(id, name)`, and as Places.
+fn core_image_roots(listing: &FilesBrowseResult) -> (Vec<(String, String)>, Vec<Place>) {
+    let roots: Vec<(String, String)> = listing
+        .roots
+        .iter()
+        .filter(|root| !root.id.is_empty() && !root.name.is_empty())
+        .map(|root| (root.id.clone(), root.name.clone()))
+        .collect();
+    let places = roots
+        .iter()
+        .map(|(_, name)| rules::core_place(name, ""))
+        .collect();
+    (roots, places)
+}
+
+/// One folder of image files as Core listed it (`files.browse`) over its
+/// pages: folders, then image files, in Core's order, each at its path on
+/// the Core host. Past `LIST_CAP` the rest are counted.
+fn core_image_folder(
+    roots: Vec<(String, String)>,
+    places: Vec<Place>,
+    dir: String,
+    pages: &[FilesBrowseResult],
+) -> Landing {
+    let root_name = rules::split_root(&roots, &dir)
+        .and_then(|(id, _)| roots.iter().find(|(root, _)| root == id))
+        .map(|(_, name)| name.clone())
+        .unwrap_or_default();
+    let mut entries = Vec::new();
+    let mut rows = Vec::new();
+    for entry in pages.iter().flat_map(|page| &page.entries) {
+        if rows.len() >= rules::LIST_CAP {
+            break;
+        }
+        let (kind, entry_kind) = if entry.is_dir {
+            (RowKind::Folder, EntryKind::Folder)
+        } else {
+            (RowKind::File, EntryKind::File)
+        };
+        entries.push(rules::Entry {
+            kind: entry_kind,
+            name: entry.name.clone(),
+        });
+        rows.push(Row {
+            kind,
+            name: entry.name.clone(),
+            path: rules::root_dir(&root_name, &entry.path),
+            script: String::new(),
+        });
+    }
+    let total = pages.first().map_or(0, |page| page.total as usize);
+    let letters = rules::letters(&entries);
+    let omitted = total.saturating_sub(rows.len());
+    let fill = if rows.is_empty() && omitted == 0 {
+        Fill::Empty
+    } else {
+        Fill::Ready
+    };
+    if omitted > 0 {
+        rows.push(Row {
+            kind: RowKind::More(omitted),
+            name: String::new(),
+            path: String::new(),
+            script: String::new(),
+        });
+    }
+    Landing {
+        places,
+        core_roots: roots,
+        dir: Some(dir),
+        rows,
+        letters,
+        fill,
+    }
+}
+
+/// A landing with Core's image roots kept, for the picks and previews.
+fn with_core_roots(landing: Landing, roots: Vec<(String, String)>) -> Landing {
+    Landing {
+        core_roots: roots,
+        ..landing
+    }
+}
+
+/// A deck's cover through Core (`files.browse`): its image roots every
+/// time, as a drive can come and go, then the folder `target` asks for.
+async fn read_core_images(
+    client: std::sync::Arc<zaparoo_core::client::Client>,
+    target: CoreDir,
+) -> Landing {
+    let listing = match client
+        .files_browse(FilesBrowseParams {
+            purpose: FILES_PURPOSE_IMAGE.to_string(),
+            ..FilesBrowseParams::default()
+        })
+        .await
+    {
+        Ok(listing) => listing,
+        Err(error) => {
+            tracing::warn!("file browser: Core did not list its image roots: {error}");
+            return error_landing(Vec::new(), None);
+        }
+    };
+    let (roots, places) = core_image_roots(&listing);
+    let (dir, fallback) = match target {
+        CoreDir::Places | CoreDir::Start => return with_core_roots(places_landing(places), roots),
+        CoreDir::Folder(dir) => (dir, false),
+        CoreDir::Restore(dir) => (dir, true),
+    };
+    let result = match rules::split_root(&roots, &dir) {
+        Some((id, under)) => read_core_image_pages(&client, id, &under)
+            .await
+            .map_err(|error| error.to_string()),
+        None => Err("the folder is under none of Core's roots".to_string()),
+    };
+    match result {
+        Ok(pages) => core_image_folder(roots, places, dir, &pages),
+        Err(error) => {
+            tracing::warn!("file browser: Core did not list an image folder: {error}");
+            if fallback {
+                with_core_roots(places_landing(places), roots)
+            } else {
+                with_core_roots(error_landing(places, Some(dir)), roots)
+            }
+        }
+    }
+}
+
 /// Where a fill puts focus once it lands.
 #[derive(Debug, Clone)]
 enum Seat {
@@ -525,12 +700,16 @@ fn start(
 /// Ask Core for `target` and show what it lists, as `start` does a disk
 /// read.
 fn start_core(ctx: &Ctx, app: &App, target: CoreDir, seat: Seat) {
-    let (ticket, _) = begin(ctx, app);
+    let (ticket, mode) = begin(ctx, app);
     let client = ctx.store.client();
     let weak = app.as_weak();
     let ctx2 = ctx.clone();
     let task = ctx.handle.spawn(async move {
-        let landing = read_core(client, target).await;
+        let landing = if mode == Mode::CoreImages {
+            read_core_images(client, target).await
+        } else {
+            read_core(client, target).await
+        };
         let _ = weak.upgrade_in_event_loop(move |app| {
             land(&ctx2, &app, ticket, landing, &seat);
         });
@@ -540,7 +719,10 @@ fn start_core(ctx: &Ctx, app: &App, target: CoreDir, seat: Seat) {
 
 /// Fill `dir`, or Places for `None`.
 fn fill(ctx: &Ctx, app: &App, dir: Option<String>, seat: Seat) {
-    if lock(&ctx.shared).file_browser.mode == Mode::Folders {
+    if matches!(
+        lock(&ctx.shared).file_browser.mode,
+        Mode::Folders | Mode::CoreImages
+    ) {
         let target = dir.map_or(CoreDir::Places, CoreDir::Folder);
         start_core(ctx, app, target, seat);
         return;
@@ -563,6 +745,7 @@ fn land(ctx: &Ctx, app: &App, ticket: u64, landing: Landing, seat: &Seat) {
             return;
         }
         model.places = landing.places;
+        model.core_roots = landing.core_roots;
         model.dir = landing.dir;
         model.rows = landing.rows;
         model.letters = landing.letters;
@@ -694,26 +877,24 @@ pub(crate) fn open_header_logo(ctx: &Ctx, app: &App) {
     });
 }
 
-/// Choose cover image… on a deck: images, from the custom folder.
+/// Choose cover image… on a deck: Core's image files, from its roots
+/// (`files.browse`), as Core reads the cover itself, wherever it runs.
 pub(crate) fn open_deck_cover(ctx: &Ctx, app: &App, deck_id: &str, source: crate::Screen) {
     {
         let mut shared = lock(&ctx.shared);
         shared.file_browser = Model {
             purpose: Some(Purpose::DeckCover(deck_id.to_string(), source)),
-            mode: Mode::Images,
+            mode: Mode::CoreImages,
             ticket: shared.file_browser.ticket,
             ..Model::default()
         };
         shared.persist.file_browser = FileBrowserState {
-            mode: Mode::Images.as_str().to_string(),
+            mode: Mode::CoreImages.as_str().to_string(),
             deck_id: deck_id.to_string(),
             ..FileBrowserState::default()
         };
     }
-    start(ctx, app, move |platform, custom_dir, mode| {
-        let dir = rules::start_dir("", &custom_dir, &is_dir);
-        (read(platform, &custom_dir, dir, mode), Seat::First)
-    });
+    start_core(ctx, app, CoreDir::Places, Seat::First);
 }
 
 /// Cold start on the browser: the same tile or deck, folder and entry. A
@@ -755,7 +936,7 @@ pub(crate) fn restore(ctx: &Ctx, app: &App) {
         Some(dir) => rules::join(dir, &saved.selected),
         None => saved.selected.clone(),
     });
-    if mode == Mode::Folders {
+    if matches!(mode, Mode::Folders | Mode::CoreImages) {
         let target = dir.map_or(CoreDir::Places, CoreDir::Restore);
         start_core(ctx, app, target, seat);
         return;
@@ -912,7 +1093,27 @@ fn row_name(app: &App, row: &Row, mode: Mode) -> String {
     }
 }
 
-fn cell_for(app: &App, row: &Row, mode: Mode, art_size: u32) -> GridCell {
+/// The cover cache's key for an image file Core listed, sized for a grid
+/// cell; `None` for a path under none of Core's roots.
+fn core_image_key(roots: &[(String, String)], path: &str, art_size: u32) -> Option<MediaKey> {
+    let (root, under) = rules::split_root(roots, path)?;
+    let size = i32::try_from(art_size).unwrap_or(i32::MAX);
+    Some(MediaKey::files_image(
+        root,
+        &under,
+        art_size,
+        zaparoo_app::covers::Fit::new(size, size),
+    ))
+}
+
+/// What a grid cell needs from the cover cache: Core's images in
+/// `Mode::CoreImages`, by their root.
+struct Previews<'a> {
+    media: &'a MediaCache,
+    roots: &'a [(String, String)],
+}
+
+fn cell_for(app: &App, row: &Row, mode: Mode, art_size: u32, previews: &Previews<'_>) -> GridCell {
     let mut cell = GridCell {
         name: SharedString::from(row_name(app, row, mode)),
         disabled: matches!(row.kind, RowKind::More(_)),
@@ -934,6 +1135,23 @@ fn cell_for(app: &App, row: &Row, mode: Mode, art_size: u32) -> GridCell {
                 cell.name = SharedString::from(format!("{}/", row.name));
             }
         }
+        RowKind::File if mode == Mode::CoreImages => {
+            // From Core through the cover cache, which asks for the page's
+            // images and repaints as they land.
+            let key = core_image_key(previews.roots, &row.path, art_size);
+            match key.as_ref().and_then(|key| previews.media.get(key)) {
+                Some(image) => {
+                    cell.fetched = true;
+                    cell.cover = slint::Image::from_rgba8(image.buffer);
+                    cell.has_cover = true;
+                }
+                None if key.is_none_or(|key| previews.media.is_negative(&key)) => {
+                    cell.fetched = true;
+                    cell.glyph_key = "icons/File".into();
+                }
+                None => {}
+            }
+        }
         RowKind::File if mode.previews() => {
             // Prepared off the event loop, so it lands like a cover: faded
             // in where the tile is on screen.
@@ -952,14 +1170,20 @@ fn cell_for(app: &App, row: &Row, mode: Mode, art_size: u32) -> GridCell {
     cell
 }
 
-fn page_cells(app: &App, model: &Model, page: usize, art_size: u32) -> Vec<GridCell> {
+fn page_cells(
+    app: &App,
+    model: &Model,
+    page: usize,
+    art_size: u32,
+    previews: &Previews<'_>,
+) -> Vec<GridCell> {
     let size = model.grid.page_size();
     model
         .rows
         .iter()
         .skip(page * size)
         .take(size)
-        .map(|row| cell_for(app, row, model.mode, art_size))
+        .map(|row| cell_for(app, row, model.mode, art_size, previews))
         .collect()
 }
 
@@ -990,7 +1214,26 @@ fn publish_rail(view: &FileBrowserView<'_>, model: &Model) {
 /// The images grid on the shared page-turn strip. While a page turns, the
 /// destination goes to the incoming half of the strip and the page on show
 /// stays as it was.
-fn publish_grid(app: &App, view: &FileBrowserView<'_>, model: &Model) {
+/// Ask the cover cache for the page's Core images, the ones it lacks.
+fn request_core_images(media: &MediaCache, model: &Model, page: usize, art_size: u32) {
+    if model.mode != Mode::CoreImages {
+        return;
+    }
+    let size = model.grid.page_size();
+    let keys: Vec<MediaKey> = model
+        .rows
+        .iter()
+        .skip(page * size)
+        .take(size)
+        .filter(|row| row.kind == RowKind::File)
+        .filter_map(|row| core_image_key(&model.core_roots, &row.path, art_size))
+        .collect();
+    if !keys.is_empty() {
+        media.request_wanted(keys);
+    }
+}
+
+fn publish_grid(app: &App, view: &FileBrowserView<'_>, model: &Model, media: &MediaCache) {
     let current = model.grid.current_index();
     let focused = model.rows.get(current);
     let geometry = grid_geometry(app);
@@ -1000,17 +1243,22 @@ fn publish_grid(app: &App, view: &FileBrowserView<'_>, model: &Model) {
     );
     let page = model.grid.current_page();
     let start = page * model.grid.page_size();
+    let previews = Previews {
+        media,
+        roots: &model.core_roots,
+    };
+    request_core_images(media, model, page, art_size);
     let strip_sliding = model.page.sliding && !view.get_cached_transition();
     if strip_sliding {
         crate::view_model::publish_cells(
             &view.get_next_cells(),
-            page_cells(app, model, page, art_size),
+            page_cells(app, model, page, art_size, &previews),
             |rows| view.set_next_cells(rows),
         );
     } else {
         let landed = crate::view_model::publish_cells(
             &view.get_cells(),
-            page_cells(app, model, page, art_size),
+            page_cells(app, model, page, art_size, &previews),
             |rows| view.set_cells(rows),
         );
         let grid = crate::cover_fade::Grid {
@@ -1059,7 +1307,7 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
     let model = &shared_ref.file_browser;
     view.set_mode(match model.mode {
         Mode::Plain | Mode::Folders => crate::FileBrowserMode::Plain,
-        Mode::Images | Mode::ImageOrFolder => crate::FileBrowserMode::Images,
+        Mode::Images | Mode::ImageOrFolder | Mode::CoreImages => crate::FileBrowserMode::Images,
     });
     view.set_places(model.dir.is_none());
     view.set_title(SharedString::from(
@@ -1097,7 +1345,7 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
     publish_rail(&view, model);
 
     if !model.mode.is_list() {
-        publish_grid(app, &view, model);
+        publish_grid(app, &view, model, &ctx.media);
         return;
     }
     let visible = list_visible_rows;
@@ -1120,10 +1368,32 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
         visible,
         model.list_top,
         &model.rows,
-        |row| cell_for(app, row, Mode::Plain, 0),
+        |row| {
+            let previews = Previews {
+                media: &ctx.media,
+                roots: &model.core_roots,
+            };
+            cell_for(app, row, Mode::Plain, 0, &previews)
+        },
     );
     view.set_cells(ModelRc::new(VecModel::from(Vec::<GridCell>::new())));
     shared.file_browser.list_top = top;
+}
+
+/// Core images landed in the cover cache: repaint once if the deck cover
+/// picker is on screen and one of them is on its page.
+pub(crate) fn covers_landed(ctx: &Ctx, app: &App, keys: &[MediaKey]) {
+    if app.global::<crate::Shell>().get_active_screen() != crate::Screen::FileBrowser {
+        return;
+    }
+    let relevant = {
+        let shared = lock(&ctx.shared);
+        let model = &shared.file_browser;
+        model.mode == Mode::CoreImages && keys.iter().any(MediaKey::is_files_image)
+    };
+    if relevant {
+        render(ctx, app);
+    }
 }
 
 /// Prepared previews landed while the browser is on screen.
@@ -1343,6 +1613,20 @@ fn leave(ctx: &Ctx, app: &App) {
     }
 }
 
+/// The deck cover a picked image sets: its root's id and its path under
+/// it, as `files.browse` named them. `None` for a path under no root.
+fn browse_cover(
+    roots: &[(String, String)],
+    path: &str,
+) -> Option<zaparoo_core::collections::DeckCover> {
+    rules::split_root(roots, path).map(|(root, under)| {
+        zaparoo_core::collections::DeckCover::Browse {
+            root: root.to_string(),
+            path: under,
+        }
+    })
+}
+
 fn pick(ctx: &Ctx, app: &App, row: &Row) {
     let path = row.path.as_str();
     let purpose = lock(&ctx.shared).file_browser.purpose.clone();
@@ -1369,14 +1653,17 @@ fn pick(ctx: &Ctx, app: &App, row: &Row) {
         }
         Some(Purpose::Background) => crate::settings::set_background_image(ctx, app, path),
         Some(Purpose::HeaderLogo) => crate::settings::set_header_logo_image(ctx, app, path),
-        Some(Purpose::DeckCover(deck_id, _)) => crate::decks::set_cover(
-            ctx,
-            app,
-            &deck_id,
-            zaparoo_core::collections::DeckCover::File {
-                path: path.to_string(),
-            },
-        ),
+        Some(Purpose::DeckCover(deck_id, _)) => {
+            let cover = browse_cover(&lock(&ctx.shared).file_browser.core_roots, path);
+            if let Some(cover) = cover {
+                crate::decks::set_cover(ctx, app, &deck_id, cover);
+            } else {
+                tracing::warn!(
+                    path,
+                    "file browser: the image is under none of Core's roots"
+                );
+            }
+        }
         None => {}
     }
     crate::router::forget_menu_return(ctx);
@@ -1560,6 +1847,16 @@ impl Shared {
         self.file_browser.page.sliding
     }
 
+    /// The paths of the rows on screen, for route tests.
+    #[cfg(all(test, feature = "mister"))]
+    pub(crate) fn file_browser_row_paths(&self) -> Vec<String> {
+        self.file_browser
+            .rows
+            .iter()
+            .map(|row| row.path.clone())
+            .collect()
+    }
+
     /// A fill started, as a folder read would, for route tests.
     #[cfg(all(test, feature = "mister"))]
     pub(crate) fn file_browser_bump_ticket(&mut self) {
@@ -1584,6 +1881,33 @@ pub(crate) fn land_core_now(
         None => places_landing(places),
         Some((dir, Some(page))) => core_folder(places, dir.to_string(), std::slice::from_ref(page)),
         Some((dir, None)) => error_landing(places, Some(dir.to_string())),
+    };
+    land(ctx, app, ticket, landing, &Seat::Path(select.to_string()));
+}
+
+/// Core's image answers a route test cannot fetch: land `roots` and, for a
+/// folder, its `page` (`None` as a failed read) as the pending fill would.
+#[cfg(all(test, feature = "mister"))]
+pub(crate) fn land_core_images_now(
+    ctx: &Ctx,
+    app: &App,
+    roots: &FilesBrowseResult,
+    folder: Option<(&str, Option<&FilesBrowseResult>)>,
+    select: &str,
+) {
+    let ticket = lock(&ctx.shared).file_browser.ticket;
+    let (core_roots, places) = core_image_roots(roots);
+    let landing = match folder {
+        None => with_core_roots(places_landing(places), core_roots),
+        Some((dir, Some(page))) => core_image_folder(
+            core_roots,
+            places,
+            dir.to_string(),
+            std::slice::from_ref(page),
+        ),
+        Some((dir, None)) => {
+            with_core_roots(error_landing(places, Some(dir.to_string())), core_roots)
+        }
     };
     land(ctx, app, ticket, landing, &Seat::Path(select.to_string()));
 }
@@ -1719,6 +2043,30 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn a_picked_core_image_sets_a_browse_cover_by_its_root() {
+        use zaparoo_core::collections::DeckCover;
+        let roots = vec![
+            ("r1".to_string(), "/media/fat".to_string()),
+            ("r2".to_string(), "/media/fat/zaparoo/images".to_string()),
+        ];
+        assert_eq!(
+            browse_cover(&roots, "/media/fat/zaparoo/images/decks/a.png"),
+            Some(DeckCover::Browse {
+                root: "r2".into(),
+                path: "decks/a.png".into(),
+            })
+        );
+        assert_eq!(
+            browse_cover(&roots, "/media/fat/covers/b.jpg"),
+            Some(DeckCover::Browse {
+                root: "r1".into(),
+                path: "covers/b.jpg".into(),
+            })
+        );
+        assert_eq!(browse_cover(&roots, "/elsewhere/c.png"), None);
     }
 
     #[test]

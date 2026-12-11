@@ -2164,6 +2164,7 @@ pub(crate) fn deliver_covers(ctx: &Ctx, app: &App, keys: &[media_cache::MediaKey
         games::covers_landed(ctx, app, &browse);
         core_ui::covers_landed(ctx, app, &browse);
         card_write::covers_landed(ctx, app, &browse);
+        file_browser::covers_landed(ctx, app, &browse);
     }
 }
 
