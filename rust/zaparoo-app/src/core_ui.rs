@@ -33,6 +33,16 @@ impl Revisions {
     }
 }
 
+/// Whole seconds left until a timed event's deadline, rounded up so the
+/// count reads 1 until the deadline itself, and 0 after it.
+pub fn seconds_left(deadline_ms: i64, now_ms: i64) -> u32 {
+    let left = deadline_ms.saturating_sub(now_ms);
+    if left <= 0 {
+        return 0;
+    }
+    u32::try_from((left + 999) / 1000).unwrap_or(u32::MAX)
+}
+
 /// The one line a loader or notice shows: its message, or its title when
 /// Core sent only that. Core's own renderer reads them the same way.
 pub fn line_text<'a>(title: &'a str, message: &'a str) -> &'a str {
@@ -99,5 +109,14 @@ mod tests {
         assert_eq!(step(3, 0, false), 2);
         assert_eq!(step(3, 7, true), 0);
         assert_eq!(step(0, 0, true), 0);
+    }
+
+    #[test]
+    fn a_countdown_reads_whole_seconds_up_to_its_deadline() {
+        assert_eq!(seconds_left(10_000, 0), 10);
+        assert_eq!(seconds_left(10_000, 1), 10);
+        assert_eq!(seconds_left(10_000, 9_001), 1);
+        assert_eq!(seconds_left(10_000, 10_000), 0);
+        assert_eq!(seconds_left(10_000, 12_000), 0);
     }
 }
