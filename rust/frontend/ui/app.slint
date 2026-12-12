@@ -1799,7 +1799,7 @@ component CorePickerModal inherits ModalShell {
         visible: root.timed;
         x: Sizing.snap((root.panel-width - self.width) / 2);
         y: root.line-y;
-        text: @tr("{}s left", Math.max(0, CoreUiView.seconds-left));
+        text: @tr("{n}s left" | "{n}s left" % Math.max(0, CoreUiView.seconds-left));
         color: Theme.text-label;
         font-size: Sizing.font-body;
     }
@@ -1808,7 +1808,8 @@ component CorePickerModal inherits ModalShell {
         x: root.pad;
         y: root.content-y;
         width: root.art-side;
-        height: root.content-height;
+        // The list's height: a timed picker's countdown band sits below.
+        height: vp.height;
         init => { CoreUiView.art-box(Math.round(self.width / 1px), Math.round(self.height / 1px)); }
         changed width => { CoreUiView.art-box(Math.round(self.width / 1px), Math.round(self.height / 1px)); }
         changed height => { CoreUiView.art-box(Math.round(self.width / 1px), Math.round(self.height / 1px)); }

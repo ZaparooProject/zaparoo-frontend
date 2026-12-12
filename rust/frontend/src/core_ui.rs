@@ -385,7 +385,23 @@ thread_local! {
         const { std::cell::RefCell::new(None) };
 }
 
+#[cfg(all(test, feature = "mister"))]
+thread_local! {
+    /// A route test's wall clock, in place of the system's.
+    static TEST_NOW_MS: std::cell::Cell<Option<i64>> = const { std::cell::Cell::new(None) };
+}
+
+/// Set (or clear) the wall clock a route test's countdown reads.
+#[cfg(all(test, feature = "mister"))]
+pub(crate) fn set_test_now_ms(now: Option<i64>) {
+    TEST_NOW_MS.with(|cell| cell.set(now));
+}
+
 fn now_unix_ms() -> i64 {
+    #[cfg(all(test, feature = "mister"))]
+    if let Some(now) = TEST_NOW_MS.with(std::cell::Cell::get) {
+        return now;
+    }
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |since| {

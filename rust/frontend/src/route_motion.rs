@@ -13557,48 +13557,58 @@ fn a_core_picker_opens_on_the_preselected_choice_and_closes_when_resolved() {
     frame(&window);
 }
 
-/// A picker that Core answers itself `seconds` from now.
-fn timed_picker(seconds: i64) -> serde_json::Value {
-    let deadline = time::OffsetDateTime::now_utc() + time::Duration::seconds(seconds);
-    let expires = deadline
-        .format(&time::format_description::well_known::Rfc3339)
-        .unwrap_or_default();
-    serde_json::json!([{
-        "id": "t1", "kind": "picker", "title": "Up next: F-Zero", "dismissible": true,
-        "expiresAt": expires,
-        "choices": [
-            {"id": "play", "label": "Play now"},
-            {"id": "stop", "label": "Stop playlist"}
-        ]
-    }])
-}
-
 #[test]
 fn a_timed_core_picker_counts_down_to_its_deadline() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, window) = boot();
     let (_runtime, ctx) = offline_ctx();
     let view = app.global::<crate::CoreUiView>();
+    // The countdown reads this wall clock; the timers run on the probe's.
+    let now = |ms: i64| crate::core_ui::set_test_now_ms(Some(ms));
+    let start = time::OffsetDateTime::now_utc();
+    let start_ms = i64::try_from(start.unix_timestamp_nanos() / 1_000_000).unwrap_or_default();
+    now(start_ms);
+    let picker = |seconds: i64| {
+        let expires = (start + time::Duration::seconds(seconds))
+            .format(&time::format_description::well_known::Rfc3339)
+            .unwrap_or_default();
+        serde_json::json!([{
+            "id": "t1", "kind": "picker", "title": "Up next: F-Zero", "dismissible": true,
+            "expiresAt": expires,
+            "choices": [
+                {"id": "play", "label": "Play now"},
+                {"id": "stop", "label": "Stop playlist"}
+            ]
+        }])
+    };
 
-    // Counted from Core's deadline: ten seconds away reads 10 (or 9, if a
-    // second turned over on the way).
-    crate::core_ui::apply_state(&ctx, &app, core_state(1, &timed_picker(10)));
+    // Counted from Core's deadline.
+    crate::core_ui::apply_state(&ctx, &app, core_state(1, &picker(10)));
     frame(&window);
     assert_eq!(view.get_kind(), crate::CoreUiKind::Picker);
-    assert!((9..=10).contains(&view.get_seconds_left()));
+    assert_eq!(view.get_seconds_left(), 10);
+
+    // The timer alone counts it down as time passes.
+    now(start_ms + 3_000);
+    advance(500);
+    assert_eq!(view.get_seconds_left(), 7);
 
     // Shown on screen, Core restarts the expiry: the later deadline wins.
-    crate::core_ui::apply_state(&ctx, &app, core_state(2, &timed_picker(30)));
-    assert!((29..=30).contains(&view.get_seconds_left()));
+    crate::core_ui::apply_state(&ctx, &app, core_state(2, &picker(30)));
+    assert_eq!(view.get_seconds_left(), 27);
 
-    // Closed, the countdown goes with it.
+    // Closed, the countdown goes with it and stays gone.
     crate::core_ui::apply_state(&ctx, &app, core_state(3, &serde_json::json!([])));
+    assert_eq!(view.get_seconds_left(), -1);
+    now(start_ms + 5_000);
+    advance(500);
     assert_eq!(view.get_seconds_left(), -1);
 
     // A picker that waits for a choice has no countdown.
     crate::core_ui::apply_state(&ctx, &app, core_state(4, &core_picker()));
     assert_eq!(view.get_kind(), crate::CoreUiKind::Picker);
     assert_eq!(view.get_seconds_left(), -1);
+    crate::core_ui::set_test_now_ms(None);
 }
 
 #[test]
