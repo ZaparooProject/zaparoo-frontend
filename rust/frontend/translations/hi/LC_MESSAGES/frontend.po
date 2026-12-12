@@ -1,866 +1,1259 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2026-11-05 00:07+0000\n"
+"POT-Creation-Date: 2026-12-12 09:01+0000\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: rust/frontend/ui/about.slint:52 rust/frontend/ui/settings.slint:203
-msgid "About / License"
-msgstr "परिचय / लाइसेंस"
+#: rust/frontend/ui/about.slint:52 rust/frontend/ui/settings.slint:357
+msgid "Version and license"
+msgstr ""
 
-#: rust/frontend/ui/about.slint:108 rust/frontend/ui/app.slint:3577
+#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3620
 msgid "Zaparoo Frontend"
 msgstr "Zaparoo Frontend"
 
-#: rust/frontend/ui/about.slint:109
+#: rust/frontend/ui/about.slint:112
 msgid "Version {} · {} · {}"
 msgstr "संस्करण {0} · {1} · {2}"
 
-#: rust/frontend/ui/about.slint:110
+#: rust/frontend/ui/about.slint:113
 msgid "Built {}"
 msgstr "{0} को निर्मित"
 
-#: rust/frontend/ui/about.slint:111
+#: rust/frontend/ui/about.slint:114
 msgid "Copyright 2026 Wizzo Pty Ltd and the Zaparoo Project contributors."
 msgstr "कॉपीराइट 2026 Wizzo Pty Ltd और Zaparoo परियोजना के योगदानकर्ता।"
 
-#: rust/frontend/ui/about.slint:112
+#: rust/frontend/ui/about.slint:115
 msgid "Source available under the PolyForm Noncommercial License 1.0.0. Free for personal, non-commercial use. Commercial use requires a separate license."
 msgstr "स्रोत PolyForm Noncommercial License 1.0.0 के अंतर्गत उपलब्ध है। व्यक्तिगत, गैर-व्यावसायिक उपयोग के लिए निःशुल्क। व्यावसायिक उपयोग या पुनर्वितरण के लिए अलग लाइसेंस आवश्यक है।"
 
-#: rust/frontend/ui/about.slint:113
+#: rust/frontend/ui/about.slint:116
 msgid "Commercial licensing: legal@zaparoo.com"
 msgstr "व्यावसायिक लाइसेंसिंग: legal@zaparoo.com"
 
-#: rust/frontend/ui/about.slint:114
+#: rust/frontend/ui/about.slint:117
 msgid "Project: https://zaparoo.org"
 msgstr "परियोजना: https://zaparoo.org"
 
-#: rust/frontend/ui/about.slint:115
+#: rust/frontend/ui/about.slint:118
 msgid "Created by"
 msgstr "निर्माता"
 
-#: rust/frontend/ui/about.slint:120
+#: rust/frontend/ui/about.slint:123
 msgid "Translations"
 msgstr "अनुवाद"
 
-#: rust/frontend/ui/about.slint:121
+#: rust/frontend/ui/about.slint:124
 msgid ""
 "Italiano - Andrea Bogazzi\n"
 "Español - Carlos R.\n"
 "Euskara - devilschile2\n"
-"Français - Wilfried"
+"Français - Wilfried\n"
+"Русский - laaruk"
 msgstr ""
 "Italiano - Andrea Bogazzi\n"
 "Español - Carlos R.\n"
 "Euskara - devilschile2\n"
-"Français - Wilfried"
+"Français - Wilfried\n"
+"Русский - laaruk"
 
-#: rust/frontend/ui/about.slint:122
-msgid "Full license text in COPYING."
-msgstr "पूरा लाइसेंस पाठ COPYING में है।"
+#: rust/frontend/ui/about.slint:125
+msgid "Full license texts in Settings > About > Credits."
+msgstr ""
 
-#: rust/frontend/ui/app.slint:489 rust/frontend/ui/app.slint:1292
-#: rust/frontend/ui/app.slint:3602 rust/frontend/ui/labels.slint:88
-msgid "Favorites"
-msgstr "पसंदीदा"
-
-#: rust/frontend/ui/app.slint:490 rust/frontend/ui/app.slint:491
-#: rust/frontend/ui/app.slint:1565 rust/frontend/ui/labels.slint:46
+#: rust/frontend/ui/app.slint:587 rust/frontend/ui/app.slint:588
+#: rust/frontend/ui/music.slint:319
 msgid "{} · {}"
 msgstr "{} · {}"
 
-#: rust/frontend/ui/app.slint:1268
+#: rust/frontend/ui/app.slint:1390
 msgid "Updating the media database"
 msgstr "मीडिया डेटाबेस अपडेट हो रहा है"
 
-#: rust/frontend/ui/app.slint:1268
+#: rust/frontend/ui/app.slint:1390
 msgid "No games found yet"
 msgstr "अभी तक कोई गेम नहीं मिला"
 
-#: rust/frontend/ui/app.slint:1270
+#: rust/frontend/ui/app.slint:1392
 msgid "Your games appear here as Core finds them."
 msgstr "Core को जैसे-जैसे गेम मिलेंगे, वे यहाँ दिखेंगे।"
 
-#: rust/frontend/ui/app.slint:1271
+#: rust/frontend/ui/app.slint:1393
 msgid "Update media database in Settings > Library."
 msgstr "सेटिंग्स > लाइब्रेरी में मीडिया डेटाबेस अपडेट करें।"
 
-#: rust/frontend/ui/app.slint:1299
+#: rust/frontend/ui/app.slint:1414 rust/frontend/ui/app.slint:3133
+#: rust/frontend/ui/app.slint:3653
+msgid "Top played"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:1423
 msgid "{} systems"
 msgstr "{0} सिस्टम"
 
-#: rust/frontend/ui/app.slint:1481 rust/frontend/ui/labels.slint:45
+#: rust/frontend/ui/app.slint:1618 rust/frontend/ui/labels.slint:193
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rust/frontend/ui/app.slint:1621 rust/frontend/ui/browse_list.slint:48
 msgid "Hidden"
 msgstr "छिपा हुआ"
 
-#: rust/frontend/ui/app.slint:1518 rust/frontend/ui/app.slint:3402
-msgid "No favorites yet"
-msgstr "अभी तक कोई पसंदीदा नहीं"
+#: rust/frontend/ui/app.slint:1658 rust/frontend/ui/app.slint:3420
+msgid "Nothing played yet"
+msgstr "अभी तक कुछ नहीं खेला गया"
 
-#: rust/frontend/ui/app.slint:1518
+#: rust/frontend/ui/app.slint:1659
 msgid "No systems in this category"
 msgstr "इस श्रेणी में कोई सिस्टम नहीं है"
 
-#: rust/frontend/ui/app.slint:1644 rust/frontend/ui/app.slint:1661
+#: rust/frontend/ui/app.slint:1679 rust/frontend/ui/labels.slint:440
 msgid "Saving…"
 msgstr "सेव हो रहा है…"
 
-#: rust/frontend/ui/app.slint:1899 rust/frontend/ui/labels.slint:187
+#: rust/frontend/ui/app.slint:1688 rust/frontend/ui/chrome.slint:191
+#: rust/frontend/ui/chrome.slint:513 rust/frontend/ui/chrome.slint:866
+#: rust/frontend/ui/settings.slint:115
+msgid "{}%"
+msgstr "{}%"
+
+#: rust/frontend/ui/app.slint:1872 rust/frontend/ui/labels.slint:344
 msgid "Go to…"
 msgstr "यहाँ जाएँ…"
 
 #. The status line in place of the grid, with the wait cue's hourglass.
-#: rust/frontend/ui/app.slint:1901
+#: rust/frontend/ui/app.slint:1874
 msgid "Loading sections…"
 msgstr "सेक्शन लोड हो रहे हैं…"
 
-#: rust/frontend/ui/app.slint:1902
+#: rust/frontend/ui/app.slint:1875
 msgid "Failed to load sections"
 msgstr "सेक्शन लोड नहीं हो सके"
 
-#: rust/frontend/ui/app.slint:1902
+#: rust/frontend/ui/app.slint:1875
 msgid "No sections"
 msgstr "कोई सेक्शन नहीं"
 
-#: rust/frontend/ui/app.slint:2005
-msgid "Hold a writable token near the reader"
-msgstr "लिखने योग्य टोकन को रीडर के पास रखें"
+#: rust/frontend/ui/app.slint:1988
+msgid "Could not write to this token"
+msgstr ""
 
-#: rust/frontend/ui/app.slint:2029 rust/frontend/ui/app.slint:3682
-#: rust/frontend/ui/app.slint:3819 rust/frontend/ui/app.slint:3927
-#: rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4090
-#: rust/frontend/ui/app.slint:4129 rust/frontend/ui/settings.slint:287
+#: rust/frontend/ui/app.slint:1989
+msgid "Hold a token on the reader"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2013 rust/frontend/ui/app.slint:3975
+#: rust/frontend/ui/app.slint:4400 rust/frontend/ui/app.slint:4426
+#: rust/frontend/ui/app.slint:4647 rust/frontend/ui/app.slint:4659
+#: rust/frontend/ui/setup.slint:366
+msgid "Retry"
+msgstr "फिर से प्रयास करें"
+
+#: rust/frontend/ui/app.slint:2014 rust/frontend/ui/app.slint:4622
+msgid "Skip"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2015 rust/frontend/ui/app.slint:3762
+#: rust/frontend/ui/app.slint:3901 rust/frontend/ui/app.slint:4091
+#: rust/frontend/ui/app.slint:4117 rust/frontend/ui/app.slint:4133
+#: rust/frontend/ui/app.slint:4193 rust/frontend/ui/app.slint:4313
+#: rust/frontend/ui/app.slint:4379 rust/frontend/ui/labels.slint:564
 msgid "Cancel"
 msgstr "रद्द करें"
 
-#: rust/frontend/ui/app.slint:2051 rust/frontend/ui/settings.slint:202
+#: rust/frontend/ui/app.slint:2049
+msgid "Token {} of {}"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2061
+msgid "Check the token isn't locked."
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2105 rust/frontend/ui/settings.slint:356
 msgid "Pair a device"
 msgstr "डिवाइस पेयर करें"
 
-#: rust/frontend/ui/app.slint:2075 rust/frontend/ui/app.slint:2180
+#: rust/frontend/ui/app.slint:2137 rust/frontend/ui/settings.slint:826
+msgid "Member"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2137 rust/frontend/ui/settings.slint:825
+msgid "Admin"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2159 rust/frontend/ui/settings.slint:165
+msgid "Can change settings and manage profiles."
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2160 rust/frontend/ui/settings.slint:166
+msgid "Can play games and switch profiles, but not change settings."
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2170 rust/frontend/ui/app.slint:2275
 msgid "Starting…"
 msgstr "शुरू हो रहा है…"
 
-#: rust/frontend/ui/app.slint:2097
+#: rust/frontend/ui/app.slint:2192
 msgid "Enter this PIN on the device you are pairing."
 msgstr "जिस डिवाइस को पेयर कर रहे हैं, उस पर यह PIN डालें।"
 
-#: rust/frontend/ui/app.slint:2111 rust/frontend/ui/app.slint:2269
+#: rust/frontend/ui/app.slint:2206 rust/frontend/ui/app.slint:2364
 msgid "Expires in {n} minute"
 msgid_plural "Expires in {n} minutes"
 msgstr[0] "{n} मिनट में समाप्त होगा"
 msgstr[1] "{n} मिनट में समाप्त होगा"
 
-#: rust/frontend/ui/app.slint:2112 rust/frontend/ui/app.slint:2270
+#: rust/frontend/ui/app.slint:2207 rust/frontend/ui/app.slint:2365
 msgid "Expires in {n} second"
 msgid_plural "Expires in {n} seconds"
 msgstr[0] "{n} सेकंड में समाप्त होगा"
 msgstr[1] "{n} सेकंड में समाप्त होगा"
 
-#: rust/frontend/ui/app.slint:2129
+#: rust/frontend/ui/app.slint:2224
 msgid "A device is now paired with Core."
 msgstr "एक डिवाइस अब Core से पेयर हो गया है।"
 
-#: rust/frontend/ui/app.slint:2130
+#: rust/frontend/ui/app.slint:2225
 msgid "{} is now paired with Core."
 msgstr "{} अब Core से पेयर हो गया है।"
 
-#: rust/frontend/ui/app.slint:2144
+#: rust/frontend/ui/app.slint:2239
 msgid "The PIN expired before a device used it. Pair again for a new one."
 msgstr "किसी डिवाइस के इस्तेमाल करने से पहले PIN की समय सीमा खत्म हो गई। नए PIN के लिए फिर से पेयर करें।"
 
-#: rust/frontend/ui/app.slint:2166
+#: rust/frontend/ui/app.slint:2261
 msgid "Link Online account"
 msgstr "Online खाता लिंक करें"
 
-#: rust/frontend/ui/app.slint:2190
+#: rust/frontend/ui/app.slint:2285
 msgid "This device is now linked to your Zaparoo Online account."
 msgstr "यह डिवाइस अब आपके Zaparoo Online खाते से लिंक हो गया है।"
 
-#: rust/frontend/ui/app.slint:2191
+#: rust/frontend/ui/app.slint:2286
 msgid "The code expired before it was approved. Link again for a new one."
 msgstr "मंज़ूरी मिलने से पहले कोड की समय सीमा खत्म हो गई। नए कोड के लिए फिर से लिंक करें।"
 
-#: rust/frontend/ui/app.slint:2192
+#: rust/frontend/ui/app.slint:2287
 msgid "Linking failed. Check the network connection and try again."
 msgstr "लिंक नहीं हो सका। नेटवर्क कनेक्शन जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/app.slint:2206
+#: rust/frontend/ui/app.slint:2301
 msgid "Scan this code with your phone, or open the address below and enter the code."
 msgstr "इस कोड को अपने फ़ोन से स्कैन करें, या नीचे दिया गया पता खोलकर कोड डालें।"
 
-#: rust/frontend/ui/app.slint:2219
+#: rust/frontend/ui/app.slint:2314
 msgid "Or press Accept to open it on this device."
 msgstr "या इसे इसी डिवाइस पर खोलने के लिए स्वीकार बटन दबाएँ।"
 
-#: rust/frontend/ui/app.slint:2358 rust/frontend/ui/labels.slint:415
+#: rust/frontend/ui/app.slint:2401 rust/frontend/ui/labels.slint:683
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "यह डिवाइस लिंक नहीं है। अपना Zaparoo Online खाता लिंक करें, फिर से प्रयास करें।"
 
-#: rust/frontend/ui/app.slint:2361 rust/frontend/ui/labels.slint:414
+#: rust/frontend/ui/app.slint:2404 rust/frontend/ui/labels.slint:682
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "क्लाउड बैकअप के लिए सक्रिय Zaparoo Warp सदस्यता चाहिए।"
 
-#: rust/frontend/ui/app.slint:2363
+#: rust/frontend/ui/app.slint:2408
+msgid "Could not load this. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2410
 msgid "Could not load this. Check the network connection and try again."
 msgstr "इसे लोड नहीं किया जा सका। नेटवर्क कनेक्शन जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/app.slint:2366
+#: rust/frontend/ui/app.slint:2413
 msgid "Back up now"
 msgstr "अभी बैकअप लें"
 
-#. Zaparoo made; it says so where its detail already is.
-#: rust/frontend/ui/app.slint:2371
-msgid "{}, needs a newer Zaparoo"
-msgstr "{}, नया Zaparoo चाहिए"
-
-#: rust/frontend/ui/app.slint:2372
-msgid "{}, this device"
-msgstr "{}, यह डिवाइस"
-
-#: rust/frontend/ui/app.slint:2379
-msgid "Cloud backups"
-msgstr "क्लाउड बैकअप"
-
-#: rust/frontend/ui/app.slint:2379
-msgid "Remote activity"
-msgstr "रिमोट गतिविधि"
-
-#: rust/frontend/ui/app.slint:2400
-msgid "Backing up…"
-msgstr "बैकअप लिया जा रहा है…"
-
-#: rust/frontend/ui/app.slint:2401
-msgid "Restoring…"
-msgstr "रीस्टोर किया जा रहा है…"
-
-#: rust/frontend/ui/app.slint:2402
-msgid "Loading backups…"
-msgstr "बैकअप लोड हो रहे हैं…"
-
-#: rust/frontend/ui/app.slint:2402
-msgid "Loading activity…"
-msgstr "गतिविधि लोड हो रही है…"
-
-#: rust/frontend/ui/app.slint:2413
-msgid "No cloud backups yet."
-msgstr "अभी तक कोई क्लाउड बैकअप नहीं है।"
-
-#: rust/frontend/ui/app.slint:2413
-msgid "Nothing has run through remote control yet."
-msgstr "रिमोट कंट्रोल से अभी तक कुछ नहीं चलाया गया है।"
-
-#: rust/frontend/ui/app.slint:2540
-msgid "Dual SDRAM"
+#: rust/frontend/ui/app.slint:2414
+msgid "Created"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2541
-msgid "Kodi TV"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2542
-msgid "Kodi music"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2543
-msgid "MiSTer arcade"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2544
-msgid "Media players"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2545
-msgid "Native"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2546
-msgid "Unstable"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2547
-msgid "Video"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2551
-msgid "Add…"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2552 rust/frontend/ui/app.slint:3662
-#: rust/frontend/ui/app.slint:3679 rust/frontend/ui/app.slint:3704
-#: rust/frontend/ui/app.slint:3719 rust/frontend/ui/app.slint:3734
-#: rust/frontend/ui/app.slint:3751 rust/frontend/ui/app.slint:3765
-#: rust/frontend/ui/app.slint:3787 rust/frontend/ui/app.slint:3801
-#: rust/frontend/ui/app.slint:3824 rust/frontend/ui/app.slint:3886
-#: rust/frontend/ui/app.slint:3906 rust/frontend/ui/app.slint:3947
-#: rust/frontend/ui/app.slint:4021 rust/frontend/ui/app.slint:4038
-#: rust/frontend/ui/app.slint:4053 rust/frontend/ui/app.slint:4112
-#: rust/frontend/ui/app.slint:4208 rust/frontend/ui/app.slint:4222
-#: rust/frontend/ui/app.slint:4235
-msgid "Move"
-msgstr "स्थानांतरित करें"
-
-#: rust/frontend/ui/app.slint:2553
-msgid "Remove"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2559
-msgid "Group"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2559
-msgid "Group, not installed"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2563
-msgid "Not installed"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2563
-msgid "{}, not installed"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2569 rust/frontend/ui/app.slint:3825
-msgid "Add"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2570 rust/frontend/ui/settings.slint:173
-msgid "Launcher preference"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2665 rust/frontend/ui/settings.slint:204
-msgid "Documentation"
-msgstr "दस्तावेज़"
-
-#: rust/frontend/ui/app.slint:2665 rust/frontend/ui/labels.slint:152
-msgid "Write with App"
-msgstr "ऐप से लिखें"
-
-#: rust/frontend/ui/app.slint:2684
-msgid "Scan this code to open the Zaparoo Frontend guide on your phone."
-msgstr "अपने फ़ोन पर Zaparoo Frontend गाइड खोलने के लिए यह कोड स्कैन करें।"
-
-#: rust/frontend/ui/app.slint:2685
-msgid "Scan this code with the Zaparoo App to write this game to a Zaparoo token."
-msgstr "इस गेम को Zaparoo टोकन पर लिखने के लिए यह कोड Zaparoo App से स्कैन करें।"
-
-#: rust/frontend/ui/app.slint:3144 rust/frontend/ui/app.slint:3605
-msgid "Recently played"
-msgstr "हाल ही में खेले गए"
-
-#: rust/frontend/ui/app.slint:3145 rust/frontend/ui/app.slint:3613
-#: rust/frontend/ui/app.slint:3713 rust/frontend/ui/app.slint:4022
-#: rust/frontend/ui/search.slint:80
-msgid "Search"
-msgstr "खोजें"
-
-#: rust/frontend/ui/app.slint:3155
-msgid "{} games"
-msgstr "{0} गेम"
-
-#: rust/frontend/ui/app.slint:3292
-msgid "Loading game…"
-msgstr "गेम लोड हो रहा है…"
-
-#: rust/frontend/ui/app.slint:3403
-msgid "Nothing played yet"
-msgstr "अभी तक कुछ नहीं खेला गया"
-
-#: rust/frontend/ui/app.slint:3404 rust/frontend/ui/search.slint:97
-msgid "No matches"
-msgstr "कोई परिणाम नहीं"
-
-#: rust/frontend/ui/app.slint:3405
-msgid "No games match these tags"
-msgstr "इन टैग से कोई गेम मेल नहीं खाता"
-
-#: rust/frontend/ui/app.slint:3405
-msgid "No games in this system"
-msgstr "इस सिस्टम में कोई गेम नहीं है"
-
-#: rust/frontend/ui/app.slint:3406 rust/frontend/ui/labels.slint:51
-msgid "Loading favorites…"
-msgstr "पसंदीदा लोड हो रहे हैं…"
-
-#: rust/frontend/ui/app.slint:3407 rust/frontend/ui/labels.slint:52
-msgid "Loading recently played…"
-msgstr "हाल ही में खेले गए लोड हो रहे हैं…"
-
-#: rust/frontend/ui/app.slint:3408 rust/frontend/ui/labels.slint:53
-#: rust/frontend/ui/search.slint:95
-msgid "Searching…"
-msgstr "खोज रहे हैं…"
-
-#: rust/frontend/ui/app.slint:3408 rust/frontend/ui/labels.slint:50
-msgid "Loading games…"
-msgstr "गेम लोड हो रहे हैं…"
-
-#: rust/frontend/ui/app.slint:3489
-msgid "Left/Right adjust width"
-msgstr "बाएँ/दाएँ बटन से चौड़ाई बदलें"
-
-#: rust/frontend/ui/app.slint:3490
-msgid "Arrows adjust position"
-msgstr "तीर बटन से स्थिति बदलें"
-
-#: rust/frontend/ui/app.slint:3513
-msgid "Adjust position"
-msgstr "स्थिति बदलें"
-
-#: rust/frontend/ui/app.slint:3513
-msgid "Adjust width"
-msgstr "चौड़ाई बदलें"
-
-#: rust/frontend/ui/app.slint:3520
-msgid "Accept or Back saves"
-msgstr "स्वीकार या वापस से सेव होगा"
-
-#: rust/frontend/ui/app.slint:3607 rust/frontend/ui/rename.slint:59
-msgid "Rename tile"
-msgstr "टाइल का नाम बदलें"
-
-#: rust/frontend/ui/app.slint:3608 rust/frontend/ui/ra_login.slint:70
-msgid "RetroAchievements"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:3610 rust/frontend/ui/file_browser.slint:96
-msgid "Places"
-msgstr "स्थान"
-
-#: rust/frontend/ui/app.slint:3644 rust/frontend/ui/app.slint:4032
-msgid "View"
-msgstr "देखें"
-
-#: rust/frontend/ui/app.slint:3645 rust/frontend/ui/app.slint:3729
-#: rust/frontend/ui/app.slint:3848 rust/frontend/ui/app.slint:4157
-#: rust/frontend/ui/app.slint:4197 rust/frontend/ui/app.slint:4236
-#: rust/frontend/ui/app.slint:4305 rust/frontend/ui/app.slint:4322
-#: rust/frontend/ui/app.slint:4340 rust/frontend/ui/app.slint:4355
-msgid "Open"
-msgstr "खोलें"
-
-#: rust/frontend/ui/app.slint:3655
-msgid "Page"
-msgstr "पेज"
-
-#: rust/frontend/ui/app.slint:3658
-msgid "Whole page"
-msgstr "पूरा पेज"
-
-#: rust/frontend/ui/app.slint:3658
-msgid "Fit width"
-msgstr "चौड़ाई में फ़िट"
-
-#: rust/frontend/ui/app.slint:3680 rust/frontend/ui/app.slint:3713
-#: rust/frontend/ui/app.slint:3729 rust/frontend/ui/app.slint:3766
-#: rust/frontend/ui/app.slint:3831 rust/frontend/ui/app.slint:3848
-#: rust/frontend/ui/app.slint:3920 rust/frontend/ui/app.slint:4073
-#: rust/frontend/ui/app.slint:4113 rust/frontend/ui/settings.slint:105
-msgid "Select"
-msgstr "चुनें"
-
-#: rust/frontend/ui/app.slint:3681 rust/frontend/ui/settings.slint:106
-msgid "Start"
-msgstr "शुरू करें"
-
-#: rust/frontend/ui/app.slint:3683 rust/frontend/ui/app.slint:3832
-#: rust/frontend/ui/app.slint:3930 rust/frontend/ui/app.slint:3955
-#: rust/frontend/ui/app.slint:3965 rust/frontend/ui/app.slint:4033
-#: rust/frontend/ui/app.slint:4047 rust/frontend/ui/app.slint:4061
-msgid "Close"
-msgstr "बंद करें"
-
-#: rust/frontend/ui/app.slint:3684 rust/frontend/ui/app.slint:4216
-msgid "Toggle"
-msgstr "टॉगल"
-
-#: rust/frontend/ui/app.slint:3685
-msgid "Info"
-msgstr "जानकारी"
-
-#: rust/frontend/ui/app.slint:3686 rust/frontend/ui/app.slint:3700
-#: rust/frontend/ui/app.slint:3714 rust/frontend/ui/app.slint:3730
-#: rust/frontend/ui/app.slint:3747 rust/frontend/ui/app.slint:3761
-#: rust/frontend/ui/app.slint:3783 rust/frontend/ui/app.slint:3797
-#: rust/frontend/ui/app.slint:3826 rust/frontend/ui/app.slint:3843
-#: rust/frontend/ui/app.slint:3856 rust/frontend/ui/app.slint:3871
-#: rust/frontend/ui/app.slint:3887 rust/frontend/ui/app.slint:3923
-#: rust/frontend/ui/app.slint:3986 rust/frontend/ui/app.slint:3997
-#: rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4023
-#: rust/frontend/ui/app.slint:4114 rust/frontend/ui/app.slint:4163
-#: rust/frontend/ui/app.slint:4176 rust/frontend/ui/app.slint:4189
-#: rust/frontend/ui/app.slint:4203 rust/frontend/ui/app.slint:4217
-#: rust/frontend/ui/app.slint:4231 rust/frontend/ui/app.slint:4248
-#: rust/frontend/ui/app.slint:4269 rust/frontend/ui/app.slint:4281
-#: rust/frontend/ui/app.slint:4299 rust/frontend/ui/app.slint:4316
-#: rust/frontend/ui/app.slint:4335 rust/frontend/ui/app.slint:4350
-msgid "Back"
-msgstr "वापस"
-
-#: rust/frontend/ui/app.slint:3705 rust/frontend/ui/app.slint:3721
-#: rust/frontend/ui/app.slint:3767 rust/frontend/ui/app.slint:3803
-msgid "Delete"
-msgstr "हटाएँ"
-
-#: rust/frontend/ui/app.slint:3706 rust/frontend/ui/app.slint:3722
-#: rust/frontend/ui/app.slint:3768 rust/frontend/ui/app.slint:3804
-msgid "Space"
-msgstr "स्पेस"
-
-#: rust/frontend/ui/app.slint:3735 rust/frontend/ui/app.slint:4215
-#: rust/frontend/ui/settings.slint:108
-msgid "Change"
-msgstr "बदलें"
-
-#: rust/frontend/ui/app.slint:3760 rust/frontend/ui/app.slint:3766
-msgid "Save"
-msgstr "सेव करें"
-
-#: rust/frontend/ui/app.slint:3810 rust/frontend/ui/settings.slint:294
-msgid "Log in"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:3810
-msgid "Next"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:3818 rust/frontend/ui/app.slint:3874
-#: rust/frontend/ui/app.slint:3973
-msgid "Done"
-msgstr "पूरा"
-
-#: rust/frontend/ui/app.slint:3842 rust/frontend/ui/app.slint:3855
-#: rust/frontend/ui/app.slint:4144 rust/frontend/ui/app.slint:4158
-#: rust/frontend/ui/app.slint:4188 rust/frontend/ui/app.slint:4315
-#: rust/frontend/ui/app.slint:4349 rust/frontend/ui/labels.slint:236
-msgid "Menu"
-msgstr "मेनू"
-
-#: rust/frontend/ui/app.slint:3874 rust/frontend/ui/app.slint:4150
-#: rust/frontend/ui/app.slint:4174 rust/frontend/ui/app.slint:4273
-#: rust/frontend/ui/app.slint:4285 rust/frontend/ui/setup.slint:378
-msgid "Retry"
-msgstr "फिर से प्रयास करें"
-
-#: rust/frontend/ui/app.slint:3914 rust/frontend/ui/labels.slint:338
-msgid "OK"
-msgstr "ठीक है"
-
-#: rust/frontend/ui/app.slint:3982 rust/frontend/ui/app.slint:4031
-#: rust/frontend/ui/app.slint:4046 rust/frontend/ui/app.slint:4304
-#: rust/frontend/ui/app.slint:4321
-msgid "Image"
-msgstr "इमेज"
-
-#: rust/frontend/ui/app.slint:3995 rust/frontend/ui/app.slint:4009
-#: rust/frontend/ui/app.slint:4250
-msgid "Scroll"
-msgstr "स्क्रॉल"
-
-#: rust/frontend/ui/app.slint:4102
-msgid "Adjust"
-msgstr "समायोजित करें"
-
-#: rust/frontend/ui/app.slint:4103
-msgid "Position"
-msgstr "स्थिति"
-
-#: rust/frontend/ui/app.slint:4103
+#: rust/frontend/ui/app.slint:2415 rust/frontend/ui/app.slint:4353
 msgid "Size"
 msgstr "आकार"
 
-#: rust/frontend/ui/app.slint:4127
-msgid "Reposition"
-msgstr "जगह बदलें"
+#: rust/frontend/ui/app.slint:2416 rust/frontend/ui/settings.slint:775
+msgid "Skipped"
+msgstr ""
 
-#: rust/frontend/ui/app.slint:4128
-msgid "Place"
-msgstr "रखें"
+#: rust/frontend/ui/app.slint:2417
+msgid "Error"
+msgstr ""
 
-#: rust/frontend/ui/app.slint:4138 rust/frontend/ui/app.slint:4151
-#: rust/frontend/ui/app.slint:4306 rust/frontend/ui/app.slint:4341
+#: rust/frontend/ui/app.slint:2418 rust/frontend/ui/settings.slint:654
+msgid "Zaparoo"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2419 rust/frontend/ui/labels.slint:135
+#: rust/frontend/ui/settings.slint:189
+msgid "Settings"
+msgstr "सेटिंग्स"
+
+#: rust/frontend/ui/app.slint:2420
+msgid "Inputs"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2421
+msgid "Saves"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2422
+msgid "Save states"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2423
+msgid "Delete backup…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2427
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Core names no files when it only knows the backup is partial.
+#: rust/frontend/ui/app.slint:2431
+msgid "Some files"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2435 rust/frontend/ui/settings.slint:1277
+msgid "{}, {}"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2439
+msgid "{}, needs a newer Zaparoo"
+msgstr "{}, नया Zaparoo चाहिए"
+
+#: rust/frontend/ui/app.slint:2440
+msgid "{}, this device"
+msgstr "{}, यह डिवाइस"
+
+#: rust/frontend/ui/app.slint:2447
+msgid "Cloud backups"
+msgstr "क्लाउड बैकअप"
+
+#: rust/frontend/ui/app.slint:2448 rust/frontend/ui/settings.slint:348
+msgid "Local backups"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2450
+msgid "Remote activity"
+msgstr "रिमोट गतिविधि"
+
+#: rust/frontend/ui/app.slint:2474
+msgid "Backup paused while a game runs"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2475
+msgid "Backing up slowly while a game runs…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2476
+msgid "Backing up…"
+msgstr "बैकअप लिया जा रहा है…"
+
+#: rust/frontend/ui/app.slint:2478
+msgid "Restore paused while a game runs"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2479
+msgid "Restoring slowly while a game runs…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2480
+msgid "Restoring…"
+msgstr "रीस्टोर किया जा रहा है…"
+
+#: rust/frontend/ui/app.slint:2481
+msgid "Deleting…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2482
+msgid "Loading backup…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2483
+msgid "Loading backups…"
+msgstr "बैकअप लोड हो रहे हैं…"
+
+#: rust/frontend/ui/app.slint:2484
+msgid "Loading activity…"
+msgstr "गतिविधि लोड हो रही है…"
+
+#: rust/frontend/ui/app.slint:2495
+msgid "No cloud backups yet."
+msgstr "अभी तक कोई क्लाउड बैकअप नहीं है।"
+
+#: rust/frontend/ui/app.slint:2496
+msgid "No local backups yet."
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2497
+msgid "Nothing has run through remote control yet."
+msgstr "रिमोट कंट्रोल से अभी तक कुछ नहीं चलाया गया है।"
+
+#: rust/frontend/ui/app.slint:2556
+msgid "Dual SDRAM"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2557
+msgid "Kodi TV"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2558
+msgid "Kodi music"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2559
+msgid "MiSTer arcade"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2560
+msgid "Media players"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2561
+msgid "Native"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2562
+msgid "Unstable"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2563
+msgid "Video"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2567
+msgid "Add…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2568 rust/frontend/ui/app.slint:3742
+#: rust/frontend/ui/app.slint:3759 rust/frontend/ui/app.slint:3784
+#: rust/frontend/ui/app.slint:3799 rust/frontend/ui/app.slint:3814
+#: rust/frontend/ui/app.slint:3831 rust/frontend/ui/app.slint:3846
+#: rust/frontend/ui/app.slint:3869 rust/frontend/ui/app.slint:3883
+#: rust/frontend/ui/app.slint:3906 rust/frontend/ui/app.slint:4005
+#: rust/frontend/ui/app.slint:4019 rust/frontend/ui/app.slint:4041
+#: rust/frontend/ui/app.slint:4069 rust/frontend/ui/app.slint:4089
+#: rust/frontend/ui/app.slint:4112 rust/frontend/ui/app.slint:4151
+#: rust/frontend/ui/app.slint:4172 rust/frontend/ui/app.slint:4246
+#: rust/frontend/ui/app.slint:4263 rust/frontend/ui/app.slint:4278
+#: rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4362
+#: rust/frontend/ui/app.slint:4463 rust/frontend/ui/app.slint:4477
+#: rust/frontend/ui/app.slint:4497 rust/frontend/ui/app.slint:4515
+#: rust/frontend/ui/app.slint:4531 rust/frontend/ui/app.slint:4552
+#: rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4607
+#: rust/frontend/ui/app.slint:4620
+msgid "Move"
+msgstr "स्थानांतरित करें"
+
+#: rust/frontend/ui/app.slint:2569 rust/frontend/ui/settings.slint:624
+msgid "Remove"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2575
+msgid "Group"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2575
+msgid "Group, not installed"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2579 rust/frontend/ui/settings.slint:737
+msgid "Not installed"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2579
+msgid "{}, not installed"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2585 rust/frontend/ui/app.slint:3907
+msgid "Add"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2586 rust/frontend/ui/settings.slint:320
+msgid "Launcher preference"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2635 rust/frontend/ui/settings.slint:359
+msgid "Documentation"
+msgstr "दस्तावेज़"
+
+#: rust/frontend/ui/app.slint:2635 rust/frontend/ui/labels.slint:287
+msgid "Write with App"
+msgstr "ऐप से लिखें"
+
+#: rust/frontend/ui/app.slint:2654
+msgid "Scan this code to open the Zaparoo Frontend guide on your phone."
+msgstr "अपने फ़ोन पर Zaparoo Frontend गाइड खोलने के लिए यह कोड स्कैन करें।"
+
+#: rust/frontend/ui/app.slint:2655
+msgid "Scan this code with the Zaparoo App to write this game to a Zaparoo token."
+msgstr "इस गेम को Zaparoo टोकन पर लिखने के लिए यह कोड Zaparoo App से स्कैन करें।"
+
+#: rust/frontend/ui/app.slint:3132 rust/frontend/ui/app.slint:3649
+#: rust/frontend/ui/labels.slint:129
+msgid "Decks"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3134 rust/frontend/ui/app.slint:3652
+#: rust/frontend/ui/settings.slint:68
+msgid "Recommended"
+msgstr "सुझाया गया"
+
+#: rust/frontend/ui/app.slint:3136 rust/frontend/ui/app.slint:3648
+#: rust/frontend/ui/labels.slint:130
+msgid "Recently played"
+msgstr "हाल ही में खेले गए"
+
+#: rust/frontend/ui/app.slint:3137 rust/frontend/ui/app.slint:3684
+#: rust/frontend/ui/app.slint:3793 rust/frontend/ui/app.slint:4247
+#: rust/frontend/ui/game_picker.slint:181 rust/frontend/ui/labels.slint:133
+msgid "Search"
+msgstr "खोजें"
+
+#: rust/frontend/ui/app.slint:3148
+msgid "{n} deck"
+msgid_plural "{n} decks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rust/frontend/ui/app.slint:3150
+msgid "{} games"
+msgstr "{0} गेम"
+
+#: rust/frontend/ui/app.slint:3303
+msgid "Loading game…"
+msgstr "गेम लोड हो रहा है…"
+
+#: rust/frontend/ui/app.slint:3417
+msgid "This deck is empty"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3418
+msgid "No decks yet"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3419
+msgid "Nothing to recommend yet"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3421 rust/frontend/ui/search.slint:99
+msgid "No matches"
+msgstr "कोई परिणाम नहीं"
+
+#: rust/frontend/ui/app.slint:3422
+msgid "No games match these tags"
+msgstr "इन टैग से कोई गेम मेल नहीं खाता"
+
+#: rust/frontend/ui/app.slint:3422
+msgid "No games in this system"
+msgstr "इस सिस्टम में कोई गेम नहीं है"
+
+#: rust/frontend/ui/app.slint:3424 rust/frontend/ui/labels.slint:65
+msgid "Loading deck…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3425 rust/frontend/ui/labels.slint:64
+msgid "Loading decks…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3426 rust/frontend/ui/labels.slint:66
+msgid "Loading top played…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3427 rust/frontend/ui/labels.slint:67
+msgid "Loading recommended…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3428 rust/frontend/ui/labels.slint:62
+msgid "Loading recently played…"
+msgstr "हाल ही में खेले गए लोड हो रहे हैं…"
+
+#: rust/frontend/ui/app.slint:3429 rust/frontend/ui/labels.slint:63
+msgid "Searching…"
+msgstr "खोज रहे हैं…"
+
+#: rust/frontend/ui/app.slint:3429 rust/frontend/ui/labels.slint:60
+msgid "Loading games…"
+msgstr "गेम लोड हो रहे हैं…"
+
+#: rust/frontend/ui/app.slint:3510
+msgid "Left/Right adjust width"
+msgstr "बाएँ/दाएँ बटन से चौड़ाई बदलें"
+
+#: rust/frontend/ui/app.slint:3511
+msgid "Arrows adjust position"
+msgstr "तीर बटन से स्थिति बदलें"
+
+#: rust/frontend/ui/app.slint:3534
+msgid "Adjust position"
+msgstr "स्थिति बदलें"
+
+#: rust/frontend/ui/app.slint:3534
+msgid "Adjust width"
+msgstr "चौड़ाई बदलें"
+
+#: rust/frontend/ui/app.slint:3541
+msgid "Accept or Back saves"
+msgstr "स्वीकार या वापस से सेव होगा"
+
+#: rust/frontend/ui/app.slint:3656 rust/frontend/ui/rename.slint:61
+msgid "New deck"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3657 rust/frontend/ui/rename.slint:62
+msgid "Rename deck"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3658 rust/frontend/ui/rename.slint:63
+msgid "Rename profile"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3659 rust/frontend/ui/rename.slint:64
+msgid "New profile"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3660 rust/frontend/ui/rename.slint:65
+msgid "MQTT reader"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3661 rust/frontend/ui/rename.slint:66
+msgid "File reader"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3662 rust/frontend/ui/rename.slint:67
+msgid "Rename tile"
+msgstr "टाइल का नाम बदलें"
+
+#: rust/frontend/ui/app.slint:3664 rust/frontend/ui/labels.slint:147
+#: rust/frontend/ui/settings.slint:235
+msgid "RetroAchievements"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3666 rust/frontend/ui/file_browser.slint:96
+msgid "Places"
+msgstr "स्थान"
+
+#: rust/frontend/ui/app.slint:3670 rust/frontend/ui/game_picker.slint:94
+msgid "Choose a game"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3672 rust/frontend/ui/profile_picker.slint:40
+msgid "Who is playing?"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3674 rust/frontend/ui/credits.slint:150
+msgid "Credits"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3678 rust/frontend/ui/labels.slint:384
+msgid "Browse music"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3680 rust/frontend/ui/music.slint:498
+msgid "Now playing"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3680 rust/frontend/ui/labels.slint:139
+#: rust/frontend/ui/settings.slint:229
+msgid "Background music"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3715 rust/frontend/ui/app.slint:4257
+msgid "View"
+msgstr "देखें"
+
+#: rust/frontend/ui/app.slint:3716 rust/frontend/ui/app.slint:3986
+#: rust/frontend/ui/app.slint:4681 rust/frontend/ui/app.slint:4697
+#: rust/frontend/ui/app.slint:4732 rust/frontend/ui/game_info.slint:397
+msgid "Play"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3717 rust/frontend/ui/app.slint:3809
+#: rust/frontend/ui/app.slint:3930 rust/frontend/ui/app.slint:4400
+#: rust/frontend/ui/app.slint:4438 rust/frontend/ui/app.slint:4456
+#: rust/frontend/ui/app.slint:4587 rust/frontend/ui/app.slint:4681
+#: rust/frontend/ui/app.slint:4697 rust/frontend/ui/app.slint:4717
+#: rust/frontend/ui/app.slint:4732 rust/frontend/ui/settings.slint:627
+msgid "Open"
+msgstr "खोलें"
+
+#: rust/frontend/ui/app.slint:3728
+msgid "Page"
+msgstr "पेज"
+
+#: rust/frontend/ui/app.slint:3731
+msgid "Whole page"
+msgstr "पूरा पेज"
+
+#: rust/frontend/ui/app.slint:3731
+msgid "Fit width"
+msgstr "चौड़ाई में फ़िट"
+
+#: rust/frontend/ui/app.slint:3736 rust/frontend/ui/app.slint:3739
+#: rust/frontend/ui/app.slint:3793 rust/frontend/ui/app.slint:3809
+#: rust/frontend/ui/app.slint:3847 rust/frontend/ui/app.slint:3913
+#: rust/frontend/ui/app.slint:3930 rust/frontend/ui/app.slint:4042
+#: rust/frontend/ui/app.slint:4090 rust/frontend/ui/app.slint:4133
+#: rust/frontend/ui/app.slint:4166 rust/frontend/ui/app.slint:4363
+#: rust/frontend/ui/app.slint:4601
+msgid "Select"
+msgstr "चुनें"
+
+#: rust/frontend/ui/app.slint:3739 rust/frontend/ui/app.slint:3764
+#: rust/frontend/ui/settings.slint:215
+msgid "Toggle"
+msgstr "टॉगल"
+
+#: rust/frontend/ui/app.slint:3761 rust/frontend/ui/settings.slint:214
+msgid "Start"
+msgstr "शुरू करें"
+
+#: rust/frontend/ui/app.slint:3763 rust/frontend/ui/app.slint:3914
+#: rust/frontend/ui/app.slint:4120 rust/frontend/ui/app.slint:4173
+#: rust/frontend/ui/app.slint:4183 rust/frontend/ui/app.slint:4258
+#: rust/frontend/ui/app.slint:4272 rust/frontend/ui/app.slint:4286
+msgid "Close"
+msgstr "बंद करें"
+
+#: rust/frontend/ui/app.slint:3765
+msgid "Info"
+msgstr "जानकारी"
+
+#: rust/frontend/ui/app.slint:3766 rust/frontend/ui/app.slint:3780
+#: rust/frontend/ui/app.slint:3794 rust/frontend/ui/app.slint:3810
+#: rust/frontend/ui/app.slint:3827 rust/frontend/ui/app.slint:3842
+#: rust/frontend/ui/app.slint:3865 rust/frontend/ui/app.slint:3879
+#: rust/frontend/ui/app.slint:3908 rust/frontend/ui/app.slint:3925
+#: rust/frontend/ui/app.slint:3938 rust/frontend/ui/app.slint:3976
+#: rust/frontend/ui/app.slint:3989 rust/frontend/ui/app.slint:3999
+#: rust/frontend/ui/app.slint:4014 rust/frontend/ui/app.slint:4030
+#: rust/frontend/ui/app.slint:4058 rust/frontend/ui/app.slint:4083
+#: rust/frontend/ui/app.slint:4146 rust/frontend/ui/app.slint:4155
+#: rust/frontend/ui/app.slint:4211 rust/frontend/ui/app.slint:4222
+#: rust/frontend/ui/app.slint:4236 rust/frontend/ui/app.slint:4248
+#: rust/frontend/ui/app.slint:4307 rust/frontend/ui/app.slint:4332
+#: rust/frontend/ui/app.slint:4364 rust/frontend/ui/app.slint:4414
+#: rust/frontend/ui/app.slint:4428 rust/frontend/ui/app.slint:4441
+#: rust/frontend/ui/app.slint:4458 rust/frontend/ui/app.slint:4472
+#: rust/frontend/ui/app.slint:4486 rust/frontend/ui/app.slint:4498
+#: rust/frontend/ui/app.slint:4517 rust/frontend/ui/app.slint:4534
+#: rust/frontend/ui/app.slint:4553 rust/frontend/ui/app.slint:4566
+#: rust/frontend/ui/app.slint:4580 rust/frontend/ui/app.slint:4591
+#: rust/frontend/ui/app.slint:4602 rust/frontend/ui/app.slint:4615
+#: rust/frontend/ui/app.slint:4648 rust/frontend/ui/app.slint:4661
+#: rust/frontend/ui/app.slint:4690 rust/frontend/ui/app.slint:4708
+#: rust/frontend/ui/app.slint:4725 rust/frontend/ui/app.slint:4742
+msgid "Back"
+msgstr "वापस"
+
+#: rust/frontend/ui/app.slint:3785 rust/frontend/ui/app.slint:3801
+#: rust/frontend/ui/app.slint:3849 rust/frontend/ui/app.slint:3885
+#: rust/frontend/ui/settings.slint:626
+msgid "Delete"
+msgstr "हटाएँ"
+
+#: rust/frontend/ui/app.slint:3786 rust/frontend/ui/app.slint:3802
+#: rust/frontend/ui/app.slint:3850 rust/frontend/ui/app.slint:3886
+msgid "Space"
+msgstr "स्पेस"
+
+#: rust/frontend/ui/app.slint:3815 rust/frontend/ui/app.slint:4470
+#: rust/frontend/ui/settings.slint:216
+msgid "Change"
+msgstr "बदलें"
+
+#: rust/frontend/ui/app.slint:3841 rust/frontend/ui/app.slint:3848
+msgid "Create"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3841 rust/frontend/ui/app.slint:3848
+msgid "Save"
+msgstr "सेव करें"
+
+#: rust/frontend/ui/app.slint:3892 rust/frontend/ui/settings.slint:620
+msgid "Log in"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3892 rust/frontend/ui/music.slint:170
+msgid "Next"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3900 rust/frontend/ui/app.slint:4057
+#: rust/frontend/ui/app.slint:4198
+msgid "Done"
+msgstr "पूरा"
+
+#: rust/frontend/ui/app.slint:3924 rust/frontend/ui/app.slint:3937
+#: rust/frontend/ui/app.slint:4007 rust/frontend/ui/app.slint:4022
+#: rust/frontend/ui/app.slint:4389 rust/frontend/ui/app.slint:4402
+#: rust/frontend/ui/app.slint:4427 rust/frontend/ui/app.slint:4660
+#: rust/frontend/ui/app.slint:4707 rust/frontend/ui/app.slint:4741
+msgid "Menu"
+msgstr "मेनू"
+
+#: rust/frontend/ui/app.slint:3987 rust/frontend/ui/app.slint:4388
+#: rust/frontend/ui/app.slint:4439 rust/frontend/ui/app.slint:4457
+#: rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4689
+#: rust/frontend/ui/app.slint:4724 rust/frontend/ui/labels.slint:396
 msgid "Options"
 msgstr "विकल्प"
 
-#: rust/frontend/ui/browse_list.slint:29 rust/frontend/ui/labels.slint:114
-#: rust/frontend/ui/search.slint:226
+#: rust/frontend/ui/app.slint:3998 rust/frontend/ui/music.slint:169
+msgid "Pause"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:4006 rust/frontend/ui/app.slint:4021
+msgid "Track"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:4097 rust/frontend/ui/labels.slint:562
+msgid "OK"
+msgstr "ठीक है"
+
+#: rust/frontend/ui/app.slint:4132 rust/frontend/ui/app.slint:4192
+#: rust/frontend/ui/app.slint:4621
+msgid "Choose"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4256
+#: rust/frontend/ui/app.slint:4271 rust/frontend/ui/app.slint:4687
+#: rust/frontend/ui/app.slint:4704 rust/frontend/ui/settings.slint:282
+msgid "Image"
+msgstr "इमेज"
+
+#: rust/frontend/ui/app.slint:4220 rust/frontend/ui/app.slint:4234
+#: rust/frontend/ui/app.slint:4579
+msgid "Scroll"
+msgstr "स्क्रॉल"
+
+#: rust/frontend/ui/app.slint:4331 rust/frontend/ui/app.slint:4352
+msgid "Adjust"
+msgstr "समायोजित करें"
+
+#: rust/frontend/ui/app.slint:4353
+msgid "Position"
+msgstr "स्थिति"
+
+#: rust/frontend/ui/app.slint:4377
+msgid "Reposition"
+msgstr "जगह बदलें"
+
+#: rust/frontend/ui/app.slint:4378
+msgid "Place"
+msgstr "रखें"
+
+#: rust/frontend/ui/app.slint:4532
+msgid "Switch"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:4669
+msgid "Drop"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:30 rust/frontend/ui/labels.slint:148
+#: rust/frontend/ui/labels.slint:418 rust/frontend/ui/settings.slint:236
 msgid "System"
 msgstr "सिस्टम"
 
-#: rust/frontend/ui/browse_list.slint:30
+#: rust/frontend/ui/browse_list.slint:31
 msgid "Platform"
 msgstr "प्लेटफ़ॉर्म"
 
-#: rust/frontend/ui/browse_list.slint:31
+#: rust/frontend/ui/browse_list.slint:32
 msgid "Category"
 msgstr "श्रेणी"
 
-#: rust/frontend/ui/browse_list.slint:32 rust/frontend/ui/labels.slint:128
+#: rust/frontend/ui/browse_list.slint:33 rust/frontend/ui/labels.slint:220
 msgid "Year"
 msgstr "वर्ष"
 
-#: rust/frontend/ui/browse_list.slint:33
+#: rust/frontend/ui/browse_list.slint:34
 msgid "Release date"
 msgstr "रिलीज़ की तारीख"
 
-#: rust/frontend/ui/browse_list.slint:34 rust/frontend/ui/labels.slint:127
+#: rust/frontend/ui/browse_list.slint:35 rust/frontend/ui/labels.slint:219
 msgid "Genre"
 msgstr "शैली"
 
-#: rust/frontend/ui/browse_list.slint:35 rust/frontend/ui/labels.slint:129
+#: rust/frontend/ui/browse_list.slint:36 rust/frontend/ui/labels.slint:221
 msgid "Players"
 msgstr "खिलाड़ी"
 
-#: rust/frontend/ui/browse_list.slint:36
+#: rust/frontend/ui/browse_list.slint:37
 msgid "Play mode"
 msgstr "खेल मोड"
 
-#: rust/frontend/ui/browse_list.slint:37
+#: rust/frontend/ui/browse_list.slint:38
 msgid "Cooperative"
 msgstr "को-ऑपरेटिव"
 
-#: rust/frontend/ui/browse_list.slint:38 rust/frontend/ui/labels.slint:130
+#: rust/frontend/ui/browse_list.slint:39 rust/frontend/ui/labels.slint:222
 msgid "Developer"
 msgstr "डेवलपर"
 
-#: rust/frontend/ui/browse_list.slint:39 rust/frontend/ui/labels.slint:131
+#: rust/frontend/ui/browse_list.slint:40 rust/frontend/ui/labels.slint:223
 msgid "Publisher"
 msgstr "प्रकाशक"
 
-#: rust/frontend/ui/browse_list.slint:40
+#: rust/frontend/ui/browse_list.slint:41
 msgid "Manufacturer"
 msgstr "निर्माता"
 
-#: rust/frontend/ui/browse_list.slint:41
+#: rust/frontend/ui/browse_list.slint:42
 msgid "Rating"
 msgstr "रेटिंग"
 
-#: rust/frontend/ui/browse_list.slint:42
+#: rust/frontend/ui/browse_list.slint:43
 msgid "Filename"
 msgstr "फ़ाइल नाम"
 
-#: rust/frontend/ui/browse_list.slint:48
+#: rust/frontend/ui/browse_list.slint:44 rust/frontend/ui/labels.slint:229
+msgid "Collections"
+msgstr "संग्रह"
+
+#: rust/frontend/ui/browse_list.slint:45
+msgid "Versions"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:46
+msgid "Play time"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:47
+msgid "Owner"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:54
 msgid "Sys"
 msgstr "सिस्टम"
 
-#: rust/frontend/ui/browse_list.slint:49
+#: rust/frontend/ui/browse_list.slint:55
 msgid "Plat"
 msgstr "प्लेट."
 
-#: rust/frontend/ui/browse_list.slint:50
+#: rust/frontend/ui/browse_list.slint:56
 msgid "Cat"
 msgstr "श्रेणी"
 
-#: rust/frontend/ui/browse_list.slint:51
+#: rust/frontend/ui/browse_list.slint:57
 msgid "Yr"
 msgstr "वर्ष"
 
-#: rust/frontend/ui/browse_list.slint:52
+#: rust/frontend/ui/browse_list.slint:58
 msgid "Date"
 msgstr "तारीख"
 
-#: rust/frontend/ui/browse_list.slint:53
+#: rust/frontend/ui/browse_list.slint:59
 msgid "Gen"
 msgstr "शैली"
 
-#: rust/frontend/ui/browse_list.slint:54
+#: rust/frontend/ui/browse_list.slint:60
 msgid "Plyr"
 msgstr "खिलाड़ी"
 
-#: rust/frontend/ui/browse_list.slint:55
+#: rust/frontend/ui/browse_list.slint:61
 msgid "Mode"
 msgstr "मोड"
 
-#: rust/frontend/ui/browse_list.slint:56
+#: rust/frontend/ui/browse_list.slint:62
 msgid "Co-op"
 msgstr "को-ऑप"
 
-#: rust/frontend/ui/browse_list.slint:57
+#: rust/frontend/ui/browse_list.slint:63
 msgid "Dev"
 msgstr "डेव."
 
-#: rust/frontend/ui/browse_list.slint:58
+#: rust/frontend/ui/browse_list.slint:64
 msgid "Pub"
 msgstr "प्रका."
 
-#: rust/frontend/ui/browse_list.slint:59
+#: rust/frontend/ui/browse_list.slint:65
 msgid "Mfr"
 msgstr "निर्मा."
 
-#: rust/frontend/ui/browse_list.slint:60
+#: rust/frontend/ui/browse_list.slint:66
 msgid "Rtg"
 msgstr "रेटिंग"
 
-#: rust/frontend/ui/browse_list.slint:61
+#: rust/frontend/ui/browse_list.slint:67
 msgid "File"
 msgstr "फ़ाइल"
 
-#: rust/frontend/ui/browse_list.slint:273 rust/frontend/ui/chrome.slint:1105
-#: rust/frontend/ui/labels.slint:54 rust/frontend/ui/labels.slint:160
+#: rust/frontend/ui/browse_list.slint:68
+msgid "Coll"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:69
+msgid "Vers"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:70 rust/frontend/ui/settings.slint:405
+msgid "Time"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:71
+msgid "Own"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:72
+msgid "Hid"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:383 rust/frontend/ui/chrome.slint:176
+#: rust/frontend/ui/chrome.slint:1411 rust/frontend/ui/labels.slint:68
+#: rust/frontend/ui/labels.slint:289 rust/frontend/ui/labels.slint:295
 msgid "Loading…"
 msgstr "लोड हो रहा है…"
 
-#: rust/frontend/ui/browse_list.slint:479 rust/frontend/ui/chrome.slint:635
-#: rust/frontend/ui/game_info.slint:346
+#: rust/frontend/ui/browse_list.slint:620 rust/frontend/ui/chrome.slint:868
+#: rust/frontend/ui/game_info.slint:361
 msgid "{}/{}"
 msgstr "{}/{}"
 
-#: rust/frontend/ui/chrome.slint:114
+#: rust/frontend/ui/chrome.slint:144
 msgid "Disconnected"
 msgstr "डिस्कनेक्टेड"
 
-#: rust/frontend/ui/chrome.slint:115
+#: rust/frontend/ui/chrome.slint:145
 msgid "Reconnecting…"
 msgstr "फिर से कनेक्ट किया जा रहा है…"
 
-#: rust/frontend/ui/chrome.slint:116 rust/frontend/ui/settings.slint:391
+#: rust/frontend/ui/chrome.slint:146 rust/frontend/ui/settings.slint:781
 msgid "Connecting…"
 msgstr "कनेक्ट किया जा रहा है…"
 
-#: rust/frontend/ui/chrome.slint:118
+#: rust/frontend/ui/chrome.slint:148
 msgid "Core error"
 msgstr "कोर त्रुटि"
 
-#: rust/frontend/ui/chrome.slint:118
+#: rust/frontend/ui/chrome.slint:148
 msgid "Core error: {}"
 msgstr "कोर त्रुटि: {}"
 
-#: rust/frontend/ui/chrome.slint:120
+#: rust/frontend/ui/chrome.slint:150
 msgid "Indexing paused: game running"
 msgstr "इंडेक्सिंग रुकी: गेम चल रहा है"
 
 #. run; a bare "Indexing: " reads as broken.
-#: rust/frontend/ui/chrome.slint:124
+#: rust/frontend/ui/chrome.slint:154
 msgid "Indexing…"
 msgstr "इंडेक्सिंग…"
 
 #. run; a bare "Indexing: " reads as broken.
-#: rust/frontend/ui/chrome.slint:124
+#: rust/frontend/ui/chrome.slint:154
 msgid "Indexing: {}"
 msgstr "इंडेक्सिंग: {}"
 
-#: rust/frontend/ui/chrome.slint:127
+#: rust/frontend/ui/chrome.slint:157
 msgid "Optimizing database…"
 msgstr "डेटाबेस अनुकूलित किया जा रहा है…"
 
-#: rust/frontend/ui/chrome.slint:127
+#: rust/frontend/ui/chrome.slint:157
 msgid "Optimizing database: {}"
 msgstr "डेटाबेस अनुकूलन: {}"
 
-#: rust/frontend/ui/chrome.slint:129
+#: rust/frontend/ui/chrome.slint:159
 msgid "Importing paused: game running"
 msgstr "इम्पोर्ट रुका: गेम चल रहा है"
 
-#: rust/frontend/ui/chrome.slint:131
+#: rust/frontend/ui/chrome.slint:161
 msgid "Importing…"
 msgstr "इम्पोर्ट हो रहा है…"
 
-#: rust/frontend/ui/chrome.slint:131
+#: rust/frontend/ui/chrome.slint:161
 msgid "Importing: {}"
 msgstr "इम्पोर्ट: {}"
 
-#: rust/frontend/ui/chrome.slint:133
+#: rust/frontend/ui/chrome.slint:163
 msgid "Indexed {} files"
 msgstr "{0} फ़ाइलें इंडेक्स की गईं"
 
-#: rust/frontend/ui/chrome.slint:134
+#: rust/frontend/ui/chrome.slint:164
 msgid "Indexing complete"
 msgstr "इंडेक्सिंग पूरी हुई"
 
-#: rust/frontend/ui/chrome.slint:135
+#: rust/frontend/ui/chrome.slint:165
 msgid "Import failed: {}"
 msgstr "इम्पोर्ट विफल: {}"
 
-#: rust/frontend/ui/chrome.slint:136
+#: rust/frontend/ui/chrome.slint:166
 msgid "Imported {} of {}"
 msgstr "{1} में से {0} इम्पोर्ट किए गए"
 
-#: rust/frontend/ui/chrome.slint:137
+#: rust/frontend/ui/chrome.slint:167
 msgid "Playtime limit in {}"
 msgstr "खेल समय सीमा में {0} बाकी"
 
-#: rust/frontend/ui/chrome.slint:142 rust/frontend/ui/chrome.slint:253
-#: rust/frontend/ui/chrome.slint:398
-msgid "{}%"
-msgstr "{}%"
+#: rust/frontend/ui/chrome.slint:168
+msgid "Session limit reached"
+msgstr ""
 
-#: rust/frontend/ui/chrome.slint:638
+#: rust/frontend/ui/chrome.slint:169
+msgid "Daily limit reached"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:171
+msgid "{} extra time added"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:173
+msgid "No session limit until midnight"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:178
+msgid "Token read"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:179
+msgid "Token did not start: game not found"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:180
+msgid "Token did not start: its text isn't valid"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:181
+msgid "Token did not start: not allowed"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:182
+msgid "Token did not start: choose a profile first"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:183
+msgid "Token did not start: playtime limit reached"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:184
+msgid "Token did not start: busy, try again"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:185
+msgid "Token is blank"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:186
+msgid "Token did not start"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:187
+msgid "Could not switch save files"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:871
 msgid "{}"
 msgstr "{}"
 
-#: rust/frontend/ui/chrome.slint:731
+#: rust/frontend/ui/chrome.slint:964
 msgid "Page {} / {}"
 msgstr "पृष्ठ {0} / {1}"
 
-#: rust/frontend/ui/chrome.slint:732
+#: rust/frontend/ui/chrome.slint:965
 msgid "Page {}"
 msgstr "पृष्ठ {0}"
 
-#: rust/frontend/ui/chrome.slint:1174
+#: rust/frontend/ui/chrome.slint:1408 rust/frontend/ui/music.slint:589
 msgid "Nothing here"
 msgstr "यहाँ कुछ नहीं है"
 
-#: rust/frontend/ui/chrome.slint:1176
+#: rust/frontend/ui/chrome.slint:1410
 msgid "Check Zaparoo Core and try again."
 msgstr "Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/chrome.slint:1188
+#: rust/frontend/ui/chrome.slint:1422
 msgid "Failed to load"
 msgstr "लोड करने में विफल"
 
-#: rust/frontend/ui/file_browser.slint:241
+#: rust/frontend/ui/controllers.slint:245
+msgid "No controllers connected"
+msgstr ""
+
+#: rust/frontend/ui/controllers.slint:258
+msgid "Put your controller in pairing mode. It shows up here."
+msgstr ""
+
+#: rust/frontend/ui/controllers.slint:273
+msgid "+{n} more"
+msgid_plural "+{n} more"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rust/frontend/ui/file_browser.slint:252 rust/frontend/ui/music.slint:590
 msgid "This folder can't be opened."
 msgstr "यह फ़ोल्डर नहीं खोला जा सकता।"
 
-#: rust/frontend/ui/game_info.slint:241 rust/frontend/ui/labels.slint:259
+#: rust/frontend/ui/game_info.slint:266 rust/frontend/ui/labels.slint:439
 msgid "Loading details…"
 msgstr "विवरण लोड हो रहा है…"
 
-#: rust/frontend/ui/game_info.slint:247
-msgid "Could not load details. Check Zaparoo Core and try again."
-msgstr "विवरण लोड नहीं हो सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
-
-#: rust/frontend/ui/game_info.slint:317 rust/frontend/ui/game_info.slint:635
+#: rust/frontend/ui/game_info.slint:332 rust/frontend/ui/game_info.slint:669
 msgid "Loading image…"
 msgstr "इमेज लोड हो रही है…"
 
-#: rust/frontend/ui/game_info.slint:368
+#: rust/frontend/ui/game_info.slint:370
+msgid "Could not load details. Check Zaparoo Core and try again."
+msgstr "विवरण लोड नहीं हो सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
+
+#: rust/frontend/ui/game_info.slint:402
 msgctxt "game-document"
 msgid "Manual"
 msgstr "मैनुअल"
 
-#: rust/frontend/ui/game_info.slint:376
+#: rust/frontend/ui/game_info.slint:408
 msgid "This game's file is missing."
 msgstr "इस गेम की फ़ाइल नहीं मिल रही है।"
 
-#: rust/frontend/ui/game_info.slint:420
+#: rust/frontend/ui/game_info.slint:452
 msgid "Technical details"
 msgstr "तकनीकी विवरण"
 
-#. Games, favorites and recents rows.
-#: rust/frontend/ui/game_info.slint:420 rust/frontend/ui/labels.slint:147
+#: rust/frontend/ui/game_info.slint:452 rust/frontend/ui/labels.slint:271
 msgid "Details"
 msgstr "विवरण"
 
-#: rust/frontend/ui/game_info.slint:636
+#: rust/frontend/ui/game_info.slint:670
 msgid "Loading manual…"
 msgstr "मैनुअल लोड हो रहा है…"
 
-#: rust/frontend/ui/game_info.slint:636
+#: rust/frontend/ui/game_info.slint:670
 msgid "Loading page…"
 msgstr "पेज लोड हो रहा है…"
 
-#: rust/frontend/ui/game_info.slint:641
+#: rust/frontend/ui/game_info.slint:675
 msgid "This manual is too large to open."
 msgstr "यह मैनुअल खोलने के लिए बहुत बड़ा है।"
 
-#: rust/frontend/ui/game_info.slint:642
+#: rust/frontend/ui/game_info.slint:676
 msgid "Could not open the manual. Check Zaparoo Core and try again."
 msgstr "मैनुअल नहीं खुल सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
+
+#: rust/frontend/ui/game_picker.slint:156
+msgid "Could not load these games. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/game_picker.slint:157
+msgid "No games here"
+msgstr ""
+
+#: rust/frontend/ui/info_line.slint:43 rust/frontend/ui/music.slint:504
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rust/frontend/ui/info_line.slint:113
+msgid "By {}"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:17
 msgid "Thumbnail"
@@ -931,505 +1324,1010 @@ msgid "Connecting to Zaparoo Core…"
 msgstr "Zaparoo Core से कनेक्ट किया जा रहा है…"
 
 #: rust/frontend/ui/labels.slint:42
-msgid "({})"
+msgid "{}h"
 msgstr ""
 
 #: rust/frontend/ui/labels.slint:43
-msgid "{} {}"
+msgid "{}h {}m"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:49
-msgid "Loading favorite systems…"
-msgstr "पसंदीदा सिस्टम लोड हो रहे हैं…"
+#: rust/frontend/ui/labels.slint:44
+msgid "{}m"
+msgstr ""
 
-#: rust/frontend/ui/labels.slint:59
+#: rust/frontend/ui/labels.slint:45
+msgid "<1m"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:50
+msgid "Because you played {}"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:51
+msgid "Like {}, a favorite"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:52
+msgid "Because you liked {}"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:53
+msgid "Like {} in your decks"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:54
+msgid "In Play later"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:73
 msgid "Custom folder"
 msgstr "कस्टम फ़ोल्डर"
 
-#: rust/frontend/ui/labels.slint:60
+#: rust/frontend/ui/labels.slint:74
 msgid "SD card"
 msgstr "SD कार्ड"
 
-#: rust/frontend/ui/labels.slint:61
+#: rust/frontend/ui/labels.slint:75
 msgid "USB {}"
 msgstr "USB {}"
 
-#: rust/frontend/ui/labels.slint:62
+#: rust/frontend/ui/labels.slint:76
 msgid "Network"
 msgstr "नेटवर्क"
 
-#: rust/frontend/ui/labels.slint:63
+#: rust/frontend/ui/labels.slint:77
 msgid "Home"
 msgstr "होम फ़ोल्डर"
 
-#: rust/frontend/ui/labels.slint:64
+#: rust/frontend/ui/labels.slint:78
 msgid "Root"
 msgstr "रूट"
 
-#: rust/frontend/ui/labels.slint:69
+#: rust/frontend/ui/labels.slint:85 rust/frontend/ui/labels.slint:123
+msgid "Favorites"
+msgstr "पसंदीदा"
+
+#: rust/frontend/ui/labels.slint:86 rust/frontend/ui/labels.slint:124
+msgid "Liked"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:87 rust/frontend/ui/labels.slint:125
+#: rust/frontend/ui/labels.slint:279
+msgid "Play later"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:95
+msgid "Shared profile"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:100 rust/frontend/ui/settings.slint:743
+msgid "Active"
+msgstr "सक्रिय"
+
+#: rust/frontend/ui/labels.slint:104
 msgid "{n} more not shown"
 msgid_plural "{n} more not shown"
 msgstr[0] "{n} और नहीं दिखाया गया"
 msgstr[1] "{n} और नहीं दिखाए गए"
 
-#: rust/frontend/ui/labels.slint:75
+#: rust/frontend/ui/labels.slint:110
 msgid "{}: {}"
 msgstr "{}: {}"
 
-#: rust/frontend/ui/labels.slint:79
+#: rust/frontend/ui/labels.slint:114
 msgid "Arcade"
 msgstr "आर्केड"
 
-#: rust/frontend/ui/labels.slint:83
+#: rust/frontend/ui/labels.slint:118
 msgid "Computers"
 msgstr "कंप्यूटर"
 
-#: rust/frontend/ui/labels.slint:84
+#: rust/frontend/ui/labels.slint:119
 msgid "Consoles"
 msgstr "कंसोल"
 
-#: rust/frontend/ui/labels.slint:85
+#: rust/frontend/ui/labels.slint:120
 msgid "Handhelds"
 msgstr "हैंडहेल्ड"
 
-#: rust/frontend/ui/labels.slint:86 rust/frontend/ui/labels.slint:193
+#: rust/frontend/ui/labels.slint:121 rust/frontend/ui/labels.slint:350
 msgid "Other"
 msgstr "अन्य"
 
-#: rust/frontend/ui/labels.slint:87
+#: rust/frontend/ui/labels.slint:122
 msgid "Resume"
 msgstr "जारी रखें"
 
-#: rust/frontend/ui/labels.slint:87
+#: rust/frontend/ui/labels.slint:122
 msgid "Resume: {}"
 msgstr "जारी रखें: {}"
 
-#: rust/frontend/ui/labels.slint:91
+#: rust/frontend/ui/labels.slint:126 rust/frontend/ui/labels.slint:161
+msgid "Disliked"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:127
+msgid "Music"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:128
+msgid "Switch profile"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:134
 msgid "Update"
 msgstr "अपडेट"
 
-#: rust/frontend/ui/labels.slint:92 rust/frontend/ui/labels.slint:219
-msgid "Settings"
-msgstr "सेटिंग्स"
+#: rust/frontend/ui/labels.slint:137 rust/frontend/ui/settings.slint:227
+msgid "Library"
+msgstr "लाइब्रेरी"
 
-#: rust/frontend/ui/labels.slint:102
+#: rust/frontend/ui/labels.slint:138 rust/frontend/ui/settings.slint:228
+msgid "Browsing"
+msgstr "ब्राउज़िंग"
+
+#: rust/frontend/ui/labels.slint:140 rust/frontend/ui/settings.slint:230
+msgid "Appearance"
+msgstr "दिखावट"
+
+#: rust/frontend/ui/labels.slint:141 rust/frontend/ui/settings.slint:231
+msgid "Display"
+msgstr "डिस्प्ले"
+
+#: rust/frontend/ui/labels.slint:142 rust/frontend/ui/settings.slint:232
+msgid "Controls"
+msgstr "कंट्रोल"
+
+#: rust/frontend/ui/labels.slint:143 rust/frontend/ui/settings.slint:233
+msgid "Language and region"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:144 rust/frontend/ui/settings.slint:237
+msgid "Readers"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:145 rust/frontend/ui/settings.slint:238
+msgid "Profiles"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:146 rust/frontend/ui/settings.slint:234
+msgid "Online"
+msgstr "ऑनलाइन"
+
+#: rust/frontend/ui/labels.slint:165
+msgid "No liked games yet"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:166
+msgid "Nothing to play later yet"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:167
+msgid "No disliked games"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:168
+msgid "No favorites yet"
+msgstr "अभी तक कोई पसंदीदा नहीं"
+
+#: rust/frontend/ui/labels.slint:171
+msgid "Loading liked games…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:172
+msgid "Loading Play later…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:173
+msgid "Loading disliked games…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:174
+msgid "Loading favorites…"
+msgstr "पसंदीदा लोड हो रहे हैं…"
+
+#: rust/frontend/ui/labels.slint:177
+msgid "Loading systems with liked games…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:178
+msgid "Loading systems in Play later…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:179
+msgid "Loading systems with disliked games…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:180
+msgid "Loading favorite systems…"
+msgstr "पसंदीदा सिस्टम लोड हो रहे हैं…"
+
+#: rust/frontend/ui/labels.slint:184
+msgid "{n} system with liked games"
+msgid_plural "{n} systems with liked games"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rust/frontend/ui/labels.slint:185
+msgid "{n} system in Play later"
+msgid_plural "{n} systems in Play later"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rust/frontend/ui/labels.slint:186
+msgid "{n} system with disliked games"
+msgid_plural "{n} systems with disliked games"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rust/frontend/ui/labels.slint:187
 msgid "{n} system with favorites"
 msgid_plural "{n} systems with favorites"
 msgstr[0] "पसंदीदा वाला {n} सिस्टम"
 msgstr[1] "पसंदीदा वाले {n} सिस्टम"
 
-#: rust/frontend/ui/labels.slint:105
+#: rust/frontend/ui/labels.slint:191
+msgid "{n} liked game"
+msgid_plural "{n} liked games"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rust/frontend/ui/labels.slint:192
+msgid "{n} disliked game"
+msgid_plural "{n} disliked games"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rust/frontend/ui/labels.slint:194
 msgid "{n} favorite"
 msgid_plural "{n} favorites"
 msgstr[0] "{n} पसंदीदा"
 msgstr[1] "{n} पसंदीदा"
 
-#: rust/frontend/ui/labels.slint:111
+#: rust/frontend/ui/labels.slint:200
 msgid "A-Z"
 msgstr "A-Z"
 
-#: rust/frontend/ui/labels.slint:112 rust/frontend/ui/labels.slint:233
+#. A picker's mark on the choice that is the default.
+#: rust/frontend/ui/labels.slint:201 rust/frontend/ui/labels.slint:264
+#: rust/frontend/ui/settings.slint:860
 msgid "Default"
 msgstr "डिफ़ॉल्ट"
 
-#: rust/frontend/ui/labels.slint:113 rust/frontend/ui/settings.slint:361
+#: rust/frontend/ui/labels.slint:202
+msgid "Recently added"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:203 rust/frontend/ui/settings.slint:641
+#: rust/frontend/ui/settings.slint:653 rust/frontend/ui/settings.slint:840
+#: rust/frontend/ui/settings.slint:975
 msgid "None"
 msgstr "कोई नहीं"
 
-#: rust/frontend/ui/labels.slint:121 rust/frontend/ui/labels.slint:197
+#: rust/frontend/ui/labels.slint:205
+msgid "Bars"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:206
+msgid "Mirror"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:213 rust/frontend/ui/labels.slint:354
 msgid "Any"
 msgstr "कोई भी"
 
-#: rust/frontend/ui/labels.slint:132 rust/frontend/ui/settings.slint:153
+#: rust/frontend/ui/labels.slint:224 rust/frontend/ui/settings.slint:296
 msgid "Region"
 msgstr "क्षेत्र"
 
-#: rust/frontend/ui/labels.slint:133 rust/frontend/ui/settings.slint:124
+#: rust/frontend/ui/labels.slint:225 rust/frontend/ui/settings.slint:295
 msgid "Language"
 msgstr "भाषा"
 
-#: rust/frontend/ui/labels.slint:134
+#: rust/frontend/ui/labels.slint:226
 msgid "Perspective"
 msgstr "दृष्टिकोण"
 
-#: rust/frontend/ui/labels.slint:135
+#: rust/frontend/ui/labels.slint:227
 msgid "Input"
 msgstr "इनपुट"
 
-#: rust/frontend/ui/labels.slint:136
+#: rust/frontend/ui/labels.slint:228
 msgid "Arcade board"
 msgstr "आर्केड बोर्ड"
 
-#: rust/frontend/ui/labels.slint:137
-msgid "Collections"
-msgstr "संग्रह"
-
-#: rust/frontend/ui/labels.slint:148
-msgid "Add to favorites"
-msgstr "पसंदीदा में जोड़ें"
-
-#: rust/frontend/ui/labels.slint:149
-msgid "Remove from favorites"
-msgstr "पसंदीदा से हटाएँ"
-
-#: rust/frontend/ui/labels.slint:150 rust/frontend/ui/labels.slint:243
-msgid "Change launcher"
-msgstr "लॉन्चर बदलें"
-
-#: rust/frontend/ui/labels.slint:151
-msgid "Write to NFC token"
-msgstr "NFC टोकन पर लिखें"
-
-#: rust/frontend/ui/labels.slint:153
-msgid "Discover alt. versions"
-msgstr "अन्य संस्करण खोजें"
-
-#: rust/frontend/ui/labels.slint:155
-msgid "No alternates found"
-msgstr "कोई अन्य संस्करण नहीं मिला"
-
-#: rust/frontend/ui/labels.slint:156
-msgid "Choose disc"
-msgstr "डिस्क चुनें"
-
-#: rust/frontend/ui/labels.slint:158
-msgid "No discs found"
-msgstr "कोई डिस्क नहीं मिली"
-
-#: rust/frontend/ui/labels.slint:159
-msgid "Choose version"
-msgstr ""
-
-#: rust/frontend/ui/labels.slint:161
-msgid "No versions found"
-msgstr ""
-
-#: rust/frontend/ui/labels.slint:162
-msgid "Disc {}"
-msgstr "डिस्क {}"
-
-#: rust/frontend/ui/labels.slint:163
-msgid "Add to Hub"
-msgstr "Hub में जोड़ें"
-
-#: rust/frontend/ui/labels.slint:164
-msgid "Save to Hub"
-msgstr "Hub में सहेजें"
-
-#: rust/frontend/ui/labels.slint:165
-msgid "Remove from Hub"
-msgstr "Hub से हटाएँ"
-
-#: rust/frontend/ui/labels.slint:166 rust/frontend/ui/labels.slint:186
-#: rust/frontend/ui/settings.slint:165
-msgid "Update metadata"
-msgstr "मेटाडेटा अपडेट करें"
-
-#: rust/frontend/ui/labels.slint:168
-msgid "Write to token"
-msgstr "टोकन पर लिखें"
-
-#: rust/frontend/ui/labels.slint:169
-msgid "Manage game"
-msgstr "गेम प्रबंधित करें"
-
-#: rust/frontend/ui/labels.slint:170
-msgid "Manage system"
-msgstr "सिस्टम प्रबंधित करें"
-
-#: rust/frontend/ui/labels.slint:171
-msgid "Manage category"
-msgstr "श्रेणी प्रबंधित करें"
-
-#: rust/frontend/ui/labels.slint:173 rust/frontend/ui/labels.slint:209
-msgid "Hide"
-msgstr "छिपाएँ"
-
-#: rust/frontend/ui/labels.slint:174
-msgid "Unhide"
-msgstr "फिर से दिखाएँ"
-
-#: rust/frontend/ui/labels.slint:177
-msgid "Hide game"
-msgstr "गेम छिपाएँ"
-
-#: rust/frontend/ui/labels.slint:178
-msgid "Unhide game"
-msgstr "गेम फिर से दिखाएँ"
-
-#: rust/frontend/ui/labels.slint:179
-msgid "Hide system"
-msgstr "सिस्टम छिपाएँ"
-
-#: rust/frontend/ui/labels.slint:180
-msgid "Unhide system"
-msgstr "सिस्टम फिर से दिखाएँ"
-
-#: rust/frontend/ui/labels.slint:182
-msgid "Launch system"
-msgstr "सिस्टम लॉन्च करें"
-
-#: rust/frontend/ui/labels.slint:183
-msgid "Random game"
-msgstr "रैंडम गेम"
-
-#: rust/frontend/ui/labels.slint:184
-msgid "Random favorite game"
-msgstr "रैंडम पसंदीदा गेम"
-
-#: rust/frontend/ui/labels.slint:185 rust/frontend/ui/settings.slint:88
-msgid "Update media database"
-msgstr "मीडिया डेटाबेस अपडेट करें"
-
-#: rust/frontend/ui/labels.slint:189
-msgid "Search here…"
-msgstr "यहाँ खोजें…"
-
-#: rust/frontend/ui/labels.slint:190
-msgid "Edit search…"
-msgstr "खोज संपादित करें…"
-
-#: rust/frontend/ui/labels.slint:191 rust/frontend/ui/search.slint:90
-msgid "All systems"
-msgstr "सभी सिस्टम"
-
-#: rust/frontend/ui/labels.slint:192
-msgid "Recent"
-msgstr "हाल के"
-
-#: rust/frontend/ui/labels.slint:195
-msgid "Tags: {}"
-msgstr "टैग: {}"
-
-#: rust/frontend/ui/labels.slint:196
-msgid "Clear tags"
-msgstr "टैग साफ़ करें"
-
-#: rust/frontend/ui/labels.slint:198
-msgid "Loading tags…"
-msgstr "टैग लोड हो रहे हैं…"
-
-#: rust/frontend/ui/labels.slint:201
-msgid "Failed to load tags"
-msgstr "टैग लोड नहीं हो सके"
-
-#: rust/frontend/ui/labels.slint:202
-msgid "No tags available"
-msgstr "कोई टैग उपलब्ध नहीं"
-
-#: rust/frontend/ui/labels.slint:205
-msgid "Add item…"
-msgstr "आइटम जोड़ें…"
-
-#: rust/frontend/ui/labels.slint:207
-msgid "Custom folder…"
-msgstr ""
-
-#: rust/frontend/ui/labels.slint:210
-msgid "Move tile"
-msgstr "टाइल स्थानांतरित करें"
-
-#: rust/frontend/ui/labels.slint:211
-msgid "Rename tile…"
-msgstr "टाइल का नाम बदलें…"
-
-#: rust/frontend/ui/labels.slint:212
-msgid "Change icon…"
-msgstr "आइकन बदलें…"
-
-#: rust/frontend/ui/labels.slint:214
-msgid "Use default icon"
-msgstr "डिफ़ॉल्ट आइकन का उपयोग करें"
-
-#: rust/frontend/ui/labels.slint:216
-msgid "Add this folder"
-msgstr ""
-
-#: rust/frontend/ui/labels.slint:217
-msgid "Hide Resume tile"
-msgstr "जारी रखें टाइल छिपाएँ"
-
-#: rust/frontend/ui/labels.slint:218
-msgid "Reset layout"
-msgstr "लेआउट रीसेट करें"
-
-#: rust/frontend/ui/labels.slint:220
-msgid "Quit"
-msgstr "बंद करें"
-
-#: rust/frontend/ui/labels.slint:221
-msgid "Back to Hub"
-msgstr "Hub पर वापस"
-
-#: rust/frontend/ui/labels.slint:222 rust/frontend/ui/labels.slint:237
-msgid "More"
-msgstr "और"
-
-#: rust/frontend/ui/labels.slint:226
-msgid "Sort: {}"
-msgstr "क्रम: {}"
-
-#: rust/frontend/ui/labels.slint:227
-msgid "Group by: {}"
-msgstr "समूह: {}"
-
-#: rust/frontend/ui/labels.slint:234
-msgid "Current: {}"
-msgstr "वर्तमान: {}"
-
-#: rust/frontend/ui/labels.slint:238 rust/frontend/ui/search.slint:240
+#: rust/frontend/ui/labels.slint:241 rust/frontend/ui/labels.slint:417
 msgid "Tags"
 msgstr "टैग"
 
-#: rust/frontend/ui/labels.slint:240
-msgid "Add item"
-msgstr "आइटम जोड़ें"
+#: rust/frontend/ui/labels.slint:242 rust/frontend/ui/labels.slint:395
+msgid "Volume"
+msgstr ""
 
-#: rust/frontend/ui/labels.slint:241
+#: rust/frontend/ui/labels.slint:243 rust/frontend/ui/labels.slint:387
+msgid "Play on startup"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:244 rust/frontend/ui/labels.slint:388
+msgid "Pause during games"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:245 rust/frontend/ui/labels.slint:389
+msgid "Visualizer"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:246
+msgid "Visualizer style"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:247 rust/frontend/ui/labels.slint:420
 msgid "Sort"
 msgstr "क्रम"
 
-#: rust/frontend/ui/labels.slint:242
+#: rust/frontend/ui/labels.slint:248 rust/frontend/ui/labels.slint:421
 msgid "Group by"
 msgstr "समूह"
 
-#: rust/frontend/ui/labels.slint:253
-msgid "Launching…"
-msgstr "लॉन्च हो रहा है…"
-
-#: rust/frontend/ui/labels.slint:254
-msgid "Launching {}…"
-msgstr "{0} लॉन्च हो रहा है…"
-
-#: rust/frontend/ui/labels.slint:256
-msgid "Loading more…"
-msgstr "और लोड हो रहा है…"
-
-#: rust/frontend/ui/labels.slint:257
-msgid "Loading {} of {}…"
-msgstr "{1} में से {0} लोड हो रहा है…"
-
-#: rust/frontend/ui/labels.slint:258
-msgid "Loading launchers…"
-msgstr "लॉन्चर लोड हो रहे हैं…"
-
-#: rust/frontend/ui/labels.slint:262
-msgid "Cancelling…"
-msgstr "रद्द किया जा रहा है…"
-
-#: rust/frontend/ui/labels.slint:263
-msgid "Unlinking…"
-msgstr "अनलिंक किया जा रहा है…"
-
-#: rust/frontend/ui/labels.slint:264
-msgid "Added to Hub"
-msgstr "Hub में जोड़ा गया"
-
-#: rust/frontend/ui/labels.slint:265
-msgid "Saved to Hub"
-msgstr "Hub में सहेजा गया"
-
 #: rust/frontend/ui/labels.slint:266
-msgid "Removed from Hub"
-msgstr "Hub से हटाया गया"
+msgid "Turn on"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:267
-msgid "Token written"
-msgstr "टोकन लिखा गया"
+msgid "Turn off"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:268
+msgid "Change game"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:272
-msgid "No recent games"
-msgstr "कोई हालिया गेम नहीं"
+msgid "Add to favorites"
+msgstr "पसंदीदा में जोड़ें"
 
 #: rust/frontend/ui/labels.slint:273
-msgid "No internet connection"
-msgstr "इंटरनेट कनेक्शन नहीं है"
+msgid "Remove from favorites"
+msgstr "पसंदीदा से हटाएँ"
 
-#: rust/frontend/ui/labels.slint:274 rust/frontend/ui/settings.slint:394
-msgid "Not available"
-msgstr "उपलब्ध नहीं"
+#: rust/frontend/ui/labels.slint:275
+msgid "Like"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:276
+msgid "Remove like"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:277
+msgid "Dislike"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:278
+msgid "Remove dislike"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:280
+msgid "Remove from Play later"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:281
-msgid "not installed"
-msgstr "इंस्टॉल नहीं है"
+msgid "Add to deck"
+msgstr ""
 
-#: rust/frontend/ui/labels.slint:282
-msgid "unavailable"
-msgstr "उपलब्ध नहीं"
+#: rust/frontend/ui/labels.slint:283
+msgid "New deck…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:284 rust/frontend/ui/labels.slint:422
+msgid "Change launcher"
+msgstr "लॉन्चर बदलें"
+
+#: rust/frontend/ui/labels.slint:285 rust/frontend/ui/labels.slint:423
+msgid "Preferred artwork"
+msgstr "पसंदीदा आर्टवर्क"
+
+#: rust/frontend/ui/labels.slint:286
+msgid "Write to NFC token"
+msgstr "NFC टोकन पर लिखें"
+
+#: rust/frontend/ui/labels.slint:288
+msgid "Choose disc"
+msgstr "डिस्क चुनें"
+
+#: rust/frontend/ui/labels.slint:290
+msgid "No discs found"
+msgstr "कोई डिस्क नहीं मिली"
 
 #: rust/frontend/ui/labels.slint:291
-msgid "Quit Zaparoo Frontend?"
-msgstr "Zaparoo Frontend बंद करें?"
-
-#: rust/frontend/ui/labels.slint:292
-msgid "Game still running"
-msgstr "गेम अभी चल रहा है"
+msgid "Choose version"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:293
-msgid "Quit and restart Zaparoo Frontend?"
-msgstr "Zaparoo Frontend बंद करके फिर से शुरू करें?"
+msgid "No versions found"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:294
-msgid "Welcome to Zaparoo Frontend"
-msgstr "Zaparoo Frontend में आपका स्वागत है"
-
-#: rust/frontend/ui/labels.slint:295
-msgid "Update Zaparoo Core"
-msgstr "Zaparoo Core अपडेट करें"
+msgid "Similar games"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:296
-msgid "First-time setup"
-msgstr "पहली बार का सेटअप"
-
-#: rust/frontend/ui/labels.slint:297
-msgid "Nothing left to add"
-msgstr "जोड़ने के लिए कुछ नहीं बचा"
+msgid "No similar games found"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:298
-msgid "Unlink Online account?"
-msgstr "Online खाता अनलिंक करें?"
+msgid "Same series"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:299
-msgid "Log out of RetroAchievements?"
+msgid "Same genre"
 msgstr ""
 
 #: rust/frontend/ui/labels.slint:300
+msgid "Same perspective"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:301
+msgid "Same art style"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:302
+msgid "Same source"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:303
+msgid "Same developer"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:304
+msgid "Same publisher"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:305
+msgid "Same players"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:306
+msgid "Same year"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:307
+msgid "Same decade"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:308
+msgid "Disc {}"
+msgstr "डिस्क {}"
+
+#: rust/frontend/ui/labels.slint:309
+msgid "Add to Hub"
+msgstr "Hub में जोड़ें"
+
+#: rust/frontend/ui/labels.slint:310
+msgid "Save to Hub"
+msgstr "Hub में सहेजें"
+
+#: rust/frontend/ui/labels.slint:311
+msgid "Remove from Hub"
+msgstr "Hub से हटाएँ"
+
+#: rust/frontend/ui/labels.slint:312 rust/frontend/ui/labels.slint:343
+msgid "Update metadata"
+msgstr "मेटाडेटा अपडेट करें"
+
+#: rust/frontend/ui/labels.slint:314
+msgid "Write to token"
+msgstr "टोकन पर लिखें"
+
+#: rust/frontend/ui/labels.slint:315
+msgid "Manage game"
+msgstr "गेम प्रबंधित करें"
+
+#: rust/frontend/ui/labels.slint:316
+msgid "Manage system"
+msgstr "सिस्टम प्रबंधित करें"
+
+#: rust/frontend/ui/labels.slint:317
+msgid "Manage category"
+msgstr "श्रेणी प्रबंधित करें"
+
+#: rust/frontend/ui/labels.slint:318
+msgid "Manage deck"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:319
+msgid "Edit tile"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:321
+msgid "Play deck"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:322
+msgid "Rename deck…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:323
+msgid "Choose cover image…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:324
+msgid "Remove cover"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:325
+msgid "Delete deck"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:327
+msgid "Forget"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:328
+msgid "Use as deck cover"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:329
+msgid "Move in deck"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:330
+msgid "Remove from deck"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:332
+msgid "Hide game"
+msgstr "गेम छिपाएँ"
+
+#: rust/frontend/ui/labels.slint:333
+msgid "Unhide game"
+msgstr "गेम फिर से दिखाएँ"
+
+#: rust/frontend/ui/labels.slint:334
+msgid "Hide system"
+msgstr "सिस्टम छिपाएँ"
+
+#: rust/frontend/ui/labels.slint:335
+msgid "Unhide system"
+msgstr "सिस्टम फिर से दिखाएँ"
+
+#: rust/frontend/ui/labels.slint:336
+msgid "Hide folder"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:337
+msgid "Unhide folder"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:339
+msgid "Launch system"
+msgstr "सिस्टम लॉन्च करें"
+
+#: rust/frontend/ui/labels.slint:340
+msgid "Random game"
+msgstr "रैंडम गेम"
+
+#: rust/frontend/ui/labels.slint:341
+msgid "Random favorite game"
+msgstr "रैंडम पसंदीदा गेम"
+
+#: rust/frontend/ui/labels.slint:342 rust/frontend/ui/settings.slint:196
+msgid "Update media database"
+msgstr "मीडिया डेटाबेस अपडेट करें"
+
+#: rust/frontend/ui/labels.slint:346
+msgid "Search here…"
+msgstr "यहाँ खोजें…"
+
+#: rust/frontend/ui/labels.slint:347
+msgid "Edit search…"
+msgstr "खोज संपादित करें…"
+
+#: rust/frontend/ui/labels.slint:348 rust/frontend/ui/search.slint:92
+msgid "All systems"
+msgstr "सभी सिस्टम"
+
+#: rust/frontend/ui/labels.slint:349
+msgid "Recent"
+msgstr "हाल के"
+
+#: rust/frontend/ui/labels.slint:352
+msgid "Tags: {}"
+msgstr "टैग: {}"
+
+#: rust/frontend/ui/labels.slint:353
+msgid "Clear tags"
+msgstr "टैग साफ़ करें"
+
+#: rust/frontend/ui/labels.slint:355
+msgid "Loading tags…"
+msgstr "टैग लोड हो रहे हैं…"
+
+#: rust/frontend/ui/labels.slint:358
+msgid "Failed to load tags"
+msgstr "टैग लोड नहीं हो सके"
+
+#: rust/frontend/ui/labels.slint:359
+msgid "No tags available"
+msgstr "कोई टैग उपलब्ध नहीं"
+
+#: rust/frontend/ui/labels.slint:362
+msgid "Search…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:363
+msgid "Add item…"
+msgstr "आइटम जोड़ें…"
+
+#: rust/frontend/ui/labels.slint:365
+msgid "Browse…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:366
+msgid "Move tile"
+msgstr "टाइल स्थानांतरित करें"
+
+#: rust/frontend/ui/labels.slint:367
+msgid "Rename tile…"
+msgstr "टाइल का नाम बदलें…"
+
+#: rust/frontend/ui/labels.slint:368
+msgid "Change tile icon…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:370
+msgid "Use default icon"
+msgstr "डिफ़ॉल्ट आइकन का उपयोग करें"
+
+#: rust/frontend/ui/labels.slint:371
+msgid "No background image"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:373
+msgid "Add this folder"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:375
+msgid "Use this folder"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:376
+msgid "Reset layout"
+msgstr "लेआउट रीसेट करें"
+
+#: rust/frontend/ui/labels.slint:378
+msgid "Quit"
+msgstr "बंद करें"
+
+#: rust/frontend/ui/labels.slint:379
+msgid "Back to Hub"
+msgstr "Hub पर वापस"
+
+#: rust/frontend/ui/labels.slint:380 rust/frontend/ui/labels.slint:416
+msgid "More"
+msgstr "और"
+
+#: rust/frontend/ui/labels.slint:383
+msgid "Show playlist"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:385
+msgid "Stop"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:386
+msgid "Volume: {}%"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:390
+msgid "Visualizer: {}"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:391
+msgid "Play folder"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:392
+msgid "Shuffle folder"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:393
+msgid "Play all"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:394
+msgid "Shuffle all"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:400
+msgid "Sort: {}"
+msgstr "क्रम: {}"
+
+#: rust/frontend/ui/labels.slint:401
+msgid "Group by: {}"
+msgstr "समूह: {}"
+
+#: rust/frontend/ui/labels.slint:408
+msgid "Current: {}"
+msgstr "वर्तमान: {}"
+
+#: rust/frontend/ui/labels.slint:411
+msgid "Default ({})"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:411 rust/frontend/ui/settings.slint:632
+#: rust/frontend/ui/settings.slint:687 rust/frontend/ui/settings.slint:698
+#: rust/frontend/ui/settings.slint:1075
+msgid "Automatic"
+msgstr "स्वचालित"
+
+#: rust/frontend/ui/labels.slint:419
+msgid "Add item"
+msgstr "आइटम जोड़ें"
+
+#: rust/frontend/ui/labels.slint:433
+msgid "Launching…"
+msgstr "लॉन्च हो रहा है…"
+
+#: rust/frontend/ui/labels.slint:434
+msgid "Launching {}…"
+msgstr "{0} लॉन्च हो रहा है…"
+
+#: rust/frontend/ui/labels.slint:436
+msgid "Loading more…"
+msgstr "और लोड हो रहा है…"
+
+#: rust/frontend/ui/labels.slint:437
+msgid "Loading {} of {}…"
+msgstr "{1} में से {0} लोड हो रहा है…"
+
+#: rust/frontend/ui/labels.slint:438
+msgid "Loading launchers…"
+msgstr "लॉन्चर लोड हो रहे हैं…"
+
+#: rust/frontend/ui/labels.slint:442
+msgid "Cancelling…"
+msgstr "रद्द किया जा रहा है…"
+
+#: rust/frontend/ui/labels.slint:443
+msgid "Unlinking…"
+msgstr "अनलिंक किया जा रहा है…"
+
+#: rust/frontend/ui/labels.slint:444
+msgid "Added to Hub"
+msgstr "Hub में जोड़ा गया"
+
+#: rust/frontend/ui/labels.slint:445
+msgid "Saved to Hub"
+msgstr "Hub में सहेजा गया"
+
+#: rust/frontend/ui/labels.slint:446
+msgid "Removed from Hub"
+msgstr "Hub से हटाया गया"
+
+#: rust/frontend/ui/labels.slint:447
+msgid "Token written"
+msgstr "टोकन लिखा गया"
+
+#: rust/frontend/ui/labels.slint:452
+msgid "No recent games"
+msgstr "कोई हालिया गेम नहीं"
+
+#: rust/frontend/ui/labels.slint:453
+msgid "No internet connection"
+msgstr "इंटरनेट कनेक्शन नहीं है"
+
+#: rust/frontend/ui/labels.slint:454 rust/frontend/ui/settings.slint:784
+msgid "Not available"
+msgstr "उपलब्ध नहीं"
+
+#: rust/frontend/ui/labels.slint:455
+msgid "Deck not found"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:462
+msgid "not installed"
+msgstr "इंस्टॉल नहीं है"
+
+#: rust/frontend/ui/labels.slint:463
+msgid "unavailable"
+msgstr "उपलब्ध नहीं"
+
+#: rust/frontend/ui/labels.slint:464
+msgid "not supported"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:465
+msgid "no playlist"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:466
+msgid "nothing playing"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:467
+msgid "no tracks here"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:468
+msgid "loading"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:469
+msgid "tag limit reached"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:470
+msgid "Core did not answer"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:471
+msgid "Auto-detect readers is off"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:472
+msgid "this type cannot be found automatically"
+msgstr ""
+
+#. Core words its own confirmations; they read as Core sent them.
+#: rust/frontend/ui/labels.slint:483
+msgid "Confirm"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:484
+msgid "Quit Zaparoo Frontend?"
+msgstr "Zaparoo Frontend बंद करें?"
+
+#: rust/frontend/ui/labels.slint:485
+msgid "Game still running"
+msgstr "गेम अभी चल रहा है"
+
+#: rust/frontend/ui/labels.slint:486
+msgid "Quit and restart Zaparoo Frontend?"
+msgstr "Zaparoo Frontend बंद करके फिर से शुरू करें?"
+
+#: rust/frontend/ui/labels.slint:487
+msgid "Welcome to Zaparoo Frontend"
+msgstr "Zaparoo Frontend में आपका स्वागत है"
+
+#: rust/frontend/ui/labels.slint:488
+msgid "Update Zaparoo Core"
+msgstr "Zaparoo Core अपडेट करें"
+
+#: rust/frontend/ui/labels.slint:489
+msgid "First-time setup"
+msgstr "पहली बार का सेटअप"
+
+#: rust/frontend/ui/labels.slint:490
+msgid "Unlink Online account?"
+msgstr "Online खाता अनलिंक करें?"
+
+#: rust/frontend/ui/labels.slint:491
+msgid "Log out of RetroAchievements?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:492
 msgid "Restore this backup?"
 msgstr "यह बैकअप रीस्टोर करें?"
 
-#: rust/frontend/ui/labels.slint:301
+#: rust/frontend/ui/labels.slint:493
+msgid "Delete this backup?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:494
 msgid "Stop update?"
 msgstr "अपडेट रोकें?"
 
-#: rust/frontend/ui/labels.slint:310
+#: rust/frontend/ui/labels.slint:495
+msgid "Delete deck?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:496
+msgid "Forget controller?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:497
+msgid "Support Zaparoo"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:498
+msgid "Unpair device?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:499
+msgid "Delete profile?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:500
+msgid "Delete mapping?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:501
+msgid "This token is blank"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:510
 msgid "Are you sure you want to exit?"
 msgstr "क्या आप वाकई बाहर निकलना चाहते हैं?"
 
-#: rust/frontend/ui/labels.slint:311
+#: rust/frontend/ui/labels.slint:511
 msgid "Close the running game before exiting Zaparoo Frontend."
 msgstr "Zaparoo Frontend से बाहर निकलने से पहले चल रहा गेम बंद करें।"
 
-#: rust/frontend/ui/labels.slint:312
+#: rust/frontend/ui/labels.slint:512
 msgid "This setting needs a frontend restart to take effect."
 msgstr "यह सेटिंग लागू करने के लिए फ़्रंटएंड को फिर से शुरू करना होगा।"
 
-#: rust/frontend/ui/labels.slint:313
+#: rust/frontend/ui/labels.slint:513
 msgid "This device stops backing up and syncing with your Zaparoo Online account. Local play history stays on this device."
 msgstr "यह डिवाइस आपके Zaparoo Online खाते के साथ बैकअप और सिंक करना बंद कर देगा। लोकल खेल इतिहास इसी डिवाइस पर रहेगा।"
 
-#: rust/frontend/ui/labels.slint:314
+#: rust/frontend/ui/labels.slint:514
 msgid "This replaces this device's settings and data with the backup from {}. Zaparoo restarts when it finishes."
 msgstr "इससे इस डिवाइस की सेटिंग्स और डेटा की जगह {} का बैकअप आ जाएगा। पूरा होने पर Zaparoo फिर से शुरू होगा।"
 
-#: rust/frontend/ui/labels.slint:315
+#: rust/frontend/ui/labels.slint:515
+msgid "The local backup from {} is deleted from this device. This cannot be undone."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:516
 msgid "An update is still running. Leaving this screen stops it."
 msgstr "एक अपडेट अभी चल रहा है। यह स्क्रीन छोड़ने पर वह रुक जाएगा।"
 
-#: rust/frontend/ui/labels.slint:316
+#: rust/frontend/ui/labels.slint:517
 msgid "Games stop earning achievements until you log in again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:318
+#: rust/frontend/ui/labels.slint:518
+msgid "{} and the list of what is in it are deleted. This cannot be undone."
+msgstr ""
+
+#. `arg` is the address tail that tells two of the same name apart.
+#: rust/frontend/ui/labels.slint:521
+msgid "{} has to be paired again before it can connect."
+msgstr ""
+
+#. `arg` is the address tail that tells two of the same name apart.
+#: rust/frontend/ui/labels.slint:521 rust/frontend/ui/settings.slint:126
+msgid "{} ({})"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:524
+msgid "{} cannot control Zaparoo until you pair it again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:525
+msgid "{} is deleted. This cannot be undone."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:529
+msgid "Its token will go back to running what's written on it."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:530
+msgid "Scanning its token will no longer start {}."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:535
+msgid "Write a game to it?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:536
+msgid "Write {} to it, or choose another game."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:541
+msgid ""
+"Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
+"\n"
+"To replace or hide the logo, please support the project by buying Zaparoo Pro in the Zaparoo App or subscribing to Zaparoo Warp on Zaparoo Online. This device picks it up the next time it checks with Zaparoo Online."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:542
+msgid ""
+"Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
+"\n"
+"To replace or hide the logo, please support the project by buying Zaparoo Pro in the Zaparoo App or subscribing to Zaparoo Warp on Zaparoo Online, then link this device to your account."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:545
 msgid ""
 "Copyright 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.\n"
 "\n"
@@ -1437,373 +2335,584 @@ msgid ""
 "\n"
 "Contact: legal@zaparoo.com\n"
 "\n"
-"Full details available any time under Settings > About / License.\n"
+"Full details available any time under Settings > About > Version and license.\n"
 "\n"
 "Created by\n"
 "Andrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo"
 msgstr ""
-"कॉपीराइट 2026 Wizzo Pty Ltd और Zaparoo परियोजना के योगदानकर्ता।\n"
-"\n"
-"यह निःशुल्क, स्रोत-उपलब्ध बिल्ड केवल व्यक्तिगत और गैर-व्यावसायिक उपयोग के लिए है। व्यावसायिक उपयोग के लिए अलग लाइसेंस आवश्यक है।\n"
-"\n"
-"संपर्क: legal@zaparoo.com\n"
-"\n"
-"पूरी जानकारी कभी भी सेटिंग्स > परिचय / लाइसेंस में उपलब्ध है।\n"
-"\n"
-"निर्माता\n"
-"Andrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo"
 
-#: rust/frontend/ui/labels.slint:321
+#: rust/frontend/ui/labels.slint:548
 msgid "This frontend needs Zaparoo Core {} or newer. You're running {}. Some features may not work until you update."
 msgstr "इस फ़्रंटएंड के लिए Zaparoo Core {} या उससे नया संस्करण चाहिए। अभी {} चल रहा है। अपडेट करने तक कुछ सुविधाएँ शायद काम न करें।"
 
-#: rust/frontend/ui/labels.slint:324
+#: rust/frontend/ui/labels.slint:551
 msgid "Start a media database update to find your games. It runs in the background, and systems appear as they are indexed."
 msgstr "अपने गेम खोजने के लिए मीडिया डेटाबेस अपडेट शुरू करें। यह बैकग्राउंड में चलता है, और इंडेक्स होते ही सिस्टम दिखने लगते हैं।"
 
-#: rust/frontend/ui/labels.slint:327
-msgid "All categories and actions are already on the Hub. To add a game or system, open its Options menu and choose \"Add to Hub\"."
-msgstr "सभी श्रेणियाँ और कार्रवाइयाँ पहले से Hub पर हैं। कोई गेम या सिस्टम जोड़ने के लिए उसका विकल्प मेनू खोलें और \"Hub में जोड़ें\" चुनें।"
-
-#: rust/frontend/ui/labels.slint:336
+#: rust/frontend/ui/labels.slint:560 rust/frontend/ui/settings.slint:812
 msgid "Yes"
 msgstr "हाँ"
 
-#: rust/frontend/ui/labels.slint:337
+#: rust/frontend/ui/labels.slint:561 rust/frontend/ui/settings.slint:813
 msgid "No"
 msgstr "नहीं"
 
-#: rust/frontend/ui/labels.slint:341
+#: rust/frontend/ui/labels.slint:565
 msgid "I understand"
 msgstr "मैं समझ गया"
 
-#: rust/frontend/ui/labels.slint:342
+#: rust/frontend/ui/labels.slint:566
 msgid "Start media update"
 msgstr "मीडिया अपडेट शुरू करें"
 
-#: rust/frontend/ui/labels.slint:349
+#: rust/frontend/ui/labels.slint:567 rust/frontend/ui/settings.slint:338
+msgid "Link account"
+msgstr "खाता लिंक करें"
+
+#: rust/frontend/ui/labels.slint:568
+msgid "Write game"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:577
 msgid "Launch failed"
 msgstr "लॉन्च विफल रहा"
 
-#: rust/frontend/ui/labels.slint:350
+#: rust/frontend/ui/labels.slint:578
 msgid "Favorite update failed"
 msgstr "पसंदीदा अपडेट नहीं हुआ"
 
-#: rust/frontend/ui/labels.slint:351
+#: rust/frontend/ui/labels.slint:579
+msgid "Collection update failed"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:580
+msgid "Deck list unavailable"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:581
+msgid "Deck update failed"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:582
+msgid "Deck not created"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:583
 msgid "Visibility update failed"
 msgstr "छिपाना या दिखाना विफल रहा"
 
-#: rust/frontend/ui/labels.slint:352
+#: rust/frontend/ui/labels.slint:584
 msgid "Media database is busy"
 msgstr "मीडिया डेटाबेस व्यस्त है"
 
-#: rust/frontend/ui/labels.slint:353
+#: rust/frontend/ui/labels.slint:585
 msgid "Add to Hub failed"
 msgstr "Hub में जोड़ना विफल रहा"
 
-#: rust/frontend/ui/labels.slint:354
+#: rust/frontend/ui/labels.slint:586
 msgid "Save to Hub failed"
 msgstr "Hub में सहेजना विफल रहा"
 
-#: rust/frontend/ui/labels.slint:355
+#: rust/frontend/ui/labels.slint:587
 msgid "Media update failed"
 msgstr "मीडिया अपडेट विफल रहा"
 
-#: rust/frontend/ui/labels.slint:356
+#: rust/frontend/ui/labels.slint:588
 msgid "Update metadata failed"
 msgstr "मेटाडेटा अपडेट विफल रहा"
 
-#: rust/frontend/ui/labels.slint:357
+#: rust/frontend/ui/labels.slint:589
 msgid "Source list unavailable"
 msgstr "स्रोत सूची उपलब्ध नहीं"
 
-#: rust/frontend/ui/labels.slint:358
+#: rust/frontend/ui/labels.slint:590
 msgid "Cancel failed"
 msgstr "रद्द नहीं हो सका"
 
-#: rust/frontend/ui/labels.slint:359
+#: rust/frontend/ui/labels.slint:591
 msgid "Launcher update failed"
 msgstr "लॉन्चर बदला नहीं जा सका"
 
-#: rust/frontend/ui/labels.slint:360
-msgid "Alternate versions unavailable"
-msgstr "अन्य संस्करण उपलब्ध नहीं"
-
-#: rust/frontend/ui/labels.slint:361
+#: rust/frontend/ui/labels.slint:592
 msgid "Disc list unavailable"
 msgstr "डिस्क सूची उपलब्ध नहीं"
 
-#: rust/frontend/ui/labels.slint:362
+#: rust/frontend/ui/labels.slint:593
 msgid "Version list unavailable"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:363
+#: rust/frontend/ui/labels.slint:594
+msgid "Similar games unavailable"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:595
 msgid "QR code failed"
 msgstr "QR कोड नहीं बन सका"
 
-#: rust/frontend/ui/labels.slint:364
+#: rust/frontend/ui/labels.slint:596
 msgid "Token write failed"
 msgstr "टोकन पर लिखना विफल रहा"
 
-#: rust/frontend/ui/labels.slint:365
+#: rust/frontend/ui/labels.slint:597
 msgid "Image picker failed"
 msgstr "इमेज पिकर विफल"
 
-#: rust/frontend/ui/labels.slint:366
+#: rust/frontend/ui/labels.slint:598
 msgid "Setting not saved"
 msgstr "सेटिंग सेव नहीं हुई"
 
-#: rust/frontend/ui/labels.slint:367
+#: rust/frontend/ui/labels.slint:599
+msgid "Extra time not added"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:601
+msgid "Mapping not removed"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:601
+msgid "Mapping not saved"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:603
+msgid "Music control failed"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:604
 msgid "Pairing could not start"
 msgstr "पेयरिंग शुरू नहीं हो सकी"
 
-#: rust/frontend/ui/labels.slint:368
+#: rust/frontend/ui/labels.slint:605
+msgid "Bluetooth request failed"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:606
 msgid "Online account unavailable"
 msgstr "Online खाता उपलब्ध नहीं"
 
-#: rust/frontend/ui/labels.slint:369
+#: rust/frontend/ui/labels.slint:607
 msgid "Cloud backup failed"
 msgstr "क्लाउड बैकअप विफल रहा"
 
-#: rust/frontend/ui/labels.slint:370
+#: rust/frontend/ui/labels.slint:608
+msgid "Backup not deleted"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:609
 msgid "Config file not loaded"
 msgstr "कॉन्फ़िग फ़ाइल लोड नहीं हुई"
 
-#: rust/frontend/ui/labels.slint:371
+#: rust/frontend/ui/labels.slint:610
 msgid "Action failed"
 msgstr "कार्रवाई विफल रही"
 
-#: rust/frontend/ui/labels.slint:378
+#: rust/frontend/ui/labels.slint:617
 msgid "Could not start this item. Check Zaparoo Core and try again."
 msgstr "यह आइटम शुरू नहीं हो सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:379
+#: rust/frontend/ui/labels.slint:618
 msgid "Could not start {}. Check Zaparoo Core and try again."
 msgstr "{} शुरू नहीं हो सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:384
+#: rust/frontend/ui/labels.slint:623
 msgid "Could not update this favorite. Check Zaparoo Core and try again."
 msgstr "यह पसंदीदा अपडेट नहीं हो सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:385
+#: rust/frontend/ui/labels.slint:625
+msgid "Could not update the collections of this game. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:626
+msgid "Could not update the collections of {}. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:628
+msgid "Could not load your decks. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:630
+msgid "Could not update this deck. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:631
+msgid "Could not update {}. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:634
+msgid "Could not create the deck. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:635
+msgid "Could not create {}. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:637
 msgid "Could not hide or unhide this game. Check Zaparoo Core and try again."
 msgstr "इस गेम को छिपाया या दिखाया नहीं जा सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:387
+#: rust/frontend/ui/labels.slint:639
 msgid "Zaparoo Core is updating the media database. Try again when it finishes."
 msgstr "Zaparoo Core मीडिया डेटाबेस अपडेट कर रहा है। पूरा होने पर फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:389
+#: rust/frontend/ui/labels.slint:641
 msgid "Could not add this item to the Hub. Check Zaparoo Core and try again."
 msgstr "यह आइटम Hub में नहीं जोड़ा जा सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:390
+#: rust/frontend/ui/labels.slint:642
 msgid "Could not add {} to the Hub. Check Zaparoo Core and try again."
 msgstr "{} को Hub में नहीं जोड़ा जा सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:393
+#: rust/frontend/ui/labels.slint:645
 msgid "Could not save this search to the Hub. Check Zaparoo Core and try again."
 msgstr "यह खोज Hub में सहेजी नहीं जा सकी। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:394
+#: rust/frontend/ui/labels.slint:646
 msgid "Could not save {} to the Hub. Check Zaparoo Core and try again."
 msgstr "{} को Hub में सहेजा नहीं जा सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:396
+#: rust/frontend/ui/labels.slint:648
 msgid "Could not start the media database update. Check Zaparoo Core and try again."
 msgstr "मीडिया डेटाबेस अपडेट शुरू नहीं हो सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:397
+#: rust/frontend/ui/labels.slint:649
 msgid "Could not start updating metadata. Check Zaparoo Core and try again."
 msgstr "मेटाडेटा अपडेट शुरू नहीं हो सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:398
+#: rust/frontend/ui/labels.slint:650
 msgid "Could not load the list of metadata sources. Check Zaparoo Core and try again."
 msgstr "मेटाडेटा स्रोतों की सूची लोड नहीं हो सकी। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:399
+#: rust/frontend/ui/labels.slint:651
 msgid "Could not cancel the media operation. Check Zaparoo Core and try again."
 msgstr "मीडिया का काम रद्द नहीं हो सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:400
+#: rust/frontend/ui/labels.slint:652
 msgid "Could not change the launcher. Check Zaparoo Core and try again."
 msgstr "लॉन्चर नहीं बदला जा सका। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:401
-msgid "Could not find alternate versions. Check Zaparoo Core and try again."
-msgstr "अन्य संस्करण नहीं खोजे जा सके। Zaparoo Core जाँचें और फिर से प्रयास करें।"
-
-#: rust/frontend/ui/labels.slint:402
+#: rust/frontend/ui/labels.slint:653
 msgid "Could not list the discs of this game. Check Zaparoo Core and try again."
 msgstr "इस गेम की डिस्क की सूची नहीं मिल सकी। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:403
+#: rust/frontend/ui/labels.slint:654
 msgid "Could not list the versions of this game. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:404
+#: rust/frontend/ui/labels.slint:655
+msgid "Could not find games like this one. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:656
 msgid "Could not create the QR code for this item."
 msgstr "इस आइटम का QR कोड नहीं बन सका।"
 
-#: rust/frontend/ui/labels.slint:405
+#: rust/frontend/ui/labels.slint:657
 msgid "Could not write to this token. Check that it is writable and try again."
 msgstr "इस टोकन पर लिखा नहीं जा सका। जाँचें कि यह लिखने योग्य है और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:406
+#: rust/frontend/ui/labels.slint:658
 msgid "Could not open an image picker, or the image chosen could not be read."
 msgstr "इमेज पिकर नहीं खुल सका, या चुनी गई इमेज पढ़ी नहीं जा सकी।"
 
-#: rust/frontend/ui/labels.slint:407
+#: rust/frontend/ui/labels.slint:659
 msgid "Could not save this setting. Try again."
 msgstr "यह सेटिंग सेव नहीं हो सकी। फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:408
+#: rust/frontend/ui/labels.slint:660
+msgid "Could not add extra time. Try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:663
+msgid "Could not remove this mapping. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:664
+msgid "Could not save this mapping. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:667
+msgid "This folder has no tracks of its own."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:668
+msgid "Could not read this folder. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:669
+msgid "Could not control the music. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:671
 msgid "Core would not start a pairing. It may already have as many paired devices as it allows, or it may be running on another device."
 msgstr "Core ने पेयरिंग शुरू नहीं की। हो सकता है कि पेयर किए गए डिवाइस की सीमा पूरी हो चुकी हो, या Core किसी दूसरे डिवाइस पर चल रहा हो।"
 
-#: rust/frontend/ui/labels.slint:409
+#: rust/frontend/ui/labels.slint:674
+msgid "Could not forget this controller. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:675
+msgid "Could not search for controllers. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:677
 msgid "Core could not reach or update your Zaparoo Online account. Check the network connection and try again."
 msgstr "Core आपके Zaparoo Online खाते तक पहुँच नहीं सका या उसे अपडेट नहीं कर सका। नेटवर्क कनेक्शन जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:413
+#: rust/frontend/ui/labels.slint:681
 msgid "A backup was uploaded recently. Wait a few minutes, then try again."
 msgstr "हाल ही में एक बैकअप अपलोड हुआ है। कुछ मिनट रुकें, फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:416
+#: rust/frontend/ui/labels.slint:684
 msgid "Your cloud backup storage is full."
 msgstr "आपका क्लाउड बैकअप स्टोरेज भर गया है।"
 
-#: rust/frontend/ui/labels.slint:417
+#: rust/frontend/ui/labels.slint:685
 msgid "Zaparoo is busy with another backup or request. Wait for it to finish, then try again."
 msgstr "Zaparoo किसी दूसरे बैकअप या अनुरोध में व्यस्त है। उसके पूरा होने तक रुकें, फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:418
+#: rust/frontend/ui/labels.slint:686
 msgid "Stop the game that is running, then try again."
 msgstr "चल रहा गेम बंद करें, फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:419
+#: rust/frontend/ui/labels.slint:687
 msgid "Restart Zaparoo to finish the previous restore, then try again."
 msgstr "पिछला रीस्टोर पूरा करने के लिए Zaparoo को फिर से शुरू करें, फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:420
+#: rust/frontend/ui/labels.slint:688
 msgid "This backup was made by a newer Zaparoo. Update Zaparoo, then try again."
 msgstr "यह बैकअप नए Zaparoo से बना है। Zaparoo अपडेट करें, फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:421
+#: rust/frontend/ui/labels.slint:689
 msgid "Free some storage space on this device, then try again."
 msgstr "इस डिवाइस पर कुछ स्टोरेज खाली करें, फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:422
+#: rust/frontend/ui/labels.slint:690
 msgid "Could not finish the cloud backup. Check the network connection and try again."
 msgstr "क्लाउड बैकअप पूरा नहीं हो सका। नेटवर्क कनेक्शन जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:425
+#: rust/frontend/ui/labels.slint:692
+msgid "Could not delete this backup. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:694
 msgid "{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart."
 msgstr "{} पढ़ी नहीं जा सकी, इसलिए डिफ़ॉल्ट सेटिंग उपयोग में हैं और बदलाव सहेजे नहीं जाएँगे। फ़ाइल ठीक करें या हटाएँ, फिर रीस्टार्ट करें।"
 
-#: rust/frontend/ui/labels.slint:426
+#: rust/frontend/ui/labels.slint:695
 msgid "The action could not be completed. Check Zaparoo Core and try again."
 msgstr "कार्रवाई पूरी नहीं हो सकी। Zaparoo Core जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/labels.slint:438
+#: rust/frontend/ui/labels.slint:707
 msgid "This launcher isn't installed."
 msgstr "यह लॉन्चर इंस्टॉल नहीं है।"
 
-#: rust/frontend/ui/labels.slint:439
+#: rust/frontend/ui/labels.slint:708
 msgid "{} isn't installed."
 msgstr "{} इंस्टॉल नहीं है।"
 
-#: rust/frontend/ui/labels.slint:442
+#: rust/frontend/ui/labels.slint:711
 msgid "This launcher is installed, but its entry point is missing or disabled."
 msgstr "यह लॉन्चर इंस्टॉल है, लेकिन इसका एंट्री पॉइंट मौजूद नहीं है या बंद है।"
 
-#: rust/frontend/ui/labels.slint:443
+#: rust/frontend/ui/labels.slint:712
 msgid "{} is installed, but its entry point is missing or disabled."
 msgstr "{} इंस्टॉल है, लेकिन इसका एंट्री पॉइंट मौजूद नहीं है या बंद है।"
 
-#: rust/frontend/ui/labels.slint:446
+#: rust/frontend/ui/labels.slint:715
 msgid "This launcher's plugin for this system isn't installed."
 msgstr "इस सिस्टम के लिए इस लॉन्चर का प्लगइन इंस्टॉल नहीं है।"
 
-#: rust/frontend/ui/labels.slint:447
+#: rust/frontend/ui/labels.slint:716
 msgid "{}'s plugin for this system isn't installed."
 msgstr "इस सिस्टम के लिए {0} का प्लगइन इंस्टॉल नहीं है।"
 
-#: rust/frontend/ui/labels.slint:448
+#: rust/frontend/ui/labels.slint:717
 msgid "{}'s {} plugin isn't installed."
 msgstr "{} का {} प्लगइन इंस्टॉल नहीं है।"
 
-#: rust/frontend/ui/labels.slint:451
+#: rust/frontend/ui/labels.slint:720
 msgid "This build of the launcher can't be used for this media. A different build is needed."
 msgstr "लॉन्चर का यह बिल्ड इस मीडिया के लिए इस्तेमाल नहीं हो सकता। कोई दूसरा बिल्ड चाहिए।"
 
-#: rust/frontend/ui/labels.slint:452
+#: rust/frontend/ui/labels.slint:721
 msgid "This build of {} can't be used for this media. A different build is needed."
 msgstr "{} का यह बिल्ड इस मीडिया के लिए इस्तेमाल नहीं हो सकता। कोई दूसरा बिल्ड चाहिए।"
 
-#: rust/frontend/ui/labels.slint:455
+#: rust/frontend/ui/labels.slint:724
 msgid "This launcher can't play this media."
 msgstr "यह लॉन्चर इस मीडिया को नहीं चला सकता।"
 
-#: rust/frontend/ui/labels.slint:456
+#: rust/frontend/ui/labels.slint:725
 msgid "{} can't play this media."
 msgstr "{} इस मीडिया को नहीं चला सकता।"
 
-#: rust/frontend/ui/labels.slint:459
+#: rust/frontend/ui/labels.slint:728
 msgid "This launcher doesn't support the requested launch options."
 msgstr "यह लॉन्चर माँगे गए लॉन्च विकल्पों को सपोर्ट नहीं करता।"
 
-#: rust/frontend/ui/labels.slint:460
+#: rust/frontend/ui/labels.slint:729
 msgid "{} doesn't support the requested launch options."
 msgstr "{} माँगे गए लॉन्च विकल्पों को सपोर्ट नहीं करता।"
 
-#: rust/frontend/ui/labels.slint:463
+#: rust/frontend/ui/labels.slint:732
 msgid "This launcher doesn't have the storage permission it needs."
 msgstr "इस लॉन्चर के पास ज़रूरी स्टोरेज अनुमति नहीं है।"
 
-#: rust/frontend/ui/labels.slint:464
+#: rust/frontend/ui/labels.slint:733
 msgid "{} doesn't have the storage permission it needs."
 msgstr "{} के पास ज़रूरी स्टोरेज अनुमति नहीं है।"
 
-#: rust/frontend/ui/labels.slint:467
+#: rust/frontend/ui/labels.slint:736
 msgid "This launcher can't read media from where it's stored."
 msgstr "यह लॉन्चर मीडिया को उसकी जगह से पढ़ नहीं सकता।"
 
-#: rust/frontend/ui/labels.slint:468
+#: rust/frontend/ui/labels.slint:737
 msgid "{} can't read media from where it's stored."
 msgstr "{} मीडिया को उसकी जगह से पढ़ नहीं सकता।"
 
-#: rust/frontend/ui/labels.slint:470
+#: rust/frontend/ui/labels.slint:739
 msgid "The storage holding this media isn't available."
 msgstr "जिस स्टोरेज में यह मीडिया है, वह उपलब्ध नहीं है।"
 
-#: rust/frontend/ui/labels.slint:471
+#: rust/frontend/ui/labels.slint:740
 msgid "This media could not be resolved or opened."
 msgstr "यह मीडिया मिल नहीं सका या खुल नहीं सका।"
 
-#: rust/frontend/ui/labels.slint:472
+#: rust/frontend/ui/labels.slint:741
 msgid "Access to this media's folder was revoked. Re-grant it in Settings > Library."
 msgstr "इस मीडिया के फ़ोल्डर की अनुमति हटा दी गई है। सेटिंग्स > लाइब्रेरी में फिर से अनुमति दें।"
 
-#: rust/frontend/ui/labels.slint:473
+#: rust/frontend/ui/labels.slint:742
 msgid "The launcher service isn't responding."
 msgstr "लॉन्चर सर्विस जवाब नहीं दे रही है।"
 
-#: rust/frontend/ui/labels.slint:474
+#: rust/frontend/ui/labels.slint:743
 msgid "Return to Zaparoo before launching this."
 msgstr "इसे लॉन्च करने से पहले Zaparoo पर वापस जाएँ।"
 
-#: rust/frontend/ui/labels.slint:475
+#: rust/frontend/ui/labels.slint:744
 msgid "The launch was cancelled before it started."
 msgstr "लॉन्च शुरू होने से पहले ही रद्द कर दिया गया।"
 
-#: rust/frontend/ui/labels.slint:476
+#: rust/frontend/ui/labels.slint:745
 msgid "The launch was sent, but its outcome could not be confirmed."
 msgstr "लॉन्च भेज दिया गया, लेकिन नतीजे की पुष्टि नहीं हो सकी।"
 
-#: rust/frontend/ui/labels.slint:477
+#: rust/frontend/ui/labels.slint:746
 msgid "The system refused the launch request."
 msgstr "सिस्टम ने लॉन्च का अनुरोध ठुकरा दिया।"
+
+#: rust/frontend/ui/music.slint:167
+msgid "Shuffle"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:168
+msgid "Previous"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:171
+msgid "Repeat"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:174 rust/frontend/ui/settings.slint:340
+msgid "All"
+msgstr "सभी"
+
+#: rust/frontend/ui/music.slint:175
+msgid "One"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:176 rust/frontend/ui/music.slint:194
+#: rust/frontend/ui/settings.slint:686 rust/frontend/ui/settings.slint:792
+#: rust/frontend/ui/settings.slint:958
+msgid "Off"
+msgstr "बंद"
+
+#: rust/frontend/ui/music.slint:179
+msgid "Nothing playing"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:180
+msgid "No playlist"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:181
+msgid "Not supported"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:182
+msgid "Starting track"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:194 rust/frontend/ui/settings.slint:829
+msgid "On"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:203
+msgid "{}:"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:305
+msgid "Not playing"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:341
+msgid "Up next: {}"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:505
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rust/frontend/ui/music.slint:589
+msgid "No music found"
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:67
+msgid "Choose an admin"
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:68
+msgid "Admin PIN for {}"
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:69
+msgid "New PIN for {}"
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:70
+msgid "Enter PIN"
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:71
+msgid "PIN for {}"
+msgstr ""
+
+#. goes back to its standing hint.
+#: rust/frontend/ui/pin.slint:79
+msgid "Wrong PIN. Try again."
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:80
+msgid "Only an admin can unlock this."
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:81
+msgid "Could not check the PIN."
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:82
+msgid "Use 4 to 8 digits."
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:84
+msgid "Or scan an admin card"
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:85
+msgid "Or scan a switch card"
+msgstr ""
 
 #: rust/frontend/ui/ra_login.slint:35
 msgid "Wrong username or password."
@@ -1837,1115 +2946,2379 @@ msgstr ""
 msgid "Logging in…"
 msgstr ""
 
-#: rust/frontend/ui/rename.slint:69 rust/frontend/ui/search.slint:203
+#: rust/frontend/ui/rename.slint:77
+msgid "Broker and topic"
+msgstr ""
+
+#: rust/frontend/ui/rename.slint:78
+msgid "Path"
+msgstr ""
+
+#: rust/frontend/ui/rename.slint:79 rust/frontend/ui/search.slint:205
 msgid "Name"
 msgstr "नाम"
 
-#: rust/frontend/ui/search.slint:80
+#: rust/frontend/ui/search.slint:82
 msgid "Search in {}"
 msgstr "{} में खोजें"
 
-#: rust/frontend/ui/search.slint:85 rust/frontend/ui/search.slint:88
+#: rust/frontend/ui/search.slint:87 rust/frontend/ui/search.slint:90
 msgid "{} / {}"
 msgstr "{} / {}"
 
-#: rust/frontend/ui/search.slint:94
+#: rust/frontend/ui/search.slint:96
 msgid "Search failed"
 msgstr "खोज विफल रही"
 
-#: rust/frontend/ui/search.slint:99
+#: rust/frontend/ui/search.slint:101
 msgid "Matches: {}+"
 msgstr "परिणाम: {}+"
 
-#: rust/frontend/ui/search.slint:100
+#: rust/frontend/ui/search.slint:102
 msgid "Matches: {}"
 msgstr "परिणाम: {}"
 
-#: rust/frontend/ui/search.slint:150
+#: rust/frontend/ui/search.slint:152
 msgid "Clear recent searches"
 msgstr "हाल की खोजें साफ़ करें"
 
-#: rust/frontend/ui/search.slint:226
+#: rust/frontend/ui/search.slint:228
 msgid "Search in"
 msgstr "इसमें खोजें"
 
-#: rust/frontend/ui/search.slint:310
+#: rust/frontend/ui/search.slint:312
 msgid "Recent searches"
 msgstr "हाल की खोजें"
 
-#: rust/frontend/ui/search.slint:317
+#: rust/frontend/ui/search.slint:319
 msgid "Nothing yet"
 msgstr "अभी कुछ नहीं"
 
-#: rust/frontend/ui/settings.slint:47
-msgid "Automatic (Recommended)"
-msgstr "स्वचालित (सुझाया गया)"
+#: rust/frontend/ui/settings.slint:69
+msgid "No animations"
+msgstr "ऐनिमेशन बंद"
 
-#: rust/frontend/ui/settings.slint:49
-msgid "{} (Animations off)"
-msgstr "{} (ऐनिमेशन बंद)"
+#: rust/frontend/ui/settings.slint:71
+msgid "50 Hz"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:55
+#: rust/frontend/ui/settings.slint:71
+msgid "60 Hz"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:72
+msgid "Testing"
+msgstr "परीक्षण"
+
+#: rust/frontend/ui/settings.slint:76
 msgid "Saved folder permissions: {}"
 msgstr "सेव की गई फ़ोल्डर अनुमतियाँ: {}"
 
-#: rust/frontend/ui/settings.slint:56
+#: rust/frontend/ui/settings.slint:77
 msgid "Choose a folder in the system picker"
 msgstr "सिस्टम पिकर में फ़ोल्डर चुनें"
 
-#: rust/frontend/ui/settings.slint:57
+#: rust/frontend/ui/settings.slint:78
 msgid "Folder access saved: {} total"
 msgstr "फ़ोल्डर एक्सेस सेव हुआ: कुल {0}"
 
-#: rust/frontend/ui/settings.slint:58
+#: rust/frontend/ui/settings.slint:79
 msgid "Canceled: {} folder permissions saved"
 msgstr "रद्द किया गया: {0} फ़ोल्डर अनुमतियाँ सेव हैं"
 
-#: rust/frontend/ui/settings.slint:59 rust/frontend/ui/settings.slint:66
+#: rust/frontend/ui/settings.slint:80 rust/frontend/ui/settings.slint:87
 msgid "Read access could not be saved. Choose the folder again."
 msgstr "पढ़ने की अनुमति सेव नहीं हो सकी। फ़ोल्डर फिर से चुनें।"
 
-#: rust/frontend/ui/settings.slint:60
+#: rust/frontend/ui/settings.slint:81
 msgid "Could not open or save the folder. Try again."
 msgstr "फ़ोल्डर खोला या सेव नहीं किया जा सका। फिर से प्रयास करें।"
 
-#: rust/frontend/ui/settings.slint:61
+#: rust/frontend/ui/settings.slint:82
 msgid "Folder access was removed. Choose the folder again."
 msgstr "फ़ोल्डर एक्सेस हटा दिया गया है। फ़ोल्डर फिर से चुनें।"
 
-#: rust/frontend/ui/settings.slint:62
+#: rust/frontend/ui/settings.slint:83
 msgid "Choose a folder to scan for installed launchers"
 msgstr "इंस्टॉल किए गए लॉन्चर खोजने के लिए फ़ोल्डर चुनें"
 
-#: rust/frontend/ui/settings.slint:63
+#: rust/frontend/ui/settings.slint:84
 msgid "Choose the folder to scan in the system picker"
 msgstr "सिस्टम पिकर में स्कैन करने वाला फ़ोल्डर चुनें"
 
-#: rust/frontend/ui/settings.slint:64
+#: rust/frontend/ui/settings.slint:85
 msgid "{} launchers detected"
 msgstr "{0} लॉन्चर मिले"
 
-#: rust/frontend/ui/settings.slint:65
+#: rust/frontend/ui/settings.slint:86
 msgid "Canceled: {} launchers detected"
 msgstr "रद्द किया गया: {0} लॉन्चर मिले"
 
-#: rust/frontend/ui/settings.slint:67
+#: rust/frontend/ui/settings.slint:88
 msgid "Could not scan that folder. Try again."
 msgstr "वह फ़ोल्डर स्कैन नहीं हो सका। फिर से प्रयास करें।"
 
-#: rust/frontend/ui/settings.slint:68
+#: rust/frontend/ui/settings.slint:89
 msgid "Scanning for launchers is unavailable"
 msgstr "लॉन्चर स्कैन करना उपलब्ध नहीं है"
 
-#: rust/frontend/ui/settings.slint:69
+#: rust/frontend/ui/settings.slint:90
 msgid "Verified: exact foreground playtime"
 msgstr "सत्यापित: फ़ोरग्राउंड का सटीक खेल समय"
 
-#: rust/frontend/ui/settings.slint:70
+#: rust/frontend/ui/settings.slint:91
 msgid "Off: playtime cannot be verified"
 msgstr "बंद: खेल समय सत्यापित नहीं हो सकता"
 
-#: rust/frontend/ui/settings.slint:71
+#: rust/frontend/ui/settings.slint:92
 msgid "Linked to Zaparoo Online"
 msgstr "Zaparoo Online से लिंक है"
 
-#: rust/frontend/ui/settings.slint:72 rust/frontend/ui/settings.slint:381
+#: rust/frontend/ui/settings.slint:93 rust/frontend/ui/settings.slint:740
 msgid "Not linked"
 msgstr "लिंक नहीं है"
 
-#: rust/frontend/ui/settings.slint:73
+#: rust/frontend/ui/settings.slint:94
 msgid "Optimizing…"
 msgstr "अनुकूलित किया जा रहा है…"
 
-#: rust/frontend/ui/settings.slint:74
+#: rust/frontend/ui/settings.slint:95
 msgid "Paused"
 msgstr "रोक दिया गया"
 
-#: rust/frontend/ui/settings.slint:75
+#: rust/frontend/ui/settings.slint:96
 msgid "In progress…"
 msgstr "प्रगति पर…"
 
-#: rust/frontend/ui/settings.slint:76
+#: rust/frontend/ui/settings.slint:97
 msgid "{} indexed"
 msgstr "{0} इंडेक्स किए गए"
 
-#: rust/frontend/ui/settings.slint:77
+#: rust/frontend/ui/settings.slint:98
 msgid "{} imported"
 msgstr "{0} इम्पोर्ट किए गए"
 
-#: rust/frontend/ui/settings.slint:93
+#: rust/frontend/ui/settings.slint:104 rust/frontend/ui/settings.slint:132
+msgid "Pairing…"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:105
+msgid "Paired"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:106
+msgid "Connected"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:107 rust/frontend/ui/settings.slint:952
+msgid "Not connected"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:108 rust/frontend/ui/settings.slint:776
+msgid "Failed"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:114
+msgid "Wired"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:116
+msgid "Charging"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:117
+msgid "Charged"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:124
+msgid "Controller {}"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:130
+msgid "The Bluetooth adapter is off"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:131
+msgid "Could not search for controllers"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:133
+msgid "Searching for controllers…"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:139
+msgid "Connected. Options can forget it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:140
+msgid "Turn it on to connect. Options can forget it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:142
+msgid "Pairs this controller and connects it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:143
+msgid "Keep the controller in pairing mode until it connects."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:144
+msgid "Paired. Turn it on to connect."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:145
+msgid "Paired and connected."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:146
+msgid "This controller needs a PIN, which is not supported."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:147
+msgid "The Bluetooth adapter is off."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:148
+msgid "No answer. Put the controller in pairing mode and try again."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:149
+msgid "The controller refused. Put it in pairing mode and try again."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:150
+msgid "The controller went out of range. Bring it closer and try again."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:151
+msgid "Pairing failed. Put the controller in pairing mode and retry."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:158
+msgid "On MiSTer, this is the only way to switch while a game is running."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:161
+msgid "This mapping comes from a file and can only be changed there."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:164
+msgid "The last admin device can't be unpaired."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:169
+msgid "Plug in a reader, or set one up with Add a reader."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:170
+msgid "Nothing runs while this page is open."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:172
+msgid "Keep at least one region on."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:173
+msgid "Keep at least one language on."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:174
+msgid "The last admin profile can't be deleted."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:176
+msgid "The last admin profile must stay an admin."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:177
+msgid "Set a PIN first to make this profile an admin."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:179
+msgid "Admin profiles need a PIN."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:180
+msgid "Available once a game is played under a limit."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:183
+msgid "Shows a PIN to pair an app. This device appears as {}."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:201
 msgid "All {} systems"
 msgstr "सभी {0} सिस्टम"
 
-#: rust/frontend/ui/settings.slint:95
+#: rust/frontend/ui/settings.slint:203
 msgid "{n} system"
 msgid_plural "{n} systems"
 msgstr[0] "{n} सिस्टम"
 msgstr[1] "{n} सिस्टम"
 
-#: rust/frontend/ui/settings.slint:99
+#: rust/frontend/ui/settings.slint:207
 msgid "Selected"
 msgstr "चयनित"
 
-#: rust/frontend/ui/settings.slint:101
+#: rust/frontend/ui/settings.slint:209
 msgid "Loading sources…"
 msgstr "स्रोत लोड हो रहे हैं…"
 
 #. Setup forms.
-#: rust/frontend/ui/settings.slint:113
+#: rust/frontend/ui/settings.slint:221
 msgid "Source"
 msgstr "स्रोत"
 
-#: rust/frontend/ui/settings.slint:114
+#: rust/frontend/ui/settings.slint:222
 msgid "Systems"
 msgstr "सिस्टम"
 
-#: rust/frontend/ui/settings.slint:115
+#: rust/frontend/ui/settings.slint:223
 msgid "Replace existing"
 msgstr "मौजूदा को बदलें"
 
-#: rust/frontend/ui/settings.slint:116
+#: rust/frontend/ui/settings.slint:224
 msgid "Start update"
 msgstr "अपडेट शुरू करें"
 
-#: rust/frontend/ui/settings.slint:117
+#: rust/frontend/ui/settings.slint:225
 msgid "Start import"
 msgstr "इम्पोर्ट शुरू करें"
 
-#: rust/frontend/ui/settings.slint:119
-msgid "Appearance"
-msgstr "दिखावट"
-
-#: rust/frontend/ui/settings.slint:120
-msgid "Library"
-msgstr "लाइब्रेरी"
-
-#: rust/frontend/ui/settings.slint:121
-msgid "Online"
-msgstr "ऑनलाइन"
-
-#: rust/frontend/ui/settings.slint:122
-msgid "Display"
-msgstr "डिस्प्ले"
-
-#: rust/frontend/ui/settings.slint:123
-msgid "Controls"
-msgstr "कंट्रोल"
-
-#: rust/frontend/ui/settings.slint:125
-msgid "About"
-msgstr "परिचय"
-
-#: rust/frontend/ui/settings.slint:127
-msgid "Analog video"
-msgstr "एनालॉग वीडियो"
-
-#: rust/frontend/ui/settings.slint:128
-msgid "Maintenance"
-msgstr "रखरखाव"
-
-#: rust/frontend/ui/settings.slint:129
-msgid "Browsing"
-msgstr "ब्राउज़िंग"
-
-#: rust/frontend/ui/settings.slint:130 rust/frontend/ui/settings.slint:175
-msgid "Account"
-msgstr "खाता"
-
-#: rust/frontend/ui/settings.slint:131
-msgid "Features"
-msgstr "सुविधाएँ"
-
-#: rust/frontend/ui/settings.slint:132
-msgid "Backup"
-msgstr "बैकअप"
-
-#: rust/frontend/ui/settings.slint:133
-msgid "Remote"
-msgstr "रिमोट"
-
-#: rust/frontend/ui/settings.slint:134
-msgid "Launchers"
+#: rust/frontend/ui/settings.slint:239 rust/frontend/ui/settings.slint:409
+msgid "Reader"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:137
-msgid "Color scheme"
-msgstr "रंग योजना"
+#: rust/frontend/ui/settings.slint:240 rust/frontend/ui/settings.slint:371
+msgid "Add a reader"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:138
-msgid "Color intensity"
-msgstr "रंग की तीव्रता"
+#: rust/frontend/ui/settings.slint:241
+msgid "Choose a port"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:139
-msgid "System logos"
-msgstr "सिस्टम लोगो"
+#: rust/frontend/ui/settings.slint:242
+msgid "Reader options"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:140
-msgid "Show Menu row"
-msgstr "मेनू पंक्ति दिखाएँ"
+#: rust/frontend/ui/settings.slint:243 rust/frontend/ui/settings.slint:372
+msgid "Reader types"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:141
-msgid "Show button hints"
-msgstr "बटन संकेत दिखाएँ"
+#: rust/frontend/ui/settings.slint:244 rust/frontend/ui/settings.slint:381
+msgid "Launch guard"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:142
-msgid "Reduce motion"
-msgstr "मोशन कम करें"
+#: rust/frontend/ui/settings.slint:245 rust/frontend/ui/settings.slint:386
+msgid "Mappings"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:143
+#: rust/frontend/ui/settings.slint:246 rust/frontend/ui/settings.slint:369
+msgid "Read a token"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:247
+msgid "Edit profile"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:248 rust/frontend/ui/settings.slint:431
+msgid "Playtime limits"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:249
+msgid "Preferred game versions"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:250
+msgid "Paired devices"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:251 rust/frontend/ui/settings.slint:378
+msgid "Systems that keep running"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:252 rust/frontend/ui/settings.slint:304
+msgid "Controllers"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:253 rust/frontend/ui/settings.slint:305
+msgid "Paired controllers"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:254 rust/frontend/ui/settings.slint:277
 msgid "Screensaver"
 msgstr "स्क्रीनसेवर"
 
-#: rust/frontend/ui/settings.slint:145
-msgid "Interface resolution"
-msgstr "इंटरफ़ेस रिज़ॉल्यूशन"
-
-#: rust/frontend/ui/settings.slint:146
-msgid "Interface layout"
-msgstr "इंटरफ़ेस लेआउट"
-
-#: rust/frontend/ui/settings.slint:147
-msgid "Orientation"
-msgstr "ओरिएंटेशन"
-
-#: rust/frontend/ui/settings.slint:148
-msgid "CRT mode"
-msgstr "CRT मोड"
-
-#: rust/frontend/ui/settings.slint:149
-msgid "Video standard"
-msgstr "वीडियो मानक"
-
-#: rust/frontend/ui/settings.slint:150
-msgid "Screen position"
-msgstr "स्क्रीन की स्थिति"
-
-#: rust/frontend/ui/settings.slint:154
-msgid "Clock format"
-msgstr "घड़ी का फ़ॉर्मेट"
-
-#: rust/frontend/ui/settings.slint:156
-msgid "Button style"
-msgstr "बटन शैली"
-
-#: rust/frontend/ui/settings.slint:157
-msgid "Swap controller confirm/cancel"
-msgstr "कंट्रोलर के पुष्टि/रद्द बटन बदलें"
-
-#: rust/frontend/ui/settings.slint:158
-msgid "Swap controller options/menu"
-msgstr "कंट्रोलर के विकल्प/मेनू बटन बदलें"
-
-#: rust/frontend/ui/settings.slint:159
-msgid "Mouse support"
-msgstr "माउस समर्थन"
-
-#: rust/frontend/ui/settings.slint:161
-msgid "Add game folder…"
-msgstr "गेम फ़ोल्डर जोड़ें…"
-
-#: rust/frontend/ui/settings.slint:162
-msgid "Detect launchers…"
-msgstr "लॉन्चर खोजें…"
-
-#: rust/frontend/ui/settings.slint:163
-msgid "Verify playtime…"
-msgstr "खेल समय सत्यापित करें…"
-
-#: rust/frontend/ui/settings.slint:166
-msgid "Systems layout"
-msgstr "सिस्टम लेआउट"
-
-#: rust/frontend/ui/settings.slint:167
-msgid "Games layout"
-msgstr "गेम लेआउट"
-
-#: rust/frontend/ui/settings.slint:168
-msgid "Preferred artwork"
-msgstr "पसंदीदा आर्टवर्क"
-
-#: rust/frontend/ui/settings.slint:169
-msgid "Show hidden items"
-msgstr "छिपे हुए आइटम दिखाएँ"
-
-#: rust/frontend/ui/settings.slint:170
-msgid "Show original filenames"
-msgstr "मूल फ़ाइल नाम दिखाएँ"
-
-#: rust/frontend/ui/settings.slint:171
-msgid "Show tags"
-msgstr "टैग दिखाएँ"
-
-#: rust/frontend/ui/settings.slint:172
-msgid "Left and Right in lists"
-msgstr "सूचियों में बाएँ और दाएँ"
-
-#: rust/frontend/ui/settings.slint:176
-msgid "Log in…"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:177 rust/frontend/ui/settings.slint:295
-msgid "Log out"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:178
-msgid "RetroAchievements launchers"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:179
-msgid "Install RetroAchievements with Update All"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:180
-msgid "Hardcore mode"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:181
-msgid "Progress popups"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:182
-msgid "Challenge popups"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:183
-msgid "Leaderboard popups"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:184
-msgid "Popup position"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:185
-msgid "Achievement list shortcut"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:187
-msgid "Online features are not available for this client"
-msgstr "इस क्लाइंट के लिए ऑनलाइन सुविधाएँ उपलब्ध नहीं हैं"
-
-#: rust/frontend/ui/settings.slint:188 rust/frontend/ui/settings.slint:199
-msgid "Status"
-msgstr "स्थिति"
-
-#: rust/frontend/ui/settings.slint:189
-msgid "Warp"
-msgstr "Warp"
-
-#: rust/frontend/ui/settings.slint:190
-msgid "Link account"
-msgstr "खाता लिंक करें"
-
-#: rust/frontend/ui/settings.slint:191
-msgid "Unlink account"
-msgstr "खाता अनलिंक करें"
-
-#: rust/frontend/ui/settings.slint:192
-msgid "All"
-msgstr "सभी"
-
-#: rust/frontend/ui/settings.slint:193
-msgid "Sync play history"
-msgstr "खेल इतिहास सिंक करें"
-
-#: rust/frontend/ui/settings.slint:194
-msgid "Remote control"
-msgstr "रिमोट कंट्रोल"
-
-#: rust/frontend/ui/settings.slint:195
-msgid "Library sync"
-msgstr "लाइब्रेरी सिंक"
-
-#: rust/frontend/ui/settings.slint:196
-msgid "Cloud backup"
-msgstr "क्लाउड बैकअप"
-
-#: rust/frontend/ui/settings.slint:197
-msgid "Schedule"
-msgstr "शेड्यूल"
-
-#: rust/frontend/ui/settings.slint:198
-msgid "Manage backups"
-msgstr "बैकअप प्रबंधित करें"
-
-#: rust/frontend/ui/settings.slint:200
-msgid "Activity"
-msgstr "गतिविधि"
-
-#: rust/frontend/ui/settings.slint:205
-msgid "Debug logging"
-msgstr "डीबग लॉगिंग"
-
-#: rust/frontend/ui/settings.slint:206 rust/frontend/ui/setup.slint:319
-msgid "Upload log file"
-msgstr "लॉग फ़ाइल अपलोड करें"
-
-#: rust/frontend/ui/settings.slint:216
-msgid "Link your Zaparoo Online account first."
-msgstr "पहले अपना Zaparoo Online खाता लिंक करें।"
-
-#: rust/frontend/ui/settings.slint:219
-msgid "Wait for the metadata update to finish."
-msgstr "मेटाडेटा अपडेट पूरा होने तक रुकें।"
-
-#: rust/frontend/ui/settings.slint:220
-msgid "Wait for the media database update to finish."
-msgstr "मीडिया डेटाबेस अपडेट पूरा होने तक रुकें।"
-
-#: rust/frontend/ui/settings.slint:221
-msgid "Install RetroAchievements with Update All first."
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:225
-msgid "Choose a folder containing system folders, then use Update media database to scan."
-msgstr "ऐसा फ़ोल्डर चुनें जिसमें सिस्टम फ़ोल्डर हों, फिर स्कैन के लिए \"मीडिया डेटाबेस अपडेट करें\" चलाएँ।"
-
-#: rust/frontend/ui/settings.slint:226
-msgid "Scans a folder you choose for launchers already installed."
-msgstr "आपके चुने फ़ोल्डर में पहले से इंस्टॉल लॉन्चर खोजता है।"
-
-#: rust/frontend/ui/settings.slint:227
-msgid "Allow exact game time in system settings. Optional."
-msgstr "सिस्टम सेटिंग्स में सटीक खेल समय की अनुमति दें। वैकल्पिक।"
-
-#: rust/frontend/ui/settings.slint:228
-msgid "Changes colors across screens, including text and highlights."
-msgstr "सभी स्क्रीन के रंग बदलता है, टेक्स्ट और हाइलाइट भी।"
-
-#: rust/frontend/ui/settings.slint:229
-msgid "Controls how strongly accent colors tint tiles and backgrounds."
-msgstr "टाइल और बैकग्राउंड पर एक्सेंट रंग कितना गहरा चढ़े, यह तय करता है।"
-
-#: rust/frontend/ui/settings.slint:230
-msgid "Shows system logos in original colors or tinted to match colors."
-msgstr "सिस्टम लोगो मूल रंगों में या रंग योजना के रंग में दिखाता है।"
-
-#: rust/frontend/ui/settings.slint:231
-msgid "Shows page actions as a row. Off, the Menu button lists them."
-msgstr "पेज की क्रियाएँ पंक्ति में दिखाता है। बंद होने पर मेनू बटन उन्हें सूची में दिखाता है।"
-
-#: rust/frontend/ui/settings.slint:232
-msgid "Shows button hints along the bottom. Off, screens use the space."
-msgstr "नीचे बटन संकेत दिखाता है। बंद होने पर स्क्रीन वह जगह इस्तेमाल करती हैं।"
-
-#: rust/frontend/ui/settings.slint:233
-msgid "Turns off animation throughout the interface."
-msgstr "पूरे इंटरफ़ेस में ऐनिमेशन बंद करता है।"
-
-#: rust/frontend/ui/settings.slint:234
-msgid "Sets idle time before the screensaver starts. Off disables it."
-msgstr "स्क्रीनसेवर कितनी देर बाद शुरू हो, यह तय करता है। \"बंद\" से नहीं चलेगा।"
-
-#: rust/frontend/ui/settings.slint:235
-msgid "The resolution the interface renders at. Restarts the frontend."
-msgstr "इंटरफ़ेस का रिज़ॉल्यूशन। फ़्रंटएंड फिर से शुरू होगा।"
-
-#: rust/frontend/ui/settings.slint:236
-msgid "Adjusts layout density for standard and handheld screens."
-msgstr "मानक और हैंडहेल्ड स्क्रीन के लिए लेआउट की सघनता बदलता है।"
-
-#: rust/frontend/ui/settings.slint:237
-msgid "Rotates the interface for a sideways screen or tate cabinet."
-msgstr "आड़ी रखी स्क्रीन या टेट कैबिनेट के लिए इंटरफ़ेस घुमाता है।"
-
-#: rust/frontend/ui/settings.slint:238
-msgid "Outputs 15 kHz analog video through MiSTer. Restarts frontend."
-msgstr "MiSTer से 15 kHz एनालॉग वीडियो देता है। फ़्रंटएंड फिर से शुरू होगा।"
-
-#: rust/frontend/ui/settings.slint:239
-msgid "Matches analog output to NTSC or PAL. Restarts the frontend."
-msgstr "एनालॉग आउटपुट को NTSC या PAL पर रखता है। फ़्रंटएंड फिर से शुरू होगा।"
-
-#: rust/frontend/ui/settings.slint:240
-msgid "Opens a test pattern to set analog picture position and width."
-msgstr "एनालॉग तस्वीर की जगह और चौड़ाई ठीक करने के लिए टेस्ट पैटर्न खोलता है।"
-
-#: rust/frontend/ui/settings.slint:241
-msgid "The language used for interface text. Restarts the frontend."
-msgstr "इंटरफ़ेस के टेक्स्ट की भाषा। फ़्रंटएंड फिर से शुरू होगा।"
-
-#: rust/frontend/ui/settings.slint:242
-msgid "Selects regional system and game names, such as Mega Drive."
-msgstr "सिस्टम और गेम के क्षेत्रीय नाम चुनता है, जैसे Mega Drive।"
-
-#: rust/frontend/ui/settings.slint:243
-msgid "12-hour or 24-hour time in the top bar."
-msgstr "ऊपरी बार में 12 घंटे या 24 घंटे वाला समय।"
-
-#: rust/frontend/ui/settings.slint:244
-msgid "Matches on-screen prompt icons to your controller."
-msgstr "स्क्रीन पर दिखने वाले बटन आइकन आपके कंट्रोलर जैसे रखता है।"
-
-#: rust/frontend/ui/settings.slint:245
-msgid "Flips which controller button accepts and which cancels."
-msgstr "कंट्रोलर के स्वीकार और रद्द वाले बटन आपस में बदलता है।"
-
-#: rust/frontend/ui/settings.slint:246
-msgid "Swaps which controller button opens Options and Menu."
-msgstr "कंट्रोलर के विकल्प और मेनू खोलने वाले बटन आपस में बदलता है।"
-
-#: rust/frontend/ui/settings.slint:247
-msgid "Lets a mouse click tiles and menu rows."
-msgstr "माउस से टाइल और मेनू की पंक्तियों पर क्लिक करने देता है।"
-
-#: rust/frontend/ui/settings.slint:248
-msgid "Rescans game folders for added or removed files. Choose systems."
-msgstr "जोड़ी या हटाई गई फ़ाइलों के लिए गेम फ़ोल्डर फिर से स्कैन करता है। सिस्टम चुनें।"
-
-#: rust/frontend/ui/settings.slint:249
-msgid "Adds artwork and details from the sources Core offers."
-msgstr "Core के दिए स्रोतों से आर्टवर्क और विवरण जोड़ता है।"
-
-#: rust/frontend/ui/settings.slint:250
-msgid "Shows systems as a cover grid or a list with details."
-msgstr "सिस्टम को कवर ग्रिड या विवरण वाली सूची में दिखाता है।"
-
-#: rust/frontend/ui/settings.slint:251
-msgid "Sets grid or list layout for Games, Favorites, and Recents."
-msgstr "गेम, पसंदीदा और हाल के लिए ग्रिड या सूची लेआउट तय करता है।"
-
-#: rust/frontend/ui/settings.slint:252
-msgid "Prefers an artwork type when games have multiple images."
-msgstr "गेम की कई इमेज होने पर चुने गए आर्टवर्क को प्राथमिकता देता है।"
-
-#: rust/frontend/ui/settings.slint:253
-msgid "Shows hidden items so they can be unhidden."
-msgstr "छिपे हुए आइटम दिखाता है, ताकि उन्हें फिर से दिखाया जा सके।"
-
-#: rust/frontend/ui/settings.slint:254
-msgid "Shows real filenames instead of cleaned-up display titles."
-msgstr "साफ़ किए गए शीर्षकों की जगह असली फ़ाइल नाम दिखाता है।"
-
-#: rust/frontend/ui/settings.slint:255
-msgid "Shows region, revision, and disc tags after game names."
-msgstr "गेम नामों के बाद क्षेत्र, संशोधन और डिस्क टैग दिखाता है।"
-
 #: rust/frontend/ui/settings.slint:256
-msgid "Turns the page or changes the image in the detailed list."
-msgstr "विस्तृत सूची में पेज पलटता है या इमेज बदलता है।"
+msgid "Analog video"
+msgstr "एनालॉग वीडियो"
 
 #: rust/frontend/ui/settings.slint:257
-msgid "Launchers and groups tried first on every system."
-msgstr ""
+msgid "Maintenance"
+msgstr "रखरखाव"
 
 #: rust/frontend/ui/settings.slint:258
-msgid "Saves your RetroAchievements login on this MiSTer."
-msgstr ""
+msgid "Account"
+msgstr "खाता"
 
 #: rust/frontend/ui/settings.slint:259
-msgid "Removes your RetroAchievements login from this MiSTer."
-msgstr ""
+msgid "Features"
+msgstr "सुविधाएँ"
 
 #: rust/frontend/ui/settings.slint:260
-msgid "Uses RetroAchievements launchers where a system has one."
-msgstr ""
+msgid "Backup"
+msgstr "बैकअप"
 
 #: rust/frontend/ui/settings.slint:261
-msgid "Earns hardcore unlocks. Turns off save states and cheats."
-msgstr ""
+msgid "Remote"
+msgstr "रिमोट"
 
 #: rust/frontend/ui/settings.slint:262
-msgid "Shows progress toward an achievement while you play."
+msgid "Launchers"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:263
-msgid "Shows when a timed or conditional challenge starts."
+msgid "Setup"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:264
-msgid "Shows leaderboard attempts and submitted scores."
+msgid "Gameplay"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:265
-msgid "Where achievement popups appear on screen."
+msgid "Popups"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:266
-msgid "Hold Y and press Menu in a game to see its achievements."
+msgid "Background"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:267
-msgid "Connects this device to your Zaparoo Online account with a code."
-msgstr "कोड के ज़रिए इस डिवाइस को आपके Zaparoo Online खाते से जोड़ता है।"
-
 #: rust/frontend/ui/settings.slint:268
-msgid "Removes this device's Zaparoo Online account credentials."
-msgstr "इस डिवाइस से Zaparoo Online खाते की लॉगिन जानकारी हटाता है।"
+msgid "Color scheme"
+msgstr "रंग योजना"
 
 #: rust/frontend/ui/settings.slint:269
-msgid "Turns every online feature on or off. Each can still be changed on its own."
-msgstr "सभी ऑनलाइन सुविधाएँ चालू या बंद करता है। हर सुविधा को अलग से भी बदला जा सकता है।"
+msgid "Color intensity"
+msgstr "रंग की तीव्रता"
 
-#: rust/frontend/ui/settings.slint:270
-msgid "Uploads verified playtime to your account. Estimates stay local."
-msgstr "सत्यापित खेल समय आपके खाते में अपलोड करता है। अनुमान डिवाइस पर ही रहते हैं।"
+#: rust/frontend/ui/settings.slint:270 rust/frontend/ui/settings.slint:1053
+msgid "System logos"
+msgstr "सिस्टम लोगो"
 
 #: rust/frontend/ui/settings.slint:271
-msgid "Allows your linked Zaparoo Online account to send approved commands to this device."
-msgstr "आपके लिंक किए गए Zaparoo Online खाते को इस डिवाइस पर स्वीकृत कमांड भेजने देता है।"
+msgid "Show Menu row"
+msgstr "मेनू पंक्ति दिखाएँ"
 
 #: rust/frontend/ui/settings.slint:272
-msgid "Syncs your game list, favorites, likes and decks with your linked Zaparoo Online account."
-msgstr "आपकी गेम सूची, पसंदीदा, लाइक और डेक को लिंक किए गए Zaparoo Online खाते से सिंक करता है।"
+msgid "Show button hints"
+msgstr "बटन संकेत दिखाएँ"
 
 #: rust/frontend/ui/settings.slint:273
-msgid "Backs up this device to the cloud on a schedule."
-msgstr "तय शेड्यूल पर इस डिवाइस का क्लाउड बैकअप लेता है।"
+msgid "Top bar logo"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:274
-msgid "How often automatic cloud backup runs."
-msgstr "स्वचालित क्लाउड बैकअप कितनी बार चले।"
+msgid "Logo image"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:275
-msgid "Back up now, view and restore cloud backup snapshots."
-msgstr "अभी बैकअप लें, क्लाउड बैकअप स्नैपशॉट देखें और रीस्टोर करें।"
+msgid "Reduce motion"
+msgstr "मोशन कम करें"
 
 #: rust/frontend/ui/settings.slint:276
-msgid "See what a linked account's remote commands have done on this device."
-msgstr "देखें कि लिंक किए गए खाते के रिमोट कमांड ने इस डिवाइस पर क्या किया है।"
-
-#: rust/frontend/ui/settings.slint:277
-msgid "Shows a PIN for pairing a new device with Core."
-msgstr "नया डिवाइस Core से पेयर करने के लिए PIN दिखाता है।"
+msgid "Choose profile at startup"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:278
-msgid "Version, build date, license terms, and contributors."
-msgstr "संस्करण, बिल्ड की तारीख, लाइसेंस की शर्तें और योगदानकर्ता।"
+msgid "Start after"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:279
-msgid "Shows a code for opening the Frontend guide on your phone."
-msgstr "अपने फ़ोन पर Frontend गाइड खोलने के लिए कोड दिखाता है।"
+msgid "Style"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:280
-msgid "Adds troubleshooting detail to logs. Restarts the frontend."
-msgstr "लॉग में समस्या निवारण की जानकारी जोड़ता है। फ़्रंटएंड फिर से शुरू होगा।"
+#: rust/frontend/ui/settings.slint:280 rust/frontend/ui/settings.slint:1065
+msgid "Bouncing"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:281
-msgid "Uploads the log and provides a link for problem reports."
-msgstr "लॉग अपलोड करता है और समस्या की रिपोर्ट के लिए लिंक देता है।"
+msgid "Background image"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:283
+msgid "Game background"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:284
+msgid "Blur"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:285
+msgid "Dimming"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:286
+msgid "Card style"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:288
-msgid "Configure"
-msgstr "कॉन्फ़िगर करें"
+msgid "Interface resolution"
+msgstr "इंटरफ़ेस रिज़ॉल्यूशन"
 
 #: rust/frontend/ui/settings.slint:289
-msgid "Upload"
-msgstr "अपलोड"
+msgid "Interface layout"
+msgstr "इंटरफ़ेस लेआउट"
 
 #: rust/frontend/ui/settings.slint:290
-msgid "Detect"
-msgstr "खोजें"
+msgid "Orientation"
+msgstr "ओरिएंटेशन"
 
 #: rust/frontend/ui/settings.slint:291
-msgid "Pair"
-msgstr "पेयर करें"
+msgid "CRT mode"
+msgstr "CRT मोड"
 
 #: rust/frontend/ui/settings.slint:292
-msgid "Link"
-msgstr "लिंक करें"
+msgid "Video standard"
+msgstr "वीडियो मानक"
 
 #: rust/frontend/ui/settings.slint:293
-msgid "Unlink"
-msgstr "अनलिंक करें"
+msgid "Screen position"
+msgstr "स्क्रीन की स्थिति"
 
-#: rust/frontend/ui/settings.slint:301 rust/frontend/ui/settings.slint:318
-#: rust/frontend/ui/settings.slint:329 rust/frontend/ui/settings.slint:459
-msgid "Automatic"
-msgstr "स्वचालित"
+#: rust/frontend/ui/settings.slint:297
+msgid "MiSTer names.txt"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:298
+msgid "Clock format"
+msgstr "घड़ी का फ़ॉर्मेट"
+
+#: rust/frontend/ui/settings.slint:300
+msgid "Button style"
+msgstr "बटन शैली"
+
+#: rust/frontend/ui/settings.slint:301
+msgid "Swap confirm and cancel"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:302
-msgid "{} × {}"
-msgstr "{} × {}"
+msgid "Swap Options and Menu"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:303
+msgid "Mouse support"
+msgstr "माउस समर्थन"
+
+#: rust/frontend/ui/settings.slint:306
+msgid "No paired controllers"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:308
+msgid "Add game folder…"
+msgstr "गेम फ़ोल्डर जोड़ें…"
 
 #: rust/frontend/ui/settings.slint:309
-msgid "Change image"
-msgstr "इमेज बदलें"
+msgid "Detect launchers…"
+msgstr "लॉन्चर खोजें…"
 
 #: rust/frontend/ui/settings.slint:310
-msgid "Change page"
-msgstr "पेज बदलें"
+msgid "Verify playtime…"
+msgstr "खेल समय सत्यापित करें…"
+
+#: rust/frontend/ui/settings.slint:311
+msgid "Update media database…"
+msgstr "मीडिया डेटाबेस अपडेट करें…"
+
+#: rust/frontend/ui/settings.slint:312
+msgid "Update metadata…"
+msgstr "मेटाडेटा अपडेट करें…"
 
 #: rust/frontend/ui/settings.slint:313
-msgid "Style A"
-msgstr "शैली A"
+msgid "Systems layout"
+msgstr "सिस्टम लेआउट"
 
 #: rust/frontend/ui/settings.slint:314
-msgid "Style B"
-msgstr "शैली B"
-
-#: rust/frontend/ui/settings.slint:315
-msgid "Style C"
-msgstr "शैली C"
+msgid "Games layout"
+msgstr "गेम लेआउट"
 
 #: rust/frontend/ui/settings.slint:316
-msgid "Style D"
-msgstr "शैली D"
+msgid "Show hidden items"
+msgstr "छिपे हुए आइटम दिखाएँ"
 
 #: rust/frontend/ui/settings.slint:317
-msgid "Style E"
-msgstr "शैली E"
+msgid "Show original filenames"
+msgstr "मूल फ़ाइल नाम दिखाएँ"
 
-#: rust/frontend/ui/settings.slint:321
-msgid "12-hour"
-msgstr "12 घंटे"
+#: rust/frontend/ui/settings.slint:318
+msgid "Show tags"
+msgstr "टैग दिखाएँ"
 
-#: rust/frontend/ui/settings.slint:322
-msgid "24-hour"
-msgstr "24 घंटे"
+#: rust/frontend/ui/settings.slint:319
+msgid "Left and Right in lists"
+msgstr "सूचियों में बाएँ और दाएँ"
 
-#: rust/frontend/ui/settings.slint:326
-msgid "Americas"
-msgstr "अमेरिका"
+#: rust/frontend/ui/settings.slint:322 rust/frontend/ui/settings.slint:326
+#: rust/frontend/ui/settings.slint:353
+msgid "Status"
+msgstr "स्थिति"
+
+#: rust/frontend/ui/settings.slint:323
+msgid "Log in…"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:324
+msgid "Log out…"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:325
+msgid "RetroAchievements launchers"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:327
-msgid "Europe"
-msgstr "यूरोप"
+msgid "Skipped systems"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:328
-msgid "Japan"
-msgstr "जापान"
+msgid "Hardcore mode"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:329
+msgid "Progress popups"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:330
+msgid "Challenge popups"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:331
+msgid "Leaderboard popups"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:332
-msgid "Standard"
-msgstr "मानक"
+msgid "Popup position"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:333
-msgid "Handheld"
-msgstr "हैंडहेल्ड"
+msgid "Achievement list shortcut"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:334
-msgid "Device default"
-msgstr "डिवाइस डिफ़ॉल्ट"
+#: rust/frontend/ui/settings.slint:335
+msgid "Online is not available right now"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:337
-msgid "Rotated CW"
-msgstr "घड़ी की दिशा में"
-
-#: rust/frontend/ui/settings.slint:338
-msgid "Rotated CCW"
-msgstr "घड़ी की उलटी दिशा में"
+msgid "Warp"
+msgstr "Warp"
 
 #: rust/frontend/ui/settings.slint:339
-msgid "Horizontal"
-msgstr "क्षैतिज"
+msgid "Unlink account…"
+msgstr "खाता अनलिंक करें…"
+
+#: rust/frontend/ui/settings.slint:341
+msgid "Sync play history"
+msgstr "खेल इतिहास सिंक करें"
 
 #: rust/frontend/ui/settings.slint:342
-msgid "Detailed list view"
-msgstr "विस्तृत सूची दृश्य"
+msgid "Remote control"
+msgstr "रिमोट कंट्रोल"
 
 #: rust/frontend/ui/settings.slint:343
-msgid "Text only"
-msgstr "केवल पाठ"
+msgid "Library sync"
+msgstr "लाइब्रेरी सिंक"
 
 #: rust/frontend/ui/settings.slint:344
-msgid "Grid view"
-msgstr "ग्रिड दृश्य"
+msgid "Cloud backup"
+msgstr "क्लाउड बैकअप"
+
+#: rust/frontend/ui/settings.slint:345
+msgid "Schedule"
+msgstr "शेड्यूल"
+
+#: rust/frontend/ui/settings.slint:346
+msgid "Auto backup"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:347
-msgid "Full color"
-msgstr "पूरे रंग"
+msgid "Manage backups"
+msgstr "बैकअप प्रबंधित करें"
 
-#: rust/frontend/ui/settings.slint:348
-msgid "Tinted"
-msgstr "टिंट किए हुए"
+#: rust/frontend/ui/settings.slint:349
+msgid "Running now"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:350
+msgid "Protection"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:351
-msgid "Vivid"
-msgstr "चटकीला"
+msgid "Recovery points"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:352
-msgid "Subtle"
-msgstr "हल्का"
+msgid "Last attempt"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:355
-msgid "PAL (50 Hz)"
-msgstr "PAL (50 Hz)"
+#: rust/frontend/ui/settings.slint:354
+msgid "Activity"
+msgstr "गतिविधि"
 
-#: rust/frontend/ui/settings.slint:356
-msgid "480i (60 Hz)"
-msgstr "480i (60 Hz)"
+#: rust/frontend/ui/settings.slint:360
+msgid "Debug logging"
+msgstr "डीबग लॉगिंग"
 
-#: rust/frontend/ui/settings.slint:357
-msgid "NTSC (60 Hz)"
-msgstr "NTSC (60 Hz)"
+#: rust/frontend/ui/settings.slint:361 rust/frontend/ui/setup.slint:307
+msgid "Upload log file"
+msgstr "लॉग फ़ाइल अपलोड करें"
+
+#: rust/frontend/ui/settings.slint:362
+msgid "Require encryption"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:363
+msgid "Error reporting"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:364
-msgid "Daily"
-msgstr "दैनिक"
-
-#: rust/frontend/ui/settings.slint:365
-msgid "Weekly"
-msgstr "साप्ताहिक"
+msgid "No paired devices"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:366
-msgid "Manual"
-msgstr "मैन्युअल"
+msgid "Connected readers"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:369
-msgid "Center"
+#: rust/frontend/ui/settings.slint:367
+msgid "Scanning"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:368
+msgid "During play"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:370
-msgid "Right"
+msgid "No readers connected"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:371
-msgid "Left"
+#: rust/frontend/ui/settings.slint:373
+msgid "Displays"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:374
-msgid "Logged in"
+msgid "Auto-detect readers"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:375
-msgid "Not logged in"
+msgid "Reader type"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:376 rust/frontend/ui/settings.slint:396
+msgid "Scan mode"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:377
+msgid "Wait before exiting"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:379
+msgid "Ignore tokens already on a reader"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:380
-msgid "Linked"
-msgstr "लिंक है"
+msgid "Scan sound"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:382
+msgid "Ask before switching games"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:383
+msgid "Time to answer"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:384
-msgid "Active"
-msgstr "सक्रिय"
+msgid "Wait before the second tap"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:385
-msgid "Not active"
-msgstr "सक्रिय नहीं"
+msgid "Tap again to switch"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:386
-msgid "Checking…"
-msgstr "जाँच हो रही है…"
+#: rust/frontend/ui/settings.slint:387
+msgid "No mappings"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:389 rust/frontend/ui/settings.slint:447
-msgid "Off"
-msgstr "बंद"
+#: rust/frontend/ui/settings.slint:388
+msgid "No ports found"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:389 rust/frontend/ui/settings.slint:393
+msgid "Type"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:390
+msgid "Connection"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:391
+msgid "Identify discs by"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:392
-msgid "Waiting for commands…"
-msgstr "कमांड की प्रतीक्षा है…"
+msgid "Add reader"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:393
-msgid "Not the remote device"
-msgstr "यह रिमोट डिवाइस नहीं है"
+#: rust/frontend/ui/settings.slint:394
+msgid "Port"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:395
-msgid "Link rejected"
-msgstr "लिंक अस्वीकृत"
-
-#: rust/frontend/ui/settings.slint:396
-msgid "Server unreachable"
-msgstr "सर्वर से संपर्क नहीं"
+msgid "Can write tokens"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:397
-msgid "Unknown"
-msgstr "अज्ञात"
+msgid "Problem"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:398
+msgid "Remove reader"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:399
+msgid "Stop detecting this type"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:403
-msgid "English"
-msgstr "अंग्रेज़ी"
+msgid "Token"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:404
-msgid "Italian"
-msgstr "इतालवी"
-
-#: rust/frontend/ui/settings.slint:405
-msgid "Spanish"
-msgstr "स्पेनिश"
+msgid "When scanned"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:406
-msgid "Basque"
-msgstr "बास्क"
-
-#: rust/frontend/ui/settings.slint:407
-msgid "German"
-msgstr "जर्मन"
+msgid "ID"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:408
-msgid "Greek"
-msgstr "ग्रीक"
-
-#: rust/frontend/ui/settings.slint:409
-msgid "Japanese"
-msgstr "जापानी"
+msgid "Text"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:410
-msgid "Korean"
-msgstr "कोरियाई"
+msgid "Launches"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:411
-msgid "Dutch"
-msgstr "डच"
+msgid "Mapping"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:412
-msgid "Romanian"
-msgstr "रोमानियाई"
+msgid "Launch"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:413
-msgid "Slovak"
-msgstr "स्लोवाक"
+msgid "Write a game"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:414
-msgid "Ukrainian"
-msgstr "यूक्रेनी"
+msgid "Map to a game"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:415
-msgid "Chinese (Simplified)"
-msgstr "चीनी (सरलीकृत)"
-
-#: rust/frontend/ui/settings.slint:416
-msgid "Chinese (Traditional)"
-msgstr "चीनी (पारंपरिक)"
+msgid "Remove mapping"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:417
-msgid "Hebrew"
-msgstr "हिब्रू"
+msgid "No profiles"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:418
-msgid "Arabic"
-msgstr "अरबी"
+msgid "Use the shared profile"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:419
-msgid "Hindi"
-msgstr "हिंदी"
+msgid "Manage"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:420
-msgid "French"
-msgstr "फ़्रेंच"
+#: rust/frontend/ui/settings.slint:422
+msgid "PIN"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:423
+msgid "Remove PIN"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:424
+msgid "Role"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:425
-msgid "Zaparoo Light"
-msgstr "Zaparoo Light"
+msgid "Limits"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:426
-msgid "Classic Purple"
-msgstr "Classic Purple"
+msgid "Limits for this profile"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:427
-msgid "Amber Phosphor"
-msgstr "Amber Phosphor"
+#: rust/frontend/ui/settings.slint:427 rust/frontend/ui/settings.slint:432
+msgid "Daily limit"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:428
-msgid "Game Boy"
-msgstr "Game Boy"
+#: rust/frontend/ui/settings.slint:428 rust/frontend/ui/settings.slint:433
+msgid "Session limit"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:429
-msgid "Green Phosphor"
-msgstr "Green Phosphor"
+msgid "Write switch card"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:430
-msgid "Neo Geo"
-msgstr "Neo Geo"
-
-#: rust/frontend/ui/settings.slint:431
-msgid "NES"
-msgstr "NES"
-
-#: rust/frontend/ui/settings.slint:432
-msgid "Virtual Boy"
-msgstr "Virtual Boy"
-
-#: rust/frontend/ui/settings.slint:433
-msgid "Dracula"
-msgstr "Dracula"
+msgid "Delete profile"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:434
-msgid "Everforest"
-msgstr "Everforest"
+msgid "Extra time"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:435
-msgid "Gruvbox"
-msgstr "Gruvbox"
-
-#: rust/frontend/ui/settings.slint:436
-msgid "Nord"
-msgstr "Nord"
+msgid "Require a profile before launching"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:437
-msgid "Oxocarbon"
-msgstr "Oxocarbon"
+msgid "Preferences"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:438
-msgid "Rosé Pine"
-msgstr "Rosé Pine"
+msgid "Regions"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:439
-msgid "Solarized Dark"
-msgstr "Solarized Dark"
-
-#: rust/frontend/ui/settings.slint:440
-msgid "Synthwave '84"
-msgstr "Synthwave '84"
-
-#: rust/frontend/ui/settings.slint:441
-msgid "Flexoki Paper"
-msgstr "Flexoki Paper"
-
-#: rust/frontend/ui/settings.slint:442
-msgid "Solarized Light"
-msgstr "Solarized Light"
-
-#: rust/frontend/ui/settings.slint:443
-msgid "Zaparoo Dark"
-msgstr "Zaparoo Dark"
-
-#: rust/frontend/ui/settings.slint:448
-msgid "1 second (testing)"
-msgstr "1 सेकंड (परीक्षण)"
-
-#: rust/frontend/ui/settings.slint:449
-msgid "1 minute"
-msgstr "1 मिनट"
+msgid "Languages"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:450
-msgid "2 minutes"
-msgstr "2 मिनट"
-
-#: rust/frontend/ui/settings.slint:451
-msgid "5 minutes"
-msgstr "5 मिनट"
-
-#: rust/frontend/ui/settings.slint:452
-msgid "10 minutes"
-msgstr "10 मिनट"
-
-#: rust/frontend/ui/settings.slint:453
-msgid "15 minutes"
-msgstr "15 मिनट"
-
-#: rust/frontend/ui/settings.slint:454
-msgid "30 minutes"
-msgstr "30 मिनट"
+msgid "Choose a Daily or Weekly schedule first."
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:455
-msgid "{} seconds"
-msgstr "{0} सेकंड"
+msgid "Link your Zaparoo Online account first."
+msgstr "पहले अपना Zaparoo Online खाता लिंक करें।"
+
+#: rust/frontend/ui/settings.slint:458
+msgid "Wait for the metadata update to finish."
+msgstr "मेटाडेटा अपडेट पूरा होने तक रुकें।"
+
+#: rust/frontend/ui/settings.slint:459
+msgid "Wait for the media database update to finish."
+msgstr "मीडिया डेटाबेस अपडेट पूरा होने तक रुकें।"
+
+#: rust/frontend/ui/settings.slint:460
+msgid "Install RetroAchievements with Update All first."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:464
+msgid "Adds a folder of system folders. Update media database scans it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:465
+msgid "Scans a folder you choose for launchers already installed."
+msgstr "आपके चुने फ़ोल्डर में पहले से इंस्टॉल लॉन्चर खोजता है।"
+
+#: rust/frontend/ui/settings.slint:466
+msgid "Allows exact game time in system settings. Optional."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:467
+msgid "Changes colors across screens, including text and highlights."
+msgstr "सभी स्क्रीन के रंग बदलता है, टेक्स्ट और हाइलाइट भी।"
+
+#: rust/frontend/ui/settings.slint:468
+msgid "Controls how strongly accent colors tint tiles and backgrounds."
+msgstr "टाइल और बैकग्राउंड पर एक्सेंट रंग कितना गहरा चढ़े, यह तय करता है।"
+
+#: rust/frontend/ui/settings.slint:469
+msgid "Shows system logos in original colors or tinted to match colors."
+msgstr "सिस्टम लोगो मूल रंगों में या रंग योजना के रंग में दिखाता है।"
+
+#: rust/frontend/ui/settings.slint:470
+msgid "Shows page actions as a row. Off, the Menu button lists them."
+msgstr "पेज की क्रियाएँ पंक्ति में दिखाता है। बंद होने पर मेनू बटन उन्हें सूची में दिखाता है।"
+
+#: rust/frontend/ui/settings.slint:471
+msgid "Shows button hints along the bottom. Off, screens use the space."
+msgstr "नीचे बटन संकेत दिखाता है। बंद होने पर स्क्रीन वह जगह इस्तेमाल करती हैं।"
+
+#: rust/frontend/ui/settings.slint:472
+msgid "Replaces or hides the Zaparoo logo in the top bar."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:473
+msgid "Picks the image shown in place of the Zaparoo logo."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:474
+msgid "Turns off animation throughout the interface."
+msgstr "पूरे इंटरफ़ेस में ऐनिमेशन बंद करता है।"
+
+#: rust/frontend/ui/settings.slint:475
+msgid "Asks who is playing at startup, not after each game."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:476
+msgid "Sets when the screensaver starts and what it shows."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:477
+msgid "Sets idle time before the screensaver starts. Off disables it."
+msgstr "स्क्रीनसेवर कितनी देर बाद शुरू हो, यह तय करता है। \"बंद\" से नहीं चलेगा।"
+
+#: rust/frontend/ui/settings.slint:478
+msgid "Picks what plays while the screensaver is on."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:479
+msgid "Picks what bounces around the screen."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:480
+msgid "Shows an image, or a random one from a folder, behind screens."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:481
+msgid "Picks the image, or a folder to show a random one from."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:482
+msgid "Shows the focused game's art behind game lists."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:483
+msgid "Softens the background image."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:484
+msgid "Darkens the background so text stays readable."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:485
+msgid "Sets whether cards are solid or show the background through."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:486
+msgid "Sets the interface's render resolution. Restarts the frontend."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:487
+msgid "Adjusts layout density for standard and handheld screens."
+msgstr "मानक और हैंडहेल्ड स्क्रीन के लिए लेआउट की सघनता बदलता है।"
+
+#: rust/frontend/ui/settings.slint:488
+msgid "Rotates the interface for a sideways screen or tate cabinet."
+msgstr "आड़ी रखी स्क्रीन या टेट कैबिनेट के लिए इंटरफ़ेस घुमाता है।"
+
+#: rust/frontend/ui/settings.slint:489
+msgid "Outputs 15 kHz analog video. Restarts the frontend."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:490
+msgid "Matches analog output to NTSC or PAL. Restarts the frontend."
+msgstr "एनालॉग आउटपुट को NTSC या PAL पर रखता है। फ़्रंटएंड फिर से शुरू होगा।"
+
+#: rust/frontend/ui/settings.slint:491
+msgid "Opens a test pattern to set analog picture position and width."
+msgstr "एनालॉग तस्वीर की जगह और चौड़ाई ठीक करने के लिए टेस्ट पैटर्न खोलता है।"
+
+#: rust/frontend/ui/settings.slint:492
+msgid "Sets the language of interface text. Restarts the frontend."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:493
+msgid "Selects regional system and game names, such as Mega Drive."
+msgstr "सिस्टम और गेम के क्षेत्रीय नाम चुनता है, जैसे Mega Drive।"
+
+#: rust/frontend/ui/settings.slint:494
+msgid "Uses system names from /media/fat/names.txt where it has one."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:495
+msgid "Shows 12-hour or 24-hour time in the top bar."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:496
+msgid "Matches on-screen prompt icons to your controller."
+msgstr "स्क्रीन पर दिखने वाले बटन आइकन आपके कंट्रोलर जैसे रखता है।"
+
+#: rust/frontend/ui/settings.slint:497
+msgid "Flips which controller button accepts and which cancels."
+msgstr "कंट्रोलर के स्वीकार और रद्द वाले बटन आपस में बदलता है।"
+
+#: rust/frontend/ui/settings.slint:498
+msgid "Swaps which controller button opens Options and Menu."
+msgstr "कंट्रोलर के विकल्प और मेनू खोलने वाले बटन आपस में बदलता है।"
+
+#: rust/frontend/ui/settings.slint:499
+msgid "Lets a mouse click tiles and menu rows."
+msgstr "माउस से टाइल और मेनू की पंक्तियों पर क्लिक करने देता है।"
+
+#: rust/frontend/ui/settings.slint:500
+msgid "Shows connected controllers and pairs new Bluetooth ones."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:501
+msgid "Lists every paired controller. Options can forget one."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:502
+msgid "Rescans game folders for added or removed files."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:503
+msgid "Adds artwork and details from the sources Core offers."
+msgstr "Core के दिए स्रोतों से आर्टवर्क और विवरण जोड़ता है।"
 
 #: rust/frontend/ui/settings.slint:504
-msgid "{0} uses its own launcher"
-msgid_plural "{0} use their own launcher"
+msgid "Shows systems as a grid, a detailed list, or plain text."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:505
+msgid "Shows game lists as a grid, a detailed list, or plain text."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:506
+msgid "Prefers an artwork type when games have multiple images."
+msgstr "गेम की कई इमेज होने पर चुने गए आर्टवर्क को प्राथमिकता देता है।"
+
+#: rust/frontend/ui/settings.slint:507
+msgid "Shows hidden items so they can be unhidden."
+msgstr "छिपे हुए आइटम दिखाता है, ताकि उन्हें फिर से दिखाया जा सके।"
+
+#: rust/frontend/ui/settings.slint:508
+msgid "Shows real filenames instead of cleaned-up display titles."
+msgstr "साफ़ किए गए शीर्षकों की जगह असली फ़ाइल नाम दिखाता है।"
+
+#: rust/frontend/ui/settings.slint:509
+msgid "Shows region, revision, and disc tags after game names."
+msgstr "गेम नामों के बाद क्षेत्र, संशोधन और डिस्क टैग दिखाता है।"
+
+#: rust/frontend/ui/settings.slint:510
+msgid "Turns the page or changes the image in the detailed list."
+msgstr "विस्तृत सूची में पेज पलटता है या इमेज बदलता है।"
+
+#: rust/frontend/ui/settings.slint:511
+msgid "Sets the launchers and groups tried first on every system."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:512
+msgid "Saves your RetroAchievements login on this MiSTer."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:513
+msgid "Removes your RetroAchievements login from this MiSTer."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:514
+msgid "Uses RetroAchievements launchers where a system has one."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:515
+msgid "Install RetroAchievements with Update All."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:516
+msgid "Their own default launcher wins. Change it from Systems."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:517
+msgid "Earns hardcore unlocks. Turns off save states and cheats."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:518
+msgid "Shows progress toward an achievement while you play."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:519
+msgid "Shows when a timed or conditional challenge starts."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:520
+msgid "Shows leaderboard attempts and submitted scores."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:521
+msgid "Sets where achievement popups appear on screen."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:522
+msgid "Shows a game's achievements when you hold Y and press Menu."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:523
+msgid "Connects this device to your Zaparoo Online account with a code."
+msgstr "कोड के ज़रिए इस डिवाइस को आपके Zaparoo Online खाते से जोड़ता है।"
+
+#: rust/frontend/ui/settings.slint:524
+msgid "Removes this device's Zaparoo Online account credentials."
+msgstr "इस डिवाइस से Zaparoo Online खाते की लॉगिन जानकारी हटाता है।"
+
+#: rust/frontend/ui/settings.slint:525
+msgid "Turns every online feature on or off at once."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:526
+msgid "Uploads verified playtime to your account. Estimates stay local."
+msgstr "सत्यापित खेल समय आपके खाते में अपलोड करता है। अनुमान डिवाइस पर ही रहते हैं।"
+
+#: rust/frontend/ui/settings.slint:527
+msgid "Lets your Online account send approved commands here."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:528
+msgid "Syncs your games and collections with your Online account."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:529
+msgid "Backs up this device to the cloud on a schedule."
+msgstr "तय शेड्यूल पर इस डिवाइस का क्लाउड बैकअप लेता है।"
+
+#: rust/frontend/ui/settings.slint:530
+msgid "Sets how often automatic cloud backup runs."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:531
+msgid "Backs up your saves every time you finish playing."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:532
+msgid "Backs up now, or lists cloud backups to restore."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:533
+msgid "Lists the backups saved on this device, to check or delete."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:534
+msgid "Shows what remote commands have done on this device."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:535
+msgid "Shows a PIN to pair an app."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:536
+msgid "Shows the version, build date, license terms, and contributors."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:537
+msgid "Shows licenses for the fonts, artwork, and software used."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:538
+msgid "Shows a code for opening the Frontend guide on your phone."
+msgstr "अपने फ़ोन पर Frontend गाइड खोलने के लिए कोड दिखाता है।"
+
+#: rust/frontend/ui/settings.slint:539
+msgid "Adds troubleshooting detail to the logs. Restarts the menu."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:540
+msgid "Uploads the log and provides a link for problem reports."
+msgstr "लॉग अपलोड करता है और समस्या की रिपोर्ट के लिए लिंक देता है।"
+
+#: rust/frontend/ui/settings.slint:541
+msgid "Sets the interface language and regional names."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:542
+msgid "Apps that can control Zaparoo. Use Options to unpair one."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:543
+msgid "Apps and devices must pair and use a secure connection."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:544
+msgid "Sends crash reports to the Zaparoo team to help fix problems."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:545
+msgid "Which version of a game starts when there are several."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:546
+msgid "A game's version from a region that's on starts first."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:547
+msgid "A game's version in a language that's on starts first."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:549
+msgid "Scan a token to see what it does, without starting it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:550
+msgid "Plug in a reader. If it does not show up, use Add a reader."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:551
+msgid "Shows this reader's details."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:552
+msgid "Sets up a reader that is not found when plugged in."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:553
+msgid "Adds a reader of this type."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:554
+msgid "Choose the one your reader is plugged into."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:555
+msgid "Where the reader is connected."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:556
+msgid "Used to recognize each disc you put in."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:557
+msgid "Saves the reader and connects it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:558
+msgid "Plug the reader in, then open this page again."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:559
+msgid "Chooses which kinds of readers are found when plugged in."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:560
+msgid "Finds supported readers when they are plugged in."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:561
+msgid "Auto-detect finds it when plugged in. If not, use Add a reader."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:562
+msgid "Tap starts the game. Hold also exits when the token is removed."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:563
+msgid "How long after the token is removed the game exits."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:564
+msgid "Removing the token does not exit games on these systems."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:565
+msgid "A token already on a reader when it is plugged in is ignored."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:566
+msgid "Plays a sound when a token is read."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:567
+msgid "Ask before a scan switches the game you're playing."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:568
+msgid "Scanning a token during a game asks before starting the new one."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:569
+msgid "With no answer in time, the game you're playing keeps going."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:570
+msgid "Stops a quick double tap from switching games by accident."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:571
+msgid "Tap the same token a second time to switch games."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:572
+msgid "Start a game from a token without writing to it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:573
+msgid "Use Options to turn it off, change its game or delete it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:574
+msgid "Scan a token in Read a token, then choose Map to a game."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:575
+msgid "Disconnects this reader and stops using it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:576
+msgid "Readers of this type are no longer found when plugged in."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:577
+msgid "Why the reader could not connect."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:579
+msgid "Readers connected right now."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:580
+msgid "When the token was read."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:581
+msgid "The token's serial number. Mappings can match it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:582
+msgid "The kind of token."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:583
+msgid "What's written on the token."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:584
+msgid "The reader that read it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:585
+msgid "What scanning this token does."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:586
+msgid "A mapping that changes what this token does."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:587
+msgid "Does what scanning this token does."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:588
+msgid "Puts a game on this token."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:589
+msgid "Scanning this token starts a game, without writing to it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:590
+msgid "This token stops starting the game it is mapped to."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:592
+msgid "Switches to this profile. Use Options to edit it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:593
+msgid "Go back to the settings, play history and saves everyone shares."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:594
+msgid "Adds a profile for someone who plays here."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:595
+msgid "Shown at the top of the screen while this profile is in use."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:596
+msgid "Needed to switch to this profile."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:597
+msgid "Anyone can switch to this profile without a PIN."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:598
+msgid "Admins can unlock settings that need a PIN."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:599
+msgid "Choose whether playtime limits apply to this profile."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:600
+msgid "Total play time allowed each day."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:601
+msgid "Play time allowed in one sitting."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:602
+msgid "Writes a token that switches to this profile."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:603
+msgid "Deletes the profile and its playtime."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:604
+msgid "How long games can be played each day and in one sitting."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:605
+msgid "Stops play when a limit is reached."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:606
+msgid "Adds time to the current session without changing the limits."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:607
+msgid "Games only start after someone picks a profile."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:614
+msgid "Configure"
+msgstr "कॉन्फ़िगर करें"
+
+#: rust/frontend/ui/settings.slint:615
+msgid "Upload"
+msgstr "अपलोड"
+
+#: rust/frontend/ui/settings.slint:616
+msgid "Detect"
+msgstr "खोजें"
+
+#: rust/frontend/ui/settings.slint:617
+msgid "Pair"
+msgstr "पेयर करें"
+
+#: rust/frontend/ui/settings.slint:618
+msgid "Link"
+msgstr "लिंक करें"
+
+#: rust/frontend/ui/settings.slint:619
+msgid "Unlink"
+msgstr "अनलिंक करें"
+
+#: rust/frontend/ui/settings.slint:621
+msgid "Log out"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:622
+msgid "Leave"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:625
+msgid "Write"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:633
+msgid "{} × {}"
+msgstr "{} × {}"
+
+#: rust/frontend/ui/settings.slint:644
+msgid "None connected"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:645
+msgid "{n} connected"
+msgid_plural "{n} connected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: rust/frontend/ui/settings.slint:545
+#: rust/frontend/ui/settings.slint:648 rust/frontend/ui/settings.slint:652
+msgid "Custom image"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:662
+msgid "No dimming"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:663
+msgid "Lighter {}"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:664
+msgid "Darker {}"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:665
+msgid "Readable"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:668
+msgid "Solid"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:669
+msgid "Glass"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:672
+msgid "Change image"
+msgstr "इमेज बदलें"
+
+#: rust/frontend/ui/settings.slint:673
+msgid "Change page"
+msgstr "पेज बदलें"
+
+#: rust/frontend/ui/settings.slint:676
+msgid "Style A"
+msgstr "शैली A"
+
+#: rust/frontend/ui/settings.slint:677
+msgid "Style B"
+msgstr "शैली B"
+
+#: rust/frontend/ui/settings.slint:678
+msgid "Style C"
+msgstr "शैली C"
+
+#: rust/frontend/ui/settings.slint:679
+msgid "Style D"
+msgstr "शैली D"
+
+#: rust/frontend/ui/settings.slint:680
+msgid "Style E"
+msgstr "शैली E"
+
+#: rust/frontend/ui/settings.slint:684
+msgid "12-hour"
+msgstr "12 घंटे"
+
+#: rust/frontend/ui/settings.slint:685
+msgid "24-hour"
+msgstr "24 घंटे"
+
+#: rust/frontend/ui/settings.slint:690
+msgid "Americas"
+msgstr "अमेरिका"
+
+#: rust/frontend/ui/settings.slint:691 rust/frontend/ui/settings.slint:874
+msgid "Europe"
+msgstr "यूरोप"
+
+#: rust/frontend/ui/settings.slint:692 rust/frontend/ui/settings.slint:875
+msgid "Japan"
+msgstr "जापान"
+
+#: rust/frontend/ui/settings.slint:696
+msgid "Standard"
+msgstr "मानक"
+
+#: rust/frontend/ui/settings.slint:697
+msgid "Handheld"
+msgstr "हैंडहेल्ड"
+
+#: rust/frontend/ui/settings.slint:701
+msgid "Rotated CW"
+msgstr "घड़ी की दिशा में"
+
+#: rust/frontend/ui/settings.slint:702
+msgid "Rotated CCW"
+msgstr "घड़ी की उलटी दिशा में"
+
+#: rust/frontend/ui/settings.slint:703
+msgid "Horizontal"
+msgstr "क्षैतिज"
+
+#: rust/frontend/ui/settings.slint:706
+msgid "Detailed list"
+msgstr "विस्तृत सूची दृश्य"
+
+#: rust/frontend/ui/settings.slint:707
+msgid "Text only"
+msgstr "केवल पाठ"
+
+#: rust/frontend/ui/settings.slint:708
+msgid "Grid"
+msgstr "ग्रिड दृश्य"
+
+#: rust/frontend/ui/settings.slint:711
+msgid "Full color"
+msgstr "पूरे रंग"
+
+#: rust/frontend/ui/settings.slint:712
+msgid "Tinted"
+msgstr "टिंट किए हुए"
+
+#: rust/frontend/ui/settings.slint:715
+msgid "Vivid"
+msgstr "चटकीला"
+
+#: rust/frontend/ui/settings.slint:716
+msgid "Subtle"
+msgstr "हल्का"
+
+#: rust/frontend/ui/settings.slint:719
+msgid "PAL"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:720
+msgid "480i"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:721
+msgid "NTSC"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:724
+msgid "Daily"
+msgstr "दैनिक"
+
+#: rust/frontend/ui/settings.slint:725
+msgid "Weekly"
+msgstr "साप्ताहिक"
+
+#: rust/frontend/ui/settings.slint:726
+msgid "Manual"
+msgstr "मैन्युअल"
+
+#: rust/frontend/ui/settings.slint:729
+msgid "Center"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:730
+msgid "Right"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:731
+msgid "Left"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:734
+msgid "Logged in"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:735
+msgid "Not logged in"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:739
+msgid "Linked"
+msgstr "लिंक है"
+
+#: rust/frontend/ui/settings.slint:744
+msgid "Not active"
+msgstr "सक्रिय नहीं"
+
+#: rust/frontend/ui/settings.slint:745
+msgid "Checking…"
+msgstr "जाँच हो रही है…"
+
+#: rust/frontend/ui/settings.slint:748
+msgid "Paused while a game runs"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:749
+msgid "Slowed while a game runs"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:750
+msgid "At full speed"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:753
+msgid "Protected"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:754
+msgid "Out of date"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:755
+msgid "Last backup failed"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:756
+msgid "Backups removed"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:757
+msgid "Never backed up"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:758 rust/frontend/ui/settings.slint:787
+msgid "Unknown"
+msgstr "अज्ञात"
+
+#: rust/frontend/ui/settings.slint:762
+msgid "Skipped, Zaparoo was busy"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:763
+msgid "Skipped, no network"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:764
+msgid "Skipped, cloud backup not available"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:765
+msgid "Interrupted"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:766
+msgid "Cloud storage is full"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:767
+msgid "Too many backups, try later"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:768
+msgid "Files changed during backup"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:769
+msgid "Needs a newer Zaparoo Core"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:770
+msgid "Backup is too large"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:771
+msgid "Too large to upload"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:772
+msgid "Upload was incomplete"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:773
+msgid "Zaparoo Online had a problem"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:774
+msgid "Network error"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:782
+msgid "Waiting for commands…"
+msgstr "कमांड की प्रतीक्षा है…"
+
+#: rust/frontend/ui/settings.slint:783
+msgid "Not the remote device"
+msgstr "यह रिमोट डिवाइस नहीं है"
+
+#: rust/frontend/ui/settings.slint:785
+msgid "Link rejected"
+msgstr "लिंक अस्वीकृत"
+
+#: rust/frontend/ui/settings.slint:786
+msgid "Server unreachable"
+msgstr "सर्वर से संपर्क नहीं"
+
+#: rust/frontend/ui/settings.slint:790
+msgid "Manual only"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:791
+msgid "Auto-detect"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:795
+msgid "Hold"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:796
+msgid "Tap"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:803
+msgid "Forever"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:807
+msgid "UUID"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:808
+msgid "Label"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:809
+msgid "UUID and label"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:816
+msgid "No reader connected"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:817
+msgid "Tap a token on the reader"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:821
+msgid "Empty"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:823
+msgid "Nothing"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:831 rust/frontend/ui/settings.slint:834
+msgid "Same as everyone"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:841
+msgid "Rest of today"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:842 rust/frontend/ui/settings.slint:1046
+msgid "15 minutes"
+msgstr "15 मिनट"
+
+#: rust/frontend/ui/settings.slint:846
+msgid "Set"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:855 rust/frontend/ui/settings.slint:1041
+msgid "1 second"
+msgstr "1 सेकंड"
+
+#: rust/frontend/ui/settings.slint:856 rust/frontend/ui/settings.slint:1048
+msgid "{} seconds"
+msgstr "{0} सेकंड"
+
+#: rust/frontend/ui/settings.slint:861
+msgid "No limit"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:862 rust/frontend/ui/settings.slint:1047
+msgid "30 minutes"
+msgstr "30 मिनट"
+
+#: rust/frontend/ui/settings.slint:863
+msgid "1 hour"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:864
+msgid "1 hour 30 minutes"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:865
+msgid "2 hours"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:866
+msgid "3 hours"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:867
+msgid "4 hours"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:868
+msgid "{} minutes"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:872
+msgid "World"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:873
+msgid "USA"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:876
+msgid "Asia"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:877
+msgid "Australia"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:878
+msgid "Brazil"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:879
+msgid "Canada"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:880
+msgid "China"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:881
+msgid "France"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:882
+msgid "Germany"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:883
+msgid "Hong Kong"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:884
+msgid "Italy"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:885
+msgid "Korea"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:886
+msgid "Spain"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:887
+msgid "Scandinavia"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:888
+msgid "Taiwan"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:893 rust/frontend/ui/settings.slint:995
+msgid "English"
+msgstr "अंग्रेज़ी"
+
+#: rust/frontend/ui/settings.slint:894 rust/frontend/ui/settings.slint:1013
+msgid "French"
+msgstr "फ़्रेंच"
+
+#: rust/frontend/ui/settings.slint:895 rust/frontend/ui/settings.slint:999
+msgid "German"
+msgstr "जर्मन"
+
+#: rust/frontend/ui/settings.slint:896 rust/frontend/ui/settings.slint:997
+msgid "Spanish"
+msgstr "स्पेनिश"
+
+#: rust/frontend/ui/settings.slint:897 rust/frontend/ui/settings.slint:996
+msgid "Italian"
+msgstr "इतालवी"
+
+#: rust/frontend/ui/settings.slint:898 rust/frontend/ui/settings.slint:1001
+msgid "Japanese"
+msgstr "जापानी"
+
+#: rust/frontend/ui/settings.slint:899 rust/frontend/ui/settings.slint:1002
+msgid "Korean"
+msgstr "कोरियाई"
+
+#: rust/frontend/ui/settings.slint:900
+msgid "Chinese"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:901
+msgid "Portuguese"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:902 rust/frontend/ui/settings.slint:1003
+msgid "Dutch"
+msgstr "डच"
+
+#: rust/frontend/ui/settings.slint:903
+msgid "Swedish"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:904
+msgid "Norwegian"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:905
+msgid "Danish"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:906
+msgid "Finnish"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:907
+msgid "Polish"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:908 rust/frontend/ui/settings.slint:1005
+msgid "Russian"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:909 rust/frontend/ui/settings.slint:1011
+msgid "Arabic"
+msgstr "अरबी"
+
+#: rust/frontend/ui/settings.slint:916
+msgid "PN532"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:917
+msgid "USB smart card reader"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:918
+msgid "libnfc"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:919
+msgid "ACR122U (libnfc)"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:920
+msgid "PN532 USB (legacy)"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:921
+msgid "PN532 I2C (legacy)"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:922
+msgid "Simple Serial"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:923
+msgid "Simple Serial (Bluetooth)"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:924
+msgid "Serial barcode scanner"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:925
+msgid "Optical drive"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:926
+msgid "External drive"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:929
+msgid "TTY2OLED display"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:957
+msgid "From file"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:973
+msgid "1 reader ({})"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:974
+msgid "1 reader"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:976
+msgid "{} readers"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:998
+msgid "Basque"
+msgstr "बास्क"
+
+#: rust/frontend/ui/settings.slint:1000
+msgid "Greek"
+msgstr "ग्रीक"
+
+#: rust/frontend/ui/settings.slint:1004
+msgid "Romanian"
+msgstr "रोमानियाई"
+
+#: rust/frontend/ui/settings.slint:1006
+msgid "Slovak"
+msgstr "स्लोवाक"
+
+#: rust/frontend/ui/settings.slint:1007
+msgid "Ukrainian"
+msgstr "यूक्रेनी"
+
+#: rust/frontend/ui/settings.slint:1008
+msgid "Chinese (Simplified)"
+msgstr "चीनी (सरलीकृत)"
+
+#: rust/frontend/ui/settings.slint:1009
+msgid "Chinese (Traditional)"
+msgstr "चीनी (पारंपरिक)"
+
+#: rust/frontend/ui/settings.slint:1010
+msgid "Hebrew"
+msgstr "हिब्रू"
+
+#: rust/frontend/ui/settings.slint:1012
+msgid "Hindi"
+msgstr "हिंदी"
+
+#: rust/frontend/ui/settings.slint:1018
+msgid "Zaparoo Light"
+msgstr "Zaparoo Light"
+
+#: rust/frontend/ui/settings.slint:1019
+msgid "Classic Purple"
+msgstr "Classic Purple"
+
+#: rust/frontend/ui/settings.slint:1020
+msgid "Amber Phosphor"
+msgstr "Amber Phosphor"
+
+#: rust/frontend/ui/settings.slint:1021
+msgid "Game Boy"
+msgstr "Game Boy"
+
+#: rust/frontend/ui/settings.slint:1022
+msgid "Green Phosphor"
+msgstr "Green Phosphor"
+
+#: rust/frontend/ui/settings.slint:1023
+msgid "Neo Geo"
+msgstr "Neo Geo"
+
+#: rust/frontend/ui/settings.slint:1024
+msgid "NES"
+msgstr "NES"
+
+#: rust/frontend/ui/settings.slint:1025
+msgid "Virtual Boy"
+msgstr "Virtual Boy"
+
+#: rust/frontend/ui/settings.slint:1026
+msgid "Dracula"
+msgstr "Dracula"
+
+#: rust/frontend/ui/settings.slint:1027
+msgid "Everforest"
+msgstr "Everforest"
+
+#: rust/frontend/ui/settings.slint:1028
+msgid "Gruvbox"
+msgstr "Gruvbox"
+
+#: rust/frontend/ui/settings.slint:1029
+msgid "Nord"
+msgstr "Nord"
+
+#: rust/frontend/ui/settings.slint:1030
+msgid "Oxocarbon"
+msgstr "Oxocarbon"
+
+#: rust/frontend/ui/settings.slint:1031
+msgid "Rosé Pine"
+msgstr "Rosé Pine"
+
+#: rust/frontend/ui/settings.slint:1032
+msgid "Solarized Dark"
+msgstr "Solarized Dark"
+
+#: rust/frontend/ui/settings.slint:1033
+msgid "Synthwave '84"
+msgstr "Synthwave '84"
+
+#: rust/frontend/ui/settings.slint:1034
+msgid "Flexoki Paper"
+msgstr "Flexoki Paper"
+
+#: rust/frontend/ui/settings.slint:1035
+msgid "Solarized Light"
+msgstr "Solarized Light"
+
+#: rust/frontend/ui/settings.slint:1036
+msgid "Zaparoo Dark"
+msgstr "Zaparoo Dark"
+
+#: rust/frontend/ui/settings.slint:1042
+msgid "1 minute"
+msgstr "1 मिनट"
+
+#: rust/frontend/ui/settings.slint:1043
+msgid "2 minutes"
+msgstr "2 मिनट"
+
+#: rust/frontend/ui/settings.slint:1044
+msgid "5 minutes"
+msgstr "5 मिनट"
+
+#: rust/frontend/ui/settings.slint:1045
+msgid "10 minutes"
+msgstr "10 मिनट"
+
+#: rust/frontend/ui/settings.slint:1052
+msgid "Spinning logo"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1054
+msgid "Cover wall"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1055
+msgid "Recent games"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1056
+msgid "Paddle clock"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1057
+msgid "Starfield"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1058
+msgid "Flyby"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1059
+msgid "Aquarium"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1060
+msgid "Polygons"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1061
+msgid "Snakes"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1062
+msgid "Life"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1063
+msgid "Maze"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1064
+msgid "Random"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1069
+msgid "Clock"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1070
+msgid "Recent game"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1071
+msgid "Logo"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1245
+msgid "Pro"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1272
 msgid "Linked as {}"
 msgstr "{0} के रूप में लिंक"
 
-#: rust/frontend/ui/settings.slint:547
+#: rust/frontend/ui/settings.slint:1274
 msgid "Logged in as {}"
 msgstr ""
 
-#: rust/frontend/ui/setup.slint:120
+#: rust/frontend/ui/setup.slint:108
 msgid "{n} selected"
 msgid_plural "{n} selected"
 msgstr[0] "{n} चयनित"
 msgstr[1] "{n} चयनित"
 
-#: rust/frontend/ui/setup.slint:340
+#: rust/frontend/ui/setup.slint:328
 msgid "Upload failed. Check the network connection and try again."
 msgstr "अपलोड विफल रहा। नेटवर्क कनेक्शन जाँचें और फिर से प्रयास करें।"
 
-#: rust/frontend/ui/setup.slint:341
+#: rust/frontend/ui/setup.slint:329
 msgid "Uploading log file. This may take a moment."
 msgstr "लॉग फ़ाइल अपलोड हो रही है। इसमें थोड़ा समय लग सकता है।"
 
@@ -4910,30 +7283,3 @@ msgstr "मेनू"
 msgctxt "tag-value"
 msgid "Volume {}"
 msgstr "खंड {}"
-
-msgid "Update media database…"
-msgstr "मीडिया डेटाबेस अपडेट करें…"
-
-msgid "Update metadata…"
-msgstr "मेटाडेटा अपडेट करें…"
-
-msgid "Unlink account…"
-msgstr "खाता अनलिंक करें…"
-
-msgid "Grid"
-msgstr "ग्रिड दृश्य"
-
-msgid "Detailed list"
-msgstr "विस्तृत सूची दृश्य"
-
-msgid "Recommended"
-msgstr "सुझाया गया"
-
-msgid "1 second"
-msgstr "1 सेकंड"
-
-msgid "Testing"
-msgstr "परीक्षण"
-
-msgid "No animations"
-msgstr "ऐनिमेशन बंद"
