@@ -13,6 +13,7 @@ mod backup;
 mod decks;
 mod device;
 mod events;
+mod files;
 mod fixtures;
 mod handler;
 mod library;

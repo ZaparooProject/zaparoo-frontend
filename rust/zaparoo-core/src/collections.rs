@@ -253,8 +253,10 @@ pub enum DeckCover {
         system: String,
         path: String,
     },
-    /// An image file on the Core host.
-    File {
+    /// An image picked with `files.browse`: its root's id and its path
+    /// under that root.
+    Browse {
+        root: String,
         path: String,
     },
     None,
@@ -397,6 +399,14 @@ mod tests {
         assert_eq!(
             serde_json::to_value(DeckCover::None).unwrap(),
             json!({"kind": "none"})
+        );
+        assert_eq!(
+            serde_json::to_value(DeckCover::Browse {
+                root: "r3f9".into(),
+                path: "covers/a.png".into(),
+            })
+            .unwrap(),
+            json!({"kind": "browse", "root": "r3f9", "path": "covers/a.png"})
         );
         assert_eq!(
             serde_json::to_value(DeckItemInput::game("NES", "/a.nes")).unwrap(),

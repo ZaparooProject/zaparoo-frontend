@@ -31,6 +31,9 @@ pub enum Mode {
     /// Folders and image files as previews, each folder with a row that
     /// picks the folder itself: a background image, or a folder of them.
     ImageOrFolder,
+    /// Core's folders and image files as previews (`files.browse`), for an
+    /// image Core reads itself: a deck's cover. Core lists it, not the disk.
+    CoreImages,
 }
 
 impl Mode {
@@ -40,6 +43,7 @@ impl Mode {
             Self::Images => "images",
             Self::Folders => "folders",
             Self::ImageOrFolder => "image-or-folder",
+            Self::CoreImages => "core-images",
         }
     }
 
@@ -50,7 +54,7 @@ impl Mode {
 
     /// Image files show as previews.
     pub fn previews(self) -> bool {
-        matches!(self, Self::Images | Self::ImageOrFolder)
+        matches!(self, Self::Images | Self::ImageOrFolder | Self::CoreImages)
     }
 
     /// A folder offers a row that picks the folder itself.
@@ -63,6 +67,7 @@ impl Mode {
             "images" => Self::Images,
             "folders" => Self::Folders,
             "image-or-folder" => Self::ImageOrFolder,
+            "core-images" => Self::CoreImages,
             _ => Self::Plain,
         }
     }
@@ -103,7 +108,7 @@ pub fn listing(raw: Vec<RawEntry>, mode: Mode, cap: usize) -> Listing {
         .filter(|entry| !entry.name.starts_with('.') && !entry.name.is_empty())
         .filter(|entry| match mode {
             Mode::Plain | Mode::Folders => true,
-            Mode::Images | Mode::ImageOrFolder => {
+            Mode::Images | Mode::ImageOrFolder | Mode::CoreImages => {
                 entry.is_dir || customization::is_image_file(&entry.name)
             }
         })
@@ -298,6 +303,40 @@ pub fn place_for<'a>(places: &'a [Place], dir: &str) -> Option<&'a Place> {
         .iter()
         .filter(|place| contains(&place.path, dir))
         .max_by_key(|place| place.path.len())
+}
+
+/// A `files.browse` root's folder on the Core host, as the browser shows
+/// it: a Place, with each entry at `join(root, path)`.
+pub fn root_dir(root_name: &str, path: &str) -> String {
+    let root = trim_dir(root_name);
+    let path = path.trim_matches('/');
+    if path.is_empty() {
+        root
+    } else {
+        join(&root, path)
+    }
+}
+
+/// The `files.browse` root holding `dir`, the innermost when roots nest,
+/// and `dir`'s path under it: what Core is asked for. `roots` are
+/// `(id, name)`.
+pub fn split_root<'a>(roots: &'a [(String, String)], dir: &str) -> Option<(&'a str, String)> {
+    let dir = trim_dir(dir);
+    roots
+        .iter()
+        .filter(|(_, name)| contains(name, &dir))
+        .max_by_key(|(_, name)| trim_dir(name).len())
+        .map(|(id, name)| {
+            let root = trim_dir(name);
+            let under = if root == "/" {
+                dir.trim_start_matches('/')
+            } else {
+                dir.strip_prefix(root.as_str())
+                    .unwrap_or("")
+                    .trim_start_matches('/')
+            };
+            (id.as_str(), under.to_string())
+        })
 }
 
 /// Where Back goes from `dir`.
@@ -567,6 +606,41 @@ mod tests {
         );
         assert!(Mode::ImageOrFolder.previews() && Mode::ImageOrFolder.picks_folder());
         assert!(!Mode::Images.picks_folder() && !Mode::Folders.previews());
+        assert_eq!(Mode::parse(Mode::CoreImages.as_str()), Mode::CoreImages);
+        assert!(Mode::CoreImages.previews() && !Mode::CoreImages.picks_folder());
         assert_eq!(Mode::parse("unknown"), Mode::Plain);
+    }
+
+    #[test]
+    fn a_core_folder_maps_to_its_root_and_back() {
+        let roots = vec![
+            ("r1".to_string(), "/media/fat".to_string()),
+            ("r2".to_string(), "/media/fat/zaparoo/custom/".to_string()),
+            ("r3".to_string(), "/".to_string()),
+        ];
+        assert_eq!(root_dir("/media/fat/", ""), "/media/fat");
+        assert_eq!(
+            root_dir("/media/fat", "covers/a.png"),
+            "/media/fat/covers/a.png"
+        );
+        assert_eq!(
+            split_root(&roots, "/media/fat/covers"),
+            Some(("r1", "covers".to_string()))
+        );
+        // The innermost root wins where roots nest.
+        assert_eq!(
+            split_root(&roots, "/media/fat/zaparoo/custom/decks/a.png"),
+            Some(("r2", "decks/a.png".to_string()))
+        );
+        assert_eq!(
+            split_root(&roots, "/media/fat"),
+            Some(("r1", String::new()))
+        );
+        assert_eq!(
+            split_root(&roots, "/srv/pics"),
+            Some(("r3", "srv/pics".to_string()))
+        );
+        let only_fat = vec![("r1".to_string(), "/media/fat".to_string())];
+        assert_eq!(split_root(&only_fat, "/media/fatter"), None);
     }
 }
