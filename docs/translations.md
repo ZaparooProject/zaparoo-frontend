@@ -94,6 +94,7 @@ Run `just tr-extract` and merge the catalogs after any `@tr` edit.
 | Spanish (`es_ES`) | Carlos R. ([@crodriguezdominguez](https://github.com/crodriguezdominguez)) |
 | Basque (`eu`) | devilschile2 |
 | French (`fr`) | Wilfried ([@willoucom](https://github.com/willoucom)) |
+| Russian (`ru`) | laaruk ([@laaruk](https://github.com/laaruk)) |
 
 Translators are added to this table when their catalog is merged. Names also
 appear on the About screen so end users see them.

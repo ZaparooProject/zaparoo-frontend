@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: frontend VERSION\n"
-"POT-Creation-Date: 2026-12-11 11:49+0000\n"
+"POT-Creation-Date: 2026-12-12 09:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -57,7 +57,7 @@ msgstr ""
 #: rust/frontend/ui/about.slint:124
 msgid ""
 "Italiano - Andrea Bogazzi\nEspañol - Carlos R.\nEuskara - "
-"devilschile2\nFrançais - Wilfried"
+"devilschile2\nFrançais - Wilfried\nРусский - laaruk"
 msgstr ""
 
 #: rust/frontend/ui/about.slint:125
