@@ -1,53 +1,53 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2026-11-05 00:07+0000\n"
+"POT-Creation-Date: 2026-12-11 22:52+0000\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: rust/frontend/ui/about.slint:52 rust/frontend/ui/settings.slint:203
-msgid "About / License"
-msgstr "关于 / 许可"
+#: rust/frontend/ui/about.slint:52 rust/frontend/ui/settings.slint:357
+msgid "Version and license"
+msgstr ""
 
-#: rust/frontend/ui/about.slint:108 rust/frontend/ui/app.slint:3577
+#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3645
 msgid "Zaparoo Frontend"
 msgstr "Zaparoo Frontend"
 
-#: rust/frontend/ui/about.slint:109
+#: rust/frontend/ui/about.slint:112
 msgid "Version {} · {} · {}"
 msgstr "版本 {0} · {1} · {2}"
 
-#: rust/frontend/ui/about.slint:110
+#: rust/frontend/ui/about.slint:113
 msgid "Built {}"
 msgstr "构建于 {0}"
 
-#: rust/frontend/ui/about.slint:111
+#: rust/frontend/ui/about.slint:114
 msgid "Copyright 2026 Wizzo Pty Ltd and the Zaparoo Project contributors."
 msgstr "版权所有 2026 Wizzo Pty Ltd 及 Zaparoo Project 贡献者。"
 
-#: rust/frontend/ui/about.slint:112
+#: rust/frontend/ui/about.slint:115
 msgid "Source available under the PolyForm Noncommercial License 1.0.0. Free for personal, non-commercial use. Commercial use requires a separate license."
 msgstr "源码依据 PolyForm Noncommercial License 1.0.0 提供。可免费用于个人和非商业用途。商业使用或重新分发需要单独许可。"
 
-#: rust/frontend/ui/about.slint:113
+#: rust/frontend/ui/about.slint:116
 msgid "Commercial licensing: legal@zaparoo.com"
 msgstr "商业许可：legal@zaparoo.com"
 
-#: rust/frontend/ui/about.slint:114
+#: rust/frontend/ui/about.slint:117
 msgid "Project: https://zaparoo.org"
 msgstr "项目：https://zaparoo.org"
 
-#: rust/frontend/ui/about.slint:115
+#: rust/frontend/ui/about.slint:118
 msgid "Created by"
 msgstr "创作者"
 
-#: rust/frontend/ui/about.slint:120
+#: rust/frontend/ui/about.slint:123
 msgid "Translations"
 msgstr "翻译"
 
-#: rust/frontend/ui/about.slint:121
+#: rust/frontend/ui/about.slint:124
 msgid ""
 "Italiano - Andrea Bogazzi\n"
 "Español - Carlos R.\n"
@@ -59,806 +59,1196 @@ msgstr ""
 "Euskara - devilschile2\n"
 "Français - Wilfried"
 
-#: rust/frontend/ui/about.slint:122
-msgid "Full license text in COPYING."
-msgstr "完整许可文本见 COPYING。"
+#: rust/frontend/ui/about.slint:125
+msgid "Full license texts in Settings > About > Credits."
+msgstr ""
 
-#: rust/frontend/ui/app.slint:489 rust/frontend/ui/app.slint:1292
-#: rust/frontend/ui/app.slint:3602 rust/frontend/ui/labels.slint:88
-msgid "Favorites"
-msgstr "收藏"
-
-#: rust/frontend/ui/app.slint:490 rust/frontend/ui/app.slint:491
-#: rust/frontend/ui/app.slint:1565 rust/frontend/ui/labels.slint:46
+#: rust/frontend/ui/app.slint:590 rust/frontend/ui/app.slint:591
+#: rust/frontend/ui/music.slint:319
 msgid "{} · {}"
 msgstr "{} · {}"
 
-#: rust/frontend/ui/app.slint:1268
+#: rust/frontend/ui/app.slint:1393
 msgid "Updating the media database"
 msgstr "正在更新媒体数据库"
 
-#: rust/frontend/ui/app.slint:1268
+#: rust/frontend/ui/app.slint:1393
 msgid "No games found yet"
 msgstr "还没有找到游戏"
 
-#: rust/frontend/ui/app.slint:1270
+#: rust/frontend/ui/app.slint:1395
 msgid "Your games appear here as Core finds them."
 msgstr "Core 找到游戏后会显示在这里。"
 
-#: rust/frontend/ui/app.slint:1271
+#: rust/frontend/ui/app.slint:1396
 msgid "Update media database in Settings > Library."
 msgstr "请在“设置 > 资料库”中更新媒体数据库。"
 
-#: rust/frontend/ui/app.slint:1299
+#: rust/frontend/ui/app.slint:1417 rust/frontend/ui/app.slint:3158
+#: rust/frontend/ui/app.slint:3678
+msgid "Top played"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:1426
 msgid "{} systems"
 msgstr "{0} 个系统"
 
-#: rust/frontend/ui/app.slint:1481 rust/frontend/ui/labels.slint:45
+#: rust/frontend/ui/app.slint:1621 rust/frontend/ui/labels.slint:193
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] ""
+
+#: rust/frontend/ui/app.slint:1624 rust/frontend/ui/browse_list.slint:48
 msgid "Hidden"
 msgstr "已隐藏"
 
-#: rust/frontend/ui/app.slint:1518 rust/frontend/ui/app.slint:3402
-msgid "No favorites yet"
-msgstr "还没有收藏"
+#: rust/frontend/ui/app.slint:1661 rust/frontend/ui/app.slint:3445
+msgid "Nothing played yet"
+msgstr "还没有游玩记录"
 
-#: rust/frontend/ui/app.slint:1518
+#: rust/frontend/ui/app.slint:1662
 msgid "No systems in this category"
 msgstr "此类别中没有系统"
 
-#: rust/frontend/ui/app.slint:1644 rust/frontend/ui/app.slint:1661
+#: rust/frontend/ui/app.slint:1682 rust/frontend/ui/labels.slint:440
 msgid "Saving…"
 msgstr "正在保存…"
 
-#: rust/frontend/ui/app.slint:1899 rust/frontend/ui/labels.slint:187
+#: rust/frontend/ui/app.slint:1691 rust/frontend/ui/chrome.slint:191
+#: rust/frontend/ui/chrome.slint:513 rust/frontend/ui/chrome.slint:866
+#: rust/frontend/ui/settings.slint:115
+msgid "{}%"
+msgstr "{}%"
+
+#: rust/frontend/ui/app.slint:1802
+msgid "{}s left"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:1897 rust/frontend/ui/labels.slint:344
 msgid "Go to…"
 msgstr "跳转到…"
 
 #. The status line in place of the grid, with the wait cue's hourglass.
-#: rust/frontend/ui/app.slint:1901
+#: rust/frontend/ui/app.slint:1899
 msgid "Loading sections…"
 msgstr "正在加载分组…"
 
-#: rust/frontend/ui/app.slint:1902
+#: rust/frontend/ui/app.slint:1900
 msgid "Failed to load sections"
 msgstr "无法加载分组"
 
-#: rust/frontend/ui/app.slint:1902
+#: rust/frontend/ui/app.slint:1900
 msgid "No sections"
 msgstr "没有分组"
 
-#: rust/frontend/ui/app.slint:2005
-msgid "Hold a writable token near the reader"
-msgstr "请将可写入的令牌靠近读卡器"
+#: rust/frontend/ui/app.slint:2013
+msgid "Could not write to this token"
+msgstr ""
 
-#: rust/frontend/ui/app.slint:2029 rust/frontend/ui/app.slint:3682
-#: rust/frontend/ui/app.slint:3819 rust/frontend/ui/app.slint:3927
-#: rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4090
-#: rust/frontend/ui/app.slint:4129 rust/frontend/ui/settings.slint:287
+#: rust/frontend/ui/app.slint:2014
+msgid "Hold a token on the reader"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2038 rust/frontend/ui/app.slint:4000
+#: rust/frontend/ui/app.slint:4425 rust/frontend/ui/app.slint:4451
+#: rust/frontend/ui/app.slint:4672 rust/frontend/ui/app.slint:4684
+#: rust/frontend/ui/setup.slint:366
+msgid "Retry"
+msgstr "重试"
+
+#: rust/frontend/ui/app.slint:2039 rust/frontend/ui/app.slint:4647
+msgid "Skip"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2040 rust/frontend/ui/app.slint:3787
+#: rust/frontend/ui/app.slint:3926 rust/frontend/ui/app.slint:4116
+#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4158
+#: rust/frontend/ui/app.slint:4218 rust/frontend/ui/app.slint:4338
+#: rust/frontend/ui/app.slint:4404 rust/frontend/ui/labels.slint:564
 msgid "Cancel"
 msgstr "取消"
 
-#: rust/frontend/ui/app.slint:2051 rust/frontend/ui/settings.slint:202
+#: rust/frontend/ui/app.slint:2074
+msgid "Token {} of {}"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2086
+msgid "Check the token isn't locked."
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2130 rust/frontend/ui/settings.slint:356
 msgid "Pair a device"
 msgstr "配对设备"
 
-#: rust/frontend/ui/app.slint:2075 rust/frontend/ui/app.slint:2180
+#: rust/frontend/ui/app.slint:2162 rust/frontend/ui/settings.slint:826
+msgid "Member"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2162 rust/frontend/ui/settings.slint:825
+msgid "Admin"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2184 rust/frontend/ui/settings.slint:165
+msgid "Can change settings and manage profiles."
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2185 rust/frontend/ui/settings.slint:166
+msgid "Can play games and switch profiles, but not change settings."
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2195 rust/frontend/ui/app.slint:2300
 msgid "Starting…"
 msgstr "正在启动…"
 
-#: rust/frontend/ui/app.slint:2097
+#: rust/frontend/ui/app.slint:2217
 msgid "Enter this PIN on the device you are pairing."
 msgstr "请在要配对的设备上输入此 PIN。"
 
-#: rust/frontend/ui/app.slint:2111 rust/frontend/ui/app.slint:2269
+#: rust/frontend/ui/app.slint:2231 rust/frontend/ui/app.slint:2389
 msgid "Expires in {n} minute"
 msgid_plural "Expires in {n} minutes"
 msgstr[0] "{n} 分钟后过期"
 
-#: rust/frontend/ui/app.slint:2112 rust/frontend/ui/app.slint:2270
+#: rust/frontend/ui/app.slint:2232 rust/frontend/ui/app.slint:2390
 msgid "Expires in {n} second"
 msgid_plural "Expires in {n} seconds"
 msgstr[0] "{n} 秒后过期"
 
-#: rust/frontend/ui/app.slint:2129
+#: rust/frontend/ui/app.slint:2249
 msgid "A device is now paired with Core."
 msgstr "设备已与 Core 配对。"
 
-#: rust/frontend/ui/app.slint:2130
+#: rust/frontend/ui/app.slint:2250
 msgid "{} is now paired with Core."
 msgstr "{} 已与 Core 配对。"
 
-#: rust/frontend/ui/app.slint:2144
+#: rust/frontend/ui/app.slint:2264
 msgid "The PIN expired before a device used it. Pair again for a new one."
 msgstr "PIN 在使用前已过期。请重新配对以获取新的 PIN。"
 
-#: rust/frontend/ui/app.slint:2166
+#: rust/frontend/ui/app.slint:2286
 msgid "Link Online account"
 msgstr "绑定 Online 账号"
 
-#: rust/frontend/ui/app.slint:2190
+#: rust/frontend/ui/app.slint:2310
 msgid "This device is now linked to your Zaparoo Online account."
 msgstr "此设备已绑定到你的 Zaparoo Online 账号。"
 
-#: rust/frontend/ui/app.slint:2191
+#: rust/frontend/ui/app.slint:2311
 msgid "The code expired before it was approved. Link again for a new one."
 msgstr "代码在确认前已过期。请重新绑定以获取新代码。"
 
-#: rust/frontend/ui/app.slint:2192
+#: rust/frontend/ui/app.slint:2312
 msgid "Linking failed. Check the network connection and try again."
 msgstr "绑定失败。请检查网络连接后重试。"
 
-#: rust/frontend/ui/app.slint:2206
+#: rust/frontend/ui/app.slint:2326
 msgid "Scan this code with your phone, or open the address below and enter the code."
 msgstr "用手机扫描此二维码，或打开下方网址并输入代码。"
 
-#: rust/frontend/ui/app.slint:2219
+#: rust/frontend/ui/app.slint:2339
 msgid "Or press Accept to open it on this device."
 msgstr "或按确认键在此设备上打开。"
 
-#: rust/frontend/ui/app.slint:2358 rust/frontend/ui/labels.slint:415
+#: rust/frontend/ui/app.slint:2426 rust/frontend/ui/labels.slint:683
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "此设备尚未绑定。请先绑定 Zaparoo Online 账号，然后重试。"
 
-#: rust/frontend/ui/app.slint:2361 rust/frontend/ui/labels.slint:414
+#: rust/frontend/ui/app.slint:2429 rust/frontend/ui/labels.slint:682
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "云备份需要有效的 Zaparoo Warp 订阅。"
 
-#: rust/frontend/ui/app.slint:2363
+#: rust/frontend/ui/app.slint:2433
+msgid "Could not load this. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2435
 msgid "Could not load this. Check the network connection and try again."
 msgstr "无法加载。请检查网络连接后重试。"
 
-#: rust/frontend/ui/app.slint:2366
+#: rust/frontend/ui/app.slint:2438
 msgid "Back up now"
 msgstr "立即备份"
 
-#. Zaparoo made; it says so where its detail already is.
-#: rust/frontend/ui/app.slint:2371
-msgid "{}, needs a newer Zaparoo"
-msgstr "{}，需要更新版本的 Zaparoo"
-
-#: rust/frontend/ui/app.slint:2372
-msgid "{}, this device"
-msgstr "{}，此设备"
-
-#: rust/frontend/ui/app.slint:2379
-msgid "Cloud backups"
-msgstr "云备份"
-
-#: rust/frontend/ui/app.slint:2379
-msgid "Remote activity"
-msgstr "远程活动记录"
-
-#: rust/frontend/ui/app.slint:2400
-msgid "Backing up…"
-msgstr "正在备份…"
-
-#: rust/frontend/ui/app.slint:2401
-msgid "Restoring…"
-msgstr "正在恢复…"
-
-#: rust/frontend/ui/app.slint:2402
-msgid "Loading backups…"
-msgstr "正在加载备份…"
-
-#: rust/frontend/ui/app.slint:2402
-msgid "Loading activity…"
-msgstr "正在加载活动记录…"
-
-#: rust/frontend/ui/app.slint:2413
-msgid "No cloud backups yet."
-msgstr "还没有云备份。"
-
-#: rust/frontend/ui/app.slint:2413
-msgid "Nothing has run through remote control yet."
-msgstr "还没有通过远程控制执行过任何操作。"
-
-#: rust/frontend/ui/app.slint:2540
-msgid "Dual SDRAM"
+#: rust/frontend/ui/app.slint:2439
+msgid "Created"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2541
-msgid "Kodi TV"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2542
-msgid "Kodi music"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2543
-msgid "MiSTer arcade"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2544
-msgid "Media players"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2545
-msgid "Native"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2546
-msgid "Unstable"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2547
-msgid "Video"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2551
-msgid "Add…"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2552 rust/frontend/ui/app.slint:3662
-#: rust/frontend/ui/app.slint:3679 rust/frontend/ui/app.slint:3704
-#: rust/frontend/ui/app.slint:3719 rust/frontend/ui/app.slint:3734
-#: rust/frontend/ui/app.slint:3751 rust/frontend/ui/app.slint:3765
-#: rust/frontend/ui/app.slint:3787 rust/frontend/ui/app.slint:3801
-#: rust/frontend/ui/app.slint:3824 rust/frontend/ui/app.slint:3886
-#: rust/frontend/ui/app.slint:3906 rust/frontend/ui/app.slint:3947
-#: rust/frontend/ui/app.slint:4021 rust/frontend/ui/app.slint:4038
-#: rust/frontend/ui/app.slint:4053 rust/frontend/ui/app.slint:4112
-#: rust/frontend/ui/app.slint:4208 rust/frontend/ui/app.slint:4222
-#: rust/frontend/ui/app.slint:4235
-msgid "Move"
-msgstr "移动"
-
-#: rust/frontend/ui/app.slint:2553
-msgid "Remove"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2559
-msgid "Group"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2559
-msgid "Group, not installed"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2563
-msgid "Not installed"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2563
-msgid "{}, not installed"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2569 rust/frontend/ui/app.slint:3825
-msgid "Add"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2570 rust/frontend/ui/settings.slint:173
-msgid "Launcher preference"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:2665 rust/frontend/ui/settings.slint:204
-msgid "Documentation"
-msgstr "文档"
-
-#: rust/frontend/ui/app.slint:2665 rust/frontend/ui/labels.slint:152
-msgid "Write with App"
-msgstr "用 App 写入"
-
-#: rust/frontend/ui/app.slint:2684
-msgid "Scan this code to open the Zaparoo Frontend guide on your phone."
-msgstr "扫描此二维码，在手机上打开 Zaparoo Frontend 指南。"
-
-#: rust/frontend/ui/app.slint:2685
-msgid "Scan this code with the Zaparoo App to write this game to a Zaparoo token."
-msgstr "用 Zaparoo App 扫描此二维码，将此游戏写入 Zaparoo 令牌。"
-
-#: rust/frontend/ui/app.slint:3144 rust/frontend/ui/app.slint:3605
-msgid "Recently played"
-msgstr "最近游玩"
-
-#: rust/frontend/ui/app.slint:3145 rust/frontend/ui/app.slint:3613
-#: rust/frontend/ui/app.slint:3713 rust/frontend/ui/app.slint:4022
-#: rust/frontend/ui/search.slint:80
-msgid "Search"
-msgstr "搜索"
-
-#: rust/frontend/ui/app.slint:3155
-msgid "{} games"
-msgstr "{0} 个游戏"
-
-#: rust/frontend/ui/app.slint:3292
-msgid "Loading game…"
-msgstr "正在加载游戏…"
-
-#: rust/frontend/ui/app.slint:3403
-msgid "Nothing played yet"
-msgstr "还没有游玩记录"
-
-#: rust/frontend/ui/app.slint:3404 rust/frontend/ui/search.slint:97
-msgid "No matches"
-msgstr "无匹配项"
-
-#: rust/frontend/ui/app.slint:3405
-msgid "No games match these tags"
-msgstr "没有符合这些标签的游戏"
-
-#: rust/frontend/ui/app.slint:3405
-msgid "No games in this system"
-msgstr "此系统中没有游戏"
-
-#: rust/frontend/ui/app.slint:3406 rust/frontend/ui/labels.slint:51
-msgid "Loading favorites…"
-msgstr "正在加载收藏…"
-
-#: rust/frontend/ui/app.slint:3407 rust/frontend/ui/labels.slint:52
-msgid "Loading recently played…"
-msgstr "正在加载最近游玩…"
-
-#: rust/frontend/ui/app.slint:3408 rust/frontend/ui/labels.slint:53
-#: rust/frontend/ui/search.slint:95
-msgid "Searching…"
-msgstr "正在搜索…"
-
-#: rust/frontend/ui/app.slint:3408 rust/frontend/ui/labels.slint:50
-msgid "Loading games…"
-msgstr "正在加载游戏…"
-
-#: rust/frontend/ui/app.slint:3489
-msgid "Left/Right adjust width"
-msgstr "左右键调整宽度"
-
-#: rust/frontend/ui/app.slint:3490
-msgid "Arrows adjust position"
-msgstr "方向键调整位置"
-
-#: rust/frontend/ui/app.slint:3513
-msgid "Adjust position"
-msgstr "调整位置"
-
-#: rust/frontend/ui/app.slint:3513
-msgid "Adjust width"
-msgstr "调整宽度"
-
-#: rust/frontend/ui/app.slint:3520
-msgid "Accept or Back saves"
-msgstr "按确认或返回键保存"
-
-#: rust/frontend/ui/app.slint:3607 rust/frontend/ui/rename.slint:59
-msgid "Rename tile"
-msgstr "重命名磁贴"
-
-#: rust/frontend/ui/app.slint:3608 rust/frontend/ui/ra_login.slint:70
-msgid "RetroAchievements"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:3610 rust/frontend/ui/file_browser.slint:96
-msgid "Places"
-msgstr "位置"
-
-#: rust/frontend/ui/app.slint:3644 rust/frontend/ui/app.slint:4032
-msgid "View"
-msgstr "查看"
-
-#: rust/frontend/ui/app.slint:3645 rust/frontend/ui/app.slint:3729
-#: rust/frontend/ui/app.slint:3848 rust/frontend/ui/app.slint:4157
-#: rust/frontend/ui/app.slint:4197 rust/frontend/ui/app.slint:4236
-#: rust/frontend/ui/app.slint:4305 rust/frontend/ui/app.slint:4322
-#: rust/frontend/ui/app.slint:4340 rust/frontend/ui/app.slint:4355
-msgid "Open"
-msgstr "打开"
-
-#: rust/frontend/ui/app.slint:3655
-msgid "Page"
-msgstr "页面"
-
-#: rust/frontend/ui/app.slint:3658
-msgid "Whole page"
-msgstr "整页"
-
-#: rust/frontend/ui/app.slint:3658
-msgid "Fit width"
-msgstr "适合宽度"
-
-#: rust/frontend/ui/app.slint:3680 rust/frontend/ui/app.slint:3713
-#: rust/frontend/ui/app.slint:3729 rust/frontend/ui/app.slint:3766
-#: rust/frontend/ui/app.slint:3831 rust/frontend/ui/app.slint:3848
-#: rust/frontend/ui/app.slint:3920 rust/frontend/ui/app.slint:4073
-#: rust/frontend/ui/app.slint:4113 rust/frontend/ui/settings.slint:105
-msgid "Select"
-msgstr "选择"
-
-#: rust/frontend/ui/app.slint:3681 rust/frontend/ui/settings.slint:106
-msgid "Start"
-msgstr "开始"
-
-#: rust/frontend/ui/app.slint:3683 rust/frontend/ui/app.slint:3832
-#: rust/frontend/ui/app.slint:3930 rust/frontend/ui/app.slint:3955
-#: rust/frontend/ui/app.slint:3965 rust/frontend/ui/app.slint:4033
-#: rust/frontend/ui/app.slint:4047 rust/frontend/ui/app.slint:4061
-msgid "Close"
-msgstr "关闭"
-
-#: rust/frontend/ui/app.slint:3684 rust/frontend/ui/app.slint:4216
-msgid "Toggle"
-msgstr "切换"
-
-#: rust/frontend/ui/app.slint:3685
-msgid "Info"
-msgstr "信息"
-
-#: rust/frontend/ui/app.slint:3686 rust/frontend/ui/app.slint:3700
-#: rust/frontend/ui/app.slint:3714 rust/frontend/ui/app.slint:3730
-#: rust/frontend/ui/app.slint:3747 rust/frontend/ui/app.slint:3761
-#: rust/frontend/ui/app.slint:3783 rust/frontend/ui/app.slint:3797
-#: rust/frontend/ui/app.slint:3826 rust/frontend/ui/app.slint:3843
-#: rust/frontend/ui/app.slint:3856 rust/frontend/ui/app.slint:3871
-#: rust/frontend/ui/app.slint:3887 rust/frontend/ui/app.slint:3923
-#: rust/frontend/ui/app.slint:3986 rust/frontend/ui/app.slint:3997
-#: rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4023
-#: rust/frontend/ui/app.slint:4114 rust/frontend/ui/app.slint:4163
-#: rust/frontend/ui/app.slint:4176 rust/frontend/ui/app.slint:4189
-#: rust/frontend/ui/app.slint:4203 rust/frontend/ui/app.slint:4217
-#: rust/frontend/ui/app.slint:4231 rust/frontend/ui/app.slint:4248
-#: rust/frontend/ui/app.slint:4269 rust/frontend/ui/app.slint:4281
-#: rust/frontend/ui/app.slint:4299 rust/frontend/ui/app.slint:4316
-#: rust/frontend/ui/app.slint:4335 rust/frontend/ui/app.slint:4350
-msgid "Back"
-msgstr "返回"
-
-#: rust/frontend/ui/app.slint:3705 rust/frontend/ui/app.slint:3721
-#: rust/frontend/ui/app.slint:3767 rust/frontend/ui/app.slint:3803
-msgid "Delete"
-msgstr "删除"
-
-#: rust/frontend/ui/app.slint:3706 rust/frontend/ui/app.slint:3722
-#: rust/frontend/ui/app.slint:3768 rust/frontend/ui/app.slint:3804
-msgid "Space"
-msgstr "空格"
-
-#: rust/frontend/ui/app.slint:3735 rust/frontend/ui/app.slint:4215
-#: rust/frontend/ui/settings.slint:108
-msgid "Change"
-msgstr "更改"
-
-#: rust/frontend/ui/app.slint:3760 rust/frontend/ui/app.slint:3766
-msgid "Save"
-msgstr "保存"
-
-#: rust/frontend/ui/app.slint:3810 rust/frontend/ui/settings.slint:294
-msgid "Log in"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:3810
-msgid "Next"
-msgstr ""
-
-#: rust/frontend/ui/app.slint:3818 rust/frontend/ui/app.slint:3874
-#: rust/frontend/ui/app.slint:3973
-msgid "Done"
-msgstr "完成"
-
-#: rust/frontend/ui/app.slint:3842 rust/frontend/ui/app.slint:3855
-#: rust/frontend/ui/app.slint:4144 rust/frontend/ui/app.slint:4158
-#: rust/frontend/ui/app.slint:4188 rust/frontend/ui/app.slint:4315
-#: rust/frontend/ui/app.slint:4349 rust/frontend/ui/labels.slint:236
-msgid "Menu"
-msgstr "菜单"
-
-#: rust/frontend/ui/app.slint:3874 rust/frontend/ui/app.slint:4150
-#: rust/frontend/ui/app.slint:4174 rust/frontend/ui/app.slint:4273
-#: rust/frontend/ui/app.slint:4285 rust/frontend/ui/setup.slint:378
-msgid "Retry"
-msgstr "重试"
-
-#: rust/frontend/ui/app.slint:3914 rust/frontend/ui/labels.slint:338
-msgid "OK"
-msgstr "确定"
-
-#: rust/frontend/ui/app.slint:3982 rust/frontend/ui/app.slint:4031
-#: rust/frontend/ui/app.slint:4046 rust/frontend/ui/app.slint:4304
-#: rust/frontend/ui/app.slint:4321
-msgid "Image"
-msgstr "图片"
-
-#: rust/frontend/ui/app.slint:3995 rust/frontend/ui/app.slint:4009
-#: rust/frontend/ui/app.slint:4250
-msgid "Scroll"
-msgstr "滚动"
-
-#: rust/frontend/ui/app.slint:4102
-msgid "Adjust"
-msgstr "调整"
-
-#: rust/frontend/ui/app.slint:4103
-msgid "Position"
-msgstr "位置"
-
-#: rust/frontend/ui/app.slint:4103
+#: rust/frontend/ui/app.slint:2440 rust/frontend/ui/app.slint:4378
 msgid "Size"
 msgstr "大小"
 
-#: rust/frontend/ui/app.slint:4127
-msgid "Reposition"
+#: rust/frontend/ui/app.slint:2441 rust/frontend/ui/settings.slint:775
+msgid "Skipped"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2442
+msgid "Error"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2443 rust/frontend/ui/settings.slint:654
+msgid "Zaparoo"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2444 rust/frontend/ui/labels.slint:135
+#: rust/frontend/ui/settings.slint:189
+msgid "Settings"
+msgstr "设置"
+
+#: rust/frontend/ui/app.slint:2445
+msgid "Inputs"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2446
+msgid "Saves"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2447
+msgid "Save states"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2448
+msgid "Delete backup…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2452
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] ""
+
+#. Core names no files when it only knows the backup is partial.
+#: rust/frontend/ui/app.slint:2456
+msgid "Some files"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2460 rust/frontend/ui/settings.slint:1276
+msgid "{}, {}"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2464
+msgid "{}, needs a newer Zaparoo"
+msgstr "{}，需要更新版本的 Zaparoo"
+
+#: rust/frontend/ui/app.slint:2465
+msgid "{}, this device"
+msgstr "{}，此设备"
+
+#: rust/frontend/ui/app.slint:2472
+msgid "Cloud backups"
+msgstr "云备份"
+
+#: rust/frontend/ui/app.slint:2473 rust/frontend/ui/settings.slint:348
+msgid "Local backups"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2475
+msgid "Remote activity"
+msgstr "远程活动记录"
+
+#: rust/frontend/ui/app.slint:2499
+msgid "Backup paused while a game runs"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2500
+msgid "Backing up slowly while a game runs…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2501
+msgid "Backing up…"
+msgstr "正在备份…"
+
+#: rust/frontend/ui/app.slint:2503
+msgid "Restore paused while a game runs"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2504
+msgid "Restoring slowly while a game runs…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2505
+msgid "Restoring…"
+msgstr "正在恢复…"
+
+#: rust/frontend/ui/app.slint:2506
+msgid "Deleting…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2507
+msgid "Loading backup…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2508
+msgid "Loading backups…"
+msgstr "正在加载备份…"
+
+#: rust/frontend/ui/app.slint:2509
+msgid "Loading activity…"
+msgstr "正在加载活动记录…"
+
+#: rust/frontend/ui/app.slint:2520
+msgid "No cloud backups yet."
+msgstr "还没有云备份。"
+
+#: rust/frontend/ui/app.slint:2521
+msgid "No local backups yet."
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2522
+msgid "Nothing has run through remote control yet."
+msgstr "还没有通过远程控制执行过任何操作。"
+
+#: rust/frontend/ui/app.slint:2581
+msgid "Dual SDRAM"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2582
+msgid "Kodi TV"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2583
+msgid "Kodi music"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2584
+msgid "MiSTer arcade"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2585
+msgid "Media players"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2586
+msgid "Native"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2587
+msgid "Unstable"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2588
+msgid "Video"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2592
+msgid "Add…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2593 rust/frontend/ui/app.slint:3767
+#: rust/frontend/ui/app.slint:3784 rust/frontend/ui/app.slint:3809
+#: rust/frontend/ui/app.slint:3824 rust/frontend/ui/app.slint:3839
+#: rust/frontend/ui/app.slint:3856 rust/frontend/ui/app.slint:3871
+#: rust/frontend/ui/app.slint:3894 rust/frontend/ui/app.slint:3908
+#: rust/frontend/ui/app.slint:3931 rust/frontend/ui/app.slint:4030
+#: rust/frontend/ui/app.slint:4044 rust/frontend/ui/app.slint:4066
+#: rust/frontend/ui/app.slint:4094 rust/frontend/ui/app.slint:4114
+#: rust/frontend/ui/app.slint:4137 rust/frontend/ui/app.slint:4176
+#: rust/frontend/ui/app.slint:4197 rust/frontend/ui/app.slint:4271
+#: rust/frontend/ui/app.slint:4288 rust/frontend/ui/app.slint:4303
+#: rust/frontend/ui/app.slint:4363 rust/frontend/ui/app.slint:4387
+#: rust/frontend/ui/app.slint:4488 rust/frontend/ui/app.slint:4502
+#: rust/frontend/ui/app.slint:4522 rust/frontend/ui/app.slint:4540
+#: rust/frontend/ui/app.slint:4556 rust/frontend/ui/app.slint:4577
+#: rust/frontend/ui/app.slint:4589 rust/frontend/ui/app.slint:4632
+#: rust/frontend/ui/app.slint:4645
+msgid "Move"
+msgstr "移动"
+
+#: rust/frontend/ui/app.slint:2594 rust/frontend/ui/settings.slint:624
+msgid "Remove"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2600
+msgid "Group"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2600
+msgid "Group, not installed"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2604 rust/frontend/ui/settings.slint:737
+msgid "Not installed"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2604
+msgid "{}, not installed"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2610 rust/frontend/ui/app.slint:3932
+msgid "Add"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2611 rust/frontend/ui/settings.slint:320
+msgid "Launcher preference"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2660 rust/frontend/ui/settings.slint:359
+msgid "Documentation"
+msgstr "文档"
+
+#: rust/frontend/ui/app.slint:2660 rust/frontend/ui/labels.slint:287
+msgid "Write with App"
+msgstr "用 App 写入"
+
+#: rust/frontend/ui/app.slint:2679
+msgid "Scan this code to open the Zaparoo Frontend guide on your phone."
+msgstr "扫描此二维码，在手机上打开 Zaparoo Frontend 指南。"
+
+#: rust/frontend/ui/app.slint:2680
+msgid "Scan this code with the Zaparoo App to write this game to a Zaparoo token."
+msgstr "用 Zaparoo App 扫描此二维码，将此游戏写入 Zaparoo 令牌。"
+
+#: rust/frontend/ui/app.slint:3157 rust/frontend/ui/app.slint:3674
+#: rust/frontend/ui/labels.slint:129
+msgid "Decks"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3159 rust/frontend/ui/app.slint:3677
+#: rust/frontend/ui/settings.slint:68
+msgid "Recommended"
+msgstr "推荐"
+
+#: rust/frontend/ui/app.slint:3161 rust/frontend/ui/app.slint:3673
+#: rust/frontend/ui/labels.slint:130
+msgid "Recently played"
+msgstr "最近游玩"
+
+#: rust/frontend/ui/app.slint:3162 rust/frontend/ui/app.slint:3709
+#: rust/frontend/ui/app.slint:3818 rust/frontend/ui/app.slint:4272
+#: rust/frontend/ui/game_picker.slint:181 rust/frontend/ui/labels.slint:133
+msgid "Search"
+msgstr "搜索"
+
+#: rust/frontend/ui/app.slint:3173
+msgid "{n} deck"
+msgid_plural "{n} decks"
+msgstr[0] ""
+
+#: rust/frontend/ui/app.slint:3175
+msgid "{} games"
+msgstr "{0} 个游戏"
+
+#: rust/frontend/ui/app.slint:3328
+msgid "Loading game…"
+msgstr "正在加载游戏…"
+
+#: rust/frontend/ui/app.slint:3442
+msgid "This deck is empty"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3443
+msgid "No decks yet"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3444
+msgid "Nothing to recommend yet"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3446 rust/frontend/ui/search.slint:99
+msgid "No matches"
+msgstr "无匹配项"
+
+#: rust/frontend/ui/app.slint:3447
+msgid "No games match these tags"
+msgstr "没有符合这些标签的游戏"
+
+#: rust/frontend/ui/app.slint:3447
+msgid "No games in this system"
+msgstr "此系统中没有游戏"
+
+#: rust/frontend/ui/app.slint:3449 rust/frontend/ui/labels.slint:65
+msgid "Loading deck…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3450 rust/frontend/ui/labels.slint:64
+msgid "Loading decks…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3451 rust/frontend/ui/labels.slint:66
+msgid "Loading top played…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3452 rust/frontend/ui/labels.slint:67
+msgid "Loading recommended…"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3453 rust/frontend/ui/labels.slint:62
+msgid "Loading recently played…"
+msgstr "正在加载最近游玩…"
+
+#: rust/frontend/ui/app.slint:3454 rust/frontend/ui/labels.slint:63
+msgid "Searching…"
+msgstr "正在搜索…"
+
+#: rust/frontend/ui/app.slint:3454 rust/frontend/ui/labels.slint:60
+msgid "Loading games…"
+msgstr "正在加载游戏…"
+
+#: rust/frontend/ui/app.slint:3535
+msgid "Left/Right adjust width"
+msgstr "左右键调整宽度"
+
+#: rust/frontend/ui/app.slint:3536
+msgid "Arrows adjust position"
+msgstr "方向键调整位置"
+
+#: rust/frontend/ui/app.slint:3559
+msgid "Adjust position"
 msgstr "调整位置"
 
-#: rust/frontend/ui/app.slint:4128
-msgid "Place"
-msgstr "放置"
+#: rust/frontend/ui/app.slint:3559
+msgid "Adjust width"
+msgstr "调整宽度"
 
-#: rust/frontend/ui/app.slint:4138 rust/frontend/ui/app.slint:4151
-#: rust/frontend/ui/app.slint:4306 rust/frontend/ui/app.slint:4341
+#: rust/frontend/ui/app.slint:3566
+msgid "Accept or Back saves"
+msgstr "按确认或返回键保存"
+
+#: rust/frontend/ui/app.slint:3681 rust/frontend/ui/rename.slint:61
+msgid "New deck"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3682 rust/frontend/ui/rename.slint:62
+msgid "Rename deck"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3683 rust/frontend/ui/rename.slint:63
+msgid "Rename profile"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3684 rust/frontend/ui/rename.slint:64
+msgid "New profile"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3685 rust/frontend/ui/rename.slint:65
+msgid "MQTT reader"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3686 rust/frontend/ui/rename.slint:66
+msgid "File reader"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3687 rust/frontend/ui/rename.slint:67
+msgid "Rename tile"
+msgstr "重命名磁贴"
+
+#: rust/frontend/ui/app.slint:3689 rust/frontend/ui/labels.slint:147
+#: rust/frontend/ui/settings.slint:235
+msgid "RetroAchievements"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3691 rust/frontend/ui/file_browser.slint:96
+msgid "Places"
+msgstr "位置"
+
+#: rust/frontend/ui/app.slint:3695 rust/frontend/ui/game_picker.slint:94
+msgid "Choose a game"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3697 rust/frontend/ui/profile_picker.slint:40
+msgid "Who is playing?"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3699 rust/frontend/ui/credits.slint:150
+msgid "Credits"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3703 rust/frontend/ui/labels.slint:384
+msgid "Browse music"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3705 rust/frontend/ui/music.slint:498
+msgid "Now playing"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3705 rust/frontend/ui/labels.slint:139
+#: rust/frontend/ui/settings.slint:229
+msgid "Background music"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3740 rust/frontend/ui/app.slint:4282
+msgid "View"
+msgstr "查看"
+
+#: rust/frontend/ui/app.slint:3741 rust/frontend/ui/app.slint:4011
+#: rust/frontend/ui/app.slint:4706 rust/frontend/ui/app.slint:4722
+#: rust/frontend/ui/app.slint:4757 rust/frontend/ui/game_info.slint:397
+msgid "Play"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3742 rust/frontend/ui/app.slint:3834
+#: rust/frontend/ui/app.slint:3955 rust/frontend/ui/app.slint:4425
+#: rust/frontend/ui/app.slint:4463 rust/frontend/ui/app.slint:4481
+#: rust/frontend/ui/app.slint:4612 rust/frontend/ui/app.slint:4706
+#: rust/frontend/ui/app.slint:4722 rust/frontend/ui/app.slint:4742
+#: rust/frontend/ui/app.slint:4757 rust/frontend/ui/settings.slint:627
+msgid "Open"
+msgstr "打开"
+
+#: rust/frontend/ui/app.slint:3753
+msgid "Page"
+msgstr "页面"
+
+#: rust/frontend/ui/app.slint:3756
+msgid "Whole page"
+msgstr "整页"
+
+#: rust/frontend/ui/app.slint:3756
+msgid "Fit width"
+msgstr "适合宽度"
+
+#: rust/frontend/ui/app.slint:3761 rust/frontend/ui/app.slint:3764
+#: rust/frontend/ui/app.slint:3818 rust/frontend/ui/app.slint:3834
+#: rust/frontend/ui/app.slint:3872 rust/frontend/ui/app.slint:3938
+#: rust/frontend/ui/app.slint:3955 rust/frontend/ui/app.slint:4067
+#: rust/frontend/ui/app.slint:4115 rust/frontend/ui/app.slint:4158
+#: rust/frontend/ui/app.slint:4191 rust/frontend/ui/app.slint:4388
+#: rust/frontend/ui/app.slint:4626
+msgid "Select"
+msgstr "选择"
+
+#: rust/frontend/ui/app.slint:3764 rust/frontend/ui/app.slint:3789
+#: rust/frontend/ui/settings.slint:215
+msgid "Toggle"
+msgstr "切换"
+
+#: rust/frontend/ui/app.slint:3786 rust/frontend/ui/settings.slint:214
+msgid "Start"
+msgstr "开始"
+
+#: rust/frontend/ui/app.slint:3788 rust/frontend/ui/app.slint:3939
+#: rust/frontend/ui/app.slint:4145 rust/frontend/ui/app.slint:4198
+#: rust/frontend/ui/app.slint:4208 rust/frontend/ui/app.slint:4283
+#: rust/frontend/ui/app.slint:4297 rust/frontend/ui/app.slint:4311
+msgid "Close"
+msgstr "关闭"
+
+#: rust/frontend/ui/app.slint:3790
+msgid "Info"
+msgstr "信息"
+
+#: rust/frontend/ui/app.slint:3791 rust/frontend/ui/app.slint:3805
+#: rust/frontend/ui/app.slint:3819 rust/frontend/ui/app.slint:3835
+#: rust/frontend/ui/app.slint:3852 rust/frontend/ui/app.slint:3867
+#: rust/frontend/ui/app.slint:3890 rust/frontend/ui/app.slint:3904
+#: rust/frontend/ui/app.slint:3933 rust/frontend/ui/app.slint:3950
+#: rust/frontend/ui/app.slint:3963 rust/frontend/ui/app.slint:4001
+#: rust/frontend/ui/app.slint:4014 rust/frontend/ui/app.slint:4024
+#: rust/frontend/ui/app.slint:4039 rust/frontend/ui/app.slint:4055
+#: rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4108
+#: rust/frontend/ui/app.slint:4171 rust/frontend/ui/app.slint:4180
+#: rust/frontend/ui/app.slint:4236 rust/frontend/ui/app.slint:4247
+#: rust/frontend/ui/app.slint:4261 rust/frontend/ui/app.slint:4273
+#: rust/frontend/ui/app.slint:4332 rust/frontend/ui/app.slint:4357
+#: rust/frontend/ui/app.slint:4389 rust/frontend/ui/app.slint:4439
+#: rust/frontend/ui/app.slint:4453 rust/frontend/ui/app.slint:4466
+#: rust/frontend/ui/app.slint:4483 rust/frontend/ui/app.slint:4497
+#: rust/frontend/ui/app.slint:4511 rust/frontend/ui/app.slint:4523
+#: rust/frontend/ui/app.slint:4542 rust/frontend/ui/app.slint:4559
+#: rust/frontend/ui/app.slint:4578 rust/frontend/ui/app.slint:4591
+#: rust/frontend/ui/app.slint:4605 rust/frontend/ui/app.slint:4616
+#: rust/frontend/ui/app.slint:4627 rust/frontend/ui/app.slint:4640
+#: rust/frontend/ui/app.slint:4673 rust/frontend/ui/app.slint:4686
+#: rust/frontend/ui/app.slint:4715 rust/frontend/ui/app.slint:4733
+#: rust/frontend/ui/app.slint:4750 rust/frontend/ui/app.slint:4767
+msgid "Back"
+msgstr "返回"
+
+#: rust/frontend/ui/app.slint:3810 rust/frontend/ui/app.slint:3826
+#: rust/frontend/ui/app.slint:3874 rust/frontend/ui/app.slint:3910
+#: rust/frontend/ui/settings.slint:626
+msgid "Delete"
+msgstr "删除"
+
+#: rust/frontend/ui/app.slint:3811 rust/frontend/ui/app.slint:3827
+#: rust/frontend/ui/app.slint:3875 rust/frontend/ui/app.slint:3911
+msgid "Space"
+msgstr "空格"
+
+#: rust/frontend/ui/app.slint:3840 rust/frontend/ui/app.slint:4495
+#: rust/frontend/ui/settings.slint:216
+msgid "Change"
+msgstr "更改"
+
+#: rust/frontend/ui/app.slint:3866 rust/frontend/ui/app.slint:3873
+msgid "Create"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3866 rust/frontend/ui/app.slint:3873
+msgid "Save"
+msgstr "保存"
+
+#: rust/frontend/ui/app.slint:3917 rust/frontend/ui/settings.slint:620
+msgid "Log in"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3917 rust/frontend/ui/music.slint:170
+msgid "Next"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3925 rust/frontend/ui/app.slint:4082
+#: rust/frontend/ui/app.slint:4223
+msgid "Done"
+msgstr "完成"
+
+#: rust/frontend/ui/app.slint:3949 rust/frontend/ui/app.slint:3962
+#: rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4047
+#: rust/frontend/ui/app.slint:4414 rust/frontend/ui/app.slint:4427
+#: rust/frontend/ui/app.slint:4452 rust/frontend/ui/app.slint:4685
+#: rust/frontend/ui/app.slint:4732 rust/frontend/ui/app.slint:4766
+msgid "Menu"
+msgstr "菜单"
+
+#: rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4413
+#: rust/frontend/ui/app.slint:4464 rust/frontend/ui/app.slint:4482
+#: rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4714
+#: rust/frontend/ui/app.slint:4749 rust/frontend/ui/labels.slint:396
 msgid "Options"
 msgstr "选项"
 
-#: rust/frontend/ui/browse_list.slint:29 rust/frontend/ui/labels.slint:114
-#: rust/frontend/ui/search.slint:226
+#: rust/frontend/ui/app.slint:4023 rust/frontend/ui/music.slint:169
+msgid "Pause"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:4031 rust/frontend/ui/app.slint:4046
+msgid "Track"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:4122 rust/frontend/ui/labels.slint:562
+msgid "OK"
+msgstr "确定"
+
+#: rust/frontend/ui/app.slint:4157 rust/frontend/ui/app.slint:4217
+#: rust/frontend/ui/app.slint:4646
+msgid "Choose"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4281
+#: rust/frontend/ui/app.slint:4296 rust/frontend/ui/app.slint:4712
+#: rust/frontend/ui/app.slint:4729 rust/frontend/ui/settings.slint:282
+msgid "Image"
+msgstr "图片"
+
+#: rust/frontend/ui/app.slint:4245 rust/frontend/ui/app.slint:4259
+#: rust/frontend/ui/app.slint:4604
+msgid "Scroll"
+msgstr "滚动"
+
+#: rust/frontend/ui/app.slint:4356 rust/frontend/ui/app.slint:4377
+msgid "Adjust"
+msgstr "调整"
+
+#: rust/frontend/ui/app.slint:4378
+msgid "Position"
+msgstr "位置"
+
+#: rust/frontend/ui/app.slint:4402
+msgid "Reposition"
+msgstr "调整位置"
+
+#: rust/frontend/ui/app.slint:4403
+msgid "Place"
+msgstr "放置"
+
+#: rust/frontend/ui/app.slint:4557
+msgid "Switch"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:4694
+msgid "Drop"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:30 rust/frontend/ui/labels.slint:148
+#: rust/frontend/ui/labels.slint:418 rust/frontend/ui/settings.slint:236
 msgid "System"
 msgstr "系统"
 
-#: rust/frontend/ui/browse_list.slint:30
+#: rust/frontend/ui/browse_list.slint:31
 msgid "Platform"
 msgstr "平台"
 
-#: rust/frontend/ui/browse_list.slint:31
+#: rust/frontend/ui/browse_list.slint:32
 msgid "Category"
 msgstr "类别"
 
-#: rust/frontend/ui/browse_list.slint:32 rust/frontend/ui/labels.slint:128
+#: rust/frontend/ui/browse_list.slint:33 rust/frontend/ui/labels.slint:220
 msgid "Year"
 msgstr "年份"
 
-#: rust/frontend/ui/browse_list.slint:33
+#: rust/frontend/ui/browse_list.slint:34
 msgid "Release date"
 msgstr "发行日期"
 
-#: rust/frontend/ui/browse_list.slint:34 rust/frontend/ui/labels.slint:127
+#: rust/frontend/ui/browse_list.slint:35 rust/frontend/ui/labels.slint:219
 msgid "Genre"
 msgstr "类型"
 
-#: rust/frontend/ui/browse_list.slint:35 rust/frontend/ui/labels.slint:129
+#: rust/frontend/ui/browse_list.slint:36 rust/frontend/ui/labels.slint:221
 msgid "Players"
 msgstr "玩家人数"
 
-#: rust/frontend/ui/browse_list.slint:36
+#: rust/frontend/ui/browse_list.slint:37
 msgid "Play mode"
 msgstr "游戏模式"
 
-#: rust/frontend/ui/browse_list.slint:37
+#: rust/frontend/ui/browse_list.slint:38
 msgid "Cooperative"
 msgstr "合作"
 
-#: rust/frontend/ui/browse_list.slint:38 rust/frontend/ui/labels.slint:130
+#: rust/frontend/ui/browse_list.slint:39 rust/frontend/ui/labels.slint:222
 msgid "Developer"
 msgstr "开发商"
 
-#: rust/frontend/ui/browse_list.slint:39 rust/frontend/ui/labels.slint:131
+#: rust/frontend/ui/browse_list.slint:40 rust/frontend/ui/labels.slint:223
 msgid "Publisher"
 msgstr "发行商"
 
-#: rust/frontend/ui/browse_list.slint:40
+#: rust/frontend/ui/browse_list.slint:41
 msgid "Manufacturer"
 msgstr "制造商"
 
-#: rust/frontend/ui/browse_list.slint:41
+#: rust/frontend/ui/browse_list.slint:42
 msgid "Rating"
 msgstr "评分"
 
-#: rust/frontend/ui/browse_list.slint:42
+#: rust/frontend/ui/browse_list.slint:43
 msgid "Filename"
 msgstr "文件名"
 
-#: rust/frontend/ui/browse_list.slint:48
+#: rust/frontend/ui/browse_list.slint:44 rust/frontend/ui/labels.slint:229
+msgid "Collections"
+msgstr "合集"
+
+#: rust/frontend/ui/browse_list.slint:45
+msgid "Versions"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:46
+msgid "Play time"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:47
+msgid "Owner"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:54
 msgid "Sys"
 msgstr "系统"
 
-#: rust/frontend/ui/browse_list.slint:49
+#: rust/frontend/ui/browse_list.slint:55
 msgid "Plat"
 msgstr "平台"
 
-#: rust/frontend/ui/browse_list.slint:50
+#: rust/frontend/ui/browse_list.slint:56
 msgid "Cat"
 msgstr "类别"
 
-#: rust/frontend/ui/browse_list.slint:51
+#: rust/frontend/ui/browse_list.slint:57
 msgid "Yr"
 msgstr "年份"
 
-#: rust/frontend/ui/browse_list.slint:52
+#: rust/frontend/ui/browse_list.slint:58
 msgid "Date"
 msgstr "日期"
 
-#: rust/frontend/ui/browse_list.slint:53
+#: rust/frontend/ui/browse_list.slint:59
 msgid "Gen"
 msgstr "类型"
 
-#: rust/frontend/ui/browse_list.slint:54
+#: rust/frontend/ui/browse_list.slint:60
 msgid "Plyr"
 msgstr "人数"
 
-#: rust/frontend/ui/browse_list.slint:55
+#: rust/frontend/ui/browse_list.slint:61
 msgid "Mode"
 msgstr "模式"
 
-#: rust/frontend/ui/browse_list.slint:56
+#: rust/frontend/ui/browse_list.slint:62
 msgid "Co-op"
 msgstr "合作"
 
-#: rust/frontend/ui/browse_list.slint:57
+#: rust/frontend/ui/browse_list.slint:63
 msgid "Dev"
 msgstr "开发"
 
-#: rust/frontend/ui/browse_list.slint:58
+#: rust/frontend/ui/browse_list.slint:64
 msgid "Pub"
 msgstr "发行"
 
-#: rust/frontend/ui/browse_list.slint:59
+#: rust/frontend/ui/browse_list.slint:65
 msgid "Mfr"
 msgstr "厂商"
 
-#: rust/frontend/ui/browse_list.slint:60
+#: rust/frontend/ui/browse_list.slint:66
 msgid "Rtg"
 msgstr "评分"
 
-#: rust/frontend/ui/browse_list.slint:61
+#: rust/frontend/ui/browse_list.slint:67
 msgid "File"
 msgstr "文件"
 
-#: rust/frontend/ui/browse_list.slint:273 rust/frontend/ui/chrome.slint:1105
-#: rust/frontend/ui/labels.slint:54 rust/frontend/ui/labels.slint:160
+#: rust/frontend/ui/browse_list.slint:68
+msgid "Coll"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:69
+msgid "Vers"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:70 rust/frontend/ui/settings.slint:405
+msgid "Time"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:71
+msgid "Own"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:72
+msgid "Hid"
+msgstr ""
+
+#: rust/frontend/ui/browse_list.slint:383 rust/frontend/ui/chrome.slint:176
+#: rust/frontend/ui/chrome.slint:1411 rust/frontend/ui/labels.slint:68
+#: rust/frontend/ui/labels.slint:289 rust/frontend/ui/labels.slint:295
 msgid "Loading…"
 msgstr "正在加载…"
 
-#: rust/frontend/ui/browse_list.slint:479 rust/frontend/ui/chrome.slint:635
-#: rust/frontend/ui/game_info.slint:346
+#: rust/frontend/ui/browse_list.slint:620 rust/frontend/ui/chrome.slint:868
+#: rust/frontend/ui/game_info.slint:361
 msgid "{}/{}"
 msgstr "{}/{}"
 
-#: rust/frontend/ui/chrome.slint:114
+#: rust/frontend/ui/chrome.slint:144
 msgid "Disconnected"
 msgstr "已断开"
 
-#: rust/frontend/ui/chrome.slint:115
+#: rust/frontend/ui/chrome.slint:145
 msgid "Reconnecting…"
 msgstr "正在重新连接…"
 
-#: rust/frontend/ui/chrome.slint:116 rust/frontend/ui/settings.slint:391
+#: rust/frontend/ui/chrome.slint:146 rust/frontend/ui/settings.slint:781
 msgid "Connecting…"
 msgstr "正在连接…"
 
-#: rust/frontend/ui/chrome.slint:118
+#: rust/frontend/ui/chrome.slint:148
 msgid "Core error"
 msgstr "Core 错误"
 
-#: rust/frontend/ui/chrome.slint:118
+#: rust/frontend/ui/chrome.slint:148
 msgid "Core error: {}"
 msgstr "Core 错误：{}"
 
-#: rust/frontend/ui/chrome.slint:120
+#: rust/frontend/ui/chrome.slint:150
 msgid "Indexing paused: game running"
 msgstr "索引已暂停：游戏运行中"
 
 #. run; a bare "Indexing: " reads as broken.
-#: rust/frontend/ui/chrome.slint:124
+#: rust/frontend/ui/chrome.slint:154
 msgid "Indexing…"
 msgstr "正在索引…"
 
 #. run; a bare "Indexing: " reads as broken.
-#: rust/frontend/ui/chrome.slint:124
+#: rust/frontend/ui/chrome.slint:154
 msgid "Indexing: {}"
 msgstr "正在索引：{}"
 
-#: rust/frontend/ui/chrome.slint:127
+#: rust/frontend/ui/chrome.slint:157
 msgid "Optimizing database…"
 msgstr "正在优化数据库…"
 
-#: rust/frontend/ui/chrome.slint:127
+#: rust/frontend/ui/chrome.slint:157
 msgid "Optimizing database: {}"
 msgstr "正在优化数据库：{}"
 
-#: rust/frontend/ui/chrome.slint:129
+#: rust/frontend/ui/chrome.slint:159
 msgid "Importing paused: game running"
 msgstr "导入已暂停：游戏运行中"
 
-#: rust/frontend/ui/chrome.slint:131
+#: rust/frontend/ui/chrome.slint:161
 msgid "Importing…"
 msgstr "正在导入…"
 
-#: rust/frontend/ui/chrome.slint:131
+#: rust/frontend/ui/chrome.slint:161
 msgid "Importing: {}"
 msgstr "正在导入：{}"
 
-#: rust/frontend/ui/chrome.slint:133
+#: rust/frontend/ui/chrome.slint:163
 msgid "Indexed {} files"
 msgstr "已索引 {0} 个文件"
 
-#: rust/frontend/ui/chrome.slint:134
+#: rust/frontend/ui/chrome.slint:164
 msgid "Indexing complete"
 msgstr "索引完成"
 
-#: rust/frontend/ui/chrome.slint:135
+#: rust/frontend/ui/chrome.slint:165
 msgid "Import failed: {}"
 msgstr "导入失败：{}"
 
-#: rust/frontend/ui/chrome.slint:136
+#: rust/frontend/ui/chrome.slint:166
 msgid "Imported {} of {}"
 msgstr "已导入 {0} / {1}"
 
-#: rust/frontend/ui/chrome.slint:137
+#: rust/frontend/ui/chrome.slint:167
 msgid "Playtime limit in {}"
 msgstr "距游玩时限还有 {0}"
 
-#: rust/frontend/ui/chrome.slint:142 rust/frontend/ui/chrome.slint:253
-#: rust/frontend/ui/chrome.slint:398
-msgid "{}%"
-msgstr "{}%"
+#: rust/frontend/ui/chrome.slint:168
+msgid "Session limit reached"
+msgstr ""
 
-#: rust/frontend/ui/chrome.slint:638
+#: rust/frontend/ui/chrome.slint:169
+msgid "Daily limit reached"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:171
+msgid "{} extra time added"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:173
+msgid "No session limit until midnight"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:178
+msgid "Token read"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:179
+msgid "Token did not start: game not found"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:180
+msgid "Token did not start: its text isn't valid"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:181
+msgid "Token did not start: not allowed"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:182
+msgid "Token did not start: choose a profile first"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:183
+msgid "Token did not start: playtime limit reached"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:184
+msgid "Token did not start: busy, try again"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:185
+msgid "Token is blank"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:186
+msgid "Token did not start"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:187
+msgid "Could not switch save files"
+msgstr ""
+
+#: rust/frontend/ui/chrome.slint:871
 msgid "{}"
 msgstr "{}"
 
-#: rust/frontend/ui/chrome.slint:731
+#: rust/frontend/ui/chrome.slint:964
 msgid "Page {} / {}"
 msgstr "第 {0} / {1} 页"
 
-#: rust/frontend/ui/chrome.slint:732
+#: rust/frontend/ui/chrome.slint:965
 msgid "Page {}"
 msgstr "第 {0} 页"
 
-#: rust/frontend/ui/chrome.slint:1174
+#: rust/frontend/ui/chrome.slint:1408 rust/frontend/ui/music.slint:589
 msgid "Nothing here"
 msgstr "这里什么都没有"
 
-#: rust/frontend/ui/chrome.slint:1176
+#: rust/frontend/ui/chrome.slint:1410
 msgid "Check Zaparoo Core and try again."
 msgstr "请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/chrome.slint:1188
+#: rust/frontend/ui/chrome.slint:1422
 msgid "Failed to load"
 msgstr "加载失败"
 
-#: rust/frontend/ui/file_browser.slint:241
+#: rust/frontend/ui/controllers.slint:245
+msgid "No controllers connected"
+msgstr ""
+
+#: rust/frontend/ui/controllers.slint:258
+msgid "Put your controller in pairing mode. It shows up here."
+msgstr ""
+
+#: rust/frontend/ui/controllers.slint:273
+msgid "+{n} more"
+msgid_plural "+{n} more"
+msgstr[0] ""
+
+#: rust/frontend/ui/file_browser.slint:252 rust/frontend/ui/music.slint:590
 msgid "This folder can't be opened."
 msgstr "无法打开此文件夹。"
 
-#: rust/frontend/ui/game_info.slint:241 rust/frontend/ui/labels.slint:259
+#: rust/frontend/ui/game_info.slint:266 rust/frontend/ui/labels.slint:439
 msgid "Loading details…"
 msgstr "正在加载详情…"
 
-#: rust/frontend/ui/game_info.slint:247
-msgid "Could not load details. Check Zaparoo Core and try again."
-msgstr "无法加载详情。请检查 Zaparoo Core 后重试。"
-
-#: rust/frontend/ui/game_info.slint:317 rust/frontend/ui/game_info.slint:635
+#: rust/frontend/ui/game_info.slint:332 rust/frontend/ui/game_info.slint:669
 msgid "Loading image…"
 msgstr "正在加载图片…"
 
-#: rust/frontend/ui/game_info.slint:368
+#: rust/frontend/ui/game_info.slint:370
+msgid "Could not load details. Check Zaparoo Core and try again."
+msgstr "无法加载详情。请检查 Zaparoo Core 后重试。"
+
+#: rust/frontend/ui/game_info.slint:402
 msgctxt "game-document"
 msgid "Manual"
 msgstr "说明书"
 
-#: rust/frontend/ui/game_info.slint:376
+#: rust/frontend/ui/game_info.slint:408
 msgid "This game's file is missing."
 msgstr "此游戏的文件已丢失。"
 
-#: rust/frontend/ui/game_info.slint:420
+#: rust/frontend/ui/game_info.slint:452
 msgid "Technical details"
 msgstr "技术详细信息"
 
-#. Games, favorites and recents rows.
-#: rust/frontend/ui/game_info.slint:420 rust/frontend/ui/labels.slint:147
+#: rust/frontend/ui/game_info.slint:452 rust/frontend/ui/labels.slint:271
 msgid "Details"
 msgstr "详情"
 
-#: rust/frontend/ui/game_info.slint:636
+#: rust/frontend/ui/game_info.slint:670
 msgid "Loading manual…"
 msgstr "正在加载说明书…"
 
-#: rust/frontend/ui/game_info.slint:636
+#: rust/frontend/ui/game_info.slint:670
 msgid "Loading page…"
 msgstr "正在加载页面…"
 
-#: rust/frontend/ui/game_info.slint:641
+#: rust/frontend/ui/game_info.slint:675
 msgid "This manual is too large to open."
 msgstr "此说明书太大，无法打开。"
 
-#: rust/frontend/ui/game_info.slint:642
+#: rust/frontend/ui/game_info.slint:676
 msgid "Could not open the manual. Check Zaparoo Core and try again."
 msgstr "无法打开说明书。请检查 Zaparoo Core 后重试。"
+
+#: rust/frontend/ui/game_picker.slint:156
+msgid "Could not load these games. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/game_picker.slint:157
+msgid "No games here"
+msgstr ""
+
+#: rust/frontend/ui/info_line.slint:43 rust/frontend/ui/music.slint:504
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] ""
+
+#: rust/frontend/ui/info_line.slint:113
+msgid "By {}"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:17
 msgid "Thumbnail"
@@ -929,502 +1319,1002 @@ msgid "Connecting to Zaparoo Core…"
 msgstr "正在连接 Zaparoo Core…"
 
 #: rust/frontend/ui/labels.slint:42
-msgid "({})"
+msgid "{}h"
 msgstr ""
 
 #: rust/frontend/ui/labels.slint:43
-msgid "{} {}"
+msgid "{}h {}m"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:49
-msgid "Loading favorite systems…"
-msgstr "正在加载收藏的系统…"
+#: rust/frontend/ui/labels.slint:44
+msgid "{}m"
+msgstr ""
 
-#: rust/frontend/ui/labels.slint:59
+#: rust/frontend/ui/labels.slint:45
+msgid "<1m"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:50
+msgid "Because you played {}"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:51
+msgid "Like {}, a favorite"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:52
+msgid "Because you liked {}"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:53
+msgid "Like {} in your decks"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:54
+msgid "In Play later"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:73
 msgid "Custom folder"
 msgstr "自定义文件夹"
 
-#: rust/frontend/ui/labels.slint:60
+#: rust/frontend/ui/labels.slint:74
 msgid "SD card"
 msgstr "SD 卡"
 
-#: rust/frontend/ui/labels.slint:61
+#: rust/frontend/ui/labels.slint:75
 msgid "USB {}"
 msgstr "USB {}"
 
-#: rust/frontend/ui/labels.slint:62
+#: rust/frontend/ui/labels.slint:76
 msgid "Network"
 msgstr "网络"
 
-#: rust/frontend/ui/labels.slint:63
+#: rust/frontend/ui/labels.slint:77
 msgid "Home"
 msgstr "主目录"
 
-#: rust/frontend/ui/labels.slint:64
+#: rust/frontend/ui/labels.slint:78
 msgid "Root"
 msgstr "根目录"
 
-#: rust/frontend/ui/labels.slint:69
+#: rust/frontend/ui/labels.slint:85 rust/frontend/ui/labels.slint:123
+msgid "Favorites"
+msgstr "收藏"
+
+#: rust/frontend/ui/labels.slint:86 rust/frontend/ui/labels.slint:124
+msgid "Liked"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:87 rust/frontend/ui/labels.slint:125
+#: rust/frontend/ui/labels.slint:279
+msgid "Play later"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:95
+msgid "Shared profile"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:100 rust/frontend/ui/settings.slint:743
+msgid "Active"
+msgstr "已激活"
+
+#: rust/frontend/ui/labels.slint:104
 msgid "{n} more not shown"
 msgid_plural "{n} more not shown"
 msgstr[0] "还有 {n} 项未显示"
 
-#: rust/frontend/ui/labels.slint:75
+#: rust/frontend/ui/labels.slint:110
 msgid "{}: {}"
 msgstr "{}：{}"
 
-#: rust/frontend/ui/labels.slint:79
+#: rust/frontend/ui/labels.slint:114
 msgid "Arcade"
 msgstr "街机"
 
-#: rust/frontend/ui/labels.slint:83
+#: rust/frontend/ui/labels.slint:118
 msgid "Computers"
 msgstr "电脑"
 
-#: rust/frontend/ui/labels.slint:84
+#: rust/frontend/ui/labels.slint:119
 msgid "Consoles"
 msgstr "主机"
 
-#: rust/frontend/ui/labels.slint:85
+#: rust/frontend/ui/labels.slint:120
 msgid "Handhelds"
 msgstr "掌机"
 
-#: rust/frontend/ui/labels.slint:86 rust/frontend/ui/labels.slint:193
+#: rust/frontend/ui/labels.slint:121 rust/frontend/ui/labels.slint:350
 msgid "Other"
 msgstr "其他"
 
-#: rust/frontend/ui/labels.slint:87
+#: rust/frontend/ui/labels.slint:122
 msgid "Resume"
 msgstr "继续游戏"
 
-#: rust/frontend/ui/labels.slint:87
+#: rust/frontend/ui/labels.slint:122
 msgid "Resume: {}"
 msgstr "继续：{}"
 
-#: rust/frontend/ui/labels.slint:91
+#: rust/frontend/ui/labels.slint:126 rust/frontend/ui/labels.slint:161
+msgid "Disliked"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:127
+msgid "Music"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:128
+msgid "Switch profile"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:134
 msgid "Update"
 msgstr "更新"
 
-#: rust/frontend/ui/labels.slint:92 rust/frontend/ui/labels.slint:219
-msgid "Settings"
-msgstr "设置"
+#: rust/frontend/ui/labels.slint:137 rust/frontend/ui/settings.slint:227
+msgid "Library"
+msgstr "资料库"
 
-#: rust/frontend/ui/labels.slint:102
+#: rust/frontend/ui/labels.slint:138 rust/frontend/ui/settings.slint:228
+msgid "Browsing"
+msgstr "浏览"
+
+#: rust/frontend/ui/labels.slint:140 rust/frontend/ui/settings.slint:230
+msgid "Appearance"
+msgstr "外观"
+
+#: rust/frontend/ui/labels.slint:141 rust/frontend/ui/settings.slint:231
+msgid "Display"
+msgstr "显示"
+
+#: rust/frontend/ui/labels.slint:142 rust/frontend/ui/settings.slint:232
+msgid "Controls"
+msgstr "控制"
+
+#: rust/frontend/ui/labels.slint:143 rust/frontend/ui/settings.slint:233
+msgid "Language and region"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:144 rust/frontend/ui/settings.slint:237
+msgid "Readers"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:145 rust/frontend/ui/settings.slint:238
+msgid "Profiles"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:146 rust/frontend/ui/settings.slint:234
+msgid "Online"
+msgstr "在线"
+
+#: rust/frontend/ui/labels.slint:165
+msgid "No liked games yet"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:166
+msgid "Nothing to play later yet"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:167
+msgid "No disliked games"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:168
+msgid "No favorites yet"
+msgstr "还没有收藏"
+
+#: rust/frontend/ui/labels.slint:171
+msgid "Loading liked games…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:172
+msgid "Loading Play later…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:173
+msgid "Loading disliked games…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:174
+msgid "Loading favorites…"
+msgstr "正在加载收藏…"
+
+#: rust/frontend/ui/labels.slint:177
+msgid "Loading systems with liked games…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:178
+msgid "Loading systems in Play later…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:179
+msgid "Loading systems with disliked games…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:180
+msgid "Loading favorite systems…"
+msgstr "正在加载收藏的系统…"
+
+#: rust/frontend/ui/labels.slint:184
+msgid "{n} system with liked games"
+msgid_plural "{n} systems with liked games"
+msgstr[0] ""
+
+#: rust/frontend/ui/labels.slint:185
+msgid "{n} system in Play later"
+msgid_plural "{n} systems in Play later"
+msgstr[0] ""
+
+#: rust/frontend/ui/labels.slint:186
+msgid "{n} system with disliked games"
+msgid_plural "{n} systems with disliked games"
+msgstr[0] ""
+
+#: rust/frontend/ui/labels.slint:187
 msgid "{n} system with favorites"
 msgid_plural "{n} systems with favorites"
 msgstr[0] "{n} 个系统有收藏"
 
-#: rust/frontend/ui/labels.slint:105
+#: rust/frontend/ui/labels.slint:191
+msgid "{n} liked game"
+msgid_plural "{n} liked games"
+msgstr[0] ""
+
+#: rust/frontend/ui/labels.slint:192
+msgid "{n} disliked game"
+msgid_plural "{n} disliked games"
+msgstr[0] ""
+
+#: rust/frontend/ui/labels.slint:194
 msgid "{n} favorite"
 msgid_plural "{n} favorites"
 msgstr[0] "{n} 个收藏"
 
-#: rust/frontend/ui/labels.slint:111
+#: rust/frontend/ui/labels.slint:200
 msgid "A-Z"
 msgstr "A-Z"
 
-#: rust/frontend/ui/labels.slint:112 rust/frontend/ui/labels.slint:233
+#. A picker's mark on the choice that is the default.
+#: rust/frontend/ui/labels.slint:201 rust/frontend/ui/labels.slint:264
+#: rust/frontend/ui/settings.slint:860
 msgid "Default"
 msgstr "默认"
 
-#: rust/frontend/ui/labels.slint:113 rust/frontend/ui/settings.slint:361
+#: rust/frontend/ui/labels.slint:202
+msgid "Recently added"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:203 rust/frontend/ui/settings.slint:641
+#: rust/frontend/ui/settings.slint:653 rust/frontend/ui/settings.slint:840
+#: rust/frontend/ui/settings.slint:975
 msgid "None"
 msgstr "无"
 
-#: rust/frontend/ui/labels.slint:121 rust/frontend/ui/labels.slint:197
+#: rust/frontend/ui/labels.slint:205
+msgid "Bars"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:206
+msgid "Mirror"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:213 rust/frontend/ui/labels.slint:354
 msgid "Any"
 msgstr "不限"
 
-#: rust/frontend/ui/labels.slint:132 rust/frontend/ui/settings.slint:153
+#: rust/frontend/ui/labels.slint:224 rust/frontend/ui/settings.slint:296
 msgid "Region"
 msgstr "地区"
 
-#: rust/frontend/ui/labels.slint:133 rust/frontend/ui/settings.slint:124
+#: rust/frontend/ui/labels.slint:225 rust/frontend/ui/settings.slint:295
 msgid "Language"
 msgstr "语言"
 
-#: rust/frontend/ui/labels.slint:134
+#: rust/frontend/ui/labels.slint:226
 msgid "Perspective"
 msgstr "视角"
 
-#: rust/frontend/ui/labels.slint:135
+#: rust/frontend/ui/labels.slint:227
 msgid "Input"
 msgstr "操作方式"
 
-#: rust/frontend/ui/labels.slint:136
+#: rust/frontend/ui/labels.slint:228
 msgid "Arcade board"
 msgstr "街机基板"
 
-#: rust/frontend/ui/labels.slint:137
-msgid "Collections"
-msgstr "合集"
-
-#: rust/frontend/ui/labels.slint:148
-msgid "Add to favorites"
-msgstr "添加到收藏"
-
-#: rust/frontend/ui/labels.slint:149
-msgid "Remove from favorites"
-msgstr "从收藏中移除"
-
-#: rust/frontend/ui/labels.slint:150 rust/frontend/ui/labels.slint:243
-msgid "Change launcher"
-msgstr "更改启动器"
-
-#: rust/frontend/ui/labels.slint:151
-msgid "Write to NFC token"
-msgstr "写入 NFC 令牌"
-
-#: rust/frontend/ui/labels.slint:153
-msgid "Discover alt. versions"
-msgstr "查找其他版本"
-
-#: rust/frontend/ui/labels.slint:155
-msgid "No alternates found"
-msgstr "未找到其他版本"
-
-#: rust/frontend/ui/labels.slint:156
-msgid "Choose disc"
-msgstr "选择光盘"
-
-#: rust/frontend/ui/labels.slint:158
-msgid "No discs found"
-msgstr "未找到光盘"
-
-#: rust/frontend/ui/labels.slint:159
-msgid "Choose version"
-msgstr ""
-
-#: rust/frontend/ui/labels.slint:161
-msgid "No versions found"
-msgstr ""
-
-#: rust/frontend/ui/labels.slint:162
-msgid "Disc {}"
-msgstr "光盘 {0}"
-
-#: rust/frontend/ui/labels.slint:163
-msgid "Add to Hub"
-msgstr "添加到 Hub"
-
-#: rust/frontend/ui/labels.slint:164
-msgid "Save to Hub"
-msgstr "保存到 Hub"
-
-#: rust/frontend/ui/labels.slint:165
-msgid "Remove from Hub"
-msgstr "从 Hub 中移除"
-
-#: rust/frontend/ui/labels.slint:166 rust/frontend/ui/labels.slint:186
-#: rust/frontend/ui/settings.slint:165
-msgid "Update metadata"
-msgstr "更新元数据"
-
-#: rust/frontend/ui/labels.slint:168
-msgid "Write to token"
-msgstr "写入令牌"
-
-#: rust/frontend/ui/labels.slint:169
-msgid "Manage game"
-msgstr "管理游戏"
-
-#: rust/frontend/ui/labels.slint:170
-msgid "Manage system"
-msgstr "管理系统"
-
-#: rust/frontend/ui/labels.slint:171
-msgid "Manage category"
-msgstr "管理类别"
-
-#: rust/frontend/ui/labels.slint:173 rust/frontend/ui/labels.slint:209
-msgid "Hide"
-msgstr "隐藏"
-
-#: rust/frontend/ui/labels.slint:174
-msgid "Unhide"
-msgstr "取消隐藏"
-
-#: rust/frontend/ui/labels.slint:177
-msgid "Hide game"
-msgstr "隐藏游戏"
-
-#: rust/frontend/ui/labels.slint:178
-msgid "Unhide game"
-msgstr "取消隐藏游戏"
-
-#: rust/frontend/ui/labels.slint:179
-msgid "Hide system"
-msgstr "隐藏系统"
-
-#: rust/frontend/ui/labels.slint:180
-msgid "Unhide system"
-msgstr "取消隐藏系统"
-
-#: rust/frontend/ui/labels.slint:182
-msgid "Launch system"
-msgstr "启动系统"
-
-#: rust/frontend/ui/labels.slint:183
-msgid "Random game"
-msgstr "随机游戏"
-
-#: rust/frontend/ui/labels.slint:184
-msgid "Random favorite game"
-msgstr "随机收藏游戏"
-
-#: rust/frontend/ui/labels.slint:185 rust/frontend/ui/settings.slint:88
-msgid "Update media database"
-msgstr "更新媒体数据库"
-
-#: rust/frontend/ui/labels.slint:189
-msgid "Search here…"
-msgstr "在此搜索…"
-
-#: rust/frontend/ui/labels.slint:190
-msgid "Edit search…"
-msgstr "编辑搜索…"
-
-#: rust/frontend/ui/labels.slint:191 rust/frontend/ui/search.slint:90
-msgid "All systems"
-msgstr "所有系统"
-
-#: rust/frontend/ui/labels.slint:192
-msgid "Recent"
-msgstr "最近"
-
-#: rust/frontend/ui/labels.slint:195
-msgid "Tags: {}"
-msgstr "标签：{}"
-
-#: rust/frontend/ui/labels.slint:196
-msgid "Clear tags"
-msgstr "清除标签"
-
-#: rust/frontend/ui/labels.slint:198
-msgid "Loading tags…"
-msgstr "正在加载标签…"
-
-#: rust/frontend/ui/labels.slint:201
-msgid "Failed to load tags"
-msgstr "无法加载标签"
-
-#: rust/frontend/ui/labels.slint:202
-msgid "No tags available"
-msgstr "没有可用的标签"
-
-#: rust/frontend/ui/labels.slint:205
-msgid "Add item…"
-msgstr "添加项目…"
-
-#: rust/frontend/ui/labels.slint:207
-msgid "Custom folder…"
-msgstr ""
-
-#: rust/frontend/ui/labels.slint:210
-msgid "Move tile"
-msgstr "移动磁贴"
-
-#: rust/frontend/ui/labels.slint:211
-msgid "Rename tile…"
-msgstr "重命名磁贴…"
-
-#: rust/frontend/ui/labels.slint:212
-msgid "Change icon…"
-msgstr "更改图标…"
-
-#: rust/frontend/ui/labels.slint:214
-msgid "Use default icon"
-msgstr "使用默认图标"
-
-#: rust/frontend/ui/labels.slint:216
-msgid "Add this folder"
-msgstr ""
-
-#: rust/frontend/ui/labels.slint:217
-msgid "Hide Resume tile"
-msgstr "隐藏“继续游戏”磁贴"
-
-#: rust/frontend/ui/labels.slint:218
-msgid "Reset layout"
-msgstr "重置布局"
-
-#: rust/frontend/ui/labels.slint:220
-msgid "Quit"
-msgstr "退出"
-
-#: rust/frontend/ui/labels.slint:221
-msgid "Back to Hub"
-msgstr "返回 Hub"
-
-#: rust/frontend/ui/labels.slint:222 rust/frontend/ui/labels.slint:237
-msgid "More"
-msgstr "更多"
-
-#: rust/frontend/ui/labels.slint:226
-msgid "Sort: {}"
-msgstr "排序：{}"
-
-#: rust/frontend/ui/labels.slint:227
-msgid "Group by: {}"
-msgstr "分组方式：{}"
-
-#: rust/frontend/ui/labels.slint:234
-msgid "Current: {}"
-msgstr "当前：{}"
-
-#: rust/frontend/ui/labels.slint:238 rust/frontend/ui/search.slint:240
+#: rust/frontend/ui/labels.slint:241 rust/frontend/ui/labels.slint:417
 msgid "Tags"
 msgstr "标签"
 
-#: rust/frontend/ui/labels.slint:240
-msgid "Add item"
-msgstr "添加项目"
+#: rust/frontend/ui/labels.slint:242 rust/frontend/ui/labels.slint:395
+msgid "Volume"
+msgstr ""
 
-#: rust/frontend/ui/labels.slint:241
+#: rust/frontend/ui/labels.slint:243 rust/frontend/ui/labels.slint:387
+msgid "Play on startup"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:244 rust/frontend/ui/labels.slint:388
+msgid "Pause during games"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:245 rust/frontend/ui/labels.slint:389
+msgid "Visualizer"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:246
+msgid "Visualizer style"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:247 rust/frontend/ui/labels.slint:420
 msgid "Sort"
 msgstr "排序"
 
-#: rust/frontend/ui/labels.slint:242
+#: rust/frontend/ui/labels.slint:248 rust/frontend/ui/labels.slint:421
 msgid "Group by"
 msgstr "分组方式"
 
-#: rust/frontend/ui/labels.slint:253
-msgid "Launching…"
-msgstr "正在启动…"
-
-#: rust/frontend/ui/labels.slint:254
-msgid "Launching {}…"
-msgstr "正在启动 {0}…"
-
-#: rust/frontend/ui/labels.slint:256
-msgid "Loading more…"
-msgstr "正在加载更多…"
-
-#: rust/frontend/ui/labels.slint:257
-msgid "Loading {} of {}…"
-msgstr "正在加载 {0} / {1}…"
-
-#: rust/frontend/ui/labels.slint:258
-msgid "Loading launchers…"
-msgstr "正在加载启动器…"
-
-#: rust/frontend/ui/labels.slint:262
-msgid "Cancelling…"
-msgstr "正在取消…"
-
-#: rust/frontend/ui/labels.slint:263
-msgid "Unlinking…"
-msgstr "正在解除绑定…"
-
-#: rust/frontend/ui/labels.slint:264
-msgid "Added to Hub"
-msgstr "已添加到 Hub"
-
-#: rust/frontend/ui/labels.slint:265
-msgid "Saved to Hub"
-msgstr "已保存到 Hub"
-
 #: rust/frontend/ui/labels.slint:266
-msgid "Removed from Hub"
-msgstr "已从 Hub 中移除"
+msgid "Turn on"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:267
-msgid "Token written"
-msgstr "令牌已写入"
+msgid "Turn off"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:268
+msgid "Change game"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:272
-msgid "No recent games"
-msgstr "没有最近游玩的游戏"
+msgid "Add to favorites"
+msgstr "添加到收藏"
 
 #: rust/frontend/ui/labels.slint:273
-msgid "No internet connection"
-msgstr "没有网络连接"
+msgid "Remove from favorites"
+msgstr "从收藏中移除"
 
-#: rust/frontend/ui/labels.slint:274 rust/frontend/ui/settings.slint:394
-msgid "Not available"
-msgstr "不可用"
+#: rust/frontend/ui/labels.slint:275
+msgid "Like"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:276
+msgid "Remove like"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:277
+msgid "Dislike"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:278
+msgid "Remove dislike"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:280
+msgid "Remove from Play later"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:281
-msgid "not installed"
-msgstr "未安装"
+msgid "Add to deck"
+msgstr ""
 
-#: rust/frontend/ui/labels.slint:282
-msgid "unavailable"
-msgstr "不可用"
+#: rust/frontend/ui/labels.slint:283
+msgid "New deck…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:284 rust/frontend/ui/labels.slint:422
+msgid "Change launcher"
+msgstr "更改启动器"
+
+#: rust/frontend/ui/labels.slint:285 rust/frontend/ui/labels.slint:423
+msgid "Preferred artwork"
+msgstr "首选图片"
+
+#: rust/frontend/ui/labels.slint:286
+msgid "Write to NFC token"
+msgstr "写入 NFC 令牌"
+
+#: rust/frontend/ui/labels.slint:288
+msgid "Choose disc"
+msgstr "选择光盘"
+
+#: rust/frontend/ui/labels.slint:290
+msgid "No discs found"
+msgstr "未找到光盘"
 
 #: rust/frontend/ui/labels.slint:291
-msgid "Quit Zaparoo Frontend?"
-msgstr "退出 Zaparoo Frontend？"
-
-#: rust/frontend/ui/labels.slint:292
-msgid "Game still running"
-msgstr "游戏仍在运行"
+msgid "Choose version"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:293
-msgid "Quit and restart Zaparoo Frontend?"
-msgstr "退出并重新启动 Zaparoo Frontend？"
+msgid "No versions found"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:294
-msgid "Welcome to Zaparoo Frontend"
-msgstr "欢迎使用 Zaparoo Frontend"
-
-#: rust/frontend/ui/labels.slint:295
-msgid "Update Zaparoo Core"
-msgstr "更新 Zaparoo Core"
+msgid "Similar games"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:296
-msgid "First-time setup"
-msgstr "首次设置"
-
-#: rust/frontend/ui/labels.slint:297
-msgid "Nothing left to add"
-msgstr "没有可添加的项目"
+msgid "No similar games found"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:298
-msgid "Unlink Online account?"
-msgstr "解除绑定 Online 账号？"
+msgid "Same series"
+msgstr ""
 
 #: rust/frontend/ui/labels.slint:299
-msgid "Log out of RetroAchievements?"
+msgid "Same genre"
 msgstr ""
 
 #: rust/frontend/ui/labels.slint:300
+msgid "Same perspective"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:301
+msgid "Same art style"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:302
+msgid "Same source"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:303
+msgid "Same developer"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:304
+msgid "Same publisher"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:305
+msgid "Same players"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:306
+msgid "Same year"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:307
+msgid "Same decade"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:308
+msgid "Disc {}"
+msgstr "光盘 {0}"
+
+#: rust/frontend/ui/labels.slint:309
+msgid "Add to Hub"
+msgstr "添加到 Hub"
+
+#: rust/frontend/ui/labels.slint:310
+msgid "Save to Hub"
+msgstr "保存到 Hub"
+
+#: rust/frontend/ui/labels.slint:311
+msgid "Remove from Hub"
+msgstr "从 Hub 中移除"
+
+#: rust/frontend/ui/labels.slint:312 rust/frontend/ui/labels.slint:343
+msgid "Update metadata"
+msgstr "更新元数据"
+
+#: rust/frontend/ui/labels.slint:314
+msgid "Write to token"
+msgstr "写入令牌"
+
+#: rust/frontend/ui/labels.slint:315
+msgid "Manage game"
+msgstr "管理游戏"
+
+#: rust/frontend/ui/labels.slint:316
+msgid "Manage system"
+msgstr "管理系统"
+
+#: rust/frontend/ui/labels.slint:317
+msgid "Manage category"
+msgstr "管理类别"
+
+#: rust/frontend/ui/labels.slint:318
+msgid "Manage deck"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:319
+msgid "Edit tile"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:321
+msgid "Play deck"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:322
+msgid "Rename deck…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:323
+msgid "Choose cover image…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:324
+msgid "Remove cover"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:325
+msgid "Delete deck"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:327
+msgid "Forget"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:328
+msgid "Use as deck cover"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:329
+msgid "Move in deck"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:330
+msgid "Remove from deck"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:332
+msgid "Hide game"
+msgstr "隐藏游戏"
+
+#: rust/frontend/ui/labels.slint:333
+msgid "Unhide game"
+msgstr "取消隐藏游戏"
+
+#: rust/frontend/ui/labels.slint:334
+msgid "Hide system"
+msgstr "隐藏系统"
+
+#: rust/frontend/ui/labels.slint:335
+msgid "Unhide system"
+msgstr "取消隐藏系统"
+
+#: rust/frontend/ui/labels.slint:336
+msgid "Hide folder"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:337
+msgid "Unhide folder"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:339
+msgid "Launch system"
+msgstr "启动系统"
+
+#: rust/frontend/ui/labels.slint:340
+msgid "Random game"
+msgstr "随机游戏"
+
+#: rust/frontend/ui/labels.slint:341
+msgid "Random favorite game"
+msgstr "随机收藏游戏"
+
+#: rust/frontend/ui/labels.slint:342 rust/frontend/ui/settings.slint:196
+msgid "Update media database"
+msgstr "更新媒体数据库"
+
+#: rust/frontend/ui/labels.slint:346
+msgid "Search here…"
+msgstr "在此搜索…"
+
+#: rust/frontend/ui/labels.slint:347
+msgid "Edit search…"
+msgstr "编辑搜索…"
+
+#: rust/frontend/ui/labels.slint:348 rust/frontend/ui/search.slint:92
+msgid "All systems"
+msgstr "所有系统"
+
+#: rust/frontend/ui/labels.slint:349
+msgid "Recent"
+msgstr "最近"
+
+#: rust/frontend/ui/labels.slint:352
+msgid "Tags: {}"
+msgstr "标签：{}"
+
+#: rust/frontend/ui/labels.slint:353
+msgid "Clear tags"
+msgstr "清除标签"
+
+#: rust/frontend/ui/labels.slint:355
+msgid "Loading tags…"
+msgstr "正在加载标签…"
+
+#: rust/frontend/ui/labels.slint:358
+msgid "Failed to load tags"
+msgstr "无法加载标签"
+
+#: rust/frontend/ui/labels.slint:359
+msgid "No tags available"
+msgstr "没有可用的标签"
+
+#: rust/frontend/ui/labels.slint:362
+msgid "Search…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:363
+msgid "Add item…"
+msgstr "添加项目…"
+
+#: rust/frontend/ui/labels.slint:365
+msgid "Browse…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:366
+msgid "Move tile"
+msgstr "移动磁贴"
+
+#: rust/frontend/ui/labels.slint:367
+msgid "Rename tile…"
+msgstr "重命名磁贴…"
+
+#: rust/frontend/ui/labels.slint:368
+msgid "Change tile icon…"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:370
+msgid "Use default icon"
+msgstr "使用默认图标"
+
+#: rust/frontend/ui/labels.slint:371
+msgid "No background image"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:373
+msgid "Add this folder"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:375
+msgid "Use this folder"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:376
+msgid "Reset layout"
+msgstr "重置布局"
+
+#: rust/frontend/ui/labels.slint:378
+msgid "Quit"
+msgstr "退出"
+
+#: rust/frontend/ui/labels.slint:379
+msgid "Back to Hub"
+msgstr "返回 Hub"
+
+#: rust/frontend/ui/labels.slint:380 rust/frontend/ui/labels.slint:416
+msgid "More"
+msgstr "更多"
+
+#: rust/frontend/ui/labels.slint:383
+msgid "Show playlist"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:385
+msgid "Stop"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:386
+msgid "Volume: {}%"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:390
+msgid "Visualizer: {}"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:391
+msgid "Play folder"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:392
+msgid "Shuffle folder"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:393
+msgid "Play all"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:394
+msgid "Shuffle all"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:400
+msgid "Sort: {}"
+msgstr "排序：{}"
+
+#: rust/frontend/ui/labels.slint:401
+msgid "Group by: {}"
+msgstr "分组方式：{}"
+
+#: rust/frontend/ui/labels.slint:408
+msgid "Current: {}"
+msgstr "当前：{}"
+
+#: rust/frontend/ui/labels.slint:411
+msgid "Default ({})"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:411 rust/frontend/ui/settings.slint:632
+#: rust/frontend/ui/settings.slint:687 rust/frontend/ui/settings.slint:698
+#: rust/frontend/ui/settings.slint:1074
+msgid "Automatic"
+msgstr "自动"
+
+#: rust/frontend/ui/labels.slint:419
+msgid "Add item"
+msgstr "添加项目"
+
+#: rust/frontend/ui/labels.slint:433
+msgid "Launching…"
+msgstr "正在启动…"
+
+#: rust/frontend/ui/labels.slint:434
+msgid "Launching {}…"
+msgstr "正在启动 {0}…"
+
+#: rust/frontend/ui/labels.slint:436
+msgid "Loading more…"
+msgstr "正在加载更多…"
+
+#: rust/frontend/ui/labels.slint:437
+msgid "Loading {} of {}…"
+msgstr "正在加载 {0} / {1}…"
+
+#: rust/frontend/ui/labels.slint:438
+msgid "Loading launchers…"
+msgstr "正在加载启动器…"
+
+#: rust/frontend/ui/labels.slint:442
+msgid "Cancelling…"
+msgstr "正在取消…"
+
+#: rust/frontend/ui/labels.slint:443
+msgid "Unlinking…"
+msgstr "正在解除绑定…"
+
+#: rust/frontend/ui/labels.slint:444
+msgid "Added to Hub"
+msgstr "已添加到 Hub"
+
+#: rust/frontend/ui/labels.slint:445
+msgid "Saved to Hub"
+msgstr "已保存到 Hub"
+
+#: rust/frontend/ui/labels.slint:446
+msgid "Removed from Hub"
+msgstr "已从 Hub 中移除"
+
+#: rust/frontend/ui/labels.slint:447
+msgid "Token written"
+msgstr "令牌已写入"
+
+#: rust/frontend/ui/labels.slint:452
+msgid "No recent games"
+msgstr "没有最近游玩的游戏"
+
+#: rust/frontend/ui/labels.slint:453
+msgid "No internet connection"
+msgstr "没有网络连接"
+
+#: rust/frontend/ui/labels.slint:454 rust/frontend/ui/settings.slint:784
+msgid "Not available"
+msgstr "不可用"
+
+#: rust/frontend/ui/labels.slint:455
+msgid "Deck not found"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:462
+msgid "not installed"
+msgstr "未安装"
+
+#: rust/frontend/ui/labels.slint:463
+msgid "unavailable"
+msgstr "不可用"
+
+#: rust/frontend/ui/labels.slint:464
+msgid "not supported"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:465
+msgid "no playlist"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:466
+msgid "nothing playing"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:467
+msgid "no tracks here"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:468
+msgid "loading"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:469
+msgid "tag limit reached"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:470
+msgid "Core did not answer"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:471
+msgid "Auto-detect readers is off"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:472
+msgid "this type cannot be found automatically"
+msgstr ""
+
+#. Core words its own confirmations; they read as Core sent them.
+#: rust/frontend/ui/labels.slint:483
+msgid "Confirm"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:484
+msgid "Quit Zaparoo Frontend?"
+msgstr "退出 Zaparoo Frontend？"
+
+#: rust/frontend/ui/labels.slint:485
+msgid "Game still running"
+msgstr "游戏仍在运行"
+
+#: rust/frontend/ui/labels.slint:486
+msgid "Quit and restart Zaparoo Frontend?"
+msgstr "退出并重新启动 Zaparoo Frontend？"
+
+#: rust/frontend/ui/labels.slint:487
+msgid "Welcome to Zaparoo Frontend"
+msgstr "欢迎使用 Zaparoo Frontend"
+
+#: rust/frontend/ui/labels.slint:488
+msgid "Update Zaparoo Core"
+msgstr "更新 Zaparoo Core"
+
+#: rust/frontend/ui/labels.slint:489
+msgid "First-time setup"
+msgstr "首次设置"
+
+#: rust/frontend/ui/labels.slint:490
+msgid "Unlink Online account?"
+msgstr "解除绑定 Online 账号？"
+
+#: rust/frontend/ui/labels.slint:491
+msgid "Log out of RetroAchievements?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:492
 msgid "Restore this backup?"
 msgstr "恢复此备份？"
 
-#: rust/frontend/ui/labels.slint:301
+#: rust/frontend/ui/labels.slint:493
+msgid "Delete this backup?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:494
 msgid "Stop update?"
 msgstr "停止更新？"
 
-#: rust/frontend/ui/labels.slint:310
+#: rust/frontend/ui/labels.slint:495
+msgid "Delete deck?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:496
+msgid "Forget controller?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:497
+msgid "Support Zaparoo"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:498
+msgid "Unpair device?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:499
+msgid "Delete profile?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:500
+msgid "Delete mapping?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:501
+msgid "This token is blank"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:510
 msgid "Are you sure you want to exit?"
 msgstr "确定要退出吗？"
 
-#: rust/frontend/ui/labels.slint:311
+#: rust/frontend/ui/labels.slint:511
 msgid "Close the running game before exiting Zaparoo Frontend."
 msgstr "退出 Zaparoo Frontend 前，请先关闭正在运行的游戏。"
 
-#: rust/frontend/ui/labels.slint:312
+#: rust/frontend/ui/labels.slint:512
 msgid "This setting needs a frontend restart to take effect."
 msgstr "此设置需要重新启动前端后才能生效。"
 
-#: rust/frontend/ui/labels.slint:313
+#: rust/frontend/ui/labels.slint:513
 msgid "This device stops backing up and syncing with your Zaparoo Online account. Local play history stays on this device."
 msgstr "此设备将停止向你的 Zaparoo Online 账号备份和同步。本地游玩记录会保留在此设备上。"
 
-#: rust/frontend/ui/labels.slint:314
+#: rust/frontend/ui/labels.slint:514
 msgid "This replaces this device's settings and data with the backup from {}. Zaparoo restarts when it finishes."
 msgstr "此设备的设置和数据将被替换为 {0} 的备份。完成后 Zaparoo 会重新启动。"
 
-#: rust/frontend/ui/labels.slint:315
+#: rust/frontend/ui/labels.slint:515
+msgid "The local backup from {} is deleted from this device. This cannot be undone."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:516
 msgid "An update is still running. Leaving this screen stops it."
 msgstr "更新仍在进行。离开此界面将停止更新。"
 
-#: rust/frontend/ui/labels.slint:316
+#: rust/frontend/ui/labels.slint:517
 msgid "Games stop earning achievements until you log in again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:318
+#: rust/frontend/ui/labels.slint:518
+msgid "{} and the list of what is in it are deleted. This cannot be undone."
+msgstr ""
+
+#. `arg` is the address tail that tells two of the same name apart.
+#: rust/frontend/ui/labels.slint:521
+msgid "{} has to be paired again before it can connect."
+msgstr ""
+
+#. `arg` is the address tail that tells two of the same name apart.
+#: rust/frontend/ui/labels.slint:521 rust/frontend/ui/settings.slint:126
+msgid "{} ({})"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:524
+msgid "{} cannot control Zaparoo until you pair it again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:525
+msgid "{} is deleted. This cannot be undone."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:529
+msgid "Its token will go back to running what's written on it."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:530
+msgid "Scanning its token will no longer start {}."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:535
+msgid "Write a game to it?"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:536
+msgid "Write {} to it, or choose another game."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:541
+msgid ""
+"Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
+"\n"
+"To replace or hide the logo, please support the project by buying Zaparoo Pro in the Zaparoo App or subscribing to Zaparoo Warp on Zaparoo Online. This device picks it up the next time it checks with Zaparoo Online."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:542
+msgid ""
+"Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
+"\n"
+"To replace or hide the logo, please support the project by buying Zaparoo Pro in the Zaparoo App or subscribing to Zaparoo Warp on Zaparoo Online, then link this device to your account."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:545
 msgid ""
 "Copyright 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.\n"
 "\n"
@@ -1432,373 +2322,583 @@ msgid ""
 "\n"
 "Contact: legal@zaparoo.com\n"
 "\n"
-"Full details available any time under Settings > About / License.\n"
+"Full details available any time under Settings > About > Version and license.\n"
 "\n"
 "Created by\n"
 "Andrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo"
 msgstr ""
-"版权所有 2026 Wizzo Pty Ltd 及 Zaparoo Project 贡献者。\n"
-"\n"
-"此免费的源码可用版本仅供个人和非商业用途使用。商业使用需要单独许可。\n"
-"\n"
-"联系方式：legal@zaparoo.com\n"
-"\n"
-"可随时在“设置 > 关于 / 许可”中查看完整信息。\n"
-"\n"
-"创作者\n"
-"Andrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo"
 
-#: rust/frontend/ui/labels.slint:321
+#: rust/frontend/ui/labels.slint:548
 msgid "This frontend needs Zaparoo Core {} or newer. You're running {}. Some features may not work until you update."
 msgstr "此前端需要 Zaparoo Core {0} 或更高版本。当前运行的是 {1}。更新前部分功能可能无法使用。"
 
-#: rust/frontend/ui/labels.slint:324
+#: rust/frontend/ui/labels.slint:551
 msgid "Start a media database update to find your games. It runs in the background, and systems appear as they are indexed."
 msgstr "开始更新媒体数据库以查找你的游戏。更新在后台运行，系统会在索引后陆续出现。"
 
-#: rust/frontend/ui/labels.slint:327
-msgid "All categories and actions are already on the Hub. To add a game or system, open its Options menu and choose \"Add to Hub\"."
-msgstr "所有类别和操作都已在 Hub 上。要添加游戏或系统，请打开其“选项”菜单并选择“添加到 Hub”。"
-
-#: rust/frontend/ui/labels.slint:336
+#: rust/frontend/ui/labels.slint:560 rust/frontend/ui/settings.slint:812
 msgid "Yes"
 msgstr "是"
 
-#: rust/frontend/ui/labels.slint:337
+#: rust/frontend/ui/labels.slint:561 rust/frontend/ui/settings.slint:813
 msgid "No"
 msgstr "否"
 
-#: rust/frontend/ui/labels.slint:341
+#: rust/frontend/ui/labels.slint:565
 msgid "I understand"
 msgstr "我明白了"
 
-#: rust/frontend/ui/labels.slint:342
+#: rust/frontend/ui/labels.slint:566
 msgid "Start media update"
 msgstr "开始媒体更新"
 
-#: rust/frontend/ui/labels.slint:349
+#: rust/frontend/ui/labels.slint:567 rust/frontend/ui/settings.slint:338
+msgid "Link account"
+msgstr "绑定账号"
+
+#: rust/frontend/ui/labels.slint:568
+msgid "Write game"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:577
 msgid "Launch failed"
 msgstr "启动失败"
 
-#: rust/frontend/ui/labels.slint:350
+#: rust/frontend/ui/labels.slint:578
 msgid "Favorite update failed"
 msgstr "收藏更新失败"
 
-#: rust/frontend/ui/labels.slint:351
+#: rust/frontend/ui/labels.slint:579
+msgid "Collection update failed"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:580
+msgid "Deck list unavailable"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:581
+msgid "Deck update failed"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:582
+msgid "Deck not created"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:583
 msgid "Visibility update failed"
 msgstr "隐藏状态更新失败"
 
-#: rust/frontend/ui/labels.slint:352
+#: rust/frontend/ui/labels.slint:584
 msgid "Media database is busy"
 msgstr "媒体数据库正忙"
 
-#: rust/frontend/ui/labels.slint:353
+#: rust/frontend/ui/labels.slint:585
 msgid "Add to Hub failed"
 msgstr "添加到 Hub 失败"
 
-#: rust/frontend/ui/labels.slint:354
+#: rust/frontend/ui/labels.slint:586
 msgid "Save to Hub failed"
 msgstr "保存到 Hub 失败"
 
-#: rust/frontend/ui/labels.slint:355
+#: rust/frontend/ui/labels.slint:587
 msgid "Media update failed"
 msgstr "媒体更新失败"
 
-#: rust/frontend/ui/labels.slint:356
+#: rust/frontend/ui/labels.slint:588
 msgid "Update metadata failed"
 msgstr "元数据更新失败"
 
-#: rust/frontend/ui/labels.slint:357
+#: rust/frontend/ui/labels.slint:589
 msgid "Source list unavailable"
 msgstr "来源列表不可用"
 
-#: rust/frontend/ui/labels.slint:358
+#: rust/frontend/ui/labels.slint:590
 msgid "Cancel failed"
 msgstr "取消失败"
 
-#: rust/frontend/ui/labels.slint:359
+#: rust/frontend/ui/labels.slint:591
 msgid "Launcher update failed"
 msgstr "启动器更改失败"
 
-#: rust/frontend/ui/labels.slint:360
-msgid "Alternate versions unavailable"
-msgstr "其他版本不可用"
-
-#: rust/frontend/ui/labels.slint:361
+#: rust/frontend/ui/labels.slint:592
 msgid "Disc list unavailable"
 msgstr "光盘列表不可用"
 
-#: rust/frontend/ui/labels.slint:362
+#: rust/frontend/ui/labels.slint:593
 msgid "Version list unavailable"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:363
+#: rust/frontend/ui/labels.slint:594
+msgid "Similar games unavailable"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:595
 msgid "QR code failed"
 msgstr "二维码生成失败"
 
-#: rust/frontend/ui/labels.slint:364
+#: rust/frontend/ui/labels.slint:596
 msgid "Token write failed"
 msgstr "令牌写入失败"
 
-#: rust/frontend/ui/labels.slint:365
+#: rust/frontend/ui/labels.slint:597
 msgid "Image picker failed"
 msgstr "图片选择器出错"
 
-#: rust/frontend/ui/labels.slint:366
+#: rust/frontend/ui/labels.slint:598
 msgid "Setting not saved"
 msgstr "设置未保存"
 
-#: rust/frontend/ui/labels.slint:367
+#: rust/frontend/ui/labels.slint:599
+msgid "Extra time not added"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:601
+msgid "Mapping not removed"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:601
+msgid "Mapping not saved"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:603
+msgid "Music control failed"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:604
 msgid "Pairing could not start"
 msgstr "无法开始配对"
 
-#: rust/frontend/ui/labels.slint:368
+#: rust/frontend/ui/labels.slint:605
+msgid "Bluetooth request failed"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:606
 msgid "Online account unavailable"
 msgstr "Online 账号不可用"
 
-#: rust/frontend/ui/labels.slint:369
+#: rust/frontend/ui/labels.slint:607
 msgid "Cloud backup failed"
 msgstr "云备份失败"
 
-#: rust/frontend/ui/labels.slint:370
+#: rust/frontend/ui/labels.slint:608
+msgid "Backup not deleted"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:609
 msgid "Config file not loaded"
 msgstr "配置文件未加载"
 
-#: rust/frontend/ui/labels.slint:371
+#: rust/frontend/ui/labels.slint:610
 msgid "Action failed"
 msgstr "操作失败"
 
-#: rust/frontend/ui/labels.slint:378
+#: rust/frontend/ui/labels.slint:617
 msgid "Could not start this item. Check Zaparoo Core and try again."
 msgstr "无法启动此项目。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:379
+#: rust/frontend/ui/labels.slint:618
 msgid "Could not start {}. Check Zaparoo Core and try again."
 msgstr "无法启动 {0}。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:384
+#: rust/frontend/ui/labels.slint:623
 msgid "Could not update this favorite. Check Zaparoo Core and try again."
 msgstr "无法更新此收藏。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:385
+#: rust/frontend/ui/labels.slint:625
+msgid "Could not update the collections of this game. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:626
+msgid "Could not update the collections of {}. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:628
+msgid "Could not load your decks. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:630
+msgid "Could not update this deck. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:631
+msgid "Could not update {}. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:634
+msgid "Could not create the deck. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:635
+msgid "Could not create {}. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:637
 msgid "Could not hide or unhide this game. Check Zaparoo Core and try again."
 msgstr "无法隐藏或取消隐藏此游戏。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:387
+#: rust/frontend/ui/labels.slint:639
 msgid "Zaparoo Core is updating the media database. Try again when it finishes."
 msgstr "Zaparoo Core 正在更新媒体数据库。请在完成后重试。"
 
-#: rust/frontend/ui/labels.slint:389
+#: rust/frontend/ui/labels.slint:641
 msgid "Could not add this item to the Hub. Check Zaparoo Core and try again."
 msgstr "无法将此项目添加到 Hub。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:390
+#: rust/frontend/ui/labels.slint:642
 msgid "Could not add {} to the Hub. Check Zaparoo Core and try again."
 msgstr "无法将 {0} 添加到 Hub。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:393
+#: rust/frontend/ui/labels.slint:645
 msgid "Could not save this search to the Hub. Check Zaparoo Core and try again."
 msgstr "无法将此搜索保存到 Hub。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:394
+#: rust/frontend/ui/labels.slint:646
 msgid "Could not save {} to the Hub. Check Zaparoo Core and try again."
 msgstr "无法将 {} 保存到 Hub。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:396
+#: rust/frontend/ui/labels.slint:648
 msgid "Could not start the media database update. Check Zaparoo Core and try again."
 msgstr "无法开始更新媒体数据库。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:397
+#: rust/frontend/ui/labels.slint:649
 msgid "Could not start updating metadata. Check Zaparoo Core and try again."
 msgstr "无法开始更新元数据。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:398
+#: rust/frontend/ui/labels.slint:650
 msgid "Could not load the list of metadata sources. Check Zaparoo Core and try again."
 msgstr "无法加载元数据来源列表。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:399
+#: rust/frontend/ui/labels.slint:651
 msgid "Could not cancel the media operation. Check Zaparoo Core and try again."
 msgstr "无法取消媒体操作。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:400
+#: rust/frontend/ui/labels.slint:652
 msgid "Could not change the launcher. Check Zaparoo Core and try again."
 msgstr "无法更改启动器。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:401
-msgid "Could not find alternate versions. Check Zaparoo Core and try again."
-msgstr "无法查找其他版本。请检查 Zaparoo Core 后重试。"
-
-#: rust/frontend/ui/labels.slint:402
+#: rust/frontend/ui/labels.slint:653
 msgid "Could not list the discs of this game. Check Zaparoo Core and try again."
 msgstr "无法列出此游戏的光盘。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:403
+#: rust/frontend/ui/labels.slint:654
 msgid "Could not list the versions of this game. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:404
+#: rust/frontend/ui/labels.slint:655
+msgid "Could not find games like this one. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:656
 msgid "Could not create the QR code for this item."
 msgstr "无法为此项目生成二维码。"
 
-#: rust/frontend/ui/labels.slint:405
+#: rust/frontend/ui/labels.slint:657
 msgid "Could not write to this token. Check that it is writable and try again."
 msgstr "无法写入此令牌。请确认令牌可写入后重试。"
 
-#: rust/frontend/ui/labels.slint:406
+#: rust/frontend/ui/labels.slint:658
 msgid "Could not open an image picker, or the image chosen could not be read."
 msgstr "无法打开图片选择器，或无法读取所选图片。"
 
-#: rust/frontend/ui/labels.slint:407
+#: rust/frontend/ui/labels.slint:659
 msgid "Could not save this setting. Try again."
 msgstr "无法保存此设置。请重试。"
 
-#: rust/frontend/ui/labels.slint:408
+#: rust/frontend/ui/labels.slint:660
+msgid "Could not add extra time. Try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:663
+msgid "Could not remove this mapping. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:664
+msgid "Could not save this mapping. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:667
+msgid "This folder has no tracks of its own."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:668
+msgid "Could not read this folder. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:669
+msgid "Could not control the music. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:671
 msgid "Core would not start a pairing. It may already have as many paired devices as it allows, or it may be running on another device."
 msgstr "Core 无法开始配对。已配对设备可能已达上限，或者 Core 运行在其他设备上。"
 
-#: rust/frontend/ui/labels.slint:409
+#: rust/frontend/ui/labels.slint:674
+msgid "Could not forget this controller. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:675
+msgid "Could not search for controllers. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:677
 msgid "Core could not reach or update your Zaparoo Online account. Check the network connection and try again."
 msgstr "Core 无法连接或更新你的 Zaparoo Online 账号。请检查网络连接后重试。"
 
-#: rust/frontend/ui/labels.slint:413
+#: rust/frontend/ui/labels.slint:681
 msgid "A backup was uploaded recently. Wait a few minutes, then try again."
 msgstr "刚刚已上传过备份。请等待几分钟后重试。"
 
-#: rust/frontend/ui/labels.slint:416
+#: rust/frontend/ui/labels.slint:684
 msgid "Your cloud backup storage is full."
 msgstr "你的云备份存储空间已满。"
 
-#: rust/frontend/ui/labels.slint:417
+#: rust/frontend/ui/labels.slint:685
 msgid "Zaparoo is busy with another backup or request. Wait for it to finish, then try again."
 msgstr "Zaparoo 正在处理其他备份或请求。请等待完成后重试。"
 
-#: rust/frontend/ui/labels.slint:418
+#: rust/frontend/ui/labels.slint:686
 msgid "Stop the game that is running, then try again."
 msgstr "请先停止正在运行的游戏，然后重试。"
 
-#: rust/frontend/ui/labels.slint:419
+#: rust/frontend/ui/labels.slint:687
 msgid "Restart Zaparoo to finish the previous restore, then try again."
 msgstr "请重新启动 Zaparoo 以完成上次恢复，然后重试。"
 
-#: rust/frontend/ui/labels.slint:420
+#: rust/frontend/ui/labels.slint:688
 msgid "This backup was made by a newer Zaparoo. Update Zaparoo, then try again."
 msgstr "此备份由更新版本的 Zaparoo 创建。请更新 Zaparoo 后重试。"
 
-#: rust/frontend/ui/labels.slint:421
+#: rust/frontend/ui/labels.slint:689
 msgid "Free some storage space on this device, then try again."
 msgstr "请释放此设备的部分存储空间后重试。"
 
-#: rust/frontend/ui/labels.slint:422
+#: rust/frontend/ui/labels.slint:690
 msgid "Could not finish the cloud backup. Check the network connection and try again."
 msgstr "无法完成云备份。请检查网络连接后重试。"
 
-#: rust/frontend/ui/labels.slint:425
+#: rust/frontend/ui/labels.slint:692
+msgid "Could not delete this backup. Check Zaparoo Core and try again."
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:694
 msgid "{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart."
 msgstr "无法读取 {}，因此正在使用默认设置，更改不会保存。请修复或删除该文件，然后重新启动。"
 
-#: rust/frontend/ui/labels.slint:426
+#: rust/frontend/ui/labels.slint:695
 msgid "The action could not be completed. Check Zaparoo Core and try again."
 msgstr "无法完成此操作。请检查 Zaparoo Core 后重试。"
 
-#: rust/frontend/ui/labels.slint:438
+#: rust/frontend/ui/labels.slint:707
 msgid "This launcher isn't installed."
 msgstr "此启动器未安装。"
 
-#: rust/frontend/ui/labels.slint:439
+#: rust/frontend/ui/labels.slint:708
 msgid "{} isn't installed."
 msgstr "{} 未安装。"
 
-#: rust/frontend/ui/labels.slint:442
+#: rust/frontend/ui/labels.slint:711
 msgid "This launcher is installed, but its entry point is missing or disabled."
 msgstr "此启动器已安装，但其入口缺失或已停用。"
 
-#: rust/frontend/ui/labels.slint:443
+#: rust/frontend/ui/labels.slint:712
 msgid "{} is installed, but its entry point is missing or disabled."
 msgstr "{} 已安装，但其入口缺失或已停用。"
 
-#: rust/frontend/ui/labels.slint:446
+#: rust/frontend/ui/labels.slint:715
 msgid "This launcher's plugin for this system isn't installed."
 msgstr "此启动器未安装用于此系统的插件。"
 
-#: rust/frontend/ui/labels.slint:447
+#: rust/frontend/ui/labels.slint:716
 msgid "{}'s plugin for this system isn't installed."
 msgstr "{} 未安装用于此系统的插件。"
 
-#: rust/frontend/ui/labels.slint:448
+#: rust/frontend/ui/labels.slint:717
 msgid "{}'s {} plugin isn't installed."
 msgstr "{0} 未安装 {1} 插件。"
 
-#: rust/frontend/ui/labels.slint:451
+#: rust/frontend/ui/labels.slint:720
 msgid "This build of the launcher can't be used for this media. A different build is needed."
 msgstr "此版本的启动器无法用于此媒体。需要使用其他版本。"
 
-#: rust/frontend/ui/labels.slint:452
+#: rust/frontend/ui/labels.slint:721
 msgid "This build of {} can't be used for this media. A different build is needed."
 msgstr "此版本的 {0} 无法用于此媒体。需要使用其他版本。"
 
-#: rust/frontend/ui/labels.slint:455
+#: rust/frontend/ui/labels.slint:724
 msgid "This launcher can't play this media."
 msgstr "此启动器无法运行此媒体。"
 
-#: rust/frontend/ui/labels.slint:456
+#: rust/frontend/ui/labels.slint:725
 msgid "{} can't play this media."
 msgstr "{} 无法运行此媒体。"
 
-#: rust/frontend/ui/labels.slint:459
+#: rust/frontend/ui/labels.slint:728
 msgid "This launcher doesn't support the requested launch options."
 msgstr "此启动器不支持所请求的启动选项。"
 
-#: rust/frontend/ui/labels.slint:460
+#: rust/frontend/ui/labels.slint:729
 msgid "{} doesn't support the requested launch options."
 msgstr "{} 不支持所请求的启动选项。"
 
-#: rust/frontend/ui/labels.slint:463
+#: rust/frontend/ui/labels.slint:732
 msgid "This launcher doesn't have the storage permission it needs."
 msgstr "此启动器没有所需的存储权限。"
 
-#: rust/frontend/ui/labels.slint:464
+#: rust/frontend/ui/labels.slint:733
 msgid "{} doesn't have the storage permission it needs."
 msgstr "{} 没有所需的存储权限。"
 
-#: rust/frontend/ui/labels.slint:467
+#: rust/frontend/ui/labels.slint:736
 msgid "This launcher can't read media from where it's stored."
 msgstr "此启动器无法从媒体的存储位置读取。"
 
-#: rust/frontend/ui/labels.slint:468
+#: rust/frontend/ui/labels.slint:737
 msgid "{} can't read media from where it's stored."
 msgstr "{} 无法从媒体的存储位置读取。"
 
-#: rust/frontend/ui/labels.slint:470
+#: rust/frontend/ui/labels.slint:739
 msgid "The storage holding this media isn't available."
 msgstr "存放此媒体的存储设备不可用。"
 
-#: rust/frontend/ui/labels.slint:471
+#: rust/frontend/ui/labels.slint:740
 msgid "This media could not be resolved or opened."
 msgstr "无法解析或打开此媒体。"
 
-#: rust/frontend/ui/labels.slint:472
+#: rust/frontend/ui/labels.slint:741
 msgid "Access to this media's folder was revoked. Re-grant it in Settings > Library."
 msgstr "此媒体所在文件夹的访问权限已被撤销。请在“设置 > 资料库”中重新授权。"
 
-#: rust/frontend/ui/labels.slint:473
+#: rust/frontend/ui/labels.slint:742
 msgid "The launcher service isn't responding."
 msgstr "启动器服务没有响应。"
 
-#: rust/frontend/ui/labels.slint:474
+#: rust/frontend/ui/labels.slint:743
 msgid "Return to Zaparoo before launching this."
 msgstr "请先返回 Zaparoo 再启动。"
 
-#: rust/frontend/ui/labels.slint:475
+#: rust/frontend/ui/labels.slint:744
 msgid "The launch was cancelled before it started."
 msgstr "启动在开始前已取消。"
 
-#: rust/frontend/ui/labels.slint:476
+#: rust/frontend/ui/labels.slint:745
 msgid "The launch was sent, but its outcome could not be confirmed."
 msgstr "启动请求已发送，但无法确认结果。"
 
-#: rust/frontend/ui/labels.slint:477
+#: rust/frontend/ui/labels.slint:746
 msgid "The system refused the launch request."
 msgstr "系统拒绝了启动请求。"
+
+#: rust/frontend/ui/music.slint:167
+msgid "Shuffle"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:168
+msgid "Previous"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:171
+msgid "Repeat"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:174 rust/frontend/ui/settings.slint:340
+msgid "All"
+msgstr "全部"
+
+#: rust/frontend/ui/music.slint:175
+msgid "One"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:176 rust/frontend/ui/music.slint:194
+#: rust/frontend/ui/settings.slint:686 rust/frontend/ui/settings.slint:792
+#: rust/frontend/ui/settings.slint:958
+msgid "Off"
+msgstr "关闭"
+
+#: rust/frontend/ui/music.slint:179
+msgid "Nothing playing"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:180
+msgid "No playlist"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:181
+msgid "Not supported"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:182
+msgid "Starting track"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:194 rust/frontend/ui/settings.slint:829
+msgid "On"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:203
+msgid "{}:"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:305
+msgid "Not playing"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:341
+msgid "Up next: {}"
+msgstr ""
+
+#: rust/frontend/ui/music.slint:505
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] ""
+
+#: rust/frontend/ui/music.slint:589
+msgid "No music found"
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:67
+msgid "Choose an admin"
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:68
+msgid "Admin PIN for {}"
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:69
+msgid "New PIN for {}"
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:70
+msgid "Enter PIN"
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:71
+msgid "PIN for {}"
+msgstr ""
+
+#. goes back to its standing hint.
+#: rust/frontend/ui/pin.slint:79
+msgid "Wrong PIN. Try again."
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:80
+msgid "Only an admin can unlock this."
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:81
+msgid "Could not check the PIN."
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:82
+msgid "Use 4 to 8 digits."
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:84
+msgid "Or scan an admin card"
+msgstr ""
+
+#: rust/frontend/ui/pin.slint:85
+msgid "Or scan a switch card"
+msgstr ""
 
 #: rust/frontend/ui/ra_login.slint:35
 msgid "Wrong username or password."
@@ -1832,1112 +2932,2376 @@ msgstr ""
 msgid "Logging in…"
 msgstr ""
 
-#: rust/frontend/ui/rename.slint:69 rust/frontend/ui/search.slint:203
+#: rust/frontend/ui/rename.slint:77
+msgid "Broker and topic"
+msgstr ""
+
+#: rust/frontend/ui/rename.slint:78
+msgid "Path"
+msgstr ""
+
+#: rust/frontend/ui/rename.slint:79 rust/frontend/ui/search.slint:205
 msgid "Name"
 msgstr "名称"
 
-#: rust/frontend/ui/search.slint:80
+#: rust/frontend/ui/search.slint:82
 msgid "Search in {}"
 msgstr "在 {} 中搜索"
 
-#: rust/frontend/ui/search.slint:85 rust/frontend/ui/search.slint:88
+#: rust/frontend/ui/search.slint:87 rust/frontend/ui/search.slint:90
 msgid "{} / {}"
 msgstr "{} / {}"
 
-#: rust/frontend/ui/search.slint:94
+#: rust/frontend/ui/search.slint:96
 msgid "Search failed"
 msgstr "搜索失败"
 
-#: rust/frontend/ui/search.slint:99
+#: rust/frontend/ui/search.slint:101
 msgid "Matches: {}+"
 msgstr "匹配：{}+"
 
-#: rust/frontend/ui/search.slint:100
+#: rust/frontend/ui/search.slint:102
 msgid "Matches: {}"
 msgstr "匹配：{}"
 
-#: rust/frontend/ui/search.slint:150
+#: rust/frontend/ui/search.slint:152
 msgid "Clear recent searches"
 msgstr "清除最近搜索"
 
-#: rust/frontend/ui/search.slint:226
+#: rust/frontend/ui/search.slint:228
 msgid "Search in"
 msgstr "搜索范围"
 
-#: rust/frontend/ui/search.slint:310
+#: rust/frontend/ui/search.slint:312
 msgid "Recent searches"
 msgstr "最近搜索"
 
-#: rust/frontend/ui/search.slint:317
+#: rust/frontend/ui/search.slint:319
 msgid "Nothing yet"
 msgstr "暂无内容"
 
-#: rust/frontend/ui/settings.slint:47
-msgid "Automatic (Recommended)"
-msgstr "自动（推荐）"
+#: rust/frontend/ui/settings.slint:69
+msgid "No animations"
+msgstr "关闭动画"
 
-#: rust/frontend/ui/settings.slint:49
-msgid "{} (Animations off)"
-msgstr "{}（关闭动画）"
+#: rust/frontend/ui/settings.slint:71
+msgid "50 Hz"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:55
+#: rust/frontend/ui/settings.slint:71
+msgid "60 Hz"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:72
+msgid "Testing"
+msgstr "测试"
+
+#: rust/frontend/ui/settings.slint:76
 msgid "Saved folder permissions: {}"
 msgstr "已保存的文件夹权限：{}"
 
-#: rust/frontend/ui/settings.slint:56
+#: rust/frontend/ui/settings.slint:77
 msgid "Choose a folder in the system picker"
 msgstr "请在系统选择器中选择文件夹"
 
-#: rust/frontend/ui/settings.slint:57
+#: rust/frontend/ui/settings.slint:78
 msgid "Folder access saved: {} total"
 msgstr "文件夹访问权限已保存：共 {0} 个"
 
-#: rust/frontend/ui/settings.slint:58
+#: rust/frontend/ui/settings.slint:79
 msgid "Canceled: {} folder permissions saved"
 msgstr "已取消：已保存 {0} 个文件夹权限"
 
-#: rust/frontend/ui/settings.slint:59 rust/frontend/ui/settings.slint:66
+#: rust/frontend/ui/settings.slint:80 rust/frontend/ui/settings.slint:87
 msgid "Read access could not be saved. Choose the folder again."
 msgstr "无法保存读取权限。请重新选择文件夹。"
 
-#: rust/frontend/ui/settings.slint:60
+#: rust/frontend/ui/settings.slint:81
 msgid "Could not open or save the folder. Try again."
 msgstr "无法打开或保存文件夹。请重试。"
 
-#: rust/frontend/ui/settings.slint:61
+#: rust/frontend/ui/settings.slint:82
 msgid "Folder access was removed. Choose the folder again."
 msgstr "文件夹访问权限已被移除。请重新选择文件夹。"
 
-#: rust/frontend/ui/settings.slint:62
+#: rust/frontend/ui/settings.slint:83
 msgid "Choose a folder to scan for installed launchers"
 msgstr "选择要扫描已安装启动器的文件夹"
 
-#: rust/frontend/ui/settings.slint:63
+#: rust/frontend/ui/settings.slint:84
 msgid "Choose the folder to scan in the system picker"
 msgstr "请在系统选择器中选择要扫描的文件夹"
 
-#: rust/frontend/ui/settings.slint:64
+#: rust/frontend/ui/settings.slint:85
 msgid "{} launchers detected"
 msgstr "检测到 {0} 个启动器"
 
-#: rust/frontend/ui/settings.slint:65
+#: rust/frontend/ui/settings.slint:86
 msgid "Canceled: {} launchers detected"
 msgstr "已取消：检测到 {0} 个启动器"
 
-#: rust/frontend/ui/settings.slint:67
+#: rust/frontend/ui/settings.slint:88
 msgid "Could not scan that folder. Try again."
 msgstr "无法扫描该文件夹。请重试。"
 
-#: rust/frontend/ui/settings.slint:68
+#: rust/frontend/ui/settings.slint:89
 msgid "Scanning for launchers is unavailable"
 msgstr "启动器扫描不可用"
 
-#: rust/frontend/ui/settings.slint:69
+#: rust/frontend/ui/settings.slint:90
 msgid "Verified: exact foreground playtime"
 msgstr "已验证：精确的前台游玩时间"
 
-#: rust/frontend/ui/settings.slint:70
+#: rust/frontend/ui/settings.slint:91
 msgid "Off: playtime cannot be verified"
 msgstr "关闭：无法验证游玩时间"
 
-#: rust/frontend/ui/settings.slint:71
+#: rust/frontend/ui/settings.slint:92
 msgid "Linked to Zaparoo Online"
 msgstr "已绑定 Zaparoo Online"
 
-#: rust/frontend/ui/settings.slint:72 rust/frontend/ui/settings.slint:381
+#: rust/frontend/ui/settings.slint:93 rust/frontend/ui/settings.slint:740
 msgid "Not linked"
 msgstr "未绑定"
 
-#: rust/frontend/ui/settings.slint:73
+#: rust/frontend/ui/settings.slint:94
 msgid "Optimizing…"
 msgstr "正在优化…"
 
-#: rust/frontend/ui/settings.slint:74
+#: rust/frontend/ui/settings.slint:95
 msgid "Paused"
 msgstr "已暂停"
 
-#: rust/frontend/ui/settings.slint:75
+#: rust/frontend/ui/settings.slint:96
 msgid "In progress…"
 msgstr "进行中…"
 
-#: rust/frontend/ui/settings.slint:76
+#: rust/frontend/ui/settings.slint:97
 msgid "{} indexed"
 msgstr "已索引 {0} 个"
 
-#: rust/frontend/ui/settings.slint:77
+#: rust/frontend/ui/settings.slint:98
 msgid "{} imported"
 msgstr "已导入 {0} 个"
 
-#: rust/frontend/ui/settings.slint:93
+#: rust/frontend/ui/settings.slint:104 rust/frontend/ui/settings.slint:132
+msgid "Pairing…"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:105
+msgid "Paired"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:106
+msgid "Connected"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:107 rust/frontend/ui/settings.slint:952
+msgid "Not connected"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:108 rust/frontend/ui/settings.slint:776
+msgid "Failed"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:114
+msgid "Wired"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:116
+msgid "Charging"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:117
+msgid "Charged"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:124
+msgid "Controller {}"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:130
+msgid "The Bluetooth adapter is off"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:131
+msgid "Could not search for controllers"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:133
+msgid "Searching for controllers…"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:139
+msgid "Connected. Options can forget it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:140
+msgid "Turn it on to connect. Options can forget it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:142
+msgid "Pairs this controller and connects it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:143
+msgid "Keep the controller in pairing mode until it connects."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:144
+msgid "Paired. Turn it on to connect."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:145
+msgid "Paired and connected."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:146
+msgid "This controller needs a PIN, which is not supported."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:147
+msgid "The Bluetooth adapter is off."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:148
+msgid "No answer. Put the controller in pairing mode and try again."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:149
+msgid "The controller refused. Put it in pairing mode and try again."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:150
+msgid "The controller went out of range. Bring it closer and try again."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:151
+msgid "Pairing failed. Put the controller in pairing mode and retry."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:158
+msgid "On MiSTer, this is the only way to switch while a game is running."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:161
+msgid "This mapping comes from a file and can only be changed there."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:164
+msgid "The last admin device can't be unpaired."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:169
+msgid "Plug in a reader, or set one up with Add a reader."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:170
+msgid "Nothing runs while this page is open."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:172
+msgid "Keep at least one region on."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:173
+msgid "Keep at least one language on."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:174
+msgid "The last admin profile can't be deleted."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:176
+msgid "The last admin profile must stay an admin."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:177
+msgid "Set a PIN first to make this profile an admin."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:179
+msgid "Admin profiles need a PIN."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:180
+msgid "Available once a game is played under a limit."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:183
+msgid "Shows a PIN to pair an app. This device appears as {}."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:201
 msgid "All {} systems"
 msgstr "所有{0}系统"
 
-#: rust/frontend/ui/settings.slint:95
+#: rust/frontend/ui/settings.slint:203
 msgid "{n} system"
 msgid_plural "{n} systems"
 msgstr[0] "{n} 个系统"
 
-#: rust/frontend/ui/settings.slint:99
+#: rust/frontend/ui/settings.slint:207
 msgid "Selected"
 msgstr "已选择"
 
-#: rust/frontend/ui/settings.slint:101
+#: rust/frontend/ui/settings.slint:209
 msgid "Loading sources…"
 msgstr "正在加载来源…"
 
 #. Setup forms.
-#: rust/frontend/ui/settings.slint:113
+#: rust/frontend/ui/settings.slint:221
 msgid "Source"
 msgstr "来源"
 
-#: rust/frontend/ui/settings.slint:114
+#: rust/frontend/ui/settings.slint:222
 msgid "Systems"
 msgstr "系统"
 
-#: rust/frontend/ui/settings.slint:115
+#: rust/frontend/ui/settings.slint:223
 msgid "Replace existing"
 msgstr "替换现有数据"
 
-#: rust/frontend/ui/settings.slint:116
+#: rust/frontend/ui/settings.slint:224
 msgid "Start update"
 msgstr "开始更新"
 
-#: rust/frontend/ui/settings.slint:117
+#: rust/frontend/ui/settings.slint:225
 msgid "Start import"
 msgstr "开始导入"
 
-#: rust/frontend/ui/settings.slint:119
-msgid "Appearance"
-msgstr "外观"
-
-#: rust/frontend/ui/settings.slint:120
-msgid "Library"
-msgstr "资料库"
-
-#: rust/frontend/ui/settings.slint:121
-msgid "Online"
-msgstr "在线"
-
-#: rust/frontend/ui/settings.slint:122
-msgid "Display"
-msgstr "显示"
-
-#: rust/frontend/ui/settings.slint:123
-msgid "Controls"
-msgstr "控制"
-
-#: rust/frontend/ui/settings.slint:125
-msgid "About"
-msgstr "关于"
-
-#: rust/frontend/ui/settings.slint:127
-msgid "Analog video"
-msgstr "模拟视频"
-
-#: rust/frontend/ui/settings.slint:128
-msgid "Maintenance"
-msgstr "维护"
-
-#: rust/frontend/ui/settings.slint:129
-msgid "Browsing"
-msgstr "浏览"
-
-#: rust/frontend/ui/settings.slint:130 rust/frontend/ui/settings.slint:175
-msgid "Account"
-msgstr "账号"
-
-#: rust/frontend/ui/settings.slint:131
-msgid "Features"
-msgstr "功能"
-
-#: rust/frontend/ui/settings.slint:132
-msgid "Backup"
-msgstr "备份"
-
-#: rust/frontend/ui/settings.slint:133
-msgid "Remote"
-msgstr "远程"
-
-#: rust/frontend/ui/settings.slint:134
-msgid "Launchers"
+#: rust/frontend/ui/settings.slint:239 rust/frontend/ui/settings.slint:409
+msgid "Reader"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:137
-msgid "Color scheme"
-msgstr "配色方案"
+#: rust/frontend/ui/settings.slint:240 rust/frontend/ui/settings.slint:371
+msgid "Add a reader"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:138
-msgid "Color intensity"
-msgstr "色彩强度"
+#: rust/frontend/ui/settings.slint:241
+msgid "Choose a port"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:139
-msgid "System logos"
-msgstr "系统标志"
+#: rust/frontend/ui/settings.slint:242
+msgid "Reader options"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:140
-msgid "Show Menu row"
-msgstr "显示菜单行"
+#: rust/frontend/ui/settings.slint:243 rust/frontend/ui/settings.slint:372
+msgid "Reader types"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:141
-msgid "Show button hints"
-msgstr "显示按键提示"
+#: rust/frontend/ui/settings.slint:244 rust/frontend/ui/settings.slint:381
+msgid "Launch guard"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:142
-msgid "Reduce motion"
-msgstr "减弱动态效果"
+#: rust/frontend/ui/settings.slint:245 rust/frontend/ui/settings.slint:386
+msgid "Mappings"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:143
+#: rust/frontend/ui/settings.slint:246 rust/frontend/ui/settings.slint:369
+msgid "Read a token"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:247
+msgid "Edit profile"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:248 rust/frontend/ui/settings.slint:431
+msgid "Playtime limits"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:249
+msgid "Preferred game versions"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:250
+msgid "Paired devices"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:251 rust/frontend/ui/settings.slint:378
+msgid "Systems that keep running"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:252 rust/frontend/ui/settings.slint:304
+msgid "Controllers"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:253 rust/frontend/ui/settings.slint:305
+msgid "Paired controllers"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:254 rust/frontend/ui/settings.slint:277
 msgid "Screensaver"
 msgstr "屏幕保护程序"
 
-#: rust/frontend/ui/settings.slint:145
-msgid "Interface resolution"
-msgstr "界面分辨率"
-
-#: rust/frontend/ui/settings.slint:146
-msgid "Interface layout"
-msgstr "界面布局"
-
-#: rust/frontend/ui/settings.slint:147
-msgid "Orientation"
-msgstr "屏幕方向"
-
-#: rust/frontend/ui/settings.slint:148
-msgid "CRT mode"
-msgstr "CRT 模式"
-
-#: rust/frontend/ui/settings.slint:149
-msgid "Video standard"
-msgstr "视频制式"
-
-#: rust/frontend/ui/settings.slint:150
-msgid "Screen position"
-msgstr "画面位置"
-
-#: rust/frontend/ui/settings.slint:154
-msgid "Clock format"
-msgstr "时钟格式"
-
-#: rust/frontend/ui/settings.slint:156
-msgid "Button style"
-msgstr "按钮样式"
-
-#: rust/frontend/ui/settings.slint:157
-msgid "Swap controller confirm/cancel"
-msgstr "互换手柄确认/取消键"
-
-#: rust/frontend/ui/settings.slint:158
-msgid "Swap controller options/menu"
-msgstr "互换手柄选项/菜单键"
-
-#: rust/frontend/ui/settings.slint:159
-msgid "Mouse support"
-msgstr "鼠标支持"
-
-#: rust/frontend/ui/settings.slint:161
-msgid "Add game folder…"
-msgstr "添加游戏文件夹…"
-
-#: rust/frontend/ui/settings.slint:162
-msgid "Detect launchers…"
-msgstr "检测启动器…"
-
-#: rust/frontend/ui/settings.slint:163
-msgid "Verify playtime…"
-msgstr "验证游玩时间…"
-
-#: rust/frontend/ui/settings.slint:166
-msgid "Systems layout"
-msgstr "系统布局"
-
-#: rust/frontend/ui/settings.slint:167
-msgid "Games layout"
-msgstr "游戏布局"
-
-#: rust/frontend/ui/settings.slint:168
-msgid "Preferred artwork"
-msgstr "首选图片"
-
-#: rust/frontend/ui/settings.slint:169
-msgid "Show hidden items"
-msgstr "显示已隐藏项目"
-
-#: rust/frontend/ui/settings.slint:170
-msgid "Show original filenames"
-msgstr "显示原始文件名"
-
-#: rust/frontend/ui/settings.slint:171
-msgid "Show tags"
-msgstr "显示标签"
-
-#: rust/frontend/ui/settings.slint:172
-msgid "Left and Right in lists"
-msgstr "列表中的左右键"
-
-#: rust/frontend/ui/settings.slint:176
-msgid "Log in…"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:177 rust/frontend/ui/settings.slint:295
-msgid "Log out"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:178
-msgid "RetroAchievements launchers"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:179
-msgid "Install RetroAchievements with Update All"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:180
-msgid "Hardcore mode"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:181
-msgid "Progress popups"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:182
-msgid "Challenge popups"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:183
-msgid "Leaderboard popups"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:184
-msgid "Popup position"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:185
-msgid "Achievement list shortcut"
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:187
-msgid "Online features are not available for this client"
-msgstr "此客户端不支持在线功能"
-
-#: rust/frontend/ui/settings.slint:188 rust/frontend/ui/settings.slint:199
-msgid "Status"
-msgstr "状态"
-
-#: rust/frontend/ui/settings.slint:189
-msgid "Warp"
-msgstr "Warp"
-
-#: rust/frontend/ui/settings.slint:190
-msgid "Link account"
-msgstr "绑定账号"
-
-#: rust/frontend/ui/settings.slint:191
-msgid "Unlink account"
-msgstr "解除账号绑定"
-
-#: rust/frontend/ui/settings.slint:192
-msgid "All"
-msgstr "全部"
-
-#: rust/frontend/ui/settings.slint:193
-msgid "Sync play history"
-msgstr "同步游玩记录"
-
-#: rust/frontend/ui/settings.slint:194
-msgid "Remote control"
-msgstr "远程控制"
-
-#: rust/frontend/ui/settings.slint:195
-msgid "Library sync"
-msgstr "资料库同步"
-
-#: rust/frontend/ui/settings.slint:196
-msgid "Cloud backup"
-msgstr "云备份"
-
-#: rust/frontend/ui/settings.slint:197
-msgid "Schedule"
-msgstr "计划"
-
-#: rust/frontend/ui/settings.slint:198
-msgid "Manage backups"
-msgstr "管理备份"
-
-#: rust/frontend/ui/settings.slint:200
-msgid "Activity"
-msgstr "活动记录"
-
-#: rust/frontend/ui/settings.slint:205
-msgid "Debug logging"
-msgstr "调试日志"
-
-#: rust/frontend/ui/settings.slint:206 rust/frontend/ui/setup.slint:319
-msgid "Upload log file"
-msgstr "上传日志文件"
-
-#: rust/frontend/ui/settings.slint:216
-msgid "Link your Zaparoo Online account first."
-msgstr "请先绑定 Zaparoo Online 账号。"
-
-#: rust/frontend/ui/settings.slint:219
-msgid "Wait for the metadata update to finish."
-msgstr "请等待元数据更新完成。"
-
-#: rust/frontend/ui/settings.slint:220
-msgid "Wait for the media database update to finish."
-msgstr "请等待媒体数据库更新完成。"
-
-#: rust/frontend/ui/settings.slint:221
-msgid "Install RetroAchievements with Update All first."
-msgstr ""
-
-#: rust/frontend/ui/settings.slint:225
-msgid "Choose a folder containing system folders, then use Update media database to scan."
-msgstr "选择包含各系统文件夹的文件夹，然后用“更新媒体数据库”扫描。"
-
-#: rust/frontend/ui/settings.slint:226
-msgid "Scans a folder you choose for launchers already installed."
-msgstr "在你选择的文件夹中扫描已安装的启动器。"
-
-#: rust/frontend/ui/settings.slint:227
-msgid "Allow exact game time in system settings. Optional."
-msgstr "在系统设置中允许精确统计游戏时间。可选。"
-
-#: rust/frontend/ui/settings.slint:228
-msgid "Changes colors across screens, including text and highlights."
-msgstr "更改所有界面的颜色，包括文字和高亮。"
-
-#: rust/frontend/ui/settings.slint:229
-msgid "Controls how strongly accent colors tint tiles and backgrounds."
-msgstr "控制强调色对磁贴和背景的着色强度。"
-
-#: rust/frontend/ui/settings.slint:230
-msgid "Shows system logos in original colors or tinted to match colors."
-msgstr "以原色显示系统标志，或按配色着色。"
-
-#: rust/frontend/ui/settings.slint:231
-msgid "Shows page actions as a row. Off, the Menu button lists them."
-msgstr "以一行显示页面操作。关闭后，菜单按钮会以列表显示它们。"
-
-#: rust/frontend/ui/settings.slint:232
-msgid "Shows button hints along the bottom. Off, screens use the space."
-msgstr "在底部显示按键提示。关闭后，界面会使用这块空间。"
-
-#: rust/frontend/ui/settings.slint:233
-msgid "Turns off animation throughout the interface."
-msgstr "关闭整个界面的动画。"
-
-#: rust/frontend/ui/settings.slint:234
-msgid "Sets idle time before the screensaver starts. Off disables it."
-msgstr "设置启动屏幕保护程序前的闲置时间。“关闭”表示停用。"
-
-#: rust/frontend/ui/settings.slint:235
-msgid "The resolution the interface renders at. Restarts the frontend."
-msgstr "界面的渲染分辨率。会重新启动前端。"
-
-#: rust/frontend/ui/settings.slint:236
-msgid "Adjusts layout density for standard and handheld screens."
-msgstr "为标准屏幕或掌机屏幕调整布局密度。"
-
-#: rust/frontend/ui/settings.slint:237
-msgid "Rotates the interface for a sideways screen or tate cabinet."
-msgstr "旋转界面，适配侧放的屏幕或竖屏街机。"
-
-#: rust/frontend/ui/settings.slint:238
-msgid "Outputs 15 kHz analog video through MiSTer. Restarts frontend."
-msgstr "通过 MiSTer 输出 15 kHz 模拟视频。会重新启动前端。"
-
-#: rust/frontend/ui/settings.slint:239
-msgid "Matches analog output to NTSC or PAL. Restarts the frontend."
-msgstr "将模拟输出设为 NTSC 或 PAL。会重新启动前端。"
-
-#: rust/frontend/ui/settings.slint:240
-msgid "Opens a test pattern to set analog picture position and width."
-msgstr "打开测试图，调整模拟画面的位置和宽度。"
-
-#: rust/frontend/ui/settings.slint:241
-msgid "The language used for interface text. Restarts the frontend."
-msgstr "界面文字使用的语言。会重新启动前端。"
-
-#: rust/frontend/ui/settings.slint:242
-msgid "Selects regional system and game names, such as Mega Drive."
-msgstr "选择系统和游戏的地区名称，例如 Mega Drive。"
-
-#: rust/frontend/ui/settings.slint:243
-msgid "12-hour or 24-hour time in the top bar."
-msgstr "顶栏时间使用 12 小时制或 24 小时制。"
-
-#: rust/frontend/ui/settings.slint:244
-msgid "Matches on-screen prompt icons to your controller."
-msgstr "让屏幕上的按键提示图标与你的手柄一致。"
-
-#: rust/frontend/ui/settings.slint:245
-msgid "Flips which controller button accepts and which cancels."
-msgstr "互换手柄上的确认键和取消键。"
-
-#: rust/frontend/ui/settings.slint:246
-msgid "Swaps which controller button opens Options and Menu."
-msgstr "互换手柄上打开“选项”和“菜单”的按键。"
-
-#: rust/frontend/ui/settings.slint:247
-msgid "Lets a mouse click tiles and menu rows."
-msgstr "允许用鼠标点击磁贴和菜单项。"
-
-#: rust/frontend/ui/settings.slint:248
-msgid "Rescans game folders for added or removed files. Choose systems."
-msgstr "重新扫描游戏文件夹中新增或删除的文件。可选择系统。"
-
-#: rust/frontend/ui/settings.slint:249
-msgid "Adds artwork and details from the sources Core offers."
-msgstr "从 Core 提供的来源添加图片和详情。"
-
-#: rust/frontend/ui/settings.slint:250
-msgid "Shows systems as a cover grid or a list with details."
-msgstr "以封面网格或带详情的列表显示系统。"
-
-#: rust/frontend/ui/settings.slint:251
-msgid "Sets grid or list layout for Games, Favorites, and Recents."
-msgstr "为游戏、收藏和最近游玩设置网格或列表布局。"
-
-#: rust/frontend/ui/settings.slint:252
-msgid "Prefers an artwork type when games have multiple images."
-msgstr "游戏有多张图片时优先使用的图片类型。"
-
-#: rust/frontend/ui/settings.slint:253
-msgid "Shows hidden items so they can be unhidden."
-msgstr "显示已隐藏的项目，以便取消隐藏。"
-
-#: rust/frontend/ui/settings.slint:254
-msgid "Shows real filenames instead of cleaned-up display titles."
-msgstr "显示真实文件名，而不是整理后的标题。"
-
-#: rust/frontend/ui/settings.slint:255
-msgid "Shows region, revision, and disc tags after game names."
-msgstr "在游戏名称后显示地区、版本和光盘标签。"
-
 #: rust/frontend/ui/settings.slint:256
-msgid "Turns the page or changes the image in the detailed list."
-msgstr "在详细列表中翻页或切换图片。"
+msgid "Analog video"
+msgstr "模拟视频"
 
 #: rust/frontend/ui/settings.slint:257
-msgid "Launchers and groups tried first on every system."
-msgstr ""
+msgid "Maintenance"
+msgstr "维护"
 
 #: rust/frontend/ui/settings.slint:258
-msgid "Saves your RetroAchievements login on this MiSTer."
-msgstr ""
+msgid "Account"
+msgstr "账号"
 
 #: rust/frontend/ui/settings.slint:259
-msgid "Removes your RetroAchievements login from this MiSTer."
-msgstr ""
+msgid "Features"
+msgstr "功能"
 
 #: rust/frontend/ui/settings.slint:260
-msgid "Uses RetroAchievements launchers where a system has one."
-msgstr ""
+msgid "Backup"
+msgstr "备份"
 
 #: rust/frontend/ui/settings.slint:261
-msgid "Earns hardcore unlocks. Turns off save states and cheats."
-msgstr ""
+msgid "Remote"
+msgstr "远程"
 
 #: rust/frontend/ui/settings.slint:262
-msgid "Shows progress toward an achievement while you play."
+msgid "Launchers"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:263
-msgid "Shows when a timed or conditional challenge starts."
+msgid "Setup"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:264
-msgid "Shows leaderboard attempts and submitted scores."
+msgid "Gameplay"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:265
-msgid "Where achievement popups appear on screen."
+msgid "Popups"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:266
-msgid "Hold Y and press Menu in a game to see its achievements."
+msgid "Background"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:267
-msgid "Connects this device to your Zaparoo Online account with a code."
-msgstr "通过代码将此设备绑定到你的 Zaparoo Online 账号。"
-
 #: rust/frontend/ui/settings.slint:268
-msgid "Removes this device's Zaparoo Online account credentials."
-msgstr "移除此设备上的 Zaparoo Online 账号凭据。"
+msgid "Color scheme"
+msgstr "配色方案"
 
 #: rust/frontend/ui/settings.slint:269
-msgid "Turns every online feature on or off. Each can still be changed on its own."
-msgstr "开启或关闭所有在线功能。各项功能仍可单独更改。"
+msgid "Color intensity"
+msgstr "色彩强度"
 
-#: rust/frontend/ui/settings.slint:270
-msgid "Uploads verified playtime to your account. Estimates stay local."
-msgstr "将已验证的游玩时间上传到你的账号。估算值仅保留在本地。"
+#: rust/frontend/ui/settings.slint:270 rust/frontend/ui/settings.slint:1052
+msgid "System logos"
+msgstr "系统标志"
 
 #: rust/frontend/ui/settings.slint:271
-msgid "Allows your linked Zaparoo Online account to send approved commands to this device."
-msgstr "允许已绑定的 Zaparoo Online 账号向此设备发送经批准的命令。"
+msgid "Show Menu row"
+msgstr "显示菜单行"
 
 #: rust/frontend/ui/settings.slint:272
-msgid "Syncs your game list, favorites, likes and decks with your linked Zaparoo Online account."
-msgstr "将游戏列表、收藏、喜欢和卡组与已绑定的 Zaparoo Online 账号同步。"
+msgid "Show button hints"
+msgstr "显示按键提示"
 
 #: rust/frontend/ui/settings.slint:273
-msgid "Backs up this device to the cloud on a schedule."
-msgstr "按计划将此设备备份到云端。"
+msgid "Top bar logo"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:274
-msgid "How often automatic cloud backup runs."
-msgstr "自动云备份的运行频率。"
+msgid "Logo image"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:275
-msgid "Back up now, view and restore cloud backup snapshots."
-msgstr "立即备份，查看和恢复云备份快照。"
+msgid "Reduce motion"
+msgstr "减弱动态效果"
 
 #: rust/frontend/ui/settings.slint:276
-msgid "See what a linked account's remote commands have done on this device."
-msgstr "查看已绑定账号的远程命令在此设备上执行过的操作。"
-
-#: rust/frontend/ui/settings.slint:277
-msgid "Shows a PIN for pairing a new device with Core."
-msgstr "显示用于将新设备与 Core 配对的 PIN。"
+msgid "Choose profile at startup"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:278
-msgid "Version, build date, license terms, and contributors."
-msgstr "版本、构建日期、许可条款和贡献者。"
+msgid "Start after"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:279
-msgid "Shows a code for opening the Frontend guide on your phone."
-msgstr "显示二维码，用手机打开 Frontend 指南。"
+msgid "Style"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:280
-msgid "Adds troubleshooting detail to logs. Restarts the frontend."
-msgstr "在日志中加入故障排查详情。会重新启动前端。"
+#: rust/frontend/ui/settings.slint:280 rust/frontend/ui/settings.slint:1064
+msgid "Bouncing"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:281
-msgid "Uploads the log and provides a link for problem reports."
-msgstr "上传日志并提供用于报告问题的链接。"
+msgid "Background image"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:283
+msgid "Game background"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:284
+msgid "Blur"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:285
+msgid "Dimming"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:286
+msgid "Card style"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:288
-msgid "Configure"
-msgstr "配置"
+msgid "Interface resolution"
+msgstr "界面分辨率"
 
 #: rust/frontend/ui/settings.slint:289
-msgid "Upload"
-msgstr "上传"
+msgid "Interface layout"
+msgstr "界面布局"
 
 #: rust/frontend/ui/settings.slint:290
-msgid "Detect"
-msgstr "检测"
+msgid "Orientation"
+msgstr "屏幕方向"
 
 #: rust/frontend/ui/settings.slint:291
-msgid "Pair"
-msgstr "配对"
+msgid "CRT mode"
+msgstr "CRT 模式"
 
 #: rust/frontend/ui/settings.slint:292
-msgid "Link"
-msgstr "绑定"
+msgid "Video standard"
+msgstr "视频制式"
 
 #: rust/frontend/ui/settings.slint:293
-msgid "Unlink"
-msgstr "解除绑定"
+msgid "Screen position"
+msgstr "画面位置"
 
-#: rust/frontend/ui/settings.slint:301 rust/frontend/ui/settings.slint:318
-#: rust/frontend/ui/settings.slint:329 rust/frontend/ui/settings.slint:459
-msgid "Automatic"
-msgstr "自动"
+#: rust/frontend/ui/settings.slint:297
+msgid "MiSTer names.txt"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:298
+msgid "Clock format"
+msgstr "时钟格式"
+
+#: rust/frontend/ui/settings.slint:300
+msgid "Button style"
+msgstr "按钮样式"
+
+#: rust/frontend/ui/settings.slint:301
+msgid "Swap confirm and cancel"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:302
-msgid "{} × {}"
-msgstr "{} × {}"
+msgid "Swap Options and Menu"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:303
+msgid "Mouse support"
+msgstr "鼠标支持"
+
+#: rust/frontend/ui/settings.slint:306
+msgid "No paired controllers"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:308
+msgid "Add game folder…"
+msgstr "添加游戏文件夹…"
 
 #: rust/frontend/ui/settings.slint:309
-msgid "Change image"
-msgstr "切换图片"
+msgid "Detect launchers…"
+msgstr "检测启动器…"
 
 #: rust/frontend/ui/settings.slint:310
-msgid "Change page"
-msgstr "翻页"
+msgid "Verify playtime…"
+msgstr "验证游玩时间…"
+
+#: rust/frontend/ui/settings.slint:311
+msgid "Update media database…"
+msgstr "更新媒体数据库…"
+
+#: rust/frontend/ui/settings.slint:312
+msgid "Update metadata…"
+msgstr "更新元数据…"
 
 #: rust/frontend/ui/settings.slint:313
-msgid "Style A"
-msgstr "样式 A"
+msgid "Systems layout"
+msgstr "系统布局"
 
 #: rust/frontend/ui/settings.slint:314
-msgid "Style B"
-msgstr "样式 B"
-
-#: rust/frontend/ui/settings.slint:315
-msgid "Style C"
-msgstr "样式 C"
+msgid "Games layout"
+msgstr "游戏布局"
 
 #: rust/frontend/ui/settings.slint:316
-msgid "Style D"
-msgstr "样式 D"
+msgid "Show hidden items"
+msgstr "显示已隐藏项目"
 
 #: rust/frontend/ui/settings.slint:317
-msgid "Style E"
-msgstr "样式 E"
+msgid "Show original filenames"
+msgstr "显示原始文件名"
 
-#: rust/frontend/ui/settings.slint:321
-msgid "12-hour"
-msgstr "12 小时制"
+#: rust/frontend/ui/settings.slint:318
+msgid "Show tags"
+msgstr "显示标签"
 
-#: rust/frontend/ui/settings.slint:322
-msgid "24-hour"
-msgstr "24 小时制"
+#: rust/frontend/ui/settings.slint:319
+msgid "Left and Right in lists"
+msgstr "列表中的左右键"
 
-#: rust/frontend/ui/settings.slint:326
-msgid "Americas"
-msgstr "美洲"
+#: rust/frontend/ui/settings.slint:322 rust/frontend/ui/settings.slint:326
+#: rust/frontend/ui/settings.slint:353
+msgid "Status"
+msgstr "状态"
+
+#: rust/frontend/ui/settings.slint:323
+msgid "Log in…"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:324
+msgid "Log out…"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:325
+msgid "RetroAchievements launchers"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:327
-msgid "Europe"
-msgstr "欧洲"
+msgid "Skipped systems"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:328
-msgid "Japan"
-msgstr "日本"
+msgid "Hardcore mode"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:329
+msgid "Progress popups"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:330
+msgid "Challenge popups"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:331
+msgid "Leaderboard popups"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:332
-msgid "Standard"
-msgstr "标准"
+msgid "Popup position"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:333
-msgid "Handheld"
-msgstr "掌机"
+msgid "Achievement list shortcut"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:334
-msgid "Device default"
-msgstr "设备默认"
+#: rust/frontend/ui/settings.slint:335
+msgid "Online is not available right now"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:337
-msgid "Rotated CW"
-msgstr "顺时针旋转"
-
-#: rust/frontend/ui/settings.slint:338
-msgid "Rotated CCW"
-msgstr "逆时针旋转"
+msgid "Warp"
+msgstr "Warp"
 
 #: rust/frontend/ui/settings.slint:339
-msgid "Horizontal"
-msgstr "横向"
+msgid "Unlink account…"
+msgstr "解除账号绑定…"
+
+#: rust/frontend/ui/settings.slint:341
+msgid "Sync play history"
+msgstr "同步游玩记录"
 
 #: rust/frontend/ui/settings.slint:342
-msgid "Detailed list view"
-msgstr "详细列表视图"
+msgid "Remote control"
+msgstr "远程控制"
 
 #: rust/frontend/ui/settings.slint:343
-msgid "Text only"
-msgstr "仅文本"
+msgid "Library sync"
+msgstr "资料库同步"
 
 #: rust/frontend/ui/settings.slint:344
-msgid "Grid view"
-msgstr "网格视图"
+msgid "Cloud backup"
+msgstr "云备份"
+
+#: rust/frontend/ui/settings.slint:345
+msgid "Schedule"
+msgstr "计划"
+
+#: rust/frontend/ui/settings.slint:346
+msgid "Auto backup"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:347
-msgid "Full color"
-msgstr "全彩"
+msgid "Manage backups"
+msgstr "管理备份"
 
-#: rust/frontend/ui/settings.slint:348
-msgid "Tinted"
-msgstr "着色"
+#: rust/frontend/ui/settings.slint:349
+msgid "Running now"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:350
+msgid "Protection"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:351
-msgid "Vivid"
-msgstr "鲜艳"
+msgid "Recovery points"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:352
-msgid "Subtle"
-msgstr "柔和"
+msgid "Last attempt"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:355
-msgid "PAL (50 Hz)"
-msgstr "PAL (50 Hz)"
+#: rust/frontend/ui/settings.slint:354
+msgid "Activity"
+msgstr "活动记录"
 
-#: rust/frontend/ui/settings.slint:356
-msgid "480i (60 Hz)"
-msgstr "480i (60 Hz)"
+#: rust/frontend/ui/settings.slint:360
+msgid "Debug logging"
+msgstr "调试日志"
 
-#: rust/frontend/ui/settings.slint:357
-msgid "NTSC (60 Hz)"
-msgstr "NTSC (60 Hz)"
+#: rust/frontend/ui/settings.slint:361 rust/frontend/ui/setup.slint:307
+msgid "Upload log file"
+msgstr "上传日志文件"
+
+#: rust/frontend/ui/settings.slint:362
+msgid "Require encryption"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:363
+msgid "Error reporting"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:364
-msgid "Daily"
-msgstr "每天"
-
-#: rust/frontend/ui/settings.slint:365
-msgid "Weekly"
-msgstr "每周"
+msgid "No paired devices"
+msgstr ""
 
 #: rust/frontend/ui/settings.slint:366
-msgid "Manual"
-msgstr "手动"
+msgid "Connected readers"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:369
-msgid "Center"
+#: rust/frontend/ui/settings.slint:367
+msgid "Scanning"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:368
+msgid "During play"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:370
-msgid "Right"
+msgid "No readers connected"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:371
-msgid "Left"
+#: rust/frontend/ui/settings.slint:373
+msgid "Displays"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:374
-msgid "Logged in"
+msgid "Auto-detect readers"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:375
-msgid "Not logged in"
+msgid "Reader type"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:376 rust/frontend/ui/settings.slint:396
+msgid "Scan mode"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:377
+msgid "Wait before exiting"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:379
+msgid "Ignore tokens already on a reader"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:380
+msgid "Scan sound"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:382
+msgid "Ask before switching games"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:383
+msgid "Time to answer"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:384
+msgid "Wait before the second tap"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:385
+msgid "Tap again to switch"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:387
+msgid "No mappings"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:388
+msgid "No ports found"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:389 rust/frontend/ui/settings.slint:393
+msgid "Type"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:390
+msgid "Connection"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:391
+msgid "Identify discs by"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:392
+msgid "Add reader"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:394
+msgid "Port"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:395
+msgid "Can write tokens"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:397
+msgid "Problem"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:398
+msgid "Remove reader"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:399
+msgid "Stop detecting this type"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:403
+msgid "Token"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:404
+msgid "When scanned"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:406
+msgid "ID"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:408
+msgid "Text"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:410
+msgid "Launches"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:411
+msgid "Mapping"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:412
+msgid "Launch"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:413
+msgid "Write a game"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:414
+msgid "Map to a game"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:415
+msgid "Remove mapping"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:417
+msgid "No profiles"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:418
+msgid "Use the shared profile"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:419
+msgid "Manage"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:422
+msgid "PIN"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:423
+msgid "Remove PIN"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:424
+msgid "Role"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:425
+msgid "Limits"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:426
+msgid "Limits for this profile"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:427 rust/frontend/ui/settings.slint:432
+msgid "Daily limit"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:428 rust/frontend/ui/settings.slint:433
+msgid "Session limit"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:429
+msgid "Write switch card"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:430
+msgid "Delete profile"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:434
+msgid "Extra time"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:435
+msgid "Require a profile before launching"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:437
+msgid "Preferences"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:438
+msgid "Regions"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:439
+msgid "Languages"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:450
+msgid "Choose a Daily or Weekly schedule first."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:455
+msgid "Link your Zaparoo Online account first."
+msgstr "请先绑定 Zaparoo Online 账号。"
+
+#: rust/frontend/ui/settings.slint:458
+msgid "Wait for the metadata update to finish."
+msgstr "请等待元数据更新完成。"
+
+#: rust/frontend/ui/settings.slint:459
+msgid "Wait for the media database update to finish."
+msgstr "请等待媒体数据库更新完成。"
+
+#: rust/frontend/ui/settings.slint:460
+msgid "Install RetroAchievements with Update All first."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:464
+msgid "Adds a folder of system folders. Update media database scans it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:465
+msgid "Scans a folder you choose for launchers already installed."
+msgstr "在你选择的文件夹中扫描已安装的启动器。"
+
+#: rust/frontend/ui/settings.slint:466
+msgid "Allows exact game time in system settings. Optional."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:467
+msgid "Changes colors across screens, including text and highlights."
+msgstr "更改所有界面的颜色，包括文字和高亮。"
+
+#: rust/frontend/ui/settings.slint:468
+msgid "Controls how strongly accent colors tint tiles and backgrounds."
+msgstr "控制强调色对磁贴和背景的着色强度。"
+
+#: rust/frontend/ui/settings.slint:469
+msgid "Shows system logos in original colors or tinted to match colors."
+msgstr "以原色显示系统标志，或按配色着色。"
+
+#: rust/frontend/ui/settings.slint:470
+msgid "Shows page actions as a row. Off, the Menu button lists them."
+msgstr "以一行显示页面操作。关闭后，菜单按钮会以列表显示它们。"
+
+#: rust/frontend/ui/settings.slint:471
+msgid "Shows button hints along the bottom. Off, screens use the space."
+msgstr "在底部显示按键提示。关闭后，界面会使用这块空间。"
+
+#: rust/frontend/ui/settings.slint:472
+msgid "Replaces or hides the Zaparoo logo in the top bar."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:473
+msgid "Picks the image shown in place of the Zaparoo logo."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:474
+msgid "Turns off animation throughout the interface."
+msgstr "关闭整个界面的动画。"
+
+#: rust/frontend/ui/settings.slint:475
+msgid "Asks who is playing at startup, not after each game."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:476
+msgid "Sets when the screensaver starts and what it shows."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:477
+msgid "Sets idle time before the screensaver starts. Off disables it."
+msgstr "设置启动屏幕保护程序前的闲置时间。“关闭”表示停用。"
+
+#: rust/frontend/ui/settings.slint:478
+msgid "Picks what plays while the screensaver is on."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:479
+msgid "Picks what bounces around the screen."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:480
+msgid "Shows an image, or a random one from a folder, behind screens."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:481
+msgid "Picks the image, or a folder to show a random one from."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:482
+msgid "Shows the focused game's art behind game lists."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:483
+msgid "Softens the background image."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:484
+msgid "Darkens the background so text stays readable."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:485
+msgid "Sets whether cards are solid or show the background through."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:486
+msgid "Sets the interface's render resolution. Restarts the frontend."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:487
+msgid "Adjusts layout density for standard and handheld screens."
+msgstr "为标准屏幕或掌机屏幕调整布局密度。"
+
+#: rust/frontend/ui/settings.slint:488
+msgid "Rotates the interface for a sideways screen or tate cabinet."
+msgstr "旋转界面，适配侧放的屏幕或竖屏街机。"
+
+#: rust/frontend/ui/settings.slint:489
+msgid "Outputs 15 kHz analog video. Restarts the frontend."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:490
+msgid "Matches analog output to NTSC or PAL. Restarts the frontend."
+msgstr "将模拟输出设为 NTSC 或 PAL。会重新启动前端。"
+
+#: rust/frontend/ui/settings.slint:491
+msgid "Opens a test pattern to set analog picture position and width."
+msgstr "打开测试图，调整模拟画面的位置和宽度。"
+
+#: rust/frontend/ui/settings.slint:492
+msgid "Sets the language of interface text. Restarts the frontend."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:493
+msgid "Selects regional system and game names, such as Mega Drive."
+msgstr "选择系统和游戏的地区名称，例如 Mega Drive。"
+
+#: rust/frontend/ui/settings.slint:494
+msgid "Uses system names from /media/fat/names.txt where it has one."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:495
+msgid "Shows 12-hour or 24-hour time in the top bar."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:496
+msgid "Matches on-screen prompt icons to your controller."
+msgstr "让屏幕上的按键提示图标与你的手柄一致。"
+
+#: rust/frontend/ui/settings.slint:497
+msgid "Flips which controller button accepts and which cancels."
+msgstr "互换手柄上的确认键和取消键。"
+
+#: rust/frontend/ui/settings.slint:498
+msgid "Swaps which controller button opens Options and Menu."
+msgstr "互换手柄上打开“选项”和“菜单”的按键。"
+
+#: rust/frontend/ui/settings.slint:499
+msgid "Lets a mouse click tiles and menu rows."
+msgstr "允许用鼠标点击磁贴和菜单项。"
+
+#: rust/frontend/ui/settings.slint:500
+msgid "Shows connected controllers and pairs new Bluetooth ones."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:501
+msgid "Lists every paired controller. Options can forget one."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:502
+msgid "Rescans game folders for added or removed files."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:503
+msgid "Adds artwork and details from the sources Core offers."
+msgstr "从 Core 提供的来源添加图片和详情。"
+
+#: rust/frontend/ui/settings.slint:504
+msgid "Shows systems as a grid, a detailed list, or plain text."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:505
+msgid "Shows game lists as a grid, a detailed list, or plain text."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:506
+msgid "Prefers an artwork type when games have multiple images."
+msgstr "游戏有多张图片时优先使用的图片类型。"
+
+#: rust/frontend/ui/settings.slint:507
+msgid "Shows hidden items so they can be unhidden."
+msgstr "显示已隐藏的项目，以便取消隐藏。"
+
+#: rust/frontend/ui/settings.slint:508
+msgid "Shows real filenames instead of cleaned-up display titles."
+msgstr "显示真实文件名，而不是整理后的标题。"
+
+#: rust/frontend/ui/settings.slint:509
+msgid "Shows region, revision, and disc tags after game names."
+msgstr "在游戏名称后显示地区、版本和光盘标签。"
+
+#: rust/frontend/ui/settings.slint:510
+msgid "Turns the page or changes the image in the detailed list."
+msgstr "在详细列表中翻页或切换图片。"
+
+#: rust/frontend/ui/settings.slint:511
+msgid "Sets the launchers and groups tried first on every system."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:512
+msgid "Saves your RetroAchievements login on this MiSTer."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:513
+msgid "Removes your RetroAchievements login from this MiSTer."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:514
+msgid "Uses RetroAchievements launchers where a system has one."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:515
+msgid "Install RetroAchievements with Update All."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:516
+msgid "Their own default launcher wins. Change it from Systems."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:517
+msgid "Earns hardcore unlocks. Turns off save states and cheats."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:518
+msgid "Shows progress toward an achievement while you play."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:519
+msgid "Shows when a timed or conditional challenge starts."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:520
+msgid "Shows leaderboard attempts and submitted scores."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:521
+msgid "Sets where achievement popups appear on screen."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:522
+msgid "Shows a game's achievements when you hold Y and press Menu."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:523
+msgid "Connects this device to your Zaparoo Online account with a code."
+msgstr "通过代码将此设备绑定到你的 Zaparoo Online 账号。"
+
+#: rust/frontend/ui/settings.slint:524
+msgid "Removes this device's Zaparoo Online account credentials."
+msgstr "移除此设备上的 Zaparoo Online 账号凭据。"
+
+#: rust/frontend/ui/settings.slint:525
+msgid "Turns every online feature on or off at once."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:526
+msgid "Uploads verified playtime to your account. Estimates stay local."
+msgstr "将已验证的游玩时间上传到你的账号。估算值仅保留在本地。"
+
+#: rust/frontend/ui/settings.slint:527
+msgid "Lets your Online account send approved commands here."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:528
+msgid "Syncs your games and collections with your Online account."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:529
+msgid "Backs up this device to the cloud on a schedule."
+msgstr "按计划将此设备备份到云端。"
+
+#: rust/frontend/ui/settings.slint:530
+msgid "Sets how often automatic cloud backup runs."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:531
+msgid "Backs up your saves every time you finish playing."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:532
+msgid "Backs up now, or lists cloud backups to restore."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:533
+msgid "Lists the backups saved on this device, to check or delete."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:534
+msgid "Shows what remote commands have done on this device."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:535
+msgid "Shows a PIN to pair an app."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:536
+msgid "Shows the version, build date, license terms, and contributors."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:537
+msgid "Shows licenses for the fonts, artwork, and software used."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:538
+msgid "Shows a code for opening the Frontend guide on your phone."
+msgstr "显示二维码，用手机打开 Frontend 指南。"
+
+#: rust/frontend/ui/settings.slint:539
+msgid "Adds troubleshooting detail to the logs. Restarts the menu."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:540
+msgid "Uploads the log and provides a link for problem reports."
+msgstr "上传日志并提供用于报告问题的链接。"
+
+#: rust/frontend/ui/settings.slint:541
+msgid "Sets the interface language and regional names."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:542
+msgid "Apps that can control Zaparoo. Use Options to unpair one."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:543
+msgid "Apps and devices must pair and use a secure connection."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:544
+msgid "Sends crash reports to the Zaparoo team to help fix problems."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:545
+msgid "Which version of a game starts when there are several."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:546
+msgid "A game's version from a region that's on starts first."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:547
+msgid "A game's version in a language that's on starts first."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:549
+msgid "Scan a token to see what it does, without starting it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:550
+msgid "Plug in a reader. If it does not show up, use Add a reader."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:551
+msgid "Shows this reader's details."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:552
+msgid "Sets up a reader that is not found when plugged in."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:553
+msgid "Adds a reader of this type."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:554
+msgid "Choose the one your reader is plugged into."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:555
+msgid "Where the reader is connected."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:556
+msgid "Used to recognize each disc you put in."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:557
+msgid "Saves the reader and connects it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:558
+msgid "Plug the reader in, then open this page again."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:559
+msgid "Chooses which kinds of readers are found when plugged in."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:560
+msgid "Finds supported readers when they are plugged in."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:561
+msgid "Auto-detect finds it when plugged in. If not, use Add a reader."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:562
+msgid "Tap starts the game. Hold also exits when the token is removed."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:563
+msgid "How long after the token is removed the game exits."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:564
+msgid "Removing the token does not exit games on these systems."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:565
+msgid "A token already on a reader when it is plugged in is ignored."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:566
+msgid "Plays a sound when a token is read."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:567
+msgid "Ask before a scan switches the game you're playing."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:568
+msgid "Scanning a token during a game asks before starting the new one."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:569
+msgid "With no answer in time, the game you're playing keeps going."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:570
+msgid "Stops a quick double tap from switching games by accident."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:571
+msgid "Tap the same token a second time to switch games."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:572
+msgid "Start a game from a token without writing to it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:573
+msgid "Use Options to turn it off, change its game or delete it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:574
+msgid "Scan a token in Read a token, then choose Map to a game."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:575
+msgid "Disconnects this reader and stops using it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:576
+msgid "Readers of this type are no longer found when plugged in."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:577
+msgid "Why the reader could not connect."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:579
+msgid "Readers connected right now."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:580
+msgid "When the token was read."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:581
+msgid "The token's serial number. Mappings can match it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:582
+msgid "The kind of token."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:583
+msgid "What's written on the token."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:584
+msgid "The reader that read it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:585
+msgid "What scanning this token does."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:586
+msgid "A mapping that changes what this token does."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:587
+msgid "Does what scanning this token does."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:588
+msgid "Puts a game on this token."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:589
+msgid "Scanning this token starts a game, without writing to it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:590
+msgid "This token stops starting the game it is mapped to."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:592
+msgid "Switches to this profile. Use Options to edit it."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:593
+msgid "Go back to the settings, play history and saves everyone shares."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:594
+msgid "Adds a profile for someone who plays here."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:595
+msgid "Shown at the top of the screen while this profile is in use."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:596
+msgid "Needed to switch to this profile."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:597
+msgid "Anyone can switch to this profile without a PIN."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:598
+msgid "Admins can unlock settings that need a PIN."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:599
+msgid "Choose whether playtime limits apply to this profile."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:600
+msgid "Total play time allowed each day."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:601
+msgid "Play time allowed in one sitting."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:602
+msgid "Writes a token that switches to this profile."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:603
+msgid "Deletes the profile and its playtime."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:604
+msgid "How long games can be played each day and in one sitting."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:605
+msgid "Stops play when a limit is reached."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:606
+msgid "Adds time to the current session without changing the limits."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:607
+msgid "Games only start after someone picks a profile."
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:614
+msgid "Configure"
+msgstr "配置"
+
+#: rust/frontend/ui/settings.slint:615
+msgid "Upload"
+msgstr "上传"
+
+#: rust/frontend/ui/settings.slint:616
+msgid "Detect"
+msgstr "检测"
+
+#: rust/frontend/ui/settings.slint:617
+msgid "Pair"
+msgstr "配对"
+
+#: rust/frontend/ui/settings.slint:618
+msgid "Link"
+msgstr "绑定"
+
+#: rust/frontend/ui/settings.slint:619
+msgid "Unlink"
+msgstr "解除绑定"
+
+#: rust/frontend/ui/settings.slint:621
+msgid "Log out"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:622
+msgid "Leave"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:625
+msgid "Write"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:633
+msgid "{} × {}"
+msgstr "{} × {}"
+
+#: rust/frontend/ui/settings.slint:644
+msgid "None connected"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:645
+msgid "{n} connected"
+msgid_plural "{n} connected"
+msgstr[0] ""
+
+#: rust/frontend/ui/settings.slint:648 rust/frontend/ui/settings.slint:652
+msgid "Custom image"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:662
+msgid "No dimming"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:663
+msgid "Lighter {}"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:664
+msgid "Darker {}"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:665
+msgid "Readable"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:668
+msgid "Solid"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:669
+msgid "Glass"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:672
+msgid "Change image"
+msgstr "切换图片"
+
+#: rust/frontend/ui/settings.slint:673
+msgid "Change page"
+msgstr "翻页"
+
+#: rust/frontend/ui/settings.slint:676
+msgid "Style A"
+msgstr "样式 A"
+
+#: rust/frontend/ui/settings.slint:677
+msgid "Style B"
+msgstr "样式 B"
+
+#: rust/frontend/ui/settings.slint:678
+msgid "Style C"
+msgstr "样式 C"
+
+#: rust/frontend/ui/settings.slint:679
+msgid "Style D"
+msgstr "样式 D"
+
+#: rust/frontend/ui/settings.slint:680
+msgid "Style E"
+msgstr "样式 E"
+
+#: rust/frontend/ui/settings.slint:684
+msgid "12-hour"
+msgstr "12 小时制"
+
+#: rust/frontend/ui/settings.slint:685
+msgid "24-hour"
+msgstr "24 小时制"
+
+#: rust/frontend/ui/settings.slint:690
+msgid "Americas"
+msgstr "美洲"
+
+#: rust/frontend/ui/settings.slint:691 rust/frontend/ui/settings.slint:874
+msgid "Europe"
+msgstr "欧洲"
+
+#: rust/frontend/ui/settings.slint:692 rust/frontend/ui/settings.slint:875
+msgid "Japan"
+msgstr "日本"
+
+#: rust/frontend/ui/settings.slint:696
+msgid "Standard"
+msgstr "标准"
+
+#: rust/frontend/ui/settings.slint:697
+msgid "Handheld"
+msgstr "掌机"
+
+#: rust/frontend/ui/settings.slint:701
+msgid "Rotated CW"
+msgstr "顺时针旋转"
+
+#: rust/frontend/ui/settings.slint:702
+msgid "Rotated CCW"
+msgstr "逆时针旋转"
+
+#: rust/frontend/ui/settings.slint:703
+msgid "Horizontal"
+msgstr "横向"
+
+#: rust/frontend/ui/settings.slint:706
+msgid "Detailed list"
+msgstr "详细列表视图"
+
+#: rust/frontend/ui/settings.slint:707
+msgid "Text only"
+msgstr "仅文本"
+
+#: rust/frontend/ui/settings.slint:708
+msgid "Grid"
+msgstr "网格视图"
+
+#: rust/frontend/ui/settings.slint:711
+msgid "Full color"
+msgstr "全彩"
+
+#: rust/frontend/ui/settings.slint:712
+msgid "Tinted"
+msgstr "着色"
+
+#: rust/frontend/ui/settings.slint:715
+msgid "Vivid"
+msgstr "鲜艳"
+
+#: rust/frontend/ui/settings.slint:716
+msgid "Subtle"
+msgstr "柔和"
+
+#: rust/frontend/ui/settings.slint:719
+msgid "PAL"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:720
+msgid "480i"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:721
+msgid "NTSC"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:724
+msgid "Daily"
+msgstr "每天"
+
+#: rust/frontend/ui/settings.slint:725
+msgid "Weekly"
+msgstr "每周"
+
+#: rust/frontend/ui/settings.slint:726
+msgid "Manual"
+msgstr "手动"
+
+#: rust/frontend/ui/settings.slint:729
+msgid "Center"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:730
+msgid "Right"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:731
+msgid "Left"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:734
+msgid "Logged in"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:735
+msgid "Not logged in"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:739
 msgid "Linked"
 msgstr "已绑定"
 
-#: rust/frontend/ui/settings.slint:384
-msgid "Active"
-msgstr "已激活"
-
-#: rust/frontend/ui/settings.slint:385
+#: rust/frontend/ui/settings.slint:744
 msgid "Not active"
 msgstr "未激活"
 
-#: rust/frontend/ui/settings.slint:386
+#: rust/frontend/ui/settings.slint:745
 msgid "Checking…"
 msgstr "正在检查…"
 
-#: rust/frontend/ui/settings.slint:389 rust/frontend/ui/settings.slint:447
-msgid "Off"
-msgstr "关闭"
+#: rust/frontend/ui/settings.slint:748
+msgid "Paused while a game runs"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:392
-msgid "Waiting for commands…"
-msgstr "正在等待命令…"
+#: rust/frontend/ui/settings.slint:749
+msgid "Slowed while a game runs"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:393
-msgid "Not the remote device"
-msgstr "不是远程设备"
+#: rust/frontend/ui/settings.slint:750
+msgid "At full speed"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:395
-msgid "Link rejected"
-msgstr "绑定被拒绝"
+#: rust/frontend/ui/settings.slint:753
+msgid "Protected"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:396
-msgid "Server unreachable"
-msgstr "无法连接服务器"
+#: rust/frontend/ui/settings.slint:754
+msgid "Out of date"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:397
+#: rust/frontend/ui/settings.slint:755
+msgid "Last backup failed"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:756
+msgid "Backups removed"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:757
+msgid "Never backed up"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:758 rust/frontend/ui/settings.slint:787
 msgid "Unknown"
 msgstr "未知"
 
-#: rust/frontend/ui/settings.slint:403
-msgid "English"
-msgstr "英语"
+#: rust/frontend/ui/settings.slint:762
+msgid "Skipped, Zaparoo was busy"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:404
-msgid "Italian"
-msgstr "意大利语"
+#: rust/frontend/ui/settings.slint:763
+msgid "Skipped, no network"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:405
-msgid "Spanish"
-msgstr "西班牙语"
+#: rust/frontend/ui/settings.slint:764
+msgid "Skipped, cloud backup not available"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:406
-msgid "Basque"
-msgstr "巴斯克语"
+#: rust/frontend/ui/settings.slint:765
+msgid "Interrupted"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:407
-msgid "German"
-msgstr "德语"
+#: rust/frontend/ui/settings.slint:766
+msgid "Cloud storage is full"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:408
-msgid "Greek"
-msgstr "希腊语"
+#: rust/frontend/ui/settings.slint:767
+msgid "Too many backups, try later"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:409
-msgid "Japanese"
-msgstr "日语"
+#: rust/frontend/ui/settings.slint:768
+msgid "Files changed during backup"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:410
-msgid "Korean"
-msgstr "韩语"
+#: rust/frontend/ui/settings.slint:769
+msgid "Needs a newer Zaparoo Core"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:411
-msgid "Dutch"
-msgstr "荷兰语"
+#: rust/frontend/ui/settings.slint:770
+msgid "Backup is too large"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:412
-msgid "Romanian"
-msgstr "罗马尼亚语"
+#: rust/frontend/ui/settings.slint:771
+msgid "Too large to upload"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:413
-msgid "Slovak"
-msgstr "斯洛伐克语"
+#: rust/frontend/ui/settings.slint:772
+msgid "Upload was incomplete"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:414
-msgid "Ukrainian"
-msgstr "乌克兰语"
+#: rust/frontend/ui/settings.slint:773
+msgid "Zaparoo Online had a problem"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:415
-msgid "Chinese (Simplified)"
-msgstr "简体中文"
+#: rust/frontend/ui/settings.slint:774
+msgid "Network error"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:416
-msgid "Chinese (Traditional)"
-msgstr "繁体中文"
+#: rust/frontend/ui/settings.slint:782
+msgid "Waiting for commands…"
+msgstr "正在等待命令…"
 
-#: rust/frontend/ui/settings.slint:417
-msgid "Hebrew"
-msgstr "希伯来语"
+#: rust/frontend/ui/settings.slint:783
+msgid "Not the remote device"
+msgstr "不是远程设备"
 
-#: rust/frontend/ui/settings.slint:418
-msgid "Arabic"
-msgstr "阿拉伯语"
+#: rust/frontend/ui/settings.slint:785
+msgid "Link rejected"
+msgstr "绑定被拒绝"
 
-#: rust/frontend/ui/settings.slint:419
-msgid "Hindi"
-msgstr "印地语"
+#: rust/frontend/ui/settings.slint:786
+msgid "Server unreachable"
+msgstr "无法连接服务器"
 
-#: rust/frontend/ui/settings.slint:420
-msgid "French"
-msgstr "法语"
+#: rust/frontend/ui/settings.slint:790
+msgid "Manual only"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:425
-msgid "Zaparoo Light"
-msgstr "Zaparoo 浅色"
+#: rust/frontend/ui/settings.slint:791
+msgid "Auto-detect"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:426
-msgid "Classic Purple"
-msgstr "经典紫"
+#: rust/frontend/ui/settings.slint:795
+msgid "Hold"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:427
-msgid "Amber Phosphor"
-msgstr "琥珀荧光"
+#: rust/frontend/ui/settings.slint:796
+msgid "Tap"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:428
-msgid "Game Boy"
-msgstr "Game Boy"
+#: rust/frontend/ui/settings.slint:803
+msgid "Forever"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:429
-msgid "Green Phosphor"
-msgstr "绿色荧光"
+#: rust/frontend/ui/settings.slint:807
+msgid "UUID"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:430
-msgid "Neo Geo"
-msgstr "Neo Geo"
+#: rust/frontend/ui/settings.slint:808
+msgid "Label"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:431
-msgid "NES"
-msgstr "NES"
+#: rust/frontend/ui/settings.slint:809
+msgid "UUID and label"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:432
-msgid "Virtual Boy"
-msgstr "Virtual Boy"
+#: rust/frontend/ui/settings.slint:816
+msgid "No reader connected"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:433
-msgid "Dracula"
-msgstr "Dracula"
+#: rust/frontend/ui/settings.slint:817
+msgid "Tap a token on the reader"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:434
-msgid "Everforest"
-msgstr "Everforest"
+#: rust/frontend/ui/settings.slint:821
+msgid "Empty"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:435
-msgid "Gruvbox"
-msgstr "Gruvbox"
+#: rust/frontend/ui/settings.slint:823
+msgid "Nothing"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:436
-msgid "Nord"
-msgstr "Nord"
+#: rust/frontend/ui/settings.slint:831 rust/frontend/ui/settings.slint:834
+msgid "Same as everyone"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:437
-msgid "Oxocarbon"
-msgstr "Oxocarbon"
+#: rust/frontend/ui/settings.slint:841
+msgid "Rest of today"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:438
-msgid "Rosé Pine"
-msgstr "Rosé Pine"
-
-#: rust/frontend/ui/settings.slint:439
-msgid "Solarized Dark"
-msgstr "Solarized Dark"
-
-#: rust/frontend/ui/settings.slint:440
-msgid "Synthwave '84"
-msgstr "Synthwave '84"
-
-#: rust/frontend/ui/settings.slint:441
-msgid "Flexoki Paper"
-msgstr "Flexoki Paper"
-
-#: rust/frontend/ui/settings.slint:442
-msgid "Solarized Light"
-msgstr "Solarized Light"
-
-#: rust/frontend/ui/settings.slint:443
-msgid "Zaparoo Dark"
-msgstr "Zaparoo 深色"
-
-#: rust/frontend/ui/settings.slint:448
-msgid "1 second (testing)"
-msgstr "1 秒（测试）"
-
-#: rust/frontend/ui/settings.slint:449
-msgid "1 minute"
-msgstr "1 分钟"
-
-#: rust/frontend/ui/settings.slint:450
-msgid "2 minutes"
-msgstr "2 分钟"
-
-#: rust/frontend/ui/settings.slint:451
-msgid "5 minutes"
-msgstr "5 分钟"
-
-#: rust/frontend/ui/settings.slint:452
-msgid "10 minutes"
-msgstr "10 分钟"
-
-#: rust/frontend/ui/settings.slint:453
+#: rust/frontend/ui/settings.slint:842 rust/frontend/ui/settings.slint:1045
 msgid "15 minutes"
 msgstr "15 分钟"
 
-#: rust/frontend/ui/settings.slint:454
-msgid "30 minutes"
-msgstr "30 分钟"
+#: rust/frontend/ui/settings.slint:846
+msgid "Set"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:455
+#: rust/frontend/ui/settings.slint:855 rust/frontend/ui/settings.slint:1040
+msgid "1 second"
+msgstr "1 秒"
+
+#: rust/frontend/ui/settings.slint:856 rust/frontend/ui/settings.slint:1047
 msgid "{} seconds"
 msgstr "{0} 秒"
 
-#: rust/frontend/ui/settings.slint:504
-msgid "{0} uses its own launcher"
-msgid_plural "{0} use their own launcher"
-msgstr[0] ""
+#: rust/frontend/ui/settings.slint:861
+msgid "No limit"
+msgstr ""
 
-#: rust/frontend/ui/settings.slint:545
+#: rust/frontend/ui/settings.slint:862 rust/frontend/ui/settings.slint:1046
+msgid "30 minutes"
+msgstr "30 分钟"
+
+#: rust/frontend/ui/settings.slint:863
+msgid "1 hour"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:864
+msgid "1 hour 30 minutes"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:865
+msgid "2 hours"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:866
+msgid "3 hours"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:867
+msgid "4 hours"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:868
+msgid "{} minutes"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:872
+msgid "World"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:873
+msgid "USA"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:876
+msgid "Asia"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:877
+msgid "Australia"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:878
+msgid "Brazil"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:879
+msgid "Canada"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:880
+msgid "China"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:881
+msgid "France"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:882
+msgid "Germany"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:883
+msgid "Hong Kong"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:884
+msgid "Italy"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:885
+msgid "Korea"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:886
+msgid "Spain"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:887
+msgid "Scandinavia"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:888
+msgid "Taiwan"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:893 rust/frontend/ui/settings.slint:995
+msgid "English"
+msgstr "英语"
+
+#: rust/frontend/ui/settings.slint:894 rust/frontend/ui/settings.slint:1012
+msgid "French"
+msgstr "法语"
+
+#: rust/frontend/ui/settings.slint:895 rust/frontend/ui/settings.slint:999
+msgid "German"
+msgstr "德语"
+
+#: rust/frontend/ui/settings.slint:896 rust/frontend/ui/settings.slint:997
+msgid "Spanish"
+msgstr "西班牙语"
+
+#: rust/frontend/ui/settings.slint:897 rust/frontend/ui/settings.slint:996
+msgid "Italian"
+msgstr "意大利语"
+
+#: rust/frontend/ui/settings.slint:898 rust/frontend/ui/settings.slint:1001
+msgid "Japanese"
+msgstr "日语"
+
+#: rust/frontend/ui/settings.slint:899 rust/frontend/ui/settings.slint:1002
+msgid "Korean"
+msgstr "韩语"
+
+#: rust/frontend/ui/settings.slint:900
+msgid "Chinese"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:901
+msgid "Portuguese"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:902 rust/frontend/ui/settings.slint:1003
+msgid "Dutch"
+msgstr "荷兰语"
+
+#: rust/frontend/ui/settings.slint:903
+msgid "Swedish"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:904
+msgid "Norwegian"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:905
+msgid "Danish"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:906
+msgid "Finnish"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:907
+msgid "Polish"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:908
+msgid "Russian"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:909 rust/frontend/ui/settings.slint:1010
+msgid "Arabic"
+msgstr "阿拉伯语"
+
+#: rust/frontend/ui/settings.slint:916
+msgid "PN532"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:917
+msgid "USB smart card reader"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:918
+msgid "libnfc"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:919
+msgid "ACR122U (libnfc)"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:920
+msgid "PN532 USB (legacy)"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:921
+msgid "PN532 I2C (legacy)"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:922
+msgid "Simple Serial"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:923
+msgid "Simple Serial (Bluetooth)"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:924
+msgid "Serial barcode scanner"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:925
+msgid "Optical drive"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:926
+msgid "External drive"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:929
+msgid "TTY2OLED display"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:957
+msgid "From file"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:973
+msgid "1 reader ({})"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:974
+msgid "1 reader"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:976
+msgid "{} readers"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:998
+msgid "Basque"
+msgstr "巴斯克语"
+
+#: rust/frontend/ui/settings.slint:1000
+msgid "Greek"
+msgstr "希腊语"
+
+#: rust/frontend/ui/settings.slint:1004
+msgid "Romanian"
+msgstr "罗马尼亚语"
+
+#: rust/frontend/ui/settings.slint:1005
+msgid "Slovak"
+msgstr "斯洛伐克语"
+
+#: rust/frontend/ui/settings.slint:1006
+msgid "Ukrainian"
+msgstr "乌克兰语"
+
+#: rust/frontend/ui/settings.slint:1007
+msgid "Chinese (Simplified)"
+msgstr "简体中文"
+
+#: rust/frontend/ui/settings.slint:1008
+msgid "Chinese (Traditional)"
+msgstr "繁体中文"
+
+#: rust/frontend/ui/settings.slint:1009
+msgid "Hebrew"
+msgstr "希伯来语"
+
+#: rust/frontend/ui/settings.slint:1011
+msgid "Hindi"
+msgstr "印地语"
+
+#: rust/frontend/ui/settings.slint:1017
+msgid "Zaparoo Light"
+msgstr "Zaparoo 浅色"
+
+#: rust/frontend/ui/settings.slint:1018
+msgid "Classic Purple"
+msgstr "经典紫"
+
+#: rust/frontend/ui/settings.slint:1019
+msgid "Amber Phosphor"
+msgstr "琥珀荧光"
+
+#: rust/frontend/ui/settings.slint:1020
+msgid "Game Boy"
+msgstr "Game Boy"
+
+#: rust/frontend/ui/settings.slint:1021
+msgid "Green Phosphor"
+msgstr "绿色荧光"
+
+#: rust/frontend/ui/settings.slint:1022
+msgid "Neo Geo"
+msgstr "Neo Geo"
+
+#: rust/frontend/ui/settings.slint:1023
+msgid "NES"
+msgstr "NES"
+
+#: rust/frontend/ui/settings.slint:1024
+msgid "Virtual Boy"
+msgstr "Virtual Boy"
+
+#: rust/frontend/ui/settings.slint:1025
+msgid "Dracula"
+msgstr "Dracula"
+
+#: rust/frontend/ui/settings.slint:1026
+msgid "Everforest"
+msgstr "Everforest"
+
+#: rust/frontend/ui/settings.slint:1027
+msgid "Gruvbox"
+msgstr "Gruvbox"
+
+#: rust/frontend/ui/settings.slint:1028
+msgid "Nord"
+msgstr "Nord"
+
+#: rust/frontend/ui/settings.slint:1029
+msgid "Oxocarbon"
+msgstr "Oxocarbon"
+
+#: rust/frontend/ui/settings.slint:1030
+msgid "Rosé Pine"
+msgstr "Rosé Pine"
+
+#: rust/frontend/ui/settings.slint:1031
+msgid "Solarized Dark"
+msgstr "Solarized Dark"
+
+#: rust/frontend/ui/settings.slint:1032
+msgid "Synthwave '84"
+msgstr "Synthwave '84"
+
+#: rust/frontend/ui/settings.slint:1033
+msgid "Flexoki Paper"
+msgstr "Flexoki Paper"
+
+#: rust/frontend/ui/settings.slint:1034
+msgid "Solarized Light"
+msgstr "Solarized Light"
+
+#: rust/frontend/ui/settings.slint:1035
+msgid "Zaparoo Dark"
+msgstr "Zaparoo 深色"
+
+#: rust/frontend/ui/settings.slint:1041
+msgid "1 minute"
+msgstr "1 分钟"
+
+#: rust/frontend/ui/settings.slint:1042
+msgid "2 minutes"
+msgstr "2 分钟"
+
+#: rust/frontend/ui/settings.slint:1043
+msgid "5 minutes"
+msgstr "5 分钟"
+
+#: rust/frontend/ui/settings.slint:1044
+msgid "10 minutes"
+msgstr "10 分钟"
+
+#: rust/frontend/ui/settings.slint:1051
+msgid "Spinning logo"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1053
+msgid "Cover wall"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1054
+msgid "Recent games"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1055
+msgid "Paddle clock"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1056
+msgid "Starfield"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1057
+msgid "Flyby"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1058
+msgid "Aquarium"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1059
+msgid "Polygons"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1060
+msgid "Snakes"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1061
+msgid "Life"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1062
+msgid "Maze"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1063
+msgid "Random"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1068
+msgid "Clock"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1069
+msgid "Recent game"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1070
+msgid "Logo"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1244
+msgid "Pro"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1271
 msgid "Linked as {}"
 msgstr "已绑定为 {0}"
 
-#: rust/frontend/ui/settings.slint:547
+#: rust/frontend/ui/settings.slint:1273
 msgid "Logged in as {}"
 msgstr ""
 
-#: rust/frontend/ui/setup.slint:120
+#: rust/frontend/ui/setup.slint:108
 msgid "{n} selected"
 msgid_plural "{n} selected"
 msgstr[0] "已选择 {n} 个"
 
-#: rust/frontend/ui/setup.slint:340
+#: rust/frontend/ui/setup.slint:328
 msgid "Upload failed. Check the network connection and try again."
 msgstr "上传失败。请检查网络连接后重试。"
 
-#: rust/frontend/ui/setup.slint:341
+#: rust/frontend/ui/setup.slint:329
 msgid "Uploading log file. This may take a moment."
 msgstr "正在上传日志文件。这可能需要一点时间。"
 
@@ -4901,30 +7265,3 @@ msgstr "菜单"
 msgctxt "tag-value"
 msgid "Volume {}"
 msgstr "第{}卷"
-
-msgid "Update media database…"
-msgstr "更新媒体数据库…"
-
-msgid "Update metadata…"
-msgstr "更新元数据…"
-
-msgid "Unlink account…"
-msgstr "解除账号绑定…"
-
-msgid "Grid"
-msgstr "网格视图"
-
-msgid "Detailed list"
-msgstr "详细列表视图"
-
-msgid "Recommended"
-msgstr "推荐"
-
-msgid "1 second"
-msgstr "1 秒"
-
-msgid "Testing"
-msgstr "测试"
-
-msgid "No animations"
-msgstr "关闭动画"
