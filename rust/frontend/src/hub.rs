@@ -1572,9 +1572,7 @@ fn ask_game(ctx: &Ctx, app: &App, request: GameRequest) {
     let weak = app.as_weak();
     let wait = crate::cue::begin(ctx, app, crate::AppCue::LoadingList, "", "");
     let params = MediaMetaParams::for_media(request.system.clone(), request.path.clone());
-    let include_hidden = crate::games::include_hidden(&lock(&ctx.shared));
-    let versions_params =
-        crate::title_versions::media_params(None, &request.system, &request.path, include_hidden);
+    let versions_params = crate::title_versions::media_params(None, &request.system, &request.path);
     ctx.handle.spawn(async move {
         // The game's versions are counted beside its state, so the menu
         // opens once, complete.
