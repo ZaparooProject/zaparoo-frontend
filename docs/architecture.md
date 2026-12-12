@@ -337,7 +337,27 @@ rust/frontend/src/update.rs          the adapter
    `router::dispatch_action` routes the action to whichever surface owns input.
 5. State that must survive a kill is written through
    `zaparoo_core::persist::save` (atomic write) from the drivers, and loaded
-   before the first frame.
+   before the first frame. See "Where state lives" for which file it belongs
+   in.
+
+### Where state lives
+
+Two files, chosen by what the value is, not by which screen owns it:
+
+| | `state.toml` (`zaparoo_core::persist`) | `frontend.toml` (`zaparoo_core::config`) |
+|---|---|---|
+| Holds | Where the user is: active screen, selection, scroll, focus, drafts, recent searches, a browse filter | What the user chose: settings, a list's sort and grouping, layouts, anything picked from a menu to keep |
+| On MiSTer | `/tmp/zaparoo/state.toml`: survives a kill and relaunch, wiped by a power cycle | `/media/fat/zaparoo/frontend.toml` on the SD card |
+| Read | Before the first frame | At startup by `merge_config_settings`, which overrides the state snapshot |
+| Written | By the drivers, debounced | When the choice changes, through a format-preserving edit |
+
+A choice saved to `state.toml` works through every relaunch and is lost at
+the next power-off on MiSTer, which looks like a bug only some users hit.
+`persist::tests::state_file_keys_are_approved` keeps an allowlist of every
+`state.toml` key, so a new one fails the tests until someone decides which
+kind it is. The `settings` section is the one exception: it is a snapshot of
+`frontend.toml`'s settings that the config overrides at startup. A browse
+filter is session state; a saved filter preset would be a choice.
 
 ### Navigation state
 

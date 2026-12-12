@@ -2928,19 +2928,23 @@ fn top_played_grouping_picked(ctx: &Ctx, app: &App, id: &str) {
     if !matches!(id, "none" | "system") {
         return;
     }
-    {
+    let value = if id == "system" {
+        zaparoo_app::user_lists::GROUP_SYSTEM
+    } else {
+        "none"
+    };
+    let unchanged = {
         let mut shared = lock(&ctx.shared);
-        let value = if id == "system" {
-            zaparoo_app::user_lists::GROUP_SYSTEM
-        } else {
-            "none"
-        };
-        if shared.persist.top_played.grouping == value {
-            return;
-        }
+        let unchanged = shared.persist.top_played.grouping == value;
         value.clone_into(&mut shared.persist.top_played.grouping);
+        unchanged
+    };
+    // Saved even when unchanged, so picking it again retries a failed
+    // write; an identical file is left alone.
+    save_list_view(ctx, app, "top_played_grouping", value);
+    if unchanged {
+        return;
     }
-    save_persist(&ctx.shared);
     if id == "system" {
         crate::systems::enter_top_played(ctx, app, EntryMode::Restore);
     } else {
@@ -2981,6 +2985,9 @@ fn favorites_grouping_picked(ctx: &Ctx, app: &App, id: &str) {
         let mut shared = lock(&ctx.shared);
         let list = crate::user_lists::active(&shared);
         if !crate::user_lists::set_grouped(&mut shared, list, id == "system") {
+            drop(shared);
+            // Picking it again retries a failed write.
+            save_stored_view(ctx, app, list);
             return;
         }
         list
@@ -2988,7 +2995,7 @@ fn favorites_grouping_picked(ctx: &Ctx, app: &App, id: &str) {
     if list == Flag::Favorite {
         crate::settings::save(ctx, app);
     } else {
-        save_persist(&ctx.shared);
+        save_stored_view(ctx, app, list);
     }
     if id == "system" {
         crate::systems::enter_list(ctx, app, list, EntryMode::Restore);
@@ -3019,8 +3026,7 @@ pub(crate) fn open_favorites_sort_menu(ctx: &Ctx, app: &App) {
         .set_list_index(i32::try_from(index).unwrap_or(0));
 }
 
-/// Favorites' order is a durable preference (`frontend.toml`); the other
-/// lists keep theirs with their screen state.
+/// Every list's order is a durable preference (`frontend.toml`).
 fn favorites_sort_picked(ctx: &Ctx, app: &App, id: &str) {
     let Some(sort) = zaparoo_app::user_lists::ListSort::from_token(id) else {
         return;
@@ -3029,6 +3035,9 @@ fn favorites_sort_picked(ctx: &Ctx, app: &App, id: &str) {
         let mut shared = lock(&ctx.shared);
         let list = crate::user_lists::active(&shared);
         if !crate::user_lists::set_sort(&mut shared, list, sort) {
+            drop(shared);
+            // Picking it again retries a failed write.
+            save_stored_view(ctx, app, list);
             return;
         }
         (list, shared.favorites_sort.clone())
@@ -3043,9 +3052,34 @@ fn favorites_sort_picked(ctx: &Ctx, app: &App, id: &str) {
             }
         }
     } else {
-        save_persist(&ctx.shared);
+        save_stored_view(ctx, app, list);
     }
     crate::games::refresh_list(ctx, app);
+}
+
+/// Write a list's order and grouping to `frontend.toml`, where they
+/// survive a power cycle on `MiSTer` (its state file is in `/tmp`).
+/// Nothing for Favorites, whose keys are saved by their own paths.
+fn save_stored_view(ctx: &Ctx, app: &App, list: Flag) {
+    let Some((sort_key, grouping_key)) = crate::user_lists::config_keys(list) else {
+        return;
+    };
+    let Some((sort, grouping)) = crate::user_lists::stored_view(&lock(&ctx.shared).persist, list)
+    else {
+        return;
+    };
+    save_list_view(ctx, app, sort_key, &sort);
+    save_list_view(ctx, app, grouping_key, &grouping);
+}
+
+fn save_list_view(ctx: &Ctx, app: &App, key: &str, value: &str) {
+    if !config_writable(ctx) {
+        return;
+    }
+    if let Err(e) = zaparoo_core::config::save_list_view(&ctx.config_path, key, value) {
+        tracing::warn!(key, "saving a list's view failed: {e}");
+        report_action_error(ctx, app, "setting", "");
+    }
 }
 
 /// A one-button informational alert above the current screen (the
