@@ -242,6 +242,9 @@ fn show(ctx: &Ctx, app: &App, event: &UiEvent) {
                 show_picker(ctx, app, event);
                 wake(ctx, app);
             }
+            // Every state brings the deadline as it now stands: showing the
+            // picker restarts Core's expiry.
+            countdown(app, event.expires_unix_ms());
         }
         UiEventKind::Confirm if already => {}
         UiEventKind::Confirm => {
@@ -371,6 +374,56 @@ fn show_picker(ctx: &Ctx, app: &App, event: &UiEvent) {
     show_cover(ctx, app);
 }
 
+/// How often the countdown checks the clock. It repaints only when the
+/// whole second changes.
+const COUNTDOWN_TICK: std::time::Duration = std::time::Duration::from_millis(250);
+
+thread_local! {
+    /// The timed picker's deadline (Unix milliseconds) and the timer that
+    /// counts it down.
+    static COUNTDOWN: std::cell::RefCell<Option<(i64, slint::Timer)>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+fn now_unix_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| {
+            i64::try_from(since.as_millis()).unwrap_or(i64::MAX)
+        })
+}
+
+/// Count the picker down to Core's deadline, or show no countdown for
+/// `None`. Counted from the deadline, not from when the event arrived.
+fn countdown(app: &App, deadline_ms: Option<i64>) {
+    let view = app.global::<CoreUiView>();
+    let Some(deadline) = deadline_ms else {
+        COUNTDOWN.with_borrow_mut(|slot| *slot = None);
+        view.set_seconds_left(-1);
+        return;
+    };
+    let show = move |view: &CoreUiView<'_>| {
+        let left = zaparoo_app::core_ui::seconds_left(deadline, now_unix_ms());
+        let left = i32::try_from(left).unwrap_or(i32::MAX);
+        if view.get_seconds_left() != left {
+            view.set_seconds_left(left);
+        }
+    };
+    show(&view);
+    let same = COUNTDOWN.with_borrow(|slot| slot.as_ref().is_some_and(|(at, _)| *at == deadline));
+    if same {
+        return;
+    }
+    let timer = slint::Timer::default();
+    let weak = app.as_weak();
+    timer.start(slint::TimerMode::Repeated, COUNTDOWN_TICK, move || {
+        if let Some(app) = weak.upgrade() {
+            show(&app.global::<CoreUiView>());
+        }
+    });
+    COUNTDOWN.with_borrow_mut(|slot| *slot = Some((deadline, timer)));
+}
+
 /// Take whatever is on screen down without answering it.
 fn close_shown(ctx: &Ctx, app: &App) {
     let shown = {
@@ -389,6 +442,7 @@ fn close_shown(ctx: &Ctx, app: &App) {
         }
         UiEventKind::Picker => {
             crate::press_feedback::cancel(app);
+            countdown(app, None);
             view.set_rows(ModelRc::new(VecModel::from(
                 Vec::<crate::CorePickerRow>::new(),
             )));

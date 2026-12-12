@@ -449,7 +449,12 @@ loader or notice shows, picker focus) are in `zaparoo_app::core_ui`.
   boot curtain or while the frontend is dormant: `router::finish_restore` and
   the return from dormancy present whatever is still open.
 - **Surfaces.** A picker is its own panel (`CoreUiView`, `CorePickerModal`),
-  with the focused game's cover beside the list when choices carry `media`. A
+  with the focused game's cover beside the list when choices carry `media`.
+  A picker Core answers itself (one with `expiresAt`, such as playlist
+  auto-advance's "Up next") counts down under its list in the Settings hint
+  band's shape ("7s left"), from Core's deadline rather than from when the
+  event arrived, and takes each new deadline Core sends; one that waits for
+  a choice has no countdown. A
   confirmation is the decision dialog (`DialogKind::CoreConfirm`); while
   another dialog is up it waits, and takes the dialog when that one closes. A
   loader or notice takes the header status line

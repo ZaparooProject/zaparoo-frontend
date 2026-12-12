@@ -92,6 +92,9 @@ export global CoreUiView {
     // The painted cover box in physical pixels, so the cover is asked for
     // and fitted at that size.
     callback art-box(int, int);
+    // Whole seconds until Core answers a timed picker itself (its
+    // `expiresAt`); -1 for one that waits for a choice.
+    in-out property <int> seconds-left: -1;
 }
 
 // Context-menu row: `id` is the dispatch key the router switches on,
@@ -1777,7 +1780,29 @@ component CorePickerModal inherits ModalShell {
 
     title: CoreUiView.title;
     panel-width: ListPanel.width;
-    content-height: vp.height;
+    // A timed picker counts down in a band under its list, the Settings
+    // hint band's shape: a full-width rule, then one line of the body face
+    // in the label color. A picker that waits for a choice has none.
+    property <bool> timed: CoreUiView.seconds-left >= 0;
+    property <length> band-y: root.content-y + vp.height + root.pad;
+    property <length> line-y: root.band-y + Sizing.stroke(1) + root.pad;
+    content-height: root.timed
+        ? root.line-y + countdown-t.preferred-height - root.content-y
+        : vp.height;
+
+    if root.timed: Divider {
+        x: 0;
+        y: root.band-y;
+        width: root.panel-width;
+    }
+    countdown-t := Text {
+        visible: root.timed;
+        x: Sizing.snap((root.panel-width - self.width) / 2);
+        y: root.line-y;
+        text: @tr("{}s left", Math.max(0, CoreUiView.seconds-left));
+        color: Theme.text-label;
+        font-size: Sizing.font-body;
+    }
 
     if CoreUiView.has-art: Rectangle {
         x: root.pad;

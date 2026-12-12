@@ -1308,6 +1308,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_has_art => set_has_art,
         get_has_cover => set_has_cover,
         get_cover_absent => set_cover_absent,
+        get_seconds_left => set_seconds_left,
     );
     let core_cover = source.get_cover();
     if !same_image(&target.get_cover(), &core_cover) {
