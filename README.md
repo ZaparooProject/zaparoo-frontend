@@ -41,7 +41,11 @@ for the details.
 
 Copyright 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
 Source available under the [PolyForm Noncommercial License 1.0.0](COPYING).
-Non-commercial use only. For commercial licensing, contact
+Free for personal and other non-commercial use. You need a commercial license
+to sell, rent or lease cabinets, consoles, handhelds, kits, SD cards, drives or
+disk images with it installed: see [zaparoo.com/frontend](https://zaparoo.com/frontend/)
+for the price and how to buy, and the
+[license terms](https://zaparoo.com/frontend/terms/). Questions go to
 [legal@zaparoo.com](mailto:legal@zaparoo.com).
 
 Third-party components:
