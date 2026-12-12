@@ -1775,7 +1775,10 @@ grown here.
 
 Panel has no border. Prefer extending the shell over bespoke chrome. Every
 modal panel is shell-based: `DialogModal`, `ListModal`,
-`LetterJumpModal`, `CardWriteModal`, and `QrCodeModal` in `app.slint`,
+`LetterJumpModal`, `CardWriteModal`, `QrCodeModal` and `CoreDownloadModal`
+(a one-button dialog in shape, with the music player's progress row: the
+amount done, the header's `ProgressTrack` at its own cell count, the total)
+in `app.slint`,
 `SetupModal` and `LogUploadModal` in `setup.slint`, and `GameInfoModal` in
 `game_info.slint`. The setup panel's form rows are `SettingsRowView` rows.
 `GameInfoModal` caps its scrolling body at a budget taken from the screen

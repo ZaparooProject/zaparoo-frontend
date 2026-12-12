@@ -8,8 +8,9 @@
 //! them itself, so this is the only place they appear.
 //!
 //! A picker is its own modal panel (`CoreUiView`), a confirmation the
-//! decision dialog (`DialogKind::CoreConfirm`), and a loader or notice the
-//! header status line. Core owns the event: it is never persisted, it is
+//! decision dialog (`DialogKind::CoreConfirm`), a loader whose work reports
+//! progress (a download, `ui.updated`) the download panel, and any other
+//! loader or notice the header status line. Core owns the event: it is never persisted, it is
 //! asked for again on every connect, after the boot curtain lifts and when
 //! the frontend comes back from dormancy, and it closes here when Core
 //! says it is resolved, whoever answered it.
@@ -21,7 +22,9 @@ use zaparoo_app::covers::Fit;
 use zaparoo_app::status_line::CoreLine;
 use zaparoo_core::client::{Client, ConnectionState};
 use zaparoo_core::input_actions::actions;
-use zaparoo_core::ui_events::{UiAction, UiChoice, UiEvent, UiEventKind, UiRespondParams, UiState};
+use zaparoo_core::ui_events::{
+    UiAction, UiChoice, UiEvent, UiEventKind, UiRespondParams, UiState, UiUpdated,
+};
 
 use crate::media_cache::MediaKey;
 use crate::router::{lock, Ctx};
@@ -68,6 +71,18 @@ pub fn bind(ctx: &Arc<Ctx>, app: &App, client: &Arc<Client>) {
         ctx.handle.clone().spawn(async move {
             loop {
                 let state = match rx.recv().await {
+                    Ok(notification) if notification.method == "ui.updated" => {
+                        match serde_json::from_value::<UiUpdated>(notification.params) {
+                            Ok(updated) => {
+                                let ctx = ctx.clone();
+                                let _ = weak.upgrade_in_event_loop(move |app| {
+                                    apply_update(&ctx, &app, updated.event);
+                                });
+                            }
+                            Err(e) => tracing::debug!("ui.updated not understood: {e}"),
+                        }
+                        continue;
+                    }
                     Ok(notification) if notification.method == "ui.changed" => {
                         match serde_json::from_value::<UiState>(notification.params) {
                             Ok(state) => Some(state),
@@ -173,6 +188,20 @@ pub(crate) fn apply_state(ctx: &Ctx, app: &App, state: UiState) {
     present(ctx, app);
 }
 
+/// `ui.updated`: the work behind the event on screen made progress. It
+/// replaces the event of the same id in the newest state, never opens one
+/// (it may arrive after its event closed), and leaves the revision alone.
+pub(crate) fn apply_update(ctx: &Ctx, app: &App, event: UiEvent) {
+    let applied = lock(&ctx.shared)
+        .core_ui
+        .latest
+        .as_mut()
+        .is_some_and(|state| state.apply_update(event));
+    if applied {
+        present(ctx, app);
+    }
+}
+
 /// Bring the screen in line with Core's newest state: close what Core no
 /// longer lists, show what it does. Waits while the boot curtain is up or
 /// the frontend is dormant; the curtain's lift and the return from
@@ -218,6 +247,14 @@ fn show(ctx: &Ctx, app: &App, event: &UiEvent) {
         .as_ref()
         .is_some_and(|shown| shown.id == event.id);
     match event.kind {
+        UiEventKind::Loader if event.progress.is_some() => {
+            // The header line gives way to the panel, which owns input.
+            crate::status::set_core_line(&ctx.status, app, &ctx.handle, None);
+            show_download(app, event);
+            if !already {
+                wake(ctx, app);
+            }
+        }
         UiEventKind::Loader | UiEventKind::Notice => {
             let text = zaparoo_app::core_ui::line_text(&event.title, &event.message).to_string();
             let line = if event.kind == UiEventKind::Loader {
@@ -336,6 +373,37 @@ fn wake(ctx: &Ctx, app: &App) {
     crate::router::reset_idle(ctx, app);
 }
 
+/// The download panel for a loader with progress: Core's game name and
+/// the amounts, which the view words.
+fn show_download(app: &App, event: &UiEvent) {
+    let Some(progress) = &event.progress else {
+        return;
+    };
+    let download = zaparoo_app::core_ui::download_view(
+        &progress.stage,
+        progress.bytes_done,
+        progress.bytes_total,
+        progress.percent,
+    );
+    let view = app.global::<CoreUiView>();
+    view.set_download_stage(match download.stage {
+        zaparoo_app::core_ui::DownloadStage::Download => crate::CoreDownloadStage::Download,
+        zaparoo_app::core_ui::DownloadStage::Extract => crate::CoreDownloadStage::Extract,
+        zaparoo_app::core_ui::DownloadStage::Other => crate::CoreDownloadStage::Other,
+    });
+    let name = event
+        .params
+        .get("name")
+        .map_or_else(|| event.title.trim(), |name| name.trim());
+    view.set_download_name(SharedString::from(name));
+    view.set_download_done(SharedString::from(download.done));
+    view.set_download_total(SharedString::from(download.total.unwrap_or_default()));
+    view.set_download_percent(download.percent.map_or(-1, i32::from));
+    view.set_dismissible(event.dismissible);
+    view.set_index(0);
+    view.set_kind(CoreUiKind::Download);
+}
+
 fn show_picker(ctx: &Ctx, app: &App, event: &UiEvent) {
     let rows: Vec<crate::CorePickerRow> = {
         let shared = lock(&ctx.shared);
@@ -385,6 +453,7 @@ fn close_shown(ctx: &Ctx, app: &App) {
     view.set_kind(CoreUiKind::None);
     match shown.kind {
         UiEventKind::Loader | UiEventKind::Notice => {
+            crate::press_feedback::cancel(app);
             crate::status::set_core_line(&ctx.status, app, &ctx.handle, None);
         }
         UiEventKind::Picker => {
@@ -420,15 +489,26 @@ pub fn asking(app: &App) -> bool {
     )
 }
 
-/// The picker is on screen and takes input.
-pub fn picker_open(app: &App) -> bool {
-    app.global::<CoreUiView>().get_kind() == CoreUiKind::Picker
+/// Core's picker or download panel is on screen and takes every press.
+pub fn owns_input(app: &App) -> bool {
+    matches!(
+        app.global::<CoreUiView>().get_kind(),
+        CoreUiKind::Picker | CoreUiKind::Download
+    )
 }
 
 /// Input while the picker is up. It owns every press: Core asked for an
 /// answer, and nothing under it may act until there is one.
 pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
     let view = app.global::<CoreUiView>();
+    // The download panel's one action: Cancel, or Back, stops the
+    // download, and only while Core lets it.
+    if view.get_kind() == CoreUiKind::Download {
+        if matches!(action, actions::ACCEPT | actions::CANCEL) && dismissible(ctx) {
+            respond(ctx, app, UiAction::Dismiss, String::new());
+        }
+        return;
+    }
     let len = view.get_rows().row_count();
     let index = usize::try_from(view.get_index()).unwrap_or(0);
     match action {

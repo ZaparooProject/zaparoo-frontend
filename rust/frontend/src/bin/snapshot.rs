@@ -1426,6 +1426,26 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         view.set_has_cover(true);
         view.set_kind(generated::CoreUiKind::Picker);
     }
+    // Core's download panel: a RomM game coming in (`core-download`), one
+    // of unknown size (`core-download-unknown`) and one unpacking
+    // (`core-extract`).
+    if screen.contains("core-download") || screen.ends_with("core-extract") {
+        let view = app.global::<generated::CoreUiView>();
+        let (stage, done, total, percent) = if screen.ends_with("unknown") {
+            (generated::CoreDownloadStage::Download, "12.3", "", -1)
+        } else if screen.ends_with("extract") {
+            (generated::CoreDownloadStage::Extract, "18.9", "27.0", 70)
+        } else {
+            (generated::CoreDownloadStage::Download, "12.3", "27.0", 45)
+        };
+        view.set_download_stage(stage);
+        view.set_download_name("Super Metroid".into());
+        view.set_download_done(done.into());
+        view.set_download_total(total.into());
+        view.set_download_percent(percent);
+        view.set_dismissible(true);
+        view.set_kind(generated::CoreUiKind::Download);
+    }
     if screen.ends_with("core-confirm") {
         let overlays = app.global::<generated::Overlays>();
         overlays.set_dialog_kind(DialogKind::CoreConfirm);
@@ -2764,6 +2784,8 @@ fn fixture_screen(screen: &str) -> Screen {
         || screen.ends_with("hub-deck")
         || screen.ends_with("core-picker")
         || screen.ends_with("core-confirm")
+        || screen.contains("core-download")
+        || screen.ends_with("core-extract")
         || screen.ends_with("blank-token")
         || screen.ends_with("status-scan")
     {

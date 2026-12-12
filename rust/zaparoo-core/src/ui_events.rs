@@ -63,6 +63,42 @@ pub struct UiEvent {
     /// The game a confirm is about (the launch guard's), for its cover.
     #[serde(default)]
     pub media: Option<UiChoiceMedia>,
+    /// The values Core's message key fills (`{name}` and the like).
+    #[serde(default)]
+    pub params: std::collections::BTreeMap<String, String>,
+    /// How far the work behind the event has got, such as a download
+    /// behind a loader; updated through `ui.updated`.
+    #[serde(default)]
+    pub progress: Option<UiProgress>,
+}
+
+/// What a progress object's `stage` names.
+pub const UI_STAGE_DOWNLOAD: &str = "download";
+pub const UI_STAGE_EXTRACT: &str = "extract";
+
+/// How far the work behind a UI event has got.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UiProgress {
+    /// `download`, `extract`, or a stage this build does not know.
+    #[serde(default)]
+    pub stage: String,
+    #[serde(default)]
+    pub bytes_done: u64,
+    /// Omitted when the size is unknown.
+    #[serde(default)]
+    pub bytes_total: Option<u64>,
+    /// Whole percent, 0 to 100; omitted when `bytes_total` is.
+    #[serde(default)]
+    pub percent: Option<u8>,
+}
+
+/// `ui.updated`: the active event after its work made progress. Not a
+/// state change: it carries no revision.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+pub struct UiUpdated {
+    #[serde(default)]
+    pub event: UiEvent,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
@@ -86,6 +122,19 @@ pub struct UiState {
 }
 
 impl UiState {
+    /// Take a `ui.updated` event in place of the listed event with the
+    /// same id. An update for any other event is dropped: it may arrive
+    /// after its event closed. True when it was applied.
+    pub fn apply_update(&mut self, event: UiEvent) -> bool {
+        match self.events.iter_mut().find(|listed| listed.id == event.id) {
+            Some(listed) if !event.id.is_empty() => {
+                *listed = event;
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// The event to show. Core keeps at most one today.
     #[must_use]
     pub fn current(&self) -> Option<&UiEvent> {
@@ -158,5 +207,56 @@ mod tests {
             serde_json::to_value(dismiss).unwrap(),
             json!({"id": "e", "action": "dismiss"})
         );
+    }
+
+    #[test]
+    fn a_download_loader_reads_its_progress_and_name() {
+        let updated: UiUpdated = serde_json::from_value(json!({
+            "event": {
+                "id": "e1", "kind": "loader", "dismissible": true,
+                "message": "Downloading Super Metroid... 45% (12.3 / 27.0 MB)",
+                "messageKey": "installer.downloading.progress",
+                "params": {"name": "Super Metroid", "percent": "45", "done": "12.3", "total": "27.0"},
+                "createdAt": "2026-07-16T12:00:00Z",
+                "progress": {"stage": "download", "bytesDone": 12_897_485_u64,
+                             "bytesTotal": 28_311_552_u64, "percent": 45}
+            }
+        }))
+        .unwrap();
+        let progress = updated.event.progress.as_ref().unwrap();
+        assert_eq!(progress.stage, UI_STAGE_DOWNLOAD);
+        assert_eq!(progress.bytes_total, Some(28_311_552));
+        assert_eq!(progress.percent, Some(45));
+        assert_eq!(updated.event.params["name"], "Super Metroid");
+        let unknown: UiProgress =
+            serde_json::from_value(json!({"stage": "download", "bytesDone": 5})).unwrap();
+        assert_eq!((unknown.bytes_total, unknown.percent), (None, None));
+    }
+
+    #[test]
+    fn an_update_lands_only_on_the_event_it_names() {
+        let mut state: UiState = serde_json::from_value(json!({
+            "revision": 3, "resolved": [],
+            "events": [{"id": "e1", "kind": "loader", "dismissible": true}]
+        }))
+        .unwrap();
+        let later = UiEvent {
+            id: "e1".into(),
+            kind: UiEventKind::Loader,
+            progress: Some(UiProgress {
+                stage: UI_STAGE_DOWNLOAD.into(),
+                bytes_done: 10,
+                ..UiProgress::default()
+            }),
+            ..UiEvent::default()
+        };
+        assert!(state.apply_update(later));
+        assert_eq!(state.events[0].progress.as_ref().unwrap().bytes_done, 10);
+        assert_eq!(state.revision, 3, "progress is not a state change");
+        let stray = UiEvent {
+            id: "gone".into(),
+            ..UiEvent::default()
+        };
+        assert!(!state.apply_update(stray));
     }
 }

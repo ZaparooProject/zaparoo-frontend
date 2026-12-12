@@ -1450,7 +1450,7 @@ fn focus_index(app: &App) -> i32 {
     if overlays.get_dialog_open() {
         return overlays.get_dialog_focus();
     }
-    if crate::core_ui::picker_open(app) {
+    if crate::core_ui::owns_input(app) {
         return app.global::<crate::CoreUiView>().get_index();
     }
     let setup = app.global::<crate::SetupModalView>();
@@ -1551,9 +1551,10 @@ fn dispatch_action(ctx: &Ctx, app: &App, action: &str) {
         overlay_action(ctx, app, action, dialog_action);
         return;
     }
-    // Core's picker: Core asked for an answer, so it sits above every
-    // other surface but the decision dialog.
-    if crate::core_ui::picker_open(app) {
+    // Core's picker and download panel: Core asked for an answer or runs
+    // work the user waits on, so they sit above every other surface but
+    // the decision dialog.
+    if crate::core_ui::owns_input(app) {
         crate::core_ui::handle_action(ctx, app, action);
         return;
     }
@@ -3555,7 +3556,7 @@ pub fn bind_context_input(ctx: &Arc<Ctx>, app: &App) {
                             && ov.get_launcher_prefs_open()
                             && crate::launcher_prefs::focus(&ctx, &app, row) => {}
                     crate::PressOwner::CorePicker
-                        if !ov.get_dialog_open() && crate::core_ui::picker_open(&app) =>
+                        if !ov.get_dialog_open() && crate::core_ui::owns_input(&app) =>
                     {
                         crate::core_ui::focus(&ctx, &app, row);
                     }
