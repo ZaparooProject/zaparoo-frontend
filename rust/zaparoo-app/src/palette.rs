@@ -104,11 +104,21 @@ pub struct Source {
 /// The catalog, in picker order (identity first, then retro/console, then
 /// editor/terminal, then light; alphabetical by display name within a
 /// block). `ids()` is the public ordering.
-const CATALOG: [(&str, Source); 19] = [
+const CATALOG: [(&str, Source); 20] = [
     (
         "zaparoo-dark",
         Source {
             primary: "#050608",
+            accent: "#168bff",
+            text: "#f7f7f5",
+        },
+    ),
+    // Zaparoo Dark on true black, for OLED screens: an unlit background,
+    // with the panels and cards the derivation keeps just above it.
+    (
+        "true-black",
+        Source {
+            primary: "#000000",
             accent: "#168bff",
             text: "#f7f7f5",
         },
@@ -1010,10 +1020,11 @@ mod tests {
     #[test]
     fn catalog_order_is_the_picker_order() {
         let ids: Vec<_> = ids().collect();
-        assert_eq!(ids.len(), 19);
+        assert_eq!(ids.len(), 20);
         assert_eq!(ids[0], "zaparoo-dark");
-        assert_eq!(ids[1], "zaparoo-light");
-        assert_eq!(ids[18], "solarized-light");
+        assert_eq!(ids[1], "true-black");
+        assert_eq!(ids[2], "zaparoo-light");
+        assert_eq!(ids[19], "solarized-light");
     }
 
     #[test]

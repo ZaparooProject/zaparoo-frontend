@@ -54,7 +54,7 @@ fn catalog_matches_the_fixture() {
 #[test]
 fn fallback_and_preview_match_the_fixture() {
     let effective = cases("effective");
-    assert_eq!(effective.len(), 20);
+    assert_eq!(effective.len(), 21);
     for case in effective {
         let id = case["id"].as_str();
         assert_eq!(
@@ -82,7 +82,7 @@ fn fallback_and_preview_match_the_fixture() {
 #[test]
 fn every_role_of_every_preset_matches_the_fixture() {
     let palettes = cases("palette");
-    assert_eq!(palettes.len(), 60);
+    assert_eq!(palettes.len(), 63);
     let mut mismatches = Vec::new();
     for case in &palettes {
         let id = case["id"].as_str();
