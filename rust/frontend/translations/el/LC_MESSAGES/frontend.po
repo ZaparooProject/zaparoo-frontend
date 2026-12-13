@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2026-12-11 21:56+0000\n"
+"POT-Creation-Date: 2026-12-13 07:12+0000\n"
 "Language: el\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -52,12 +52,14 @@ msgid ""
 "Italiano - Andrea Bogazzi\n"
 "Español - Carlos R.\n"
 "Euskara - devilschile2\n"
-"Français - Wilfried"
+"Français - Wilfried\n"
+"Русский - laaruk"
 msgstr ""
 "Italiano - Andrea Bogazzi\n"
 "Español - Carlos R.\n"
 "Euskara - devilschile2\n"
-"Français - Wilfried"
+"Français - Wilfried\n"
+"Русский - laaruk"
 
 #: rust/frontend/ui/about.slint:125
 msgid "Full license texts in Settings > About > Credits."
@@ -321,7 +323,7 @@ msgstr[1] ""
 msgid "Some files"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2435 rust/frontend/ui/settings.slint:1277
+#: rust/frontend/ui/app.slint:2435 rust/frontend/ui/settings.slint:1278
 msgid "{}, {}"
 msgstr ""
 
@@ -2052,7 +2054,7 @@ msgstr ""
 
 #: rust/frontend/ui/labels.slint:411 rust/frontend/ui/settings.slint:632
 #: rust/frontend/ui/settings.slint:687 rust/frontend/ui/settings.slint:698
-#: rust/frontend/ui/settings.slint:1075
+#: rust/frontend/ui/settings.slint:1076
 msgid "Automatic"
 msgstr "Αυτόματα"
 
@@ -3399,7 +3401,7 @@ msgstr "Χρωματικός συνδυασμός"
 msgid "Color intensity"
 msgstr "Ένταση χρώματος"
 
-#: rust/frontend/ui/settings.slint:270 rust/frontend/ui/settings.slint:1053
+#: rust/frontend/ui/settings.slint:270 rust/frontend/ui/settings.slint:1054
 msgid "System logos"
 msgstr "Λογότυπα συστημάτων"
 
@@ -3435,7 +3437,7 @@ msgstr ""
 msgid "Style"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:280 rust/frontend/ui/settings.slint:1065
+#: rust/frontend/ui/settings.slint:280 rust/frontend/ui/settings.slint:1066
 msgid "Bouncing"
 msgstr ""
 
@@ -4866,7 +4868,7 @@ msgstr ""
 msgid "Rest of today"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:842 rust/frontend/ui/settings.slint:1046
+#: rust/frontend/ui/settings.slint:842 rust/frontend/ui/settings.slint:1047
 msgid "15 minutes"
 msgstr "15 λεπτά"
 
@@ -4874,11 +4876,11 @@ msgstr "15 λεπτά"
 msgid "Set"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:855 rust/frontend/ui/settings.slint:1041
+#: rust/frontend/ui/settings.slint:855 rust/frontend/ui/settings.slint:1042
 msgid "1 second"
 msgstr "1 δευτερόλεπτο"
 
-#: rust/frontend/ui/settings.slint:856 rust/frontend/ui/settings.slint:1048
+#: rust/frontend/ui/settings.slint:856 rust/frontend/ui/settings.slint:1049
 msgid "{} seconds"
 msgstr "{0} δευτερόλεπτα"
 
@@ -4886,7 +4888,7 @@ msgstr "{0} δευτερόλεπτα"
 msgid "No limit"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:862 rust/frontend/ui/settings.slint:1047
+#: rust/frontend/ui/settings.slint:862 rust/frontend/ui/settings.slint:1048
 msgid "30 minutes"
 msgstr "30 λεπτά"
 
@@ -4978,7 +4980,7 @@ msgstr ""
 msgid "English"
 msgstr "Αγγλικά"
 
-#: rust/frontend/ui/settings.slint:894 rust/frontend/ui/settings.slint:1012
+#: rust/frontend/ui/settings.slint:894 rust/frontend/ui/settings.slint:1013
 msgid "French"
 msgstr "Γαλλικά"
 
@@ -5034,11 +5036,11 @@ msgstr ""
 msgid "Polish"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:908
+#: rust/frontend/ui/settings.slint:908 rust/frontend/ui/settings.slint:1005
 msgid "Russian"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:909 rust/frontend/ui/settings.slint:1010
+#: rust/frontend/ui/settings.slint:909 rust/frontend/ui/settings.slint:1011
 msgid "Arabic"
 msgstr "Αραβικά"
 
@@ -5118,195 +5120,195 @@ msgstr "Ελληνικά"
 msgid "Romanian"
 msgstr "Ρουμανικά"
 
-#: rust/frontend/ui/settings.slint:1005
+#: rust/frontend/ui/settings.slint:1006
 msgid "Slovak"
 msgstr "Σλοβακικά"
 
-#: rust/frontend/ui/settings.slint:1006
+#: rust/frontend/ui/settings.slint:1007
 msgid "Ukrainian"
 msgstr "Ουκρανικά"
 
-#: rust/frontend/ui/settings.slint:1007
+#: rust/frontend/ui/settings.slint:1008
 msgid "Chinese (Simplified)"
 msgstr "Κινεζικά (Απλοποιημένα)"
 
-#: rust/frontend/ui/settings.slint:1008
+#: rust/frontend/ui/settings.slint:1009
 msgid "Chinese (Traditional)"
 msgstr "Κινεζικά (Παραδοσιακά)"
 
-#: rust/frontend/ui/settings.slint:1009
+#: rust/frontend/ui/settings.slint:1010
 msgid "Hebrew"
 msgstr "Εβραϊκά"
 
-#: rust/frontend/ui/settings.slint:1011
+#: rust/frontend/ui/settings.slint:1012
 msgid "Hindi"
 msgstr "Χίντι"
 
-#: rust/frontend/ui/settings.slint:1017
+#: rust/frontend/ui/settings.slint:1018
 msgid "Zaparoo Light"
 msgstr "Zaparoo Light"
 
-#: rust/frontend/ui/settings.slint:1018
+#: rust/frontend/ui/settings.slint:1019
 msgid "Classic Purple"
 msgstr "Classic Purple"
 
-#: rust/frontend/ui/settings.slint:1019
+#: rust/frontend/ui/settings.slint:1020
 msgid "True Black"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1020
+#: rust/frontend/ui/settings.slint:1021
 msgid "Amber Phosphor"
 msgstr "Amber Phosphor"
 
-#: rust/frontend/ui/settings.slint:1021
+#: rust/frontend/ui/settings.slint:1022
 msgid "Game Boy"
 msgstr "Game Boy"
 
-#: rust/frontend/ui/settings.slint:1022
+#: rust/frontend/ui/settings.slint:1023
 msgid "Green Phosphor"
 msgstr "Green Phosphor"
 
-#: rust/frontend/ui/settings.slint:1023
+#: rust/frontend/ui/settings.slint:1024
 msgid "Neo Geo"
 msgstr "Neo Geo"
 
-#: rust/frontend/ui/settings.slint:1024
+#: rust/frontend/ui/settings.slint:1025
 msgid "NES"
 msgstr "NES"
 
-#: rust/frontend/ui/settings.slint:1025
+#: rust/frontend/ui/settings.slint:1026
 msgid "Virtual Boy"
 msgstr "Virtual Boy"
 
-#: rust/frontend/ui/settings.slint:1026
+#: rust/frontend/ui/settings.slint:1027
 msgid "Dracula"
 msgstr "Dracula"
 
-#: rust/frontend/ui/settings.slint:1027
+#: rust/frontend/ui/settings.slint:1028
 msgid "Everforest"
 msgstr "Everforest"
 
-#: rust/frontend/ui/settings.slint:1028
+#: rust/frontend/ui/settings.slint:1029
 msgid "Gruvbox"
 msgstr "Gruvbox"
 
-#: rust/frontend/ui/settings.slint:1029
+#: rust/frontend/ui/settings.slint:1030
 msgid "Nord"
 msgstr "Nord"
 
-#: rust/frontend/ui/settings.slint:1030
+#: rust/frontend/ui/settings.slint:1031
 msgid "Oxocarbon"
 msgstr "Oxocarbon"
 
-#: rust/frontend/ui/settings.slint:1031
+#: rust/frontend/ui/settings.slint:1032
 msgid "Rosé Pine"
 msgstr "Rosé Pine"
 
-#: rust/frontend/ui/settings.slint:1032
+#: rust/frontend/ui/settings.slint:1033
 msgid "Solarized Dark"
 msgstr "Solarized Dark"
 
-#: rust/frontend/ui/settings.slint:1033
+#: rust/frontend/ui/settings.slint:1034
 msgid "Synthwave '84"
 msgstr "Synthwave '84"
 
-#: rust/frontend/ui/settings.slint:1034
+#: rust/frontend/ui/settings.slint:1035
 msgid "Flexoki Paper"
 msgstr "Flexoki Paper"
 
-#: rust/frontend/ui/settings.slint:1035
+#: rust/frontend/ui/settings.slint:1036
 msgid "Solarized Light"
 msgstr "Solarized Light"
 
-#: rust/frontend/ui/settings.slint:1036
+#: rust/frontend/ui/settings.slint:1037
 msgid "Zaparoo Dark"
 msgstr "Zaparoo Dark"
 
-#: rust/frontend/ui/settings.slint:1042
+#: rust/frontend/ui/settings.slint:1043
 msgid "1 minute"
 msgstr "1 λεπτό"
 
-#: rust/frontend/ui/settings.slint:1043
+#: rust/frontend/ui/settings.slint:1044
 msgid "2 minutes"
 msgstr "2 λεπτά"
 
-#: rust/frontend/ui/settings.slint:1044
+#: rust/frontend/ui/settings.slint:1045
 msgid "5 minutes"
 msgstr "5 λεπτά"
 
-#: rust/frontend/ui/settings.slint:1045
+#: rust/frontend/ui/settings.slint:1046
 msgid "10 minutes"
 msgstr "10 λεπτά"
 
-#: rust/frontend/ui/settings.slint:1052
+#: rust/frontend/ui/settings.slint:1053
 msgid "Spinning logo"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1054
+#: rust/frontend/ui/settings.slint:1055
 msgid "Cover wall"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1055
+#: rust/frontend/ui/settings.slint:1056
 msgid "Recent games"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1056
+#: rust/frontend/ui/settings.slint:1057
 msgid "Paddle clock"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1057
+#: rust/frontend/ui/settings.slint:1058
 msgid "Starfield"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1058
+#: rust/frontend/ui/settings.slint:1059
 msgid "Flyby"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1059
+#: rust/frontend/ui/settings.slint:1060
 msgid "Aquarium"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1060
+#: rust/frontend/ui/settings.slint:1061
 msgid "Polygons"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1061
+#: rust/frontend/ui/settings.slint:1062
 msgid "Snakes"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1062
+#: rust/frontend/ui/settings.slint:1063
 msgid "Life"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1063
+#: rust/frontend/ui/settings.slint:1064
 msgid "Maze"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1064
+#: rust/frontend/ui/settings.slint:1065
 msgid "Random"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1069
+#: rust/frontend/ui/settings.slint:1070
 msgid "Clock"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1070
+#: rust/frontend/ui/settings.slint:1071
 msgid "Recent game"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1071
+#: rust/frontend/ui/settings.slint:1072
 msgid "Logo"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1245
+#: rust/frontend/ui/settings.slint:1246
 msgid "Pro"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1272
+#: rust/frontend/ui/settings.slint:1273
 msgid "Linked as {}"
 msgstr "Συνδεδεμένο ως {}"
 
-#: rust/frontend/ui/settings.slint:1274
+#: rust/frontend/ui/settings.slint:1275
 msgid "Logged in as {}"
 msgstr ""
 

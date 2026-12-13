@@ -1380,6 +1380,25 @@ impl Client {
         serde_json::from_value(val).map_err(|e| ClientError::plain(e.to_string()))
     }
 
+    /// Lists the roots Core browses for a purpose (`files.browse` without
+    /// `root`), or one page of a folder under a root. Core v2.24.0 and later.
+    pub async fn files_browse(
+        &self,
+        params: crate::files_types::FilesBrowseParams,
+    ) -> Result<crate::files_types::FilesBrowseResult, ClientError> {
+        let val = self.call("files.browse", &params).await?;
+        serde_json::from_value(val).map_err(|e| ClientError::plain(e.to_string()))
+    }
+
+    /// One image `files.browse` listed, in the `media.image` shape.
+    pub async fn files_image(
+        &self,
+        params: crate::files_types::FilesImageParams,
+    ) -> Result<MediaImageResult, ClientError> {
+        let val = self.call("files.image", &params).await?;
+        serde_json::from_value(val).map_err(|e| ClientError::plain(e.to_string()))
+    }
+
     /// Core's current UI events (`ui`). Ask after every connect; later
     /// changes arrive as `ui.changed`.
     pub async fn ui(&self) -> Result<UiState, ClientError> {

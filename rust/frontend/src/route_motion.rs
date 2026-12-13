@@ -1880,6 +1880,9 @@ fn game_rows(name: &str, count: usize) -> Vec<crate::games::GameRow> {
                 version_count: Some(1),
                 ..Default::default()
             });
+            // Counted with hidden versions too, so the menu has nothing to
+            // ask before it opens.
+            row.versions_with_hidden = true;
             row.display.clone_from(&row.name);
             row
         })
@@ -2442,6 +2445,78 @@ fn options_on_a_recent_game_asks_core_for_its_versions_first() {
     crate::games::versions_answered(&ctx, &app, &request, None);
     assert!(overlays.get_context_open());
     assert!(!context_ids(&app).iter().any(|id| id == "choose_version"));
+}
+
+#[test]
+#[allow(clippy::expect_used, reason = "Options on a game asks Core first")]
+fn accept_abandons_options_still_waiting_on_core() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seat_visibility_list(&ctx, &app, GamesMode::Browse);
+    crate::router::lock(&ctx.shared).games.rows[0].versions_with_hidden = false;
+    crate::games::render(&ctx, &app);
+    frame(&window);
+    let overlays = app.global::<crate::Overlays>();
+
+    // Options waits on Core; Accept arrives and waits out its press cue.
+    crate::router::handle_action(&ctx, &app, "context_menu");
+    let request = crate::games::pending_versions_request(&ctx).expect("asked");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(crate::press_feedback::pending(&app), "the press is held");
+    // Core answers inside the press: the menu the press left stays shut.
+    crate::games::versions_answered(&ctx, &app, &request, Some(3));
+    assert!(!overlays.get_context_open());
+}
+
+#[test]
+#[allow(clippy::expect_used, reason = "Options on a game asks Core first")]
+fn a_browse_count_without_hidden_versions_is_asked_again_once() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seat_visibility_list(&ctx, &app, GamesMode::Browse);
+    // Show hidden is off and Core counted one version, without the
+    // versions in a hidden `_alternatives` folder.
+    crate::router::lock(&ctx.shared).games.rows[0].versions_with_hidden = false;
+    let overlays = app.global::<crate::Overlays>();
+
+    // Options asks Core again, counting hidden versions, and offers them.
+    crate::router::handle_action(&ctx, &app, "context_menu");
+    assert!(!overlays.get_context_open());
+    let request = crate::games::pending_versions_request(&ctx).expect("asked");
+    crate::games::versions_answered(&ctx, &app, &request, Some(4));
+    assert!(overlays.get_context_open());
+    assert!(context_ids(&app).iter().any(|id| id == "choose_version"));
+    crate::router::close_context_menu(&ctx, &app);
+
+    // A game with no other version is asked once, then opens at once.
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let row = &mut shared.games.rows[0];
+        row.version_count = Some(1);
+        row.versions_with_hidden = false;
+    }
+    crate::router::handle_action(&ctx, &app, "context_menu");
+    let request = crate::games::pending_versions_request(&ctx).expect("asked");
+    crate::games::versions_answered(&ctx, &app, &request, Some(1));
+    assert!(overlays.get_context_open());
+    assert!(!context_ids(&app).iter().any(|id| id == "choose_version"));
+    crate::router::close_context_menu(&ctx, &app);
+    crate::router::handle_action(&ctx, &app, "context_menu");
+    assert!(overlays.get_context_open(), "counted with hidden: no ask");
+    crate::router::close_context_menu(&ctx, &app);
+
+    // With Show hidden on, Core's browse count already includes them.
+    crate::router::lock(&ctx.shared).show_hidden = true;
+    crate::router::lock(&ctx.shared).games.rows[1].versions_with_hidden = false;
+    crate::router::lock(&ctx.shared)
+        .games
+        .grid
+        .set_current_index_immediate(1);
+    crate::games::render(&ctx, &app);
+    crate::router::handle_action(&ctx, &app, "context_menu");
+    assert!(overlays.get_context_open(), "Show hidden on: no ask");
 }
 
 /// Which of the strip's four buttons are on, in its order.
@@ -13117,6 +13192,135 @@ fn list_names(app: &App) -> Vec<String> {
         .iter()
         .map(|c| c.name.to_string())
         .collect()
+}
+
+fn files_listing(value: serde_json::Value) -> zaparoo_core::files_types::FilesBrowseResult {
+    serde_json::from_value(value).unwrap_or_default()
+}
+
+fn grid_names(app: &App) -> Vec<String> {
+    app.global::<crate::FileBrowserView>()
+        .get_cells()
+        .iter()
+        .map(|cell| cell.name.to_string())
+        .collect()
+}
+
+#[test]
+fn choose_cover_image_browses_cores_image_folders() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    crate::sizing::apply_scene(
+        &app,
+        crate::sizing::Scene::of(&app, f64::from(W), f64::from(H), false),
+    );
+    let shell = app.global::<Shell>();
+    let view = app.global::<crate::FileBrowserView>();
+    let roots = files_listing(serde_json::json!({
+        "path": "", "entries": [], "total": 0, "truncated": false,
+        "roots": [{ "id": "r-fat", "name": "/media/fat" }]
+    }));
+    let folder = files_listing(serde_json::json!({
+        "root": "r-fat", "path": "covers", "total": 3, "truncated": false,
+        "entries": [
+            { "name": "old", "path": "covers/old", "isDir": true, "size": 0,
+              "modified": "2026-01-01T00:00:00Z" },
+            { "name": "a.png", "path": "covers/a.png", "isDir": false, "size": 9,
+              "modified": "2026-01-01T00:00:00Z" },
+            { "name": "b.jpg", "path": "covers/b.jpg", "isDir": false, "size": 9,
+              "modified": "2026-01-01T00:00:00Z" }
+        ]
+    }));
+
+    // Choose cover image… asks Core for its image roots: the Places.
+    crate::file_browser::open_deck_cover(&ctx, &app, "deck1", Screen::Decks);
+    assert!(shell.get_transitioning(), "Core's read is a deferred route");
+    crate::file_browser::land_core_images_now(&ctx, &app, &roots, None, "");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::FileBrowser);
+    assert_eq!(view.get_mode(), crate::FileBrowserMode::Images);
+    assert!(view.get_places());
+    assert_eq!(
+        crate::router::lock(&ctx.shared).persist.file_browser.mode,
+        "core-images"
+    );
+
+    // A folder lists Core's folders, then its images, at their paths on
+    // the Core host; the previews wait on Core.
+    crate::router::handle_action(&ctx, &app, "accept");
+    advance(zaparoo_app::input::PRESS_FEEDBACK_MS);
+    settle(&window);
+    assert!(shell.get_transitioning(), "the folder is Core's read too");
+    crate::file_browser::land_core_images_now(
+        &ctx,
+        &app,
+        &roots,
+        Some(("/media/fat/covers", Some(&folder))),
+        "",
+    );
+    settle(&window);
+    assert!(!view.get_places());
+    assert_eq!(view.get_title(), "covers");
+    assert_eq!(grid_names(&app), ["old", "a.png", "b.jpg"]);
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.persist.file_browser.dir, "/media/fat/covers");
+        assert_eq!(
+            shared.file_browser_row_paths(),
+            [
+                "/media/fat/covers/old",
+                "/media/fat/covers/a.png",
+                "/media/fat/covers/b.jpg"
+            ]
+        );
+    }
+
+    // Back climbs to the parent folder, then to Places.
+    let fat = files_listing(serde_json::json!({
+        "root": "r-fat", "path": "", "total": 1, "truncated": false,
+        "entries": [
+            { "name": "covers", "path": "covers", "isDir": true, "size": 0,
+              "modified": "2026-01-01T00:00:00Z" }
+        ]
+    }));
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert!(shell.get_transitioning());
+    crate::file_browser::land_core_images_now(
+        &ctx,
+        &app,
+        &roots,
+        Some(("/media/fat", Some(&fat))),
+        "/media/fat/covers",
+    );
+    settle(&window);
+    assert!(!view.get_places());
+    assert_eq!(grid_names(&app), ["covers"]);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert!(shell.get_transitioning());
+    crate::file_browser::land_core_images_now(&ctx, &app, &roots, None, "/media/fat");
+    settle(&window);
+    assert!(view.get_places());
+}
+
+#[test]
+fn a_deck_cover_picker_saved_by_an_earlier_build_restores_through_core() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    crate::router::lock(&ctx.shared).persist.file_browser =
+        zaparoo_core::persist::FileBrowserState {
+            mode: "images".into(),
+            dir: "/media/fat/zaparoo/custom".into(),
+            deck_id: "deck1".into(),
+            ..Default::default()
+        };
+    crate::file_browser::restore(&ctx, &app);
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(
+        shared.file_browser_mode(),
+        zaparoo_app::file_browser::Mode::CoreImages
+    );
 }
 
 #[test]

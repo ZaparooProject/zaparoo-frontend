@@ -240,9 +240,6 @@ pub struct DeckInput {
     pub editable: bool,
     pub has_items: bool,
     pub has_cover: bool,
-    /// An image file can be chosen for the cover: Core runs here and can
-    /// read what the file browser shows.
-    pub can_choose_cover: bool,
     pub on_hub: bool,
     /// Opened on the deck's Hub tile, whose own rows join.
     pub tile: bool,
@@ -277,9 +274,7 @@ pub fn deck(input: &DeckInput) -> Menu {
     }
     if input.editable {
         menu.manage.push(row("deck_rename"));
-        if input.can_choose_cover {
-            menu.manage.push(row("deck_cover_choose"));
-        }
+        menu.manage.push(row("deck_cover_choose"));
         if input.has_cover {
             menu.manage.push(row("deck_cover_remove"));
         }
@@ -592,7 +587,6 @@ mod deck_tests {
             editable: true,
             has_items: true,
             has_cover: true,
-            can_choose_cover: true,
             ..DeckInput::default()
         });
         assert_eq!(
@@ -666,7 +660,10 @@ mod deck_tests {
             ids(&menu.tile),
             ["hub_rename", "hub_icon", "hub_move", "hub_remove"]
         );
-        assert_eq!(ids(&menu.manage), ["deck_rename", "deck_delete"]);
+        assert_eq!(
+            ids(&menu.manage),
+            ["deck_rename", "deck_cover_choose", "deck_delete"]
+        );
         assert_eq!(menu.page_for("edit_tile"), Some(Page::EditTile));
     }
 
