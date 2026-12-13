@@ -26,6 +26,7 @@ use zaparoo_app::artwork_prefs::{self, ArtworkPrefs};
 use zaparoo_app::covers::Fit;
 use zaparoo_core::client::Client;
 use zaparoo_core::collections::DeckImageParams;
+use zaparoo_core::files_types::FilesImageParams;
 use zaparoo_core::media_types::MediaImageParams;
 
 /// Hard ceiling on the decoded bytes the cache holds. The prepared
@@ -59,6 +60,11 @@ pub struct MediaKey {
 /// The `system` of a key for deck art (`decks.image`) rather than a
 /// game's. No system id starts with a control character.
 const DECK_ART_SYSTEM: &str = "\u{1}deck";
+
+/// The `system` of a key for an image `files.browse` listed
+/// (`files.image`); its `path` is the root's id and the path under it,
+/// split by a NUL, which neither holds.
+const FILES_IMAGE_SYSTEM: &str = "\u{1}files";
 
 impl MediaKey {
     /// A deck's cover, or a card item's art with `item_id`. `revision` is
@@ -95,6 +101,40 @@ impl MediaKey {
         Some(DeckImageParams {
             deck_id,
             item_id,
+            max_size: (self.max_size > 0).then_some(self.max_size),
+            delivery: None,
+        })
+    }
+
+    /// An image file `files.browse` listed, by its root's id and its path
+    /// under that root: the deck cover picker's previews.
+    pub fn files_image(root: &str, path: &str, max_size: u32, fit: Fit) -> Self {
+        Self {
+            media_id: None,
+            system: FILES_IMAGE_SYSTEM.to_string(),
+            path: format!("{root}\u{0}{path}"),
+            max_size,
+            fit,
+            image_type: None,
+            folder: false,
+            prefer: None,
+        }
+    }
+
+    /// An image `files.browse` listed, rather than a game's art.
+    pub fn is_files_image(&self) -> bool {
+        self.system == FILES_IMAGE_SYSTEM
+    }
+
+    /// The `files.image` request a files image key stands for.
+    fn files_image_params(&self) -> Option<FilesImageParams> {
+        if self.system != FILES_IMAGE_SYSTEM {
+            return None;
+        }
+        let (root, path) = self.path.split_once('\u{0}')?;
+        Some(FilesImageParams {
+            root: root.to_string(),
+            path: path.to_string(),
             max_size: (self.max_size > 0).then_some(self.max_size),
             delivery: None,
         })
@@ -837,18 +877,24 @@ async fn fetch_one(
     let generation = cache.generation();
     let asked_for_path = params.delivery.is_some();
     let deck_art = key.deck_art_params();
+    let files_image = key.files_image_params();
     let ask = |delivery: Option<String>| {
         let params = MediaImageParams {
             delivery: delivery.clone(),
             ..params.clone()
         };
-        let deck_art = deck_art
+        let deck_art = deck_art.clone().map(|deck| DeckImageParams {
+            delivery: delivery.clone(),
+            ..deck
+        });
+        let files_image = files_image
             .clone()
-            .map(|deck| DeckImageParams { delivery, ..deck });
+            .map(|file| FilesImageParams { delivery, ..file });
         async move {
-            match deck_art {
-                Some(deck) => client.deck_image(deck).await,
-                None => client.media_image(params).await,
+            match (deck_art, files_image) {
+                (Some(deck), _) => client.deck_image(deck).await,
+                (None, Some(file)) => client.files_image(file).await,
+                (None, None) => client.media_image(params).await,
             }
         }
     };
