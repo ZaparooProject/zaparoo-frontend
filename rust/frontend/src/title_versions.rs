@@ -52,13 +52,10 @@ pub fn begin_media(ctx: &Ctx, app: &App, media: MediaVersionsParams, name: &str)
 }
 
 /// The media a game row names, for `media.versions`: its id when Core sent
-/// one, else its system and path.
-pub fn media_params(
-    media_id: Option<i64>,
-    system: &str,
-    path: &str,
-    include_hidden: bool,
-) -> MediaVersionsParams {
+/// one, else its system and path. Hidden versions are always included:
+/// hiding a folder such as `_alternatives` tidies browsing, and Choose
+/// version is where those versions are still wanted.
+pub fn media_params(media_id: Option<i64>, system: &str, path: &str) -> MediaVersionsParams {
     MediaVersionsParams {
         media_id,
         system: if media_id.is_some() {
@@ -72,7 +69,7 @@ pub fn media_params(
             path.to_string()
         },
         max_results: None,
-        include_hidden: include_hidden.then_some(true),
+        include_hidden: Some(true),
     }
 }
 
@@ -197,12 +194,11 @@ mod tests {
     #[test]
     fn a_game_is_named_by_its_id_when_core_sent_one() {
         assert_eq!(
-            serde_json::to_value(media_params(Some(456), "NES", "/g/a.nes", false))
-                .expect("serialise"),
-            serde_json::json!({ "mediaId": 456 })
+            serde_json::to_value(media_params(Some(456), "NES", "/g/a.nes")).expect("serialise"),
+            serde_json::json!({ "mediaId": 456, "includeHidden": true })
         );
         assert_eq!(
-            serde_json::to_value(media_params(None, "NES", "/g/a.nes", true)).expect("serialise"),
+            serde_json::to_value(media_params(None, "NES", "/g/a.nes")).expect("serialise"),
             serde_json::json!({ "system": "NES", "path": "/g/a.nes", "includeHidden": true })
         );
     }
