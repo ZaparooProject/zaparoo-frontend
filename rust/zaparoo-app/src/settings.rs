@@ -871,7 +871,7 @@ pub fn opens_page(id: &str) -> Option<&'static str> {
 
 pub const LANGUAGES: &[&str] = &[
     "auto", "ar", "eu", "zh_CN", "zh_TW", "nl", "en", "fr", "de", "el", "he", "hi", "it_IT", "ja",
-    "ko", "ro", "sk", "es", "uk",
+    "ko", "ro", "ru", "sk", "es", "uk",
 ];
 pub const CLOCK_FORMATS: &[&str] = &["auto", "12h", "24h", "off"];
 pub const REGIONS: &[&str] = &["auto", "us", "eu", "jp"];

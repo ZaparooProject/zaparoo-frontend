@@ -60,6 +60,32 @@ pub fn source(
     }
 }
 
+/// Whether the menu asks Core for a game row's version count before it
+/// opens. Choose version always lists hidden versions, but a browse page
+/// fetched without hidden entries counts without them too, so a game whose
+/// other versions sit in a hidden folder arrives with a count of one. That
+/// count is asked again with hidden versions included, once per row:
+/// `counted_with_hidden` says the count already includes them (the page
+/// showed hidden entries, or Core answered an earlier ask). A grouped
+/// search result keeps the count its search made, and a row that cannot
+/// name its media, or a multi-disc folder, has no versions page to offer.
+pub fn ask_count(
+    title_id: Option<i64>,
+    version_count: Option<u32>,
+    addressable: bool,
+    multi_disc: bool,
+    counted_with_hidden: bool,
+) -> bool {
+    if title_id.is_some() || !addressable || multi_disc {
+        return false;
+    }
+    match version_count {
+        None => true,
+        Some(1) => !counted_with_hidden,
+        Some(_) => false,
+    }
+}
+
 /// One version as Core listed it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Version<'a> {
@@ -194,6 +220,21 @@ fn split(members: &[usize], folders: &[Vec<&str>], from: usize, out: &mut [Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_single_version_counted_without_hidden_ones_is_asked_once() {
+        // No count from Core: ask.
+        assert!(ask_count(None, None, true, false, false));
+        // One version on a page without hidden entries: ask, with them.
+        assert!(ask_count(None, Some(1), true, false, false));
+        // Already counted with hidden versions: settled.
+        assert!(!ask_count(None, Some(1), true, false, true));
+        assert!(!ask_count(None, Some(3), true, false, false));
+        // A search result keeps its search's count; no page without media.
+        assert!(!ask_count(Some(7), Some(1), true, false, false));
+        assert!(!ask_count(None, Some(1), false, false, false));
+        assert!(!ask_count(None, None, true, true, false));
+    }
 
     fn version<'a>(path: &'a str, tags: &'a str) -> Version<'a> {
         Version {

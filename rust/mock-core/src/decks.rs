@@ -43,6 +43,11 @@ enum Cover {
     File {
         path: String,
     },
+    /// An image picked with `files.browse`: its root and path under it.
+    Browse {
+        root: String,
+        path: String,
+    },
     /// An image Online sent for a saved deck.
     Online,
 }
@@ -599,6 +604,19 @@ pub fn new(params: &Value, notifier: &Notifier) -> Result<Value, String> {
     Ok(deck)
 }
 
+/// The deck methods; `None` for any other.
+pub fn route(method: &str, params: &Value, notifier: &Notifier) -> Option<Result<Value, String>> {
+    match method {
+        "decks" => Some(list(params)),
+        "decks.get" => Some(get(params)),
+        "decks.new" => Some(new(params, notifier)),
+        "decks.update" => Some(update(params, notifier)),
+        "decks.delete" => Some(delete(params, notifier)),
+        "decks.image" => Some(image(params)),
+        _ => None,
+    }
+}
+
 fn parse_cover(params: &Value) -> Result<Option<Cover>, String> {
     let Some(cover) = params.get("cover").filter(|value| !value.is_null()) else {
         return Ok(None);
@@ -626,8 +644,17 @@ fn parse_cover(params: &Value) -> Result<Option<Cover>, String> {
                 .ok_or("invalid params: a file cover needs an absolute path")?;
             Ok(Some(Cover::File { path }))
         }
+        Some("browse") => {
+            let (Some(root), Some(path)) = (text("root"), text("path")) else {
+                return Err("invalid params: a browse cover needs root and path".into());
+            };
+            if !crate::files::has_image(&root, &path) {
+                return Err("image not found".into());
+            }
+            Ok(Some(Cover::Browse { root, path }))
+        }
         Some("none") => Ok(Some(Cover::None)),
-        _ => Err("invalid params: cover kind must be media, file or none".into()),
+        _ => Err("invalid params: cover kind must be media, file, browse or none".into()),
     }
 }
 
@@ -775,6 +802,10 @@ pub fn image(params: &Value) -> Result<Value, String> {
             Cover::None => return Err(IMAGE_NOT_FOUND.into()),
             Cover::Media { system, path } => (system.clone(), path.clone()),
             Cover::File { path } => ("Deck".to_string(), path.clone()),
+            Cover::Browse { root: _, path } => (
+                "Files".to_string(),
+                format!("{}/{path}", crate::files::ROOT_NAME),
+            ),
             Cover::Online => ("Deck".to_string(), format!("deck://{}", deck.id)),
         };
         Ok((system, path, "deck:cover"))
