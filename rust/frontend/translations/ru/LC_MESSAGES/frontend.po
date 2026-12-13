@@ -5198,7 +5198,7 @@ msgstr "Классический фиолетовый"
 
 #: rust/frontend/ui/settings.slint:1020
 msgid "True Black"
-msgstr ""
+msgstr "Абсолютный чёрный"
 
 #: rust/frontend/ui/settings.slint:1021
 msgid "Amber Phosphor"
