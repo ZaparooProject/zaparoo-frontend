@@ -992,6 +992,32 @@ fn list_scope(shared: &Shared) -> Vec<String> {
     }
 }
 
+/// Whether a fill of the list on screen would apply the TATE vertical
+/// filter now.
+fn vertical_now(shared: &Shared) -> bool {
+    match shared.games.mode {
+        GamesMode::Browse => {
+            !shared.games.live
+                && crate::tate::applies(shared, std::slice::from_ref(&shared.games.system_id))
+        }
+        GamesMode::Favorites => crate::tate::applies(shared, &list_scope(shared)),
+        GamesMode::Search => crate::search::vertical(shared),
+        _ => false,
+    }
+}
+
+/// The catalog changed: a list whose fill decided the vertical filter
+/// before its systems were known reloads under the decision it gets now.
+pub fn recheck_vertical(ctx: &Ctx, app: &App) {
+    let stale = {
+        let shared = lock(&ctx.shared);
+        shared.games.vertical != vertical_now(&shared)
+    };
+    if stale {
+        refresh_visibility(ctx, app);
+    }
+}
+
 /// A browse request's tags: the filter's, then the vertical pair when
 /// the fill applies it.
 pub(crate) fn browse_tags(shared: &Shared) -> Vec<String> {
@@ -2828,7 +2854,7 @@ fn fetch_more(ctx: &Ctx, app: &App, limit: u32, bulk: bool) {
     }
     let (mode, cursor, browse, ticket, sort, scope, search, live, list_tags) = {
         let mut shared = lock(&ctx.shared);
-        let search = crate::search::args(&shared);
+        let search = crate::search::fill_args(&shared);
         let include_hidden = include_hidden(&shared);
         let tags = browse_tags(&shared);
         let list_tags = list_tags(&shared);
@@ -5897,7 +5923,7 @@ pub(crate) fn begin_game_page(ctx: &Ctx, app: &App, id: &str, row: &GameRow, sys
         match row.version_source(system) {
             Source::Title(title_id) => {
                 // The search that counted the versions filters the list of them.
-                let search = crate::search::args(&lock(&ctx.shared));
+                let search = crate::search::fill_args(&lock(&ctx.shared));
                 crate::title_versions::begin(ctx, app, title_id, &row.display, &search);
             }
             Source::Media => {

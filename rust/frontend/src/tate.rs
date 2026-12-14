@@ -152,11 +152,17 @@ pub fn changed(ctx: &Ctx, app: &App) {
     crate::games::refresh_visibility(ctx, app);
 }
 
-/// New counts: the Systems screen on show recounts its tiles.
+/// New counts: the Systems screen recounts its tiles, drawn when on show
+/// and kept for Back when another screen sits over it; an open Search
+/// system picker updates its rows.
 fn on_counts(ctx: &Ctx, app: &App) {
-    if app.global::<crate::Shell>().get_active_screen() == crate::Screen::Systems
-        && !crate::navigation::active()
-    {
+    crate::search::refresh_system_counts(ctx, app);
+    if crate::navigation::active() {
+        return;
+    }
+    if app.global::<crate::Shell>().get_active_screen() == crate::Screen::Systems {
         crate::systems::reproject(ctx, app);
+    } else if lock(&ctx.shared).systems_model.mode == crate::SystemsMode::Category {
+        let _ = crate::systems::reproject_rows(ctx, app);
     }
 }

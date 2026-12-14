@@ -1692,9 +1692,10 @@ fn bind_collection_changes(ctx: &Arc<Ctx>, app: &App, client: &Arc<Client>) {
     use zaparoo_core::store::Tag;
 
     // The cached results that carry a game's collection tags.
-    const COLLECTION_KINDS: [&str; 5] = [
+    const COLLECTION_KINDS: [&str; 6] = [
         "MediaUserList",
         "SystemsUserList",
+        "SystemsTagged",
         "MediaSearch",
         "MediaBrowse",
         "Deck",
@@ -2336,8 +2337,9 @@ fn apply_catalog(ctx: &Arc<Ctx>, app: &App, status: &ResourceStatus<CatalogData>
 
             hub::on_catalog_ready(ctx, app);
             // The arcade systems are known now: the vertical counts can
-            // start.
+            // start, and a list filled before they were decides again.
             tate::sync(ctx, app);
+            games::recheck_vertical(ctx, app);
             // Core answers: a deck list asked for before it could has its
             // answer now, for the Hub's deck tiles.
             if lock(&ctx.shared).decks.list.is_none() {

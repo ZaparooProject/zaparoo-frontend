@@ -126,6 +126,16 @@ pub(crate) fn field_tags(shared: &Shared) -> Vec<String> {
 /// The search as Core's request, shared by the preview and the results so
 /// both read one cached first page.
 pub(crate) fn args(shared: &Shared) -> SearchArgs {
+    args_with(shared, vertical(shared))
+}
+
+/// The search as the results' fill asked for it: the vertical decision is
+/// the one the first page made, so later pages follow the same cursor.
+pub(crate) fn fill_args(shared: &Shared) -> SearchArgs {
+    args_with(shared, shared.games.vertical)
+}
+
+fn args_with(shared: &Shared, vertical: bool) -> SearchArgs {
     let search = &shared.persist.search;
     let chosen = chosen_tags(shared);
     SearchArgs {
@@ -134,7 +144,7 @@ pub(crate) fn args(shared: &Shared) -> SearchArgs {
         include_hidden: rules::includes_hidden(shared.show_hidden, &chosen),
         // The vertical pair narrows a search that is already one
         // (`can_search` never counts it), across arcade systems only.
-        tags: crate::tate::request_tags(scope(shared).request_tags(chosen), vertical(shared)),
+        tags: crate::tate::request_tags(scope(shared).request_tags(chosen), vertical),
         path_prefix: search.scope_path.clone(),
         max_results: rules::PREVIEW_LIMIT,
         sort: rules::RESULT_SORT.to_string(),
@@ -600,14 +610,13 @@ pub(crate) fn enter_tag(ctx: &Ctx, app: &App, system: &str, tag: &str) {
 }
 
 /// The search on screen as a Hub tile would hold it: query, systems, tags
-/// and folder limit.
+/// and folder limit. The vertical pair is the filter's, never the tile's.
 fn tile_parts(shared: &Shared) -> (String, Vec<String>, Vec<String>, String) {
-    let request = args(shared);
     let search = &shared.persist.search;
     (
-        request.query,
+        rules::query_text(&search.query).to_string(),
         search.systems.clone(),
-        request.tags,
+        scope(shared).request_tags(chosen_tags(shared)),
         search.scope_path.clone(),
     )
 }
@@ -869,6 +878,36 @@ fn open_system_picker(ctx: &Ctx, app: &App) {
         rows,
         index,
     );
+}
+
+/// Vertical counts landed: an open system picker shows them in place,
+/// keeping its focus.
+pub(crate) fn refresh_system_counts(ctx: &Ctx, app: &App) {
+    use slint::Model;
+    let overlays = app.global::<crate::Overlays>();
+    let shared = lock(&ctx.shared);
+    if !overlays.get_list_open() || !matches!(shared.list_context, ListContext::SearchSystem) {
+        return;
+    }
+    let entries = overlays.get_list_entries();
+    for row in 0..entries.row_count() {
+        let Some(mut entry) = entries.row_data(row) else {
+            continue;
+        };
+        let Some(system) = entry
+            .id
+            .strip_prefix("sys:")
+            .and_then(|id| shared.systems.iter().find(|s| s.id == id))
+        else {
+            continue;
+        };
+        let games = crate::tate::count(&shared, &system.id, &system.category, system.media_count);
+        let detail = SharedString::from(games.map(|n| n.to_string()).unwrap_or_default());
+        if entry.detail != detail {
+            entry.detail = detail;
+            entries.set_row_data(row, entry);
+        }
+    }
 }
 
 /// A row of the system picker was chosen.
@@ -1337,6 +1376,32 @@ mod tests {
         assert!(!args.include_hidden);
         shared.show_hidden = true;
         assert!(super::args(&shared).include_hidden);
+    }
+
+    #[test]
+    fn the_vertical_pair_stays_out_of_hub_tiles_and_follows_the_fill() {
+        let mut shared = shared();
+        shared.systems = vec![zaparoo_core::media_types::SystemInfo {
+            id: "MAME".into(),
+            category: "Arcade".into(),
+            ..Default::default()
+        }];
+        shared.persist.settings.orientation = "cw".into();
+        let search = &mut shared.persist.search;
+        search.query = "pac".into();
+        search.systems = vec!["MAME".into()];
+        search.tags = vec!["genre:maze".into()];
+        let pair = ["~search:tate:cw", "~search:tate:ccw"];
+        assert!(pair
+            .iter()
+            .all(|tag| args(&shared).tags.iter().any(|t| t == tag)));
+        // A Hub tile keeps the search the user wrote.
+        assert_eq!(tile_parts(&shared).2, ["genre:maze"]);
+        // Later pages ask as the first page did.
+        shared.games.vertical = false;
+        assert_eq!(fill_args(&shared).tags, ["genre:maze"]);
+        shared.games.vertical = true;
+        assert_eq!(fill_args(&shared).tags, args(&shared).tags);
     }
 
     #[test]

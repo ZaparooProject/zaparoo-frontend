@@ -696,6 +696,15 @@ fn seat_favorites(shared: &mut Shared, rows: Vec<SystemRow>) {
 /// Re-run the projection after a hide toggle, a Show hidden flip or a
 /// region change, keeping the focused system when it survives.
 pub fn reproject(ctx: &Ctx, app: &App) {
+    if reproject_rows(ctx, app) {
+        crate::router::close_context_menu(ctx, app);
+    }
+    render(ctx, app);
+}
+
+/// Re-run the projection without drawing it, for a Systems screen kept
+/// behind another one. True when the context menu's system dropped out.
+pub fn reproject_rows(ctx: &Ctx, app: &App) -> bool {
     let mut dismiss_context = false;
     {
         let mut shared = lock(&ctx.shared);
@@ -705,7 +714,7 @@ pub fn reproject(ctx: &Ctx, app: &App) {
             SystemsMode::Category => {
                 let category = shared.systems_model.category.clone();
                 if category.is_empty() {
-                    return;
+                    return false;
                 }
                 project(&shared, &category)
             }
@@ -731,10 +740,7 @@ pub fn reproject(ctx: &Ctx, app: &App) {
         model.grid.set_item_count(model.rows.len());
         model.grid.set_current_index_immediate(index);
     }
-    if dismiss_context {
-        crate::router::close_context_menu(ctx, app);
-    }
-    render(ctx, app);
+    dismiss_context
 }
 
 /// One tile: the tinted logo pair (or the original art under the color

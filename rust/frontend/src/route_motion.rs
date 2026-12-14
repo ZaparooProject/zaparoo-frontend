@@ -8015,6 +8015,37 @@ fn a_rotated_arcade_browse_asks_core_for_vertical_games_only() {
     }
 }
 
+#[test]
+fn a_list_filled_before_the_catalog_decides_the_vertical_filter_again() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let mut catalog = navigation_catalog();
+    catalog[3].category = "Arcade".into();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.active_screen = "hub".into();
+        shared.persist.settings.orientation = "cw".into();
+    }
+    // The system is not in the catalog yet, so the fill cannot tell it is
+    // arcade.
+    crate::games::enter_from_hub(&ctx, &app, &catalog[3]);
+    assert!(!crate::router::lock(&ctx.shared).games.vertical);
+    let shell = app.global::<Shell>();
+    shell.set_active_screen(Screen::Games);
+    shell.set_transitioning(false);
+
+    crate::games::recheck_vertical(&ctx, &app);
+    assert!(!crate::router::lock(&ctx.shared).games.vertical);
+
+    crate::router::lock(&ctx.shared).systems = catalog;
+    crate::games::recheck_vertical(&ctx, &app);
+    let shared = crate::router::lock(&ctx.shared);
+    assert!(shared.games.vertical);
+    let tags = crate::games::browse_tags(&shared);
+    assert!(tags.iter().any(|t| t == "~search:tate:cw"), "{tags:?}");
+}
+
 fn navigation_rows() -> Vec<crate::games::GameRow> {
     game_rows("Game", 40)
         .into_iter()
