@@ -845,6 +845,45 @@ pub struct MediaHistoryTopResult {
     pub entries: Vec<MediaHistoryTopEntry>,
 }
 
+/// Parameters for `media.artwork.random`: random indexed media that have
+/// at least one of `image_types`. Core takes 1 to 12 types, a `limit` of 1
+/// to 50 (10 when absent) and up to 500 `exclude_ids`, and rejects unknown
+/// keys.
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MediaArtworkRandomParams {
+    pub image_types: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<u32>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub exclude_ids: Vec<i64>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub systems: Vec<String>,
+}
+
+/// One item of `media.artwork.random`. `media_id` only lasts until the next
+/// index run; `system.id` and `path` name the media across runs.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MediaArtworkRandomItem {
+    pub media_id: i64,
+    #[serde(default)]
+    pub system: System,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub path: String,
+    /// The requested types this item has, in request order.
+    #[serde(default, deserialize_with = "deserialize_null_default")]
+    pub image_types: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct MediaArtworkRandomResult {
+    #[serde(default, deserialize_with = "deserialize_null_default")]
+    pub items: Vec<MediaArtworkRandomItem>,
+}
+
 /// Response envelope for `media.history`. Pagination is "only present
 /// when entries are returned" per Core's docs, so wrap it in `Option`
 /// the same way `MediaBrowseResult` does.

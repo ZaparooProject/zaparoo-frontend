@@ -209,6 +209,8 @@ pub struct SettingsConfig {
     pub screensaver_timeout: Option<String>,
     pub screensaver_style: Option<String>,
     pub screensaver_bouncing: Option<String>,
+    pub screensaver_games: Option<String>,
+    pub screensaver_artwork: Option<String>,
     pub media_image_type: Option<String>,
     pub favorites_grouping: Option<String>,
     /// The other lists' order and grouping (`LIST_VIEW_KEYS`).
@@ -278,6 +280,8 @@ pub struct SettingsMirror<'a> {
     pub screensaver_timeout: &'a str,
     pub screensaver_style: &'a str,
     pub screensaver_bouncing: &'a str,
+    pub screensaver_games: &'a str,
+    pub screensaver_artwork: &'a str,
     pub media_image_type: &'a str,
     pub favorites_grouping: &'a str,
     pub show_hidden: bool,
@@ -473,6 +477,8 @@ struct RawSettings {
     screensaver_timeout: Option<String>,
     screensaver_style: Option<String>,
     screensaver_bouncing: Option<String>,
+    screensaver_games: Option<String>,
+    screensaver_artwork: Option<String>,
     media_image_type: Option<String>,
     favorites_grouping: Option<String>,
     // Pre-release compatibility: early grouped-Favorites builds wrote a bool.
@@ -665,6 +671,8 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         screensaver_timeout: trim_opt(raw.screensaver_timeout),
         screensaver_style: trim_opt(raw.screensaver_style),
         screensaver_bouncing: trim_opt(raw.screensaver_bouncing),
+        screensaver_games: trim_opt(raw.screensaver_games),
+        screensaver_artwork: trim_opt(raw.screensaver_artwork),
         media_image_type: trim_opt(raw.media_image_type),
         favorites_grouping: trim_opt(raw.favorites_grouping).or_else(|| {
             raw.favorites_grouped
@@ -865,6 +873,16 @@ fn set_screensaver_settings(settings: &mut toml_edit::Table, mirror: &SettingsMi
     } else {
         set_str(settings, "screensaver_bouncing", bouncing);
     }
+    set_str(
+        settings,
+        "screensaver_games",
+        mirror.screensaver_games.trim(),
+    );
+    set_str(
+        settings,
+        "screensaver_artwork",
+        mirror.screensaver_artwork.trim(),
+    );
 }
 
 fn set_header_logo_settings(settings: &mut toml_edit::Table, mirror: &SettingsMirror<'_>) {
@@ -1276,6 +1294,8 @@ mod tests {
             screensaver_timeout: "60",
             screensaver_style: "bouncing",
             screensaver_bouncing: "",
+            screensaver_games: "",
+            screensaver_artwork: "",
             media_image_type: "auto",
             favorites_grouping: "system",
             show_hidden: false,
@@ -1916,6 +1936,8 @@ mod tests {
                 screensaver_timeout: "300",
                 screensaver_style: "pipes",
                 screensaver_bouncing: "clock",
+                screensaver_games: "played",
+                screensaver_artwork: "fanart",
                 media_image_type: "auto",
                 favorites_grouping: "system",
                 show_hidden: true,
@@ -1966,6 +1988,8 @@ mod tests {
         assert_eq!(cfg.settings.screensaver_timeout.as_deref(), Some("300"));
         assert_eq!(cfg.settings.screensaver_style.as_deref(), Some("pipes"));
         assert_eq!(cfg.settings.screensaver_bouncing.as_deref(), Some("clock"));
+        assert_eq!(cfg.settings.screensaver_games.as_deref(), Some("played"));
+        assert_eq!(cfg.settings.screensaver_artwork.as_deref(), Some("fanart"));
         assert_eq!(cfg.settings.favorites_grouping.as_deref(), Some("system"));
         assert_eq!(cfg.settings.show_hidden, Some(true));
         assert_eq!(cfg.settings.show_original_filenames, Some(true));
@@ -2018,6 +2042,8 @@ mod tests {
                 screensaver_timeout: "60",
                 screensaver_style: "bouncing",
                 screensaver_bouncing: "",
+                screensaver_games: "",
+                screensaver_artwork: "",
                 media_image_type: "auto",
                 favorites_grouping: "system",
                 show_hidden: false,
@@ -2091,6 +2117,8 @@ mod tests {
             screensaver_timeout: "off",
             screensaver_style: "life",
             screensaver_bouncing: "recent-game",
+            screensaver_games: "library",
+            screensaver_artwork: "mixed",
             media_image_type: "auto",
             favorites_grouping: "system",
             show_hidden: false,
@@ -2126,6 +2154,8 @@ mod tests {
         assert!(written.contains("screensaver_timeout = \"off\""));
         assert!(written.contains("screensaver_style = \"life\""));
         assert!(written.contains("screensaver_bouncing = \"recent-game\""));
+        assert!(written.contains("screensaver_games = \"library\""));
+        assert!(written.contains("screensaver_artwork = \"mixed\""));
         assert!(written.contains("debug = true"));
         let cfg = load_config(f.path());
         assert_eq!(cfg.language, "");

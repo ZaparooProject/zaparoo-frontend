@@ -743,6 +743,15 @@ pub struct SettingsState {
     /// `clock` where the header logo was already hidden.
     #[serde(default)]
     pub screensaver_bouncing: String,
+    /// Which games the art styles draw from: `library` (random games from
+    /// the whole library) or `played`. Anything else reads as `library`.
+    #[serde(default = "default_screensaver_games")]
+    pub screensaver_games: String,
+    /// The Artwork slideshow's art: `mixed` or one image type
+    /// (`zaparoo_app::screensaver::ARTWORKS`). Anything else reads as
+    /// `mixed`.
+    #[serde(default = "default_screensaver_artwork")]
+    pub screensaver_artwork: String,
     #[serde(default = "default_media_image_type")]
     pub media_image_type: String,
     /// When true, hidden systems and categories reappear in the browse UI
@@ -847,6 +856,8 @@ impl Default for SettingsState {
             screensaver_timeout: default_screensaver_timeout(),
             screensaver_style: default_screensaver_style(),
             screensaver_bouncing: String::new(),
+            screensaver_games: default_screensaver_games(),
+            screensaver_artwork: default_screensaver_artwork(),
             media_image_type: default_media_image_type(),
             show_hidden: false,
             show_original_filenames: false,
@@ -975,6 +986,14 @@ fn default_screensaver_timeout() -> String {
 
 fn default_screensaver_style() -> String {
     "random".into()
+}
+
+fn default_screensaver_games() -> String {
+    "library".into()
+}
+
+fn default_screensaver_artwork() -> String {
+    "mixed".into()
 }
 
 fn default_media_image_type() -> String {
@@ -1455,6 +1474,8 @@ mod tests {
                 screensaver_timeout: "300".into(),
                 screensaver_style: "maze".into(),
                 screensaver_bouncing: "clock".into(),
+                screensaver_games: "played".into(),
+                screensaver_artwork: "fanart".into(),
                 media_image_type: "auto".into(),
                 show_hidden: true,
                 show_original_filenames: true,

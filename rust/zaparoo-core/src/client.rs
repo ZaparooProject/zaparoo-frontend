@@ -21,19 +21,19 @@ use crate::media_types::{
     ActiveMediaInfo, AuthLinkStatus, AuthStatusResult, BackupRemoteListResult,
     BackupRemoteRestoreResult, BackupRemoteRunResult, BackupStatusResponse, HealthResult,
     LaunchersResult, LocalBackup, LocalBackupListItem, LogDownloadResult, MediaActiveImageParams,
-    MediaActiveParams, MediaAssetParams, MediaAssetResult, MediaBrowseIndexParams,
-    MediaBrowseIndexResult, MediaBrowseParams, MediaBrowseResult, MediaControlParams,
-    MediaHistoryLatestResult, MediaHistoryParams, MediaHistoryResult, MediaHistoryTopParams,
-    MediaHistoryTopResult, MediaImageParams, MediaImageResult, MediaIndexParams, MediaLevels,
-    MediaLevelsSubscribeParams, MediaLookupParams, MediaLookupResult, MediaMetaParams,
-    MediaMetaResult, MediaMetaUpdateParams, MediaRecommendedParams, MediaRecommendedResult,
-    MediaResult, MediaScrapeParams, MediaSearchParams, MediaSearchResult, MediaSimilarParams,
-    MediaSimilarResult, MediaTagsParams, MediaTagsResult, MediaTagsUpdateParams,
-    MediaTagsUpdateResult, MediaVersionsParams, MediaVersionsResult, OnlineStatusResult,
-    PairStartResult, PlaylistsUpdateParams, ReadersResult, ReadersWriteParams,
-    RemoteActivityResult, RunParams, ScrapersResult, ScrapingStatusResponse, SettingsResult,
-    SystemsParams, SystemsResult, TokensHistoryResult, TokensResult, UpdateSettingsParams,
-    VersionResult,
+    MediaActiveParams, MediaArtworkRandomParams, MediaArtworkRandomResult, MediaAssetParams,
+    MediaAssetResult, MediaBrowseIndexParams, MediaBrowseIndexResult, MediaBrowseParams,
+    MediaBrowseResult, MediaControlParams, MediaHistoryLatestResult, MediaHistoryParams,
+    MediaHistoryResult, MediaHistoryTopParams, MediaHistoryTopResult, MediaImageParams,
+    MediaImageResult, MediaIndexParams, MediaLevels, MediaLevelsSubscribeParams, MediaLookupParams,
+    MediaLookupResult, MediaMetaParams, MediaMetaResult, MediaMetaUpdateParams,
+    MediaRecommendedParams, MediaRecommendedResult, MediaResult, MediaScrapeParams,
+    MediaSearchParams, MediaSearchResult, MediaSimilarParams, MediaSimilarResult, MediaTagsParams,
+    MediaTagsResult, MediaTagsUpdateParams, MediaTagsUpdateResult, MediaVersionsParams,
+    MediaVersionsResult, OnlineStatusResult, PairStartResult, PlaylistsUpdateParams, ReadersResult,
+    ReadersWriteParams, RemoteActivityResult, RunParams, ScrapersResult, ScrapingStatusResponse,
+    SettingsResult, SystemsParams, SystemsResult, TokensHistoryResult, TokensResult,
+    UpdateSettingsParams, VersionResult,
 };
 use crate::profile_types::{
     ActiveProfile, ClientsResult, ExtendPlaytimeParams, KioskState, NewProfileParams,
@@ -1291,6 +1291,17 @@ impl Client {
     ) -> Result<MediaHistoryTopResult, ClientError> {
         let val = self.call("media.history.top", &params).await?;
         deserialize_timed("media.history.top", val)
+    }
+
+    /// Random indexed media with artwork of the requested types
+    /// (`media.artwork.random`). Nothing launches; fetch each image with
+    /// `media.image` by system and path.
+    pub async fn media_artwork_random(
+        &self,
+        params: MediaArtworkRandomParams,
+    ) -> Result<MediaArtworkRandomResult, ClientError> {
+        let val = self.call("media.artwork.random", &params).await?;
+        deserialize_timed("media.artwork.random", val)
     }
 
     pub async fn media_history(

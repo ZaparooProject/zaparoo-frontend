@@ -1430,6 +1430,82 @@ pub fn media_history_top_response(params: &Value) -> Value {
     json!({ "entries": entries })
 }
 
+/// `media.artwork.random`: random games that have one of the requested
+/// image types. The mock serves art of every type for every game, so each
+/// item has all the requested types.
+pub fn media_artwork_random_response(params: &Value) -> Result<Value, String> {
+    const TYPES: &[&str] = &[
+        "image",
+        "thumbnail",
+        "boxart",
+        "boxart3d",
+        "screenshot",
+        "wheel",
+        "titleshot",
+        "map",
+        "marquee",
+        "fanart",
+        "boxartside",
+        "boxartback",
+    ];
+    let types: Vec<&str> = params
+        .get("imageTypes")
+        .and_then(Value::as_array)
+        .map(|a| a.iter().filter_map(Value::as_str).collect())
+        .unwrap_or_default();
+    if types.is_empty() || types.len() > 12 || types.iter().any(|t| !TYPES.contains(t)) {
+        return Err("invalid params: imageTypes".into());
+    }
+    let limit = params
+        .get("limit")
+        .and_then(Value::as_u64)
+        .unwrap_or(10)
+        .clamp(1, 50) as usize;
+    let exclude: Vec<i64> = params
+        .get("excludeIds")
+        .and_then(Value::as_array)
+        .map(|a| a.iter().filter_map(Value::as_i64).collect())
+        .unwrap_or_default();
+    let systems: Vec<&str> = params
+        .get("systems")
+        .and_then(Value::as_array)
+        .map(|a| a.iter().filter_map(Value::as_str).collect())
+        .unwrap_or_default();
+    let mut indices: Vec<usize> = (0..ALL_GAMES.len())
+        .filter(|&i| {
+            let id = i64::try_from(i + 1).unwrap_or(i64::MAX);
+            !exclude.contains(&id) && (systems.is_empty() || systems.contains(&ALL_GAMES[i].2))
+        })
+        .collect();
+    // A clock-seeded shuffle: the mock has no random source of its own.
+    let mut state = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(1, |d| d.as_nanos() as u64)
+        | 1;
+    for i in (1..indices.len()).rev() {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        indices.swap(i, (state % (i as u64 + 1)) as usize);
+    }
+    let items: Vec<Value> = indices
+        .into_iter()
+        .take(limit)
+        .map(|index| {
+            let (name, file, system) = ALL_GAMES[index];
+            let (system_name, category) = system_meta(system);
+            json!({
+                "mediaId": index + 1,
+                "system": { "id": system, "name": system_name, "category": category },
+                "name": name,
+                "path": format!("/mock/games/{system}/{file}"),
+                "imageTypes": types,
+            })
+        })
+        .collect();
+    Ok(json!({ "items": items }))
+}
+
 /// A played game's total play time: from 40 seconds to about 60 hours.
 fn top_play_seconds(index: usize) -> u64 {
     match index {

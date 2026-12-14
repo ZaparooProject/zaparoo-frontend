@@ -1781,9 +1781,9 @@ fn fixture_logo(app: &App, screen: &str) {
 /// `saver-<style>` screens: that screensaver style, stepped a few seconds
 /// from a fixed seed over generated covers and embedded system logos.
 /// `saver` and `saver-logo-custom` are Bouncing: Logo, `saver-clock`
-/// Bouncing: Clock and `saver-recent-game` Bouncing: Recent game.
+/// Bouncing: Clock and `saver-recent-game` Bouncing: Game cover.
 fn fixture_saver(app: &App, screen: &str) {
-    use screensaver_scene::{Art, Card, Face, Line, Scene, View};
+    use screensaver_scene::{Art, Card, Face, Line, Scene, Slide, View};
     use zaparoo_app::screensaver::{self as rules, Bouncing, Rng, Style};
     let Some(rest) = screen.trim_start_matches("crt-").strip_prefix("saver") else {
         return;
@@ -1833,11 +1833,17 @@ fn fixture_saver(app: &App, screen: &str) {
             title: (*title).into(),
         })
         .collect();
+    let slide = Slide {
+        image: fixture_saver_cover(0),
+        logo: systems[0].image.clone(),
+        title: games[0].2.into(),
+    };
     let art = Art {
         systems,
         covers,
         cards,
         lines,
+        slide: Some(slide),
         clock: true,
     };
     let mut rng = Rng::new(231);
@@ -4027,6 +4033,7 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         bluetooth_paired: if paired_page { paired.len() } else { 0 },
         header_logo_custom: logo_image,
         screensaver_bounces: true,
+        screensaver_game_art: true,
         core_settings: core_page,
         profiles: if profiles_page { profiles.len() } else { 0 },
         active_profile: profiles_page,
@@ -4176,6 +4183,8 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
                                 "screensaverTimeout" => "300",
                                 "screensaverStyle" => "random",
                                 "screensaverBouncing" => "clock",
+                                "screensaverGames" => "library",
+                                "screensaverArtwork" => "mixed",
                                 "gameBackground" => "screenshot",
                                 "backgroundListStyle" => "glass",
                                 "noPairedControllers" | "raInstall" | "raConflict" => "",

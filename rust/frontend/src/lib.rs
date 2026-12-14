@@ -411,15 +411,7 @@ fn merge_config_settings(
     s.show_menu_row = c.show_menu_row.unwrap_or(s.show_menu_row);
     s.show_help_bar = c.show_help_bar.unwrap_or(s.show_help_bar);
     merge_image_settings(s, c);
-    if let Some(v) = &c.screensaver_timeout {
-        s.screensaver_timeout.clone_from(v);
-    }
-    if let Some(v) = &c.screensaver_style {
-        s.screensaver_style.clone_from(v);
-    }
-    if let Some(v) = &c.screensaver_bouncing {
-        s.screensaver_bouncing.clone_from(v);
-    }
+    merge_screensaver_settings(s, c);
     if let Some(v) = &c.media_image_type {
         s.media_image_type.clone_from(v);
     }
@@ -446,6 +438,28 @@ fn merge_config_settings(
     s.crt_v_offset = v;
     s.crt_h_size = zaparoo_core::config::clamp_crt_h_size(c.crt_h_size.unwrap_or(s.crt_h_size));
     merge_list_views(persisted, c);
+}
+
+/// The screensaver's choices.
+fn merge_screensaver_settings(
+    s: &mut persist::SettingsState,
+    c: &zaparoo_core::config::SettingsConfig,
+) {
+    if let Some(v) = &c.screensaver_timeout {
+        s.screensaver_timeout.clone_from(v);
+    }
+    if let Some(v) = &c.screensaver_style {
+        s.screensaver_style.clone_from(v);
+    }
+    if let Some(v) = &c.screensaver_bouncing {
+        s.screensaver_bouncing.clone_from(v);
+    }
+    if let Some(v) = &c.screensaver_games {
+        s.screensaver_games.clone_from(v);
+    }
+    if let Some(v) = &c.screensaver_artwork {
+        s.screensaver_artwork.clone_from(v);
+    }
 }
 
 /// The other lists' order and grouping, which only the config keeps.

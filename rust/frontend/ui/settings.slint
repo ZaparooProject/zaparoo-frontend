@@ -278,6 +278,8 @@ export global SettingsLabels {
         if (id == "screensaverTimeout") { return @tr("Start after"); }
         if (id == "screensaverStyle") { return @tr("Style"); }
         if (id == "screensaverBouncing") { return @tr("Bouncing"); }
+        if (id == "screensaverGames") { return @tr("Games"); }
+        if (id == "screensaverArtwork") { return @tr("Artwork"); }
         if (id == "backgroundSource") { return @tr("Background image"); }
         if (id == "backgroundImage") { return @tr("Image"); }
         if (id == "gameBackground") { return @tr("Game background"); }
@@ -477,6 +479,8 @@ export global SettingsLabels {
         if (id == "screensaverTimeout") { return @tr("Sets idle time before the screensaver starts. Off disables it."); }
         if (id == "screensaverStyle") { return @tr("Picks what plays while the screensaver is on."); }
         if (id == "screensaverBouncing") { return @tr("Picks what bounces around the screen."); }
+        if (id == "screensaverGames") { return @tr("Picks which games the screensaver shows art from."); }
+        if (id == "screensaverArtwork") { return @tr("Picks which pictures the slideshow shows."); }
         if (id == "backgroundSource") { return @tr("Shows an image, or a random one from a folder, behind screens."); }
         if (id == "backgroundImage") { return @tr("Picks the image, or a folder to show a random one from."); }
         if (id == "gameBackground") { return @tr("Shows the focused game's art behind game lists."); }
@@ -637,6 +641,8 @@ export global SettingsLabels {
         if (id == "screensaverTimeout") { return SettingsLabels.screensaver(value); }
         if (id == "screensaverStyle") { return SettingsLabels.screensaver-style(value); }
         if (id == "screensaverBouncing") { return SettingsLabels.screensaver-bouncing(value); }
+        if (id == "screensaverGames") { return SettingsLabels.screensaver-games(value); }
+        if (id == "screensaverArtwork") { return SettingsLabels.screensaver-artwork(value); }
         if (id == "mediaImageType") { return SettingsLabels.artwork(value); }
         if (id == "backgroundImage" || id == "headerLogoImage") { return @tr("None"); }
         // How many controllers Core lists as connected.
@@ -1053,7 +1059,8 @@ export global SettingsLabels {
         if (value == "spinning-logo") { return @tr("Spinning logo"); }
         if (value == "system-logos") { return @tr("System logos"); }
         if (value == "cover-wall") { return @tr("Cover wall"); }
-        if (value == "recent-games") { return @tr("Recent games"); }
+        if (value == "slideshow") { return @tr("Artwork slideshow"); }
+        if (value == "recent-games") { return @tr("Game names"); }
         if (value == "paddle-clock") { return @tr("Paddle clock"); }
         if (value == "starfield") { return @tr("Starfield"); }
         if (value == "flyby") { return @tr("Flyby"); }
@@ -1068,8 +1075,22 @@ export global SettingsLabels {
 
     pure function screensaver-bouncing(value: string) -> string {
         if (value == "clock") { return @tr("Clock"); }
-        if (value == "recent-game") { return @tr("Recent game"); }
+        if (value == "recent-game") { return @tr("Game cover"); }
         return @tr("Logo");
+    }
+
+    pure function screensaver-games(value: string) -> string {
+        if (value == "played") { return @tr("Played games"); }
+        return @tr("Whole library");
+    }
+
+    pure function screensaver-artwork(value: string) -> string {
+        if (value == "screenshot") { return @tr("Screenshots"); }
+        if (value == "titleshot") { return @tr("Title screens"); }
+        if (value == "boxart") { return @tr("Box art"); }
+        if (value == "fanart") { return @tr("Fan art"); }
+        if (value == "marquee") { return @tr("Marquees"); }
+        return @tr("Mixed");
     }
 
     pure function artwork(value: string) -> string {

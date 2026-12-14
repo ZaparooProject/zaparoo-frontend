@@ -86,6 +86,7 @@ impl From<zaparoo_app::screensaver::Style> for crate::ScreensaverStyle {
             Style::SpinningLogo => Self::SpinningLogo,
             Style::SystemLogos => Self::SystemLogos,
             Style::CoverWall => Self::CoverWall,
+            Style::Slideshow => Self::Slideshow,
             Style::RecentGames => Self::RecentGames,
             Style::PaddleClock => Self::PaddleClock,
             Style::Starfield => Self::Starfield,

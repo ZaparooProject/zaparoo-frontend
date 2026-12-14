@@ -13,7 +13,7 @@ use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use zaparoo_app::branding::HeaderLogo;
 use zaparoo_app::layouts::{self, ThemeId, View};
 use zaparoo_app::paged_grid::{self, Insets};
-use zaparoo_app::screensaver::{self, Bouncing, Style};
+use zaparoo_app::screensaver::{self, Artwork, Bouncing, Games, Style};
 use zaparoo_app::settings::{self as rules, Control, Row};
 use zaparoo_core::input_actions::actions;
 use zaparoo_core::persist;
@@ -79,7 +79,7 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
         background_active,
         background_custom,
         header_logo_custom,
-        screensaver_bounces,
+        (screensaver_bounces, screensaver_game_art, screensaver_slideshow),
     ) = {
         let shared = lock(&ctx.shared);
         let (installed, conflicts) = ra_state(&shared);
@@ -101,10 +101,15 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
             crate::background::Settings::from_state(&shared.persist.settings).active(),
             !shared.persist.settings.background_image.is_empty(),
             HeaderLogo::parse(&shared.persist.settings.header_logo) == HeaderLogo::Custom,
-            matches!(
-                Style::parse(&shared.persist.settings.screensaver_style),
-                Style::Bouncing | Style::Random
-            ),
+            {
+                let style = Style::parse(&shared.persist.settings.screensaver_style);
+                let bouncing = Bouncing::parse(&shared.persist.settings.screensaver_bouncing);
+                (
+                    matches!(style, Style::Bouncing | Style::Random),
+                    screensaver::uses_game_art(style, bouncing),
+                    style == Style::Slideshow,
+                )
+            },
         )
     };
     let mut inputs = rules::Inputs {
@@ -112,6 +117,8 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
         background_custom,
         header_logo_custom,
         screensaver_bounces,
+        screensaver_game_art,
+        screensaver_slideshow,
         launcher_preference,
         retro_achievements: crate::retro_achievements::available(),
         ra_logged_in,
@@ -153,6 +160,8 @@ fn current_value(ctx: &Ctx, id: &str) -> String {
         "screensaverTimeout" => s.screensaver_timeout.clone(),
         "screensaverStyle" => Style::parse(&s.screensaver_style).token().to_string(),
         "screensaverBouncing" => Bouncing::parse(&s.screensaver_bouncing).token().to_string(),
+        "screensaverGames" => Games::parse(&s.screensaver_games).token().to_string(),
+        "screensaverArtwork" => Artwork::parse(&s.screensaver_artwork).token().to_string(),
         "systemsLayout" => s.systems_browse_layout.clone(),
         "gamesLayout" => s.games_browse_layout.clone(),
         "systemLogoStyle" => s.system_logo_style.clone(),
@@ -1683,6 +1692,8 @@ pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
             "screensaverTimeout" => s.screensaver_timeout = value.to_string(),
             "screensaverStyle" => s.screensaver_style = value.to_string(),
             "screensaverBouncing" => s.screensaver_bouncing = value.to_string(),
+            "screensaverGames" => s.screensaver_games = value.to_string(),
+            "screensaverArtwork" => s.screensaver_artwork = value.to_string(),
             "systemsLayout" => s.systems_browse_layout = value.to_string(),
             "gamesLayout" => s.games_browse_layout = value.to_string(),
             "systemLogoStyle" => s.system_logo_style = value.to_string(),
@@ -1767,8 +1778,9 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
             crate::games::reproject(ctx, app);
         }
         "screensaverTimeout" => crate::router::reset_idle(ctx, app),
-        // The Bouncing row comes and goes with the style.
-        "screensaverStyle" => reseat_to(ctx, app, id),
+        // The Bouncing, Games and Artwork rows come and go with the style,
+        // and Games with what bounces.
+        "screensaverStyle" | "screensaverBouncing" => reseat_to(ctx, app, id),
         "gameBackground" | "backgroundListStyle" => {
             apply_background(ctx);
             // The rows that only shape an image come and go with it.
@@ -1831,6 +1843,8 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
         screensaver_timeout: &s.screensaver_timeout,
         screensaver_style: &s.screensaver_style,
         screensaver_bouncing: &s.screensaver_bouncing,
+        screensaver_games: &s.screensaver_games,
+        screensaver_artwork: &s.screensaver_artwork,
         media_image_type: &s.media_image_type,
         favorites_grouping: &s.favorites_grouping,
         show_hidden: s.show_hidden,

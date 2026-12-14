@@ -50,21 +50,27 @@ export global Saver {
     in property <bool> fade: false;
     // Life's and Maze's picture, scaled up to the whole scene.
     in property <image> frame;
-    // Bouncing: Recent game's cover.
+    // Bouncing: Game cover's cover.
     in property <image> card-image;
     // Paddle clock: the score and the court's offset, in height units.
     in property <string> score-left;
     in property <string> score-right;
     in property <float> shift-x;
     in property <float> shift-y;
-    // Recent games: the line on screen now, how far across it is (0 is
+    // Game names: the line on screen now, how far across it is (0 is
     // just off the right edge, 1 just off the left) and its top.
     in property <image> pass-logo;
     in property <string> pass-title;
     in property <bool> pass-clock;
     in property <float> pass-progress;
     in property <float> pass-y;
-    // The Bouncing walk hit an edge: Recent game moves to the next game.
+    // Artwork slideshow: the picture on screen, its game's system logo and
+    // name, and whether the caption sits bottom left (else bottom right).
+    in property <image> slide-image;
+    in property <image> slide-logo;
+    in property <string> slide-title;
+    in property <bool> slide-left: true;
+    // The Bouncing walk hit an edge: Game cover moves to the next game.
     callback bounced();
 }
 
@@ -81,7 +87,7 @@ component Bouncing inherits Rectangle {
     // edges never move as the digits change.
     property <length> clock-w: Math.ceil(clock-measure.preferred-width / 1px) * 1px;
     property <length> clock-h: Math.ceil(clock-measure.preferred-height / 1px) * 1px;
-    // Recent game's cover box.
+    // Game cover's cover box.
     property <length> cover-h: Math.round(root.height * 0.3 / 1px) * 1px;
     property <length> cover-w: Math.round(root.cover-h * 0.75 / 1px) * 1px;
     property <bool> custom: Brand.mode == HeaderLogo.custom;
@@ -272,7 +278,7 @@ component Court inherits Rectangle {
     }
 }
 
-// Recent games: one line crossing right to left, the system logo then the
+// Game names: one line crossing right to left, the system logo then the
 // title; only the thin band it crosses repaints.
 component Marquee inherits Rectangle {
     in property <string> clock-text;
@@ -309,6 +315,63 @@ component Marquee inherits Rectangle {
     }
 }
 
+// Artwork slideshow: one picture, letterboxed on black, and a caption
+// with the game's system logo and name in a bottom corner that swaps
+// sides on every slide. Every change is a cut, so the screen repaints
+// once a slide and nothing moves in between.
+component Slideshow inherits Rectangle {
+    property <length> line-h: Sizing.even(Math.max(root.height * 0.08, Sizing.font-title * 1.6));
+    property <length> pad: root.line-h * 0.4;
+    property <bool> has-logo: Saver.slide-logo.width > 0;
+    property <length> logo-w: root.has-logo ? root.line-h * 1.6 : 0px;
+    property <length> gap: root.has-logo ? root.line-h * 0.25 : 0px;
+    property <length> title-w: Math.min(title.preferred-width, root.width * 0.6);
+    property <length> caption-w: Sizing.snap(root.pad * 2 + root.logo-w + root.gap + root.title-w);
+    property <length> caption-x: Sizing.snap(Saver.slide-left ? Sizing.header-side-margin : root.width - Sizing.header-side-margin - root.caption-w);
+    property <length> caption-y: Sizing.snap(root.height - Sizing.header-top-margin - root.line-h);
+
+    Image {
+        width: parent.width;
+        height: parent.height;
+        source: Saver.slide-image;
+        image-fit: contain;
+        image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+    }
+
+    if Saver.slide-title != "": Rectangle {
+        x: root.caption-x;
+        y: root.caption-y;
+        width: root.caption-w;
+        height: root.line-h;
+        background: black;
+        border-radius: Sizing.radius-md;
+
+        if root.has-logo: Image {
+            x: root.pad;
+            y: (parent.height - self.height) / 2;
+            width: root.logo-w;
+            height: parent.height * 0.7;
+            source: Saver.slide-logo;
+            image-fit: contain;
+            image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+        }
+    }
+
+    // Outside the caption so its preferred width can size the caption;
+    // placed over it on whole pixels.
+    title := Text {
+        x: Sizing.snap(root.caption-x + root.pad + root.logo-w + root.gap);
+        y: Sizing.snap(root.caption-y + (root.line-h - self.preferred-height) / 2);
+        width: root.title-w;
+        height: self.preferred-height;
+        visible: Saver.slide-title != "";
+        text: Saver.slide-title;
+        color: white;
+        font-size: Sizing.font-title;
+        overflow: elide;
+    }
+}
+
 export component ScreensaverOverlay inherits Rectangle {
     in property <string> clock-text;
     in property <string> clock-sample;
@@ -333,6 +396,7 @@ export component ScreensaverOverlay inherits Rectangle {
         image-rendering: ImageRendering.pixelated;
     }
     if Saver.style == ScreensaverStyle.paddle-clock: Court {}
+    if Saver.style == ScreensaverStyle.slideshow: Slideshow {}
     if Saver.style == ScreensaverStyle.recent-games: Marquee {
         clock-text: root.clock-text;
     }

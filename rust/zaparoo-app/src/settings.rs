@@ -285,6 +285,12 @@ pub struct Inputs {
     /// The screensaver style is Bouncing or Random: the row that picks
     /// what bounces shows then.
     pub screensaver_bounces: bool,
+    /// The screensaver can draw game art (`screensaver::uses_game_art`):
+    /// the row that picks which games shows then.
+    pub screensaver_game_art: bool,
+    /// The screensaver style is the Artwork slideshow: the row that picks
+    /// its artwork shows then.
+    pub screensaver_slideshow: bool,
     /// Core answered `settings`: the rows that are Core's own show then.
     pub core_settings: bool,
     /// How many devices are paired with Core (`clients`).
@@ -544,11 +550,18 @@ pub const PAIRED_PAGE: &str = "pagePairedControllers";
 pub const SCREENSAVER_PAGE: &str = "pageScreensaver";
 
 /// Screensaver. When it starts, what plays, and, for the styles that
-/// bounce something, what bounces.
+/// bounce something, what bounces; for the styles that draw game art,
+/// which games; for the Artwork slideshow, which artwork.
 fn screensaver_rows(inputs: &Inputs) -> Vec<Row> {
     let mut rows = vec![field("screensaverTimeout"), field("screensaverStyle")];
     if inputs.screensaver_bounces {
         rows.push(field("screensaverBouncing"));
+    }
+    if inputs.screensaver_game_art {
+        rows.push(field("screensaverGames"));
+    }
+    if inputs.screensaver_slideshow {
+        rows.push(field("screensaverArtwork"));
     }
     rows
 }
@@ -945,6 +958,8 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "backgroundSource" => crate::background::SOURCES,
         "screensaverStyle" => crate::screensaver::STYLES,
         "screensaverBouncing" => crate::screensaver::BOUNCINGS,
+        "screensaverGames" => crate::screensaver::GAMES,
+        "screensaverArtwork" => crate::screensaver::ARTWORKS,
         id if crate::readers::options(id).is_some() => crate::readers::options(id)?,
         "screensaverTimeout" => {
             let mut values = SCREENSAVER_TIMEOUTS.to_vec();
@@ -2351,6 +2366,50 @@ mod tests {
         assert!(!page_rows("pageAppearance", &Inputs::default())
             .iter()
             .any(|r| r.id() == "screensaverTimeout"));
+    }
+
+    #[test]
+    fn the_screensaver_page_offers_games_and_artwork_only_where_they_matter() {
+        let ids = |game_art, slideshow| -> Vec<&'static str> {
+            page_rows(
+                SCREENSAVER_PAGE,
+                &Inputs {
+                    screensaver_game_art: game_art,
+                    screensaver_slideshow: slideshow,
+                    ..Inputs::default()
+                },
+            )
+            .iter()
+            .map(|r| r.id())
+            .collect()
+        };
+        assert_eq!(
+            ids(false, false),
+            ["screensaverTimeout", "screensaverStyle"]
+        );
+        assert_eq!(
+            ids(true, false),
+            ["screensaverTimeout", "screensaverStyle", "screensaverGames"]
+        );
+        assert_eq!(
+            ids(true, true),
+            [
+                "screensaverTimeout",
+                "screensaverStyle",
+                "screensaverGames",
+                "screensaverArtwork"
+            ]
+        );
+        assert_eq!(control("screensaverGames"), Control::Picker);
+        assert_eq!(control("screensaverArtwork"), Control::Picker);
+        assert_eq!(
+            options("screensaverGames", &Inputs::default()).unwrap(),
+            crate::screensaver::GAMES
+        );
+        assert_eq!(
+            options("screensaverArtwork", &Inputs::default()).unwrap(),
+            crate::screensaver::ARTWORKS
+        );
     }
 
     #[test]

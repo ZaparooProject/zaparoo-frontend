@@ -1549,11 +1549,28 @@ fn every_screensaver_style_arms_steps_and_tears_down() {
         for _ in 0..30 {
             advance(100);
         }
+        // A picture on screen, so the teardown has a slide to clear.
+        let picture = slint::Image::from_rgba8(slint::SharedPixelBuffer::new(4, 4));
+        crate::screensaver_scene::show_slide(
+            &app,
+            &crate::screensaver_scene::Slide {
+                image: picture,
+                logo: slint::Image::default(),
+                title: "Fixture".into(),
+            },
+            zaparoo_app::screensaver::slideshow::Corner::Left,
+        );
+        assert_eq!(
+            saver.get_slide_image().size().width,
+            4,
+            "{token} slide seeded"
+        );
         crate::screensaver::disarm(&app);
         assert!(!shell.get_saver_armed(), "{token} disarms");
         assert!(!crate::screensaver::running(), "{token} drops its run");
         assert_eq!(saver.get_sprites().row_count(), 0, "{token} sprites");
         assert_eq!(saver.get_frame().size().width, 0, "{token} frame");
+        assert_eq!(saver.get_slide_image().size().width, 0, "{token} slide");
     }
     crate::router::stop_idle();
 }
@@ -1599,7 +1616,7 @@ fn hiding_the_header_logo_switches_a_bouncing_logo_to_the_clock() {
     // Showing the logo again leaves the clock alone.
     crate::settings::picker_selected(&ctx, &app, "headerLogo", "zaparoo");
     assert_eq!(bouncing(&ctx), "clock");
-    // A Recent game choice is not the logo: hiding it changes nothing.
+    // A Game cover choice is not the logo: hiding it changes nothing.
     crate::settings::picker_selected(&ctx, &app, "screensaverBouncing", "recent-game");
     crate::settings::picker_selected(&ctx, &app, "headerLogo", "none");
     assert_eq!(bouncing(&ctx), "recent-game");
