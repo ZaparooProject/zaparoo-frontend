@@ -488,6 +488,7 @@ fn browsing_rows() -> Vec<Row> {
         field("systemsLayout"),
         field("gamesLayout"),
         field("listLeftRight"),
+        field("detailPaneSide"),
         field("mediaImageType"),
         field("showTags"),
         field("showOriginalFilenames"),
@@ -894,6 +895,9 @@ pub const BROWSE_LAYOUTS: &[&str] = &["grid", "list", "list-only"];
 /// What Left and Right do in the detailed list: turn a page, or step the
 /// detail pane through the game's images.
 pub const LIST_LEFT_RIGHT: &[&str] = &["page", "image"];
+/// The detailed list's detail pane side; tokens read by
+/// `media_list::PaneSide::from_token`.
+pub const DETAIL_PANE_SIDES: &[&str] = &["right", "left"];
 pub const SYSTEM_LOGO_STYLES: &[&str] = &["tinted", "color"];
 pub const COLOR_INTENSITIES: &[&str] = &["subtle", "vivid"];
 pub const BUTTON_LAYOUTS: &[&str] = &[
@@ -940,6 +944,7 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "orientation" => ORIENTATIONS,
         "systemsLayout" | "gamesLayout" => BROWSE_LAYOUTS,
         "listLeftRight" => LIST_LEFT_RIGHT,
+        "detailPaneSide" => DETAIL_PANE_SIDES,
         "systemLogoStyle" => SYSTEM_LOGO_STYLES,
         "colorIntensity" => COLOR_INTENSITIES,
         "buttonLayout" => BUTTON_LAYOUTS,
@@ -1960,6 +1965,7 @@ mod tests {
                 "systemsLayout",
                 "gamesLayout",
                 "listLeftRight",
+                "detailPaneSide",
                 "mediaImageType",
                 "showTags",
                 "showOriginalFilenames",

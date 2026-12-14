@@ -827,6 +827,9 @@ fn list_geometry(app: &App, shared: &Shared) -> list_rules::ListGeometry {
             target_rows: 0,
             min_row_height: inputs.pct_h(3.0),
             default_row_height: inputs.pct_h(6.0),
+            detail_side: list_rules::PaneSide::from_token(
+                &shared.persist.settings.detail_pane_side,
+            ),
         },
     )
 }

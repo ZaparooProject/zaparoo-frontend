@@ -225,6 +225,7 @@ pub struct SettingsConfig {
     pub show_original_filenames: Option<bool>,
     pub show_tags: Option<bool>,
     pub list_left_right: Option<String>,
+    pub detail_pane_side: Option<String>,
     pub swap_confirm_cancel: Option<bool>,
     pub swap_options_view: Option<bool>,
     /// Retired from Hub use (the Hub grid is a persisted `[[hub.items]]`
@@ -288,6 +289,7 @@ pub struct SettingsMirror<'a> {
     pub show_original_filenames: bool,
     pub show_tags: bool,
     pub list_left_right: &'a str,
+    pub detail_pane_side: &'a str,
     pub swap_confirm_cancel: bool,
     pub swap_options_view: bool,
     pub region: &'a str,
@@ -494,6 +496,7 @@ struct RawSettings {
     show_original_filenames: Option<bool>,
     show_tags: Option<bool>,
     list_left_right: Option<String>,
+    detail_pane_side: Option<String>,
     swap_confirm_cancel: Option<bool>,
     swap_options_view: Option<bool>,
     #[serde(default)]
@@ -689,6 +692,7 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         show_original_filenames: raw.show_original_filenames,
         show_tags: raw.show_tags,
         list_left_right: trim_opt(raw.list_left_right),
+        detail_pane_side: trim_opt(raw.detail_pane_side),
         swap_confirm_cancel: raw.swap_confirm_cancel,
         swap_options_view: raw.swap_options_view,
         hidden_categories: normalize_string_list(raw.hidden_categories),
@@ -975,6 +979,7 @@ pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(
     );
     set_bool(settings, "show_tags", mirror.show_tags);
     set_str(settings, "list_left_right", mirror.list_left_right.trim());
+    set_str(settings, "detail_pane_side", mirror.detail_pane_side.trim());
     set_bool(settings, "swap_confirm_cancel", mirror.swap_confirm_cancel);
     set_bool(settings, "swap_options_view", mirror.swap_options_view);
     set_str(settings, "region", mirror.region.trim());
@@ -1302,6 +1307,7 @@ mod tests {
             show_original_filenames: false,
             show_tags: true,
             list_left_right: "page",
+            detail_pane_side: "right",
             swap_confirm_cancel: false,
             swap_options_view: false,
             region: "auto",
@@ -1901,60 +1907,62 @@ mod tests {
         assert_eq!(cfg.video_width, Config::default().video_width);
     }
 
+    /// A mirror with every setting off its default, for the save tests.
+    fn full_mirror() -> SettingsMirror<'static> {
+        SettingsMirror {
+            resolution: "1280x720",
+            language: "it_IT",
+            interface_profile: "handheld",
+            orientation: "cw",
+            clock_format: "24h",
+            systems_browse_layout: "list",
+            games_browse_layout: "grid",
+            system_logo_style: "color",
+            color_scheme: "classic-purple",
+            color_intensity: "subtle",
+            metadata_scraper: "gamelist.xml",
+            button_layout: "b",
+            mouse_enabled: false,
+            reduce_motion: true,
+            choose_profile_at_startup: false,
+            show_menu_row: false,
+            show_help_bar: false,
+            background_image: "/media/fat/Wallpapers/a.jpg",
+            game_background: "screenshot",
+            background_blur: 40,
+            background_dim: -2,
+            background_list_style: "solid",
+            header_logo: "custom",
+            header_logo_image: "/media/fat/logo.png",
+            debug_logging: true,
+            screensaver_timeout: "300",
+            screensaver_style: "pipes",
+            screensaver_bouncing: "clock",
+            screensaver_games: "played",
+            screensaver_artwork: "fanart",
+            media_image_type: "auto",
+            favorites_grouping: "system",
+            show_hidden: true,
+            show_original_filenames: true,
+            show_tags: false,
+            list_left_right: "image",
+            detail_pane_side: "left",
+            swap_confirm_cancel: true,
+            swap_options_view: true,
+            region: "us",
+            mister_names: true,
+            crt_video_standard: "pal",
+            crt_h_offset: -3,
+            crt_v_offset: 1,
+            crt_h_size: 0,
+        }
+    }
+
     #[test]
     fn save_settings_mirror_creates_sections() {
         let dir = tempfile::tempdir().expect("tempdir");
         let path = dir.path().join("frontend.toml");
-        save_settings_mirror(
-            &path,
-            SettingsMirror {
-                resolution: "1280x720",
-                language: "it_IT",
-                interface_profile: "handheld",
-                orientation: "cw",
-                clock_format: "24h",
-                systems_browse_layout: "list",
-                games_browse_layout: "grid",
-                system_logo_style: "color",
-                color_scheme: "classic-purple",
-                color_intensity: "subtle",
-                metadata_scraper: "gamelist.xml",
-                button_layout: "b",
-                mouse_enabled: false,
-                reduce_motion: true,
-                choose_profile_at_startup: false,
-                show_menu_row: false,
-                show_help_bar: false,
-                background_image: "/media/fat/Wallpapers/a.jpg",
-                game_background: "screenshot",
-                background_blur: 40,
-                background_dim: -2,
-                background_list_style: "solid",
-                header_logo: "custom",
-                header_logo_image: "/media/fat/logo.png",
-                debug_logging: true,
-                screensaver_timeout: "300",
-                screensaver_style: "pipes",
-                screensaver_bouncing: "clock",
-                screensaver_games: "played",
-                screensaver_artwork: "fanart",
-                media_image_type: "auto",
-                favorites_grouping: "system",
-                show_hidden: true,
-                show_original_filenames: true,
-                show_tags: false,
-                list_left_right: "image",
-                swap_confirm_cancel: true,
-                swap_options_view: true,
-                region: "us",
-                mister_names: true,
-                crt_video_standard: "pal",
-                crt_h_offset: -3,
-                crt_v_offset: 1,
-                crt_h_size: 0,
-            },
-        )
-        .expect("save");
+        save_settings_mirror(&path, full_mirror()).expect("save");
         let cfg = load_config(&path);
         assert_eq!(cfg.language, "it_IT");
         assert_eq!(cfg.video_width, 1280);
@@ -1995,6 +2003,7 @@ mod tests {
         assert_eq!(cfg.settings.show_original_filenames, Some(true));
         assert_eq!(cfg.settings.show_tags, Some(false));
         assert_eq!(cfg.settings.list_left_right.as_deref(), Some("image"));
+        assert_eq!(cfg.settings.detail_pane_side.as_deref(), Some("left"));
         assert_eq!(cfg.settings.swap_confirm_cancel, Some(true));
         assert_eq!(cfg.settings.swap_options_view, Some(true));
         assert_eq!(cfg.settings.region.as_deref(), Some("us"));
@@ -2050,6 +2059,7 @@ mod tests {
                 show_original_filenames: false,
                 show_tags: true,
                 list_left_right: "page",
+                detail_pane_side: "right",
                 swap_confirm_cancel: false,
                 swap_options_view: false,
                 region: "auto",
@@ -2125,6 +2135,7 @@ mod tests {
             show_original_filenames: false,
             show_tags: true,
             list_left_right: "page",
+            detail_pane_side: "right",
             swap_confirm_cancel: false,
             swap_options_view: false,
             region: "auto",

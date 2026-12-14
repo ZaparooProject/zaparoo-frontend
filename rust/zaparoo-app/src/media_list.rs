@@ -519,11 +519,14 @@ pub fn detail_prefetch_rows(count: usize, selected: usize) -> Vec<usize> {
 /// The games list profile's card for a scene, below a Menu chip band of
 /// `row_block` (zero for a screen without chips). Every browse list sits
 /// in it: the games-style lists, the file browser's, the music player's.
+/// Only the Games screen's detailed list takes `detail_side` from the
+/// setting; every other list passes the default side.
 pub fn scene_list_geometry(
     inputs: &crate::sizing::Inputs,
     rotated: bool,
     row_block: i32,
     target_rows: usize,
+    detail_side: PaneSide,
 ) -> ListGeometry {
     use crate::layouts::{self, Body, ThemeId, View};
     let derived = crate::sizing::derive(inputs);
@@ -551,8 +554,29 @@ pub fn scene_list_geometry(
             target_rows,
             min_row_height: inputs.pct_h(3.0),
             default_row_height: inputs.pct_h(6.0),
+            detail_side,
         },
     )
+}
+
+/// Which side of a landscape detailed list the detail pane takes
+/// (Settings > Browsing > Detail pane side). A stacked TATE list keeps
+/// its pane below the rows whatever this says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PaneSide {
+    #[default]
+    Right,
+    Left,
+}
+
+impl PaneSide {
+    /// The persisted token; anything unknown reads as the default.
+    pub fn from_token(token: &str) -> Self {
+        match token {
+            "left" => Self::Left,
+            _ => Self::Right,
+        }
+    }
 }
 
 /// The screen numbers `list_geometry` needs beside the list profile.
@@ -572,6 +596,8 @@ pub struct ListFrame {
     /// Floor and fallback for a row's height.
     pub min_row_height: i32,
     pub default_row_height: i32,
+    /// The detail pane's side on a horizontal list.
+    pub detail_side: PaneSide,
 }
 
 /// The list card, its list and detail sections, and the row metrics.
@@ -626,25 +652,41 @@ pub fn list_geometry(list: &List, frame: &ListFrame) -> ListGeometry {
     let list_span =
         ((extent - list.divider_width) * list.list_share / total + list.divider_margin).max(0);
     let detail_span = (extent - list_span - list.divider_width).max(0);
-    let (list_width, list_height, detail_x, detail_y, detail_width, detail_height) = if vertical {
-        (
-            card_width,
-            list_span,
-            0,
-            list_span + list.divider_width,
-            card_width,
-            detail_span,
-        )
-    } else {
-        (
-            list_span,
-            card_height,
-            list_span + list.divider_width,
-            0,
-            detail_span,
-            card_height,
-        )
-    };
+    let leading = !vertical && frame.detail_side == PaneSide::Left;
+    let (list_x, list_width, list_height, detail_x, detail_y, detail_width, detail_height) =
+        if vertical {
+            (
+                0,
+                card_width,
+                list_span,
+                0,
+                list_span + list.divider_width,
+                card_width,
+                detail_span,
+            )
+        } else if leading {
+            // Mirrored: the pane, the divider, then the rows, with the same
+            // spans as the default side.
+            (
+                detail_span + list.divider_width,
+                list_span,
+                card_height,
+                0,
+                0,
+                detail_span,
+                card_height,
+            )
+        } else {
+            (
+                0,
+                list_span,
+                card_height,
+                list_span + list.divider_width,
+                0,
+                detail_span,
+                card_height,
+            )
+        };
     let content_height = (list_height - list.card_padding_top - list.card_padding_bottom).max(0);
     let row_height = list_row_height(
         list.row_height,
@@ -659,7 +701,7 @@ pub fn list_geometry(list: &List, frame: &ListFrame) -> ListGeometry {
         card_y,
         card_width,
         card_height,
-        list_x: 0,
+        list_x,
         list_y: 0,
         list_width,
         list_height,
@@ -1622,7 +1664,130 @@ mod tests {
             target_rows: 10,
             min_row_height: 22,
             default_row_height: 43,
+            detail_side: PaneSide::Right,
         }
+    }
+
+    /// The left side swaps the two sections and nothing else: the same
+    /// spans, rows and card, the pane at the card's start, and pane,
+    /// divider and rows tiling the card exactly.
+    #[test]
+    fn list_geometry_mirrors_the_pane_to_the_left() {
+        let cases = [
+            (
+                crate::sizing::Inputs {
+                    screen_width: 1280.0,
+                    screen_height: 720.0,
+                    menu_row: true,
+                    help_bar: true,
+                    ..crate::sizing::Inputs::default()
+                },
+                frame(),
+            ),
+            (
+                crate::sizing::Inputs {
+                    screen_width: 316.0,
+                    screen_height: 216.0,
+                    bitmap_type: true,
+                    ..crate::sizing::Inputs::default()
+                },
+                ListFrame {
+                    screen_width: 316,
+                    screen_height: 216,
+                    header_bottom: 30,
+                    status_top_margin: 2,
+                    strip_height: 0,
+                    help_bar_height: 20,
+                    tier_240: true,
+                    safe_bottom_gap: 13,
+                    ..frame()
+                },
+            ),
+        ];
+        for (inputs, base) in cases {
+            for view in [
+                crate::layouts::View::GamesList,
+                crate::layouts::View::SystemsList,
+            ] {
+                let profile = crate::layouts::profile(
+                    crate::layouts::ThemeId::current(&inputs),
+                    view,
+                    &inputs,
+                );
+                let crate::layouts::Body::List { list, .. } = profile.body else {
+                    unreachable!("a list view resolves to a list body");
+                };
+                let right = list_geometry(&list, &base);
+                let left = list_geometry(
+                    &list,
+                    &ListFrame {
+                        detail_side: PaneSide::Left,
+                        ..base
+                    },
+                );
+                assert_eq!(right.list_x, 0);
+                assert_eq!(left.detail_x, 0);
+                assert_eq!(left.list_x, left.detail_width + list.divider_width);
+                assert_eq!(
+                    left.list_x + left.list_width,
+                    left.card_width,
+                    "{view:?} at {}",
+                    inputs.screen_height
+                );
+                assert_eq!(
+                    ListGeometry {
+                        list_x: 0,
+                        detail_x: right.detail_x,
+                        ..left
+                    },
+                    right,
+                    "{view:?} at {}",
+                    inputs.screen_height
+                );
+            }
+        }
+    }
+
+    /// A stacked TATE list keeps the pane below the rows on either side.
+    #[test]
+    fn tate_list_geometry_ignores_the_pane_side() {
+        let tate = crate::sizing::Inputs {
+            screen_width: 720.0,
+            screen_height: 1280.0,
+            swap_percentage_axes: true,
+            ..crate::sizing::Inputs::default()
+        };
+        let profile = crate::layouts::profile(
+            crate::layouts::ThemeId::Default,
+            crate::layouts::View::GamesListTate,
+            &tate,
+        );
+        let crate::layouts::Body::List { list, .. } = profile.body else {
+            unreachable!("the TATE list resolves to a list body");
+        };
+        let base = ListFrame {
+            screen_width: 720,
+            screen_height: 1280,
+            ..frame()
+        };
+        assert_eq!(
+            list_geometry(
+                &list,
+                &ListFrame {
+                    detail_side: PaneSide::Left,
+                    ..base
+                }
+            ),
+            list_geometry(&list, &base),
+        );
+    }
+
+    #[test]
+    fn pane_side_reads_unknown_tokens_as_right() {
+        assert_eq!(PaneSide::from_token("left"), PaneSide::Left);
+        assert_eq!(PaneSide::from_token("right"), PaneSide::Right);
+        assert_eq!(PaneSide::from_token(""), PaneSide::Right);
+        assert_eq!(PaneSide::from_token("Left"), PaneSide::Right);
     }
 
     #[test]
@@ -1981,6 +2146,7 @@ mod tests {
             target_rows: 10,
             min_row_height: 6,
             default_row_height: 13,
+            detail_side: PaneSide::Right,
         };
         let inputs = crate::sizing::Inputs {
             screen_width: 316.0,

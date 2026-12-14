@@ -487,6 +487,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_orientation => set_orientation,
         get_browse_list_layout => set_browse_list_layout,
         get_systems_list_layout => set_systems_list_layout,
+        get_detail_pane_side => set_detail_pane_side,
         get_is_mister => set_is_mister,
         get_crt_enabled => set_crt_enabled,
         get_crt_standard => set_crt_standard,

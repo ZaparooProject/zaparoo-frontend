@@ -15,6 +15,7 @@ import { GridCell, MarqueeCaption } from "tiles.slint";
 import { InfoLineData, InfoFacts, InfoLabels } from "info_line.slint";
 import { Labels } from "labels.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip } from "focus.slint";
+import { PaneSide } from "state_types.slint";
 
 // One metadata table row: a canonical key the vocabulary translates,
 // plus Core's value.
@@ -387,6 +388,17 @@ export component BrowseDetailPane inherits Rectangle {
     in property <int> image-index: 0;
     in property <int> image-count: 0;
     in property <string> image-kind: "";
+    // The pane sits at the card's start, before the divider: its left and
+    // right insets swap, so what faces the card border still does.
+    in property <bool> mirrored: false;
+    property <length> inset-pane-left: root.mirrored ? Layout.pane-padding-right : Layout.pane-padding-left;
+    property <length> inset-pane-right: root.mirrored ? Layout.pane-padding-left : Layout.pane-padding-right;
+    property <length> inset-image-left: root.mirrored ? Layout.image-padding-right : Layout.image-padding-left;
+    property <length> inset-image-right: root.mirrored ? Layout.image-padding-left : Layout.image-padding-right;
+    property <length> inset-meta-pad-left: root.mirrored ? Layout.metadata-padding-right : Layout.metadata-padding-left;
+    property <length> inset-meta-pad-right: root.mirrored ? Layout.metadata-padding-left : Layout.metadata-padding-right;
+    property <length> inset-meta-left: root.mirrored ? Layout.metadata-right-margin : Layout.metadata-left-margin;
+    property <length> inset-meta-right: root.mirrored ? Layout.metadata-left-margin : Layout.metadata-right-margin;
 
     background: root.show-chrome ? Theme.surface-card : transparent;
     border-radius: root.show-chrome ? Layout.card-radius : 0px;
@@ -395,9 +407,9 @@ export component BrowseDetailPane inherits Rectangle {
     clip: true;
 
     // Content box inside the pane padding.
-    property <length> content-x: Layout.pane-padding-left;
+    property <length> content-x: root.inset-pane-left;
     property <length> content-y: Layout.pane-padding-top;
-    property <length> content-w: Math.max(0px, root.width - Layout.pane-padding-left - Layout.pane-padding-right);
+    property <length> content-w: Math.max(0px, root.width - root.inset-pane-left - root.inset-pane-right);
     property <length> content-h: Math.max(0px, root.height - Layout.pane-padding-top - Layout.pane-padding-bottom);
     property <bool> horizontal: !Layout.detail-vertical;
     property <int> share-total: Math.max(1, Layout.image-share + Layout.metadata-share);
@@ -407,11 +419,11 @@ export component BrowseDetailPane inherits Rectangle {
     property <bool> title-visible: root.show-title && root.title != "";
     // Image slot: the share-based span keeps the cover footprint stable
     // from the first frame; with a title the profile's ratio applies.
-    property <length> image-avail-w: Math.max(0px, root.content-w - Layout.image-padding-left - Layout.image-padding-right);
+    property <length> image-avail-w: Math.max(0px, root.content-w - root.inset-image-left - root.inset-image-right);
     property <length> image-limit: root.title-visible
         ? Math.floor(root.content-h * Layout.image-height-ratio-with-title / 100 / 1px) * 1px
         : Math.max(0px, root.primary-span - Layout.image-bottom-margin);
-    property <length> image-slot-x: root.horizontal ? 0px : Layout.image-padding-left;
+    property <length> image-slot-x: root.horizontal ? 0px : root.inset-image-left;
     property <length> image-slot-w: root.horizontal
         ? Math.max(0px, root.primary-span)
         : Math.max(0px, Math.min(root.image-avail-w, root.image-avail-w + Layout.image-reserved-width));
@@ -425,10 +437,10 @@ export component BrowseDetailPane inherits Rectangle {
     property <length> metadata-y: root.horizontal ? 0px : root.image-slot-h + Layout.section-gap;
     property <length> metadata-w: root.horizontal ? root.secondary-span : root.content-w;
     property <length> metadata-h: root.horizontal ? root.content-h : root.secondary-span;
-    property <length> inner-x: root.metadata-x + (root.horizontal ? Layout.metadata-padding-left : Layout.metadata-left-margin);
+    property <length> inner-x: root.metadata-x + (root.horizontal ? root.inset-meta-pad-left : root.inset-meta-left);
     property <length> inner-y: root.metadata-y + (root.horizontal ? Layout.metadata-padding-top : 0px);
     property <length> inner-w: Math.max(0px, root.metadata-w
-        - (root.horizontal ? Layout.metadata-padding-left + Layout.metadata-padding-right : Layout.metadata-left-margin + Layout.metadata-right-margin));
+        - (root.horizontal ? root.inset-meta-pad-left + root.inset-meta-pad-right : root.inset-meta-left + root.inset-meta-right));
     property <length> inner-h: Math.max(0px, root.metadata-h - (root.horizontal ? Layout.metadata-padding-top + Layout.metadata-padding-bottom : 0px));
 
     // Title: up to three wrapped lines, elided.
@@ -546,9 +558,9 @@ export component BrowseDetailPane inherits Rectangle {
             width: root.image-slot-w;
             height: root.image-slot-h;
             clip: true;
-            property <length> art-x: root.horizontal ? Layout.image-padding-left : 0px;
+            property <length> art-x: root.horizontal ? root.inset-image-left : 0px;
             property <length> art-y: Layout.image-padding-top;
-            property <length> art-w: Math.max(0px, self.width - (root.horizontal ? Layout.image-padding-left + Layout.image-padding-right : 0px));
+            property <length> art-w: Math.max(0px, self.width - (root.horizontal ? root.inset-image-left + root.inset-image-right : 0px));
             property <length> art-h: Math.max(0px, self.height - Layout.image-padding-top - Layout.image-padding-bottom);
             init => { root.art-box(self.art-w, self.art-h); }
             changed art-w => { root.art-box(self.art-w, self.art-h); }
@@ -756,9 +768,10 @@ export component BrowseDetailPane inherits Rectangle {
     }
 }
 
-// The card, split by the list profile's shares (rows left and detail
-// right, or rows above detail in TATE).
+// The card, split by the list profile's shares: rows left and detail
+// right, mirrored by `side`, or rows above detail in TATE whatever the side.
 export component BrowseListDetailView inherits Rectangle {
+    in property <PaneSide> side: PaneSide.right;
     in property <[GridCell]> rows: [];
     in property <int> model-top: 0;
     in property <int> scroll-top: 0;
@@ -811,9 +824,11 @@ export component BrowseListDetailView inherits Rectangle {
     property <length> detail-span: root.vertical
         ? Math.max(0px, root.height - root.list-span - Layout.divider-width)
         : Math.max(0px, root.width - root.list-span - Layout.divider-width);
+    // `zaparoo_app::media_list::list_geometry` places the same sections.
+    property <bool> leading: !root.vertical && root.side == PaneSide.left;
 
     BrowseList {
-        x: 0;
+        x: root.leading ? root.detail-span + Layout.divider-width : 0px;
         y: 0;
         width: root.vertical ? root.width : root.list-span;
         height: root.vertical ? root.list-span : root.height;
@@ -839,7 +854,7 @@ export component BrowseListDetailView inherits Rectangle {
     }
 
     Rectangle {
-        x: root.vertical ? 0px : root.list-span;
+        x: root.vertical ? 0px : root.leading ? root.detail-span : root.list-span;
         y: root.vertical ? root.list-span : 0px;
         width: root.vertical ? root.width : Layout.divider-width;
         height: root.vertical ? Layout.divider-width : root.height;
@@ -848,7 +863,8 @@ export component BrowseListDetailView inherits Rectangle {
 
     BrowseDetailPane {
         info: root.info;
-        x: root.vertical ? 0px : root.list-span + Layout.divider-width;
+        mirrored: root.leading;
+        x: root.vertical || root.leading ? 0px : root.list-span + Layout.divider-width;
         y: root.vertical ? root.list-span + Layout.divider-width : 0px;
         width: root.vertical ? root.width : root.detail-span;
         height: root.vertical ? root.detail-span : root.height;
