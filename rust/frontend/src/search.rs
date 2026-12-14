@@ -132,11 +132,19 @@ pub(crate) fn args(shared: &Shared) -> SearchArgs {
         query: rules::query_text(&search.query).to_string(),
         systems: SearchArgs::systems(&search.systems),
         include_hidden: rules::includes_hidden(shared.show_hidden, &chosen),
-        tags: scope(shared).request_tags(chosen),
+        // The vertical pair narrows a search that is already one
+        // (`can_search` never counts it), across arcade systems only.
+        tags: crate::tate::request_tags(scope(shared).request_tags(chosen), vertical(shared)),
         path_prefix: search.scope_path.clone(),
         max_results: rules::PREVIEW_LIMIT,
         sort: rules::RESULT_SORT.to_string(),
     }
+}
+
+/// Whether the search applies the TATE vertical filter: its system scope
+/// is arcade systems only.
+pub(crate) fn vertical(shared: &Shared) -> bool {
+    crate::tate::applies(shared, &SearchArgs::systems(&shared.persist.search.systems))
 }
 
 fn can_search(shared: &Shared) -> bool {
@@ -364,6 +372,8 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
     view.set_filter_text(SharedString::from(
         crate::browse_filter::search_summary(shared).unwrap_or_default(),
     ));
+    view.set_filter_vertical(vertical(shared));
+    view.set_filter_values(i32::try_from(field_tags(shared).len()).unwrap_or(0));
     crate::view_model::publish(&view.get_keys(), model.keyboard.cells(), |rows| {
         view.set_keys(rows);
     });
@@ -824,7 +834,7 @@ fn open_system_picker(ctx: &Ctx, app: &App) {
                 id: s.id.clone(),
                 name: system_name(&shared, &s.id),
                 manufacturer: s.manufacturer.clone().unwrap_or_default(),
-                games: s.media_count,
+                games: crate::tate::count(&shared, &s.id, &s.category, s.media_count),
             })
             .collect();
         let mut rows = vec![menu_row_keyed("all", "search:all_systems", "")];

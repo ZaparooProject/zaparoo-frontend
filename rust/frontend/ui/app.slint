@@ -8,8 +8,8 @@
 // logic; forward orchestration lives in the router.
 
 import { Theme, Backdrop, GlassCard, Sizing, Motion, Layout } from "theme.slint";
-import { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide } from "state_types.slint";
-export { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide }
+import { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, EmptyReason } from "state_types.slint";
+export { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, EmptyReason }
 import { FastScrollRail, GlyphSource, Brand, Buttons, HelpEntry, Status, HeaderBar, StatusLine, ProgressTrack, WaitCue, TopStatusStrip, FooterIndicator, ActiveLabel, HelpBar, SectionHeader, Divider, CheckBox, ScrollCue, ModalShell, QrPlate, StateCue } from "chrome.slint";
 import { GridCell, MarqueeCaption, PressableSurface, Tile, PagedGridView, PageStrip } from "tiles.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip, FocusCursor } from "focus.slint";
@@ -614,6 +614,13 @@ export global GamesView {
     in-out property <int> total-files: 0;
     // The active browse filter as one line ("Platformer +1"); empty without one.
     in-out property <string> filter-text: "";
+    // The TATE vertical filter narrows the list; it leads the filter line.
+    in-out property <bool> filter-vertical: false;
+    // How many browse filter values `filter-text` stands for: the "+N"
+    // behind Vertical.
+    in-out property <int> filter-values: 0;
+    // Why a browse list is empty.
+    in-out property <EmptyReason> empty-reason: EmptyReason.none-in-system;
     in-out property <bool> has-more: false;
     // A page fetch the user is waiting on (a wrap, jump or list tail).
     in-out property <bool> focus-ready: false;
@@ -3295,12 +3302,15 @@ component GamesScreen inherits Rectangle {
             : (Sizing.tier-240 ? Labels.count(GamesView.count) : @tr("{n} deck" | "{n} decks" % GamesView.count)))
         : (!root.is-games || GamesView.total-files <= 0 ? ""
         : (Sizing.tier-240 ? Labels.count(GamesView.total-files) : @tr("{} games", Labels.count(GamesView.total-files))));
-    // The browse filter's name, then the count where the grid shows one.
-    property <string> filter-and-count: GamesView.filter-text == "" ? root.count-text
-        : (root.count-text == "" ? GamesView.filter-text : @tr("{} · {}", GamesView.filter-text, root.count-text));
+    // The filter line: Vertical first while the TATE filter narrows the
+    // list, then the browse filter.
+    property <string> filter-line: Labels.filter-line(GamesView.filter-vertical, GamesView.filter-values, GamesView.filter-text);
+    // The filter's name, then the count where the grid shows one.
+    property <string> filter-and-count: root.filter-line == "" ? root.count-text
+        : (root.count-text == "" ? root.filter-line : @tr("{} · {}", root.filter-line, root.count-text));
     // The footer's left text, where the strip is hidden and the footer
     // keeps the count.
-    property <string> footer-left-text: root.list-layout ? GamesView.filter-text : root.filter-and-count;
+    property <string> footer-left-text: root.list-layout ? root.filter-line : root.filter-and-count;
 
     TopStatusStrip {
         x: 0;
@@ -3312,7 +3322,7 @@ component GamesScreen inherits Rectangle {
         total-pages: root.list-layout ? GamesView.list-total-pages : GamesView.total-pages;
         page-total-known: GamesView.total-known;
         total-text: root.count-text;
-        filter-text: root.is-games ? GamesView.filter-text : "";
+        filter-text: root.filter-line;
         show-page-counter: root.show-top-page-cue;
         page-indicator-mode: root.show-top-page-cue;
         item-position-mode: root.list-layout;
@@ -3488,7 +3498,11 @@ component GamesScreen inherits Rectangle {
     // which has no title strip, also keeps its count and cue here.
     // A page fetch the user is waiting on replaces the name.
     property <length> label-y: GamesView.label-y;
-    property <length> footer-left-inset: Math.min(Math.ceil(footer-count-measure.preferred-width / 1px) * 1px, root.width * 0.4) + Layout.bottom-status-left-margin;
+    // The left text's slot, then the same margin again as a gap, so the
+    // centered name never runs into it on a narrow (rotated CRT) footer.
+    property <length> footer-left-width: Math.min(Math.ceil(footer-count-measure.preferred-width / 1px) * 1px, root.width * 0.4);
+    property <length> footer-left-inset: root.footer-left-width + Layout.bottom-status-left-margin
+        + (root.footer-left-text == "" ? 0px : Layout.bottom-status-left-margin);
     property <length> footer-right-inset: footer-indicator.width + Layout.bottom-status-right-margin;
 
     footer-count-measure := Text {
@@ -3511,7 +3525,7 @@ component GamesScreen inherits Rectangle {
     if !Layout.top-strip-visible && root.page-cue-in-footer && root.footer-left-text != "": Text {
         x: Layout.bottom-status-left-margin;
         y: Sizing.snap(root.label-y + (GamesView.label-height - self.height) / 2) - Sizing.label-raise;
-        width: root.footer-left-inset - Layout.bottom-status-left-margin;
+        width: root.footer-left-width;
         height: Sizing.font-section;
         vertical-alignment: center;
         overflow: elide;
@@ -3573,7 +3587,7 @@ component GamesScreen inherits Rectangle {
             : GamesView.mode == GamesMode.recommended ? @tr("Nothing to recommend yet")
             : (GamesView.mode == GamesMode.recents || GamesView.mode == GamesMode.top-played ? @tr("Nothing played yet")
             : (GamesView.mode == GamesMode.search ? @tr("No matches")
-            : (GamesView.filter-text != "" ? @tr("No games match these tags") : @tr("No games in this system"))));
+            : Labels.games-empty(GamesView.empty-reason)));
         loading-text: GamesView.mode == GamesMode.favorites ? Labels.list-loading(Shell.active-list)
             : GamesView.mode == GamesMode.deck ? @tr("Loading deck…")
             : GamesView.mode == GamesMode.decks ? @tr("Loading decks…")

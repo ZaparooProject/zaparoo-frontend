@@ -59,6 +59,10 @@ export enum SettingsPage { root, appearance, library, online, display, controls,
 // reader to read with, a reader waiting for a token, or a token read.
 export enum InspectorState { no-reader, waiting, scanned }
 export enum ContentState { ready, loading, empty, error }
+// Why a system's browse list is empty (`zaparoo_app::tate::Empty`): the
+// system has no games, the browse filter matched none, or the TATE
+// vertical filter left none.
+export enum EmptyReason { none-in-system, no-match, no-vertical }
 // What Core's current UI event puts on screen (`ui` / `ui.changed`). A
 // confirmation uses the decision dialog, a loader and a notice the header
 // line; only a picker has a surface of its own.

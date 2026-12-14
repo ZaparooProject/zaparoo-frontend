@@ -183,10 +183,16 @@ pub fn catalog_systems(systems: &[SystemInfo]) -> Vec<CatalogSystem> {
         .collect()
 }
 
-/// The rows a category shows right now.
+/// The rows a category shows right now. An arcade system counts its
+/// vertical games while the TATE filter is on.
 pub fn project(shared: &Shared, category: &str) -> Vec<SystemRow> {
+    let mut systems = catalog_systems(&shared.systems);
+    for system in &mut systems {
+        system.media_count =
+            crate::tate::count(shared, &system.id, &system.category, system.media_count);
+    }
     rules::rows_for_category(
-        &catalog_systems(&shared.systems),
+        &systems,
         category,
         &shared.hidden_system_ids,
         shared.show_hidden,
@@ -346,9 +352,8 @@ fn enter_list_with_direction(ctx: &Ctx, app: &App, entry: EntryMode, direction: 
         crate::router::transition_to_screen(app, crate::Screen::FavoriteSystems, direction);
     }
 
-    let resource = ctx
-        .store
-        .subscribe::<SystemsUserListEndpoint>(crate::user_lists::user_list(list));
+    let user_list = crate::user_lists::user_list(list);
+    let resource = ctx.store.subscribe::<SystemsUserListEndpoint>(user_list);
     let mut rx = resource.subscribe();
     let weak = app.as_weak();
     let ctx2 = ctx.clone();
@@ -361,7 +366,12 @@ fn enter_list_with_direction(ctx: &Ctx, app: &App, entry: EntryMode, direction: 
                         if lock(&ctx2.shared).systems_model.transition_seq != ticket {
                             return;
                         }
-                        apply_favorites(&ctx2, &app, &result, direction, waiting_for_data);
+                        let landing = FavoritesLanding {
+                            ticket,
+                            direction,
+                            route_when_ready: waiting_for_data,
+                        };
+                        land_favorites(&ctx2, &app, result, user_list, landing);
                     });
                     return;
                 }
@@ -370,24 +380,7 @@ fn enter_list_with_direction(ctx: &Ctx, app: &App, entry: EntryMode, direction: 
                         if lock(&ctx2.shared).systems_model.transition_seq != ticket {
                             return;
                         }
-                        if waiting_for_data && crate::navigation::fail(&ctx2, &app, &message) {
-                            return;
-                        }
-                        {
-                            let mut shared = lock(&ctx2.shared);
-                            shared.systems_model.loading = false;
-                        }
-                        let view = app.global::<SystemsView>();
-                        view.set_loading(false);
-                        view.set_error(SharedString::from(message.as_str()));
-                        render(&ctx2, &app);
-                        if waiting_for_data {
-                            crate::router::transition_to_screen(
-                                &app,
-                                crate::Screen::FavoriteSystems,
-                                direction,
-                            );
-                        }
+                        favorites_failed(&ctx2, &app, &message, direction, waiting_for_data);
                     });
                     return;
                 }
@@ -401,18 +394,95 @@ fn enter_list_with_direction(ctx: &Ctx, app: &App, entry: EntryMode, direction: 
     lock(&ctx.shared).systems_model.fill_task.replace(task);
 }
 
+/// Where a favorites fill lands: its ticket, the slide direction, and
+/// whether it routes to the screen when it does.
+#[derive(Clone, Copy)]
+struct FavoritesLanding {
+    ticket: u64,
+    direction: i32,
+    route_when_ready: bool,
+}
+
+/// Core answered the list's systems. While the TATE filter is on, its
+/// arcade systems count only their vertical games, from a second answer
+/// for the list's tag with the vertical pair.
+fn land_favorites(
+    ctx: &Ctx,
+    app: &App,
+    result: SystemsResult,
+    list: zaparoo_core::collections::UserList,
+    landing: FavoritesLanding,
+) {
+    let FavoritesLanding {
+        ticket,
+        direction,
+        route_when_ready,
+    } = landing;
+    if !crate::tate::active(&lock(&ctx.shared)) {
+        apply_favorites(ctx, app, &result, None, direction, route_when_ready);
+        return;
+    }
+    let task = crate::games::settled::<
+        zaparoo_core::endpoints::systems_tagged::SystemsTaggedEndpoint,
+    >(
+        ctx,
+        app,
+        crate::tate::list_tags(list),
+        move |ctx, app, vertical| {
+            if lock(&ctx.shared).systems_model.transition_seq != ticket {
+                return;
+            }
+            match vertical {
+                Ok(vertical) => {
+                    let counts = crate::tate::counts_of(&vertical);
+                    apply_favorites(
+                        ctx,
+                        app,
+                        &result,
+                        Some(&counts),
+                        direction,
+                        route_when_ready,
+                    );
+                }
+                Err(message) => favorites_failed(ctx, app, &message, direction, route_when_ready),
+            }
+        },
+    );
+    lock(&ctx.shared).systems_model.fill_task.replace(task);
+}
+
+/// Core could not answer the list's systems: show its error on the screen.
+fn favorites_failed(ctx: &Ctx, app: &App, message: &str, direction: i32, route_when_ready: bool) {
+    if route_when_ready && crate::navigation::fail(ctx, app, message) {
+        return;
+    }
+    lock(&ctx.shared).systems_model.loading = false;
+    let view = app.global::<SystemsView>();
+    view.set_loading(false);
+    view.set_error(SharedString::from(message));
+    render(ctx, app);
+    if route_when_ready {
+        crate::router::transition_to_screen(app, crate::Screen::FavoriteSystems, direction);
+    }
+}
+
 /// Core answered the favorites catalog: store it, re-project and seat the
 /// persisted system.
 pub(crate) fn apply_favorites(
     ctx: &Ctx,
     app: &App,
     result: &SystemsResult,
+    vertical: Option<&std::collections::HashMap<String, u32>>,
     direction: i32,
     route_when_ready: bool,
 ) {
     {
         let mut shared = lock(&ctx.shared);
-        shared.systems_model.favorites = catalog_systems(&result.systems);
+        let systems = catalog_systems(&result.systems);
+        shared.systems_model.favorites = match vertical {
+            Some(vertical) => zaparoo_app::tate::narrow_list(systems, vertical),
+            None => systems,
+        };
         shared.systems_model.loading = false;
         let rows = project_favorites(&shared);
         seat_favorites(&mut shared, rows);

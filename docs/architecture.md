@@ -481,6 +481,36 @@ loader or notice shows, picker focus, a download's stage and amounts) are in
   lists the event on screen (another client answered, it timed out, it was
   replaced), the surface closes without an answer.
 
+### TATE vertical filter
+
+While the screen is rotated (`orientation` `cw` or `ccw`) and Settings >
+Display > Vertical games only is on (`[settings] vertical_games_only` in
+`frontend.toml`, default on), lists of arcade systems ask Core for vertical
+games only: the request gains `~search:tate:cw ~search:tate:ccw`, which Core
+ORs within the `search` type and ANDs with the browse filter. The rules are
+in `zaparoo_app::tate`, the adapter in `rust/frontend/src/tate.rs`.
+
+- **Scope.** The filter applies only when every system a request covers is
+  in the Arcade category: a system's Games browse, Favorites, Liked and Play
+  later scoped to one arcade system, and a search scoped to arcade systems.
+  A list that mixes systems (Recently played, Top played, Recommended,
+  Decks, an all-systems list or search) stays unfiltered, since one request
+  cannot say "non-arcade, or arcade and vertical".
+- **One decision per fill.** The games driver decides once when a fill
+  starts (`GamesModel.vertical`), and every later page, positional fetch
+  and letter index of that fill reads the same answer through
+  `games::browse_tags`, so a list never mixes filtered and unfiltered pages.
+- **Visible.** The filter line counts Vertical as its first value
+  ("Vertical", "Vertical +1"), in the header strip, the CRT footer and the
+  Search screen's tags field. An arcade system with no vertical games (a
+  library Core has not scraped) shows an empty list with its own reason,
+  `EmptyReason::NoVertical`; there is no fallback to the unfiltered list.
+- **Counts.** While the filter is on, `tate::sync` watches a tagged
+  `systems` request (`SystemsTaggedEndpoint`) for each arcade system's
+  vertical count, used by the Systems screen and Search's system picker;
+  Favorite systems asks with its list tag alongside. Turning the setting or
+  the orientation reloads the lists on screen and behind Settings.
+
 ## Runtime vs Platform
 
 The frontend tracks two separate facts. Do not collapse them; that is how old

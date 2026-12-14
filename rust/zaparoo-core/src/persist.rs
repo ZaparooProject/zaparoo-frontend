@@ -651,6 +651,10 @@ pub struct SettingsState {
     pub interface_profile: String,
     #[serde(default = "default_orientation")]
     pub orientation: String,
+    /// While the interface is rotated, arcade lists show only the games
+    /// Core tags as vertical.
+    #[serde(default = "default_vertical_games_only")]
+    pub vertical_games_only: bool,
     // Round 10: split into `systems_browse_layout`/`games_browse_layout`
     // below. Kept (not removed) purely so an existing user's pre-round-10
     // `state.toml` still deserializes and its value can seed both new
@@ -835,6 +839,7 @@ impl Default for SettingsState {
             clock_format: default_clock_format(),
             interface_profile: default_interface_profile(),
             orientation: default_orientation(),
+            vertical_games_only: default_vertical_games_only(),
             browse_layout: default_browse_layout(),
             systems_browse_layout: default_browse_layout(),
             games_browse_layout: default_browse_layout(),
@@ -908,6 +913,10 @@ fn default_clock_format() -> String {
 
 fn default_orientation() -> String {
     "horizontal".into()
+}
+
+fn default_vertical_games_only() -> bool {
+    true
 }
 
 fn default_browse_layout() -> String {
@@ -1458,6 +1467,7 @@ mod tests {
                 clock_format: "24h".into(),
                 interface_profile: "handheld".into(),
                 orientation: "cw".into(),
+                vertical_games_only: false,
                 browse_layout: "list".into(),
                 systems_browse_layout: "list".into(),
                 games_browse_layout: "grid".into(),

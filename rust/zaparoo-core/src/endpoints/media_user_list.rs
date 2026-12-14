@@ -18,6 +18,8 @@ pub struct UserListArgs {
     pub max_results: u32,
     pub sort: Option<String>,
     pub systems: Vec<String>,
+    /// Tags the list's own flag is narrowed by (the TATE vertical pair).
+    pub tags: Vec<String>,
 }
 
 impl UserListArgs {
@@ -36,7 +38,15 @@ impl UserListArgs {
             max_results,
             sort,
             systems,
+            tags: Vec::new(),
         }
+    }
+
+    /// Narrow the list by `tags` as well as its own flag.
+    #[must_use]
+    pub fn with_tags(mut self, tags: Vec<String>) -> Self {
+        self.tags = tags;
+        self
     }
 }
 
@@ -61,7 +71,9 @@ impl Endpoint for MediaUserListEndpoint {
                 .media_search(MediaSearchParams {
                     systems: args.systems,
                     max_results: Some(args.max_results),
-                    tags: vec![args.list.tag().into()],
+                    tags: std::iter::once(args.list.tag().to_string())
+                        .chain(args.tags)
+                        .collect(),
                     sort: args.sort,
                     ..MediaSearchParams::default()
                 })
@@ -89,6 +101,10 @@ mod tests {
         assert_ne!(default, sorted);
         assert_ne!(default, scoped);
         assert_ne!(default, liked);
+        assert_ne!(
+            default,
+            UserListArgs::new(fav, 25, None, Vec::new()).with_tags(vec!["~search:tate:cw".into()])
+        );
         assert_eq!(
             UserListArgs::new(
                 fav,

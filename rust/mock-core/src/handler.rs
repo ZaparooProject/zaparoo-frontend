@@ -251,6 +251,28 @@ mod tests {
     }
 
     #[test]
+    fn vertical_tags_count_and_browse_only_vertical_arcade_games() {
+        let req = r#"{"jsonrpc":"2.0","id":"1","method":"systems","params":{"tags":["~search:tate:cw","~search:tate:ccw"]}}"#;
+        let resp = parse(&dispatch(req));
+        let systems = resp["result"]["systems"].as_array().expect("array");
+        assert_eq!(systems.len(), 1);
+        assert_eq!(systems[0]["id"], "MAME");
+        assert_eq!(systems[0]["mediaCount"], 4);
+
+        let req = r#"{"jsonrpc":"2.0","id":"2","method":"media.browse","params":{"path":"/mock/games/MAME","maxResults":1000,"tags":["~search:tate:cw","~search:tate:ccw"]}}"#;
+        let resp = parse(&dispatch(req));
+        let names: Vec<&str> = resp["result"]["entries"]
+            .as_array()
+            .expect("entries")
+            .iter()
+            .filter_map(|entry| entry["name"].as_str())
+            .collect();
+        assert_eq!(names.len(), 4, "{names:?}");
+        assert!(names.contains(&"Donkey Kong"));
+        assert!(!names.contains(&"Street Fighter II"));
+    }
+
+    #[test]
     fn media_versions_lists_a_title_with_the_asked_game_current() {
         let req = r#"{"jsonrpc":"2.0","id":"1","method":"media.versions","params":{"system":"MAME","path":"/mock/games/MAME/pang_u.zip"}}"#;
         let resp = parse(&dispatch(req));

@@ -114,6 +114,7 @@ mod steam_host;
 mod system_logos;
 mod systems;
 mod tag_utils;
+mod tate;
 mod theme;
 mod title_versions;
 mod token_inspector;
@@ -382,6 +383,7 @@ fn merge_config_settings(
             "horizontal".to_string()
         };
     }
+    s.vertical_games_only = c.vertical_games_only.unwrap_or(s.vertical_games_only);
     if let Some(v) = &c.clock_format {
         s.clock_format.clone_from(v);
     }
@@ -2333,6 +2335,9 @@ fn apply_catalog(ctx: &Arc<Ctx>, app: &App, status: &ResourceStatus<CatalogData>
             };
 
             hub::on_catalog_ready(ctx, app);
+            // The arcade systems are known now: the vertical counts can
+            // start.
+            tate::sync(ctx, app);
             // Core answers: a deck list asked for before it could has its
             // answer now, for the Hub's deck tiles.
             if lock(&ctx.shared).decks.list.is_none() {

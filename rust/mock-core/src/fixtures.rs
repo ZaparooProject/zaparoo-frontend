@@ -1802,11 +1802,25 @@ fn tags_for(index: usize, file: &str, system: &str) -> Value {
     for deck_id in decks::deck_ids_containing(system, &path) {
         tags.push(json!({ "tag": format!("deck:{deck_id}"), "type": "user" }));
     }
+    if let Some(rotation) = vertical_rotation(file) {
+        tags.push(json!({ "tag": format!("tate:{rotation}"), "type": "search" }));
+    }
     tags.push(json!({ "tag": GENRES[index % GENRES.len()], "type": "genre" }));
     tags.push(json!({ "tag": (1985 + index % 12).to_string(), "type": "year" }));
     tags.push(json!({ "tag": PLAYERS[(index + 1) % PLAYERS.len()], "type": "players" }));
     tags.push(json!({ "tag": DEVELOPERS[index % DEVELOPERS.len()], "type": "developer" }));
     Value::Array(tags)
+}
+
+/// The monitor rotation Core's scrapers tag a vertical arcade game with
+/// (`search:tate:cw` or `search:tate:ccw`), so the TATE filter has games
+/// to keep and games to drop on the arcade systems.
+fn vertical_rotation(file: &str) -> Option<&'static str> {
+    match file {
+        "pacman.zip" | "galaga.zip" | "mspacman.zip" => Some("ccw"),
+        "dkong.zip" => Some("cw"),
+        _ => None,
+    }
 }
 
 /// `media.tags`: every tag on the games of the requested systems (all

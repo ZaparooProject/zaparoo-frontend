@@ -76,6 +76,7 @@ pub mod status_line;
 pub mod suggestions;
 pub mod system_picker;
 pub mod systems;
+pub mod tate;
 pub mod text_entry;
 pub mod title_versions;
 pub mod token_batch;
