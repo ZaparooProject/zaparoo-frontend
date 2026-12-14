@@ -13922,6 +13922,60 @@ fn an_answer_that_never_reached_core_shows_its_event_again() {
 }
 
 #[test]
+fn a_timed_core_picker_counts_down_to_its_deadline() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let view = app.global::<crate::CoreUiView>();
+    // The countdown reads this wall clock; the timers run on the probe's.
+    let now = |ms: i64| crate::core_ui::set_test_now_ms(Some(ms));
+    let start = time::OffsetDateTime::now_utc();
+    let start_ms = i64::try_from(start.unix_timestamp_nanos() / 1_000_000).unwrap_or_default();
+    now(start_ms);
+    let picker = |seconds: i64| {
+        let expires = (start + time::Duration::seconds(seconds))
+            .format(&time::format_description::well_known::Rfc3339)
+            .unwrap_or_default();
+        serde_json::json!([{
+            "id": "t1", "kind": "picker", "title": "Up next: F-Zero", "dismissible": true,
+            "expiresAt": expires,
+            "choices": [
+                {"id": "play", "label": "Play now"},
+                {"id": "stop", "label": "Stop playlist"}
+            ]
+        }])
+    };
+
+    // Counted from Core's deadline.
+    crate::core_ui::apply_state(&ctx, &app, core_state(1, &picker(10)));
+    frame(&window);
+    assert_eq!(view.get_kind(), crate::CoreUiKind::Picker);
+    assert_eq!(view.get_seconds_left(), 10);
+
+    // The timer alone counts it down as time passes.
+    now(start_ms + 3_000);
+    advance(500);
+    assert_eq!(view.get_seconds_left(), 7);
+
+    // Shown on screen, Core restarts the expiry: the later deadline wins.
+    crate::core_ui::apply_state(&ctx, &app, core_state(2, &picker(30)));
+    assert_eq!(view.get_seconds_left(), 27);
+
+    // Closed, the countdown goes with it and stays gone.
+    crate::core_ui::apply_state(&ctx, &app, core_state(3, &serde_json::json!([])));
+    assert_eq!(view.get_seconds_left(), -1);
+    now(start_ms + 5_000);
+    advance(500);
+    assert_eq!(view.get_seconds_left(), -1);
+
+    // A picker that waits for a choice has no countdown.
+    crate::core_ui::apply_state(&ctx, &app, core_state(4, &core_picker()));
+    assert_eq!(view.get_kind(), crate::CoreUiKind::Picker);
+    assert_eq!(view.get_seconds_left(), -1);
+    crate::core_ui::set_test_now_ms(None);
+}
+
+#[test]
 fn answering_a_core_picker_closes_it_for_good() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, _window) = boot();

@@ -63,6 +63,10 @@ pub struct UiEvent {
     /// The game a confirm is about (the launch guard's), for its cover.
     #[serde(default)]
     pub media: Option<UiChoiceMedia>,
+    /// When Core answers the event itself (RFC 3339); absent for an event
+    /// that waits for a choice.
+    #[serde(default)]
+    pub expires_at: Option<String>,
     /// The values Core's message key fills (`{name}` and the like).
     #[serde(default)]
     pub params: std::collections::BTreeMap<String, String>,
@@ -70,6 +74,18 @@ pub struct UiEvent {
     /// behind a loader; updated through `ui.updated`.
     #[serde(default)]
     pub progress: Option<UiProgress>,
+}
+
+impl UiEvent {
+    /// `expires_at` as Unix milliseconds; `None` when absent or not RFC
+    /// 3339.
+    #[must_use]
+    pub fn expires_unix_ms(&self) -> Option<i64> {
+        let raw = self.expires_at.as_deref()?.trim();
+        let at = time::OffsetDateTime::parse(raw, &time::format_description::well_known::Rfc3339)
+            .ok()?;
+        i64::try_from(at.unix_timestamp_nanos() / 1_000_000).ok()
+    }
 }
 
 /// What a progress object's `stage` names.
@@ -207,6 +223,24 @@ mod tests {
             serde_json::to_value(dismiss).unwrap(),
             json!({"id": "e", "action": "dismiss"})
         );
+    }
+
+    #[test]
+    fn a_timed_event_reads_its_deadline() {
+        let timed: UiEvent = serde_json::from_value(json!({
+            "id": "e1", "kind": "picker", "dismissible": true,
+            "expiresAt": "2026-07-16T12:00:10.500Z"
+        }))
+        .unwrap();
+        assert_eq!(timed.expires_unix_ms(), Some(1_784_203_210_500));
+        let waiting: UiEvent =
+            serde_json::from_value(json!({"id": "e2", "kind": "picker"})).unwrap();
+        assert_eq!(waiting.expires_unix_ms(), None);
+        let garbled = UiEvent {
+            expires_at: Some("soon".into()),
+            ..UiEvent::default()
+        };
+        assert_eq!(garbled.expires_unix_ms(), None);
     }
 
     #[test]

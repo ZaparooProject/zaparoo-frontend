@@ -1426,6 +1426,24 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         view.set_has_cover(true);
         view.set_kind(generated::CoreUiKind::Picker);
     }
+    // A timed picker: playlist auto-advance's "Up next", which Core plays
+    // on its own when the countdown runs out.
+    if screen.ends_with("core-picker-timed") {
+        let view = app.global::<generated::CoreUiView>();
+        let rows = ["Play now", "Stop playlist"]
+            .into_iter()
+            .map(|label| generated::CorePickerRow {
+                label: label.into(),
+                detail: "".into(),
+            })
+            .collect::<Vec<_>>();
+        view.set_title("Up next: F-Zero".into());
+        view.set_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+        view.set_index(0);
+        view.set_dismissible(true);
+        view.set_seconds_left(7);
+        view.set_kind(generated::CoreUiKind::Picker);
+    }
     // Core's download panel: a RomM game coming in (`core-download`), one
     // of unknown size (`core-download-unknown`) and one unpacking
     // (`core-extract`).
@@ -2783,6 +2801,7 @@ fn fixture_screen(screen: &str) -> Screen {
     } else if screen.starts_with("route-")
         || screen.ends_with("hub-deck")
         || screen.ends_with("core-picker")
+        || screen.ends_with("core-picker-timed")
         || screen.ends_with("core-confirm")
         || screen.contains("core-download")
         || screen.ends_with("core-extract")
