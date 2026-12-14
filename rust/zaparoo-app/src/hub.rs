@@ -12,7 +12,7 @@
 // Toolkit-free and Core-free: the caller hands in the visible layout
 // items, the live state, and a resolver for system names and art.
 
-use crate::paged_grid::{self, Fit, Grid, Insets};
+use crate::paged_grid::{self, Fit, Insets};
 use crate::sizing::{Derived, Inputs, Tier};
 
 /// The built-in action ids in their seed order (`hub_layout.rs`).
@@ -949,36 +949,9 @@ pub fn real_index_for_flat(entries: &[Entry], flat: usize, item_count: usize) ->
     Some(item_count + (flat - first_pad))
 }
 
-/// A held tile must never wrap around the grid's edges.
-pub fn would_wrap_vertically(grid: &Grid, d_row: i32) -> bool {
-    match d_row.signum() {
-        1 => {
-            grid.current_row() == grid.rows() - 1
-                && grid.current_page() == grid.total_page_count() - 1
-        }
-        -1 => grid.current_row() == 0 && grid.current_page() == 0,
-        _ => false,
-    }
-}
-
-pub fn would_wrap_column(grid: &Grid, d_col: i32) -> bool {
-    match d_col.signum() {
-        1 => grid.current_column() == grid.columns() - 1,
-        -1 => grid.current_column() == 0,
-        _ => false,
-    }
-}
-
-pub fn would_wrap_page(grid: &Grid, delta: i32) -> bool {
-    match delta.signum() {
-        -1 => grid.current_page() == 0,
-        1 => grid.current_page() == grid.total_page_count() - 1,
-        _ => false,
-    }
-}
-
 /// Page floor for a Move session: the current real content's pages plus
-/// one reserve page.
+/// one reserve page. It is the last page, so a held tile wrapping up from
+/// the first page lands on it.
 pub fn move_armed_total_pages(item_count: usize, page_size: usize) -> usize {
     item_count.div_ceil(page_size.max(1)).max(1) + 1
 }
@@ -1128,6 +1101,7 @@ pub fn geometry(inputs: &Inputs, d: &Derived) -> Geometry {
 )]
 mod tests {
     use super::*;
+    use crate::paged_grid::Grid;
 
     struct Names;
     impl Resolver for Names {
@@ -1479,17 +1453,33 @@ mod tests {
     }
 
     #[test]
-    fn move_wrap_guards_read_the_grid_edges() {
+    fn a_held_tile_wraps_onto_and_off_the_reserve_page() {
+        // 5 tiles on a 4x2 grid: one content page plus the reserve page,
+        // padded to full pages, with blanks reachable as in a Move session.
+        let pages = move_armed_total_pages(5, 8);
+        assert_eq!(pages, 2);
         let mut g = Grid::new(4, 2);
-        g.set_item_count(16);
-        assert!(would_wrap_vertically(&g, -1));
-        assert!(!would_wrap_vertically(&g, 1));
-        assert!(would_wrap_column(&g, -1));
-        assert!(would_wrap_page(&g, -1));
-        g.set_current_index_immediate(15);
-        assert!(would_wrap_vertically(&g, 1));
-        assert!(would_wrap_column(&g, 1));
-        assert!(would_wrap_page(&g, 1));
+        g.set_item_count(pages * 8);
+        g.skip_empty_cells = false;
+
+        assert!(g.move_selection(0, -1), "Up from the first row wraps");
+        assert_eq!(
+            g.current_index(),
+            12,
+            "reserve page, bottom row, same column"
+        );
+        assert!(g.move_selection(0, 1), "Down from the last row wraps");
+        assert_eq!(g.current_index(), 0);
+
+        assert!(g.page_by(-1), "Previous page from the first page wraps");
+        assert_eq!(g.current_page(), 1);
+        assert!(g.page_by(1), "Next page from the last page wraps");
+        assert_eq!(g.current_page(), 0);
+
+        assert!(g.move_selection(-1, 0), "Left wraps within the row");
+        assert_eq!(g.current_index(), 3);
+        assert!(g.move_selection(1, 0), "Right wraps within the row");
+        assert_eq!(g.current_index(), 0);
     }
 
     #[test]

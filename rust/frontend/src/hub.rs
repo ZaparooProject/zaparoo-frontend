@@ -1344,19 +1344,14 @@ fn move_step(ctx: &Ctx, app: &App, d_col: i32, d_row: i32, page_delta: i32, anim
         if hub.current().is_none_or(|e| e.hub_index < 0) {
             return;
         }
-        if page_delta != 0 {
-            if rules::would_wrap_page(&hub.grid, page_delta) || !hub.grid.page_by(page_delta) {
-                return;
-            }
+        // A held tile wraps at the grid's edges the way the cursor does.
+        let stepped = if page_delta != 0 {
+            hub.grid.page_by(page_delta)
         } else {
-            if rules::would_wrap_column(&hub.grid, d_col)
-                || rules::would_wrap_vertically(&hub.grid, d_row)
-            {
-                return;
-            }
-            if !hub.grid.move_selection(d_col, d_row) {
-                return;
-            }
+            hub.grid.move_selection(d_col, d_row)
+        };
+        if !stepped {
+            return;
         }
         let to =
             rules::real_index_for_flat(&hub.entries, hub.grid.current_index(), hub.item_count());
