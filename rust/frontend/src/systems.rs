@@ -827,11 +827,20 @@ fn list_geometry(app: &App, shared: &Shared) -> list_rules::ListGeometry {
             target_rows: 0,
             min_row_height: inputs.pct_h(3.0),
             default_row_height: inputs.pct_h(6.0),
-            detail_side: list_rules::PaneSide::from_token(
-                &shared.persist.settings.detail_pane_side,
-            ),
+            detail_side: pane_side(shared),
         },
     )
+}
+
+/// The detail pane's side for the list geometry. The text-only list has no
+/// pane and fills the card, so its rows (and the context anchor built on
+/// `list_x`) start at the card's edge whatever the setting says.
+fn pane_side(shared: &Shared) -> list_rules::PaneSide {
+    if list_only_layout(shared) {
+        list_rules::PaneSide::Right
+    } else {
+        list_rules::PaneSide::from_token(&shared.persist.settings.detail_pane_side)
+    }
 }
 
 /// The list's own page size: the rows that fit the card.

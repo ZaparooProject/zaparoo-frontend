@@ -939,8 +939,19 @@ fn list_geometry(ctx: &Ctx, app: &App, shared: &Shared) -> rules::ListGeometry {
         rotated(shared),
         crate::page_bar::games_row_block(shared.games.mode, &derived),
         list_target_rows(ctx, shared),
-        rules::PaneSide::from_token(&shared.persist.settings.detail_pane_side),
+        pane_side(shared),
     )
+}
+
+/// The detail pane's side for the list geometry. The text-only list has no
+/// pane and fills the card, so its rows (and the context anchor built on
+/// `list_x`) start at the card's edge whatever the setting says.
+fn pane_side(shared: &Shared) -> rules::PaneSide {
+    if list_only_layout(shared) {
+        rules::PaneSide::Right
+    } else {
+        rules::PaneSide::from_token(&shared.persist.settings.detail_pane_side)
+    }
 }
 
 /// The games list profile's card for `inputs`, below a Menu chip band of
