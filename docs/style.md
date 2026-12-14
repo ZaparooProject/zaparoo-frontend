@@ -2346,7 +2346,9 @@ needs to target one, or the reserve page `begin_move` in
 `rust/frontend/src/hub.rs` pads in, to place a held tile there; Move disarms
 `skip_empty_cells` for exactly that reason, and the held tile swaps into the
 cell within the same synchronous call, so no frame ever actually paints an
-empty cell under the cursor either way.
+empty cell under the cursor either way. A held tile wraps at the grid's
+edges exactly as the cursor does, so Up from the first page carries it onto
+the reserve page.
 
 This wasn't always the rule. An earlier version let the cursor rest on a gap
 and drew an accent ring around it so it still read as "here." It didn't work:
