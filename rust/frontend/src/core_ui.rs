@@ -450,10 +450,15 @@ fn close_shown(ctx: &Ctx, app: &App) {
     let Some(shown) = shown else { return };
     let view = app.global::<CoreUiView>();
     let asked = asking(app);
+    let download = view.get_kind() == CoreUiKind::Download;
     view.set_kind(CoreUiKind::None);
     match shown.kind {
         UiEventKind::Loader | UiEventKind::Notice => {
-            crate::press_feedback::cancel(app);
+            // Only the download panel's Cancel can be mid-press; a header
+            // line leaves the screen under it, and its press, alone.
+            if download {
+                crate::press_feedback::cancel(app);
+            }
             crate::status::set_core_line(&ctx.status, app, &ctx.handle, None);
         }
         UiEventKind::Picker => {
@@ -581,18 +586,41 @@ fn respond(ctx: &Ctx, app: &App, action: UiAction, choice_id: String) {
     lock(&ctx.shared).core_ui.answered = Some(id.clone());
     close_shown(ctx, app);
     let client = ctx.store.client();
-    ctx.handle.spawn(async move {
+    let ctx = ctx.clone();
+    let weak = app.as_weak();
+    ctx.handle.clone().spawn(async move {
         if let Err(e) = client
             .ui_respond(UiRespondParams {
-                id,
+                id: id.clone(),
                 action,
                 choice_id,
             })
             .await
         {
             tracing::debug!("ui.respond failed: {}", e.message);
+            if e.is_transport() {
+                let _ = weak.upgrade_in_event_loop(move |app| answer_lost(&ctx, &app, &id));
+            }
         }
     });
+}
+
+/// An answer that never reached Core: Core still waits on the event (a
+/// download it was never told to stop keeps running), so it shows again
+/// while Core lists it. An answer Core received stays answered.
+pub(crate) fn answer_lost(ctx: &Ctx, app: &App, id: &str) {
+    let cleared = {
+        let mut shared = lock(&ctx.shared);
+        let answered = &mut shared.core_ui.answered;
+        let ours = answered.as_deref() == Some(id);
+        if ours {
+            *answered = None;
+        }
+        ours
+    };
+    if cleared {
+        present(ctx, app);
+    }
 }
 
 /// Show the focused choice's cover (a confirm's game is its one

@@ -2853,11 +2853,15 @@ component CoreDownloadModal inherits ModalShell {
     line-measure := Text { visible: false; text: "abcdefghijklmnopqrstuvwxyz"; font-size: Sizing.font-body; }
     // The widest amount the row holds, so both sides keep one width.
     amount-measure := Text { visible: false; text: @tr("{} MB", "0000.0"); font-size: Sizing.font-caption; }
+    // The amounts themselves, for a download past 9999.9 MB.
+    done-measure := Text { visible: false; text: root.done-text; font-size: Sizing.font-caption; }
+    total-measure := Text { visible: false; text: root.total-text; font-size: Sizing.font-caption; }
     caption-measure := Text { visible: false; text: @tr("Cancel"); font-size: Sizing.font-body; }
     track-measure := ProgressTrack { visible: false; }
 
     property <length> button-w: caption-measure.preferred-width + Sizing.pct-w(8);
-    property <length> amount-w: Math.ceil(amount-measure.preferred-width / 1px) * 1px;
+    property <length> amount-w: Math.ceil(Math.max(amount-measure.preferred-width,
+        Math.max(done-measure.preferred-width, total-measure.preferred-width)) / 1px) * 1px;
     property <length> row-w: 2 * (root.amount-w + root.pad) + track-measure.width;
     property <length> desired-w: Math.max(Math.max(title-measure.preferred-width, root.row-w),
         Math.max(Math.min(body-measure.preferred-width, line-measure.preferred-width * 45 / 26),

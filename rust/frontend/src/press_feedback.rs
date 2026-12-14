@@ -212,8 +212,10 @@ fn current_with(app: &App, prepare_grid: impl FnOnce()) -> Option<Target> {
     if shell.get_boot_curtain() {
         return None;
     }
-    if let Some(target) = core_picker_target(app) {
-        return Some(target);
+    // Core's picker or download panel takes every press, so nothing under
+    // it is pushed, even when it has nothing to press itself.
+    if crate::core_ui::owns_input(app) {
+        return core_picker_target(app);
     }
     // The PIN panel is above every other modal; nothing under it is pushed.
     if crate::pin::is_open(app) {

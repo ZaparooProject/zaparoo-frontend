@@ -13862,6 +13862,66 @@ fn a_download_core_will_not_stop_has_no_cancel() {
 }
 
 #[test]
+fn a_download_core_will_not_stop_lights_nothing_under_it() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let ov = app.global::<crate::Overlays>();
+    ov.set_card_write_key("1".into());
+    ov.set_card_write_open(true);
+    assert!(crate::press_feedback::current(&app).is_some());
+    crate::core_ui::apply_state(
+        &ctx,
+        &app,
+        core_state(1, &serde_json::json!([core_download("d1", 0, None, false)])),
+    );
+    assert!(
+        crate::press_feedback::current(&app).is_none(),
+        "the panel owns input, so the surface under it gets no press"
+    );
+}
+
+#[test]
+fn a_header_loader_closing_keeps_the_press_under_it() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let ov = app.global::<crate::Overlays>();
+    ov.set_card_write_key("1".into());
+    ov.set_card_write_open(true);
+    let commits = Rc::new(Cell::new(0));
+    arm_feedback(&app, &commits);
+    let loader = serde_json::json!([{
+        "id": "e1", "kind": "loader", "title": "Fetching deck", "dismissible": false
+    }]);
+    crate::core_ui::apply_state(&ctx, &app, core_state(1, &loader));
+    crate::core_ui::apply_state(&ctx, &app, core_state(2, &serde_json::json!([])));
+    settle(&window);
+    assert_eq!(commits.get(), 1, "the pending press still commits");
+}
+
+#[test]
+fn an_answer_that_never_reached_core_shows_its_event_again() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let view = app.global::<crate::CoreUiView>();
+    crate::core_ui::apply_state(
+        &ctx,
+        &app,
+        core_state(1, &serde_json::json!([core_download("d1", 0, None, true)])),
+    );
+    crate::core_ui::handle_action(&ctx, &app, "cancel");
+    assert_eq!(view.get_kind(), crate::CoreUiKind::None);
+    // A loss reported for some other event changes nothing.
+    crate::core_ui::answer_lost(&ctx, &app, "other");
+    assert_eq!(view.get_kind(), crate::CoreUiKind::None);
+    // The Cancel never reached Core, which still lists the download.
+    crate::core_ui::answer_lost(&ctx, &app, "d1");
+    assert_eq!(view.get_kind(), crate::CoreUiKind::Download);
+}
+
+#[test]
 fn answering_a_core_picker_closes_it_for_good() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, _window) = boot();
