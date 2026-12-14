@@ -6,7 +6,7 @@
 // them into translated text. Kept in its own file so every screen and
 // modal can reach it without importing the app tree.
 
-import { Screen, PickSignal, UserFlag, AppCue, BootStatus, DisabledReason, DialogKind, DialogButton, ErrorKind } from "state_types.slint";
+import { Screen, PickSignal, UserFlag, AppCue, BootStatus, DisabledReason, DialogKind, DialogButton, ErrorKind, EmptyReason } from "state_types.slint";
 
 // Key-to-copy vocabulary for labels Rust hands over as stable ids.
 export global Labels {
@@ -160,6 +160,20 @@ export global Labels {
         if (list == UserFlag.play-later) { return @tr("Play later"); }
         if (list == UserFlag.dislike) { return @tr("Disliked"); }
         return @tr("Favorites");
+    }
+    // A system's empty browse list.
+    public pure function games-empty(reason: EmptyReason) -> string {
+        if (reason == EmptyReason.no-match) { return @tr("No games match these tags"); }
+        if (reason == EmptyReason.no-vertical) { return @tr("No vertical games in this system"); }
+        return @tr("No games in this system");
+    }
+    // A list's filter line: Vertical first while the TATE filter narrows
+    // the list, with the `values` of the other filter counted behind it
+    // ("Vertical +1"); otherwise the other filter's own line, `text`.
+    public pure function filter-line(vertical: bool, values: int, text: string) -> string {
+        if (!vertical) { return text; }
+        if (values <= 0) { return @tr("Vertical"); }
+        return @tr("Vertical +{}", values);
     }
     public pure function list-empty(list: UserFlag) -> string {
         if (list == UserFlag.like) { return @tr("No liked games yet"); }

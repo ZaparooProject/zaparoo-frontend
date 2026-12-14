@@ -112,6 +112,7 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
             },
         )
     };
+    let rotated = crate::games::rotated(&lock(&ctx.shared));
     let mut inputs = rules::Inputs {
         background_active,
         background_custom,
@@ -136,6 +137,7 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
         online_backup_last_attempt: online_backup.online_backup_last_attempt,
         is_mister: ctx.is_mister,
         crt_enabled: ctx.crt_enabled,
+        rotated,
         debug_build: cfg!(debug_assertions),
         log_upload: ctx.log_uploader.is_some(),
         ..rules::Inputs::default()
@@ -261,6 +263,7 @@ fn checked(ctx: &Ctx, id: &str) -> bool {
         "showHidden" => shared.show_hidden,
         "showOriginalFilenames" => s.show_original_filenames,
         "showTags" => s.show_tags,
+        "verticalGamesOnly" => s.vertical_games_only,
         "misterNames" => s.mister_names,
         "reduceMotion" => s.reduce_motion,
         "chooseProfileAtStartup" => s.choose_profile_at_startup,
@@ -1472,6 +1475,21 @@ fn flip(value: &mut bool) -> bool {
 }
 
 /// Flip a toggle and apply it. The CRT switch restarts instead.
+/// The Reduce motion toggle: the shell's flag, the
+/// background crossfade and the motion switch for the current output.
+fn apply_reduce_motion(ctx: &Ctx, app: &App, value: bool) {
+    app.global::<crate::Shell>().set_reduce_motion(value);
+    crate::background::set_crossfade(crate::display::background_crossfade(ctx.is_mister, value));
+    let scene = crate::router::output_scene(app);
+    app.global::<crate::Motion>()
+        .set_enabled(crate::display::motion_enabled(
+            value,
+            ctx.is_mister,
+            scene.crt,
+            scene.inputs().resolution_height().max(0) as u32,
+        ));
+}
+
 fn toggle(ctx: &Ctx, app: &App, id: &str) {
     if id == "crtEnabled" {
         crate::router::stage_restart(ctx, app, PendingRestart::CrtEnabled(!ctx.crt_enabled));
@@ -1513,6 +1531,7 @@ fn toggle(ctx: &Ctx, app: &App, id: &str) {
             match id {
                 "showOriginalFilenames" => flip(&mut s.show_original_filenames),
                 "showTags" => flip(&mut s.show_tags),
+                "verticalGamesOnly" => flip(&mut s.vertical_games_only),
                 "misterNames" => flip(&mut s.mister_names),
                 "reduceMotion" => flip(&mut s.reduce_motion),
                 "chooseProfileAtStartup" => flip(&mut s.choose_profile_at_startup),
@@ -1539,6 +1558,7 @@ fn toggle(ctx: &Ctx, app: &App, id: &str) {
             crate::games::refresh_visibility(ctx, app);
         }
         "showOriginalFilenames" | "showTags" => crate::games::reproject(ctx, app),
+        "verticalGamesOnly" => crate::tate::changed(ctx, app),
         "misterNames" => {
             if value {
                 crate::systems::load_mister_names(&mut lock(&ctx.shared));
@@ -1546,21 +1566,7 @@ fn toggle(ctx: &Ctx, app: &App, id: &str) {
             crate::systems::reproject(ctx, app);
             crate::router::reproject_hub(ctx, app);
         }
-        "reduceMotion" => {
-            app.global::<crate::Shell>().set_reduce_motion(value);
-            crate::background::set_crossfade(crate::display::background_crossfade(
-                ctx.is_mister,
-                value,
-            ));
-            let scene = crate::router::output_scene(app);
-            app.global::<crate::Motion>()
-                .set_enabled(crate::display::motion_enabled(
-                    value,
-                    ctx.is_mister,
-                    scene.crt,
-                    scene.inputs().resolution_height().max(0) as u32,
-                ));
-        }
+        "reduceMotion" => apply_reduce_motion(ctx, app, value),
         "mouseEnabled" => app.global::<crate::Shell>().set_mouse_enabled(value),
         "showMenuRow" => {
             // The row's band is in the sizing table and every screen's
@@ -1741,6 +1747,7 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
             app.global::<crate::Sizing>()
                 .set_swap_axes(orientation != crate::Orientation::Horizontal);
             crate::set_live_orientation(app, orientation, ctx.framebuffer_size);
+            crate::tate::changed(ctx, app);
         }
         "interfaceProfile" => {
             crate::apply_interface_profile(app, value);
@@ -1824,6 +1831,7 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
         resolution: &s.resolution,
         language: &s.language,
         orientation: &s.orientation,
+        vertical_games_only: s.vertical_games_only,
         clock_format: &s.clock_format,
         interface_profile: &s.interface_profile,
         systems_browse_layout: &s.systems_browse_layout,

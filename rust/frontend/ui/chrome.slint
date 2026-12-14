@@ -282,7 +282,7 @@ export component StatusLine inherits Rectangle {
     property <string> label: root.app-owns || root.ladder-label == "" ? root.app-text : root.ladder-label;
     property <bool> show-track: Status.show-track && !root.app-owns;
     property <bool> percent-known: Status.percent >= 0 && !root.app-owns;
-    property <length> cells-spacing: Sizing.pct-w(1);
+    property <length> cells-spacing: Sizing.snap(Sizing.pct-w(1));
     property <length> track-reserve: root.show-track ? track.width + root.cells-spacing : 0px;
     property <length> percent-slot: Math.ceil(percent-measure.preferred-width / 1px) * 1px;
     property <length> percent-reserve: root.percent-known ? root.percent-slot + root.cells-spacing : 0px;
@@ -645,11 +645,13 @@ export component HeaderBar inherits Rectangle {
     // Zaparoo logo's kangaroo tip reaches the status row; a custom image
     // can fill its box, so the line clears all of it.
     StatusLine {
-        property <length> left: Brand.mode == HeaderLogo.none
+        // Snapped: an elided label starts here, and bitmap text has to
+        // start on a whole pixel.
+        property <length> left: Sizing.snap(Brand.mode == HeaderLogo.none
             ? Sizing.header-side-margin
             : (root.compact-status-header && Brand.mode == HeaderLogo.zaparoo
                 ? Sizing.header-side-margin + root.logo-painted-width * 0.14
-                : Sizing.header-side-margin + root.logo-right + Sizing.pct-w(1));
+                : Sizing.header-side-margin + root.logo-right + Sizing.pct-w(1)));
         x: self.left;
         y: Layout.status-pill-pinned-top
             ? 0px
@@ -1421,7 +1423,7 @@ export component StateCue inherits Rectangle {
 
     property <string> headline: root.message-state == ContentState.error ? @tr("Failed to load") : root.empty-text;
     property <string> detail: root.message-state == ContentState.error ? root.error-detail : root.empty-detail;
-    property <length> text-w: root.width * 0.7;
+    property <length> text-w: Sizing.even(root.width * 0.7);
     property <length> gap: Sizing.pct-h(0.6);
     property <length> block-h: headline-text.preferred-height + (root.detail != "" ? root.gap + detail-text.preferred-height : 0px);
 

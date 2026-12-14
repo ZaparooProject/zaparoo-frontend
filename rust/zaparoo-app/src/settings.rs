@@ -243,6 +243,8 @@ pub struct Inputs {
     pub is_mister: bool,
     /// The frontend is already running the native CRT path.
     pub crt_enabled: bool,
+    /// The interface is rotated (TATE): the vertical games row shows.
+    pub rotated: bool,
     /// A debug build offers the one-second screensaver for testing.
     pub debug_build: bool,
     /// Something can post the log bundle: curl when standalone, or the
@@ -318,6 +320,7 @@ const TOGGLES: &[&str] = &[
     "showHidden",
     "showOriginalFilenames",
     "showTags",
+    "verticalGamesOnly",
     "misterNames",
     "debugLogging",
     "reduceMotion",
@@ -784,6 +787,10 @@ pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
             }
             rows.push(field("interfaceProfile"));
             rows.push(field("orientation"));
+            // It filters only while the interface is rotated.
+            if inputs.rotated {
+                rows.push(field("verticalGamesOnly"));
+            }
             if inputs.is_mister {
                 // The toggle is always offered so an HDMI user can switch
                 // in; the standard and the calibration pattern only mean
@@ -1882,6 +1889,19 @@ mod tests {
         let desktop = page_rows("pageDisplayInterface", &Inputs::default());
         let ids: Vec<&str> = desktop.iter().map(|r| r.id()).collect();
         assert_eq!(ids, vec!["interfaceProfile", "orientation"]);
+
+        let rotated = Inputs {
+            rotated: true,
+            ..Inputs::default()
+        };
+        let ids: Vec<&str> = page_rows("pageDisplayInterface", &rotated)
+            .iter()
+            .map(|r| r.id())
+            .collect();
+        assert_eq!(
+            ids,
+            vec!["interfaceProfile", "orientation", "verticalGamesOnly"]
+        );
 
         let hdmi: Vec<&str> = page_rows("pageDisplayInterface", &mister(false))
             .iter()

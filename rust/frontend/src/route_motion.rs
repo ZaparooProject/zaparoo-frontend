@@ -7154,7 +7154,7 @@ fn cold_and_cached_favorite_systems_restore_the_same_list_viewport() {
                     .list_top,
                 Some(6)
             );
-            crate::systems::apply_favorites(&ctx, &app, &result, 1, true);
+            crate::systems::apply_favorites(&ctx, &app, &result, None, 1, true);
         }
         assert!(!app.global::<Shell>().get_transitioning());
         assert_eq!(
@@ -7952,6 +7952,100 @@ fn navigation_catalog() -> Vec<zaparoo_core::media_types::SystemInfo> {
         .collect()
 }
 
+#[test]
+fn a_rotated_arcade_browse_asks_core_for_vertical_games_only() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let pair = ["~search:tate:cw", "~search:tate:ccw"];
+    let catalog = || {
+        let mut catalog = navigation_catalog();
+        catalog[3].category = "Arcade".into();
+        catalog[4].category = "Arcade".into();
+        catalog
+    };
+    // (system, orientation, setting on, filter expected)
+    for (index, orientation, on, expected) in [
+        (3, "cw", true, true),
+        (3, "ccw", true, true),
+        (8, "cw", true, false),
+        (3, "horizontal", true, false),
+        (3, "cw", false, false),
+    ] {
+        let (_runtime, ctx) = offline_ctx();
+        {
+            let mut shared = crate::router::lock(&ctx.shared);
+            shared.systems = catalog();
+            shared.persist.active_screen = "hub".into();
+            shared.persist.settings.orientation = orientation.into();
+            shared.persist.settings.vertical_games_only = on;
+        }
+        crate::games::enter_from_hub(&ctx, &app, &catalog()[index]);
+        let shared = crate::router::lock(&ctx.shared);
+        let case = format!("system {index} {orientation} setting {on}");
+        assert_eq!(shared.games.vertical, expected, "{case}");
+        let tags = crate::games::browse_tags(&shared);
+        assert_eq!(
+            pair.iter().all(|tag| tags.iter().any(|t| t == tag)),
+            expected,
+            "{case}: {tags:?}"
+        );
+        if !expected {
+            assert!(tags.iter().all(|t| !t.contains("tate")), "{case}: {tags:?}");
+        }
+    }
+
+    // A search narrows only when every system in its scope is arcade.
+    let (_runtime, ctx) = offline_ctx();
+    let mut shared = crate::router::lock(&ctx.shared);
+    shared.systems = catalog();
+    shared.persist.settings.orientation = "cw".into();
+    shared.persist.search.query = "pac".into();
+    for (systems, expected) in [
+        (vec!["System03", "System04"], true),
+        (vec!["System03", "System08"], false),
+        (vec![], false),
+    ] {
+        shared.persist.search.systems = systems.iter().map(|s| (*s).to_string()).collect();
+        let tags = crate::search::args(&shared).tags;
+        assert_eq!(
+            pair.iter().all(|tag| tags.iter().any(|t| t == tag)),
+            expected,
+            "{systems:?}: {tags:?}"
+        );
+    }
+}
+
+#[test]
+fn a_list_filled_before_the_catalog_decides_the_vertical_filter_again() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let mut catalog = navigation_catalog();
+    catalog[3].category = "Arcade".into();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.active_screen = "hub".into();
+        shared.persist.settings.orientation = "cw".into();
+    }
+    // The system is not in the catalog yet, so the fill cannot tell it is
+    // arcade.
+    crate::games::enter_from_hub(&ctx, &app, &catalog[3]);
+    assert!(!crate::router::lock(&ctx.shared).games.vertical);
+    let shell = app.global::<Shell>();
+    shell.set_active_screen(Screen::Games);
+    shell.set_transitioning(false);
+
+    crate::games::recheck_vertical(&ctx, &app);
+    assert!(!crate::router::lock(&ctx.shared).games.vertical);
+
+    crate::router::lock(&ctx.shared).systems = catalog;
+    crate::games::recheck_vertical(&ctx, &app);
+    let shared = crate::router::lock(&ctx.shared);
+    assert!(shared.games.vertical);
+    let tags = crate::games::browse_tags(&shared);
+    assert!(tags.iter().any(|t| t == "~search:tate:cw"), "{tags:?}");
+}
+
 fn navigation_rows() -> Vec<crate::games::GameRow> {
     game_rows("Game", 40)
         .into_iter()
@@ -8247,7 +8341,7 @@ fn favorite_systems_fresh_entry_resets_but_return_preserves_the_viewport() {
         shared.persist.favorite_systems.list_top = Some(6);
     }
     crate::systems::enter_list(&ctx, &app, Flag::Favorite, EntryMode::Fresh);
-    crate::systems::apply_favorites(&ctx, &app, &result, 1, true);
+    crate::systems::apply_favorites(&ctx, &app, &result, None, 1, true);
     settle(&window);
     let view = app.global::<SystemsView>();
     assert_eq!(view.get_current_index(), 0);
@@ -9854,7 +9948,7 @@ fn cold_favorite_systems_restore_commits_behind_the_curtain() {
     let result = zaparoo_core::media_types::SystemsResult {
         systems: navigation_catalog(),
     };
-    crate::systems::apply_favorites(&ctx, &app, &result, 1, true);
+    crate::systems::apply_favorites(&ctx, &app, &result, None, 1, true);
     let shell = app.global::<Shell>();
     assert_eq!(shell.get_active_screen(), Screen::FavoriteSystems);
     assert!(!shell.get_boot_curtain());

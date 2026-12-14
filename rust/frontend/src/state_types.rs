@@ -121,6 +121,16 @@ impl From<zaparoo_app::screensaver::Bouncing> for crate::SaverBouncing {
     }
 }
 
+impl From<zaparoo_app::tate::Empty> for crate::EmptyReason {
+    fn from(value: zaparoo_app::tate::Empty) -> Self {
+        match value {
+            zaparoo_app::tate::Empty::NoneInSystem => Self::NoneInSystem,
+            zaparoo_app::tate::Empty::NoMatch => Self::NoMatch,
+            zaparoo_app::tate::Empty::NoVertical => Self::NoVertical,
+        }
+    }
+}
+
 impl From<zaparoo_app::hub::Reason> for crate::DisabledReason {
     fn from(value: zaparoo_app::hub::Reason) -> Self {
         match value {

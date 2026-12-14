@@ -623,6 +623,10 @@ pub struct GamesModel {
     pub list_system: String,
     /// The browse path behind the rows: every follow-up fetch repeats it.
     pub browse_path: String,
+    /// The TATE vertical filter narrows this fill: decided once when the
+    /// fill starts, and every follow-up fetch, the filter line and the
+    /// empty text read it.
+    pub vertical: bool,
     /// A fill applies only while its ticket is current.
     pub ticket: u64,
     pub fill_task: crate::scoped_task::ScopedTask,
@@ -701,6 +705,7 @@ impl GamesModel {
             live: false,
             list_system: String::new(),
             browse_path: String::new(),
+            vertical: false,
             ticket: 0,
             fill_task: crate::scoped_task::ScopedTask::default(),
             focus_armed: false,
@@ -985,6 +990,50 @@ fn list_scope(shared: &Shared) -> Vec<String> {
     } else {
         vec![system.to_string()]
     }
+}
+
+/// Whether a fill of the list on screen would apply the TATE vertical
+/// filter now.
+fn vertical_now(shared: &Shared) -> bool {
+    match shared.games.mode {
+        GamesMode::Browse => {
+            !shared.games.live
+                && crate::tate::applies(shared, std::slice::from_ref(&shared.games.system_id))
+        }
+        GamesMode::Favorites => crate::tate::applies(shared, &list_scope(shared)),
+        GamesMode::Search => crate::search::vertical(shared),
+        _ => false,
+    }
+}
+
+/// The catalog changed: a list whose fill decided the vertical filter
+/// before its systems were known reloads under the decision it gets now.
+pub fn recheck_vertical(ctx: &Ctx, app: &App) {
+    let stale = {
+        let shared = lock(&ctx.shared);
+        shared.games.vertical != vertical_now(&shared)
+    };
+    if stale {
+        refresh_visibility(ctx, app);
+    }
+}
+
+/// A browse request's tags: the filter's, then the vertical pair when
+/// the fill applies it.
+pub(crate) fn browse_tags(shared: &Shared) -> Vec<String> {
+    crate::tate::request_tags(
+        crate::browse_filter::active_tags(shared),
+        shared.games.vertical,
+    )
+}
+
+/// A built-in list's page request tags: the list's, then the vertical
+/// pair when the fill narrowed to vertical games.
+fn list_tags(shared: &Shared) -> Vec<String> {
+    crate::tate::request_tags(
+        vec![crate::user_lists::active(shared).tag().to_string()],
+        shared.games.vertical,
+    )
 }
 
 /// The persisted selection for the active mode and folder level.
@@ -1712,7 +1761,7 @@ pub fn refresh_after_launch(ctx: &Ctx, app: &App) {
 }
 
 fn enter_flat(ctx: &Ctx, app: &App, mode: GamesMode, flip: bool) {
-    let (ticket, page_size, sort, scope, search, list, top_system) = {
+    let (ticket, page_size, sort, scope, search, list, top_system, vertical) = {
         let mut shared = lock(&ctx.shared);
         let size = page_size(ctx, app, &shared);
         let sort = list_sort(&shared);
@@ -1720,8 +1769,14 @@ fn enter_flat(ctx: &Ctx, app: &App, mode: GamesMode, flip: bool) {
         let top_system = shared.games.list_system.clone();
         let list = crate::user_lists::active(&shared);
         let search = crate::search::args(&shared);
+        let vertical = match mode {
+            GamesMode::Favorites => crate::tate::applies(&shared, &scope),
+            GamesMode::Search => crate::search::vertical(&shared),
+            _ => false,
+        };
         let model = &mut shared.games;
         model.mode = mode;
+        model.vertical = vertical;
         model.system_id.clear();
         model.system_name.clear();
         model.browse_path.clear();
@@ -1739,6 +1794,7 @@ fn enter_flat(ctx: &Ctx, app: &App, mode: GamesMode, flip: bool) {
             search,
             list,
             top_system,
+            vertical,
         )
     };
     if flip {
@@ -1756,7 +1812,8 @@ fn enter_flat(ctx: &Ctx, app: &App, mode: GamesMode, flip: bool) {
         GamesMode::Favorites => fill_from::<MediaUserListEndpoint>(
             ctx,
             app,
-            UserListArgs::new(crate::user_lists::user_list(list), page_size, sort, scope),
+            UserListArgs::new(crate::user_lists::user_list(list), page_size, sort, scope)
+                .with_tags(crate::tate::request_tags(Vec::new(), vertical)),
             (ticket, flip),
             search_rows,
         ),
@@ -1965,7 +2022,10 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
             list_layout(&shared),
             shared.games.grid.load_ahead_pages,
         );
-        let tags = crate::browse_filter::active_tags(&shared);
+        let vertical = !shared.games.live
+            && crate::tate::applies(&shared, std::slice::from_ref(&shared.games.system_id));
+        shared.games.vertical = vertical;
+        let tags = browse_tags(&shared);
         let include_hidden = include_hidden(&shared);
         let model = &mut shared.games;
         model.mode = GamesMode::Browse;
@@ -2148,7 +2208,7 @@ fn restore_positional(ctx: &Ctx, app: &App, ticket: u64, first: FirstPage) {
         }
         let saved = saved_path(&shared);
         let chunk = positional_chunk(ctx, app, &shared);
-        let tags = crate::browse_filter::active_tags(&shared);
+        let tags = browse_tags(&shared);
         let include_hidden = include_hidden(&shared);
         let position = shared.games.reload_position.take();
         let params = browse_page_params(&shared.games, tags, include_hidden, None);
@@ -2592,7 +2652,7 @@ fn fetch_positional(ctx: &Ctx, app: &App) {
         let Some(plan) = positional_plan(ctx, app, &shared) else {
             return;
         };
-        let tags = crate::browse_filter::active_tags(&shared);
+        let tags = browse_tags(&shared);
         let include_hidden = include_hidden(&shared);
         let model = &mut shared.games;
         model.loading_more = true;
@@ -2792,12 +2852,12 @@ fn fetch_more(ctx: &Ctx, app: &App, limit: u32, bulk: bool) {
         fetch_positional(ctx, app);
         return;
     }
-    let list_tag = crate::user_lists::active(&lock(&ctx.shared)).tag();
-    let (mode, cursor, browse, ticket, sort, scope, search, live) = {
+    let (mode, cursor, browse, ticket, sort, scope, search, live, list_tags) = {
         let mut shared = lock(&ctx.shared);
-        let search = crate::search::args(&shared);
+        let search = crate::search::fill_args(&shared);
         let include_hidden = include_hidden(&shared);
-        let tags = crate::browse_filter::active_tags(&shared);
+        let tags = browse_tags(&shared);
+        let list_tags = list_tags(&shared);
         let sort = list_sort(&shared);
         let scope = list_scope(&shared);
         let model = &mut shared.games;
@@ -2822,6 +2882,7 @@ fn fetch_more(ctx: &Ctx, app: &App, limit: u32, bulk: bool) {
             scope,
             search,
             model.live,
+            list_tags,
         )
     };
     render(ctx, app);
@@ -2853,7 +2914,7 @@ fn fetch_more(ctx: &Ctx, app: &App, limit: u32, bulk: bool) {
                         systems: scope,
                         max_results: Some(limit),
                         cursor: Some(cursor),
-                        tags: vec![list_tag.to_string()],
+                        tags: list_tags,
                         sort,
                         ..MediaSearchParams::default()
                     }
@@ -3966,14 +4027,23 @@ pub fn render(ctx: &Ctx, app: &App) {
     view.set_total_items(i32::try_from(model.grid.total_items()).unwrap_or(0));
     view.set_total_known(model.total_known);
     view.set_total_files(i32::try_from(model.total_files).unwrap_or(0));
+    let browse_filter = mode == GamesMode::Browse && !model.live;
+    let filter_values = if browse_filter {
+        zaparoo_app::browse_filter::normalize(&crate::browse_filter::active_tags(&shared)).len()
+    } else {
+        0
+    };
     view.set_filter_text(SharedString::from(
-        if mode == GamesMode::Browse && !model.live {
+        if browse_filter {
             crate::browse_filter::summary(&shared)
         } else {
             None
         }
         .unwrap_or_default(),
     ));
+    view.set_filter_vertical(model.vertical);
+    view.set_filter_values(i32::try_from(filter_values).unwrap_or(0));
+    view.set_empty_reason(zaparoo_app::tate::empty(filter_values > 0, model.vertical).into());
     view.set_has_more(model.has_more());
     view.set_focus_ready(model.focus_armed || model.restore_done);
     view.set_rapid_active(model.rapid.active);
@@ -5853,7 +5923,7 @@ pub(crate) fn begin_game_page(ctx: &Ctx, app: &App, id: &str, row: &GameRow, sys
         match row.version_source(system) {
             Source::Title(title_id) => {
                 // The search that counted the versions filters the list of them.
-                let search = crate::search::args(&lock(&ctx.shared));
+                let search = crate::search::fill_args(&lock(&ctx.shared));
                 crate::title_versions::begin(ctx, app, title_id, &row.display, &search);
             }
             Source::Media => {

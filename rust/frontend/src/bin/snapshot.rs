@@ -46,9 +46,9 @@ mod generated {
 }
 use generated::{
     ActionStatus, AppCue, ControlKind, DeviceValue, DialogButton, DialogKind, DisabledReason,
-    ErrorKind, GamesMode, HeaderLogo, LogPhase, OnlineLinkPhase, Orientation, PairFailure,
-    PairPhase, PaneSide, RowKind, ScopeKind, Screen, SettingsPage, SetupKind, SetupPicker,
-    StatusKind, SystemsMode, VideoStandard,
+    EmptyReason, ErrorKind, GamesMode, HeaderLogo, LogPhase, OnlineLinkPhase, Orientation,
+    PairFailure, PairPhase, PaneSide, RowKind, ScopeKind, Screen, SettingsPage, SetupKind,
+    SetupPicker, StatusKind, SystemsMode, VideoStandard,
 };
 use generated::{
     App, Backdrop, Brand, GlyphSource, GridCell, LetterBucket, MenuEntry, Sizing, Theme,
@@ -385,10 +385,29 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     {
         let view = app.global::<GamesView>();
         view.set_filter_text("Platformer +1".into());
+        view.set_filter_values(2);
         if screen.ends_with("empty") {
             view.set_count(0);
             view.set_total_files(0);
             view.set_cells(slint::ModelRc::default());
+            view.set_empty_reason(EmptyReason::NoMatch);
+        }
+    }
+    // The TATE filter on an arcade system: Vertical alone, Vertical with
+    // one browse filter value behind it, and the empty list it leaves on
+    // a library without orientation tags.
+    if screen.contains("games-vertical") || screen.contains("games-list-vertical") {
+        let view = app.global::<GamesView>();
+        view.set_filter_vertical(true);
+        if screen.contains("vertical-filter") {
+            view.set_filter_text("Shooter".into());
+            view.set_filter_values(1);
+        }
+        if screen.contains("vertical-empty") {
+            view.set_count(0);
+            view.set_total_files(0);
+            view.set_cells(slint::ModelRc::default());
+            view.set_empty_reason(EmptyReason::NoVertical);
         }
     }
     if screen.ends_with("filter-picker")

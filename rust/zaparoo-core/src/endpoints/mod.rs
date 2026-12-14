@@ -20,4 +20,5 @@ pub mod readers_write;
 mod retained;
 pub mod run;
 pub mod system_launcher_default;
+pub mod systems_tagged;
 pub mod systems_user_list;

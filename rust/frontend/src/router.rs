@@ -58,6 +58,8 @@ pub struct Shared {
     pub favorites_sort: String,
     /// Full sorted systems list from the catalog.
     pub systems: Vec<SystemInfo>,
+    /// The TATE vertical filter's per-system counts.
+    pub tate: crate::tate::TateState,
     /// `MiSTer`'s `names.txt`, read once when Use names.txt is first on;
     /// `None` until then, empty when the file is missing or unreadable.
     pub mister_names: Option<std::collections::HashMap<String, String>>,
@@ -371,6 +373,7 @@ impl Shared {
             hidden_system_ids,
             show_hidden,
             systems: Vec::new(),
+            tate: crate::tate::TateState::default(),
             mister_names: None,
             systems_model: crate::systems::SystemsModel::new(),
             games: crate::games::GamesModel::new(),
@@ -2259,7 +2262,7 @@ pub(crate) fn fetch_letter_index(ctx: &Ctx, app: &App) {
             guard.games.system_id.clone(),
             guard.letter_seq,
             crate::games::include_hidden(&guard),
-            crate::browse_filter::active_tags(&guard),
+            crate::games::browse_tags(&guard),
         )
     };
     app.global::<crate::Overlays>()
