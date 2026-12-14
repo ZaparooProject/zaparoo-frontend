@@ -331,6 +331,8 @@ component Slideshow inherits Rectangle {
     property <length> caption-y: Sizing.snap(root.height - Sizing.header-top-margin - root.line-h);
 
     Image {
+        width: parent.width;
+        height: parent.height;
         source: Saver.slide-image;
         image-fit: contain;
         image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;

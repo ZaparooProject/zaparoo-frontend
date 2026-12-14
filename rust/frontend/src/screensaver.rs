@@ -14,6 +14,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -65,16 +66,23 @@ struct Recent {
 struct Pool {
     /// Played games, or library games in Library mode.
     recents: Vec<Recent>,
-    /// Covers from the library when there were few played games.
-    extra: Vec<MediaKey>,
+    /// Library games when there were few played games.
+    extra: Vec<Recent>,
     /// The ids of a library pool's games, left out of the next one.
     ids: Vec<i64>,
     games: Games,
+    /// The idle cycle it was gathered for (see `CYCLE`).
+    cycle: u64,
     /// The cover size the keys were made for; a scene change asks again.
     px: u32,
 }
 
 static POOL: Mutex<Option<(Instant, Pool)>> = Mutex::new(None);
+
+/// Counts prefetches. Each idle countdown gathers for its own cycle, so a
+/// slow answer from an earlier one never replaces a later one's art, and
+/// a library pool is only drawn from in the cycle that asked for it.
+static CYCLE: AtomicU64 = AtomicU64::new(0);
 
 /// A game the slideshow may show, with the picture asked for.
 #[derive(Clone)]
@@ -82,11 +90,15 @@ struct Candidate {
     system: String,
     name: String,
     key: MediaKey,
+    /// Other types to try, in order, when Core has none of the one asked
+    /// for (a played game under Mixed).
+    rest: Vec<&'static str>,
 }
 
 /// The slideshow's opening candidates, gathered ahead of the timeout for
 /// the choices and screen size they were made for.
 struct SlidePool {
+    cycle: u64,
     games: Games,
     artwork: Artwork,
     size: (u32, u32),
@@ -202,28 +214,39 @@ fn library_candidate(
         system: item.system.id.clone(),
         name: item.name.clone(),
         key: slide_key(size, &item.system.id, &item.path, kind),
+        rest: Vec::new(),
     }
 }
 
-/// A played game as a slide: the chosen type, or for Mixed one of its
-/// types at random. A game without it is skipped when it comes up.
+/// A played game as a slide with its identity: the chosen type, or for
+/// Mixed its types in a random order, each tried when the one before is
+/// missing. A game with none of them is skipped when it comes up.
 fn played_candidate(
     size: (u32, u32),
     artwork: Artwork,
     recent: &Recent,
     rng: &mut Rng,
-) -> Candidate {
-    let types = artwork.image_types();
-    Candidate {
+) -> (i64, Candidate) {
+    let mut types = artwork.image_types().to_vec();
+    rng.shuffle(&mut types);
+    let first = types.remove(0);
+    let candidate = Candidate {
         system: recent.system.clone(),
         name: recent.name.clone(),
-        key: slide_key(
-            size,
-            &recent.system,
-            &recent.key.path,
-            types[rng.below(types.len())],
-        ),
-    }
+        key: slide_key(size, &recent.system, &recent.key.path, first),
+        rest: types,
+    };
+    (played_id(recent), candidate)
+}
+
+/// A played game's identity for the slideshow, which never sends it to
+/// Core: its system and path, hashed.
+fn played_id(recent: &Recent) -> i64 {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::hash::DefaultHasher::new();
+    recent.system.hash(&mut hasher);
+    recent.key.path.hash(&mut hasher);
+    i64::from_ne_bytes(hasher.finish().to_ne_bytes())
 }
 
 /// The saved choices that shape a run.
@@ -284,6 +307,7 @@ pub(crate) fn prefetch(ctx: &Ctx, app: &App) {
     if !rules::uses_game_art(choice.style, choice.bouncing) {
         return;
     }
+    let cycle = CYCLE.fetch_add(1, Ordering::Relaxed) + 1;
     let px = view.cover_px();
     let covers = uses_covers(choice.style, choice.bouncing);
     let slides = uses_slides(choice.style);
@@ -298,10 +322,23 @@ pub(crate) fn prefetch(ctx: &Ctx, app: &App) {
                 enqueue(ctx, &pool);
             }
             if slides {
-                played_slides(ctx, view, size, choice.artwork, &pool);
+                played_slides(ctx, view, size, cycle, choice.artwork, &pool);
             }
             return;
         }
+    }
+    if slides && choice.games == Games::Library {
+        // Asked for on its own, so a slow cover query cannot hold it past
+        // the timeout.
+        let ctx = ctx.clone();
+        let handle = ctx.handle.clone();
+        handle.spawn(async move {
+            let client = ctx.store.client();
+            library_slides(&ctx, &client, view, size, cycle, choice.artwork).await;
+        });
+    }
+    if choice.games == Games::Library && !covers {
+        return;
     }
     let previous: Vec<i64> = pool()
         .as_ref()
@@ -313,30 +350,31 @@ pub(crate) fn prefetch(ctx: &Ctx, app: &App) {
     handle.spawn(async move {
         let client = ctx.store.client();
         let pool_now = match choice.games {
-            Games::Played => played_pool(&ctx, &client, px).await,
-            Games::Library if covers => library_pool(&ctx, &client, px, previous).await,
-            Games::Library => None,
+            Games::Played => played_pool(&ctx, &client, px, cycle).await,
+            Games::Library => library_pool(&ctx, &client, px, cycle, previous).await,
         };
-        if let Some(pool_now) = &pool_now {
-            if covers {
-                enqueue(&ctx, pool_now);
-            }
-            if slides && choice.games == Games::Played {
-                played_slides(&ctx, view, size, choice.artwork, pool_now);
-            }
+        let Some(pool_now) = pool_now else { return };
+        if CYCLE.load(Ordering::Relaxed) != cycle {
+            return;
         }
-        if slides && choice.games == Games::Library {
-            library_slides(&ctx, &client, view, size, choice.artwork).await;
+        if covers {
+            enqueue(&ctx, &pool_now);
         }
-        if let Some(pool_now) = pool_now {
-            *pool() = Some((Instant::now(), pool_now));
+        if slides && choice.games == Games::Played {
+            played_slides(&ctx, view, size, cycle, choice.artwork, &pool_now);
         }
+        *pool() = Some((Instant::now(), pool_now));
     });
 }
 
 /// The covers of recently and most played games, topped up with library
 /// games when there are few.
-async fn played_pool(ctx: &Ctx, client: &zaparoo_core::client::Client, px: u32) -> Option<Pool> {
+async fn played_pool(
+    ctx: &Ctx,
+    client: &zaparoo_core::client::Client,
+    px: u32,
+    cycle: u64,
+) -> Option<Pool> {
     let mut recents = Vec::new();
     let mut played_ids = Vec::new();
     if let Ok(history) = client
@@ -397,7 +435,7 @@ async fn played_pool(ctx: &Ctx, client: &zaparoo_core::client::Client, px: u32) 
         random_covers(ctx, client, px, want, played_ids)
             .await
             .into_iter()
-            .map(|(_, r)| r.key)
+            .map(|(_, r)| r)
             .collect()
     } else {
         Vec::new()
@@ -407,6 +445,7 @@ async fn played_pool(ctx: &Ctx, client: &zaparoo_core::client::Client, px: u32) 
         extra,
         ids: Vec::new(),
         games: Games::Played,
+        cycle,
         px,
     })
 }
@@ -418,6 +457,7 @@ async fn library_pool(
     ctx: &Ctx,
     client: &zaparoo_core::client::Client,
     px: u32,
+    cycle: u64,
     previous: Vec<i64>,
 ) -> Option<Pool> {
     let mut items = random_covers(ctx, client, px, MAX_COVERS, previous.clone()).await;
@@ -433,6 +473,7 @@ async fn library_pool(
         extra: Vec::new(),
         ids,
         games: Games::Library,
+        cycle,
         px,
     })
 }
@@ -472,16 +513,25 @@ async fn random_covers(
         .collect()
 }
 
-/// Gather the slideshow's opening candidates from played games.
-fn played_slides(ctx: &Ctx, view: View, size: (u32, u32), artwork: Artwork, pool: &Pool) {
+/// Gather the slideshow's opening candidates from played games, and the
+/// library games that topped them up.
+fn played_slides(
+    ctx: &Ctx,
+    view: View,
+    size: (u32, u32),
+    cycle: u64,
+    artwork: Artwork,
+    pool: &Pool,
+) {
     let mut rng = scene::rng_now();
     let mut items: Vec<(i64, Candidate)> = pool
         .recents
         .iter()
-        .map(|r| (0, played_candidate(size, artwork, r, &mut rng)))
+        .chain(&pool.extra)
+        .map(|r| played_candidate(size, artwork, r, &mut rng))
         .collect();
     rng.shuffle(&mut items);
-    keep_slides(ctx, view, size, Games::Played, artwork, items);
+    keep_slides(ctx, view, size, cycle, Games::Played, artwork, items);
 }
 
 /// Gather the slideshow's opening candidates from the library.
@@ -490,6 +540,7 @@ async fn library_slides(
     client: &zaparoo_core::client::Client,
     view: View,
     size: (u32, u32),
+    cycle: u64,
     artwork: Artwork,
 ) {
     let Ok(result) = client
@@ -519,24 +570,29 @@ async fn library_slides(
             )
         })
         .collect();
-    keep_slides(ctx, view, size, Games::Library, artwork, items);
+    keep_slides(ctx, view, size, cycle, Games::Library, artwork, items);
 }
 
 /// Hold the opening candidates and start loading the first pictures and
-/// their system logos.
+/// their system logos, unless a later idle cycle has begun.
 fn keep_slides(
     ctx: &Ctx,
     view: View,
     size: (u32, u32),
+    cycle: u64,
     games: Games,
     artwork: Artwork,
     items: Vec<(i64, Candidate)>,
 ) {
+    if CYCLE.load(Ordering::Relaxed) != cycle {
+        return;
+    }
     for (_, candidate) in items.iter().take(PREFETCH_SLIDES) {
         ctx.media.enqueue(candidate.key.clone());
         request_logo(ctx, view, &candidate.system);
     }
     *slides() = Some(SlidePool {
+        cycle,
         games,
         artwork,
         size,
@@ -571,8 +627,8 @@ fn enqueue(ctx: &Ctx, pool: &Pool) {
     let mut keys: Vec<&MediaKey> = pool
         .recents
         .iter()
-        .map(|r| &r.key)
         .chain(&pool.extra)
+        .map(|r| &r.key)
         .collect();
     scene::rng_now().shuffle(&mut keys);
     for key in keys.into_iter().take(MAX_COVERS) {
@@ -581,24 +637,24 @@ fn enqueue(ctx: &Ctx, pool: &Pool) {
 }
 
 /// The slideshow's start: the candidates left after the first picture,
-/// and the games already handed out.
+/// and the game that picture is of.
 struct SlideStart {
-    queue: Vec<Candidate>,
-    ids: Vec<i64>,
+    queue: Vec<(i64, Candidate)>,
+    on_screen: Option<i64>,
 }
 
 /// The first decoded picture of the opening candidates made for these
 /// choices, and the rest.
 fn take_slides(ctx: &Ctx, view: View, choice: Chosen) -> (Option<Slide>, SlideStart) {
     let size = slide_size(view);
-    let held = slides()
-        .take()
-        .filter(|p| p.games == choice.games && p.artwork == choice.artwork && p.size == size);
+    let cycle = CYCLE.load(Ordering::Relaxed);
+    let held = slides().take().filter(|p| {
+        p.cycle == cycle && p.games == choice.games && p.artwork == choice.artwork && p.size == size
+    });
     let mut first = None;
+    let mut on_screen = None;
     let mut queue = Vec::new();
-    let mut ids = Vec::new();
     for (id, candidate) in held.map(|p| p.items).unwrap_or_default() {
-        ids.push(id);
         if first.is_none() {
             if let Some(decoded) = ctx.media.get(&candidate.key) {
                 first = Some(Slide {
@@ -606,21 +662,29 @@ fn take_slides(ctx: &Ctx, view: View, choice: Chosen) -> (Option<Slide>, SlideSt
                     logo: ready_logo(ctx, view, &candidate.system),
                     title: candidate.name,
                 });
+                on_screen = Some(id);
                 continue;
             }
         }
-        if !ctx.media.is_negative(&candidate.key) {
-            queue.push(candidate);
+        if !ctx.media.is_negative(&candidate.key) || !candidate.rest.is_empty() {
+            queue.push((id, candidate));
         }
     }
-    (first, SlideStart { queue, ids })
+    (first, SlideStart { queue, on_screen })
 }
 
 /// What is in memory right now, ready to draw.
 fn gather(ctx: &Ctx, view: View, choice: Chosen) -> (Art, Option<SlideStart>) {
+    // A library pool is the current cycle's or none: an older one's games
+    // would repeat the last run.
+    let cycle = CYCLE.load(Ordering::Relaxed);
     let pool = pool()
         .as_ref()
-        .filter(|(_, p)| p.games == choice.games && uses_covers(choice.style, choice.bouncing))
+        .filter(|(_, p)| {
+            p.games == choice.games
+                && (p.games == Games::Played || p.cycle == cycle)
+                && uses_covers(choice.style, choice.bouncing)
+        })
         .map(|(_, p)| p.clone())
         .unwrap_or_default();
     let bounds = logo_bounds(view);
@@ -672,11 +736,11 @@ fn gather(ctx: &Ctx, view: View, choice: Chosen) -> (Art, Option<SlideStart>) {
             }
         }
     }
-    for key in &pool.extra {
+    for extra in &pool.extra {
         if covers.len() >= MAX_COVERS {
             break;
         }
-        if let Some(face) = cover(key) {
+        if let Some(face) = cover(&extra.key) {
             covers.push(face);
         }
     }
@@ -726,12 +790,12 @@ impl SlideRun {
             pool()
                 .as_ref()
                 .filter(|(_, p)| p.games == Games::Played)
-                .map(|(_, p)| p.recents.clone())
+                .map(|(_, p)| p.recents.iter().chain(&p.extra).cloned().collect())
                 .unwrap_or_default()
         } else {
             Vec::new()
         };
-        let mut show = Slideshow::new(start.queue, start.ids, Corner::Right);
+        let mut show = Slideshow::new(start.queue, start.on_screen, Corner::Right);
         show.slide_up();
         let mut rng = scene::rng_now();
         let mut played = played;
@@ -762,12 +826,18 @@ impl SlideRun {
         let media = &self.ctx.media;
         let actions = self.show.step(dt, |c| {
             if media.get(&c.key).is_some() {
-                Load::Ready
-            } else if media.is_negative(&c.key) {
-                Load::Missing
-            } else {
-                Load::Pending
+                return Load::Ready;
             }
+            if !media.is_negative(&c.key) {
+                return Load::Pending;
+            }
+            if c.rest.is_empty() {
+                return Load::Missing;
+            }
+            // Core has none of this type: ask for the game's next one.
+            c.key.image_type = Some(c.rest.remove(0).to_string());
+            media.enqueue(c.key.clone());
+            Load::Pending
         });
         for action in actions {
             match action {
@@ -802,9 +872,11 @@ impl SlideRun {
                 }
                 let recent = &self.played[self.dealt];
                 self.dealt += 1;
-                batch.push((
-                    0,
-                    played_candidate(self.size, self.artwork, recent, &mut self.rng),
+                batch.push(played_candidate(
+                    self.size,
+                    self.artwork,
+                    recent,
+                    &mut self.rng,
                 ));
             }
             self.show.batch(Some(batch));
@@ -876,9 +948,7 @@ pub(crate) fn arm(ctx: &Ctx, app: &App) {
         &mut rng,
     );
     LAST.set(Some(resolved.style));
-    let twelve = ctx
-        .clock_twelve_hour
-        .load(std::sync::atomic::Ordering::Relaxed);
+    let twelve = ctx.clock_twelve_hour.load(Ordering::Relaxed);
     let mut scene = Scene::new(
         app,
         resolved,

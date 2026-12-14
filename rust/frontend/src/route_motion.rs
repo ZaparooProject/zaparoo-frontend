@@ -1549,6 +1549,22 @@ fn every_screensaver_style_arms_steps_and_tears_down() {
         for _ in 0..30 {
             advance(100);
         }
+        // A picture on screen, so the teardown has a slide to clear.
+        let picture = slint::Image::from_rgba8(slint::SharedPixelBuffer::new(4, 4));
+        crate::screensaver_scene::show_slide(
+            &app,
+            &crate::screensaver_scene::Slide {
+                image: picture,
+                logo: slint::Image::default(),
+                title: "Fixture".into(),
+            },
+            zaparoo_app::screensaver::slideshow::Corner::Left,
+        );
+        assert_eq!(
+            saver.get_slide_image().size().width,
+            4,
+            "{token} slide seeded"
+        );
         crate::screensaver::disarm(&app);
         assert!(!shell.get_saver_armed(), "{token} disarms");
         assert!(!crate::screensaver::running(), "{token} drops its run");

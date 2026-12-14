@@ -301,8 +301,8 @@ impl Scene {
         saver.set_sprites(ModelRc::from(scene.sprites.clone()));
         scene.prepare_aquarium(app, None);
         scene.show_card(app);
-        if let Some(slide) = &scene.art.slide {
-            show_slide(app, slide, Corner::Left);
+        if let Some(slide) = scene.art.slide.take() {
+            show_slide(app, &slide, Corner::Left);
         }
         scene.first_frame(app, time);
         scene
