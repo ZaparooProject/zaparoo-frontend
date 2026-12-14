@@ -22,6 +22,7 @@ pub mod marquee;
 pub mod maze;
 pub mod paddle;
 pub mod polygons;
+pub mod slideshow;
 pub mod snakes;
 pub mod spin;
 pub mod stars;
@@ -36,6 +37,7 @@ pub enum Style {
     SpinningLogo,
     SystemLogos,
     CoverWall,
+    Slideshow,
     RecentGames,
     PaddleClock,
     Starfield,
@@ -54,6 +56,7 @@ pub const STYLES: &[&str] = &[
     "spinning-logo",
     "system-logos",
     "cover-wall",
+    "slideshow",
     "recent-games",
     "paddle-clock",
     "starfield",
@@ -70,11 +73,12 @@ pub const DEFAULT_STYLE: &str = "random";
 
 impl Style {
     /// Every style but Random, which only ever resolves to one of these.
-    pub const PLAYABLE: [Self; 13] = [
+    pub const PLAYABLE: [Self; 14] = [
         Self::Bouncing,
         Self::SpinningLogo,
         Self::SystemLogos,
         Self::CoverWall,
+        Self::Slideshow,
         Self::RecentGames,
         Self::PaddleClock,
         Self::Starfield,
@@ -92,6 +96,7 @@ impl Style {
             "spinning-logo" => Self::SpinningLogo,
             "system-logos" => Self::SystemLogos,
             "cover-wall" => Self::CoverWall,
+            "slideshow" => Self::Slideshow,
             "recent-games" => Self::RecentGames,
             "paddle-clock" => Self::PaddleClock,
             "starfield" => Self::Starfield,
@@ -113,6 +118,7 @@ impl Style {
             Self::SpinningLogo => "spinning-logo",
             Self::SystemLogos => "system-logos",
             Self::CoverWall => "cover-wall",
+            Self::Slideshow => "slideshow",
             Self::RecentGames => "recent-games",
             Self::PaddleClock => "paddle-clock",
             Self::Starfield => "starfield",
@@ -148,8 +154,8 @@ pub enum Bouncing {
     #[default]
     Logo,
     Clock,
-    /// A recently played game's cover with its name and system, a new
-    /// game at each wall hit.
+    /// A game's cover (the Game cover choice), a new game at each wall
+    /// hit.
     RecentGame,
 }
 
@@ -204,6 +210,117 @@ pub fn migrate(saved_bouncing: &str, header_logo: &str) -> Option<&'static str> 
     }
 }
 
+/// Which games the art styles draw from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum Games {
+    /// Any game in the library, picked at random by Core.
+    #[default]
+    Library,
+    /// Recently and most played games.
+    Played,
+}
+
+/// Every Games token, in picker order.
+pub const GAMES: &[&str] = &["library", "played"];
+
+/// The persisted default.
+pub const DEFAULT_GAMES: &str = "library";
+
+impl Games {
+    /// A persisted token; anything unknown is Library.
+    pub fn parse(token: &str) -> Self {
+        match token.trim() {
+            "played" => Self::Played,
+            _ => Self::Library,
+        }
+    }
+
+    pub fn token(self) -> &'static str {
+        match self {
+            Self::Library => "library",
+            Self::Played => "played",
+        }
+    }
+}
+
+/// The artwork the Artwork slideshow shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum Artwork {
+    /// Screenshots, title screens, fan art and box art together.
+    #[default]
+    Mixed,
+    Screenshot,
+    Titleshot,
+    Boxart,
+    Fanart,
+    Marquee,
+}
+
+/// Every Artwork token, in picker order.
+pub const ARTWORKS: &[&str] = &[
+    "mixed",
+    "screenshot",
+    "titleshot",
+    "boxart",
+    "fanart",
+    "marquee",
+];
+
+/// The persisted default.
+pub const DEFAULT_ARTWORK: &str = "mixed";
+
+impl Artwork {
+    /// A persisted token; anything unknown is Mixed.
+    pub fn parse(token: &str) -> Self {
+        match token.trim() {
+            "screenshot" => Self::Screenshot,
+            "titleshot" => Self::Titleshot,
+            "boxart" => Self::Boxart,
+            "fanart" => Self::Fanart,
+            "marquee" => Self::Marquee,
+            _ => Self::Mixed,
+        }
+    }
+
+    pub fn token(self) -> &'static str {
+        match self {
+            Self::Mixed => "mixed",
+            Self::Screenshot => "screenshot",
+            Self::Titleshot => "titleshot",
+            Self::Boxart => "boxart",
+            Self::Fanart => "fanart",
+            Self::Marquee => "marquee",
+        }
+    }
+
+    /// The `media.image` types a slide may show, by Core's names.
+    pub fn image_types(self) -> &'static [&'static str] {
+        match self {
+            Self::Mixed => &["screenshot", "titleshot", "fanart", "boxart"],
+            Self::Screenshot => &["screenshot"],
+            Self::Titleshot => &["titleshot"],
+            Self::Boxart => &["boxart"],
+            Self::Fanart => &["fanart"],
+            Self::Marquee => &["marquee"],
+        }
+    }
+}
+
+/// Whether a run of `style` can draw game art, so the Games choice
+/// matters. Random can resolve to any style, so it does.
+pub fn uses_game_art(style: Style, bouncing: Bouncing) -> bool {
+    match style {
+        Style::Random
+        | Style::CoverWall
+        | Style::Slideshow
+        | Style::RecentGames
+        | Style::Flyby
+        | Style::Maze => true,
+        Style::Bouncing => bouncing == Bouncing::RecentGame,
+        _ => false,
+    }
+}
+
 /// The covers the Cover wall wants before it plays; with fewer it falls
 /// back to the bouncing logo.
 pub const WALL_MIN_COVERS: usize = 8;
@@ -217,9 +334,11 @@ pub struct Art {
     pub recents: usize,
     /// Systems with games, whose logos can show.
     pub systems: usize,
-    /// Recently played games Recent games can name in a pass, with or
-    /// without a cover.
+    /// Games the Game names style can name in a pass, with or without a
+    /// cover.
     pub lines: usize,
+    /// Artwork slideshow images decoded and ready to show.
+    pub slides: usize,
     /// The time is set. Until a device with no clock battery learns it from
     /// the network, nothing shows a clock: the clock styles fall back, the
     /// Cover wall leaves out its clock tile, and Life never seeds a board
@@ -240,13 +359,14 @@ pub struct Resolved {
 pub fn playable(style: Style, bouncing: Bouncing, art: Art) -> bool {
     match style {
         Style::CoverWall => art.covers >= WALL_MIN_COVERS,
+        Style::Slideshow => art.slides >= 1,
         Style::Bouncing => match bouncing {
             Bouncing::Logo => true,
             Bouncing::Clock => art.clock,
             Bouncing::RecentGame => art.covers >= 1 && art.recents >= 1,
         },
         Style::PaddleClock => art.clock,
-        // With no recent game to name, every pass is the clock.
+        // With no game to name, every pass is the clock.
         Style::RecentGames => art.lines >= 1 || art.clock,
         Style::Random => false,
         _ => true,
@@ -412,6 +532,16 @@ mod tests {
         assert_eq!(Bouncing::parse(""), Bouncing::Logo);
         assert_eq!(Bouncing::parse("nope"), Bouncing::Logo);
         assert_eq!(STYLES.len(), Style::PLAYABLE.len() + 1);
+        for token in GAMES {
+            assert_eq!(Games::parse(token).token(), *token);
+        }
+        for token in ARTWORKS {
+            assert_eq!(Artwork::parse(token).token(), *token);
+        }
+        assert_eq!(Games::parse(""), Games::Library);
+        assert_eq!(Artwork::parse("map"), Artwork::Mixed);
+        assert_eq!(Games::parse(DEFAULT_GAMES), Games::default());
+        assert_eq!(Artwork::parse(DEFAULT_ARTWORK), Artwork::default());
     }
 
     #[test]
@@ -479,12 +609,22 @@ mod tests {
             recents: 3,
             systems: 4,
             lines: 3,
+            slides: 0,
             clock: true,
         };
         let r = resolve(Style::CoverWall, Bouncing::Clock, art, None, &mut rng);
         assert_eq!(r.style, Style::CoverWall);
         let r = resolve(Style::Maze, Bouncing::Logo, none, None, &mut rng);
         assert_eq!(r.style, Style::Maze, "covers on its walls are optional");
+        let r = resolve(Style::Slideshow, Bouncing::Clock, art, None, &mut rng);
+        assert_eq!(
+            (r.style, r.bouncing),
+            (Style::Bouncing, Bouncing::Logo),
+            "a slideshow needs its first slide ready"
+        );
+        let ready = Art { slides: 1, ..art };
+        let r = resolve(Style::Slideshow, Bouncing::Clock, ready, None, &mut rng);
+        assert_eq!(r.style, Style::Slideshow);
     }
 
     #[test]
@@ -495,6 +635,7 @@ mod tests {
             recents: 5,
             systems: 9,
             lines: 0,
+            slides: 0,
             clock: false,
         };
         let r = resolve(Style::PaddleClock, Bouncing::Logo, unset, None, &mut rng);
@@ -526,6 +667,7 @@ mod tests {
             recents: 1,
             systems: 3,
             lines: 1,
+            slides: 0,
             clock: true,
         };
         let mut last = None;
@@ -549,6 +691,7 @@ mod tests {
             recents: 5,
             systems: 9,
             lines: 5,
+            slides: 1,
             clock: true,
         };
         let mut seen = std::collections::HashSet::new();
@@ -559,6 +702,36 @@ mod tests {
             last = Some(r.style);
         }
         assert_eq!(seen.len(), Style::PLAYABLE.len());
+    }
+
+    #[test]
+    fn games_matter_only_to_styles_that_draw_game_art() {
+        for style in Style::PLAYABLE {
+            let art = uses_game_art(style, Bouncing::Logo);
+            let expected = matches!(
+                style,
+                Style::CoverWall
+                    | Style::Slideshow
+                    | Style::RecentGames
+                    | Style::Flyby
+                    | Style::Maze
+            );
+            assert_eq!(art, expected, "{style:?}");
+        }
+        assert!(uses_game_art(Style::Random, Bouncing::Logo));
+        assert!(uses_game_art(Style::Bouncing, Bouncing::RecentGame));
+        assert!(!uses_game_art(Style::Bouncing, Bouncing::Clock));
+    }
+
+    #[test]
+    fn mixed_artwork_asks_for_pictures_of_the_game() {
+        assert_eq!(
+            Artwork::Mixed.image_types(),
+            ["screenshot", "titleshot", "fanart", "boxart"]
+        );
+        for token in &ARTWORKS[1..] {
+            assert_eq!(Artwork::parse(token).image_types(), [*token]);
+        }
     }
 
     #[test]

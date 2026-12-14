@@ -96,6 +96,7 @@ pub fn dispatch(text: &str, notifier: &Notifier) -> String {
         "media.history" => Some(Ok(fixtures::media_history_response(&req.params))),
         "media.history.latest" => Some(Ok(fixtures::media_history_latest_response())),
         "media.history.top" => Some(Ok(fixtures::media_history_top_response(&req.params))),
+        "media.artwork.random" => Some(fixtures::media_artwork_random_response(&req.params)),
         "media" => Some(Ok(media_state::media_response())),
         "media.scrape.status" => Some(Ok(media_state::scrape_status_response())),
         "media.generate" => Some(Ok(media_state::start_index(notifier))),
@@ -1069,6 +1070,42 @@ mod tests {
         let filtered = filtered["result"]["entries"].as_array().expect("array");
         assert!(!filtered.is_empty());
         assert!(filtered.iter().all(|e| e["systemId"] == system));
+    }
+
+    #[test]
+    fn media_artwork_random_honors_limit_exclusions_and_types() {
+        let req = r#"{"jsonrpc":"2.0","id":"1","method":"media.artwork.random","params":{"imageTypes":["screenshot","boxart"],"limit":5}}"#;
+        let resp = parse(&dispatch(req));
+        let items = resp["result"]["items"].as_array().expect("array");
+        assert_eq!(items.len(), 5);
+        for item in items {
+            assert!(item["mediaId"].is_i64());
+            assert!(item["system"]["id"].is_string());
+            assert!(item["name"].is_string());
+            assert!(item["path"].is_string());
+            assert_eq!(
+                item["imageTypes"],
+                serde_json::json!(["screenshot", "boxart"])
+            );
+        }
+        let ids: Vec<i64> = items
+            .iter()
+            .map(|i| i["mediaId"].as_i64().unwrap())
+            .collect();
+        let excluded = format!(
+            r#"{{"jsonrpc":"2.0","id":"2","method":"media.artwork.random","params":{{"imageTypes":["boxart"],"limit":50,"excludeIds":{ids:?}}}}}"#
+        );
+        let resp = parse(&dispatch(&excluded));
+        let items = resp["result"]["items"].as_array().expect("array");
+        assert!(!items.is_empty());
+        assert!(items
+            .iter()
+            .all(|i| !ids.contains(&i["mediaId"].as_i64().unwrap())));
+
+        let none = r#"{"jsonrpc":"2.0","id":"3","method":"media.artwork.random","params":{"imageTypes":[]}}"#;
+        assert!(parse(&dispatch(none))["error"].is_object());
+        let bad = r#"{"jsonrpc":"2.0","id":"4","method":"media.artwork.random","params":{"imageTypes":["poster"]}}"#;
+        assert!(parse(&dispatch(bad))["error"].is_object());
     }
 
     #[test]

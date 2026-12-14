@@ -275,28 +275,46 @@ what it shows.
 
 - **Start after**: how long without input before it starts, or never.
 - **Style**: Random (the default), Bouncing, Spinning logo, System logos,
-  Cover wall, Recent games, Paddle clock, Starfield, Flyby, Polygons,
-  Snakes, Life, or Maze. Random picks a style each time the screensaver
-  starts and never plays the same one twice in a row.
+  Cover wall, Artwork slideshow, Game names, Paddle clock, Starfield,
+  Flyby, Polygons, Snakes, Life, or Maze. Random picks a style each time
+  the screensaver starts and never plays the same one twice in a row.
 - **Bouncing** (shown for Bouncing and Random): what bounces around the
-  screen: the logo, the clock, or the cover of a recently played game.
+  screen: the logo, the clock, or a game's cover.
+- **Games** (shown for the styles that draw game art, and Random): Whole
+  library (the default) asks Core for games picked at random from the
+  whole library; Played games draws from recently and most played games,
+  topped up from the library when there are few.
+- **Artwork** (shown for Artwork slideshow): what the slideshow shows:
+  Mixed (the default: screenshots, title screens, fan art and box art),
+  or only screenshots, title screens, box art, fan art, or marquees.
 
 The styles draw only the Zaparoo logo, the built-in system logos and the
-cover art Core already has. System logos are limited to systems with games.
+art Core already has. System logos are limited to systems with games.
 A style that needs covers (Cover wall wants at least eight, Bouncing:
-Recent game one) plays Bouncing: Logo when there are not enough. Random
-skips those styles instead. Covers are gathered shortly before the
-screensaver starts and kept in memory only, like every other cover.
+Game cover one) and Artwork slideshow (one picture ready when it starts)
+play Bouncing: Logo when there are not enough. Random skips those styles
+instead. Art is gathered shortly before the screensaver starts and kept in
+memory only, like every other cover.
+
+Artwork slideshow shows one picture at a time, fitted to the screen, for
+15 seconds, with the game's system logo and name in a bottom corner that
+alternates sides on each picture. The cuts and the moving caption spread
+the wear, but a still picture held for 15 seconds protects a screen prone
+to burn-in less than a moving style; Bouncing: Logo gives the most
+protection.
 
 ```toml
 [settings]
 screensaver_timeout = "300"        # seconds: 60, 120, 300, 600, 900,
                                    # 1800, or "off"
 screensaver_style = "random"       # random, bouncing, spinning-logo,
-                                   # system-logos, cover-wall, recent-games,
-                                   # paddle-clock, starfield, flyby, polygons,
-                                   # snakes, life, maze
+                                   # system-logos, cover-wall, slideshow,
+                                   # recent-games, paddle-clock, starfield,
+                                   # flyby, polygons, snakes, life, maze
 screensaver_bouncing = "clock"     # logo, clock, recent-game
+screensaver_games = "library"      # library, played
+screensaver_artwork = "mixed"      # mixed, screenshot, titleshot, boxart,
+                                   # fanart, marquee
 ```
 
 An unknown value reads as the default (`random`, `logo`).

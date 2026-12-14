@@ -529,6 +529,10 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_pass_clock => set_pass_clock,
         get_pass_progress => set_pass_progress,
         get_pass_y => set_pass_y,
+        get_slide_image => set_slide_image,
+        get_slide_logo => set_slide_logo,
+        get_slide_title => set_slide_title,
+        get_slide_left => set_slide_left,
     );
     // The help bar setting is a sizing input, and the CRT head owns its
     // own `Sizing`: copy it and re-solve that head's scene when it flips.

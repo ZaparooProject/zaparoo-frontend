@@ -21,6 +21,7 @@ use zaparoo_app::screensaver::marquee::{self, Marquee, Pass};
 use zaparoo_app::screensaver::maze::{self, Maze, Texture};
 use zaparoo_app::screensaver::paddle::{self, Paddle};
 use zaparoo_app::screensaver::polygons::Polygons;
+use zaparoo_app::screensaver::slideshow::Corner;
 use zaparoo_app::screensaver::snakes::Snakes;
 use zaparoo_app::screensaver::spin::Spin;
 use zaparoo_app::screensaver::stars::Stars;
@@ -64,16 +65,25 @@ impl Face {
     }
 }
 
-/// A played game's cover: Bouncing: Recent game's card.
+/// A game's cover: Bouncing: Game cover's card.
 #[derive(Clone)]
 pub(crate) struct Card {
     pub cover: Image,
 }
 
-/// A recently played game for the Recent games line: its system's logo
+/// A game for the Game names line: its system's logo
 /// (when one is ready) and its title.
 #[derive(Clone)]
 pub(crate) struct Line {
+    pub logo: Image,
+    pub title: String,
+}
+
+/// One Artwork slideshow picture with its caption: the game's system
+/// logo (empty when none is ready) and name.
+#[derive(Clone)]
+pub(crate) struct Slide {
+    pub image: Image,
     pub logo: Image,
     pub title: String,
 }
@@ -85,6 +95,8 @@ pub(crate) struct Art {
     pub covers: Vec<Face>,
     pub cards: Vec<Card>,
     pub lines: Vec<Line>,
+    /// The Artwork slideshow's first picture, decoded.
+    pub slide: Option<Slide>,
     /// The time is set, so a clock may show.
     pub clock: bool,
 }
@@ -96,6 +108,7 @@ impl Art {
             recents: self.cards.len(),
             systems: self.systems.len(),
             lines: self.lines.len(),
+            slides: usize::from(self.slide.is_some()),
             clock: self.clock,
         }
     }
@@ -213,7 +226,8 @@ impl Scene {
         let aspect = view.aspect();
         let style = resolved.style;
         let sim = match style {
-            Style::Bouncing | Style::Random => Sim::Still,
+            // The slideshow's driver puts each picture up itself.
+            Style::Bouncing | Style::Random | Style::Slideshow => Sim::Still,
             Style::SpinningLogo => {
                 Sim::Spin(Spin::new(aspect, logo.aspect, art.systems.len(), seed))
             }
@@ -287,6 +301,9 @@ impl Scene {
         saver.set_sprites(ModelRc::from(scene.sprites.clone()));
         scene.prepare_aquarium(app, None);
         scene.show_card(app);
+        if let Some(slide) = &scene.art.slide {
+            show_slide(app, slide, Corner::Left);
+        }
         scene.first_frame(app, time);
         scene
     }
@@ -315,7 +332,7 @@ impl Scene {
     /// How often the style steps; `None` when the view animates itself.
     pub(crate) fn interval(&self) -> Option<Duration> {
         let ms = match self.style {
-            Style::Bouncing | Style::Random => return None,
+            Style::Bouncing | Style::Random | Style::Slideshow => return None,
             Style::SpinningLogo | Style::RecentGames | Style::PaddleClock => 33,
             Style::Starfield | Style::Flyby | Style::Aquarium | Style::Polygons | Style::Maze => 50,
             Style::SystemLogos => 100,
@@ -332,7 +349,7 @@ impl Scene {
         self.style.low_resolution()
     }
 
-    /// Bouncing: Recent game hit an edge: the next game's card.
+    /// Bouncing: Game cover hit an edge: the next game's card.
     pub(crate) fn bounced(&mut self, app: &crate::App) {
         if self.art.cards.len() > 1 {
             self.card = (self.card + 1) % self.art.cards.len();
@@ -614,6 +631,18 @@ pub(crate) fn clear(app: &crate::App) {
     saver.set_frame(Image::default());
     saver.set_card_image(Image::default());
     saver.set_pass_logo(Image::default());
+    saver.set_slide_image(Image::default());
+    saver.set_slide_logo(Image::default());
+    saver.set_slide_title(slint::SharedString::default());
+}
+
+/// Put an Artwork slideshow picture up, its caption in `corner`.
+pub(crate) fn show_slide(app: &crate::App, slide: &Slide, corner: Corner) {
+    let saver = app.global::<Saver>();
+    saver.set_slide_image(slide.image.clone());
+    saver.set_slide_logo(slide.logo.clone());
+    saver.set_slide_title(slide.title.as_str().into());
+    saver.set_slide_left(corner == Corner::Left);
 }
 
 /// Replace a model's rows, touching only the rows that changed.

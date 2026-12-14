@@ -9,31 +9,36 @@
 //!
 //! Art stays in memory only: covers come from `MediaCache` (bounded LRU)
 //! and system logos from the logo cache; the pool here is just the keys
-//! to ask them for, kept for a few minutes.
+//! to ask them for. A pool of played games is kept for a few minutes;
+//! library games are picked anew by Core for each run.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use slint::ComponentHandle;
-use zaparoo_app::screensaver::{self as rules, Bouncing, Style};
-use zaparoo_core::media_types::{MediaHistoryParams, MediaHistoryTopParams, MediaSearchParams};
+use zaparoo_app::screensaver::slideshow::{self, Action, Corner, Load, Slideshow};
+use zaparoo_app::screensaver::{self as rules, Artwork, Bouncing, Games, Rng, Style};
+use zaparoo_core::media_types::{
+    MediaArtworkRandomItem, MediaArtworkRandomParams, MediaHistoryParams, MediaHistoryTopParams,
+};
 
 use crate::media_cache::MediaKey;
 use crate::router::{lock, Ctx};
-use crate::screensaver_scene::{self as scene, Art, Card, Face, Line, Scene, View};
+use crate::screensaver_scene::{self as scene, Art, Card, Face, Line, Scene, Slide, View};
 use crate::App;
 
-/// How long a gathered pool is reused before it is asked for again.
+/// How long a gathered pool of played games is reused before it is asked
+/// for again. A library pool is asked for anew each run.
 const POOL_FRESH: Duration = Duration::from_mins(10);
 /// Seconds before the timeout to start gathering art.
 pub(crate) const PREFETCH_LEAD: u64 = 20;
-/// Recent games asked for.
+/// Recently played games asked for.
 const RECENTS: u32 = 100;
 /// Top played games asked for, merged with the recent ones.
 const TOP_PLAYED: u32 = 100;
-/// Below this many played games, a page of the library tops the pool up.
+/// Below this many played games, library games top the pool up.
 const TOP_UP_BELOW: usize = 16;
 /// Covers held by one run, at most, drawn at random from the pool.
 const MAX_COVERS: usize = 48;
@@ -43,6 +48,11 @@ const MAX_SYSTEMS: usize = 16;
 const PREPARE_NOW: usize = 4;
 /// The longest step a late timer tick advances by.
 const MAX_STEP: f32 = 0.25;
+/// Slideshow pictures loaded ahead of the timeout, so the run opens on
+/// one even when the first has none of the chosen artwork.
+const PREFETCH_SLIDES: usize = 2;
+/// How often the slideshow checks on its next picture.
+const SLIDE_TICK: Duration = Duration::from_millis(500);
 
 #[derive(Clone)]
 struct Recent {
@@ -53,14 +63,37 @@ struct Recent {
 
 #[derive(Clone, Default)]
 struct Pool {
+    /// Played games, or library games in Library mode.
     recents: Vec<Recent>,
-    /// Covers from the library when there were few recent games.
+    /// Covers from the library when there were few played games.
     extra: Vec<MediaKey>,
+    /// The ids of a library pool's games, left out of the next one.
+    ids: Vec<i64>,
+    games: Games,
     /// The cover size the keys were made for; a scene change asks again.
     px: u32,
 }
 
 static POOL: Mutex<Option<(Instant, Pool)>> = Mutex::new(None);
+
+/// A game the slideshow may show, with the picture asked for.
+#[derive(Clone)]
+struct Candidate {
+    system: String,
+    name: String,
+    key: MediaKey,
+}
+
+/// The slideshow's opening candidates, gathered ahead of the timeout for
+/// the choices and screen size they were made for.
+struct SlidePool {
+    games: Games,
+    artwork: Artwork,
+    size: (u32, u32),
+    items: Vec<(i64, Candidate)>,
+}
+
+static SLIDES: Mutex<Option<SlidePool>> = Mutex::new(None);
 
 struct Run {
     timer: slint::Timer,
@@ -75,6 +108,12 @@ thread_local! {
 
 fn pool() -> std::sync::MutexGuard<'static, Option<(Instant, Pool)>> {
     POOL.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+fn slides() -> std::sync::MutexGuard<'static, Option<SlidePool>> {
+    SLIDES
+        .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
@@ -115,14 +154,96 @@ fn cover_key(ctx: &Ctx, px: u32, system: &str, path: &str, relative: &str) -> Me
     }
 }
 
-/// The saved style and Bouncing choice.
-fn chosen(ctx: &Ctx) -> (Style, Bouncing) {
+/// The screen size a slide is fitted to.
+fn slide_size(view: View) -> (u32, u32) {
+    (
+        view.width.round().max(1.0) as u32,
+        view.height.round().max(1.0) as u32,
+    )
+}
+
+/// A slideshow picture of one `kind`, fitted to the screen at Core's
+/// tier for its longer side. A capture smaller than the screen is
+/// enlarged with sharp pixels.
+fn slide_key(size: (u32, u32), system: &str, path: &str, kind: &str) -> MediaKey {
+    let side = |v: u32| i32::try_from(v).unwrap_or(i32::MAX);
+    MediaKey {
+        media_id: None,
+        system: system.to_string(),
+        path: path.to_string(),
+        max_size: zaparoo_app::sizing::snap_cover_tier(f64::from(size.0.max(size.1))) as u32,
+        fit: zaparoo_app::covers::Fit::new(side(size.0), side(size.1)).crisp(),
+        folder: false,
+        image_type: Some(kind.to_string()),
+        prefer: None,
+    }
+}
+
+/// A library game as a slide: one of the chosen types it has, at random.
+fn library_candidate(
+    size: (u32, u32),
+    artwork: Artwork,
+    item: &MediaArtworkRandomItem,
+    rng: &mut Rng,
+) -> Candidate {
+    let wanted = artwork.image_types();
+    let has: Vec<&str> = item
+        .image_types
+        .iter()
+        .map(String::as_str)
+        .filter(|kind| wanted.contains(kind))
+        .collect();
+    let kind = if has.is_empty() {
+        wanted[0]
+    } else {
+        has[rng.below(has.len())]
+    };
+    Candidate {
+        system: item.system.id.clone(),
+        name: item.name.clone(),
+        key: slide_key(size, &item.system.id, &item.path, kind),
+    }
+}
+
+/// A played game as a slide: the chosen type, or for Mixed one of its
+/// types at random. A game without it is skipped when it comes up.
+fn played_candidate(
+    size: (u32, u32),
+    artwork: Artwork,
+    recent: &Recent,
+    rng: &mut Rng,
+) -> Candidate {
+    let types = artwork.image_types();
+    Candidate {
+        system: recent.system.clone(),
+        name: recent.name.clone(),
+        key: slide_key(
+            size,
+            &recent.system,
+            &recent.key.path,
+            types[rng.below(types.len())],
+        ),
+    }
+}
+
+/// The saved choices that shape a run.
+#[derive(Clone, Copy)]
+struct Chosen {
+    style: Style,
+    bouncing: Bouncing,
+    games: Games,
+    artwork: Artwork,
+}
+
+fn chosen(ctx: &Ctx) -> Chosen {
     let shared = lock(&ctx.shared);
     let s = &shared.persist.settings;
-    (
-        Style::parse(&s.screensaver_style),
-        Bouncing::parse(&s.screensaver_bouncing),
-    )
+    Chosen {
+        style: Style::parse(&s.screensaver_style),
+        bouncing: Bouncing::parse(&s.screensaver_bouncing),
+        games: Games::parse(&s.screensaver_games),
+        artwork: Artwork::parse(&s.screensaver_artwork),
+    }
 }
 
 /// Whether a run of `style` can draw covers or system logos. Random can
@@ -131,13 +252,24 @@ fn uses_art(style: Style, bouncing: Bouncing) -> bool {
     style != Style::Aquarium && (style != Style::Bouncing || bouncing == Bouncing::RecentGame)
 }
 
-/// Start gathering art for the next run: system logos in color, and the
-/// covers of recently and most played games (topped up from the library when
-/// there are few). Called ahead of the timeout so a run starts with its
-/// art in memory; a fresh pool is only asked for its covers again.
+/// Whether a run of `style` can be the slideshow.
+fn uses_slides(style: Style) -> bool {
+    matches!(style, Style::Slideshow | Style::Random)
+}
+
+/// Whether a run of `style` draws covers from the pool.
+fn uses_covers(style: Style, bouncing: Bouncing) -> bool {
+    style != Style::Slideshow && rules::uses_game_art(style, bouncing)
+}
+
+/// Start gathering art for the next run: system logos in color, the
+/// covers of library games picked at random by Core (or of recently and
+/// most played games), and the slideshow's first pictures. Called ahead of
+/// the timeout so a run starts with its art in memory; a fresh pool of
+/// played games is only asked for its covers again.
 pub(crate) fn prefetch(ctx: &Ctx, app: &App) {
-    let (style, bouncing) = chosen(ctx);
-    if !uses_art(style, bouncing) {
+    let choice = chosen(ctx);
+    if !uses_art(choice.style, choice.bouncing) {
         return;
     }
     let view = View::of(app);
@@ -149,117 +281,288 @@ pub(crate) fn prefetch(ctx: &Ctx, app: &App) {
             .filter_map(|id| prefs.color_key(ctx, id, bounds))
             .collect::<Vec<_>>(),
     );
-    let px = view.cover_px();
-    let fresh = pool()
-        .as_ref()
-        .filter(|(at, p)| at.elapsed() < POOL_FRESH && p.px == px)
-        .map(|(_, p)| p.clone());
-    if let Some(pool) = fresh {
-        enqueue(ctx, &pool);
+    if !rules::uses_game_art(choice.style, choice.bouncing) {
         return;
     }
+    let px = view.cover_px();
+    let covers = uses_covers(choice.style, choice.bouncing);
+    let slides = uses_slides(choice.style);
+    let size = slide_size(view);
+    if choice.games == Games::Played {
+        let fresh = pool()
+            .as_ref()
+            .filter(|(at, p)| at.elapsed() < POOL_FRESH && p.px == px && p.games == Games::Played)
+            .map(|(_, p)| p.clone());
+        if let Some(pool) = fresh {
+            if covers {
+                enqueue(ctx, &pool);
+            }
+            if slides {
+                played_slides(ctx, view, size, choice.artwork, &pool);
+            }
+            return;
+        }
+    }
+    let previous: Vec<i64> = pool()
+        .as_ref()
+        .filter(|(_, p)| p.games == Games::Library)
+        .map(|(_, p)| p.ids.clone())
+        .unwrap_or_default();
     let ctx = ctx.clone();
     let handle = ctx.handle.clone();
     handle.spawn(async move {
         let client = ctx.store.client();
-        let mut recents = Vec::new();
-        if let Ok(history) = client
-            .media_history(MediaHistoryParams {
-                limit: Some(RECENTS),
-                cursor: None,
-                systems: Vec::new(),
-                distinct_media: Some(true),
-            })
-            .await
-        {
-            for e in history.entries {
-                if e.media_path.is_empty() {
-                    continue;
-                }
-                recents.push(Recent {
-                    key: cover_key(
-                        &ctx,
-                        px,
-                        &e.system_id,
-                        &e.media_path,
-                        e.relative_path.as_deref().unwrap_or_default(),
-                    ),
-                    system: e.system_id,
-                    name: e.media_name,
-                });
-            }
-        }
-        if let Ok(top) = client
-            .media_history_top(MediaHistoryTopParams {
-                limit: Some(TOP_PLAYED),
-                systems: Vec::new(),
-            })
-            .await
-        {
-            for e in top.entries {
-                if e.media_path.is_empty() || recents.iter().any(|r| r.key.path == e.media_path) {
-                    continue;
-                }
-                recents.push(Recent {
-                    key: cover_key(
-                        &ctx,
-                        px,
-                        &e.system_id,
-                        &e.media_path,
-                        e.relative_path.as_deref().unwrap_or_default(),
-                    ),
-                    system: e.system_id,
-                    name: e.media_name,
-                });
-            }
-        }
-        let extra = if recents.len() < TOP_UP_BELOW && !ids.is_empty() {
-            top_up(&ctx, &client, &ids, px, TOP_UP_BELOW - recents.len()).await
-        } else {
-            Vec::new()
+        let pool_now = match choice.games {
+            Games::Played => played_pool(&ctx, &client, px).await,
+            Games::Library if covers => library_pool(&ctx, &client, px, previous).await,
+            Games::Library => None,
         };
-        let pool_now = Pool { recents, extra, px };
-        enqueue(&ctx, &pool_now);
-        *pool() = Some((Instant::now(), pool_now));
+        if let Some(pool_now) = &pool_now {
+            if covers {
+                enqueue(&ctx, pool_now);
+            }
+            if slides && choice.games == Games::Played {
+                played_slides(&ctx, view, size, choice.artwork, pool_now);
+            }
+        }
+        if slides && choice.games == Games::Library {
+            library_slides(&ctx, &client, view, size, choice.artwork).await;
+        }
+        if let Some(pool_now) = pool_now {
+            *pool() = Some((Instant::now(), pool_now));
+        }
     });
 }
 
-/// Up to `want` covers from a page of one random system's games, for a
-/// player with few played games.
-async fn top_up(
+/// The covers of recently and most played games, topped up with library
+/// games when there are few.
+async fn played_pool(ctx: &Ctx, client: &zaparoo_core::client::Client, px: u32) -> Option<Pool> {
+    let mut recents = Vec::new();
+    let mut played_ids = Vec::new();
+    if let Ok(history) = client
+        .media_history(MediaHistoryParams {
+            limit: Some(RECENTS),
+            cursor: None,
+            systems: Vec::new(),
+            distinct_media: Some(true),
+        })
+        .await
+    {
+        for e in history.entries {
+            if e.media_path.is_empty() {
+                continue;
+            }
+            played_ids.extend(e.media_id);
+            recents.push(Recent {
+                key: cover_key(
+                    ctx,
+                    px,
+                    &e.system_id,
+                    &e.media_path,
+                    e.relative_path.as_deref().unwrap_or_default(),
+                ),
+                system: e.system_id,
+                name: e.media_name,
+            });
+        }
+    }
+    if let Ok(top) = client
+        .media_history_top(MediaHistoryTopParams {
+            limit: Some(TOP_PLAYED),
+            systems: Vec::new(),
+        })
+        .await
+    {
+        for e in top.entries {
+            if e.media_path.is_empty() || recents.iter().any(|r| r.key.path == e.media_path) {
+                continue;
+            }
+            played_ids.extend(e.media_id);
+            recents.push(Recent {
+                key: cover_key(
+                    ctx,
+                    px,
+                    &e.system_id,
+                    &e.media_path,
+                    e.relative_path.as_deref().unwrap_or_default(),
+                ),
+                system: e.system_id,
+                name: e.media_name,
+            });
+        }
+    }
+    let extra = if recents.len() < TOP_UP_BELOW {
+        played_ids.truncate(slideshow::RECENT_CAP);
+        let want = TOP_UP_BELOW - recents.len();
+        random_covers(ctx, client, px, want, played_ids)
+            .await
+            .into_iter()
+            .map(|(_, r)| r.key)
+            .collect()
+    } else {
+        Vec::new()
+    };
+    Some(Pool {
+        recents,
+        extra,
+        ids: Vec::new(),
+        games: Games::Played,
+        px,
+    })
+}
+
+/// Library games picked at random by Core, leaving out the last pool's
+/// `previous` games so each run differs. A library too small for that
+/// starts over.
+async fn library_pool(
     ctx: &Ctx,
     client: &zaparoo_core::client::Client,
-    ids: &[String],
+    px: u32,
+    previous: Vec<i64>,
+) -> Option<Pool> {
+    let mut items = random_covers(ctx, client, px, MAX_COVERS, previous.clone()).await;
+    if items.is_empty() && !previous.is_empty() {
+        items = random_covers(ctx, client, px, MAX_COVERS, Vec::new()).await;
+    }
+    if items.is_empty() {
+        return None;
+    }
+    let (ids, recents) = items.into_iter().unzip();
+    Some(Pool {
+        recents,
+        extra: Vec::new(),
+        ids,
+        games: Games::Library,
+        px,
+    })
+}
+
+/// Up to `want` random library games with a cover, by the cover ladder
+/// the user's artwork preference leads, with their ids.
+async fn random_covers(
+    ctx: &Ctx,
+    client: &zaparoo_core::client::Client,
     px: u32,
     want: usize,
-) -> Vec<MediaKey> {
-    let mut rng = scene::rng_now();
-    let system = ids[rng.below(ids.len())].clone();
-    let Ok(page) = client
-        .media_search(MediaSearchParams {
-            systems: vec![system],
-            max_results: Some(40),
-            ..MediaSearchParams::default()
+    exclude_ids: Vec<i64>,
+) -> Vec<(i64, Recent)> {
+    let Ok(result) = client
+        .media_artwork_random(MediaArtworkRandomParams {
+            image_types: zaparoo_app::artwork_prefs::ladder(&ctx.media.preferred_image_type()),
+            limit: Some(u32::try_from(want).unwrap_or(1)),
+            exclude_ids,
+            systems: Vec::new(),
         })
         .await
     else {
         return Vec::new();
     };
-    let mut items = page.results;
-    rng.shuffle(&mut items);
-    items
+    result
+        .items
         .into_iter()
-        .take(want)
+        .filter(|item| !item.path.is_empty())
         .map(|item| {
-            cover_key(
-                ctx,
-                px,
-                &item.system.id,
-                &item.path,
-                item.relative_path.as_deref().unwrap_or_default(),
-            )
+            let recent = Recent {
+                key: cover_key(ctx, px, &item.system.id, &item.path, ""),
+                system: item.system.id,
+                name: item.name,
+            };
+            (item.media_id, recent)
         })
         .collect()
+}
+
+/// Gather the slideshow's opening candidates from played games.
+fn played_slides(ctx: &Ctx, view: View, size: (u32, u32), artwork: Artwork, pool: &Pool) {
+    let mut rng = scene::rng_now();
+    let mut items: Vec<(i64, Candidate)> = pool
+        .recents
+        .iter()
+        .map(|r| (0, played_candidate(size, artwork, r, &mut rng)))
+        .collect();
+    rng.shuffle(&mut items);
+    keep_slides(ctx, view, size, Games::Played, artwork, items);
+}
+
+/// Gather the slideshow's opening candidates from the library.
+async fn library_slides(
+    ctx: &Ctx,
+    client: &zaparoo_core::client::Client,
+    view: View,
+    size: (u32, u32),
+    artwork: Artwork,
+) {
+    let Ok(result) = client
+        .media_artwork_random(MediaArtworkRandomParams {
+            image_types: artwork
+                .image_types()
+                .iter()
+                .map(ToString::to_string)
+                .collect(),
+            limit: Some(slideshow::BATCH),
+            exclude_ids: Vec::new(),
+            systems: Vec::new(),
+        })
+        .await
+    else {
+        return;
+    };
+    let mut rng = scene::rng_now();
+    let items = result
+        .items
+        .iter()
+        .filter(|item| !item.path.is_empty())
+        .map(|item| {
+            (
+                item.media_id,
+                library_candidate(size, artwork, item, &mut rng),
+            )
+        })
+        .collect();
+    keep_slides(ctx, view, size, Games::Library, artwork, items);
+}
+
+/// Hold the opening candidates and start loading the first pictures and
+/// their system logos.
+fn keep_slides(
+    ctx: &Ctx,
+    view: View,
+    size: (u32, u32),
+    games: Games,
+    artwork: Artwork,
+    items: Vec<(i64, Candidate)>,
+) {
+    for (_, candidate) in items.iter().take(PREFETCH_SLIDES) {
+        ctx.media.enqueue(candidate.key.clone());
+        request_logo(ctx, view, &candidate.system);
+    }
+    *slides() = Some(SlidePool {
+        games,
+        artwork,
+        size,
+        items,
+    });
+}
+
+/// Ask for `system`'s color logo, if it is not ready.
+fn request_logo(ctx: &Ctx, view: View, system: &str) {
+    let prefs = crate::systems::LogoPrefs::of(&lock(&ctx.shared));
+    if let Some(key) = prefs.color_key(ctx, system, logo_bounds(view)) {
+        if ctx.logos.get(&key).is_none() {
+            ctx.logos.request([key]);
+        }
+    }
+}
+
+/// `system`'s color logo when it is ready; empty (no logo in the
+/// caption) when not.
+fn ready_logo(ctx: &Ctx, view: View, system: &str) -> slint::Image {
+    let prefs = crate::systems::LogoPrefs::of(&lock(&ctx.shared));
+    prefs
+        .color_key(ctx, system, logo_bounds(view))
+        .and_then(|key| ctx.logos.get(&key))
+        .map(|ready| ready.images().0)
+        .unwrap_or_default()
 }
 
 /// Ask for a random `MAX_COVERS` of the pool's covers, so each run
@@ -277,9 +580,49 @@ fn enqueue(ctx: &Ctx, pool: &Pool) {
     }
 }
 
+/// The slideshow's start: the candidates left after the first picture,
+/// and the games already handed out.
+struct SlideStart {
+    queue: Vec<Candidate>,
+    ids: Vec<i64>,
+}
+
+/// The first decoded picture of the opening candidates made for these
+/// choices, and the rest.
+fn take_slides(ctx: &Ctx, view: View, choice: Chosen) -> (Option<Slide>, SlideStart) {
+    let size = slide_size(view);
+    let held = slides()
+        .take()
+        .filter(|p| p.games == choice.games && p.artwork == choice.artwork && p.size == size);
+    let mut first = None;
+    let mut queue = Vec::new();
+    let mut ids = Vec::new();
+    for (id, candidate) in held.map(|p| p.items).unwrap_or_default() {
+        ids.push(id);
+        if first.is_none() {
+            if let Some(decoded) = ctx.media.get(&candidate.key) {
+                first = Some(Slide {
+                    image: slint::Image::from_rgba8(decoded.buffer),
+                    logo: ready_logo(ctx, view, &candidate.system),
+                    title: candidate.name,
+                });
+                continue;
+            }
+        }
+        if !ctx.media.is_negative(&candidate.key) {
+            queue.push(candidate);
+        }
+    }
+    (first, SlideStart { queue, ids })
+}
+
 /// What is in memory right now, ready to draw.
-fn gather(ctx: &Ctx, view: View) -> Art {
-    let pool = pool().as_ref().map(|(_, p)| p.clone()).unwrap_or_default();
+fn gather(ctx: &Ctx, view: View, choice: Chosen) -> (Art, Option<SlideStart>) {
+    let pool = pool()
+        .as_ref()
+        .filter(|(_, p)| p.games == choice.games && uses_covers(choice.style, choice.bouncing))
+        .map(|(_, p)| p.clone())
+        .unwrap_or_default();
     let bounds = logo_bounds(view);
     let prefs = crate::systems::LogoPrefs::of(&lock(&ctx.shared));
     let mut prepared_now = 0;
@@ -338,12 +681,170 @@ fn gather(ctx: &Ctx, view: View) -> Art {
         }
     }
     rng.shuffle(&mut cards);
-    Art {
+    let (slide, start) = if uses_slides(choice.style) {
+        let (slide, start) = take_slides(ctx, view, choice);
+        (slide, Some(start))
+    } else {
+        (None, None)
+    };
+    let art = Art {
         systems,
         covers,
         cards,
         lines,
+        slide,
         clock: crate::clock_is_set(),
+    };
+    (art, start)
+}
+
+/// Where a library batch lands: `None` until it does, then Core's answer
+/// (`None` inside when the request failed).
+type Inbox = Arc<Mutex<Option<Option<Vec<(i64, Candidate)>>>>>;
+
+/// One slideshow run: its sequence, the batches it asks Core for, and
+/// played games to deal from in Played mode.
+struct SlideRun {
+    ctx: Ctx,
+    view: View,
+    size: (u32, u32),
+    games: Games,
+    artwork: Artwork,
+    show: Slideshow<Candidate>,
+    /// Where a library batch lands. Each run has its own, so a batch that
+    /// returns after the run ended has nowhere to go.
+    inbox: Inbox,
+    /// Played mode: the played games, dealt out in a shuffled order.
+    played: Vec<Recent>,
+    dealt: usize,
+    rng: Rng,
+}
+
+impl SlideRun {
+    fn new(ctx: &Ctx, view: View, choice: Chosen, start: SlideStart) -> Self {
+        let played = if choice.games == Games::Played {
+            pool()
+                .as_ref()
+                .filter(|(_, p)| p.games == Games::Played)
+                .map(|(_, p)| p.recents.clone())
+                .unwrap_or_default()
+        } else {
+            Vec::new()
+        };
+        let mut show = Slideshow::new(start.queue, start.ids, Corner::Right);
+        show.slide_up();
+        let mut rng = scene::rng_now();
+        let mut played = played;
+        rng.shuffle(&mut played);
+        Self {
+            ctx: ctx.clone(),
+            view,
+            size: slide_size(view),
+            games: choice.games,
+            artwork: choice.artwork,
+            show,
+            inbox: Arc::new(Mutex::new(None)),
+            played,
+            dealt: 0,
+            rng,
+        }
+    }
+
+    fn step(&mut self, app: &App, dt: f32) {
+        let landed = self
+            .inbox
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .take();
+        if let Some(batch) = landed {
+            self.show.batch(batch);
+        }
+        let media = &self.ctx.media;
+        let actions = self.show.step(dt, |c| {
+            if media.get(&c.key).is_some() {
+                Load::Ready
+            } else if media.is_negative(&c.key) {
+                Load::Missing
+            } else {
+                Load::Pending
+            }
+        });
+        for action in actions {
+            match action {
+                Action::Load(c) => {
+                    self.ctx.media.enqueue(c.key);
+                    request_logo(&self.ctx, self.view, &c.system);
+                }
+                Action::Show(c, corner) => {
+                    if let Some(decoded) = self.ctx.media.get(&c.key) {
+                        let slide = Slide {
+                            image: slint::Image::from_rgba8(decoded.buffer),
+                            logo: ready_logo(&self.ctx, self.view, &c.system),
+                            title: c.name,
+                        };
+                        scene::show_slide(app, &slide, corner);
+                    }
+                }
+                Action::Fetch(ids) => self.fetch(ids),
+            }
+        }
+    }
+
+    /// The next batch: library games from Core, or the next played games
+    /// in the shuffled deal, shuffled again each time round.
+    fn fetch(&mut self, ids: Vec<i64>) {
+        if self.games == Games::Played {
+            let mut batch = Vec::new();
+            for _ in 0..(slideshow::BATCH as usize).min(self.played.len()) {
+                if self.dealt == self.played.len() {
+                    self.rng.shuffle(&mut self.played);
+                    self.dealt = 0;
+                }
+                let recent = &self.played[self.dealt];
+                self.dealt += 1;
+                batch.push((
+                    0,
+                    played_candidate(self.size, self.artwork, recent, &mut self.rng),
+                ));
+            }
+            self.show.batch(Some(batch));
+            return;
+        }
+        let ctx = self.ctx.clone();
+        let inbox = self.inbox.clone();
+        let (size, artwork) = (self.size, self.artwork);
+        self.ctx.handle.spawn(async move {
+            let result = ctx
+                .store
+                .client()
+                .media_artwork_random(MediaArtworkRandomParams {
+                    image_types: artwork
+                        .image_types()
+                        .iter()
+                        .map(ToString::to_string)
+                        .collect(),
+                    limit: Some(slideshow::BATCH),
+                    exclude_ids: ids,
+                    systems: Vec::new(),
+                })
+                .await;
+            let mut rng = scene::rng_now();
+            let batch = result.ok().map(|r| {
+                r.items
+                    .iter()
+                    .filter(|item| !item.path.is_empty())
+                    .map(|item| {
+                        (
+                            item.media_id,
+                            library_candidate(size, artwork, item, &mut rng),
+                        )
+                    })
+                    .collect()
+            });
+            *inbox
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(batch);
+        });
     }
 }
 
@@ -355,18 +856,25 @@ pub(crate) fn arm(ctx: &Ctx, app: &App) {
     }
     // A run whose flag was dropped without `disarm` still holds its timer.
     teardown(app);
-    let (style, bouncing) = chosen(ctx);
+    let choice = chosen(ctx);
     let view = View::of(app);
-    let art = if uses_art(style, bouncing) {
-        gather(ctx, view)
+    let (art, start) = if uses_art(choice.style, choice.bouncing) {
+        gather(ctx, view, choice)
     } else {
-        Art {
+        let art = Art {
             clock: crate::clock_is_set(),
             ..Art::default()
-        }
+        };
+        (art, None)
     };
     let mut rng = scene::rng_now();
-    let resolved = rules::resolve(style, bouncing, art.counts(), LAST.get(), &mut rng);
+    let resolved = rules::resolve(
+        choice.style,
+        choice.bouncing,
+        art.counts(),
+        LAST.get(),
+        &mut rng,
+    );
     LAST.set(Some(resolved.style));
     let twelve = ctx
         .clock_twelve_hour
@@ -396,7 +904,17 @@ pub(crate) fn arm(ctx: &Ctx, app: &App) {
     });
 
     let timer = slint::Timer::default();
-    if let Some(interval) = interval {
+    if let Some(start) = start.filter(|_| resolved.style == Style::Slideshow) {
+        let mut run = SlideRun::new(ctx, view, choice, start);
+        let weak = app.as_weak();
+        let mut last = Instant::now();
+        timer.start(slint::TimerMode::Repeated, SLIDE_TICK, move || {
+            let Some(app) = weak.upgrade() else { return };
+            let dt = last.elapsed().as_secs_f32();
+            last = Instant::now();
+            run.step(&app, dt);
+        });
+    } else if let Some(interval) = interval {
         let weak = app.as_weak();
         let mut last = Instant::now();
         timer.start(slint::TimerMode::Repeated, interval, move || {

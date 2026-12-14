@@ -1554,6 +1554,7 @@ fn every_screensaver_style_arms_steps_and_tears_down() {
         assert!(!crate::screensaver::running(), "{token} drops its run");
         assert_eq!(saver.get_sprites().row_count(), 0, "{token} sprites");
         assert_eq!(saver.get_frame().size().width, 0, "{token} frame");
+        assert_eq!(saver.get_slide_image().size().width, 0, "{token} slide");
     }
     crate::router::stop_idle();
 }
@@ -1599,7 +1600,7 @@ fn hiding_the_header_logo_switches_a_bouncing_logo_to_the_clock() {
     // Showing the logo again leaves the clock alone.
     crate::settings::picker_selected(&ctx, &app, "headerLogo", "zaparoo");
     assert_eq!(bouncing(&ctx), "clock");
-    // A Recent game choice is not the logo: hiding it changes nothing.
+    // A Game cover choice is not the logo: hiding it changes nothing.
     crate::settings::picker_selected(&ctx, &app, "screensaverBouncing", "recent-game");
     crate::settings::picker_selected(&ctx, &app, "headerLogo", "none");
     assert_eq!(bouncing(&ctx), "recent-game");

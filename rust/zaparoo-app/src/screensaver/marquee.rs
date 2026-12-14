@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 
-//! Recent games: one line at a time crosses the screen right to left, a
-//! recently played game's system logo and name, at a new height each pass.
+//! Game names: one line at a time crosses the screen right to left, a
+//! game's system logo and name, at a new height each pass.
 //! The view moves the line and says when it has left; this picks what the
-//! next pass shows and where. With no recent games the clock crosses.
+//! next pass shows and where. With no games the clock crosses.
 
 use super::Rng;
 
@@ -17,7 +17,7 @@ pub const LINE_HEIGHT: f32 = 0.09;
 /// What one pass shows.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Pass {
-    /// The recent game, or `None` for the clock.
+    /// The game, or `None` for the clock.
     pub entry: Option<usize>,
     /// The line's top, in height units.
     pub y: f32,
@@ -46,7 +46,7 @@ impl Marquee {
         }
     }
 
-    /// The next pass: every recent game once, in a shuffled order, then
+    /// The next pass: every game once, in a shuffled order, then
     /// round again; each at a height at least a fifth of the screen from
     /// the last one.
     pub fn next_pass(&mut self) -> Pass {

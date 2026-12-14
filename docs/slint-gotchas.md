@@ -301,7 +301,7 @@ the controls, so each style is built around what the software renderer
 repaints, not around what looks busiest:
 
 - **Sprite styles repaint only their movers.** Bouncing, Spinning logo,
-  System logos, Recent games, Paddle clock, Starfield, Flyby and Snakes
+  System logos, Game names, Paddle clock, Starfield, Flyby and Snakes
   publish small sprites through `Saver.sprites` over the black backstop.
   A frame's dirty region is the union of what moved: one logo, one line,
   three paddle-game pieces, the stars and up to two logos (Starfield
@@ -358,10 +358,11 @@ repaints, not around what looks busiest:
   For a physical 1:1 CRT preview, use
   `SLINT_SCALE_FACTOR=1 just run-dev --crt --windowed`.
 - **Reduced rates.** Each style steps on its own Rust timer, never faster
-  than it needs: 30 fps for Spinning logo, Recent games and Paddle clock,
+  than it needs: 30 fps for Spinning logo, Game names and Paddle clock,
   20 for Starfield, Flyby, Polygons and Maze, 12 for Snakes and Life, 10
   for System logos (its fades animate at the display rate), and 4 for the
-  Cover wall. Bouncing keeps its own
+  Cover wall. Artwork slideshow has no frame timer: it checks on its next
+  picture twice a second and repaints only on a cut, every 15 seconds. Bouncing keeps its own
   view-side animation. A late tick advances by at most a quarter second.
 - **The dual-head CRT shares the HDMI run.** It does not run a second
   simulation or render a second buffer: `dual_head.rs` copies the `Saver`
@@ -379,7 +380,7 @@ per rendered frame:
 | Bouncing | 4.7 | 7.0 | view animation |
 | Spinning logo | 6.4 | 12.8 | 33 |
 | System logos | 11.2 | 17.4 | 100 (fades at display rate) |
-| Recent games | 5.0 | 8.7 | 33 |
+| Game names | 5.0 | 8.7 | 33 |
 | Paddle clock | 6.2 | 10.4 | 33 |
 | Starfield | 15.3 | 18.7 | 50 |
 | Flyby | 10.0 | 13.9 | 50 |
