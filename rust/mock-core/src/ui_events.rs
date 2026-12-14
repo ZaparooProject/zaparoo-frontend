@@ -13,7 +13,10 @@
 // picker over the deck's items (a select launches the item), and the
 // mock-only `**mock.confirm`, `**mock.launchguard` (a confirm with its
 // game's media), `**mock.notice[:text]` and `**mock.loader` open the
-// other kinds so a renderer can be tried against each.
+// other kinds so a renderer can be tried against each. `**mock.download`
+// (27 MB) and `**mock.download.unknown` (no size) open a dismissible
+// loader whose download steps once a second through `ui.updated`, then
+// extracts and completes; dismissing it stops the download.
 
 use serde_json::{json, Value};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -25,6 +28,12 @@ use crate::media_state::{self, Notifier};
 pub const EVENT_TIMEOUT: Duration = Duration::from_secs(30);
 /// How long the mock loader runs before it completes.
 pub const LOADER_DURATION: Duration = Duration::from_secs(3);
+/// How often the mock download reports progress, as Core's throttle does.
+pub const DOWNLOAD_STEP: Duration = Duration::from_secs(1);
+/// The mock download's size, and how much one step fetches.
+pub const DOWNLOAD_TOTAL: u64 = 27 * 1024 * 1024;
+const DOWNLOAD_CHUNK: u64 = DOWNLOAD_TOTAL / 10;
+const BYTES_PER_MB: f64 = 1024.0 * 1024.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Kind {
@@ -71,6 +80,9 @@ struct Event {
     /// A client reported it on screen (`ui.shown`); later reports change
     /// nothing.
     shown: bool,
+    /// A download's progress object and its message key's values.
+    progress: Option<Value>,
+    params: Option<Value>,
 }
 
 impl Event {
@@ -92,6 +104,12 @@ impl Event {
         }
         if let Some(media) = &self.media {
             event["media"] = media.clone();
+        }
+        if let Some(progress) = &self.progress {
+            event["progress"] = progress.clone();
+        }
+        if let Some(params) = &self.params {
+            event["params"] = params.clone();
         }
         if let Some(selected) = &self.selected_choice_id {
             event["selectedChoiceId"] = json!(selected);
@@ -180,6 +198,14 @@ struct Request {
     expires: bool,
     /// The game a confirm is about (the launch guard's).
     media: Option<Value>,
+    /// A download loader.
+    download: Option<Download>,
+}
+
+/// A mock download's size, `None` when Core would not know it.
+#[derive(Clone, Copy, Debug)]
+struct Download {
+    total: Option<u64>,
 }
 
 /// Opens an event, superseding the one showing, and announces it. Returns
@@ -217,6 +243,10 @@ fn open(request: Request, notifier: &Notifier) -> String {
                 .expires
                 .then(|| (now + EVENT_TIMEOUT, wall + EVENT_TIMEOUT)),
             shown: false,
+            progress: request
+                .download
+                .map(|download| download_progress("download", 0, download.total)),
+            params: request.download.map(|_| json!({ "name": DOWNLOAD_NAME })),
         };
         let resolved: Vec<Value> = store
             .active
@@ -233,7 +263,11 @@ fn open(request: Request, notifier: &Notifier) -> String {
     if request.expires {
         arm_expiry(&id, notifier);
     }
-    if request.kind == Kind::Loader {
+    if let Some(download) = request.download {
+        let notifier = notifier.clone();
+        let loading = id.clone();
+        tokio::spawn(async move { run_download(&loading, download.total, &notifier).await });
+    } else if request.kind == Kind::Loader {
         let notifier = notifier.clone();
         let loading = id.clone();
         tokio::spawn(async move {
@@ -242,6 +276,84 @@ fn open(request: Request, notifier: &Notifier) -> String {
         });
     }
     id
+}
+
+/// The mock download's game.
+const DOWNLOAD_NAME: &str = "Super Metroid";
+
+/// A progress object as Core sends it: the percent and total only when
+/// the size is known.
+fn download_progress(stage: &str, done: u64, total: Option<u64>) -> Value {
+    let mut progress = json!({ "stage": stage, "bytesDone": done });
+    if let Some(total) = total.filter(|total| *total > 0) {
+        progress["bytesTotal"] = json!(total);
+        progress["percent"] = json!(done.min(total) * 100 / total);
+    }
+    progress
+}
+
+/// Core's English loader text for a stage's progress.
+fn download_message(stage: &str, done: u64, total: Option<u64>) -> String {
+    let mb = |bytes: u64| format!("{:.1}", bytes as f64 / BYTES_PER_MB);
+    match (stage, total) {
+        ("extract", Some(total)) => {
+            format!("Extracting {DOWNLOAD_NAME}... {}%", done * 100 / total)
+        }
+        (_, Some(total)) => format!(
+            "Downloading {DOWNLOAD_NAME}... {}% ({} / {} MB)",
+            done * 100 / total,
+            mb(done),
+            mb(total)
+        ),
+        (_, None) => format!("Downloading {DOWNLOAD_NAME}... {} MB", mb(done)),
+    }
+}
+
+/// One progress step on the active event `id`, sent as `ui.updated`.
+/// False once the event is gone (completed, superseded or dismissed).
+pub fn step_download(
+    id: &str,
+    stage: &str,
+    done: u64,
+    total: Option<u64>,
+    notifier: &Notifier,
+) -> bool {
+    let event = with_store(|store| {
+        let event = store.active.as_mut().filter(|event| event.id == id)?;
+        event.progress = Some(download_progress(stage, done, total));
+        event.message = download_message(stage, done, total);
+        Some(event.json())
+    });
+    match event {
+        Some(event) => {
+            notifier.send("ui.updated", &json!({ "event": event }));
+            true
+        }
+        None => false,
+    }
+}
+
+/// The download's run: a chunk a second, then the archive unpacked, then
+/// done. A dismissed loader stops it at the next step.
+async fn run_download(id: &str, total: Option<u64>, notifier: &Notifier) {
+    let size = total.unwrap_or(DOWNLOAD_TOTAL);
+    let mut done = 0;
+    while done < size {
+        tokio::time::sleep(DOWNLOAD_STEP).await;
+        done = (done + DOWNLOAD_CHUNK).min(size);
+        if !step_download(id, "download", done, total, notifier) {
+            return;
+        }
+    }
+    for fraction in [2, 1] {
+        tokio::time::sleep(DOWNLOAD_STEP).await;
+        let extracted = size - size / 3 * (fraction - 1);
+        if !step_download(id, "extract", extracted, Some(size), notifier) {
+            return;
+        }
+    }
+    tokio::time::sleep(DOWNLOAD_STEP).await;
+    complete_loader(id, notifier);
 }
 
 /// Ends the active event when it is still `id`, announcing `outcome`.
@@ -340,6 +452,8 @@ pub fn run_script(text: &str, notifier: &Notifier) -> Option<Result<Value, Strin
             dismissible: true,
             expires: true,
             media: None,
+
+            download: None,
         }
     } else if text == "**mock.launchguard" {
         // The launch guard's confirm: the resolved game as the message,
@@ -357,6 +471,8 @@ pub fn run_script(text: &str, notifier: &Notifier) -> Option<Result<Value, Strin
                 "path": "/mock/games/SNES/sm.sfc",
                 "name": "Super Metroid",
             })),
+
+            download: None,
         }
     } else if text == "**mock.notice" || text.starts_with("**mock.notice:") {
         let message = text
@@ -373,6 +489,21 @@ pub fn run_script(text: &str, notifier: &Notifier) -> Option<Result<Value, Strin
             dismissible: true,
             expires: true,
             media: None,
+
+            download: None,
+        }
+    } else if text == "**mock.download" || text == "**mock.download.unknown" {
+        let total = (text == "**mock.download").then_some(DOWNLOAD_TOTAL);
+        Request {
+            kind: Kind::Loader,
+            title: String::new(),
+            message: download_message("download", 0, total),
+            choices: Vec::new(),
+            selected: 0,
+            dismissible: true,
+            expires: false,
+            media: None,
+            download: Some(Download { total }),
         }
     } else if text == "**mock.loader" {
         Request {
@@ -384,6 +515,8 @@ pub fn run_script(text: &str, notifier: &Notifier) -> Option<Result<Value, Strin
             dismissible: false,
             expires: false,
             media: None,
+
+            download: None,
         }
     } else {
         return None;
@@ -416,6 +549,8 @@ fn open_deck_picker(deck_id: &str, notifier: &Notifier) -> Result<Value, String>
             dismissible: true,
             expires: true,
             media: None,
+
+            download: None,
         },
         notifier,
     );
@@ -540,6 +675,48 @@ mod tests {
         assert_eq!(rfc3339(leap), "2000-02-29T00:00:00Z");
         let later = UNIX_EPOCH + Duration::from_secs(1_793_000_000 + 3_661);
         assert_eq!(rfc3339(later), "2026-10-26T08:34:21Z");
+    }
+
+    #[tokio::test]
+    async fn a_download_steps_through_ui_updated_until_dismissed() {
+        let (notifier, mut rx) = Notifier::channel();
+        run_script("**mock.download", &notifier)
+            .expect("handled")
+            .expect("opened");
+        let opened = rx.try_recv().expect("ui.changed");
+        let event = &opened["params"]["events"][0];
+        let id = event["id"].as_str().expect("id").to_string();
+        assert_eq!(event["kind"], "loader");
+        assert_eq!(event["dismissible"], true);
+        assert_eq!(event["params"]["name"], "Super Metroid");
+        assert_eq!(event["progress"]["bytesDone"], 0);
+        assert_eq!(event["progress"]["bytesTotal"], DOWNLOAD_TOTAL);
+
+        assert!(step_download(
+            &id,
+            "download",
+            DOWNLOAD_TOTAL / 2,
+            Some(DOWNLOAD_TOTAL),
+            &notifier
+        ));
+        let updated = rx.try_recv().expect("ui.updated");
+        assert_eq!(updated["method"], "ui.updated");
+        assert_eq!(updated["params"]["event"]["progress"]["percent"], 50);
+        assert_eq!(
+            updated["params"]["event"]["message"],
+            "Downloading Super Metroid... 50% (13.5 / 27.0 MB)"
+        );
+
+        respond(&json!({ "id": id, "action": "dismiss" }), &notifier).expect("dismissed");
+        let closed = rx.try_recv().expect("ui.changed");
+        assert_eq!(closed["params"]["resolved"][0]["outcome"], "dismissed");
+        assert!(!step_download(
+            &id,
+            "download",
+            DOWNLOAD_TOTAL,
+            Some(DOWNLOAD_TOTAL),
+            &notifier
+        ));
     }
 
     #[tokio::test]

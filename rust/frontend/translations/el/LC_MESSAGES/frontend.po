@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2026-12-11 01:54+0000\n"
+"POT-Creation-Date: 2026-12-14 02:52+0000\n"
 "Language: el\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -11,7 +11,7 @@ msgstr ""
 msgid "Version and license"
 msgstr ""
 
-#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3620
+#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3765
 msgid "Zaparoo Frontend"
 msgstr "Zaparoo Frontend"
 
@@ -52,809 +52,838 @@ msgid ""
 "Italiano - Andrea Bogazzi\n"
 "Español - Carlos R.\n"
 "Euskara - devilschile2\n"
-"Français - Wilfried"
+"Français - Wilfried\n"
+"Русский - laaruk"
 msgstr ""
 "Italiano - Andrea Bogazzi\n"
 "Español - Carlos R.\n"
 "Euskara - devilschile2\n"
-"Français - Wilfried"
+"Français - Wilfried\n"
+"Русский - laaruk"
 
 #: rust/frontend/ui/about.slint:125
 msgid "Full license texts in Settings > About > Credits."
 msgstr ""
 
-#: rust/frontend/ui/app.slint:587 rust/frontend/ui/app.slint:588
+#: rust/frontend/ui/app.slint:598 rust/frontend/ui/app.slint:599
 #: rust/frontend/ui/music.slint:319
 msgid "{} · {}"
 msgstr "{} · {}"
 
-#: rust/frontend/ui/app.slint:1390
+#: rust/frontend/ui/app.slint:1401
 msgid "Updating the media database"
 msgstr "Ενημέρωση βάσης δεδομένων"
 
-#: rust/frontend/ui/app.slint:1390
+#: rust/frontend/ui/app.slint:1401
 msgid "No games found yet"
 msgstr "Δεν βρέθηκαν παιχνίδια ακόμα"
 
-#: rust/frontend/ui/app.slint:1392
+#: rust/frontend/ui/app.slint:1403
 msgid "Your games appear here as Core finds them."
 msgstr "Τα παιχνίδια σας εμφανίζονται εδώ καθώς τα εντοπίζει το Core."
 
-#: rust/frontend/ui/app.slint:1393
+#: rust/frontend/ui/app.slint:1404
 msgid "Update media database in Settings > Library."
 msgstr "Ενημέρωση βάσης δεδομένων στις Ρυθμίσεις > Βιβλιοθήκη."
 
-#: rust/frontend/ui/app.slint:1414 rust/frontend/ui/app.slint:3133
-#: rust/frontend/ui/app.slint:3653
+#: rust/frontend/ui/app.slint:1425 rust/frontend/ui/app.slint:3278
+#: rust/frontend/ui/app.slint:3798
 msgid "Top played"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:1423
+#: rust/frontend/ui/app.slint:1434
 msgid "{} systems"
 msgstr "{0} συστήματα"
 
-#: rust/frontend/ui/app.slint:1618 rust/frontend/ui/labels.slint:193
+#: rust/frontend/ui/app.slint:1629 rust/frontend/ui/labels.slint:193
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] ""
 msgstr[1] ""
 
-#: rust/frontend/ui/app.slint:1621 rust/frontend/ui/browse_list.slint:48
+#: rust/frontend/ui/app.slint:1632 rust/frontend/ui/browse_list.slint:48
 msgid "Hidden"
 msgstr "Κρυφό"
 
-#: rust/frontend/ui/app.slint:1658 rust/frontend/ui/app.slint:3420
+#: rust/frontend/ui/app.slint:1669 rust/frontend/ui/app.slint:3565
 msgid "Nothing played yet"
 msgstr "Δεν παίχτηκε τίποτα ακόμα"
 
-#: rust/frontend/ui/app.slint:1659
+#: rust/frontend/ui/app.slint:1670
 msgid "No systems in this category"
 msgstr "Δεν υπάρχουν συστήματα σε αυτή την κατηγορία"
 
-#: rust/frontend/ui/app.slint:1679 rust/frontend/ui/labels.slint:440
+#: rust/frontend/ui/app.slint:1690 rust/frontend/ui/labels.slint:440
 msgid "Saving…"
 msgstr "Αποθήκευση…"
 
-#: rust/frontend/ui/app.slint:1688 rust/frontend/ui/chrome.slint:191
+#: rust/frontend/ui/app.slint:1699 rust/frontend/ui/chrome.slint:191
 #: rust/frontend/ui/chrome.slint:513 rust/frontend/ui/chrome.slint:866
 #: rust/frontend/ui/settings.slint:115
 msgid "{}%"
 msgstr "{}%"
 
-#: rust/frontend/ui/app.slint:1872 rust/frontend/ui/labels.slint:344
+#: rust/frontend/ui/app.slint:1810
+msgid "{n}s left"
+msgid_plural "{n}s left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rust/frontend/ui/app.slint:1906 rust/frontend/ui/labels.slint:344
 msgid "Go to…"
 msgstr "Μετάβαση σε…"
 
 #. The status line in place of the grid, with the wait cue's hourglass.
-#: rust/frontend/ui/app.slint:1874
+#: rust/frontend/ui/app.slint:1908
 msgid "Loading sections…"
 msgstr "Φόρτωση ενοτήτων…"
 
-#: rust/frontend/ui/app.slint:1875
+#: rust/frontend/ui/app.slint:1909
 msgid "Failed to load sections"
 msgstr "Αποτυχία φόρτωσης ενοτήτων"
 
-#: rust/frontend/ui/app.slint:1875
+#: rust/frontend/ui/app.slint:1909
 msgid "No sections"
 msgstr "Δεν υπάρχουν ενότητες"
 
-#: rust/frontend/ui/app.slint:1988
+#: rust/frontend/ui/app.slint:2022
 msgid "Could not write to this token"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:1989
+#: rust/frontend/ui/app.slint:2023
 msgid "Hold a token on the reader"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2013 rust/frontend/ui/app.slint:3975
-#: rust/frontend/ui/app.slint:4400 rust/frontend/ui/app.slint:4426
-#: rust/frontend/ui/app.slint:4647 rust/frontend/ui/app.slint:4659
+#: rust/frontend/ui/app.slint:2047 rust/frontend/ui/app.slint:4121
+#: rust/frontend/ui/app.slint:4554 rust/frontend/ui/app.slint:4580
+#: rust/frontend/ui/app.slint:4801 rust/frontend/ui/app.slint:4813
 #: rust/frontend/ui/setup.slint:366
 msgid "Retry"
 msgstr "Επανάληψη"
 
-#: rust/frontend/ui/app.slint:2014 rust/frontend/ui/app.slint:4622
+#: rust/frontend/ui/app.slint:2048 rust/frontend/ui/app.slint:4776
 msgid "Skip"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2015 rust/frontend/ui/app.slint:3762
-#: rust/frontend/ui/app.slint:3901 rust/frontend/ui/app.slint:4091
-#: rust/frontend/ui/app.slint:4117 rust/frontend/ui/app.slint:4133
-#: rust/frontend/ui/app.slint:4193 rust/frontend/ui/app.slint:4313
-#: rust/frontend/ui/app.slint:4379 rust/frontend/ui/labels.slint:564
+#: rust/frontend/ui/app.slint:2049 rust/frontend/ui/app.slint:2885
+#: rust/frontend/ui/app.slint:3908 rust/frontend/ui/app.slint:4047
+#: rust/frontend/ui/app.slint:4197 rust/frontend/ui/app.slint:4268
+#: rust/frontend/ui/app.slint:4286 rust/frontend/ui/app.slint:4340
+#: rust/frontend/ui/app.slint:4356 rust/frontend/ui/app.slint:4501
+#: rust/frontend/ui/app.slint:4824 rust/frontend/ui/settings.slint:613
 msgid "Cancel"
 msgstr "Ακύρωση"
 
-#: rust/frontend/ui/app.slint:2049
+#: rust/frontend/ui/app.slint:2083
 msgid "Token {} of {}"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2061
+#: rust/frontend/ui/app.slint:2095
 msgid "Check the token isn't locked."
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2105 rust/frontend/ui/settings.slint:356
+#: rust/frontend/ui/app.slint:2139 rust/frontend/ui/settings.slint:356
 msgid "Pair a device"
 msgstr "Ζεύξη συσκευής"
 
-#: rust/frontend/ui/app.slint:2137 rust/frontend/ui/settings.slint:826
+#: rust/frontend/ui/app.slint:2171 rust/frontend/ui/settings.slint:826
 msgid "Member"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2137 rust/frontend/ui/settings.slint:825
+#: rust/frontend/ui/app.slint:2171 rust/frontend/ui/settings.slint:825
 msgid "Admin"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2159 rust/frontend/ui/settings.slint:165
+#: rust/frontend/ui/app.slint:2193 rust/frontend/ui/settings.slint:165
 msgid "Can change settings and manage profiles."
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2160 rust/frontend/ui/settings.slint:166
+#: rust/frontend/ui/app.slint:2194 rust/frontend/ui/settings.slint:166
 msgid "Can play games and switch profiles, but not change settings."
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2170 rust/frontend/ui/app.slint:2275
+#: rust/frontend/ui/app.slint:2204 rust/frontend/ui/app.slint:2309
 msgid "Starting…"
 msgstr "Εκκίνηση…"
 
-#: rust/frontend/ui/app.slint:2192
+#: rust/frontend/ui/app.slint:2226
 msgid "Enter this PIN on the device you are pairing."
 msgstr "Εισαγάγετε αυτό το PIN στη συσκευή προς ζεύξη."
 
-#: rust/frontend/ui/app.slint:2206 rust/frontend/ui/app.slint:2364
+#: rust/frontend/ui/app.slint:2240 rust/frontend/ui/app.slint:2398
 msgid "Expires in {n} minute"
 msgid_plural "Expires in {n} minutes"
 msgstr[0] "Λήγει σε {n} λεπτό"
 msgstr[1] "Λήγει σε {n} λεπτά"
 
-#: rust/frontend/ui/app.slint:2207 rust/frontend/ui/app.slint:2365
+#: rust/frontend/ui/app.slint:2241 rust/frontend/ui/app.slint:2399
 msgid "Expires in {n} second"
 msgid_plural "Expires in {n} seconds"
 msgstr[0] "Λήγει σε {n} δευτερόλεπτο"
 msgstr[1] "Λήγει σε {n} δευτερόλεπτα"
 
-#: rust/frontend/ui/app.slint:2224
+#: rust/frontend/ui/app.slint:2258
 msgid "A device is now paired with Core."
 msgstr "Μια συσκευή συζεύχθηκε με το Core."
 
-#: rust/frontend/ui/app.slint:2225
+#: rust/frontend/ui/app.slint:2259
 msgid "{} is now paired with Core."
 msgstr "Η συσκευή {} συζεύχθηκε με το Core."
 
-#: rust/frontend/ui/app.slint:2239
+#: rust/frontend/ui/app.slint:2273
 msgid "The PIN expired before a device used it. Pair again for a new one."
 msgstr "Το PIN έληξε πριν χρησιμοποιηθεί από συσκευή. Κάντε ξανά ζεύξη για νέο."
 
-#: rust/frontend/ui/app.slint:2261
+#: rust/frontend/ui/app.slint:2295
 msgid "Link Online account"
 msgstr "Σύνδεση λογαριασμού Online"
 
-#: rust/frontend/ui/app.slint:2285
+#: rust/frontend/ui/app.slint:2319
 msgid "This device is now linked to your Zaparoo Online account."
 msgstr "Αυτή η συσκευή συνδέθηκε με τον λογαριασμό σας Zaparoo Online."
 
-#: rust/frontend/ui/app.slint:2286
+#: rust/frontend/ui/app.slint:2320
 msgid "The code expired before it was approved. Link again for a new one."
 msgstr "Ο κωδικός έληξε πριν εγκριθεί. Κάντε ξανά σύνδεση για νέο."
 
-#: rust/frontend/ui/app.slint:2287
+#: rust/frontend/ui/app.slint:2321
 msgid "Linking failed. Check the network connection and try again."
 msgstr "Η σύνδεση λογαριασμού απέτυχε. Ελέγξτε τη σύνδεση δικτύου και δοκιμάστε ξανά."
 
-#: rust/frontend/ui/app.slint:2301
+#: rust/frontend/ui/app.slint:2335
 msgid "Scan this code with your phone, or open the address below and enter the code."
 msgstr "Σαρώστε αυτόν τον κωδικό με το κινητό σας ή ανοίξτε την παρακάτω διεύθυνση και εισαγάγετε τον κωδικό."
 
-#: rust/frontend/ui/app.slint:2314
+#: rust/frontend/ui/app.slint:2348
 msgid "Or press Accept to open it on this device."
 msgstr "Ή πατήστε Αποδοχή για άνοιγμα σε αυτή τη συσκευή."
 
-#: rust/frontend/ui/app.slint:2401 rust/frontend/ui/labels.slint:683
+#: rust/frontend/ui/app.slint:2435 rust/frontend/ui/labels.slint:683
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "Αυτή η συσκευή δεν είναι συνδεδεμένη. Συνδέστε τον λογαριασμό σας Zaparoo Online και δοκιμάστε ξανά."
 
-#: rust/frontend/ui/app.slint:2404 rust/frontend/ui/labels.slint:682
+#: rust/frontend/ui/app.slint:2438 rust/frontend/ui/labels.slint:682
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "Το αντίγραφο στο cloud απαιτεί ενεργή συνδρομή Zaparoo Warp."
 
-#: rust/frontend/ui/app.slint:2408
+#: rust/frontend/ui/app.slint:2442
 msgid "Could not load this. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2410
+#: rust/frontend/ui/app.slint:2444
 msgid "Could not load this. Check the network connection and try again."
 msgstr "Η φόρτωση απέτυχε. Ελέγξτε τη σύνδεση δικτύου και δοκιμάστε ξανά."
 
-#: rust/frontend/ui/app.slint:2413
+#: rust/frontend/ui/app.slint:2447
 msgid "Back up now"
 msgstr "Δημιουργία αντιγράφου τώρα"
 
-#: rust/frontend/ui/app.slint:2414
+#: rust/frontend/ui/app.slint:2448
 msgid "Created"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2415 rust/frontend/ui/app.slint:4353
+#: rust/frontend/ui/app.slint:2449 rust/frontend/ui/app.slint:4507
 msgid "Size"
 msgstr "Μέγεθος"
 
-#: rust/frontend/ui/app.slint:2416 rust/frontend/ui/settings.slint:775
+#: rust/frontend/ui/app.slint:2450 rust/frontend/ui/settings.slint:775
 msgid "Skipped"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2417
+#: rust/frontend/ui/app.slint:2451
 msgid "Error"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2418 rust/frontend/ui/settings.slint:654
+#: rust/frontend/ui/app.slint:2452 rust/frontend/ui/settings.slint:654
 msgid "Zaparoo"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2419 rust/frontend/ui/labels.slint:135
+#: rust/frontend/ui/app.slint:2453 rust/frontend/ui/labels.slint:135
 #: rust/frontend/ui/settings.slint:189
 msgid "Settings"
 msgstr "Ρυθμίσεις"
 
-#: rust/frontend/ui/app.slint:2420
+#: rust/frontend/ui/app.slint:2454
 msgid "Inputs"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2421
+#: rust/frontend/ui/app.slint:2455
 msgid "Saves"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2422
+#: rust/frontend/ui/app.slint:2456
 msgid "Save states"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2423
+#: rust/frontend/ui/app.slint:2457
 msgid "Delete backup…"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2427
+#: rust/frontend/ui/app.slint:2461
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] ""
 msgstr[1] ""
 
 #. Core names no files when it only knows the backup is partial.
-#: rust/frontend/ui/app.slint:2431
+#: rust/frontend/ui/app.slint:2465
 msgid "Some files"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2435 rust/frontend/ui/settings.slint:1276
+#: rust/frontend/ui/app.slint:2469 rust/frontend/ui/settings.slint:1278
 msgid "{}, {}"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2439
+#: rust/frontend/ui/app.slint:2473
 msgid "{}, needs a newer Zaparoo"
 msgstr "{}, απαιτεί νεότερο Zaparoo"
 
-#: rust/frontend/ui/app.slint:2440
+#: rust/frontend/ui/app.slint:2474
 msgid "{}, this device"
 msgstr "{}, αυτή η συσκευή"
 
-#: rust/frontend/ui/app.slint:2447
+#: rust/frontend/ui/app.slint:2481
 msgid "Cloud backups"
 msgstr "Αντίγραφα στο cloud"
 
-#: rust/frontend/ui/app.slint:2448 rust/frontend/ui/settings.slint:348
+#: rust/frontend/ui/app.slint:2482 rust/frontend/ui/settings.slint:348
 msgid "Local backups"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2450
+#: rust/frontend/ui/app.slint:2484
 msgid "Remote activity"
 msgstr "Απομακρυσμένη δραστηριότητα"
 
-#: rust/frontend/ui/app.slint:2474
+#: rust/frontend/ui/app.slint:2508
 msgid "Backup paused while a game runs"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2475
+#: rust/frontend/ui/app.slint:2509
 msgid "Backing up slowly while a game runs…"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2476
+#: rust/frontend/ui/app.slint:2510
 msgid "Backing up…"
 msgstr "Δημιουργία αντιγράφου…"
 
-#: rust/frontend/ui/app.slint:2478
+#: rust/frontend/ui/app.slint:2512
 msgid "Restore paused while a game runs"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2479
+#: rust/frontend/ui/app.slint:2513
 msgid "Restoring slowly while a game runs…"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2480
+#: rust/frontend/ui/app.slint:2514
 msgid "Restoring…"
 msgstr "Επαναφορά…"
 
-#: rust/frontend/ui/app.slint:2481
+#: rust/frontend/ui/app.slint:2515
 msgid "Deleting…"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2482
+#: rust/frontend/ui/app.slint:2516
 msgid "Loading backup…"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2483
+#: rust/frontend/ui/app.slint:2517
 msgid "Loading backups…"
 msgstr "Φόρτωση αντιγράφων…"
 
-#: rust/frontend/ui/app.slint:2484
+#: rust/frontend/ui/app.slint:2518
 msgid "Loading activity…"
 msgstr "Φόρτωση δραστηριότητας…"
 
-#: rust/frontend/ui/app.slint:2495
+#: rust/frontend/ui/app.slint:2529
 msgid "No cloud backups yet."
 msgstr "Δεν υπάρχουν αντίγραφα στο cloud ακόμα."
 
-#: rust/frontend/ui/app.slint:2496
+#: rust/frontend/ui/app.slint:2530
 msgid "No local backups yet."
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2497
+#: rust/frontend/ui/app.slint:2531
 msgid "Nothing has run through remote control yet."
 msgstr "Δεν έχει εκτελεστεί τίποτα μέσω απομακρυσμένου ελέγχου ακόμα."
 
-#: rust/frontend/ui/app.slint:2556
+#: rust/frontend/ui/app.slint:2590
 msgid "Dual SDRAM"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2557
+#: rust/frontend/ui/app.slint:2591
 msgid "Kodi TV"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2558
+#: rust/frontend/ui/app.slint:2592
 msgid "Kodi music"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2559
+#: rust/frontend/ui/app.slint:2593
 msgid "MiSTer arcade"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2560
+#: rust/frontend/ui/app.slint:2594
 msgid "Media players"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2561
+#: rust/frontend/ui/app.slint:2595
 msgid "Native"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2562
+#: rust/frontend/ui/app.slint:2596
 msgid "Unstable"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2563
+#: rust/frontend/ui/app.slint:2597
 msgid "Video"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2567
+#: rust/frontend/ui/app.slint:2601
 msgid "Add…"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2568 rust/frontend/ui/app.slint:3742
-#: rust/frontend/ui/app.slint:3759 rust/frontend/ui/app.slint:3784
-#: rust/frontend/ui/app.slint:3799 rust/frontend/ui/app.slint:3814
-#: rust/frontend/ui/app.slint:3831 rust/frontend/ui/app.slint:3846
-#: rust/frontend/ui/app.slint:3869 rust/frontend/ui/app.slint:3883
-#: rust/frontend/ui/app.slint:3906 rust/frontend/ui/app.slint:4005
-#: rust/frontend/ui/app.slint:4019 rust/frontend/ui/app.slint:4041
-#: rust/frontend/ui/app.slint:4069 rust/frontend/ui/app.slint:4089
-#: rust/frontend/ui/app.slint:4112 rust/frontend/ui/app.slint:4151
-#: rust/frontend/ui/app.slint:4172 rust/frontend/ui/app.slint:4246
-#: rust/frontend/ui/app.slint:4263 rust/frontend/ui/app.slint:4278
-#: rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4362
-#: rust/frontend/ui/app.slint:4463 rust/frontend/ui/app.slint:4477
-#: rust/frontend/ui/app.slint:4497 rust/frontend/ui/app.slint:4515
-#: rust/frontend/ui/app.slint:4531 rust/frontend/ui/app.slint:4552
-#: rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4607
-#: rust/frontend/ui/app.slint:4620
+#: rust/frontend/ui/app.slint:2602 rust/frontend/ui/app.slint:3888
+#: rust/frontend/ui/app.slint:3905 rust/frontend/ui/app.slint:3930
+#: rust/frontend/ui/app.slint:3945 rust/frontend/ui/app.slint:3960
+#: rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:3992
+#: rust/frontend/ui/app.slint:4015 rust/frontend/ui/app.slint:4029
+#: rust/frontend/ui/app.slint:4052 rust/frontend/ui/app.slint:4151
+#: rust/frontend/ui/app.slint:4165 rust/frontend/ui/app.slint:4195
+#: rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4243
+#: rust/frontend/ui/app.slint:4266 rust/frontend/ui/app.slint:4305
+#: rust/frontend/ui/app.slint:4326 rust/frontend/ui/app.slint:4400
+#: rust/frontend/ui/app.slint:4417 rust/frontend/ui/app.slint:4432
+#: rust/frontend/ui/app.slint:4492 rust/frontend/ui/app.slint:4516
+#: rust/frontend/ui/app.slint:4617 rust/frontend/ui/app.slint:4631
+#: rust/frontend/ui/app.slint:4651 rust/frontend/ui/app.slint:4669
+#: rust/frontend/ui/app.slint:4685 rust/frontend/ui/app.slint:4706
+#: rust/frontend/ui/app.slint:4718 rust/frontend/ui/app.slint:4761
+#: rust/frontend/ui/app.slint:4774
 msgid "Move"
 msgstr "Μετακίνηση"
 
-#: rust/frontend/ui/app.slint:2569 rust/frontend/ui/settings.slint:624
+#: rust/frontend/ui/app.slint:2603 rust/frontend/ui/settings.slint:624
 msgid "Remove"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2575
+#: rust/frontend/ui/app.slint:2609
 msgid "Group"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2575
+#: rust/frontend/ui/app.slint:2609
 msgid "Group, not installed"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2579 rust/frontend/ui/settings.slint:737
+#: rust/frontend/ui/app.slint:2613 rust/frontend/ui/settings.slint:737
 msgid "Not installed"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2579
+#: rust/frontend/ui/app.slint:2613
 msgid "{}, not installed"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2585 rust/frontend/ui/app.slint:3907
+#: rust/frontend/ui/app.slint:2619 rust/frontend/ui/app.slint:4053
 msgid "Add"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2586 rust/frontend/ui/settings.slint:320
+#: rust/frontend/ui/app.slint:2620 rust/frontend/ui/settings.slint:320
 msgid "Launcher preference"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2635 rust/frontend/ui/settings.slint:359
+#: rust/frontend/ui/app.slint:2669 rust/frontend/ui/settings.slint:359
 msgid "Documentation"
 msgstr "Τεκμηρίωση"
 
-#: rust/frontend/ui/app.slint:2635 rust/frontend/ui/labels.slint:287
+#: rust/frontend/ui/app.slint:2669 rust/frontend/ui/labels.slint:287
 msgid "Write with App"
 msgstr "Εγγραφή με το App"
 
-#: rust/frontend/ui/app.slint:2654
+#: rust/frontend/ui/app.slint:2688
 msgid "Scan this code to open the Zaparoo Frontend guide on your phone."
 msgstr "Σαρώστε αυτόν τον κωδικό για να ανοίξετε τον οδηγό του Zaparoo Frontend στο κινητό σας."
 
-#: rust/frontend/ui/app.slint:2655
+#: rust/frontend/ui/app.slint:2689
 msgid "Scan this code with the Zaparoo App to write this game to a Zaparoo token."
 msgstr "Σαρώστε αυτόν τον κωδικό με το Zaparoo App για να γράψετε αυτό το παιχνίδι σε token Zaparoo."
 
-#: rust/frontend/ui/app.slint:3132 rust/frontend/ui/app.slint:3649
+#: rust/frontend/ui/app.slint:2871
+msgid "Downloading"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2872
+msgid "Extracting"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:2873 rust/frontend/ui/browse_list.slint:383
+#: rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1411
+#: rust/frontend/ui/labels.slint:68 rust/frontend/ui/labels.slint:289
+#: rust/frontend/ui/labels.slint:295
+msgid "Loading…"
+msgstr "Φόρτωση…"
+
+#. The widest amount the row holds, so both sides keep one width.
+#: rust/frontend/ui/app.slint:2874 rust/frontend/ui/app.slint:2875
+msgid "{} MB"
+msgstr ""
+
+#: rust/frontend/ui/app.slint:3277 rust/frontend/ui/app.slint:3794
 #: rust/frontend/ui/labels.slint:129
 msgid "Decks"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3134 rust/frontend/ui/app.slint:3652
+#: rust/frontend/ui/app.slint:3279 rust/frontend/ui/app.slint:3797
 #: rust/frontend/ui/settings.slint:68
 msgid "Recommended"
 msgstr "Προτείνεται"
 
-#: rust/frontend/ui/app.slint:3136 rust/frontend/ui/app.slint:3648
+#: rust/frontend/ui/app.slint:3281 rust/frontend/ui/app.slint:3793
 #: rust/frontend/ui/labels.slint:130
 msgid "Recently played"
 msgstr "Πρόσφατα παιγμένα"
 
-#: rust/frontend/ui/app.slint:3137 rust/frontend/ui/app.slint:3684
-#: rust/frontend/ui/app.slint:3793 rust/frontend/ui/app.slint:4247
+#: rust/frontend/ui/app.slint:3282 rust/frontend/ui/app.slint:3829
+#: rust/frontend/ui/app.slint:3939 rust/frontend/ui/app.slint:4401
 #: rust/frontend/ui/game_picker.slint:181 rust/frontend/ui/labels.slint:133
 msgid "Search"
 msgstr "Αναζήτηση"
 
-#: rust/frontend/ui/app.slint:3148
+#: rust/frontend/ui/app.slint:3293
 msgid "{n} deck"
 msgid_plural "{n} decks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: rust/frontend/ui/app.slint:3150
+#: rust/frontend/ui/app.slint:3295
 msgid "{} games"
 msgstr "{} παιχνίδια"
 
-#: rust/frontend/ui/app.slint:3303
+#: rust/frontend/ui/app.slint:3448
 msgid "Loading game…"
 msgstr "Φόρτωση παιχνιδιού…"
 
-#: rust/frontend/ui/app.slint:3417
+#: rust/frontend/ui/app.slint:3562
 msgid "This deck is empty"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3418
+#: rust/frontend/ui/app.slint:3563
 msgid "No decks yet"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3419
+#: rust/frontend/ui/app.slint:3564
 msgid "Nothing to recommend yet"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3421 rust/frontend/ui/search.slint:99
+#: rust/frontend/ui/app.slint:3566 rust/frontend/ui/search.slint:99
 msgid "No matches"
 msgstr "Κανένα αποτέλεσμα"
 
-#: rust/frontend/ui/app.slint:3422
+#: rust/frontend/ui/app.slint:3567
 msgid "No games match these tags"
 msgstr "Κανένα παιχνίδι δεν ταιριάζει με αυτές τις ετικέτες"
 
-#: rust/frontend/ui/app.slint:3422
+#: rust/frontend/ui/app.slint:3567
 msgid "No games in this system"
 msgstr "Δεν υπάρχουν παιχνίδια σε αυτό το σύστημα"
 
-#: rust/frontend/ui/app.slint:3424 rust/frontend/ui/labels.slint:65
+#: rust/frontend/ui/app.slint:3569 rust/frontend/ui/labels.slint:65
 msgid "Loading deck…"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3425 rust/frontend/ui/labels.slint:64
+#: rust/frontend/ui/app.slint:3570 rust/frontend/ui/labels.slint:64
 msgid "Loading decks…"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3426 rust/frontend/ui/labels.slint:66
+#: rust/frontend/ui/app.slint:3571 rust/frontend/ui/labels.slint:66
 msgid "Loading top played…"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3427 rust/frontend/ui/labels.slint:67
+#: rust/frontend/ui/app.slint:3572 rust/frontend/ui/labels.slint:67
 msgid "Loading recommended…"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3428 rust/frontend/ui/labels.slint:62
+#: rust/frontend/ui/app.slint:3573 rust/frontend/ui/labels.slint:62
 msgid "Loading recently played…"
 msgstr "Φόρτωση πρόσφατα παιγμένων…"
 
-#: rust/frontend/ui/app.slint:3429 rust/frontend/ui/labels.slint:63
+#: rust/frontend/ui/app.slint:3574 rust/frontend/ui/labels.slint:63
 msgid "Searching…"
 msgstr "Γίνεται αναζήτηση…"
 
-#: rust/frontend/ui/app.slint:3429 rust/frontend/ui/labels.slint:60
+#: rust/frontend/ui/app.slint:3574 rust/frontend/ui/labels.slint:60
 msgid "Loading games…"
 msgstr "Φόρτωση παιχνιδιών…"
 
-#: rust/frontend/ui/app.slint:3510
+#: rust/frontend/ui/app.slint:3655
 msgid "Left/Right adjust width"
 msgstr "Αριστερά/Δεξιά ρυθμίζουν το πλάτος"
 
-#: rust/frontend/ui/app.slint:3511
+#: rust/frontend/ui/app.slint:3656
 msgid "Arrows adjust position"
 msgstr "Τα βέλη ρυθμίζουν τη θέση"
 
-#: rust/frontend/ui/app.slint:3534
+#: rust/frontend/ui/app.slint:3679
 msgid "Adjust position"
 msgstr "Ρύθμιση θέσης"
 
-#: rust/frontend/ui/app.slint:3534
+#: rust/frontend/ui/app.slint:3679
 msgid "Adjust width"
 msgstr "Ρύθμιση πλάτους"
 
-#: rust/frontend/ui/app.slint:3541
+#: rust/frontend/ui/app.slint:3686
 msgid "Accept or Back saves"
 msgstr "Αποδοχή ή Πίσω: αποθήκευση"
 
-#: rust/frontend/ui/app.slint:3656 rust/frontend/ui/rename.slint:61
+#: rust/frontend/ui/app.slint:3801 rust/frontend/ui/rename.slint:61
 msgid "New deck"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3657 rust/frontend/ui/rename.slint:62
+#: rust/frontend/ui/app.slint:3802 rust/frontend/ui/rename.slint:62
 msgid "Rename deck"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3658 rust/frontend/ui/rename.slint:63
+#: rust/frontend/ui/app.slint:3803 rust/frontend/ui/rename.slint:63
 msgid "Rename profile"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3659 rust/frontend/ui/rename.slint:64
+#: rust/frontend/ui/app.slint:3804 rust/frontend/ui/rename.slint:64
 msgid "New profile"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3660 rust/frontend/ui/rename.slint:65
+#: rust/frontend/ui/app.slint:3805 rust/frontend/ui/rename.slint:65
 msgid "MQTT reader"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3661 rust/frontend/ui/rename.slint:66
+#: rust/frontend/ui/app.slint:3806 rust/frontend/ui/rename.slint:66
 msgid "File reader"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3662 rust/frontend/ui/rename.slint:67
+#: rust/frontend/ui/app.slint:3807 rust/frontend/ui/rename.slint:67
 msgid "Rename tile"
 msgstr "Μετονομασία πλακιδίου"
 
-#: rust/frontend/ui/app.slint:3664 rust/frontend/ui/labels.slint:147
+#: rust/frontend/ui/app.slint:3809 rust/frontend/ui/labels.slint:147
 #: rust/frontend/ui/settings.slint:235
 msgid "RetroAchievements"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3666 rust/frontend/ui/file_browser.slint:96
+#: rust/frontend/ui/app.slint:3811 rust/frontend/ui/file_browser.slint:96
 msgid "Places"
 msgstr "Τοποθεσίες"
 
-#: rust/frontend/ui/app.slint:3670 rust/frontend/ui/game_picker.slint:94
+#: rust/frontend/ui/app.slint:3815 rust/frontend/ui/game_picker.slint:94
 msgid "Choose a game"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3672 rust/frontend/ui/profile_picker.slint:40
+#: rust/frontend/ui/app.slint:3817 rust/frontend/ui/profile_picker.slint:40
 msgid "Who is playing?"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3674 rust/frontend/ui/credits.slint:150
+#: rust/frontend/ui/app.slint:3819 rust/frontend/ui/credits.slint:150
 msgid "Credits"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3678 rust/frontend/ui/labels.slint:384
+#: rust/frontend/ui/app.slint:3823 rust/frontend/ui/labels.slint:384
 msgid "Browse music"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3680 rust/frontend/ui/music.slint:498
+#: rust/frontend/ui/app.slint:3825 rust/frontend/ui/music.slint:498
 msgid "Now playing"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3680 rust/frontend/ui/labels.slint:139
+#: rust/frontend/ui/app.slint:3825 rust/frontend/ui/labels.slint:139
 #: rust/frontend/ui/settings.slint:229
 msgid "Background music"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3715 rust/frontend/ui/app.slint:4257
+#: rust/frontend/ui/app.slint:3861 rust/frontend/ui/app.slint:4411
 msgid "View"
 msgstr "Προβολή"
 
-#: rust/frontend/ui/app.slint:3716 rust/frontend/ui/app.slint:3986
-#: rust/frontend/ui/app.slint:4681 rust/frontend/ui/app.slint:4697
-#: rust/frontend/ui/app.slint:4732 rust/frontend/ui/game_info.slint:397
+#: rust/frontend/ui/app.slint:3862 rust/frontend/ui/app.slint:4132
+#: rust/frontend/ui/app.slint:4835 rust/frontend/ui/app.slint:4851
+#: rust/frontend/ui/app.slint:4886 rust/frontend/ui/game_info.slint:397
 msgid "Play"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3717 rust/frontend/ui/app.slint:3809
-#: rust/frontend/ui/app.slint:3930 rust/frontend/ui/app.slint:4400
-#: rust/frontend/ui/app.slint:4438 rust/frontend/ui/app.slint:4456
-#: rust/frontend/ui/app.slint:4587 rust/frontend/ui/app.slint:4681
-#: rust/frontend/ui/app.slint:4697 rust/frontend/ui/app.slint:4717
-#: rust/frontend/ui/app.slint:4732 rust/frontend/ui/settings.slint:627
+#: rust/frontend/ui/app.slint:3863 rust/frontend/ui/app.slint:3955
+#: rust/frontend/ui/app.slint:4076 rust/frontend/ui/app.slint:4554
+#: rust/frontend/ui/app.slint:4592 rust/frontend/ui/app.slint:4610
+#: rust/frontend/ui/app.slint:4741 rust/frontend/ui/app.slint:4835
+#: rust/frontend/ui/app.slint:4851 rust/frontend/ui/app.slint:4871
+#: rust/frontend/ui/app.slint:4886 rust/frontend/ui/settings.slint:627
 msgid "Open"
 msgstr "Άνοιγμα"
 
-#: rust/frontend/ui/app.slint:3728
+#: rust/frontend/ui/app.slint:3874
 msgid "Page"
 msgstr "Σελίδα"
 
-#: rust/frontend/ui/app.slint:3731
+#: rust/frontend/ui/app.slint:3877
 msgid "Whole page"
 msgstr "Ολόκληρη σελίδα"
 
-#: rust/frontend/ui/app.slint:3731
+#: rust/frontend/ui/app.slint:3877
 msgid "Fit width"
 msgstr "Προσαρμογή πλάτους"
 
-#: rust/frontend/ui/app.slint:3736 rust/frontend/ui/app.slint:3739
-#: rust/frontend/ui/app.slint:3793 rust/frontend/ui/app.slint:3809
-#: rust/frontend/ui/app.slint:3847 rust/frontend/ui/app.slint:3913
-#: rust/frontend/ui/app.slint:3930 rust/frontend/ui/app.slint:4042
-#: rust/frontend/ui/app.slint:4090 rust/frontend/ui/app.slint:4133
-#: rust/frontend/ui/app.slint:4166 rust/frontend/ui/app.slint:4363
-#: rust/frontend/ui/app.slint:4601
+#: rust/frontend/ui/app.slint:3882 rust/frontend/ui/app.slint:3885
+#: rust/frontend/ui/app.slint:3939 rust/frontend/ui/app.slint:3955
+#: rust/frontend/ui/app.slint:3993 rust/frontend/ui/app.slint:4059
+#: rust/frontend/ui/app.slint:4076 rust/frontend/ui/app.slint:4196
+#: rust/frontend/ui/app.slint:4244 rust/frontend/ui/app.slint:4287
+#: rust/frontend/ui/app.slint:4320 rust/frontend/ui/app.slint:4517
+#: rust/frontend/ui/app.slint:4755
 msgid "Select"
 msgstr "Επιλογή"
 
-#: rust/frontend/ui/app.slint:3739 rust/frontend/ui/app.slint:3764
+#: rust/frontend/ui/app.slint:3885 rust/frontend/ui/app.slint:3910
 #: rust/frontend/ui/settings.slint:215
 msgid "Toggle"
 msgstr "Εναλλαγή"
 
-#: rust/frontend/ui/app.slint:3761 rust/frontend/ui/settings.slint:214
+#: rust/frontend/ui/app.slint:3907 rust/frontend/ui/settings.slint:214
 msgid "Start"
 msgstr "Έναρξη"
 
-#: rust/frontend/ui/app.slint:3763 rust/frontend/ui/app.slint:3914
-#: rust/frontend/ui/app.slint:4120 rust/frontend/ui/app.slint:4173
-#: rust/frontend/ui/app.slint:4183 rust/frontend/ui/app.slint:4258
-#: rust/frontend/ui/app.slint:4272 rust/frontend/ui/app.slint:4286
+#: rust/frontend/ui/app.slint:3909 rust/frontend/ui/app.slint:4060
+#: rust/frontend/ui/app.slint:4274 rust/frontend/ui/app.slint:4327
+#: rust/frontend/ui/app.slint:4337 rust/frontend/ui/app.slint:4412
+#: rust/frontend/ui/app.slint:4426 rust/frontend/ui/app.slint:4440
 msgid "Close"
 msgstr "Κλείσιμο"
 
-#: rust/frontend/ui/app.slint:3765
+#: rust/frontend/ui/app.slint:3911
 msgid "Info"
 msgstr "Πληροφορίες"
 
-#: rust/frontend/ui/app.slint:3766 rust/frontend/ui/app.slint:3780
-#: rust/frontend/ui/app.slint:3794 rust/frontend/ui/app.slint:3810
-#: rust/frontend/ui/app.slint:3827 rust/frontend/ui/app.slint:3842
-#: rust/frontend/ui/app.slint:3865 rust/frontend/ui/app.slint:3879
-#: rust/frontend/ui/app.slint:3908 rust/frontend/ui/app.slint:3925
-#: rust/frontend/ui/app.slint:3938 rust/frontend/ui/app.slint:3976
-#: rust/frontend/ui/app.slint:3989 rust/frontend/ui/app.slint:3999
-#: rust/frontend/ui/app.slint:4014 rust/frontend/ui/app.slint:4030
-#: rust/frontend/ui/app.slint:4058 rust/frontend/ui/app.slint:4083
-#: rust/frontend/ui/app.slint:4146 rust/frontend/ui/app.slint:4155
-#: rust/frontend/ui/app.slint:4211 rust/frontend/ui/app.slint:4222
-#: rust/frontend/ui/app.slint:4236 rust/frontend/ui/app.slint:4248
-#: rust/frontend/ui/app.slint:4307 rust/frontend/ui/app.slint:4332
-#: rust/frontend/ui/app.slint:4364 rust/frontend/ui/app.slint:4414
-#: rust/frontend/ui/app.slint:4428 rust/frontend/ui/app.slint:4441
-#: rust/frontend/ui/app.slint:4458 rust/frontend/ui/app.slint:4472
-#: rust/frontend/ui/app.slint:4486 rust/frontend/ui/app.slint:4498
-#: rust/frontend/ui/app.slint:4517 rust/frontend/ui/app.slint:4534
-#: rust/frontend/ui/app.slint:4553 rust/frontend/ui/app.slint:4566
-#: rust/frontend/ui/app.slint:4580 rust/frontend/ui/app.slint:4591
-#: rust/frontend/ui/app.slint:4602 rust/frontend/ui/app.slint:4615
-#: rust/frontend/ui/app.slint:4648 rust/frontend/ui/app.slint:4661
-#: rust/frontend/ui/app.slint:4690 rust/frontend/ui/app.slint:4708
-#: rust/frontend/ui/app.slint:4725 rust/frontend/ui/app.slint:4742
+#: rust/frontend/ui/app.slint:3912 rust/frontend/ui/app.slint:3926
+#: rust/frontend/ui/app.slint:3940 rust/frontend/ui/app.slint:3956
+#: rust/frontend/ui/app.slint:3973 rust/frontend/ui/app.slint:3988
+#: rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4025
+#: rust/frontend/ui/app.slint:4054 rust/frontend/ui/app.slint:4071
+#: rust/frontend/ui/app.slint:4084 rust/frontend/ui/app.slint:4122
+#: rust/frontend/ui/app.slint:4135 rust/frontend/ui/app.slint:4145
+#: rust/frontend/ui/app.slint:4160 rust/frontend/ui/app.slint:4176
+#: rust/frontend/ui/app.slint:4212 rust/frontend/ui/app.slint:4237
+#: rust/frontend/ui/app.slint:4300 rust/frontend/ui/app.slint:4309
+#: rust/frontend/ui/app.slint:4365 rust/frontend/ui/app.slint:4376
+#: rust/frontend/ui/app.slint:4390 rust/frontend/ui/app.slint:4402
+#: rust/frontend/ui/app.slint:4461 rust/frontend/ui/app.slint:4486
+#: rust/frontend/ui/app.slint:4518 rust/frontend/ui/app.slint:4568
+#: rust/frontend/ui/app.slint:4582 rust/frontend/ui/app.slint:4595
+#: rust/frontend/ui/app.slint:4612 rust/frontend/ui/app.slint:4626
+#: rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4652
+#: rust/frontend/ui/app.slint:4671 rust/frontend/ui/app.slint:4688
+#: rust/frontend/ui/app.slint:4707 rust/frontend/ui/app.slint:4720
+#: rust/frontend/ui/app.slint:4734 rust/frontend/ui/app.slint:4745
+#: rust/frontend/ui/app.slint:4756 rust/frontend/ui/app.slint:4769
+#: rust/frontend/ui/app.slint:4802 rust/frontend/ui/app.slint:4815
+#: rust/frontend/ui/app.slint:4844 rust/frontend/ui/app.slint:4862
+#: rust/frontend/ui/app.slint:4879 rust/frontend/ui/app.slint:4896
 msgid "Back"
 msgstr "Πίσω"
 
-#: rust/frontend/ui/app.slint:3785 rust/frontend/ui/app.slint:3801
-#: rust/frontend/ui/app.slint:3849 rust/frontend/ui/app.slint:3885
+#: rust/frontend/ui/app.slint:3931 rust/frontend/ui/app.slint:3947
+#: rust/frontend/ui/app.slint:3995 rust/frontend/ui/app.slint:4031
 #: rust/frontend/ui/settings.slint:626
 msgid "Delete"
 msgstr "Διαγραφή"
 
-#: rust/frontend/ui/app.slint:3786 rust/frontend/ui/app.slint:3802
-#: rust/frontend/ui/app.slint:3850 rust/frontend/ui/app.slint:3886
+#: rust/frontend/ui/app.slint:3932 rust/frontend/ui/app.slint:3948
+#: rust/frontend/ui/app.slint:3996 rust/frontend/ui/app.slint:4032
 msgid "Space"
 msgstr "Κενό"
 
-#: rust/frontend/ui/app.slint:3815 rust/frontend/ui/app.slint:4470
+#: rust/frontend/ui/app.slint:3961 rust/frontend/ui/app.slint:4624
 #: rust/frontend/ui/settings.slint:216
 msgid "Change"
 msgstr "Αλλαγή"
 
-#: rust/frontend/ui/app.slint:3841 rust/frontend/ui/app.slint:3848
+#: rust/frontend/ui/app.slint:3987 rust/frontend/ui/app.slint:3994
 msgid "Create"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3841 rust/frontend/ui/app.slint:3848
+#: rust/frontend/ui/app.slint:3987 rust/frontend/ui/app.slint:3994
 msgid "Save"
 msgstr "Αποθήκευση"
 
-#: rust/frontend/ui/app.slint:3892 rust/frontend/ui/settings.slint:620
+#: rust/frontend/ui/app.slint:4038 rust/frontend/ui/settings.slint:620
 msgid "Log in"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3892 rust/frontend/ui/music.slint:170
+#: rust/frontend/ui/app.slint:4038 rust/frontend/ui/music.slint:170
 msgid "Next"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3900 rust/frontend/ui/app.slint:4057
-#: rust/frontend/ui/app.slint:4198
+#: rust/frontend/ui/app.slint:4046 rust/frontend/ui/app.slint:4211
+#: rust/frontend/ui/app.slint:4352
 msgid "Done"
 msgstr "Ολοκληρώθηκε"
 
-#: rust/frontend/ui/app.slint:3924 rust/frontend/ui/app.slint:3937
-#: rust/frontend/ui/app.slint:4007 rust/frontend/ui/app.slint:4022
-#: rust/frontend/ui/app.slint:4389 rust/frontend/ui/app.slint:4402
-#: rust/frontend/ui/app.slint:4427 rust/frontend/ui/app.slint:4660
-#: rust/frontend/ui/app.slint:4707 rust/frontend/ui/app.slint:4741
+#: rust/frontend/ui/app.slint:4070 rust/frontend/ui/app.slint:4083
+#: rust/frontend/ui/app.slint:4153 rust/frontend/ui/app.slint:4168
+#: rust/frontend/ui/app.slint:4543 rust/frontend/ui/app.slint:4556
+#: rust/frontend/ui/app.slint:4581 rust/frontend/ui/app.slint:4814
+#: rust/frontend/ui/app.slint:4861 rust/frontend/ui/app.slint:4895
 msgid "Menu"
 msgstr "Μενού"
 
-#: rust/frontend/ui/app.slint:3987 rust/frontend/ui/app.slint:4388
-#: rust/frontend/ui/app.slint:4439 rust/frontend/ui/app.slint:4457
-#: rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4689
-#: rust/frontend/ui/app.slint:4724 rust/frontend/ui/labels.slint:396
+#: rust/frontend/ui/app.slint:4133 rust/frontend/ui/app.slint:4542
+#: rust/frontend/ui/app.slint:4593 rust/frontend/ui/app.slint:4611
+#: rust/frontend/ui/app.slint:4687 rust/frontend/ui/app.slint:4843
+#: rust/frontend/ui/app.slint:4878 rust/frontend/ui/labels.slint:396
 msgid "Options"
 msgstr "Επιλογές"
 
-#: rust/frontend/ui/app.slint:3998 rust/frontend/ui/music.slint:169
+#: rust/frontend/ui/app.slint:4144 rust/frontend/ui/music.slint:169
 msgid "Pause"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:4006 rust/frontend/ui/app.slint:4021
+#: rust/frontend/ui/app.slint:4152 rust/frontend/ui/app.slint:4167
 msgid "Track"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:4097 rust/frontend/ui/labels.slint:562
+#: rust/frontend/ui/app.slint:4251 rust/frontend/ui/labels.slint:562
 msgid "OK"
 msgstr "Εντάξει"
 
-#: rust/frontend/ui/app.slint:4132 rust/frontend/ui/app.slint:4192
-#: rust/frontend/ui/app.slint:4621
+#: rust/frontend/ui/app.slint:4286 rust/frontend/ui/app.slint:4346
+#: rust/frontend/ui/app.slint:4775
 msgid "Choose"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4256
-#: rust/frontend/ui/app.slint:4271 rust/frontend/ui/app.slint:4687
-#: rust/frontend/ui/app.slint:4704 rust/frontend/ui/settings.slint:282
+#: rust/frontend/ui/app.slint:4361 rust/frontend/ui/app.slint:4410
+#: rust/frontend/ui/app.slint:4425 rust/frontend/ui/app.slint:4841
+#: rust/frontend/ui/app.slint:4858 rust/frontend/ui/settings.slint:282
 msgid "Image"
 msgstr "Εικόνα"
 
-#: rust/frontend/ui/app.slint:4220 rust/frontend/ui/app.slint:4234
-#: rust/frontend/ui/app.slint:4579
+#: rust/frontend/ui/app.slint:4374 rust/frontend/ui/app.slint:4388
+#: rust/frontend/ui/app.slint:4733
 msgid "Scroll"
 msgstr "Κύλιση"
 
-#: rust/frontend/ui/app.slint:4331 rust/frontend/ui/app.slint:4352
+#: rust/frontend/ui/app.slint:4485 rust/frontend/ui/app.slint:4506
 msgid "Adjust"
 msgstr "Ρύθμιση"
 
-#: rust/frontend/ui/app.slint:4353
+#: rust/frontend/ui/app.slint:4507
 msgid "Position"
 msgstr "Θέση"
 
-#: rust/frontend/ui/app.slint:4377
+#: rust/frontend/ui/app.slint:4531
 msgid "Reposition"
 msgstr "Αλλαγή θέσης"
 
-#: rust/frontend/ui/app.slint:4378
+#: rust/frontend/ui/app.slint:4532
 msgid "Place"
 msgstr "Τοποθέτηση"
 
-#: rust/frontend/ui/app.slint:4532
+#: rust/frontend/ui/app.slint:4686
 msgid "Switch"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:4669
+#: rust/frontend/ui/app.slint:4823
 msgid "Drop"
 msgstr ""
 
@@ -1006,12 +1035,6 @@ msgstr ""
 #: rust/frontend/ui/browse_list.slint:72
 msgid "Hid"
 msgstr ""
-
-#: rust/frontend/ui/browse_list.slint:383 rust/frontend/ui/chrome.slint:176
-#: rust/frontend/ui/chrome.slint:1411 rust/frontend/ui/labels.slint:68
-#: rust/frontend/ui/labels.slint:289 rust/frontend/ui/labels.slint:295
-msgid "Loading…"
-msgstr "Φόρτωση…"
 
 #: rust/frontend/ui/browse_list.slint:620 rust/frontend/ui/chrome.slint:868
 #: rust/frontend/ui/game_info.slint:361
@@ -2052,7 +2075,7 @@ msgstr ""
 
 #: rust/frontend/ui/labels.slint:411 rust/frontend/ui/settings.slint:632
 #: rust/frontend/ui/settings.slint:687 rust/frontend/ui/settings.slint:698
-#: rust/frontend/ui/settings.slint:1074
+#: rust/frontend/ui/settings.slint:1076
 msgid "Automatic"
 msgstr "Αυτόματα"
 
@@ -3399,7 +3422,7 @@ msgstr "Χρωματικός συνδυασμός"
 msgid "Color intensity"
 msgstr "Ένταση χρώματος"
 
-#: rust/frontend/ui/settings.slint:270 rust/frontend/ui/settings.slint:1052
+#: rust/frontend/ui/settings.slint:270 rust/frontend/ui/settings.slint:1054
 msgid "System logos"
 msgstr "Λογότυπα συστημάτων"
 
@@ -3435,7 +3458,7 @@ msgstr ""
 msgid "Style"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:280 rust/frontend/ui/settings.slint:1064
+#: rust/frontend/ui/settings.slint:280 rust/frontend/ui/settings.slint:1066
 msgid "Bouncing"
 msgstr ""
 
@@ -4866,7 +4889,7 @@ msgstr ""
 msgid "Rest of today"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:842 rust/frontend/ui/settings.slint:1045
+#: rust/frontend/ui/settings.slint:842 rust/frontend/ui/settings.slint:1047
 msgid "15 minutes"
 msgstr "15 λεπτά"
 
@@ -4874,11 +4897,11 @@ msgstr "15 λεπτά"
 msgid "Set"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:855 rust/frontend/ui/settings.slint:1040
+#: rust/frontend/ui/settings.slint:855 rust/frontend/ui/settings.slint:1042
 msgid "1 second"
 msgstr "1 δευτερόλεπτο"
 
-#: rust/frontend/ui/settings.slint:856 rust/frontend/ui/settings.slint:1047
+#: rust/frontend/ui/settings.slint:856 rust/frontend/ui/settings.slint:1049
 msgid "{} seconds"
 msgstr "{0} δευτερόλεπτα"
 
@@ -4886,7 +4909,7 @@ msgstr "{0} δευτερόλεπτα"
 msgid "No limit"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:862 rust/frontend/ui/settings.slint:1046
+#: rust/frontend/ui/settings.slint:862 rust/frontend/ui/settings.slint:1048
 msgid "30 minutes"
 msgstr "30 λεπτά"
 
@@ -4978,7 +5001,7 @@ msgstr ""
 msgid "English"
 msgstr "Αγγλικά"
 
-#: rust/frontend/ui/settings.slint:894 rust/frontend/ui/settings.slint:1012
+#: rust/frontend/ui/settings.slint:894 rust/frontend/ui/settings.slint:1013
 msgid "French"
 msgstr "Γαλλικά"
 
@@ -5034,11 +5057,11 @@ msgstr ""
 msgid "Polish"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:908
+#: rust/frontend/ui/settings.slint:908 rust/frontend/ui/settings.slint:1005
 msgid "Russian"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:909 rust/frontend/ui/settings.slint:1010
+#: rust/frontend/ui/settings.slint:909 rust/frontend/ui/settings.slint:1011
 msgid "Arabic"
 msgstr "Αραβικά"
 
@@ -5118,191 +5141,195 @@ msgstr "Ελληνικά"
 msgid "Romanian"
 msgstr "Ρουμανικά"
 
-#: rust/frontend/ui/settings.slint:1005
+#: rust/frontend/ui/settings.slint:1006
 msgid "Slovak"
 msgstr "Σλοβακικά"
 
-#: rust/frontend/ui/settings.slint:1006
+#: rust/frontend/ui/settings.slint:1007
 msgid "Ukrainian"
 msgstr "Ουκρανικά"
 
-#: rust/frontend/ui/settings.slint:1007
+#: rust/frontend/ui/settings.slint:1008
 msgid "Chinese (Simplified)"
 msgstr "Κινεζικά (Απλοποιημένα)"
 
-#: rust/frontend/ui/settings.slint:1008
+#: rust/frontend/ui/settings.slint:1009
 msgid "Chinese (Traditional)"
 msgstr "Κινεζικά (Παραδοσιακά)"
 
-#: rust/frontend/ui/settings.slint:1009
+#: rust/frontend/ui/settings.slint:1010
 msgid "Hebrew"
 msgstr "Εβραϊκά"
 
-#: rust/frontend/ui/settings.slint:1011
+#: rust/frontend/ui/settings.slint:1012
 msgid "Hindi"
 msgstr "Χίντι"
 
-#: rust/frontend/ui/settings.slint:1017
+#: rust/frontend/ui/settings.slint:1018
 msgid "Zaparoo Light"
 msgstr "Zaparoo Light"
 
-#: rust/frontend/ui/settings.slint:1018
+#: rust/frontend/ui/settings.slint:1019
 msgid "Classic Purple"
 msgstr "Classic Purple"
 
-#: rust/frontend/ui/settings.slint:1019
+#: rust/frontend/ui/settings.slint:1020
+msgid "True Black"
+msgstr ""
+
+#: rust/frontend/ui/settings.slint:1021
 msgid "Amber Phosphor"
 msgstr "Amber Phosphor"
 
-#: rust/frontend/ui/settings.slint:1020
+#: rust/frontend/ui/settings.slint:1022
 msgid "Game Boy"
 msgstr "Game Boy"
 
-#: rust/frontend/ui/settings.slint:1021
+#: rust/frontend/ui/settings.slint:1023
 msgid "Green Phosphor"
 msgstr "Green Phosphor"
 
-#: rust/frontend/ui/settings.slint:1022
+#: rust/frontend/ui/settings.slint:1024
 msgid "Neo Geo"
 msgstr "Neo Geo"
 
-#: rust/frontend/ui/settings.slint:1023
+#: rust/frontend/ui/settings.slint:1025
 msgid "NES"
 msgstr "NES"
 
-#: rust/frontend/ui/settings.slint:1024
+#: rust/frontend/ui/settings.slint:1026
 msgid "Virtual Boy"
 msgstr "Virtual Boy"
 
-#: rust/frontend/ui/settings.slint:1025
+#: rust/frontend/ui/settings.slint:1027
 msgid "Dracula"
 msgstr "Dracula"
 
-#: rust/frontend/ui/settings.slint:1026
+#: rust/frontend/ui/settings.slint:1028
 msgid "Everforest"
 msgstr "Everforest"
 
-#: rust/frontend/ui/settings.slint:1027
+#: rust/frontend/ui/settings.slint:1029
 msgid "Gruvbox"
 msgstr "Gruvbox"
 
-#: rust/frontend/ui/settings.slint:1028
+#: rust/frontend/ui/settings.slint:1030
 msgid "Nord"
 msgstr "Nord"
 
-#: rust/frontend/ui/settings.slint:1029
+#: rust/frontend/ui/settings.slint:1031
 msgid "Oxocarbon"
 msgstr "Oxocarbon"
 
-#: rust/frontend/ui/settings.slint:1030
+#: rust/frontend/ui/settings.slint:1032
 msgid "Rosé Pine"
 msgstr "Rosé Pine"
 
-#: rust/frontend/ui/settings.slint:1031
+#: rust/frontend/ui/settings.slint:1033
 msgid "Solarized Dark"
 msgstr "Solarized Dark"
 
-#: rust/frontend/ui/settings.slint:1032
+#: rust/frontend/ui/settings.slint:1034
 msgid "Synthwave '84"
 msgstr "Synthwave '84"
 
-#: rust/frontend/ui/settings.slint:1033
+#: rust/frontend/ui/settings.slint:1035
 msgid "Flexoki Paper"
 msgstr "Flexoki Paper"
 
-#: rust/frontend/ui/settings.slint:1034
+#: rust/frontend/ui/settings.slint:1036
 msgid "Solarized Light"
 msgstr "Solarized Light"
 
-#: rust/frontend/ui/settings.slint:1035
+#: rust/frontend/ui/settings.slint:1037
 msgid "Zaparoo Dark"
 msgstr "Zaparoo Dark"
 
-#: rust/frontend/ui/settings.slint:1041
+#: rust/frontend/ui/settings.slint:1043
 msgid "1 minute"
 msgstr "1 λεπτό"
 
-#: rust/frontend/ui/settings.slint:1042
+#: rust/frontend/ui/settings.slint:1044
 msgid "2 minutes"
 msgstr "2 λεπτά"
 
-#: rust/frontend/ui/settings.slint:1043
+#: rust/frontend/ui/settings.slint:1045
 msgid "5 minutes"
 msgstr "5 λεπτά"
 
-#: rust/frontend/ui/settings.slint:1044
+#: rust/frontend/ui/settings.slint:1046
 msgid "10 minutes"
 msgstr "10 λεπτά"
 
-#: rust/frontend/ui/settings.slint:1051
+#: rust/frontend/ui/settings.slint:1053
 msgid "Spinning logo"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1053
+#: rust/frontend/ui/settings.slint:1055
 msgid "Cover wall"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1054
+#: rust/frontend/ui/settings.slint:1056
 msgid "Recent games"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1055
+#: rust/frontend/ui/settings.slint:1057
 msgid "Paddle clock"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1056
+#: rust/frontend/ui/settings.slint:1058
 msgid "Starfield"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1057
+#: rust/frontend/ui/settings.slint:1059
 msgid "Flyby"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1058
+#: rust/frontend/ui/settings.slint:1060
 msgid "Aquarium"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1059
+#: rust/frontend/ui/settings.slint:1061
 msgid "Polygons"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1060
+#: rust/frontend/ui/settings.slint:1062
 msgid "Snakes"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1061
+#: rust/frontend/ui/settings.slint:1063
 msgid "Life"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1062
+#: rust/frontend/ui/settings.slint:1064
 msgid "Maze"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1063
+#: rust/frontend/ui/settings.slint:1065
 msgid "Random"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1068
+#: rust/frontend/ui/settings.slint:1070
 msgid "Clock"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1069
+#: rust/frontend/ui/settings.slint:1071
 msgid "Recent game"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1070
+#: rust/frontend/ui/settings.slint:1072
 msgid "Logo"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1244
+#: rust/frontend/ui/settings.slint:1246
 msgid "Pro"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1271
+#: rust/frontend/ui/settings.slint:1273
 msgid "Linked as {}"
 msgstr "Συνδεδεμένο ως {}"
 
-#: rust/frontend/ui/settings.slint:1273
+#: rust/frontend/ui/settings.slint:1275
 msgid "Logged in as {}"
 msgstr ""
 

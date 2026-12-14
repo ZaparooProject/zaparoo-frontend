@@ -120,6 +120,10 @@ pub struct GameRow {
     /// a browse, a grouped search (the versions the search matched), or
     /// asked for when the menu opened. `None` until Core has said.
     pub version_count: Option<u32>,
+    /// `version_count` includes hidden versions: Core answered the menu's
+    /// ask, which always includes them. A browse count made without hidden
+    /// entries does not (`zaparoo_app::title_versions::ask_count`).
+    pub versions_with_hidden: bool,
     /// The roots page distinguisher, when siblings share a name.
     pub root_distinguisher: String,
     /// The metadata rows Core sent with the row (the detail pane's
@@ -205,6 +209,20 @@ impl GameRow {
             self.version_count,
             addressable,
             self.multi_disc,
+        )
+    }
+
+    /// Whether the menu asks Core for the row's version count before it
+    /// opens. `show_hidden` says the page it came from listed hidden
+    /// entries, so Core's count included hidden versions.
+    pub(crate) fn asks_version_count(&self, system: &str, show_hidden: bool) -> bool {
+        let addressable = self.media_id.is_some() || (!system.is_empty() && !self.path.is_empty());
+        zaparoo_app::title_versions::ask_count(
+            self.title_id,
+            self.version_count,
+            addressable,
+            self.multi_disc,
+            self.versions_with_hidden || show_hidden,
         )
     }
 
@@ -340,6 +358,7 @@ impl From<&BrowseEntry> for GameRow {
             multi_disc: e.multi_disc,
             title_id: None,
             version_count: e.version_count,
+            versions_with_hidden: false,
             root_distinguisher: String::new(),
             detail_rows: rules::detail_rows_from_tags(&tag_pairs(&e.tags)),
             display: String::new(),
@@ -376,6 +395,7 @@ impl From<&MediaItem> for GameRow {
             // carries the title too, but its versions are its media's.
             title_id: item.version_count.and(item.title_id),
             version_count: item.version_count,
+            versions_with_hidden: false,
             root_distinguisher: String::new(),
             detail_rows: rules::detail_rows_from_tags(&tag_pairs(&item.tags)),
             display: String::new(),
@@ -413,6 +433,7 @@ impl GameRow {
             multi_disc: false,
             title_id: None,
             version_count: None,
+            versions_with_hidden: false,
             root_distinguisher: String::new(),
             detail_rows: Vec::new(),
             display: name.to_string(),
@@ -489,6 +510,7 @@ impl From<&MediaHistoryTopEntry> for GameRow {
             pick: None,
             title_id: None,
             version_count: None,
+            versions_with_hidden: false,
         }
     }
 }
@@ -517,6 +539,7 @@ impl From<&MediaHistoryEntry> for GameRow {
             multi_disc: false,
             title_id: None,
             version_count: None,
+            versions_with_hidden: false,
             root_distinguisher: String::new(),
             detail_rows: Vec::new(),
             display: String::new(),
@@ -5595,6 +5618,12 @@ fn options_available(app: &App, shared: &Shared) -> bool {
         .is_some_and(|row| !row_menu(app, shared, row).is_empty())
 }
 
+/// Drop an Options menu still waiting on Core for its version count: the
+/// answer finds a newer ticket and opens nothing.
+pub(crate) fn abandon_pending_menu(ctx: &Ctx) {
+    lock(&ctx.shared).games.menu_seq += 1;
+}
+
 /// Options on the focused row, for every list of games.
 /// An Options menu waiting on Core for the focused game's version count,
 /// which Core did not send with the row.
@@ -5608,7 +5637,7 @@ pub(crate) struct VersionsRequest {
 fn open_context_menu(ctx: &Ctx, app: &App) {
     let ask = {
         let mut shared = lock(&ctx.shared);
-        let include_hidden = include_hidden(&shared);
+        let show_hidden = include_hidden(&shared);
         let model = &mut shared.games;
         model.menu_seq += 1;
         let Some(row) = model.current() else {
@@ -5618,21 +5647,15 @@ fn open_context_menu(ctx: &Ctx, app: &App) {
         let is_game = row.deck_entry.is_none()
             && rules::menu_target(row.entry_type, row.media_capable, &row.path)
                 == rules::MenuTarget::Game;
-        (is_game && row.version_source(system) == zaparoo_app::title_versions::Source::Unknown)
-            .then(|| {
-                let media = crate::title_versions::media_params(
-                    row.media_id,
-                    system,
-                    &row.path,
-                    include_hidden,
-                );
-                let request = VersionsRequest {
-                    seq: model.menu_seq,
-                    mode: model.mode,
-                    key: row.selection_key(),
-                };
-                (request, media)
-            })
+        (is_game && row.asks_version_count(system, show_hidden)).then(|| {
+            let media = crate::title_versions::media_params(row.media_id, system, &row.path);
+            let request = VersionsRequest {
+                seq: model.menu_seq,
+                mode: model.mode,
+                key: row.selection_key(),
+            };
+            (request, media)
+        })
     };
     let Some((request, media)) = ask else {
         present_context_menu(ctx, app);
@@ -5695,6 +5718,7 @@ pub(crate) fn versions_answered(
         }
         if total.is_some() {
             row.version_count = total;
+            row.versions_with_hidden = true;
         }
     }
     present_context_menu(ctx, app);
@@ -5815,13 +5839,7 @@ pub(crate) fn begin_game_page(ctx: &Ctx, app: &App, id: &str, row: &GameRow, sys
                 crate::title_versions::begin(ctx, app, title_id, &row.display, &search);
             }
             Source::Media => {
-                let include_hidden = include_hidden(&lock(&ctx.shared));
-                let media = crate::title_versions::media_params(
-                    row.media_id,
-                    system,
-                    &row.path,
-                    include_hidden,
-                );
+                let media = crate::title_versions::media_params(row.media_id, system, &row.path);
                 crate::title_versions::begin_media(ctx, app, media, &row.display);
             }
             Source::None | Source::Unknown => {}

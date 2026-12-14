@@ -516,9 +516,10 @@ fn save_hidden_prefs(ctx: &Ctx, app: &App, categories: &[String], system_ids: &[
 // ---------- Startup decision dialogs ----------
 
 /// Dev builds and unparseable versions fail open: only a parsed semver
-/// below the floor triggers the warning. 2.23.0 is the first Core that
-/// lists a game's versions, similar games and recommendations.
-const MIN_CORE_VERSION: &str = "2.23.0";
+/// below the floor triggers the warning. 2.24.0 is the first Core that
+/// browses its own image folders for a deck's cover (`files.browse`,
+/// `files.image` and the `browse` cover).
+const MIN_CORE_VERSION: &str = "2.24.0";
 
 pub(crate) fn version_supported(raw: &str) -> bool {
     let v = raw.trim();
@@ -571,11 +572,11 @@ mod version_gate_tests {
 
     #[test]
     fn semver_floor_enforced() {
-        assert!(version_supported("2.23.0"));
-        assert!(version_supported("2.23.0-beta.1"));
+        assert!(version_supported("2.24.0"));
+        assert!(version_supported("2.24.0-beta.1"));
         assert!(version_supported("3.0.1"));
-        assert!(!version_supported("2.22.1"));
-        assert!(!version_supported("2.22.0-beta.1"));
+        assert!(!version_supported("2.23.1"));
+        assert!(!version_supported("2.23.0-beta.1"));
         assert!(!version_supported("1.0.0"));
     }
 }
@@ -1424,6 +1425,10 @@ pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
         crate::press_feedback::cancel(app);
     }
     if action == actions::ACCEPT {
+        // Accept waits out its press cue before it reaches the screen, and
+        // an Options menu still waiting on Core must not open in between:
+        // the press abandons it now, as any other input does at once.
+        crate::games::abandon_pending_menu(ctx);
         if let Some(target) = crate::press_feedback::prepare(ctx, app) {
             reset_idle(ctx, app);
             let ctx = ctx.clone();
@@ -1450,7 +1455,7 @@ fn focus_index(app: &App) -> i32 {
     if overlays.get_dialog_open() {
         return overlays.get_dialog_focus();
     }
-    if crate::core_ui::picker_open(app) {
+    if crate::core_ui::owns_input(app) {
         return app.global::<crate::CoreUiView>().get_index();
     }
     let setup = app.global::<crate::SetupModalView>();
@@ -1551,9 +1556,10 @@ fn dispatch_action(ctx: &Ctx, app: &App, action: &str) {
         overlay_action(ctx, app, action, dialog_action);
         return;
     }
-    // Core's picker: Core asked for an answer, so it sits above every
-    // other surface but the decision dialog.
-    if crate::core_ui::picker_open(app) {
+    // Core's picker and download panel: Core asked for an answer or runs
+    // work the user waits on, so they sit above every other surface but
+    // the decision dialog.
+    if crate::core_ui::owns_input(app) {
         crate::core_ui::handle_action(ctx, app, action);
         return;
     }
@@ -3555,7 +3561,7 @@ pub fn bind_context_input(ctx: &Arc<Ctx>, app: &App) {
                             && ov.get_launcher_prefs_open()
                             && crate::launcher_prefs::focus(&ctx, &app, row) => {}
                     crate::PressOwner::CorePicker
-                        if !ov.get_dialog_open() && crate::core_ui::picker_open(&app) =>
+                        if !ov.get_dialog_open() && crate::core_ui::owns_input(&app) =>
                     {
                         crate::core_ui::focus(&ctx, &app, row);
                     }
