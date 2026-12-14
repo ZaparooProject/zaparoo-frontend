@@ -771,6 +771,10 @@ pub struct SettingsState {
     /// L and R do, `"image"` steps the detail pane through the game's images.
     #[serde(default = "default_list_left_right")]
     pub list_left_right: String,
+    /// Which side of the landscape detailed list the detail pane takes:
+    /// `"right"` (default) or `"left"`. A TATE list ignores it.
+    #[serde(default = "default_detail_pane_side")]
+    pub detail_pane_side: String,
     /// When true, flips which physical button accepts vs cancels at the
     /// key->action dispatch seam (see the frontend's `input.rs`),
     /// compensating for a misconfigured OK/Cancel swap in `Main_MiSTer`'s own
@@ -863,6 +867,7 @@ impl Default for SettingsState {
             show_original_filenames: false,
             show_tags: default_show_tags(),
             list_left_right: default_list_left_right(),
+            detail_pane_side: default_detail_pane_side(),
             swap_confirm_cancel: false,
             swap_options_view: false,
             region: default_region(),
@@ -962,6 +967,10 @@ fn default_show_tags() -> bool {
 
 fn default_list_left_right() -> String {
     "page".into()
+}
+
+fn default_detail_pane_side() -> String {
+    "right".into()
 }
 
 fn default_show_help_bar() -> bool {
@@ -1481,6 +1490,7 @@ mod tests {
                 show_original_filenames: true,
                 show_tags: false,
                 list_left_right: "image".into(),
+                detail_pane_side: "left".into(),
                 swap_confirm_cancel: true,
                 swap_options_view: true,
                 region: "us".into(),
@@ -1857,6 +1867,7 @@ resolution = "1920x1080"
         assert_eq!(state.settings.crt_h_size, 0);
         assert!(state.settings.show_tags);
         assert_eq!(state.settings.list_left_right, "page");
+        assert_eq!(state.settings.detail_pane_side, "right");
         assert!(state.settings.music_visualizer);
         assert_eq!(state.settings.music_visualizer_style, "bars");
     }

@@ -423,6 +423,9 @@ fn merge_config_settings(
     if let Some(v) = &c.list_left_right {
         s.list_left_right.clone_from(v);
     }
+    if let Some(v) = &c.detail_pane_side {
+        s.detail_pane_side.clone_from(v);
+    }
     if let Some(v) = &c.region {
         s.region.clone_from(v);
     }
@@ -600,6 +603,8 @@ fn seed_display_globals(
     ));
     app.global::<Shell>()
         .set_browse_list_only(persisted.settings.games_browse_layout == "list-only");
+    app.global::<Shell>()
+        .set_detail_pane_side(state_types::pane_side(&persisted.settings.detail_pane_side));
     app.global::<Shell>().set_systems_list_layout(matches!(
         persisted.settings.systems_browse_layout.as_str(),
         "list" | "list-only"
@@ -2896,6 +2901,7 @@ mod tests {
             show_original_filenames: true,
             show_tags: false,
             list_left_right: "image".to_string(),
+            detail_pane_side: "left".to_string(),
             swap_confirm_cancel: true,
             swap_options_view: true,
             region: "jp".to_string(),

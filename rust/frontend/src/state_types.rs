@@ -1,8 +1,18 @@
 //! Explicit text boundaries for UI enums. Disk/API vocabulary stays unchanged.
 
 use crate::{
-    ErrorKind, OnlineLinkPhase, Orientation, PairPhase, Screen, SettingsPage, VideoStandard,
+    ErrorKind, OnlineLinkPhase, Orientation, PairPhase, PaneSide, Screen, SettingsPage,
+    VideoStandard,
 };
+
+/// The detail pane side setting's token as the view's enum; anything
+/// unknown reads as the default side (`media_list::PaneSide::from_token`).
+pub fn pane_side(token: &str) -> PaneSide {
+    match zaparoo_app::media_list::PaneSide::from_token(token) {
+        zaparoo_app::media_list::PaneSide::Right => PaneSide::Right,
+        zaparoo_app::media_list::PaneSide::Left => PaneSide::Left,
+    }
+}
 
 macro_rules! tokens {
     ($ty:ident { $($variant:ident => $token:literal),+ $(,)? }) => {

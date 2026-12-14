@@ -10,7 +10,7 @@
 // these components carry almost no percentages of their own.
 
 import { Theme, Sizing, Motion, Layout, Backdrop } from "theme.slint";
-import { ContentState, StatusKind, HeaderPad, PadFill, HeaderLogo } from "state_types.slint";
+import { ContentState, StatusKind, HeaderPad, PadFill, HeaderLogo, PaneSide } from "state_types.slint";
 import { Labels } from "labels.slint";
 
 // Glyph provider implemented in Rust: the SVG sources under
@@ -1468,6 +1468,8 @@ export component StateCue inherits Rectangle {
 // bucket reads "0-9", three glyphs where every letter is one.
 export component FastScrollRail inherits Rectangle {
     in property <bool> shown: false;
+    // The screen edge the rail sits on; the bubble opens away from it.
+    in property <PaneSide> side: PaneSide.right;
     in property <[string]> letters: [];
     in property <int> current: -1;
     in property <string> letter: "";
@@ -1564,7 +1566,9 @@ export component FastScrollRail inherits Rectangle {
     // The bubble: the current letter at reading size, level with the
     // highlight and kept inside the rail's span.
     if root.has-letters && root.letter != "": Rectangle {
-        x: -root.bubble-width - Sizing.pct-h(1.5);
+        x: root.side == PaneSide.left
+            ? root.width + Sizing.pct-h(1.5)
+            : -root.bubble-width - Sizing.pct-h(1.5);
         y: Math.max(0px, Math.min(parent.height - root.bubble, root.mark-y + root.cell / 2 - root.bubble / 2));
         width: root.bubble-width;
         height: root.bubble;

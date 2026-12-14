@@ -8,8 +8,8 @@
 // logic; forward orchestration lives in the router.
 
 import { Theme, Backdrop, GlassCard, Sizing, Motion, Layout } from "theme.slint";
-import { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose } from "state_types.slint";
-export { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose }
+import { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide } from "state_types.slint";
+export { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide }
 import { FastScrollRail, GlyphSource, Brand, Buttons, HelpEntry, Status, HeaderBar, StatusLine, ProgressTrack, WaitCue, TopStatusStrip, FooterIndicator, ActiveLabel, HelpBar, SectionHeader, Divider, CheckBox, ScrollCue, ModalShell, QrPlate, StateCue } from "chrome.slint";
 import { GridCell, MarqueeCaption, PressableSurface, Tile, PagedGridView, PageStrip } from "tiles.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip, FocusCursor } from "focus.slint";
@@ -246,6 +246,7 @@ export global Shell {
     in-out property <bool> browse-list-only: false;
     in-out property <bool> systems-list-layout: false;
     in-out property <bool> systems-list-only: false;
+    in-out property <PaneSide> detail-pane-side: PaneSide.right;
     in-out property <bool> is-mister: false;
     in-out property <bool> crt-enabled: false;
     in-out property <VideoStandard> crt-standard: VideoStandard.ntsc;
@@ -1546,6 +1547,7 @@ component SystemsScreen inherits Rectangle {
     }
 
     if root.list-layout && !root.list-only && !root.gate-hide: BrowseListDetailView {
+        side: Shell.detail-pane-side;
         glass: Backdrop.glass;
         x: root.list-card-x;
         y: root.list-card-y;
@@ -3414,6 +3416,7 @@ component GamesScreen inherits Rectangle {
     }
 
     if root.list-layout && !root.list-only && !root.gate-hide: BrowseListDetailView {
+        side: Shell.detail-pane-side;
         glass: Backdrop.glass;
         x: root.list-card-x;
         y: root.list-card-y;
@@ -3536,11 +3539,17 @@ component GamesScreen inherits Rectangle {
     // Where a fast scroll is, on the right edge of the grid or list. Over
     // the HDMI list it sits inside the card, clear of its border by the
     // card's own padding: lined up with the border, a pixel of rounding
-    // reads as a near miss.
+    // reads as a near miss. A detailed list with its pane on the left
+    // takes the left edge, so the rail stays over the pane.
     property <bool> rail-in-card: root.list-layout && !Sizing.crt;
+    property <bool> rail-leading: root.list-layout && !root.list-only && !Layout.list-vertical
+        && Shell.detail-pane-side == PaneSide.left;
+    property <length> rail-edge: Sizing.crt ? Layout.card-side-margin
+        : root.rail-in-card ? root.list-card-x + (root.rail-leading ? Layout.card-padding-left : Layout.card-padding-right)
+        : Sizing.pct-w(1);
     FastScrollRail {
-        x: root.width - self.width - (Sizing.crt ? Layout.card-side-margin
-            : root.rail-in-card ? root.list-card-x + Layout.card-padding-right : Sizing.pct-w(1));
+        side: root.rail-leading ? PaneSide.left : PaneSide.right;
+        x: root.rail-leading ? root.rail-edge : root.width - self.width - root.rail-edge;
         y: root.list-layout ? root.list-card-y + (root.rail-in-card ? Layout.card-padding-top : 0px) : GamesView.grid-y;
         height: root.list-layout
             ? root.list-card-h - (root.rail-in-card ? Layout.card-padding-top + Layout.card-padding-bottom : 0px)

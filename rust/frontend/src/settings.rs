@@ -169,6 +169,7 @@ fn current_value(ctx: &Ctx, id: &str) -> String {
         "colorIntensity" => s.color_intensity.clone(),
         "mediaImageType" => s.media_image_type.clone(),
         "listLeftRight" => s.list_left_right.clone(),
+        "detailPaneSide" => s.detail_pane_side.clone(),
         "gameBackground" => s.game_background.clone(),
         "backgroundListStyle" => s.background_list_style.clone(),
         "backgroundBlur" => s.background_blur.to_string(),
@@ -1701,6 +1702,7 @@ pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
             "colorIntensity" => s.color_intensity = value.to_string(),
             "mediaImageType" => s.media_image_type = value.to_string(),
             "listLeftRight" => s.list_left_right = value.to_string(),
+            "detailPaneSide" => s.detail_pane_side = value.to_string(),
             "language" => {
                 s.language = value.to_string();
                 crate::apply_language(value);
@@ -1787,6 +1789,10 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
             reseat_to(ctx, app, id);
         }
         "listLeftRight" => crate::games::reproject(ctx, app),
+        "detailPaneSide" => {
+            app.global::<crate::Shell>()
+                .set_detail_pane_side(crate::state_types::pane_side(value));
+        }
         "headerLogo" => {
             apply_header_logo(ctx, app);
             // The image row comes and goes with a custom logo.
@@ -1851,6 +1857,7 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
         show_original_filenames: s.show_original_filenames,
         show_tags: s.show_tags,
         list_left_right: &s.list_left_right,
+        detail_pane_side: &s.detail_pane_side,
         swap_confirm_cancel: s.swap_confirm_cancel,
         swap_options_view: s.swap_options_view,
         region: &s.region,

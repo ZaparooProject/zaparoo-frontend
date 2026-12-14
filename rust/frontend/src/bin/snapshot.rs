@@ -47,8 +47,8 @@ mod generated {
 use generated::{
     ActionStatus, AppCue, ControlKind, DeviceValue, DialogButton, DialogKind, DisabledReason,
     ErrorKind, GamesMode, HeaderLogo, LogPhase, OnlineLinkPhase, Orientation, PairFailure,
-    PairPhase, RowKind, ScopeKind, Screen, SettingsPage, SetupKind, SetupPicker, StatusKind,
-    SystemsMode, VideoStandard,
+    PairPhase, PaneSide, RowKind, ScopeKind, Screen, SettingsPage, SetupKind, SetupPicker,
+    StatusKind, SystemsMode, VideoStandard,
 };
 use generated::{
     App, Backdrop, Brand, GlyphSource, GridCell, LetterBucket, MenuEntry, Sizing, Theme,
@@ -213,6 +213,10 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     shell.set_systems_list_layout(list);
     // `…-textlist` screens: the list with no detail pane.
     shell.set_browse_list_only(screen.contains("textlist"));
+    shell.set_detail_pane_side(match detail_side() {
+        zaparoo_app::media_list::PaneSide::Right => PaneSide::Right,
+        zaparoo_app::media_list::PaneSide::Left => PaneSide::Left,
+    });
     shell.set_crt_enabled(crt);
     shell.set_is_mister(crt);
     let rotation = if ccw {
@@ -2649,6 +2653,7 @@ fn fixture_game_picker(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen:
         rotated,
         0,
         zaparoo_app::media_list::list_visible_rows(crt, rotated),
+        zaparoo_app::media_list::PaneSide::Right,
     );
     let view = app.global::<GamePickerView>();
     let search = screen.contains("search");
@@ -2764,6 +2769,7 @@ fn fixture_profile_picker(app: &App, scene_w: f64, scene_h: f64, crt: bool) {
         rotated,
         0,
         zaparoo_app::media_list::list_visible_rows(crt, rotated),
+        zaparoo_app::media_list::PaneSide::Right,
     );
     let view = app.global::<ProfilePickerView>();
     view.set_card_x(g.card_x as f32);
@@ -3640,8 +3646,17 @@ fn list_geometry(
             target_rows,
             min_row_height: inputs.pct_h(3.0),
             default_row_height: inputs.pct_h(6.0),
+            detail_side: detail_side(),
         },
     ))
+}
+
+/// `ZAPAROO_SNAPSHOT_DETAIL_SIDE=left` renders the detailed lists with
+/// the detail pane on the left.
+fn detail_side() -> zaparoo_app::media_list::PaneSide {
+    zaparoo_app::media_list::PaneSide::from_token(
+        &std::env::var("ZAPAROO_SNAPSHOT_DETAIL_SIDE").unwrap_or_default(),
+    )
 }
 
 /// The Controllers page's own view: its layout from the rule the driver

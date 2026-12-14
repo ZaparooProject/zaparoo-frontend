@@ -934,24 +934,42 @@ fn page_size(ctx: &Ctx, app: &App, shared: &Shared) -> u32 {
 fn list_geometry(ctx: &Ctx, app: &App, shared: &Shared) -> rules::ListGeometry {
     let inputs = crate::router::output_scene(app).inputs();
     let derived = zaparoo_app::sizing::derive(&inputs);
-    list_geometry_for(
+    rules::scene_list_geometry(
         &inputs,
         rotated(shared),
         crate::page_bar::games_row_block(shared.games.mode, &derived),
         list_target_rows(ctx, shared),
+        pane_side(shared),
     )
+}
+
+/// The detail pane's side for the list geometry. The text-only list has no
+/// pane and fills the card, so its rows (and the context anchor built on
+/// `list_x`) start at the card's edge whatever the setting says.
+fn pane_side(shared: &Shared) -> rules::PaneSide {
+    if list_only_layout(shared) {
+        rules::PaneSide::Right
+    } else {
+        rules::PaneSide::from_token(&shared.persist.settings.detail_pane_side)
+    }
 }
 
 /// The games list profile's card for `inputs`, below a Menu chip band of
 /// `row_block` (zero for a screen without chips). The file browser's list
-/// shares it.
+/// shares it, with the detail pane on its default side.
 pub(crate) fn list_geometry_for(
     inputs: &zaparoo_app::sizing::Inputs,
     rotated: bool,
     row_block: i32,
     target_rows: usize,
 ) -> rules::ListGeometry {
-    rules::scene_list_geometry(inputs, rotated, row_block, target_rows)
+    rules::scene_list_geometry(
+        inputs,
+        rotated,
+        row_block,
+        target_rows,
+        rules::PaneSide::Right,
+    )
 }
 
 /// The Core sort for the list on screen.

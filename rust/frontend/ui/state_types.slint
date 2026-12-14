@@ -167,6 +167,9 @@ export enum StatusKind {
     scan-blank, scan-failed, profile-data-failed,
 }
 export enum Orientation { horizontal, cw, ccw }
+// The detailed list's detail pane side (Settings > Browsing). A stacked
+// TATE list keeps its pane below the rows whatever this says.
+export enum PaneSide { right, left }
 export enum VideoStandard { ntsc, pal }
 export enum DialogKind { none, quit-confirm, quit-blocked, restart-setting, notice, core-version, first-run, action-error, unlink-online, restore-online-backup, delete-local-backup, update-stop, ra-log-out, delete-deck, forget-controller, core-confirm, logo-support, revoke-device, delete-profile, delete-mapping, blank-token }
 export enum DialogButton { ok, yes, no, retry, cancel, i-understand, start-media-update, link-account, write-game, choose-game }
