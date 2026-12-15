@@ -466,6 +466,17 @@ struct Here {
     name: String,
 }
 
+/// Whether the list's open group, if any, is one a search can carry.
+/// Unknown is games missing a tag, which a search cannot ask for, so
+/// Search here is not offered there.
+pub(crate) fn group_searchable(shared: &Shared) -> bool {
+    shared
+        .games
+        .list_group
+        .as_ref()
+        .is_none_or(|group| group.untagged().is_empty())
+}
+
 fn here(shared: &Shared, screen: crate::Screen) -> Option<Here> {
     use crate::{GamesMode, Screen, SystemsMode};
     let games = &shared.games;
@@ -490,22 +501,23 @@ fn here(shared: &Shared, screen: crate::Screen) -> Option<Here> {
                 ..Here::default()
             })
         }
-        Screen::Favorites if games.mode == GamesMode::Favorites => Some(Here {
-            scope: Scope::List(crate::user_lists::active(shared)),
-            systems: Some(games.list_system.trim())
-                .filter(|id| !id.is_empty())
-                .map(str::to_string)
-                .into_iter()
-                .collect(),
-            // A group's games keep its filter. Unknown has none a search
-            // can carry, so it searches the whole list.
-            tags: games
-                .list_group
-                .as_ref()
-                .map(|group| group.tags.clone())
-                .unwrap_or_default(),
-            ..Here::default()
-        }),
+        Screen::Favorites if games.mode == GamesMode::Favorites && group_searchable(shared) => {
+            Some(Here {
+                scope: Scope::List(crate::user_lists::active(shared)),
+                systems: Some(games.list_system.trim())
+                    .filter(|id| !id.is_empty())
+                    .map(str::to_string)
+                    .into_iter()
+                    .collect(),
+                // A group's games keep its filter.
+                tags: games
+                    .list_group
+                    .as_ref()
+                    .map(|group| group.tags.clone())
+                    .unwrap_or_default(),
+                ..Here::default()
+            })
+        }
         Screen::Systems if shared.systems_model.mode == SystemsMode::Category => {
             let systems: Vec<String> = shared
                 .systems_model

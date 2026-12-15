@@ -832,6 +832,8 @@ mod tests {
 
     #[test]
     fn scoped_media_tags_count_the_matching_games_and_the_untagged() {
+        // Every call counts hidden games too, so a test hiding a favorite
+        // at the same time cannot change these totals.
         let req = |params: &str| {
             parse(&dispatch(&format!(
                 r#"{{"jsonrpc":"2.0","id":"1","method":"media.tags","params":{params}}}"#
@@ -843,7 +845,8 @@ mod tests {
             )));
             resp["result"]["results"].as_array().expect("results").len()
         };
-        let scoped = req(r#"{"tags":["user:favorite"],"types":["publisher"]}"#);
+        let scoped =
+            req(r#"{"tags":["user:favorite"],"types":["publisher"],"includeHidden":true}"#);
         let tags = scoped["result"]["tags"].as_array().expect("tags");
         assert!(!tags.is_empty());
         assert!(tags.iter().all(|t| t["type"] == "publisher"));
@@ -854,10 +857,11 @@ mod tests {
         assert!(unknown > 0);
         // One publisher per game at most, so the groups and Unknown cover
         // every favorite exactly once.
-        let favorites = search_total(r#"{"tags":["user:favorite"],"maxResults":1000}"#);
+        let favorites =
+            search_total(r#"{"tags":["user:favorite"],"maxResults":1000,"includeHidden":true}"#);
         assert_eq!(usize::try_from(counted + unknown).ok(), Some(favorites));
         let unknown_games = search_total(
-            r#"{"tags":["user:favorite"],"untagged":["publisher"],"maxResults":1000}"#,
+            r#"{"tags":["user:favorite"],"untagged":["publisher"],"maxResults":1000,"includeHidden":true}"#,
         );
         assert_eq!(u64::try_from(unknown_games).ok(), Some(unknown));
     }
@@ -869,8 +873,10 @@ mod tests {
                 r#"{{"jsonrpc":"2.0","id":"1","method":"media.tags","params":{params}}}"#
             )))
         };
-        let flat = req(r#"{"tags":["user:favorite"],"types":["genre"]}"#);
-        let rolled = req(r#"{"tags":["user:favorite"],"types":["genre"],"rollup":true}"#);
+        let flat = req(r#"{"tags":["user:favorite"],"types":["genre"],"includeHidden":true}"#);
+        let rolled = req(
+            r#"{"tags":["user:favorite"],"types":["genre"],"rollup":true,"includeHidden":true}"#,
+        );
         let count = |resp: &Value, value: &str| {
             resp["result"]["tags"]
                 .as_array()

@@ -9257,6 +9257,41 @@ fn search_here_on_a_category_searches_its_systems_and_back_returns() {
 }
 
 #[test]
+fn search_here_is_not_offered_in_a_lists_unknown_group() {
+    use zaparoo_app::list_groups::{self as groups, GroupKey};
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let shell = app.global::<Shell>();
+    let overlays = app.global::<crate::Overlays>();
+    let menu_rows = || {
+        crate::router::open_favorites_page_menu(&ctx, &app);
+        let rows: Vec<String> = overlays
+            .get_list_entries()
+            .iter()
+            .map(|row| row.id.to_string())
+            .collect();
+        crate::router::handle_action(&ctx, &app, "cancel");
+        rows
+    };
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.games.mode = GamesMode::Favorites;
+        shared.games.list_group = Some(groups::stand_in(GroupKey::unknown("publisher")));
+        shared.persist.active_screen = "favorites".into();
+    }
+    shell.set_active_screen(Screen::Favorites);
+    assert!(!menu_rows().iter().any(|id| id == "search_here"));
+    crate::search::enter_scoped(&ctx, &app);
+    assert_eq!(shell.get_active_screen(), Screen::Favorites);
+
+    // A named group's games keep it.
+    crate::router::lock(&ctx.shared).games.list_group =
+        Some(groups::stand_in(GroupKey::value("publisher", "capcom")));
+    assert!(menu_rows().iter().any(|id| id == "search_here"));
+}
+
+#[test]
 fn search_here_on_favorites_keeps_the_favorite_tag_and_back_returns() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, _window) = boot();
@@ -12903,6 +12938,14 @@ fn group_by_keeps_its_list_up_until_the_other_screen_is_ready() {
     assert!(!shell.get_transitioning());
     assert!(!overlays.get_list_open());
     assert_eq!(shell.get_active_screen(), Screen::FavoriteSystems);
+    assert_eq!(
+        crate::router::lock(&ctx.shared)
+            .persist
+            .settings
+            .favorites_grouping,
+        "system",
+        "and the grouping the screen still shows"
+    );
 }
 
 #[test]

@@ -180,9 +180,13 @@ impl Group {
     }
 }
 
-/// The most tags one group's filter sends. Core takes 50 per search; the
-/// rest leaves room for the list's own tag and the vertical filter.
-pub const MAX_GROUP_TAGS: usize = 40;
+/// The most tags one search takes in Core.
+const CORE_MAX_TAGS: usize = 50;
+
+/// The most tags one group's filter sends: Core's limit less the list's own
+/// tag and the vertical filter. Genre's largest parent (sports, with 44
+/// subgenres) fits whole.
+pub const MAX_GROUP_TAGS: usize = CORE_MAX_TAGS - 1 - crate::tate::VERTICAL_TAGS.len();
 
 /// A value's first segment, the group it rolls up into.
 fn parent(value: &str) -> &str {
@@ -562,6 +566,20 @@ mod tests {
         let many: Vec<String> = (0..60).map(|n| format!("action:sub{n}")).collect();
         let groups = build(ListGrouping::Genre, &[counted("action", 60)], &many, 0);
         assert_eq!(groups[0].tags.len(), MAX_GROUP_TAGS);
+    }
+
+    #[test]
+    fn the_largest_genre_filters_whole_with_the_list_and_vertical_tags() {
+        let sports: Vec<String> = (0..44).map(|n| format!("sports:sub{n}")).collect();
+        let groups = build(ListGrouping::Genre, &[counted("sports", 44)], &sports, 0);
+        assert_eq!(groups[0].tags.len(), 45);
+        let request = crate::tate::with_vertical(
+            std::iter::once("user:favorite".to_string())
+                .chain(groups[0].tags.clone())
+                .collect(),
+            true,
+        );
+        assert!(request.len() <= CORE_MAX_TAGS, "{}", request.len());
     }
 
     #[test]

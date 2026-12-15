@@ -1892,39 +1892,11 @@ pub fn media_tags_response(params: &Value) -> Result<Value, String> {
     } else {
         games
     };
-    let mut counts: std::collections::BTreeMap<(String, String), u64> =
-        std::collections::BTreeMap::new();
+    let counts = tag_counts(&games, &types, rollup);
     let mut missing: std::collections::BTreeMap<String, u64> =
         types.iter().map(|kind| ((*kind).to_string(), 0)).collect();
-    for game in &games {
-        let tags = game
-            .get("tags")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default();
-        let mut seen = std::collections::BTreeSet::new();
-        for tag in &tags {
-            let (Some(tag_type), Some(value)) = (
-                tag.get("type").and_then(Value::as_str),
-                tag.get("tag").and_then(Value::as_str),
-            ) else {
-                continue;
-            };
-            if !types.is_empty() && !types.contains(&tag_type) {
-                continue;
-            }
-            let value = if rollup {
-                value.split_once(':').map_or(value, |(head, _)| head)
-            } else {
-                value
-            };
-            if seen.insert((tag_type.to_string(), value.to_string())) {
-                *counts
-                    .entry((tag_type.to_string(), value.to_string()))
-                    .or_default() += 1;
-            }
-        }
-        if scoped {
+    if scoped {
+        for game in &games {
             for (kind, count) in &mut missing {
                 if !game_has_type(game, kind) {
                     *count += 1;
@@ -1956,6 +1928,48 @@ pub fn media_tags_response(params: &Value) -> Result<Value, String> {
         response["untagged"] = json!(missing);
     }
     Ok(response)
+}
+
+/// How many games carry each (type, value), each game counted once per
+/// value; `types` keeps only those types when not empty. `rollup` counts a
+/// nested value under its first segment, so a game tagged with a parent
+/// and its child counts once under the parent.
+fn tag_counts(
+    games: &[Value],
+    types: &[&str],
+    rollup: bool,
+) -> std::collections::BTreeMap<(String, String), u64> {
+    let mut counts = std::collections::BTreeMap::new();
+    for game in games {
+        let mut seen = std::collections::BTreeSet::new();
+        for tag in game
+            .get("tags")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            let (Some(tag_type), Some(value)) = (
+                tag.get("type").and_then(Value::as_str),
+                tag.get("tag").and_then(Value::as_str),
+            ) else {
+                continue;
+            };
+            if !types.is_empty() && !types.contains(&tag_type) {
+                continue;
+            }
+            let value = if rollup {
+                value.split_once(':').map_or(value, |(head, _)| head)
+            } else {
+                value
+            };
+            if seen.insert((tag_type.to_string(), value.to_string())) {
+                *counts
+                    .entry((tag_type.to_string(), value.to_string()))
+                    .or_default() += 1;
+            }
+        }
+    }
+    counts
 }
 
 // Synthesize disambiguating tags for a handful of mock entries so the
@@ -2275,6 +2289,31 @@ pub fn media_image_response(params: &Value) -> Result<Value, String> {
 #[allow(clippy::expect_used, reason = "tests fail fast on malformed fixtures")]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rolled_up_counts_take_a_game_with_parent_and_child_once() {
+        let games = [
+            json!({ "tags": [
+                { "type": "genre", "tag": "action" },
+                { "type": "genre", "tag": "action:platformer" },
+                { "type": "publisher", "tag": "capcom" },
+            ] }),
+            json!({ "tags": [{ "type": "genre", "tag": "action:platformer" }] }),
+        ];
+        let count = |counts: &std::collections::BTreeMap<(String, String), u64>, value: &str| {
+            counts
+                .get(&("genre".to_string(), value.to_string()))
+                .copied()
+                .unwrap_or(0)
+        };
+        let flat = tag_counts(&games, &["genre"], false);
+        assert_eq!(count(&flat, "action"), 1);
+        assert_eq!(count(&flat, "action:platformer"), 2);
+        assert_eq!(flat.len(), 2, "types keeps genre only: {flat:?}");
+        let rolled = tag_counts(&games, &["genre"], true);
+        assert_eq!(count(&rolled, "action"), 2);
+        assert_eq!(count(&rolled, "action:platformer"), 0);
+    }
 
     #[test]
     fn empty_mock_catalog_grows_before_indexing_finishes() {

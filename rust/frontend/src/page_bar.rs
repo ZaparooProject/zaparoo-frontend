@@ -209,8 +209,11 @@ fn entries(surface: Surface, shared: &Shared) -> Vec<crate::MenuEntry> {
     rules::chips(surface)
         .iter()
         // A group ZapScript cannot name has no random game to launch.
-        .filter(|&&chip| {
-            chip != Chip::RandomFavorite || crate::router::random_list_text(shared).is_some()
+        .filter(|&&chip| match chip {
+            Chip::RandomFavorite => crate::router::random_list_text(shared).is_some(),
+            // Unknown's games cannot be searched for.
+            Chip::SearchHere => crate::search::group_searchable(shared),
+            _ => true,
         })
         .map(|&chip| entry(chip, surface, shared))
         .collect()

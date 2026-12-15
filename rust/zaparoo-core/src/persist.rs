@@ -1471,9 +1471,15 @@ mod tests {
                 },
                 play_later: UserListState {
                     list_top: Some(7),
+                    group: "untagged:publisher".into(),
+                    groups_list_top: Some(3),
                     ..UserListState::default()
                 },
-                disliked: UserListState::default(),
+                disliked: UserListState {
+                    group: "year:1991".into(),
+                    groups_list_top: Some(0),
+                    ..UserListState::default()
+                },
             },
             search: SearchState {
                 query: "mario".into(),

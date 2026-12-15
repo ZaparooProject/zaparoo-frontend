@@ -1982,6 +1982,7 @@ fn enter_flat(ctx: &Ctx, app: &App, mode: GamesMode, flip: bool) {
             UserListArgs::new(user_list, page_size, sort, scope),
             vertical,
             grouped,
+            list,
         ),
         GamesMode::ListGroups => {
             fill_list_groups(ctx, app, (ticket, flip), user_list, vertical, grouped);
@@ -2094,8 +2095,9 @@ fn search_page(result: &MediaSearchResult) -> Page {
 }
 
 /// Fill a list's games, or one group's: the group's tags (or the tag types
-/// it lacks) narrow the list. A restored group of a rolled-up value has no
-/// subvalues yet, so Core names them before the games are asked for.
+/// it lacks) narrow the list. A restored group is known by its key alone,
+/// so Core names it (and a rolled-up value's subvalues) before the games
+/// are asked for; a group that is gone lands on the groups screen instead.
 fn fill_list_games(
     ctx: &Ctx,
     app: &App,
@@ -2103,6 +2105,7 @@ fn fill_list_games(
     base: UserListArgs,
     vertical: bool,
     grouped: Grouped,
+    list: Flag,
 ) {
     let (ticket, flip) = fill;
     let games = move |group: Option<&Group>| {
@@ -2116,31 +2119,39 @@ fn fill_list_games(
         }
     };
     let group = match grouped.group {
-        Some(group) if group.count == 0 && grouped.grouping.rolls_up() => group,
+        Some(group) if group.count == 0 => group,
         group => {
             fill_from::<MediaUserListEndpoint>(ctx, app, games(group.as_ref()), fill, search_page);
             return;
         }
     };
+    let grouping = grouped.grouping;
     let lookup = ListGroupsArgs {
         list: games(None).list,
         tag_type: group.key.kind().to_string(),
-        rollup: true,
+        rollup: grouping.rolls_up(),
         tags: crate::tate::request_tags(Vec::new(), vertical),
     };
-    let grouping = grouped.grouping;
     let task = settled::<ListGroupsEndpoint>(ctx, app, lookup, move |ctx, app, found| {
+        let found = match found {
+            Ok(result) => groups_from(grouping, &result)
+                .into_iter()
+                .find(|candidate| candidate.key == group.key),
+            Err(message) => {
+                show_error(ctx, app, ticket, &message, flip);
+                return;
+            }
+        };
         let group = {
             let mut shared = lock(&ctx.shared);
             if shared.games.ticket != ticket {
                 return;
             }
-            let found = found.ok().and_then(|result| {
-                groups_from(grouping, &result)
-                    .into_iter()
-                    .find(|candidate| candidate.key == group.key)
-            });
-            let group = found.unwrap_or(group);
+            let Some(group) = found else {
+                drop(shared);
+                enter_list_groups(ctx, app, list, EntryMode::Restore);
+                return;
+            };
             shared.games.list_group = Some(group.clone());
             group
         };
@@ -2211,7 +2222,9 @@ fn fill_top_played_groups(ctx: &Ctx, app: &App, fill: (u64, bool), grouped: Grou
     lock(&ctx.shared).games.fill_task.replace(task);
 }
 
-/// Fill one Top played group: the entries that fall in it.
+/// Fill one Top played group: the entries that fall in it. A restored
+/// group is known by its key alone, so it takes its name from the entries;
+/// a group that is gone lands on the groups screen instead.
 fn fill_top_played_group(ctx: &Ctx, app: &App, fill: (u64, bool), grouped: Grouped) {
     let (ticket, flip) = fill;
     let grouping = grouped.grouping;
@@ -2222,6 +2235,21 @@ fn fill_top_played_group(ctx: &Ctx, app: &App, fill: (u64, bool), grouped: Group
         settled::<MediaHistoryTopEndpoint>(ctx, app, TopArgs::new(""), move |ctx, app, result| {
             match result {
                 Ok(result) => {
+                    let found = groups::groups_of(grouping, result.entries.iter().map(top_tags))
+                        .into_iter()
+                        .find(|candidate| candidate.key == key);
+                    {
+                        let mut shared = lock(&ctx.shared);
+                        if shared.games.ticket != ticket {
+                            return;
+                        }
+                        let Some(group) = found else {
+                            drop(shared);
+                            enter_top_played_groups(ctx, app, EntryMode::Restore);
+                            return;
+                        };
+                        shared.games.list_group = Some(group);
+                    }
                     let rows = result
                         .entries
                         .iter()

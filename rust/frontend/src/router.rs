@@ -2812,7 +2812,13 @@ pub(crate) fn open_favorites_page_menu(ctx: &Ctx, app: &App) {
             crate::page_bar::favorites_grouping_label(&shared),
         )
     };
-    let random = random_list_text(&lock(&ctx.shared)).is_some();
+    let (random, searchable) = {
+        let shared = lock(&ctx.shared);
+        (
+            random_list_text(&shared).is_some(),
+            crate::search::group_searchable(&shared),
+        )
+    };
     let mut entries = vec![
         menu_row_keyed("favorites_sort", "favorites_sort", sort),
         menu_row_keyed("favorites_grouping", "favorites_grouping", grouping),
@@ -2820,7 +2826,10 @@ pub(crate) fn open_favorites_page_menu(ctx: &Ctx, app: &App) {
     if random {
         entries.push(menu_row("launch_random_favorite"));
     }
-    entries.extend([menu_row("search_here"), menu_row("back_to_hub")]);
+    if searchable {
+        entries.push(menu_row("search_here"));
+    }
+    entries.push(menu_row("back_to_hub"));
     present_list(
         ctx,
         app,
@@ -2961,17 +2970,19 @@ fn top_played_grouping_picked(ctx: &Ctx, app: &App, id: &str) {
     };
     let value = grouping.token();
     let unchanged = {
+        let shared = lock(&ctx.shared);
+        zaparoo_app::top_played::grouping(&shared.persist.top_played.grouping) == grouping
+    };
+    if !unchanged {
+        // Staged before the change, so Cancel puts the old grouping back.
+        crate::navigation::stage(ctx, app);
         let mut shared = lock(&ctx.shared);
         let top = &mut shared.persist.top_played;
-        let unchanged = zaparoo_app::top_played::grouping(&top.grouping) == grouping;
         value.clone_into(&mut top.grouping);
-        if !unchanged {
-            // A group of another grouping means nothing in this one.
-            top.group.clear();
-            top.groups_list_top = None;
-        }
-        unchanged
-    };
+        // A group of another grouping means nothing in this one.
+        top.group.clear();
+        top.groups_list_top = None;
+    }
     // Saved even when unchanged, so picking it again retries a failed
     // write; an identical file is left alone.
     save_list_view(ctx, app, "top_played_grouping", value);
@@ -3002,21 +3013,21 @@ fn favorites_grouping_picked(ctx: &Ctx, app: &App, id: &str) {
     else {
         return;
     };
-    let list = {
-        let mut shared = lock(&ctx.shared);
+    let (list, unchanged) = {
+        let shared = lock(&ctx.shared);
         let list = crate::user_lists::active(&shared);
-        if !crate::user_lists::set_grouping(&mut shared, list, grouping) {
-            drop(shared);
-            // Picking it again retries a failed write.
-            save_stored_view(ctx, app, list);
-            return;
-        }
-        list
+        (list, crate::user_lists::grouping(&shared, list) == grouping)
     };
-    if list == Flag::Favorite {
-        crate::settings::save(ctx, app);
-    } else {
-        save_stored_view(ctx, app, list);
+    if !unchanged {
+        // Staged before the change, so Cancel puts the old grouping back.
+        crate::navigation::stage(ctx, app);
+        crate::user_lists::set_grouping(&mut lock(&ctx.shared), list, grouping);
+    }
+    // Saved even when unchanged, so picking it again retries a failed
+    // write.
+    save_list_grouping(ctx, app, list);
+    if unchanged {
+        return;
     }
     match grouping {
         ListGrouping::System => crate::systems::enter_list(ctx, app, list, EntryMode::Restore),
@@ -3081,6 +3092,46 @@ fn favorites_sort_picked(ctx: &Ctx, app: &App, id: &str) {
 /// Write a list's order and grouping to `frontend.toml`, where they
 /// survive a power cycle on `MiSTer` (its state file is in `/tmp`).
 /// Nothing for Favorites, whose keys are saved by their own paths.
+/// Write a list's grouping to the config: Favorites' with the settings,
+/// the other lists' with their view.
+fn save_list_grouping(ctx: &Ctx, app: &App, list: Flag) {
+    if list == Flag::Favorite {
+        crate::settings::save(ctx, app);
+    } else {
+        save_stored_view(ctx, app, list);
+    }
+}
+
+/// After Cancel put the source's state back, write again each list view
+/// the cancelled route had already saved, so the config keeps what the
+/// screen shows.
+pub(crate) fn restore_list_views(ctx: &Ctx, app: &App, discarded: &PersistedState) {
+    let (top, lists) = {
+        let shared = lock(&ctx.shared);
+        let persist = &shared.persist;
+        let top = (persist.top_played.grouping != discarded.top_played.grouping)
+            .then(|| persist.top_played.grouping.clone());
+        let lists: Vec<Flag> = [Flag::Favorite, Flag::Like, Flag::Dislike, Flag::PlayLater]
+            .into_iter()
+            .filter(|&list| {
+                if list == Flag::Favorite {
+                    persist.settings.favorites_grouping != discarded.settings.favorites_grouping
+                } else {
+                    crate::user_lists::stored_view(persist, list)
+                        != crate::user_lists::stored_view(discarded, list)
+                }
+            })
+            .collect();
+        (top, lists)
+    };
+    if let Some(top) = top {
+        save_list_view(ctx, app, "top_played_grouping", &top);
+    }
+    for list in lists {
+        save_list_grouping(ctx, app, list);
+    }
+}
+
 fn save_stored_view(ctx: &Ctx, app: &App, list: Flag) {
     let Some((sort_key, grouping_key)) = crate::user_lists::config_keys(list) else {
         return;
