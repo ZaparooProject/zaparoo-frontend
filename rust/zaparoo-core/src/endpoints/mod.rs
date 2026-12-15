@@ -9,6 +9,7 @@
 pub mod catalog;
 pub mod decks;
 pub mod launchers;
+pub mod list_groups;
 pub mod media_browse;
 pub mod media_history;
 pub mod media_history_top;

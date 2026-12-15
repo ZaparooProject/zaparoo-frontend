@@ -98,6 +98,10 @@ pub struct MediaSearchParams {
     /// counted them. Core ignores `query`, `systems` and `letter` here.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title_id: Option<i64>,
+    /// Limit results to media carrying no tag of each of these types, at
+    /// media or title level (a list's Unknown group). Combines with `tags`.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub untagged: Vec<String>,
 }
 
 /// Image types Core's `media.image` endpoint can actually serve.
@@ -132,18 +136,38 @@ pub struct TagInfo {
 }
 
 /// Parameters for `media.tags`: the tags available for filtering, scoped to
-/// the given systems (all systems when empty).
+/// the given systems (all systems when empty). With `tags` or `untagged`
+/// set, the tags of the media those filters match, each counted once per
+/// game.
 #[derive(Debug, Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MediaTagsParams {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub systems: Vec<String>,
+    /// The media to list the tags of, as a `media.search` tag filter.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    /// The media carrying no tag of each of these types.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub untagged: Vec<String>,
+    /// Only tags of these types, and for a scoped call, how many matched
+    /// media carry none of each (`MediaTagsResult::untagged`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub types: Vec<String>,
+    /// Count each value under its first segment (`action:platformer`
+    /// under `action`). Scoped calls only.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub rollup: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct MediaTagsResult {
     #[serde(default)]
     pub tags: Vec<TagInfo>,
+    /// On a scoped call naming `types`: per type, how many matched media
+    /// carry no tag of it.
+    #[serde(default)]
+    pub untagged: HashMap<String, i64>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -2825,10 +2849,18 @@ mod tests {
             include_hidden: Some(true),
             group_by: Some("title".into()),
             title_id: Some(42),
+            untagged: vec!["genre".into()],
         };
         let json = serde_json::to_value(&params).expect("serialise");
         let object = json.as_object().expect("object");
         assert_eq!(object.get("query").and_then(|v| v.as_str()), Some("mario"));
+        assert_eq!(
+            object
+                .get("untagged")
+                .and_then(|v| v.as_array())
+                .map(Vec::len),
+            Some(1)
+        );
         assert_eq!(
             object
                 .get("includeHidden")

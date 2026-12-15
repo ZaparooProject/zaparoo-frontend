@@ -29,6 +29,8 @@ export struct InfoLineData {
     hidden: bool,
     // A deck's item count, shown dim where a game's tags go; -1 for none.
     item-count: int,
+    // A group's game count, shown the same way; -1 for none.
+    game-count: int,
     // Why a recommended game is there, shown dim where its tags go, and
     // the game it is most like.
     pick: PickSignal,
@@ -37,10 +39,11 @@ export struct InfoLineData {
 }
 
 export global InfoLabels {
-    // The dim text at the end of the line: a deck's item count, or the
-    // game's tags.
+    // The dim text at the end of the line: a deck's item count, a group's
+    // game count, or the game's tags.
     public pure function trailing(info: InfoLineData) -> string {
         if (info.item-count >= 0) { return @tr("{n} item" | "{n} items" % info.item-count); }
+        if (info.game-count >= 0) { return @tr("{n} game" | "{n} games" % info.game-count); }
         if (info.pick != PickSignal.none) { return Labels.pick(info.pick, info.seed); }
         return info.tags;
     }

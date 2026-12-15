@@ -1692,8 +1692,9 @@ fn bind_collection_changes(ctx: &Arc<Ctx>, app: &App, client: &Arc<Client>) {
     use zaparoo_core::store::Tag;
 
     // The cached results that carry a game's collection tags.
-    const COLLECTION_KINDS: [&str; 6] = [
+    const COLLECTION_KINDS: [&str; 7] = [
         "MediaUserList",
+        "ListGroups",
         "SystemsUserList",
         "SystemsTagged",
         "MediaSearch",
@@ -2450,6 +2451,8 @@ fn restores_screen(active_screen: &str) -> bool {
             | "deck"
             | "top-played"
             | "top-played-systems"
+            | "list-groups"
+            | "top-played-groups"
             | "recommended"
             | "search"
             | "search-results"
@@ -2467,8 +2470,8 @@ fn boot_curtain_for(active_screen: &str, has_saved_state: bool) -> bool {
     match active_screen {
         "settings" | "about" | "credits" => false,
         "systems" | "favorite-systems" | "games" | "favorites" | "recents" | "decks" | "deck"
-        | "top-played" | "top-played-systems" | "recommended" | "search" | "search-results"
-        | "rename" | "file-browser" | "music" => true,
+        | "top-played" | "top-played-systems" | "list-groups" | "top-played-groups"
+        | "recommended" | "search" | "search-results" | "rename" | "file-browser" | "music" => true,
         _ => has_saved_state,
     }
 }
@@ -2556,6 +2559,16 @@ fn restore_collection(ctx: &Ctx, app: &App, target: &str) {
     match target {
         "decks" => decks::enter(ctx, app, EntryMode::Restore),
         "top-played" => games::enter_top_played(ctx, app, EntryMode::Restore),
+        // Grouped by a tag no longer (the config changed): the list.
+        "top-played-groups" => {
+            let grouping =
+                zaparoo_app::top_played::grouping(&lock(&ctx.shared).persist.top_played.grouping);
+            if grouping.by_tag() {
+                games::enter_top_played_groups(ctx, app, EntryMode::Restore);
+            } else {
+                games::enter_top_played(ctx, app, EntryMode::Restore);
+            }
+        }
         _ => systems::enter_top_played(ctx, app, EntryMode::Restore),
     }
 }
@@ -2566,6 +2579,22 @@ fn restore_settings(ctx: &Ctx, app: &App, target: &str) {
         "about" => router::enter_about(ctx, app, EntryMode::Restore),
         "credits" => credits::enter(ctx, app, EntryMode::Restore),
         _ => settings::enter(ctx, app, EntryMode::Restore),
+    }
+}
+
+/// A user list's games, systems or groups. Groups whose list is no longer
+/// grouped by a tag (the config changed) restore the list's own level.
+fn restore_list(ctx: &Ctx, app: &App, target: &str) {
+    let (list, by_tag) = {
+        let shared = lock(&ctx.shared);
+        let list = user_lists::active(&shared);
+        (list, user_lists::grouping(&shared, list).by_tag())
+    };
+    match target {
+        "favorites" => games::enter_list(ctx, app, list, EntryMode::Restore),
+        "favorite-systems" => systems::enter_list(ctx, app, list, EntryMode::Restore),
+        _ if by_tag => games::enter_list_groups(ctx, app, list, EntryMode::Restore),
+        _ => router::enter_list(ctx, app, list, EntryMode::Restore),
     }
 }
 
@@ -2584,14 +2613,8 @@ pub(crate) fn restore_target(ctx: &Ctx, app: &App) {
     // Favorites/Recents restore straight from the Hub - they don't
     // pass through a category.
     match target.as_str() {
-        "favorites" => {
-            let list = user_lists::active(&lock(&ctx.shared));
-            games::enter_list(ctx, app, list, EntryMode::Restore);
-            return;
-        }
-        "favorite-systems" => {
-            let list = user_lists::active(&lock(&ctx.shared));
-            systems::enter_list(ctx, app, list, EntryMode::Restore);
+        "favorites" | "favorite-systems" | "list-groups" => {
+            restore_list(ctx, app, &target);
             return;
         }
         "recents" => {
@@ -2602,7 +2625,7 @@ pub(crate) fn restore_target(ctx: &Ctx, app: &App) {
             games::enter_recommended(ctx, app, EntryMode::Restore);
             return;
         }
-        "decks" | "top-played" | "top-played-systems" => {
+        "decks" | "top-played" | "top-played-systems" | "top-played-groups" => {
             restore_collection(ctx, app, &target);
             return;
         }
@@ -2699,6 +2722,8 @@ mod tests {
             "deck",
             "top-played",
             "top-played-systems",
+            "list-groups",
+            "top-played-groups",
             "recommended",
             "search",
             "search-results",

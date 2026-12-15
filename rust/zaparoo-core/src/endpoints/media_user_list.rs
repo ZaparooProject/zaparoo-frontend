@@ -18,8 +18,11 @@ pub struct UserListArgs {
     pub max_results: u32,
     pub sort: Option<String>,
     pub systems: Vec<String>,
-    /// Tags the list's own flag is narrowed by (the TATE vertical pair).
+    /// Tags the list's own flag is narrowed by (a group's tags, the TATE
+    /// vertical pair).
     pub tags: Vec<String>,
+    /// Tag types the list's games must carry none of (its Unknown group).
+    pub untagged: Vec<String>,
 }
 
 impl UserListArgs {
@@ -39,6 +42,7 @@ impl UserListArgs {
             sort,
             systems,
             tags: Vec::new(),
+            untagged: Vec::new(),
         }
     }
 
@@ -46,6 +50,13 @@ impl UserListArgs {
     #[must_use]
     pub fn with_tags(mut self, tags: Vec<String>) -> Self {
         self.tags = tags;
+        self
+    }
+
+    /// Keep only the games carrying no tag of each of `types`.
+    #[must_use]
+    pub fn with_untagged(mut self, types: Vec<String>) -> Self {
+        self.untagged = types;
         self
     }
 }
@@ -75,6 +86,7 @@ impl Endpoint for MediaUserListEndpoint {
                         .chain(args.tags)
                         .collect(),
                     sort: args.sort,
+                    untagged: args.untagged,
                     ..MediaSearchParams::default()
                 })
                 .await
@@ -104,6 +116,10 @@ mod tests {
         assert_ne!(
             default,
             UserListArgs::new(fav, 25, None, Vec::new()).with_tags(vec!["~search:tate:cw".into()])
+        );
+        assert_ne!(
+            default,
+            UserListArgs::new(fav, 25, None, Vec::new()).with_untagged(vec!["genre".into()])
         );
         assert_eq!(
             UserListArgs::new(

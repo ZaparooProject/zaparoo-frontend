@@ -841,6 +841,8 @@ fn push_rapid(ctx: &Ctx, app: &App, active: bool) {
             | crate::Screen::Decks
             | crate::Screen::TopPlayed
             | crate::Screen::Recommended
+            | crate::Screen::ListGroups
+            | crate::Screen::TopPlayedGroups
     );
     crate::games::set_rapid(ctx, app, active && on_list);
     let on_browser = app.global::<crate::Shell>().get_active_screen() == crate::Screen::FileBrowser;

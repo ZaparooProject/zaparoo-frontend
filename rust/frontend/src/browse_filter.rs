@@ -241,7 +241,12 @@ pub(crate) fn begin_for(ctx: &Ctx, app: &App, target: Target) {
     let ctx2 = ctx.clone();
     let weak = app.as_weak();
     ctx.handle.spawn(async move {
-        let outcome = client.media_tags(MediaTagsParams { systems }).await;
+        let outcome = client
+            .media_tags(MediaTagsParams {
+                systems,
+                ..MediaTagsParams::default()
+            })
+            .await;
         // Core tags a deck's members by its id alone. Only a library that
         // has such tags asks for the names, and a Core too old to list
         // decks simply offers none.

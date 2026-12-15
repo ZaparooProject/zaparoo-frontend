@@ -94,6 +94,13 @@ later opens on `Recently added`, since it is a queue, and the others on
 `Recently played` only for play history; never shorten either to
 `Recent`.
 
+`Group by` offers `None`, `System`, `Publisher`, `Developer`, `Genre`
+and `Year`, in that order. Grouping by a tag opens the list on its
+groups, each named by its value with its game count in the info line
+(`12 games`); a game can sit in several. Games without the tag gather
+under `Unknown`, always last. A group's games are titled `{list} ·
+{group}`.
+
 `Recommended` is Core's queue of games the active profile may want next,
 in Core's order. It has no Menu: the order is Core's. The focused game's
 info line says why it is there in place of its tags (`Because you played
@@ -101,7 +108,7 @@ info line says why it is there in place of its tags (`Because you played
 {game} in your decks`, `In Play later`).
 
 `Top played` is the games Core has the most play time for, most first.
-Its Menu has `Group by` only (`System` or `None`, as on Favorites); it
+Its Menu has `Group by` only (the same choices as Favorites); it
 has no sort, since the ranking is the point. The focused game's total
 play time shows in its info line beside the clock icon, in hours and
 minutes (`12h 5m`, `3h`, `45m`, `<1m`). Say `Top played`, never `Most

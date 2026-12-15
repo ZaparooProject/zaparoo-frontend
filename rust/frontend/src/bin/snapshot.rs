@@ -322,6 +322,10 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     ];
     let games_mode = if screen.contains("search-results") {
         GamesMode::Search
+    } else if fixture_screen(screen) == Screen::ListGroups {
+        GamesMode::ListGroups
+    } else if fixture_screen(screen) == Screen::TopPlayedGroups {
+        GamesMode::TopPlayedGroups
     } else if fixture_screen(screen) == Screen::Decks {
         GamesMode::Decks
     } else if fixture_screen(screen) == Screen::TopPlayed {
@@ -359,6 +363,10 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     }
     if games_mode == GamesMode::Deck {
         app.global::<GamesView>().set_title("Couch co-op".into());
+    }
+    // A group's games: the list's title names the group.
+    if screen.contains("favorites-group") {
+        app.global::<GamesView>().set_title("Capcom".into());
     }
     if screen.contains("search-results") {
         app.global::<GamesView>()
@@ -2850,6 +2858,10 @@ fn fixture_screen(screen: &str) -> Screen {
         Screen::Deck
     } else if screen.contains("top-played-systems") {
         Screen::TopPlayedSystems
+    } else if screen.contains("top-played-groups") {
+        Screen::TopPlayedGroups
+    } else if screen.contains("favorite-groups") {
+        Screen::ListGroups
     } else if screen.contains("top-played") {
         Screen::TopPlayed
     } else if screen.contains("recommended") {
@@ -4512,6 +4524,19 @@ fn fixture_chips(app: &App, mode: GamesMode) {
             "favorites_grouping",
             "group:none",
         )],
+        GamesMode::ListGroups => vec![
+            chip(
+                "favorites_grouping",
+                "favorites_grouping",
+                "group:publisher",
+            ),
+            chip("search_here", "search_here", ""),
+        ],
+        GamesMode::TopPlayedGroups => vec![chip(
+            "favorites_grouping",
+            "favorites_grouping",
+            "group:publisher",
+        )],
         GamesMode::Recents | GamesMode::Recommended => Vec::new(),
     };
     let bar = app.global::<generated::PageBar>();
@@ -4571,6 +4596,10 @@ fn fixture_games(
     };
     let t240 = derived.tier == zaparoo_app::sizing::Tier::T240;
     let flat = mode != GamesMode::Browse;
+    // A list's groups: folders with a game count, under the same active
+    // label footer as Games.
+    let groups = matches!(mode, GamesMode::ListGroups | GamesMode::TopPlayedGroups);
+    let flat_footer = flat && !groups;
     let screen_h = inputs.screen_height as i32;
     fixture_chips(app, mode);
     let grid_y = derived.header_bottom
@@ -4581,20 +4610,20 @@ fn fixture_games(
         } else {
             derived.menu_row_block
         };
-    let label_height = if flat {
+    let label_height = if flat_footer {
         inputs.pct_h(7.0)
     } else {
         footer.active_label_height
     };
     let bottom = if t240 {
         derived.help_bar_height + label_height
-    } else if flat {
+    } else if flat_footer {
         zaparoo_app::sizing::less_hidden_bar(&inputs, &derived, inputs.pct_h(15.0))
     } else {
         footer.grid_bottom_margin
     };
     let grid_height = (screen_h - grid_y - bottom).max(0);
-    let label_y = if flat {
+    let label_y = if flat_footer {
         grid_y + grid_height
     } else {
         screen_h
@@ -4627,10 +4656,19 @@ fn fixture_games(
     let decks = mode == GamesMode::Decks;
     // On a deck, every third item is a card: no system, so no name band.
     let card = |i: usize| mode == GamesMode::Deck && i % 3 == 1;
-    let labelled = flat && !decks;
-    let cells: Vec<GridCell> = (1..=page_size)
+    let labelled = flat && !decks && !groups;
+    let group_name = |i: usize| GROUPS[(i - 1) % GROUPS.len()].0;
+    let group_count = |i: usize| GROUPS[(i - 1) % GROUPS.len()].1;
+    let shown = if groups {
+        GROUPS.len().min(page_size)
+    } else {
+        page_size
+    };
+    let cells: Vec<GridCell> = (1..=shown)
         .map(|i| GridCell {
-            name: if decks {
+            name: if groups {
+                group_name(i).into()
+            } else if decks {
                 DECKS[(i - 1) % DECKS.len()].into()
             } else if card(i) {
                 format!("Card {i}").into()
@@ -4641,7 +4679,7 @@ fn fixture_games(
             } else {
                 format!("Example Game Title {i}").into()
             },
-            glyph_key: if i == 1 && !flat {
+            glyph_key: if groups || (i == 1 && !flat) {
                 "icons/Folder".into()
             } else if decks && i % 2 == 0 {
                 "icons/BookMarked".into()
@@ -4655,10 +4693,12 @@ fn fixture_games(
             } else {
                 "".into()
             },
-            favorite: !decks && !card(i) && (flat || i != 1) && markers(i).0,
+            favorite: !decks && !groups && !card(i) && (flat || i != 1) && markers(i).0,
             // A hidden game, dimmed rather than worded.
-            hidden: !decks && !card(i) && i == 6,
-            tags: if i == 3 && !decks {
+            hidden: !decks && !groups && !card(i) && i == 6,
+            tags: if groups {
+                group_count(i).to_string().into()
+            } else if i == 3 && !decks {
                 "USA Rev A".into()
             } else if i == 1 && !flat {
                 "42".into()
@@ -4668,7 +4708,7 @@ fn fixture_games(
             // Covers still loading: Core's average colour stands in, and a
             // cover Core has not sized yet keeps the plain plate.
             placeholder: snapshot_cover_color(i),
-            has_placeholder: (flat || i != 1) && i % 4 != 0,
+            has_placeholder: !groups && (flat || i != 1) && i % 4 != 0,
             ..Default::default()
         })
         .collect();
@@ -4702,25 +4742,34 @@ fn fixture_games(
         0,
         !matches!(mode, GamesMode::Recents | GamesMode::Recommended),
     );
-    let list_rows: Vec<GridCell> = (1..=list_visible)
+    let list_shown = if groups {
+        GROUPS.len().min(list_visible)
+    } else {
+        list_visible
+    };
+    let list_rows: Vec<GridCell> = (1..=list_shown)
         .map(|i| GridCell {
-            name: if i == 1 && !flat {
+            name: if groups {
+                group_name(i).into()
+            } else if i == 1 && !flat {
                 "Homebrew".into()
             } else {
                 format!("Example Game Title {i}").into()
             },
-            glyph_key: if i == 1 && !flat {
+            glyph_key: if groups || (i == 1 && !flat) {
                 "icons/Folder".into()
             } else {
                 "".into()
             },
-            tags: if i == 1 && !flat {
+            tags: if groups {
+                group_count(i).to_string().into()
+            } else if i == 1 && !flat {
                 "42".into()
             } else {
                 "".into()
             },
-            opens: i == 1 && !flat,
-            favorite: (flat || i != 1) && markers(i).0,
+            opens: groups || (i == 1 && !flat),
+            favorite: !groups && (flat || i != 1) && markers(i).0,
             ..Default::default()
         })
         .collect();
@@ -4730,46 +4779,65 @@ fn fixture_games(
     view.set_list_view_top(0);
     view.set_list_visible(i32::try_from(list_visible).unwrap_or(10));
     view.set_list_row_height(list_row_height);
-    let paging = zaparoo_app::media_list::list_paging(2, 48, Some(48), !flat, list_visible, true);
+    let total = if groups { GROUPS.len() } else { 48 };
+    let paging =
+        zaparoo_app::media_list::list_paging(2, total, Some(total), !flat, list_visible, !groups);
     view.set_current_index(2);
     view.set_list_page(paging.current_page as i32);
     view.set_list_total_pages(paging.total_pages as i32);
     view.set_has_items_above(paging.has_items_above);
     view.set_has_items_below(paging.has_items_below);
-    view.set_detail_title("Example Game Title 3".into());
-    view.set_detail_placeholder(snapshot_cover_color(3));
-    view.set_detail_has_placeholder(true);
-    view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(vec![
-        generated::DetailRow {
-            key: "system".into(),
-            value: "Atari Lynx".into(),
-        },
-        generated::DetailRow {
-            key: "region".into(),
-            value: "USA".into(),
-        },
-        generated::DetailRow {
-            key: "players".into(),
-            value: "2".into(),
-        },
-    ])));
+    // A group row is no game, so the app leaves the detail pane empty.
+    if !groups {
+        view.set_detail_title("Example Game Title 3".into());
+        view.set_detail_placeholder(snapshot_cover_color(3));
+        view.set_detail_has_placeholder(true);
+        view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(vec![
+            generated::DetailRow {
+                key: "system".into(),
+                value: "Atari Lynx".into(),
+            },
+            generated::DetailRow {
+                key: "region".into(),
+                value: "USA".into(),
+            },
+            generated::DetailRow {
+                key: "players".into(),
+                value: "2".into(),
+            },
+        ])));
+    }
     view.set_mode(mode);
-    view.set_title("Atari Lynx".into());
+    // The lists compose their own title; only a group's games add to it.
+    view.set_title(
+        if matches!(
+            mode,
+            GamesMode::Favorites
+                | GamesMode::TopPlayed
+                | GamesMode::ListGroups
+                | GamesMode::TopPlayedGroups
+        ) {
+            ""
+        } else {
+            "Atari Lynx"
+        }
+        .into(),
+    );
     view.set_cells(slint::ModelRc::new(slint::VecModel::from(cells)));
-    view.set_count(48);
-    view.set_total_items(48);
+    view.set_count(i32::try_from(total).unwrap_or(0));
+    view.set_total_items(i32::try_from(total).unwrap_or(0));
     view.set_total_files(if flat { 0 } else { 47 });
     view.set_total_known(!flat);
-    view.set_has_more(true);
+    view.set_has_more(!groups);
     view.set_page(0);
-    view.set_total_pages(4);
-    view.set_has_pages_below(true);
+    view.set_total_pages(if groups { 1 } else { 4 });
+    view.set_has_pages_below(!groups);
     view.set_selected_local(i32::try_from(selected).unwrap_or(0));
     // The focused item's info line, as `games::info_line` would publish
     // it. Versions come from Core's title grouping; the fixture shows a
     // count on every game so the stack icon is in the snapshots.
     let focus_i = selected + 1;
-    let game = !decks && !card(focus_i) && (flat || focus_i != 1);
+    let game = !decks && !groups && !card(focus_i) && (flat || focus_i != 1);
     let (favorite, liked, disliked, play_later) = if game {
         markers(focus_i)
     } else {
@@ -4784,10 +4852,14 @@ fn fixture_games(
         versions: if game { 3 } else { 0 },
         hidden: label.hidden,
         item_count: -1,
+        game_count: -1,
         tags: label.tags.clone(),
         ..Default::default()
     };
-    if decks {
+    if groups {
+        info.game_count = i32::try_from(group_count(focus_i)).unwrap_or(0);
+        info.tags = "".into();
+    } else if decks {
         // A saved copy of someone else's deck: the owner and the lock.
         info.item_count = 12;
         info.owner = "wizzo".into();
@@ -4821,6 +4893,18 @@ fn fixture_games(
     clippy::too_many_lines,
     reason = "one fixture projects the same systems into grid and list layouts"
 )]
+/// The groups fixture's publishers and their game counts, in the order
+/// the screen sorts them: names, then Unknown last.
+const GROUPS: [(&str, u32); 7] = [
+    ("Capcom", 14),
+    ("Hudson Soft", 6),
+    ("Konami", 11),
+    ("Namco", 8),
+    ("Nintendo", 23),
+    ("Sega", 17),
+    ("Unknown", 4),
+];
+
 /// The Decks fixture's deck names.
 const DECKS: [&str; 6] = [
     "Couch co-op",
@@ -5033,6 +5117,12 @@ mod fixture_tests {
             ("top-played", Screen::TopPlayed),
             ("crt-top-played-list", Screen::TopPlayed),
             ("top-played-systems", Screen::TopPlayedSystems),
+            ("top-played-groups", Screen::TopPlayedGroups),
+            ("crt-top-played-groups", Screen::TopPlayedGroups),
+            ("favorite-groups", Screen::ListGroups),
+            ("favorite-groups-list", Screen::ListGroups),
+            ("crt-favorite-groups", Screen::ListGroups),
+            ("favorites-group", Screen::Favorites),
             ("recommended", Screen::Recommended),
             ("crt-recommended-list", Screen::Recommended),
             ("games-markers", Screen::Games),

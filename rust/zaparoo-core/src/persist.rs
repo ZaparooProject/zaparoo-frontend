@@ -32,6 +32,8 @@ pub struct PersistedState {
     pub games: GamesState,
     pub favorites: FavoritesState,
     pub favorite_systems: FavoriteSystemsState,
+    /// Favorites grouped by a tag: the group focused on its groups screen.
+    pub favorite_groups: FavoriteGroupsState,
     /// The other built-in lists (Liked, Play later, Disliked), and which
     /// list the list screens show.
     pub lists: ListsState,
@@ -416,14 +418,21 @@ pub struct UserListState {
     /// survives a power cycle on `MiSTer`, and is never written here.
     #[serde(skip)]
     pub sort: String,
-    /// `system`, `none` or empty for none. Kept in `frontend.toml`
-    /// (`<list>_grouping`) like `sort`.
+    /// `system`, `publisher`, `developer`, `genre`, `year`, `none` or
+    /// empty for none. Kept in `frontend.toml` (`<list>_grouping`) like
+    /// `sort`.
     #[serde(skip)]
     pub grouping: String,
     /// The system focused on the list's systems screen, which is also the
     /// system a grouped list was entered for.
     pub system_id: String,
     pub systems_list_top: Option<usize>,
+    /// The group focused on the list's groups screen, which is also the
+    /// group a list grouped by a tag was entered for, as a
+    /// `zaparoo_app::list_groups::GroupKey` token (`publisher:capcom`,
+    /// `untagged:publisher`).
+    pub group: String,
+    pub groups_list_top: Option<usize>,
 }
 
 /// Searches kept for the Search screen's recent list.
@@ -618,6 +627,16 @@ impl RecentSearch {
             && sorted(&self.systems) == sorted(&other.systems)
             && sorted(&self.tags) == sorted(&other.tags)
     }
+}
+
+/// Favorites grouped by a tag: the group its groups screen has focus on,
+/// which is also the group the list was entered for (a
+/// `zaparoo_app::list_groups::GroupKey` token).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct FavoriteGroupsState {
+    pub selected_group: String,
+    pub list_top: Option<usize>,
 }
 
 /// Favorite-systems selection state. Mirrors `FavoritesState` but stays
@@ -1148,11 +1167,12 @@ mod tests {
     )]
 
     use super::{
-        load_from, save_to, CreditsState, DeckState, DecksState, FavoriteSystemsState,
-        FavoritesState, FileBrowserState, GamesState, HubState, HubTarget, ListsState, MusicState,
-        PersistedState, RecentSearch, RecentsState, RenameState, SearchState, SettingsPageState,
-        SettingsState, SystemFilter, SystemFocus, SystemsState, UserListState, MAX_RECENT_SEARCHES,
-        MAX_SYSTEM_FILTERS, MAX_SYSTEM_FOCUS, SEARCH_SCOPE_BROWSE, SEARCH_SCOPE_FAVORITES,
+        load_from, save_to, CreditsState, DeckState, DecksState, FavoriteGroupsState,
+        FavoriteSystemsState, FavoritesState, FileBrowserState, GamesState, HubState, HubTarget,
+        ListsState, MusicState, PersistedState, RecentSearch, RecentsState, RenameState,
+        SearchState, SettingsPageState, SettingsState, SystemFilter, SystemFocus, SystemsState,
+        UserListState, MAX_RECENT_SEARCHES, MAX_SYSTEM_FILTERS, MAX_SYSTEM_FOCUS,
+        SEARCH_SCOPE_BROWSE, SEARCH_SCOPE_FAVORITES,
     };
     use std::thread;
 
@@ -1242,6 +1262,8 @@ mod tests {
         "deck.selected_item",
         "decks.list_top",
         "decks.selected_deck",
+        "favorite_groups.list_top",
+        "favorite_groups.selected_group",
         "favorite_systems.list_top",
         "favorite_systems.selected_path",
         "favorites.list_top",
@@ -1270,12 +1292,18 @@ mod tests {
         "hub.selected_item",
         "hub.selected_row",
         "lists.active",
+        "lists.disliked.group",
+        "lists.disliked.groups_list_top",
         "lists.disliked.selected_path",
         "lists.disliked.system_id",
+        "lists.liked.group",
+        "lists.liked.groups_list_top",
         "lists.liked.list_top",
         "lists.liked.selected_path",
         "lists.liked.system_id",
         "lists.liked.systems_list_top",
+        "lists.play_later.group",
+        "lists.play_later.groups_list_top",
         "lists.play_later.list_top",
         "lists.play_later.selected_path",
         "lists.play_later.system_id",
@@ -1317,6 +1345,8 @@ mod tests {
         "settings_page.row",
         "systems.list_top",
         "systems.system_id",
+        "top_played.group",
+        "top_played.groups_list_top",
         "top_played.list_top",
         "top_played.selected_path",
         "top_played.system_id",
@@ -1424,6 +1454,10 @@ mod tests {
                 selected_path: "NES".into(),
                 list_top: Some(2),
             },
+            favorite_groups: FavoriteGroupsState {
+                selected_group: "publisher:capcom".into(),
+                list_top: Some(1),
+            },
             lists: ListsState {
                 active: "playlater".into(),
                 liked: UserListState {
@@ -1431,6 +1465,8 @@ mod tests {
                     list_top: Some(4),
                     system_id: "SNES".into(),
                     systems_list_top: Some(1),
+                    group: "genre:action".into(),
+                    groups_list_top: Some(2),
                     ..UserListState::default()
                 },
                 play_later: UserListState {
@@ -1550,6 +1586,8 @@ mod tests {
                 list_top: Some(3),
                 system_id: "SNES".into(),
                 systems_list_top: Some(1),
+                group: "untagged:year".into(),
+                groups_list_top: Some(4),
                 ..UserListState::default()
             },
             recommended: RecentsState {
@@ -1780,6 +1818,7 @@ resolution = "1920x1080"
                             },
                             favorites: FavoritesState::default(),
                             favorite_systems: FavoriteSystemsState::default(),
+                            favorite_groups: FavoriteGroupsState::default(),
                             lists: ListsState::default(),
                             recents: RecentsState::default(),
                             search: SearchState::default(),

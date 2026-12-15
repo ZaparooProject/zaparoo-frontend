@@ -6,9 +6,10 @@
 
 use crate::client::{Client, ClientError};
 use crate::endpoints::{
-    decks::DeckEndpoint, media_browse::MediaBrowseEndpoint, media_history::MediaHistoryEndpoint,
-    media_search::MediaSearchEndpoint, media_user_list::MediaUserListEndpoint,
-    systems_tagged::SystemsTaggedEndpoint, systems_user_list::SystemsUserListEndpoint,
+    decks::DeckEndpoint, list_groups::ListGroupsEndpoint, media_browse::MediaBrowseEndpoint,
+    media_history::MediaHistoryEndpoint, media_search::MediaSearchEndpoint,
+    media_user_list::MediaUserListEndpoint, systems_tagged::SystemsTaggedEndpoint,
+    systems_user_list::SystemsUserListEndpoint,
 };
 use crate::media_types::{MediaTagsUpdateParams, MediaTagsUpdateResult};
 use crate::store::{Endpoint, Mutation, Tag};
@@ -36,6 +37,7 @@ impl Mutation for MediaTagsUpdateMutation {
             Tag::any(MediaHistoryEndpoint::NAME),
             Tag::any(MediaSearchEndpoint::NAME),
             Tag::any(SystemsUserListEndpoint::NAME),
+            Tag::any(ListGroupsEndpoint::NAME),
             Tag::any(SystemsTaggedEndpoint::NAME),
             // A deck's items carry their files' flags.
             Tag::any(DeckEndpoint::NAME),
@@ -66,6 +68,7 @@ mod tests {
             MediaHistoryEndpoint::NAME,
             MediaSearchEndpoint::NAME,
             SystemsUserListEndpoint::NAME,
+            ListGroupsEndpoint::NAME,
             SystemsTaggedEndpoint::NAME,
         ] {
             assert!(tags.contains(&Tag::any(kind)));

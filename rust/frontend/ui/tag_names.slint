@@ -76,6 +76,8 @@ export global TagNames {
             return @tr("tag-value" => "{n} player" | "{n} players" % Math.round(arg.to-float()));
         }
         if (key == "players-of") { return @tr("tag-value" => "{} players", arg); }
+        // The group of games with no value of the grouped tag type.
+        if (key == "unknown") { return @tr("tag-value" => "Unknown"); }
         if (key == "numbered") { return @tr("tag-value" => "{} {}", root.vocabulary(text, ""), arg); }
         return root.vocabulary(key, arg);
     }

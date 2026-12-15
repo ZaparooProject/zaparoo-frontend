@@ -46,6 +46,7 @@ pub mod launcher_scan;
 pub mod launchers;
 pub mod layouts;
 pub mod letter_jump;
+pub mod list_groups;
 pub mod log_upload;
 pub mod logo_cache;
 pub mod manual;

@@ -5,7 +5,7 @@
 //! The list screens of the built-in collections: Favorites, Liked, Play
 //! later and Disliked. Each is a flag on a game in Core, listed with a
 //! tag-filtered search, in one of three orders and, optionally, grouped by
-//! system first.
+//! system or by a tag (`list_groups`) first.
 
 use crate::user_flags::Flag;
 
@@ -72,12 +72,9 @@ pub fn sort_for(flag: Flag, kept: &str) -> ListSort {
     ListSort::from_token(kept.trim()).unwrap_or_else(|| default_sort(flag))
 }
 
-/// The kept grouping value that groups a list by system.
-pub const GROUP_SYSTEM: &str = "system";
-
-/// Whether a list opens on the systems that hold it.
-pub fn grouped(kept: &str) -> bool {
-    kept.trim() == GROUP_SYSTEM
+/// A list's grouping from what was kept for it.
+pub fn grouping(kept: &str) -> crate::list_groups::ListGrouping {
+    crate::list_groups::ListGrouping::from_token(kept)
 }
 
 /// The `ZapScript` that launches a random game from a list, from one
@@ -100,6 +97,7 @@ pub fn random_launch_text(flag: Flag, system_id: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::list_groups::ListGrouping;
 
     #[test]
     fn kept_orders_read_back_and_unknown_ones_fall_to_the_default() {
@@ -130,6 +128,8 @@ mod tests {
             random_launch_text(Flag::PlayLater, "Sega?CD"),
             "**launch.random:Sega^?CD?tags=user:playlater"
         );
-        assert!(grouped("system") && !grouped("") && !grouped("none"));
+        assert_eq!(grouping("system"), ListGrouping::System);
+        assert_eq!(grouping(""), ListGrouping::None);
+        assert_eq!(grouping("publisher"), ListGrouping::Publisher);
     }
 }

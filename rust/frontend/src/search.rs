@@ -497,6 +497,13 @@ fn here(shared: &Shared, screen: crate::Screen) -> Option<Here> {
                 .map(str::to_string)
                 .into_iter()
                 .collect(),
+            // A group's games keep its filter. Unknown has none a search
+            // can carry, so it searches the whole list.
+            tags: games
+                .list_group
+                .as_ref()
+                .map(|group| group.tags.clone())
+                .unwrap_or_default(),
             ..Here::default()
         }),
         Screen::Systems if shared.systems_model.mode == SystemsMode::Category => {
@@ -513,7 +520,7 @@ fn here(shared: &Shared, screen: crate::Screen) -> Option<Here> {
                 ..Here::default()
             })
         }
-        Screen::FavoriteSystems => Some(Here {
+        Screen::FavoriteSystems | Screen::ListGroups => Some(Here {
             scope: Scope::ListSystems(crate::user_lists::active(shared)),
             ..Here::default()
         }),
@@ -1101,6 +1108,29 @@ pub(crate) fn preview_landed(
     }
 }
 
+/// Back from a search over a list's systems or groups: to the level the
+/// list is grouped at.
+fn return_to_list(ctx: &Ctx, app: &App, list: Flag) {
+    let by_tag = {
+        let mut shared = lock(&ctx.shared);
+        crate::user_lists::set_active(&mut shared, app, list);
+        let by_tag = crate::user_lists::grouping(&shared, list).by_tag();
+        shared.persist.active_screen = if by_tag {
+            crate::Screen::ListGroups
+        } else {
+            crate::Screen::FavoriteSystems
+        }
+        .token()
+        .to_string();
+        by_tag
+    };
+    if by_tag {
+        crate::games::enter_list_groups(ctx, app, list, EntryMode::Restore);
+    } else {
+        crate::systems::return_to_list(ctx, app);
+    }
+}
+
 /// Back: to the screen a scoped search opened on, otherwise to the Hub.
 fn leave(ctx: &Ctx, app: &App) {
     let (scope, intact, system, category) = {
@@ -1183,12 +1213,7 @@ fn leave(ctx: &Ctx, app: &App) {
             return;
         }
         Scope::ListSystems(list) => {
-            {
-                let mut shared = lock(&ctx.shared);
-                shared.persist.active_screen = crate::Screen::FavoriteSystems.token().to_string();
-                crate::user_lists::set_active(&mut shared, app, list);
-            }
-            crate::systems::return_to_list(ctx, app);
+            return_to_list(ctx, app, list);
             return;
         }
         Scope::Category | Scope::None => {}

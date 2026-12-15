@@ -39,7 +39,8 @@ tokens!(Screen {
     Search => "search", SearchResults => "search-results",
     Settings => "settings", About => "about", Credits => "credits", Update => "update", Rename => "rename",
     RaLogin => "ra-login", FileBrowser => "file-browser", Decks => "decks", Deck => "deck",
-    TopPlayed => "top-played", TopPlayedSystems => "top-played-systems", Music => "music",
+    TopPlayed => "top-played", TopPlayedSystems => "top-played-systems",
+    ListGroups => "list-groups", TopPlayedGroups => "top-played-groups", Music => "music",
     GamePicker => "game-picker", Recommended => "recommended",
     ProfilePicker => "profile-picker", None => "",
 });
@@ -333,6 +334,8 @@ mod tests {
             Screen::Deck,
             Screen::TopPlayed,
             Screen::TopPlayedSystems,
+            Screen::ListGroups,
+            Screen::TopPlayedGroups,
             Screen::Music,
             Screen::GamePicker,
             Screen::Recommended,
