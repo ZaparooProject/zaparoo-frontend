@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="lucide lucide-keyboard-music" width="72" height="72" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" version="1.1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <rect width="20" height="16" x="2" y="4" rx="2" stroke="#fff"/>
+ <path d="M6 8h4" stroke="#fff"/>
+ <path d="M14 8h.01" stroke="#fff"/>
+ <path d="M18 8h.01" stroke="#fff"/>
+ <path d="M2 12h20" stroke="#fff"/>
+ <path d="M6 12v4" stroke="#fff"/>
+ <path d="M10 12v4" stroke="#fff"/>
+ <path d="M14 12v4" stroke="#fff"/>
+ <path d="M18 12v4" stroke="#fff"/>
+</svg>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="lucide lucide-projector" width="72" height="72" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" version="1.1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <path d="M5 7 3 5" stroke="#fff"/>
+ <path d="M9 6V3" stroke="#fff"/>
+ <path d="m13 7 2-2" stroke="#fff"/>
+ <circle cx="9" cy="13" r="3" stroke="#fff"/>
+ <path d="M11.83 12H20a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h2.17" stroke="#fff"/>
+ <path d="M16 16h2" stroke="#fff"/>
+</svg>

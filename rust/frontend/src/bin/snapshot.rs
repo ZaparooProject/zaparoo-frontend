@@ -293,14 +293,21 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     // shortcut and one folder shortcut the user added.
     // "hub-deck" focuses the pinned deck.
     let hub_selected = if screen.ends_with("hub-deck") {
-        fixture_hub_items()
+        fixture_hub_items(false)
             .iter()
             .position(|item| item.kind == "collection")
             .unwrap_or(1)
     } else {
         1
     };
-    fixture_hub(&app, scene_w, scene_h, crt, hub_selected);
+    fixture_hub(
+        &app,
+        scene_w,
+        scene_h,
+        crt,
+        hub_selected,
+        screen.ends_with("hub-icons"),
+    );
     // Games fixtures so the grid, top strip, and page counter render.
     // `*-i18n` screens swap the fixture titles for one string per script
     // the catalogs ship, so shaping (Arabic, Devanagari), bidi (Hebrew,
@@ -555,7 +562,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
                 .then_some(Tile::Resume),
             ..GameInput::default()
         })
-        .with_tile_edits(true);
+        .with_tile_edits();
         // An item of an editable deck: the game's rows, with its place in
         // the deck leading the Manage page.
         let game = if screen.contains("deck-item") {
@@ -1623,7 +1630,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             renderer.render(first.as_mut_slice(), width as usize);
         });
         assert!(drew, "first frame had nothing to draw");
-        fixture_hub(&app, scene_w, scene_h, crt, 0);
+        fixture_hub(&app, scene_w, scene_h, crt, 0, false);
         let mut probe = vec![PremultipliedRgbaColor::default(); width as usize * height as usize];
         let dirty_model = window.draw_if_needed(|r| {
             r.render(probe.as_mut_slice(), width as usize);
@@ -1709,7 +1716,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         let _ = window.draw_if_needed(|r| {
             r.render(probe.as_mut_slice(), width as usize);
         });
-        fixture_hub(&app, scene_w, scene_h, crt, 0);
+        fixture_hub(&app, scene_w, scene_h, crt, 0, false);
         println!("late-set applied; drawing final frame");
     }
     if background && rotation == RenderingRotation::NoRotation {
@@ -2253,15 +2260,26 @@ fn fixture_rename(app: &App, caps: bool) {
 }
 
 /// The file browser: a folder of images as previews, the same folder as a
-/// list, or Places.
+/// list, or Places; for Change tile icon…, Places under the built-in set,
+/// a folder of Icons, or the System logos page.
 #[allow(
     clippy::too_many_lines,
     reason = "one fixture projects the same folder into grid and list layouts"
 )]
 fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &str) {
+    use zaparoo_app::icon_library;
     use zaparoo_app::layouts::{self, Body, ThemeId, View};
     let view = app.global::<FileBrowserView>();
-    let places = screen.contains("places");
+    let labels = app.global::<generated::Labels>();
+    // Change tile icon…: the built-in Icons and System logos ahead of the
+    // disk Places, a folder of Icons, and the System logos page.
+    let library = screen.contains("library");
+    let places = screen.contains("places") || library;
+    let icons = screen.ends_with("icons");
+    let logos = screen.ends_with("logos");
+    let place_label = |key: &str| labels.invoke_place(key.into(), "".into()).to_string();
+    let (icons_label, logos_label) = (place_label("icons"), place_label("logos"));
+    let play = &icon_library::folders()[0];
     // The Hub's Browse… picker: Core's folders, then its launchable files,
     // under the row that picks the folder on screen.
     let pick = screen.contains("folders");
@@ -2280,14 +2298,36 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
             ("menu", ""),
             ("Super Metroid", ""),
         ]
-    } else if places {
+    } else if icons {
+        play.icons.iter().map(|_| ("", "")).collect()
+    } else if logos {
         vec![
-            ("Custom folder", "/media/fat/zaparoo/custom"),
-            ("SD card", "/media/fat"),
-            ("USB 0", "/media/usb0"),
-            ("Network", "/media/network"),
-            ("Root", "/"),
+            ("Arcade", "Arcade"),
+            ("Atari 2600", "Atari2600"),
+            ("Game Boy", "Gameboy"),
+            ("Game Boy Advance", "GBA"),
+            ("Genesis", "Genesis"),
+            ("Master System", "MasterSystem"),
+            ("Neo Geo", "NeoGeo"),
+            ("NES", "NES"),
+            ("Nintendo 64", "Nintendo64"),
+            ("PC Engine", "TurboGrafx16"),
+            ("PlayStation", "PSX"),
+            ("Super Nintendo", "SNES"),
         ]
+    } else if places {
+        let library_rows = [(icons_label.as_str(), ""), (logos_label.as_str(), "")];
+        library_rows
+            .into_iter()
+            .filter(|_| library)
+            .chain([
+                ("Custom folder", "/media/fat/zaparoo/custom"),
+                ("SD card", "/media/fat"),
+                ("USB 0", "/media/usb0"),
+                ("Network", "/media/network"),
+                ("Root", "/"),
+            ])
+            .collect()
     } else {
         vec![
             ("Consoles", ""),
@@ -2299,7 +2339,9 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
             ("settings.webp", ""),
         ]
     };
-    let folders = if places {
+    let folders = if icons || logos {
+        0
+    } else if places {
         names.len()
     } else if pick {
         5
@@ -2321,7 +2363,25 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
         tags: if list { path.into() } else { "".into() },
         ..Default::default()
     };
-    let cells: Vec<GridCell> = names.iter().enumerate().map(|(i, n)| cell(i, *n)).collect();
+    let mut cells: Vec<GridCell> = names.iter().enumerate().map(|(i, n)| cell(i, *n)).collect();
+    for (i, cell) in cells.iter_mut().enumerate() {
+        if icons {
+            cell.glyph_key = icon_library::glyph_key(play.icons[i]).into();
+        } else if logos {
+            let logo = slint::Image::load_from_path(std::path::Path::new(&format!(
+                "{}/assets/systems-color/{}.png",
+                env!("CARGO_MANIFEST_DIR"),
+                names[i].1
+            )))
+            .expect("fixture system logo");
+            cell.glyph_key = "".into();
+            cell.cover = logo.clone();
+            cell.cover_focus = logo;
+            cell.has_cover = true;
+            cell.has_cover_focus = true;
+            cell.cover_exact = true;
+        }
+    }
     view.set_mode(if list {
         FileBrowserMode::Plain
     } else {
@@ -2329,17 +2389,21 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
     });
     view.set_places(places);
     view.set_title(
-        if places {
-            ""
+        if icons {
+            labels.invoke_icon_folder(play.id.into()).to_string()
+        } else if logos {
+            logos_label.clone()
+        } else if places {
+            String::new()
         } else if pick {
-            "fat"
+            "fat".into()
         } else {
-            "hub"
+            "hub".into()
         }
         .into(),
     );
     view.set_focus_ready(true);
-    let selected = if places || pick { 0 } else { 2 };
+    let selected = if places || pick || icons { 0 } else { 2 };
     view.set_focused_opens(selected < folders && !pick);
     view.set_focused_picks(selected >= folders || pick);
     view.set_has_menu(!pick);
@@ -3501,12 +3565,18 @@ fn fixture_manual_pdf() -> Vec<u8> {
 }
 
 /// The Hub fixture's tiles: Resume, the five categories, the built-in
-/// actions and a pinned folder.
-fn fixture_hub_items() -> Vec<zaparoo_app::hub::LayoutItem> {
+/// actions and a pinned folder. `icons` ("hub-icons") gives Recents and
+/// Top played built-in icons from Change tile icon….
+fn fixture_hub_items(icons: bool) -> Vec<zaparoo_app::hub::LayoutItem> {
     use zaparoo_app::hub::LayoutItem;
     let item = |kind: &str, id: &str| LayoutItem {
         kind: kind.into(),
         id: id.into(),
+        icon: match (icons, id) {
+            (true, "recents") => "icon:rocket".into(),
+            (true, "topplayed") => "icon:crown".into(),
+            _ => String::new(),
+        },
         ..LayoutItem::default()
     };
     vec![
@@ -3537,7 +3607,7 @@ fn fixture_hub_items() -> Vec<zaparoo_app::hub::LayoutItem> {
     ]
 }
 
-fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize) {
+fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize, icons: bool) {
     use zaparoo_app::hub::{self, Live, Resolver};
     struct Names;
     impl Resolver for Names {
@@ -3557,7 +3627,7 @@ fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize
             }
         }
     }
-    let items = fixture_hub_items();
+    let items = fixture_hub_items(icons);
     let confirmed: Vec<String> = ["Arcade", "Console", "Computer", "Handheld", "Other"]
         .iter()
         .map(|c| (*c).to_string())

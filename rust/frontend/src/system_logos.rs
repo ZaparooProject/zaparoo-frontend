@@ -550,6 +550,7 @@ pub(crate) fn refresh(ctx: &crate::router::Ctx, app: &crate::App) {
                 crate::games::render(ctx, app);
             }
         }
+        crate::Screen::FileBrowser => crate::file_browser::logos_landed(ctx, app),
         _ => ctx.logos.request([]),
     }
 }
