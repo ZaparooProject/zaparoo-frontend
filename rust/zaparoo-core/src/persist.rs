@@ -1047,6 +1047,13 @@ pub fn has_saved_state() -> bool {
     state_file_path().is_file()
 }
 
+/// When an earlier run last saved its state, if it did.
+pub fn saved_at() -> Option<std::time::SystemTime> {
+    std::fs::metadata(state_file_path())
+        .and_then(|meta| meta.modified())
+        .ok()
+}
+
 pub fn save(state: &PersistedState) {
     let started = std::time::Instant::now();
     save_to(&state_file_path(), state);

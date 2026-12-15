@@ -710,7 +710,10 @@ pub fn maybe_open_startup_notices(ctx: &Ctx, app: &App) {
     if busy {
         lock(&ctx.shared).first_run_shown = true;
     }
-    if zaparoo_app::media_setup::needs_first_run(indexed, first_run_shown, media.seeded, busy) {
+    // A locked device cannot index: the setup waits for an unlocked start.
+    if zaparoo_app::media_setup::needs_first_run(indexed, first_run_shown, media.seeded, busy)
+        && crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Index)
+    {
         lock(&ctx.shared).first_run_shown = true;
         open_dialog(
             app,
@@ -1553,6 +1556,27 @@ fn dispatch_action(ctx: &Ctx, app: &App, action: &str) {
         return;
     }
     reset_idle(ctx, app);
+    route_action(ctx, app, action);
+}
+
+/// Close whatever is over the screen, one Back at a time, as a press
+/// would: the kiosk lock just closed what they lead to. Core's own
+/// questions stay for their answer, and the screensaver stays up.
+pub(crate) fn dismiss_overlays(ctx: &Ctx, app: &App) {
+    // Bounded: a surface that ignores Back must not spin the loop.
+    for _ in 0..16 {
+        if !crate::input::back_owned(app)
+            || crate::core_ui::owns_input(app)
+            || crate::core_ui::asking(app)
+        {
+            return;
+        }
+        route_action(ctx, app, actions::CANCEL);
+    }
+}
+
+/// An action past the screensaver, to the surface that owns it.
+fn route_action(ctx: &Ctx, app: &App, action: &str) {
     // CRT calibration owns the full physical framebuffer and routes
     // arrows directly to live DDR trims above every regular modal.
     if app.global::<crate::Overlays>().get_crt_calibration_open() {
@@ -1572,9 +1596,9 @@ fn dispatch_action(ctx: &Ctx, app: &App, action: &str) {
         crate::core_ui::handle_action(ctx, app, action);
         return;
     }
-    // Cold-launch curtain swallows input except Cancel, which still
-    // quits from the (hidden) hub root so a frontend that can't reach
-    // Core is never a trap on desktop.
+    // Cold-launch curtain swallows input except Cancel. Before the
+    // catalog is in, Cancel reaches the hidden Hub, where it does
+    // nothing; only the Quit confirm leaves the frontend.
     if app.global::<crate::Shell>().get_boot_curtain() {
         if action != actions::CANCEL {
             return;
@@ -1740,6 +1764,9 @@ pub(crate) fn media_state(ctx: &Ctx) -> zaparoo_core::store::MediaStatusState {
 /// About screen: enter from Settings, Back returns there. The screen
 /// token persists so a kill on the About page restores to it.
 pub fn enter_about(ctx: &Ctx, app: &App, entry: EntryMode) {
+    if !crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::About) {
+        return;
+    }
     let position = {
         let mut shared = lock(&ctx.shared);
         shared.persist.active_screen = "about".to_string();
@@ -2082,6 +2109,9 @@ fn list_roles(app: &App) -> Vec<zaparoo_app::form_list::Role> {
 
 /// A Menu list pick, by the list it was made on.
 fn list_accept(ctx: &Ctx, app: &App, context: ListContext, id: &str) {
+    if !zaparoo_app::kiosk::allows_row(crate::kiosk::now(&lock(&ctx.shared)), id) {
+        return;
+    }
     match context {
         ListContext::ViewMenu => match id {
             "jump_letter" => open_go_to(ctx, app),
@@ -2723,9 +2753,14 @@ pub(crate) fn present_list(
     app: &App,
     context: ListContext,
     title: &str,
-    entries: Vec<crate::MenuEntry>,
+    mut entries: Vec<crate::MenuEntry>,
 ) {
-    lock(&ctx.shared).list_context = context;
+    {
+        let mut shared = lock(&ctx.shared);
+        shared.list_context = context;
+        // Every menu list drops the rows the lock hides.
+        crate::kiosk::retain(crate::kiosk::now(&shared), &mut entries);
+    }
     let overlays = app.global::<crate::Overlays>();
     overlays.set_list_setting_id(SharedString::default());
     overlays.set_list_title(SharedString::from(title));
@@ -3209,7 +3244,7 @@ fn show_action_error(app: &App, entry: &action_error::Entry) {
     // `launch_repair`'s own fallback message for this one; its reason and
     // display names ride separately so `DialogLabels` can pick per-reason
     // wording instead of decoding JSON itself.
-    let arg = if error == ErrorKind::LaunchRepair {
+    let arg = if matches!(error, ErrorKind::LaunchRepair | ErrorKind::KioskRefused) {
         let [reason, launcher, plugin, message] =
             RepairContext::decode(&entry.context).unwrap_or_default();
         let overlays = app.global::<crate::Overlays>();
@@ -3266,6 +3301,8 @@ fn present_context_menu(
     target: usize,
     menu: OptionsMenu,
 ) {
+    // A locked device offers no edits: Core would refuse them.
+    let menu = menu.locked(crate::kiosk::now(&lock(&ctx.shared)));
     if menu.is_empty() {
         return;
     }
@@ -3837,6 +3874,10 @@ fn context_action(ctx: &Ctx, app: &App, action: &str) {
 
 fn context_accept(ctx: &Ctx, app: &App, id: &str) {
     use crate::context_page::Page;
+    // A row the lock hides does nothing, should a stale list still hold it.
+    if !zaparoo_app::kiosk::allows_row(crate::kiosk::now(&lock(&ctx.shared)), id) {
+        return;
+    }
     remember_menu_return(ctx, app, id);
     let (owner, showing, opens) = {
         let shared = lock(&ctx.shared);
@@ -3968,6 +4009,7 @@ pub(crate) fn launch_first(ctx: &Ctx, app: &App, candidates: Vec<String>, name: 
         candidates
     };
     crate::perf::mark("launch-press", "");
+    crate::kiosk::launch_started(name);
     crate::hub_covers::record_browse_page(ctx);
     // The tile the user pressed stays pressed until Core answers, so the
     // feedback is where the eye already is. The header line is the second,
@@ -4045,9 +4087,16 @@ pub(crate) fn finish_launch(
     name: &str,
 ) {
     crate::press_feedback::release(app, hold);
+    crate::kiosk::launch_ended();
     match outcome {
         LaunchOutcome::Ok => {}
         LaunchOutcome::Failed => report_action_error(ctx, app, "launch", name),
+        // On a locked device Core words a refusal itself.
+        LaunchOutcome::Blocked => {
+            if !crate::kiosk::launch_blocked(ctx, app, Some("blocked"), name) {
+                report_action_error(ctx, app, "launch", name);
+            }
+        }
         LaunchOutcome::Repair(context) => {
             report_action_error(ctx, app, "launch_repair", &context.encode());
         }
@@ -4059,11 +4108,16 @@ pub(crate) fn finish_launch(
 pub(crate) enum LaunchOutcome {
     Ok,
     Failed,
+    /// Core would not run it (`blocked`): the kiosk lock, among others.
+    Blocked,
     Repair(RepairContext),
 }
 
 impl LaunchOutcome {
     fn from_error(e: &zaparoo_core::client::ClientError) -> Self {
+        if e.category.as_deref() == Some("blocked") {
+            return Self::Blocked;
+        }
         if !e.is_launch_repair() {
             return Self::Failed;
         }
@@ -4110,7 +4164,18 @@ impl RepairContext {
         }
     }
 
-    fn encode(&self) -> String {
+    /// A kiosk refusal rides the same four fields: the refusal (`content`
+    /// or `download`), the profile's name, nothing, and the game's name.
+    pub(crate) fn refusal(reason: &str, profile: &str, game: &str) -> Self {
+        Self {
+            reason: reason.to_string(),
+            launcher: profile.to_string(),
+            plugin: String::new(),
+            message: game.to_string(),
+        }
+    }
+
+    pub(crate) fn encode(&self) -> String {
         serde_json::to_string(&[&self.reason, &self.launcher, &self.plugin, &self.message])
             .unwrap_or_default()
     }

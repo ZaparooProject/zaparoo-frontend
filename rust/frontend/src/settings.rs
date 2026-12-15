@@ -860,6 +860,9 @@ pub(crate) fn navigate_page(ctx: &Ctx, app: &App, page: crate::SettingsPage) {
 /// A Settings page pinned to the Hub: straight to the page, and Back
 /// returns to the Hub rather than to the root grid.
 pub(crate) fn enter_page_from_hub(ctx: &Ctx, app: &App, page: crate::SettingsPage) {
+    if !crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Settings) {
+        return;
+    }
     if rules::gated_page(page.token())
         && !crate::core_settings::admitted(ctx, app, move |ctx, app| {
             enter_page_from_hub(ctx, app, page);
@@ -886,6 +889,9 @@ pub(crate) fn enter_page_from_hub(ctx: &Ctx, app: &App, page: crate::SettingsPag
 }
 
 pub fn enter(ctx: &Ctx, app: &App, entry: EntryMode) {
+    if !crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Settings) {
+        return;
+    }
     let focus = {
         let mut shared = lock(&ctx.shared);
         shared.persist.active_screen = "settings".to_string();

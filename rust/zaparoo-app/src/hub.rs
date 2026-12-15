@@ -181,6 +181,9 @@ pub struct Live<'a> {
     /// This build carries the Update screen.
     pub update_enabled: bool,
     pub internet_available: bool,
+    /// Core's kiosk lock: a locked device drops the tiles that lead out of
+    /// what it allows (`crate::kiosk`).
+    pub kiosk: crate::kiosk::Kiosk,
 }
 
 /// What the caller knows about a pinned deck.
@@ -304,6 +307,9 @@ fn list_icon(id: &str) -> &'static str {
 }
 
 fn resolve_action(live: &Live, resolver: &dyn Resolver, id: &str) -> Option<Entry> {
+    if !crate::kiosk::shows_action(live.kiosk, id) {
+        return None;
+    }
     match id {
         "resume" => {
             let name = if live.resume_enabled {
@@ -703,7 +709,9 @@ fn resolve_item(
         "zapscript" => resolve_zapscript(resolver, item),
         "search" => resolve_search(resolver, item),
         "collection" => resolve_collection(resolver, item),
-        "setting" => resolve_setting(resolver, item),
+        "setting" if crate::kiosk::shows_setting_tile(live.kiosk) => {
+            resolve_setting(resolver, item)
+        }
         _ => None,
     }?;
     entry.hub_index = hub_index;
@@ -1219,6 +1227,7 @@ mod tests {
             resume_known_unavailable: false,
             update_enabled: true,
             internet_available: false,
+            kiosk: crate::kiosk::Kiosk::default(),
         }
     }
 
@@ -1267,6 +1276,35 @@ mod tests {
         assert_eq!(out[5].hub_index, 6);
         assert!(out[6].is_empty() && out[6].hub_index == -1);
         assert!(out[7].is_empty());
+    }
+
+    #[test]
+    fn a_locked_hub_drops_the_tiles_that_lead_out() {
+        use crate::kiosk::{Kiosk, Lock};
+        let items = vec![
+            item("action", "settings"),
+            item("action", "update"),
+            item("action", "switchprofile"),
+            item("setting", crate::settings::LANGUAGE_PAGE),
+            item("action", "favorites"),
+        ];
+        let mut l = live(&[]);
+        l.internet_available = true;
+        l.kiosk = Kiosk {
+            lock: Lock::Locked,
+            ..Kiosk::default()
+        };
+        let ids = |l: &Live| -> Vec<String> {
+            entries(&items, false, l, &Names, 0, 0)
+                .into_iter()
+                .map(|e| e.id)
+                .collect()
+        };
+        assert_eq!(ids(&l), ["favorites"]);
+        l.kiosk.profile_switching = true;
+        assert_eq!(ids(&l), ["switchprofile", "favorites"]);
+        l.kiosk.lock = Lock::Unlocked;
+        assert_eq!(ids(&l).len(), 5);
     }
 
     #[test]
@@ -1636,6 +1674,7 @@ mod tests {
                 resume_known_unavailable: false,
                 update_enabled: false,
                 internet_available: true,
+                ..Live::default()
             };
             let entry = resolve_category(&live, &resolver, layout_id);
             assert!(
@@ -1653,6 +1692,7 @@ mod tests {
             resume_known_unavailable: false,
             update_enabled: false,
             internet_available: true,
+            ..Live::default()
         };
         assert!(resolve_category(&live, &resolver, "Arcade").disabled);
     }

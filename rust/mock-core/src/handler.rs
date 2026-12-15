@@ -107,7 +107,8 @@ pub fn dispatch(text: &str, notifier: &Notifier) -> String {
             let zap_script = req.params.get("text").and_then(Value::as_str).unwrap_or("");
             info!(%zap_script, "run");
             Some(
-                ui_events::run_script(zap_script, notifier)
+                profiles::run_script(zap_script, notifier)
+                    .or_else(|| ui_events::run_script(zap_script, notifier))
                     .unwrap_or_else(|| Ok(media_state::start_launch(zap_script, notifier))),
             )
         }
@@ -130,6 +131,7 @@ pub fn dispatch(text: &str, notifier: &Notifier) -> String {
             error: Some(RpcError {
                 code: DOMAIN_ERROR_CODE,
                 data: device::error_category(&message)
+                    .or_else(|| profiles::error_category(&message))
                     .map(|category| serde_json::json!({ "category": category })),
                 message,
             }),

@@ -32,6 +32,8 @@ enum Start {
     ThenHub,
     /// The picker was asked for; the saved screen comes after it.
     ThenRestore,
+    /// Switch profile on a locked Hub opened it; the Hub comes after it.
+    FromHub,
 }
 
 #[derive(Debug, Default)]
@@ -121,22 +123,42 @@ fn entries(profiles: &[Profile]) -> Vec<Entry<'_>> {
 /// on the picker, or carry on as the start would have when it does not
 /// show. `restore` says whether the saved screen comes back afterwards.
 pub(crate) fn begin(ctx: &Ctx, app: &App, restore: bool) {
+    fetch(
+        ctx,
+        app,
+        if restore {
+            Start::ThenRestore
+        } else {
+            Start::ThenHub
+        },
+    );
+    // A Core that never answers lifts the curtain onto the Hub.
+    crate::router::arm_restore_timeout(ctx, app);
+}
+
+/// Switch profile on a locked Hub, where Settings and its Profiles page
+/// are closed: the picker opens as a forward route from the Hub, and a
+/// pick or Back comes back to it.
+pub(crate) fn enter_from_hub(ctx: &Ctx, app: &App) {
+    if app.global::<crate::Shell>().get_transitioning() {
+        return;
+    }
+    crate::router::begin_pending(app, crate::Screen::ProfilePicker);
+    fetch(ctx, app, Start::FromHub);
+}
+
+/// Ask Core who there is, for `landed` to open the picker on.
+fn fetch(ctx: &Ctx, app: &App, start: Start) {
     let ticket = {
         let mut shared = lock(&ctx.shared);
         let shared = &mut *shared;
         let model = &mut shared.profile_picker;
-        model.start = if restore {
-            Start::ThenRestore
-        } else {
-            Start::ThenHub
-        };
+        model.start = start;
         model.ticket = model.ticket.wrapping_add(1);
         model.kiosk_seq = shared.kiosk_seq;
         model.active_seq = shared.active_profile_seq;
         model.ticket
     };
-    // A Core that never answers lifts the curtain onto the Hub.
-    crate::router::arm_restore_timeout(ctx, app);
     let client = ctx.store.client();
     let ctx2 = ctx.clone();
     let weak = app.as_weak();
@@ -177,10 +199,19 @@ pub(crate) fn begin(ctx: &Ctx, app: &App, restore: bool) {
 }
 
 fn landed(ctx: &Ctx, app: &App, ticket: u64, fetched: Fetched) {
+    let shell = app.global::<crate::Shell>();
+    let from_hub = lock(&ctx.shared).profile_picker.start == Start::FromHub;
     // The restore timed out or Core went away meanwhile: the Hub is up.
-    if lock(&ctx.shared).profile_picker.ticket != ticket
-        || !app.global::<crate::Shell>().get_boot_curtain()
-    {
+    // From the Hub, the route was cancelled or another took its place.
+    let waiting = if from_hub {
+        shell.get_transitioning() && shell.get_transition_target() == crate::Screen::ProfilePicker
+    } else {
+        shell.get_boot_curtain()
+    };
+    if lock(&ctx.shared).profile_picker.ticket != ticket || !waiting {
+        if from_hub {
+            lock(&ctx.shared).profile_picker.start = Start::Done;
+        }
         return;
     }
     // The snapshot seeds the active profile unless a notification has
@@ -234,6 +265,12 @@ fn landed(ctx: &Ctx, app: &App, ticket: u64, fetched: Fetched) {
         shows
     };
     if !shows {
+        if from_hub {
+            // Nobody else to choose: the Hub stays.
+            lock(&ctx.shared).profile_picker.start = Start::Done;
+            crate::router::clear_pending(app);
+            return;
+        }
         carry_on(ctx, app);
         return;
     }

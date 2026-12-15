@@ -206,8 +206,10 @@ fn entry(chip: Chip, surface: Surface, shared: &Shared) -> crate::MenuEntry {
 }
 
 fn entries(surface: Surface, shared: &Shared) -> Vec<crate::MenuEntry> {
+    let kiosk = crate::kiosk::now(shared);
     rules::chips(surface)
         .iter()
+        .filter(|&&chip| shows_chip(kiosk, surface, chip))
         // A group ZapScript cannot name has no random game to launch.
         .filter(|&&chip| match chip {
             Chip::RandomFavorite => crate::router::random_list_text(shared).is_some(),
@@ -217,6 +219,32 @@ fn entries(surface: Surface, shared: &Shared) -> Vec<crate::MenuEntry> {
         })
         .map(|&chip| entry(chip, surface, shared))
         .collect()
+}
+
+/// Whether the kiosk lock keeps a chip on the row. More goes once the lock
+/// has hidden every row behind it.
+fn shows_chip(kiosk: zaparoo_app::kiosk::Kiosk, surface: Surface, chip: Chip) -> bool {
+    if chip == Chip::More {
+        return !kiosk.locked()
+            || rules::more_rows(surface).is_empty()
+            || !zaparoo_app::kiosk::more_rows(kiosk, surface).is_empty();
+    }
+    zaparoo_app::kiosk::allows_chip(kiosk, chip)
+}
+
+/// Republish the chips of the screen on show: the kiosk lock changed
+/// which of them it keeps.
+pub(crate) fn republish(ctx: &Ctx, app: &App) {
+    let screen = app.global::<Shell>().get_active_screen();
+    let shared = lock(&ctx.shared);
+    match screen {
+        Screen::Hub => publish_hub(app, &shared),
+        Screen::Systems | Screen::FavoriteSystems | Screen::TopPlayedSystems => {
+            publish_systems(app, &shared, shared.systems_model.mode);
+        }
+        Screen::Music => publish_music(app, &shared, MUSIC_SURFACE.with(Cell::get)),
+        _ => publish_games(app, &shared, shared.games.mode),
+    }
 }
 
 /// Replace a chip list only when it changed, so a move that leaves the
@@ -431,9 +459,10 @@ fn open_more(ctx: &Ctx, app: &App, surface: Surface) {
         Surface::Favorites => ListContext::FavoritesPageMenu,
         _ => return,
     };
-    let rows = rules::more_rows(surface)
-        .iter()
-        .map(|id| menu_row(id))
+    let kiosk = crate::kiosk::now(&lock(&ctx.shared));
+    let rows = zaparoo_app::kiosk::more_rows(kiosk, surface)
+        .into_iter()
+        .map(menu_row)
         .collect();
     crate::router::present_list(ctx, app, context, "title:more", rows);
 }

@@ -14,6 +14,7 @@ import { PressableSurface } from "tiles.slint";
 import { FocusCursor } from "focus.slint";
 import { PressFeedback } from "press_feedback.slint";
 import { PinPage, PinError, PressOwner } from "state_types.slint";
+import { Labels } from "labels.slint";
 
 export global PinView {
     in property <bool> open: false;
@@ -35,6 +36,10 @@ export global PinView {
     in property <bool> first-admin: false;
     // The admin gate is asking, so only an admin's card or PIN opens it.
     in property <bool> unlocking: false;
+    // An admin is unlocking the locked device for a while.
+    in property <bool> device: false;
+    // Why the lock is not sealed, as `Labels.kiosk-unsealed` keys.
+    in property <[string]> unsealed;
     // The admins to pick from, and the one under the cursor.
     in property <[string]> admins;
     in property <int> admin-index: 0;
@@ -80,6 +85,10 @@ export component PinModal inherits ModalShell {
         : PinView.error == PinError.not-admin ? @tr("Only an admin can unlock this.")
         : PinView.error == PinError.failed ? (PinView.error-text == "" ? @tr("Could not check the PIN.") : PinView.error-text)
         : PinView.setting ? @tr("Use 4 to 8 digits.")
+        : PinView.device && PinView.unsealed.length == 1
+            ? @tr("Not sealed: {}", Labels.kiosk-unsealed(PinView.unsealed[0]))
+        : PinView.device && PinView.unsealed.length > 1
+            ? @tr("Not sealed: {} (+{} more)", Labels.kiosk-unsealed(PinView.unsealed[0]), PinView.unsealed.length - 1)
         : !PinView.can-scan ? ""
         : PinView.unlocking ? @tr("Or scan an admin card")
         : @tr("Or scan a switch card");

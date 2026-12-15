@@ -342,6 +342,35 @@ pub fn rebuild(ctx: &Ctx, app: &App) {
     render(ctx, app);
 }
 
+/// Rebuild after tiles came or went (the kiosk lock): the focus stays on
+/// the tile it was on rather than on whatever moved into its cell.
+pub(crate) fn rebuild_keeping_focus(ctx: &Ctx, app: &App) {
+    let focused = {
+        let shared = lock(&ctx.shared);
+        let hub = &shared.hub;
+        hub.current()
+            .filter(|_| !hub.move_armed())
+            .map_or(-1, |entry| entry.hub_index)
+    };
+    resolve_entries(ctx, app);
+    let moved = {
+        let mut shared = lock(&ctx.shared);
+        let hub = &mut shared.hub;
+        let flat = rules::flat_index_for_hub_index(&hub.entries, focused);
+        match flat {
+            Some(flat) if flat != hub.grid.current_index() => {
+                hub.grid.set_current_index_immediate(flat);
+                true
+            }
+            _ => false,
+        }
+    };
+    if moved {
+        commit_current(ctx);
+    }
+    render(ctx, app);
+}
+
 fn resolve_entries(ctx: &Ctx, app: &App) {
     // One refresh per layout change, not per mutation: every writer
     // goes through `save`, and every writer ends in a rebuild.
@@ -391,6 +420,7 @@ fn resolve_entries(ctx: &Ctx, app: &App) {
             // structural absence rather than a dead row.
             update_enabled: crate::update::available(),
             internet_available: hub.internet_available,
+            kiosk: crate::kiosk::of(&shared_ref.kiosk),
         };
         let page_size = hub.grid.page_size();
         let min_pages = if hub.move_armed() {
@@ -783,7 +813,11 @@ pub fn render(ctx: &Ctx, app: &App) {
         -1
     });
     view.set_loaded(hub.categories_loaded);
-    view.set_catalog_empty(shared.all_categories.is_empty());
+    // Under the kiosk lock Core scopes the catalog to the active profile,
+    // so an empty one is the profile's allowance (or a refetch after the
+    // lock changed), not a media database to update from Settings.
+    let kiosk_off = crate::kiosk::of(&shared.kiosk).lock == zaparoo_app::kiosk::Lock::Off;
+    view.set_catalog_empty(kiosk_off && shared.all_categories.is_empty());
     publish_label(&view, hub.current());
 }
 
@@ -1100,6 +1134,9 @@ fn activate_current(ctx: &Ctx, app: &App) {
 /// A pinned Settings tile: the music player, or its Settings page, with
 /// Back returning to the Hub either way.
 fn open_setting_tile(ctx: &Ctx, app: &App, id: &str) {
+    if !zaparoo_app::kiosk::shows_setting_tile(crate::kiosk::now(&lock(&ctx.shared))) {
+        return;
+    }
     if id == zaparoo_app::settings::MUSIC_PAGE {
         crate::music::enter(ctx, app);
     } else if let Ok(page) = crate::SettingsPage::try_from(id) {
@@ -1114,6 +1151,19 @@ fn enter_play_list(ctx: &Ctx, app: &App, id: &str) {
         "recents" => crate::games::enter_recents(ctx, app, EntryMode::Fresh),
         "topplayed" => crate::games::enter_top_played(ctx, app, EntryMode::Fresh),
         _ => crate::games::enter_recommended(ctx, app, EntryMode::Fresh),
+    }
+}
+
+/// Profiles opens without the admin gate: switching is free. Locked,
+/// Settings is closed and the profile picker stands in for its Profiles page.
+fn switch_profile(ctx: &Ctx, app: &App) {
+    let kiosk = crate::kiosk::now(&lock(&ctx.shared));
+    if kiosk.locked() {
+        if zaparoo_app::kiosk::shows_action(kiosk, "switchprofile") {
+            crate::profile_picker::enter_from_hub(ctx, app);
+        }
+    } else {
+        crate::settings::enter_page_from_hub(ctx, app, crate::SettingsPage::Profiles);
     }
 }
 
@@ -1168,12 +1218,11 @@ fn emit_activate(ctx: &Ctx, app: &App) {
                 "recents" | "topplayed" | "recommended" => enter_play_list(ctx, app, &entry.id),
                 "search" => crate::search::enter(ctx, app, EntryMode::Fresh),
                 "music" => crate::music::enter(ctx, app),
-                // Profiles opens without the admin gate: switching is free.
-                "switchprofile" => {
-                    crate::settings::enter_page_from_hub(ctx, app, crate::SettingsPage::Profiles);
-                }
+                "switchprofile" => switch_profile(ctx, app),
                 "settings" => crate::settings::enter(ctx, app, EntryMode::Fresh),
-                "update" => crate::update::enter(app),
+                "update" if crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Update) => {
+                    crate::update::enter(app);
+                }
                 _ => {}
             }
         }
@@ -1894,6 +1943,9 @@ fn open_icon_picker(ctx: &Ctx, app: &App, hub_index: i32) {
 /// Change icon… on the focused tile, for an embedding host's own trigger.
 #[cfg(feature = "hosted")]
 pub(crate) fn change_focused_icon(ctx: &Ctx, app: &App) {
+    if crate::kiosk::now(&lock(&ctx.shared)).locked() {
+        return;
+    }
     let hub_index = lock(&ctx.shared)
         .hub
         .current()
@@ -1905,22 +1957,23 @@ pub(crate) fn change_focused_icon(ctx: &Ctx, app: &App) {
 
 /// The Menu list, where the chip row is not on screen.
 fn open_page_menu(ctx: &Ctx, app: &App) {
-    crate::router::present_hub_page_menu(
-        ctx,
-        app,
-        vec![
-            crate::router::menu_row("hub_search"),
-            crate::router::menu_row("hub_add"),
-            crate::router::menu_row("hub_reset"),
-            crate::router::menu_row("hub_settings"),
-            crate::router::menu_row("hub_quit"),
-        ],
-    );
+    let kiosk = crate::kiosk::now(&lock(&ctx.shared));
+    let rows = zaparoo_app::kiosk::hub_page_menu(kiosk)
+        .into_iter()
+        .map(crate::router::menu_row)
+        .collect();
+    crate::router::present_hub_page_menu(ctx, app, rows);
 }
 
 /// A Menu list row, or the Add item chip.
 pub fn page_menu_accept(ctx: &Ctx, app: &App, id: &str) {
+    // A row a stale list still held when the device locked does nothing.
+    if !zaparoo_app::kiosk::allows_row(crate::kiosk::now(&lock(&ctx.shared)), id) {
+        return;
+    }
     match id {
+        zaparoo_app::kiosk::UNLOCK_ROW => crate::pin::unlock_device(ctx, app),
+        zaparoo_app::kiosk::LOCK_ROW => crate::kiosk::lock_now(ctx, app),
         "hub_search" => crate::search::enter(ctx, app, EntryMode::Fresh),
         "hub_add" => open_add_picker(ctx, app),
         "hub_reset" => {
@@ -1963,6 +2016,7 @@ pub(crate) fn open_add_picker(ctx: &Ctx, app: &App) {
             categories_loaded: hub.categories_loaded,
             confirmed_categories: &shared.all_categories,
             update_enabled: crate::update::available(),
+            kiosk: crate::kiosk::of(&shared.kiosk),
             ..Live::default()
         };
         rules::add_entries(

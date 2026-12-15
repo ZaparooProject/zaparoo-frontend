@@ -15631,12 +15631,7 @@ fn the_shared_row_leaves_and_a_lock_hides_it_and_the_admins() {
     crate::pin::leave_answered_for_test(&ctx, &app, true);
     assert_eq!(shell.get_active_screen(), Screen::Hub);
 
-    let locked = zaparoo_core::profile_types::KioskState {
-        state: "locked".into(),
-        settings: Some(zaparoo_core::profile_types::KioskSettings {
-            profile_switching: true,
-        }),
-    };
+    let locked = kiosk_locked(true);
     let (app, _runtime, ctx, ticket) = picker_start("hub");
     crate::profile_picker::landed_for_test(&ctx, &app, ticket, picker_profiles(), None, locked);
     assert_eq!(picker_names(&app), ["KID", "SAM"]);
@@ -15664,12 +15659,7 @@ fn the_picker_is_skipped_without_a_choice() {
     assert_eq!(shell.get_active_screen(), Screen::Hub);
     assert!(!shell.get_boot_curtain());
 
-    let fixed = zaparoo_core::profile_types::KioskState {
-        state: "locked".into(),
-        settings: Some(zaparoo_core::profile_types::KioskSettings {
-            profile_switching: false,
-        }),
-    };
+    let fixed = kiosk_locked(false);
     let (app, _runtime, ctx, ticket) = picker_start("hub");
     crate::profile_picker::landed_for_test(&ctx, &app, ticket, picker_profiles(), None, fixed);
     let shell = app.global::<Shell>();
@@ -15729,7 +15719,12 @@ fn an_unreachable_core_shows_the_hub_and_never_the_picker_later() {
 fn kiosk_locked(profile_switching: bool) -> zaparoo_core::profile_types::KioskState {
     zaparoo_core::profile_types::KioskState {
         state: "locked".into(),
-        settings: Some(zaparoo_core::profile_types::KioskSettings { profile_switching }),
+        settings: Some(zaparoo_core::profile_types::KioskSettings {
+            profile_switching,
+            device_unlock: true,
+            unlock_duration: Some(300),
+        }),
+        ..Default::default()
     }
 }
 
@@ -15867,4 +15862,303 @@ fn a_saved_settings_comes_back_when_the_picker_is_dropped() {
     let shell = app.global::<Shell>();
     assert_eq!(shell.get_active_screen(), Screen::Settings);
     assert!(!shell.get_boot_curtain());
+}
+
+fn kiosk_unlocked() -> zaparoo_core::profile_types::KioskState {
+    zaparoo_core::profile_types::KioskState {
+        state: "unlocked".into(),
+        unlock_until: Some("2099-01-01T00:00:00Z".into()),
+        ..kiosk_locked(true)
+    }
+}
+
+/// Locking leaves a screen the lock closes for the Hub and keeps it shut;
+/// an unlock opens it again, and the header follows each step.
+#[test]
+fn locking_leaves_settings_for_the_hub_until_an_unlock() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let shell = app.global::<Shell>();
+    crate::settings::enter(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+    assert_eq!(shell.get_kiosk_lock(), crate::KioskLock::Off);
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert_eq!(shell.get_kiosk_lock(), crate::KioskLock::Locked);
+    crate::settings::enter(&ctx, &app, EntryMode::Fresh);
+    crate::router::enter_about(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+
+    crate::kiosk::store(&ctx, &app, kiosk_unlocked());
+    assert_eq!(shell.get_kiosk_lock(), crate::KioskLock::Unlocked);
+    assert_eq!(shell.get_kiosk_hours(), 0);
+    // Core's unlock duration caps a far-off end; the readout floors.
+    assert!(matches!(shell.get_kiosk_minutes(), 4 | 5));
+    crate::settings::enter(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+
+    // The relock closes it again.
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert_eq!(shell.get_kiosk_minutes(), -1);
+}
+
+/// A saved screen the lock closes is not restored: the curtain lifts on
+/// the Hub, and the saved screen waits for a start on an unlocked device.
+#[test]
+fn a_locked_restore_of_settings_lands_on_the_hub() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window, _runtime, ctx) = cold_start("settings");
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(true);
+    assert!(!crate::restore_core_independent(&ctx, &app));
+    crate::restore_screens(&ctx, &app);
+    // The Hub restore waits for its Resume tile as it always does.
+    advance(crate::router::RESTORE_TIMEOUT.as_millis() as u64 + 1);
+    settle(&window);
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert!(!shell.get_boot_curtain());
+}
+
+/// Cancel under the curtain abandons the restore; on a locked device it
+/// never reaches the Quit confirm, however often it is pressed.
+#[test]
+fn cancel_under_the_curtain_while_locked_never_asks_to_quit() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window, _runtime, ctx) = cold_start("games");
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(true);
+    crate::restore_screens(&ctx, &app);
+    assert!(app.global::<Shell>().get_boot_curtain());
+    let ov = app.global::<crate::Overlays>();
+    for _ in 0..3 {
+        crate::router::handle_action(&ctx, &app, "cancel");
+        advance(zaparoo_app::input::PRESS_FEEDBACK_MS + 10);
+        settle(&window);
+        assert!(!(ov.get_dialog_open() && ov.get_dialog_kind() == DialogKind::QuitConfirm));
+    }
+    assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Hub);
+}
+
+fn list_rows(app: &App) -> Vec<String> {
+    app.global::<crate::Overlays>()
+        .get_list_entries()
+        .iter()
+        .map(|row| row.id.to_string())
+        .collect()
+}
+
+/// The lock hides the Settings tile ahead of the focus: the focus stays
+/// on its tile, not on the one that moved into its cell, both ways.
+#[test]
+fn a_lock_keeps_the_hub_focus_on_its_tile() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let focused = || {
+        let shared = crate::router::lock(&ctx.shared);
+        let hub = &shared.hub;
+        hub.entries[hub.grid.current_index()].hub_index
+    };
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let items = &mut shared.hub.layout.items;
+        items.insert(1, hub_item("action", "settings"));
+    }
+    crate::hub::rebuild(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let hub = &mut shared.hub;
+        let flat = zaparoo_app::hub::flat_index_for_hub_index(&hub.entries, 2);
+        assert!(flat.is_some(), "the pinned game's tile");
+        hub.grid
+            .set_current_index_immediate(flat.unwrap_or_default());
+    }
+    settle(&window);
+    assert_eq!(focused(), 2);
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert_eq!(focused(), 2);
+    crate::kiosk::store(&ctx, &app, kiosk_unlocked());
+    settle(&window);
+    assert_eq!(focused(), 2);
+}
+
+/// A locked catalog is the profile's allowance: an empty one never sends
+/// the user to a Settings page the lock closes.
+#[test]
+fn a_locked_empty_catalog_shows_no_update_cue() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.all_categories.clear();
+        shared.hub.categories_loaded = true;
+    }
+    crate::hub::render(&ctx, &app);
+    settle(&window);
+    let view = app.global::<HubView>();
+    assert!(view.get_catalog_empty());
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert!(!view.get_catalog_empty());
+}
+
+/// Locked, the Hub's More holds only Unlock (none at all without device
+/// unlock); unlocked, Lock now leads the usual rows.
+#[test]
+fn the_locked_hubs_more_holds_only_unlock() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 1280.0, 720.0, false));
+    settle(&window);
+    let overlays = app.global::<crate::Overlays>();
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    assert_eq!(crate::page_bar::chip_ids(&app), ["hub_search", "more"]);
+    crate::router::handle_action(&ctx, &app, "page_menu");
+    crate::router::handle_action(&ctx, &app, "right");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(overlays.get_list_open());
+    assert_eq!(list_rows(&app), ["kiosk_unlock"]);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    crate::router::handle_action(&ctx, &app, "cancel");
+
+    let mut fixed = kiosk_locked(true);
+    if let Some(settings) = fixed.settings.as_mut() {
+        settings.device_unlock = false;
+    }
+    crate::kiosk::store(&ctx, &app, fixed);
+    assert_eq!(crate::page_bar::chip_ids(&app), ["hub_search"]);
+
+    crate::kiosk::store(&ctx, &app, kiosk_unlocked());
+    assert_eq!(
+        crate::page_bar::chip_ids(&app),
+        ["hub_search", "hub_add", "more"]
+    );
+    crate::router::handle_action(&ctx, &app, "page_menu");
+    crate::router::handle_action(&ctx, &app, "right");
+    crate::router::handle_action(&ctx, &app, "right");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(overlays.get_list_open());
+    assert_eq!(
+        list_rows(&app),
+        ["kiosk_lock", "hub_reset", "hub_settings", "hub_quit"]
+    );
+}
+
+/// Core's idle reset sends the next player back to the Hub.
+#[test]
+fn an_idle_reset_goes_back_to_the_hub() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let shell = app.global::<Shell>();
+    crate::router::enter_about(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::About);
+    crate::kiosk::idle_reset(&ctx, &app);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).persist.active_screen,
+        "hub"
+    );
+}
+
+/// A start after Core's idle reset stopped a game the frontend never saw
+/// stop (on `MiSTer` the running core had replaced it) goes to the Hub;
+/// a reset from before the last save, or a later answer, does not.
+#[test]
+fn a_start_after_a_missed_idle_reset_goes_to_the_hub() {
+    use std::time::{Duration, UNIX_EPOCH};
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let shell = app.global::<Shell>();
+    let reset_at = |at: &str| zaparoo_core::profile_types::KioskState {
+        last_idle_reset: Some(at.into()),
+        ..kiosk_unlocked()
+    };
+
+    crate::kiosk::arm_away_check(Some(UNIX_EPOCH + Duration::from_mins(50)));
+    crate::router::enter_about(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    crate::kiosk::store(&ctx, &app, reset_at("1970-01-01T00:33:20Z"));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::About);
+
+    crate::kiosk::arm_away_check(Some(UNIX_EPOCH + Duration::from_secs(1000)));
+    crate::kiosk::store(&ctx, &app, reset_at("1970-01-01T00:33:20Z"));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).persist.active_screen,
+        "hub"
+    );
+
+    crate::router::enter_about(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    crate::kiosk::store(&ctx, &app, reset_at("1970-01-01T00:33:20Z"));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::About);
+}
+
+/// A refused launch opens one alert, above a screensaver: the failed
+/// `run` that follows it is the same refusal, and so is one whose notice
+/// arrives a moment later.
+#[test]
+fn a_refused_launch_opens_one_alert() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(true);
+    let ov = app.global::<crate::Overlays>();
+    let refusal = zaparoo_core::profile_types::KioskLaunchRefused {
+        path: "/g/Genesis/Sonic.md".into(),
+        reason: "denied".into(),
+        ..Default::default()
+    };
+
+    // The card that asked woke a screensaver: the alert is not hidden.
+    let shell = app.global::<Shell>();
+    shell.set_saver_armed(true);
+    crate::kiosk::refused(&ctx, &app, &refusal);
+    assert!(!shell.get_saver_armed());
+    assert!(ov.get_dialog_open());
+    assert_eq!(ov.get_dialog_kind(), DialogKind::ActionError);
+    assert_eq!(ov.get_dialog_error(), ErrorKind::KioskRefused);
+    assert!(crate::kiosk::launch_blocked(
+        &ctx,
+        &app,
+        Some("blocked"),
+        "Sonic"
+    ));
+    advance(zaparoo_app::kiosk::REFUSAL_WAIT.as_millis() as u64 + 10);
+    assert_eq!(ov.get_dialog_error(), ErrorKind::KioskRefused);
+
+    // Any other failure is reported as it always was.
+    assert!(!crate::kiosk::launch_blocked(
+        &ctx,
+        &app,
+        Some("unavailable"),
+        "Sonic"
+    ));
 }

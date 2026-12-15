@@ -209,6 +209,23 @@ impl Menu {
         self
     }
 
+    /// The menu a locked device offers (`crate::kiosk`): no collections
+    /// strip, and none of the rows that write a card, edit the Hub or a
+    /// deck, or manage the item, which takes every page with them.
+    #[must_use]
+    pub fn locked(mut self, kiosk: crate::kiosk::Kiosk) -> Self {
+        if !kiosk.locked() {
+            return self;
+        }
+        self.strip = None;
+        let keep = |row: &Row| crate::kiosk::allows_row(kiosk, row.id);
+        self.root.retain(keep);
+        self.write.retain(keep);
+        self.manage.retain(keep);
+        self.tile.retain(keep);
+        self
+    }
+
     /// The page rows, last on Options: Edit tile, then Manage, each only
     /// when it has rows.
     fn with_pages(mut self, manage: Page) -> Self {
@@ -1280,5 +1297,34 @@ mod tests {
             };
             assert_eq!(menu.page_for(page.menu_id()), Some(page));
         }
+    }
+    #[test]
+    fn a_locked_menu_keeps_only_what_a_locked_device_allows() {
+        use crate::kiosk::{Kiosk, Lock};
+        let locked = Kiosk {
+            lock: Lock::Locked,
+            ..Kiosk::default()
+        };
+        let menu = game(&GameInput {
+            flags: Some(Flags::default()),
+            details_unknown: false,
+            can_add_to_deck: true,
+            has_payload: true,
+            has_nfc: true,
+            has_launchers: true,
+            has_system: true,
+            pinnable: true,
+            hideable: true,
+            tile: Some(Tile::Pinned),
+            ..GameInput::default()
+        })
+        .with_tile_edits();
+        let open = menu.clone().locked(Kiosk::default());
+        assert_eq!(open, menu);
+        let shut = menu.locked(locked);
+        assert_eq!(shut.strip, None);
+        assert_eq!(ids(&shut.root), ["more_info"]);
+        assert!(shut.write.is_empty() && shut.manage.is_empty() && shut.tile.is_empty());
+        assert!(built_in().with_tile_edits().locked(locked).is_empty());
     }
 }

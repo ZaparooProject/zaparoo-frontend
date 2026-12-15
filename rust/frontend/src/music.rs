@@ -561,6 +561,7 @@ pub(crate) fn chip_entries(
     let has_tracks = model.rows.iter().any(|r| r.kind == EntryKind::Track);
     zaparoo_app::page_bar::chips(surface)
         .iter()
+        .filter(|&&chip| zaparoo_app::kiosk::allows_chip(crate::kiosk::now(shared), chip))
         .filter_map(|&chip| match chip {
             Chip::MusicPlaylist if !now.has_playlist => None,
             Chip::StopMusic if rules::stop_command(&now).is_none() => None,
@@ -1547,7 +1548,7 @@ fn menu_changed(ctx: &Ctx, app: &App) {
         if !app.global::<crate::Overlays>().get_list_open() {
             return;
         }
-        match shared.list_context {
+        let mut entries = match shared.list_context {
             crate::router::ListContext::MusicMenu => player_menu_entries(
                 shared.music.settings,
                 visualizer_option(&shared),
@@ -1558,7 +1559,9 @@ fn menu_changed(ctx: &Ctx, app: &App) {
             }
             crate::router::ListContext::MusicVolume => vec![slider_row(shared.music.settings)],
             _ => return,
-        }
+        };
+        crate::kiosk::retain(crate::kiosk::now(&shared), &mut entries);
+        entries
     };
     let overlays = app.global::<crate::Overlays>();
     let index = overlays.get_list_index();
