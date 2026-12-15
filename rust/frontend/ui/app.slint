@@ -280,7 +280,8 @@ export global PageBar {
         }
         if (Shell.active-screen == Screen.games || Shell.active-screen == Screen.favorites
             || Shell.active-screen == Screen.search-results || Shell.active-screen == Screen.deck
-            || Shell.active-screen == Screen.decks || Shell.active-screen == Screen.top-played) {
+            || Shell.active-screen == Screen.decks || Shell.active-screen == Screen.top-played
+            || Shell.active-screen == Screen.list-groups || Shell.active-screen == Screen.top-played-groups) {
             return self.games-chips.length;
         }
         if (Shell.active-screen == Screen.music) {
@@ -571,10 +572,13 @@ export global GamesView {
         : (self.mode == GamesMode.deck ? Screen.deck
         : (self.mode == GamesMode.decks ? Screen.decks
         : (self.mode == GamesMode.top-played ? Screen.top-played
-        : (self.mode == GamesMode.recommended ? Screen.recommended : Screen.games))))));
+        : (self.mode == GamesMode.recommended ? Screen.recommended
+        : (self.mode == GamesMode.list-groups ? Screen.list-groups
+        : (self.mode == GamesMode.top-played-groups ? Screen.top-played-groups : Screen.games))))))));
     // Games: the system's display name, or the folder's own name below
-    // the system root; the Deck screen: the deck's name. The flat lists
-    // compose their titles in the view.
+    // the system root; the Deck screen: the deck's name; a list's games
+    // in one group: the group's name. The flat lists compose their titles
+    // in the view.
     in-out property <string> title: "";
     // The Deck screen: an item is picked up by Move.
     in-out property <bool> moving: false;
@@ -586,6 +590,11 @@ export global GamesView {
     in-out property <string> search-category: "";
     in-out property <string> title-head: "";
     in-out property <string> title-tail: "";
+
+    // A list's title, then the group its games are scoped to.
+    public pure function list-title(list: string) -> string {
+        return self.title == "" ? list : @tr("{} · {}", list, self.title);
+    }
 
     // The title as shown. Empty when a search has nothing to name.
     public pure function display-title() -> string {
@@ -644,7 +653,7 @@ export global GamesView {
     in-out property <bool> has-pages-below: false;
     // The focused item's info line: the grid's footer, the detail pane's
     // fact rows and a text list's focused row all show it.
-    in-out property <InfoLineData> info: { item-count: -1 };
+    in-out property <InfoLineData> info: { item-count: -1, game-count: -1 };
     in-out property <int> activate-pulse: 0;
     in-out property <int> release-pulse: 0;
     // Folder changes reuse the mounted strip horizontally; page changes move vertically.
@@ -3282,9 +3291,11 @@ component GamesScreen inherits Rectangle {
     property <bool> list-only: Shell.browse-list-only;
     property <bool> tate-list: self.list-layout && Shell.orientation != Orientation.horizontal;
     property <bool> is-games: GamesView.mode == GamesMode.browse;
-    property <string> title: GamesView.mode == GamesMode.favorites ? Labels.list-title(Shell.active-list)
+    property <string> title: GamesView.mode == GamesMode.favorites || GamesView.mode == GamesMode.list-groups
+        ? GamesView.list-title(Labels.list-title(Shell.active-list))
         : GamesView.mode == GamesMode.decks ? @tr("Decks")
-        : GamesView.mode == GamesMode.top-played ? @tr("Top played")
+        : GamesView.mode == GamesMode.top-played || GamesView.mode == GamesMode.top-played-groups
+        ? GamesView.list-title(@tr("Top played"))
         : GamesView.mode == GamesMode.recommended ? @tr("Recommended")
         : (GamesView.mode == GamesMode.deck ? GamesView.title
         : (GamesView.mode == GamesMode.recents ? @tr("Recently played")
@@ -3300,6 +3311,9 @@ component GamesScreen inherits Rectangle {
     property <string> count-text: GamesView.mode == GamesMode.decks
         ? (GamesView.count <= 0 ? ""
             : (Sizing.tier-240 ? Labels.count(GamesView.count) : @tr("{n} deck" | "{n} decks" % GamesView.count)))
+        : GamesView.mode == GamesMode.list-groups || GamesView.mode == GamesMode.top-played-groups
+        ? (GamesView.count <= 0 ? ""
+            : (Sizing.tier-240 ? Labels.count(GamesView.count) : @tr("{n} group" | "{n} groups" % GamesView.count)))
         : (!root.is-games || GamesView.total-files <= 0 ? ""
         : (Sizing.tier-240 ? Labels.count(GamesView.total-files) : @tr("{} games", Labels.count(GamesView.total-files))));
     // The filter line: Vertical first while the TATE filter narrows the
@@ -3581,17 +3595,21 @@ component GamesScreen inherits Rectangle {
         height: root.list-layout ? Math.max(0px, root.height - root.list-card-y - Layout.overlay-bottom-margin) : GamesView.grid-height;
         cue-center-y: root.height / 2 - self.y;
         state: GamesView.folder-slide ? ContentState.ready : root.state;
-        empty-text: GamesView.mode == GamesMode.favorites ? Labels.list-empty(Shell.active-list)
+        empty-text: GamesView.mode == GamesMode.favorites || GamesView.mode == GamesMode.list-groups
+            ? Labels.list-empty(Shell.active-list)
             : GamesView.mode == GamesMode.deck ? @tr("This deck is empty")
             : GamesView.mode == GamesMode.decks ? @tr("No decks yet")
             : GamesView.mode == GamesMode.recommended ? @tr("Nothing to recommend yet")
-            : (GamesView.mode == GamesMode.recents || GamesView.mode == GamesMode.top-played ? @tr("Nothing played yet")
+            : (GamesView.mode == GamesMode.recents || GamesView.mode == GamesMode.top-played
+                || GamesView.mode == GamesMode.top-played-groups ? @tr("Nothing played yet")
             : (GamesView.mode == GamesMode.search ? @tr("No matches")
             : Labels.games-empty(GamesView.empty-reason)));
-        loading-text: GamesView.mode == GamesMode.favorites ? Labels.list-loading(Shell.active-list)
+        loading-text: GamesView.mode == GamesMode.favorites || GamesView.mode == GamesMode.list-groups
+            ? Labels.list-loading(Shell.active-list)
             : GamesView.mode == GamesMode.deck ? @tr("Loading deck…")
             : GamesView.mode == GamesMode.decks ? @tr("Loading decks…")
-            : GamesView.mode == GamesMode.top-played ? @tr("Loading top played…")
+            : GamesView.mode == GamesMode.top-played || GamesView.mode == GamesMode.top-played-groups
+            ? @tr("Loading top played…")
             : GamesView.mode == GamesMode.recommended ? @tr("Loading recommended…")
             : (GamesView.mode == GamesMode.recents ? @tr("Loading recently played…")
             : (GamesView.mode == GamesMode.search ? @tr("Searching…") : @tr("Loading games…")));
@@ -3767,7 +3785,8 @@ component RouteScreen inherits Rectangle {
     if root.screen-token == Screen.games || root.screen-token == Screen.favorites
         || root.screen-token == Screen.recents || root.screen-token == Screen.search-results
         || root.screen-token == Screen.deck || root.screen-token == Screen.decks
-        || root.screen-token == Screen.top-played || root.screen-token == Screen.recommended: GamesScreen {
+        || root.screen-token == Screen.top-played || root.screen-token == Screen.recommended
+        || root.screen-token == Screen.list-groups || root.screen-token == Screen.top-played-groups: GamesScreen {
         gated: root.gated;
     }
 }
@@ -3812,11 +3831,15 @@ export component App inherits Window {
         if (Shell.active-screen == Screen.systems) { return Labels.hub("category:" + SystemsView.category, SystemsView.category); }
         if (Shell.active-screen == Screen.favorite-systems) { return Labels.list-title(Shell.active-list); }
         if (Shell.active-screen == Screen.games) { return GamesView.title; }
-        if (Shell.active-screen == Screen.favorites) { return Labels.list-title(Shell.active-list); }
+        if (Shell.active-screen == Screen.favorites || Shell.active-screen == Screen.list-groups) {
+            return GamesView.list-title(Labels.list-title(Shell.active-list));
+        }
         if (Shell.active-screen == Screen.recents) { return @tr("Recently played"); }
         if (Shell.active-screen == Screen.decks) { return @tr("Decks"); }
         if (Shell.active-screen == Screen.deck) { return GamesView.title; }
-        if (Shell.active-screen == Screen.top-played) { return @tr("Top played"); }
+        if (Shell.active-screen == Screen.top-played || Shell.active-screen == Screen.top-played-groups) {
+            return GamesView.list-title(@tr("Top played"));
+        }
         if (Shell.active-screen == Screen.recommended) { return @tr("Recommended"); }
         if (Shell.active-screen == Screen.top-played-systems) { return @tr("Top played"); }
         if (Shell.active-screen == Screen.search) { return SearchView.title(); }

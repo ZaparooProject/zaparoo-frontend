@@ -58,12 +58,14 @@ export global Labels {
     public pure function loading(target: Screen, list: UserFlag) -> string {
         if (target == Screen.favorite-systems) { return Labels.list-systems-loading(list); }
         if (target == Screen.games) { return @tr("Loading games…"); }
-        if (target == Screen.favorites) { return Labels.list-loading(list); }
+        if (target == Screen.favorites || target == Screen.list-groups) { return Labels.list-loading(list); }
         if (target == Screen.recents) { return @tr("Loading recently played…"); }
         if (target == Screen.search-results) { return @tr("Searching…"); }
         if (target == Screen.decks) { return @tr("Loading decks…"); }
         if (target == Screen.deck) { return @tr("Loading deck…"); }
-        if (target == Screen.top-played || target == Screen.top-played-systems) { return @tr("Loading top played…"); }
+        if (target == Screen.top-played || target == Screen.top-played-systems || target == Screen.top-played-groups) {
+            return @tr("Loading top played…");
+        }
         if (target == Screen.recommended) { return @tr("Loading recommended…"); }
         return @tr("Loading…");
     }
@@ -216,6 +218,10 @@ export global Labels {
         if (key == "sort:added") { return @tr("Recently added"); }
         if (key == "group:none") { return @tr("None"); }
         if (key == "group:system") { return @tr("System"); }
+        if (key == "group:publisher") { return @tr("Publisher"); }
+        if (key == "group:developer") { return @tr("Developer"); }
+        if (key == "group:genre") { return @tr("Genre"); }
+        if (key == "group:year") { return @tr("Year"); }
         if (key == "visualizer:bars") { return @tr("Bars"); }
         if (key == "visualizer:mirror") { return @tr("Mirror"); }
         return "";
@@ -414,7 +420,8 @@ export global Labels {
         if (key == "favorites_sort") { return @tr("Sort: {}", Labels.menu-value(name)); }
         if (key == "favorites_grouping") { return @tr("Group by: {}", Labels.menu-value(name)); }
         if (key == "sort:name" || key == "sort:default" || key == "sort:added"
-            || key == "group:none" || key == "group:system") {
+            || key == "group:none" || key == "group:system" || key == "group:publisher"
+            || key == "group:developer" || key == "group:genre" || key == "group:year") {
             return Labels.menu-value(key);
         }
         // Launcher picker rows.

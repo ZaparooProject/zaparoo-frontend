@@ -91,7 +91,7 @@ pub fn dispatch(text: &str, notifier: &Notifier) -> String {
         "media.meta.update" => Some(fixtures::media_meta_update_response(&req.params)),
         "media.image" => Some(fixtures::media_image_response(&req.params)),
         "media.asset" => Some(fixtures::media_asset_response(&req.params)),
-        "media.tags" => Some(Ok(fixtures::media_tags_response(&req.params))),
+        "media.tags" => Some(fixtures::media_tags_response(&req.params)),
         "media.tags.update" => Some(library::tags_update(&req.params, notifier)),
         "media.history" => Some(Ok(fixtures::media_history_response(&req.params))),
         "media.history.latest" => Some(Ok(fixtures::media_history_latest_response())),
@@ -828,6 +828,71 @@ mod tests {
             .sum();
         // One genre per game, so the genre counts add up to the NES games.
         assert_eq!(nes_total, 5);
+    }
+
+    #[test]
+    fn scoped_media_tags_count_the_matching_games_and_the_untagged() {
+        // Every call counts hidden games too, so a test hiding a favorite
+        // at the same time cannot change these totals.
+        let req = |params: &str| {
+            parse(&dispatch(&format!(
+                r#"{{"jsonrpc":"2.0","id":"1","method":"media.tags","params":{params}}}"#
+            )))
+        };
+        let search_total = |params: &str| -> usize {
+            let resp = parse(&dispatch(&format!(
+                r#"{{"jsonrpc":"2.0","id":"1","method":"media.search","params":{params}}}"#
+            )));
+            resp["result"]["results"].as_array().expect("results").len()
+        };
+        let scoped =
+            req(r#"{"tags":["user:favorite"],"types":["publisher"],"includeHidden":true}"#);
+        let tags = scoped["result"]["tags"].as_array().expect("tags");
+        assert!(!tags.is_empty());
+        assert!(tags.iter().all(|t| t["type"] == "publisher"));
+        let counted: u64 = tags.iter().filter_map(|t| t["count"].as_u64()).sum();
+        let unknown = scoped["result"]["untagged"]["publisher"]
+            .as_u64()
+            .expect("untagged count");
+        assert!(unknown > 0);
+        // One publisher per game at most, so the groups and Unknown cover
+        // every favorite exactly once.
+        let favorites =
+            search_total(r#"{"tags":["user:favorite"],"maxResults":1000,"includeHidden":true}"#);
+        assert_eq!(usize::try_from(counted + unknown).ok(), Some(favorites));
+        let unknown_games = search_total(
+            r#"{"tags":["user:favorite"],"untagged":["publisher"],"maxResults":1000,"includeHidden":true}"#,
+        );
+        assert_eq!(u64::try_from(unknown_games).ok(), Some(unknown));
+    }
+
+    #[test]
+    fn scoped_media_tags_roll_nested_genres_up_once_per_game() {
+        let req = |params: &str| {
+            parse(&dispatch(&format!(
+                r#"{{"jsonrpc":"2.0","id":"1","method":"media.tags","params":{params}}}"#
+            )))
+        };
+        let flat = req(r#"{"tags":["user:favorite"],"types":["genre"],"includeHidden":true}"#);
+        let rolled = req(
+            r#"{"tags":["user:favorite"],"types":["genre"],"rollup":true,"includeHidden":true}"#,
+        );
+        let count = |resp: &Value, value: &str| {
+            resp["result"]["tags"]
+                .as_array()
+                .expect("tags")
+                .iter()
+                .find(|t| t["tag"] == value)
+                .and_then(|t| t["count"].as_u64())
+                .unwrap_or(0)
+        };
+        assert_eq!(
+            count(&rolled, "action"),
+            count(&flat, "action") + count(&flat, "action:platformer")
+        );
+        assert_eq!(count(&rolled, "action:platformer"), 0);
+        let unscoped = req(r#"{"rollup":true}"#);
+        assert!(unscoped["error"].is_object(), "{unscoped}");
     }
 
     #[test]

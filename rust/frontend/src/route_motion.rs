@@ -7,6 +7,7 @@
 //! visible pushes before dispatch, command ownership, and eventual quiescence.
 
 use crate::navigation::EntryMode;
+use zaparoo_app::list_groups::ListGrouping;
 use zaparoo_app::user_flags::Flag;
 
 use crate::{App, GridCell, HubView, Shell, Sizing, SystemsView};
@@ -3367,6 +3368,9 @@ fn hidden_management_keeps_favorites_recents_and_recovery_selection() {
             GamesMode::Decks => &shared.persist.decks.selected_deck,
             GamesMode::Recommended => &shared.persist.recommended.selected_path,
             GamesMode::TopPlayed => &shared.persist.top_played.selected_path,
+            GamesMode::ListGroups | GamesMode::TopPlayedGroups => {
+                unreachable!("group rows are not games")
+            }
         };
         assert_eq!(selected, &target.path);
         let ticket = shared.games.ticket;
@@ -8301,13 +8305,19 @@ fn each_list_keeps_its_own_place_order_and_grouping() {
     // Grouping one list by system leaves the others flat.
     {
         let mut shared = crate::router::lock(&ctx.shared);
-        assert!(crate::user_lists::set_grouped(
+        assert!(crate::user_lists::set_grouping(
             &mut shared,
             Flag::PlayLater,
-            true
+            ListGrouping::System
         ));
-        assert!(!crate::user_lists::grouped(&shared, Flag::Like));
-        assert!(!crate::user_lists::grouped(&shared, Flag::Favorite));
+        assert_eq!(
+            crate::user_lists::grouping(&shared, Flag::Like),
+            ListGrouping::None
+        );
+        assert_eq!(
+            crate::user_lists::grouping(&shared, Flag::Favorite),
+            ListGrouping::None
+        );
     }
     crate::router::enter_list(&ctx, &app, Flag::PlayLater, EntryMode::Fresh);
     assert_eq!(
@@ -9244,6 +9254,41 @@ fn search_here_on_a_category_searches_its_systems_and_back_returns() {
         crate::router::lock(&ctx.shared).persist.active_screen,
         "systems"
     );
+}
+
+#[test]
+fn search_here_is_not_offered_in_a_lists_unknown_group() {
+    use zaparoo_app::list_groups::{self as groups, GroupKey};
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let shell = app.global::<Shell>();
+    let overlays = app.global::<crate::Overlays>();
+    let menu_rows = || {
+        crate::router::open_favorites_page_menu(&ctx, &app);
+        let rows: Vec<String> = overlays
+            .get_list_entries()
+            .iter()
+            .map(|row| row.id.to_string())
+            .collect();
+        crate::router::handle_action(&ctx, &app, "cancel");
+        rows
+    };
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.games.mode = GamesMode::Favorites;
+        shared.games.list_group = Some(groups::stand_in(GroupKey::unknown("publisher")));
+        shared.persist.active_screen = "favorites".into();
+    }
+    shell.set_active_screen(Screen::Favorites);
+    assert!(!menu_rows().iter().any(|id| id == "search_here"));
+    crate::search::enter_scoped(&ctx, &app);
+    assert_eq!(shell.get_active_screen(), Screen::Favorites);
+
+    // A named group's games keep it.
+    crate::router::lock(&ctx.shared).games.list_group =
+        Some(groups::stand_in(GroupKey::value("publisher", "capcom")));
+    assert!(menu_rows().iter().any(|id| id == "search_here"));
 }
 
 #[test]
@@ -12893,6 +12938,14 @@ fn group_by_keeps_its_list_up_until_the_other_screen_is_ready() {
     assert!(!shell.get_transitioning());
     assert!(!overlays.get_list_open());
     assert_eq!(shell.get_active_screen(), Screen::FavoriteSystems);
+    assert_eq!(
+        crate::router::lock(&ctx.shared)
+            .persist
+            .settings
+            .favorites_grouping,
+        "system",
+        "and the grouping the screen still shows"
+    );
 }
 
 #[test]

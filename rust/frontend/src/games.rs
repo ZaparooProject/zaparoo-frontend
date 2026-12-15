@@ -16,6 +16,7 @@ use std::time::Duration;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use tokio::runtime::Handle;
 use zaparoo_app::layouts::{self, Body, ThemeId, View};
+use zaparoo_app::list_groups::{self as groups, Group, GroupKey, ListGrouping};
 use zaparoo_app::media_list::{
     self as rules, CoverSettle, CoverSettleStep, CoverState, DetailStep, EntryType, FocusedDetail,
     LinearMove, SelectionPersist, State,
@@ -26,6 +27,7 @@ use zaparoo_app::row_store::{PagePlan, RowStore};
 use zaparoo_app::user_flags::{Flag, Flags};
 use zaparoo_core::collections::DecksParams;
 use zaparoo_core::endpoints::decks::{DeckEndpoint, DecksEndpoint};
+use zaparoo_core::endpoints::list_groups::{ListGroupsArgs, ListGroupsEndpoint, ListGroupsResult};
 use zaparoo_core::endpoints::media_browse::{BrowseArgs, MediaBrowseEndpoint};
 use zaparoo_core::endpoints::media_history::{HistoryArgs, MediaHistoryEndpoint};
 use zaparoo_core::endpoints::media_history_top::{MediaHistoryTopEndpoint, TopArgs};
@@ -73,6 +75,8 @@ impl GamesMode {
             Self::Decks => crate::Screen::Decks,
             Self::TopPlayed => crate::Screen::TopPlayed,
             Self::Recommended => crate::Screen::Recommended,
+            Self::ListGroups => crate::Screen::ListGroups,
+            Self::TopPlayedGroups => crate::Screen::TopPlayedGroups,
         }
     }
 }
@@ -136,6 +140,8 @@ pub struct GameRow {
     pub deck_item: Option<DeckItemRow>,
     /// Set on the Decks screen: the deck the row is.
     pub deck_entry: Option<DeckEntryRow>,
+    /// Set on a list's groups screen: the group the row is.
+    pub group: Option<Group>,
     /// Set on Top played: the game's total play time, in seconds.
     pub play_seconds: Option<u64>,
     /// Set on Recommended: why Core recommends the game.
@@ -231,6 +237,9 @@ impl GameRow {
     pub fn selection_key(&self) -> String {
         if let Some(deck) = &self.deck_entry {
             return deck.deck_id.clone();
+        }
+        if let Some(group) = &self.group {
+            return group.key.token();
         }
         self.deck_item
             .as_ref()
@@ -365,6 +374,7 @@ impl From<&BrowseEntry> for GameRow {
             suffix: String::new(),
             deck_item: None,
             deck_entry: None,
+            group: None,
             play_seconds: None,
             pick: None,
         }
@@ -402,6 +412,7 @@ impl From<&MediaItem> for GameRow {
             suffix: String::new(),
             deck_item: None,
             deck_entry: None,
+            group: None,
             play_seconds: None,
             pick: None,
         }
@@ -440,6 +451,7 @@ impl GameRow {
             suffix: String::new(),
             deck_item: None,
             deck_entry: None,
+            group: None,
             play_seconds: None,
             pick: None,
         }
@@ -478,6 +490,20 @@ impl GameRow {
     }
 }
 
+impl GameRow {
+    /// One group on a list's groups screen: a folder named for its value,
+    /// with its game count.
+    pub(crate) fn from_group(group: Group, name: &str) -> Self {
+        let mut row = Self::from_script(name, "");
+        row.entry_type = EntryType::Directory;
+        row.file_count = group.count;
+        row.has_cover = false;
+        row.display = name.to_string();
+        row.group = Some(group);
+        row
+    }
+}
+
 impl From<&MediaHistoryTopEntry> for GameRow {
     fn from(e: &MediaHistoryTopEntry) -> Self {
         Self {
@@ -506,6 +532,7 @@ impl From<&MediaHistoryTopEntry> for GameRow {
             suffix: String::new(),
             deck_item: None,
             deck_entry: None,
+            group: None,
             play_seconds: Some(e.total_play_time),
             pick: None,
             title_id: None,
@@ -546,6 +573,7 @@ impl From<&MediaHistoryEntry> for GameRow {
             suffix: String::new(),
             deck_item: None,
             deck_entry: None,
+            group: None,
             play_seconds: None,
             pick: None,
         }
@@ -621,6 +649,9 @@ pub struct GamesModel {
     /// A list's scope: the system its systems screen drilled into, empty
     /// for the whole list.
     pub list_system: String,
+    /// The same for a list grouped by a tag: the group its groups screen
+    /// drilled into.
+    pub list_group: Option<Group>,
     /// The browse path behind the rows: every follow-up fetch repeats it.
     pub browse_path: String,
     /// The TATE vertical filter narrows this fill: decided once when the
@@ -704,6 +735,7 @@ impl GamesModel {
             system_name: String::new(),
             live: false,
             list_system: String::new(),
+            list_group: None,
             browse_path: String::new(),
             vertical: false,
             ticket: 0,
@@ -1030,10 +1062,34 @@ pub(crate) fn browse_tags(shared: &Shared) -> Vec<String> {
 /// A built-in list's page request tags: the list's, then the vertical
 /// pair when the fill narrowed to vertical games.
 fn list_tags(shared: &Shared) -> Vec<String> {
-    crate::tate::request_tags(
-        vec![crate::user_lists::active(shared).tag().to_string()],
-        shared.games.vertical,
-    )
+    let mut tags = vec![crate::user_lists::active(shared).tag().to_string()];
+    if let Some(group) = &shared.games.list_group {
+        tags.extend(group.tags.iter().cloned());
+    }
+    crate::tate::request_tags(tags, shared.games.vertical)
+}
+
+/// The tag types a list's games must have no value of: the grouped type
+/// in its Unknown group.
+fn list_untagged(shared: &Shared) -> Vec<String> {
+    shared
+        .games
+        .list_group
+        .as_ref()
+        .map(Group::untagged)
+        .unwrap_or_default()
+}
+
+/// A list's next page, short of its size and cursor: the list's systems,
+/// its tag filter and the tag types its games lack, in its sort.
+fn list_page_params(shared: &Shared) -> MediaSearchParams {
+    MediaSearchParams {
+        systems: list_scope(shared),
+        tags: list_tags(shared),
+        untagged: list_untagged(shared),
+        sort: list_sort(shared),
+        ..MediaSearchParams::default()
+    }
 }
 
 /// The persisted selection for the active mode and folder level.
@@ -1055,6 +1111,10 @@ fn saved_path(shared: &Shared) -> String {
         GamesMode::Decks => shared.persist.decks.selected_deck.clone(),
         GamesMode::TopPlayed => shared.persist.top_played.selected_path.clone(),
         GamesMode::Recommended => shared.persist.recommended.selected_path.clone(),
+        GamesMode::ListGroups => {
+            crate::user_lists::groups_focus(&shared.persist, crate::user_lists::active(shared)).0
+        }
+        GamesMode::TopPlayedGroups => shared.persist.top_played.group.clone(),
     }
 }
 
@@ -1075,6 +1135,10 @@ fn saved_list_top(shared: &Shared) -> Option<usize> {
         GamesMode::Decks => shared.persist.decks.list_top,
         GamesMode::TopPlayed => shared.persist.top_played.list_top,
         GamesMode::Recommended => shared.persist.recommended.list_top,
+        GamesMode::ListGroups => {
+            crate::user_lists::groups_focus(&shared.persist, crate::user_lists::active(shared)).1
+        }
+        GamesMode::TopPlayedGroups => shared.persist.top_played.groups_list_top,
     }
 }
 
@@ -1142,6 +1206,11 @@ fn remember_list_top(shared: &mut Shared, top: usize) {
         GamesMode::Decks => shared.persist.decks.list_top = Some(top),
         GamesMode::TopPlayed => shared.persist.top_played.list_top = Some(top),
         GamesMode::Recommended => shared.persist.recommended.list_top = Some(top),
+        GamesMode::ListGroups => {
+            let list = crate::user_lists::active(shared);
+            crate::user_lists::set_groups_top(&mut shared.persist, list, Some(top));
+        }
+        GamesMode::TopPlayedGroups => shared.persist.top_played.groups_list_top = Some(top),
     }
 }
 
@@ -1162,6 +1231,11 @@ fn write_saved_path(shared: &mut Shared, path: String) {
         GamesMode::Decks => shared.persist.decks.selected_deck = path,
         GamesMode::TopPlayed => shared.persist.top_played.selected_path = path,
         GamesMode::Recommended => shared.persist.recommended.selected_path = path,
+        GamesMode::ListGroups => {
+            let list = crate::user_lists::active(shared);
+            crate::user_lists::set_groups_key(&mut shared.persist, list, path);
+        }
+        GamesMode::TopPlayedGroups => shared.persist.top_played.group = path,
     }
 }
 
@@ -1415,8 +1489,22 @@ pub fn enter_live_restored(ctx: &Ctx, app: &App) {
 }
 
 /// A built-in list (a Hub action): the games with its flag, all of them,
-/// or, on a restore of a grouped list, the system it was left in.
+/// or, on a restore of a grouped list, the system or group it was left in.
+/// A list grouped by a tag with no group kept opens on its groups.
 pub fn enter_list(ctx: &Ctx, app: &App, list: Flag, entry: EntryMode) {
+    let restore = entry == EntryMode::Restore;
+    let kept = {
+        let shared = lock(&ctx.shared);
+        let grouping = crate::user_lists::grouping(&shared, list);
+        grouping.by_tag().then(|| {
+            GroupKey::from_token(&crate::user_lists::groups_focus(&shared.persist, list).0)
+                .filter(|key| restore && Some(key.kind()) == grouping.tag_type())
+        })
+    };
+    if let Some(None) = kept {
+        enter_list_groups(ctx, app, list, entry);
+        return;
+    }
     crate::navigation::stage(ctx, app);
     {
         let mut shared = lock(&ctx.shared);
@@ -1425,11 +1513,44 @@ pub fn enter_list(ctx: &Ctx, app: &App, list: Flag, entry: EntryMode) {
             crate::user_lists::reset_games(&mut shared.persist, list);
         }
         shared.games.list_system =
-            if entry == EntryMode::Restore && crate::user_lists::grouped(&shared, list) {
+            if restore && crate::user_lists::grouping(&shared, list) == ListGrouping::System {
                 crate::user_lists::systems_focus(&shared.persist, list).0
             } else {
                 String::new()
             };
+        // A restore knows the group by its key alone; the fill looks it
+        // up when its filter needs Core's values.
+        shared.games.list_group = kept.flatten().map(groups::stand_in);
+    }
+    enter_flat(ctx, app, GamesMode::Favorites, true);
+}
+
+/// A list grouped by a tag: its groups, on the one kept for it. Fresh (a
+/// Hub action) starts on the first.
+pub fn enter_list_groups(ctx: &Ctx, app: &App, list: Flag, entry: EntryMode) {
+    crate::navigation::stage(ctx, app);
+    {
+        let mut shared = lock(&ctx.shared);
+        crate::user_lists::set_active(&mut shared, app, list);
+        if entry == EntryMode::Fresh {
+            crate::user_lists::reset_groups(&mut shared.persist, list);
+        }
+        shared.games.list_system.clear();
+        shared.games.list_group = None;
+    }
+    enter_flat(ctx, app, GamesMode::ListGroups, true);
+}
+
+/// One group's games in the list on screen, from the list's groups.
+fn enter_list_group(ctx: &Ctx, app: &App, group: Group) {
+    crate::navigation::stage(ctx, app);
+    {
+        let mut shared = lock(&ctx.shared);
+        let list = crate::user_lists::active(&shared);
+        crate::user_lists::set_groups_key(&mut shared.persist, list, group.key.token());
+        crate::user_lists::reset_games(&mut shared.persist, list);
+        shared.games.list_system.clear();
+        shared.games.list_group = Some(group);
     }
     enter_flat(ctx, app, GamesMode::Favorites, true);
 }
@@ -1441,6 +1562,7 @@ pub fn enter_list_for_system(ctx: &Ctx, app: &App, system_id: &str) {
         let mut shared = lock(&ctx.shared);
         let list = crate::user_lists::active(&shared);
         shared.games.list_system = system_id.to_string();
+        shared.games.list_group = None;
         crate::user_lists::set_systems_path(&mut shared.persist, list, system_id.to_string());
         crate::user_lists::reset_games(&mut shared.persist, list);
     }
@@ -1559,7 +1681,9 @@ pub fn refresh_visibility(ctx: &Ctx, app: &App) {
         | GamesMode::Deck
         | GamesMode::Decks
         | GamesMode::TopPlayed
-        | GamesMode::Recommended => {
+        | GamesMode::Recommended
+        | GamesMode::ListGroups
+        | GamesMode::TopPlayedGroups => {
             enter_flat(ctx, app, mode, false);
         }
     }
@@ -1622,6 +1746,7 @@ pub fn enter_deck(ctx: &Ctx, app: &App, entry: EntryMode) {
         }
         shared.games.moving = None;
         shared.games.list_system.clear();
+        shared.games.list_group = None;
     }
     enter_flat(ctx, app, GamesMode::Deck, true);
 }
@@ -1642,6 +1767,7 @@ pub fn enter_decks(ctx: &Ctx, app: &App, entry: EntryMode) {
             shared.persist.decks = zaparoo_core::persist::DecksState::default();
         }
         shared.games.list_system.clear();
+        shared.games.list_group = None;
     }
     enter_flat(ctx, app, GamesMode::Decks, true);
 }
@@ -1655,9 +1781,20 @@ pub fn refresh_decks(ctx: &Ctx, app: &App) {
 /// Top played (Hub action): Core's most played games, or their systems
 /// when the list is grouped.
 pub fn enter_top_played(ctx: &Ctx, app: &App, entry: EntryMode) {
-    let grouped = zaparoo_app::top_played::grouped(&lock(&ctx.shared).persist.top_played.grouping);
-    if grouped && entry == EntryMode::Fresh {
+    let (grouping, kept) = {
+        let shared = lock(&ctx.shared);
+        let top = &shared.persist.top_played;
+        let grouping = zaparoo_app::top_played::grouping(&top.grouping);
+        let kept = GroupKey::from_token(&top.group)
+            .filter(|key| entry == EntryMode::Restore && Some(key.kind()) == grouping.tag_type());
+        (grouping, kept)
+    };
+    if grouping == ListGrouping::System && entry == EntryMode::Fresh {
         crate::systems::enter_top_played(ctx, app, entry);
+        return;
+    }
+    if grouping.by_tag() && kept.is_none() {
+        enter_top_played_groups(ctx, app, entry);
         return;
     }
     crate::navigation::stage(ctx, app);
@@ -1667,11 +1804,42 @@ pub fn enter_top_played(ctx: &Ctx, app: &App, entry: EntryMode) {
             shared.persist.top_played.selected_path.clear();
             shared.persist.top_played.list_top = None;
         }
-        shared.games.list_system = if grouped {
+        shared.games.list_system = if grouping == ListGrouping::System {
             shared.persist.top_played.system_id.clone()
         } else {
             String::new()
         };
+        shared.games.list_group = kept.map(groups::stand_in);
+    }
+    enter_flat(ctx, app, GamesMode::TopPlayed, true);
+}
+
+/// Top played grouped by a tag: its groups, on the one kept for it.
+pub fn enter_top_played_groups(ctx: &Ctx, app: &App, entry: EntryMode) {
+    crate::navigation::stage(ctx, app);
+    {
+        let mut shared = lock(&ctx.shared);
+        if entry == EntryMode::Fresh {
+            shared.persist.top_played.group.clear();
+            shared.persist.top_played.groups_list_top = None;
+        }
+        shared.games.list_system.clear();
+        shared.games.list_group = None;
+    }
+    enter_flat(ctx, app, GamesMode::TopPlayedGroups, true);
+}
+
+/// One group's most played games, from Top played's groups.
+fn enter_top_played_group(ctx: &Ctx, app: &App, group: Group) {
+    crate::navigation::stage(ctx, app);
+    {
+        let mut shared = lock(&ctx.shared);
+        let top = &mut shared.persist.top_played;
+        top.group = group.key.token();
+        top.selected_path.clear();
+        top.list_top = None;
+        shared.games.list_system.clear();
+        shared.games.list_group = Some(group);
     }
     enter_flat(ctx, app, GamesMode::TopPlayed, true);
 }
@@ -1682,6 +1850,7 @@ pub fn enter_top_played_for_system(ctx: &Ctx, app: &App, system_id: &str) {
     {
         let mut shared = lock(&ctx.shared);
         shared.games.list_system = system_id.to_string();
+        shared.games.list_group = None;
         shared.persist.top_played.system_id = system_id.to_string();
         shared.persist.top_played.selected_path.clear();
         shared.persist.top_played.list_top = None;
@@ -1761,7 +1930,7 @@ pub fn refresh_after_launch(ctx: &Ctx, app: &App) {
 }
 
 fn enter_flat(ctx: &Ctx, app: &App, mode: GamesMode, flip: bool) {
-    let (ticket, page_size, sort, scope, search, list, top_system, vertical) = {
+    let (ticket, page_size, sort, scope, search, list, top_system, vertical, grouped) = {
         let mut shared = lock(&ctx.shared);
         let size = page_size(ctx, app, &shared);
         let sort = list_sort(&shared);
@@ -1769,8 +1938,9 @@ fn enter_flat(ctx: &Ctx, app: &App, mode: GamesMode, flip: bool) {
         let top_system = shared.games.list_system.clone();
         let list = crate::user_lists::active(&shared);
         let search = crate::search::args(&shared);
+        let grouped = Grouped::of(&shared, mode, list);
         let vertical = match mode {
-            GamesMode::Favorites => crate::tate::applies(&shared, &scope),
+            GamesMode::Favorites | GamesMode::ListGroups => crate::tate::applies(&shared, &scope),
             GamesMode::Search => crate::search::vertical(&shared),
             _ => false,
         };
@@ -1795,6 +1965,7 @@ fn enter_flat(ctx: &Ctx, app: &App, mode: GamesMode, flip: bool) {
             list,
             top_system,
             vertical,
+            grouped,
         )
     };
     if flip {
@@ -1802,23 +1973,26 @@ fn enter_flat(ctx: &Ctx, app: &App, mode: GamesMode, flip: bool) {
     } else {
         render(ctx, app);
     }
-    let search_rows = |result: &MediaSearchResult| {
-        (
-            result.results.iter().map(GameRow::from).collect(),
-            next_cursor(result.pagination.as_ref()),
-        )
-    };
+    let user_list = crate::user_lists::user_list(list);
     match mode {
-        GamesMode::Favorites => fill_from::<MediaUserListEndpoint>(
+        GamesMode::Favorites => fill_list_games(
             ctx,
             app,
-            UserListArgs::new(crate::user_lists::user_list(list), page_size, sort, scope)
-                .with_tags(crate::tate::request_tags(Vec::new(), vertical)),
             (ticket, flip),
-            search_rows,
+            UserListArgs::new(user_list, page_size, sort, scope),
+            vertical,
+            grouped,
+            list,
         ),
+        GamesMode::ListGroups => {
+            fill_list_groups(ctx, app, (ticket, flip), user_list, vertical, grouped);
+        }
+        GamesMode::TopPlayedGroups => fill_top_played_groups(ctx, app, (ticket, flip), grouped),
+        GamesMode::TopPlayed if grouped.group.is_some() => {
+            fill_top_played_group(ctx, app, (ticket, flip), grouped);
+        }
         GamesMode::Search => {
-            fill_from::<MediaSearchEndpoint>(ctx, app, search, (ticket, flip), search_rows);
+            fill_from::<MediaSearchEndpoint>(ctx, app, search, (ticket, flip), search_page);
         }
         GamesMode::Recents => fill_from::<MediaHistoryEndpoint>(
             ctx,
@@ -1912,6 +2086,266 @@ fn fill_deck(ctx: &Ctx, app: &App, fill: (u64, bool)) {
 
 /// One page of rows and the cursor for the next, if any.
 type Page = (Vec<GameRow>, Option<String>);
+
+fn search_page(result: &MediaSearchResult) -> Page {
+    (
+        result.results.iter().map(GameRow::from).collect(),
+        next_cursor(result.pagination.as_ref()),
+    )
+}
+
+/// Fill a list's games, or one group's: the group's tags (or the tag types
+/// it lacks) narrow the list. A restored group is known by its key alone,
+/// so Core names it (and a rolled-up value's subvalues) before the games
+/// are asked for; a group that is gone lands on the groups screen instead.
+fn fill_list_games(
+    ctx: &Ctx,
+    app: &App,
+    fill: (u64, bool),
+    base: UserListArgs,
+    vertical: bool,
+    grouped: Grouped,
+    list: Flag,
+) {
+    let (ticket, flip) = fill;
+    let games = move |group: Option<&Group>| {
+        let args = base.clone().with_tags(crate::tate::request_tags(
+            group.map(|group| group.tags.clone()).unwrap_or_default(),
+            vertical,
+        ));
+        match group {
+            Some(group) => args.with_untagged(group.untagged()),
+            None => args,
+        }
+    };
+    let group = match grouped.group {
+        Some(group) if group.count == 0 => group,
+        group => {
+            fill_from::<MediaUserListEndpoint>(ctx, app, games(group.as_ref()), fill, search_page);
+            return;
+        }
+    };
+    let grouping = grouped.grouping;
+    let lookup = ListGroupsArgs {
+        list: games(None).list,
+        tag_type: group.key.kind().to_string(),
+        rollup: grouping.rolls_up(),
+        tags: crate::tate::request_tags(Vec::new(), vertical),
+    };
+    let task = settled::<ListGroupsEndpoint>(ctx, app, lookup, move |ctx, app, found| {
+        let found = match found {
+            Ok(result) => groups_from(grouping, &result)
+                .into_iter()
+                .find(|candidate| candidate.key == group.key),
+            Err(message) => {
+                show_error(ctx, app, ticket, &message, flip);
+                return;
+            }
+        };
+        let group = {
+            let mut shared = lock(&ctx.shared);
+            if shared.games.ticket != ticket {
+                return;
+            }
+            let Some(group) = found else {
+                drop(shared);
+                enter_list_groups(ctx, app, list, EntryMode::Restore);
+                return;
+            };
+            shared.games.list_group = Some(group.clone());
+            group
+        };
+        fill_from::<MediaUserListEndpoint>(
+            ctx,
+            app,
+            games(Some(&group)),
+            (ticket, flip),
+            search_page,
+        );
+    });
+    lock(&ctx.shared).games.fill_task.replace(task);
+}
+
+/// Fill a list's groups from Core's counts of its tags.
+fn fill_list_groups(
+    ctx: &Ctx,
+    app: &App,
+    fill: (u64, bool),
+    list: zaparoo_core::collections::UserList,
+    vertical: bool,
+    grouped: Grouped,
+) {
+    let (ticket, flip) = fill;
+    let grouping = grouped.grouping;
+    let args = ListGroupsArgs {
+        list,
+        tag_type: grouping.tag_type().unwrap_or_default().to_string(),
+        rollup: grouping.rolls_up(),
+        tags: crate::tate::request_tags(Vec::new(), vertical),
+    };
+    let kept = grouped.kept;
+    let task =
+        settled::<ListGroupsEndpoint>(ctx, app, args, move |ctx, app, result| match result {
+            Ok(result) => {
+                let found = groups_from(grouping, &result);
+                land_groups(ctx, app, fill, found, kept.as_ref());
+            }
+            Err(message) => show_error(ctx, app, ticket, &message, flip),
+        });
+    lock(&ctx.shared).games.fill_task.replace(task);
+}
+
+/// Each top entry's tags as (type, value, label).
+fn top_tags(entry: &MediaHistoryTopEntry) -> impl Iterator<Item = (&str, &str, &str)> {
+    entry
+        .tags
+        .iter()
+        .map(|tag| (tag.tag_type.as_str(), tag.tag.as_str(), tag.label.as_str()))
+}
+
+/// Fill Top played's groups from its entries' tags: the list is bounded,
+/// so the counts are exact without asking Core.
+fn fill_top_played_groups(ctx: &Ctx, app: &App, fill: (u64, bool), grouped: Grouped) {
+    let (ticket, flip) = fill;
+    let grouping = grouped.grouping;
+    let kept = grouped.kept;
+    let task =
+        settled::<MediaHistoryTopEndpoint>(ctx, app, TopArgs::new(""), move |ctx, app, result| {
+            match result {
+                Ok(result) => {
+                    let found = groups::groups_of(grouping, result.entries.iter().map(top_tags));
+                    land_groups(ctx, app, fill, found, kept.as_ref());
+                }
+                Err(message) => show_error(ctx, app, ticket, &message, flip),
+            }
+        });
+    lock(&ctx.shared).games.fill_task.replace(task);
+}
+
+/// Fill one Top played group: the entries that fall in it. A restored
+/// group is known by its key alone, so it takes its name from the entries;
+/// a group that is gone lands on the groups screen instead.
+fn fill_top_played_group(ctx: &Ctx, app: &App, fill: (u64, bool), grouped: Grouped) {
+    let (ticket, flip) = fill;
+    let grouping = grouped.grouping;
+    let Some(key) = grouped.group.map(|group| group.key) else {
+        return;
+    };
+    let task =
+        settled::<MediaHistoryTopEndpoint>(ctx, app, TopArgs::new(""), move |ctx, app, result| {
+            match result {
+                Ok(result) => {
+                    let found = groups::groups_of(grouping, result.entries.iter().map(top_tags))
+                        .into_iter()
+                        .find(|candidate| candidate.key == key);
+                    {
+                        let mut shared = lock(&ctx.shared);
+                        if shared.games.ticket != ticket {
+                            return;
+                        }
+                        let Some(group) = found else {
+                            drop(shared);
+                            enter_top_played_groups(ctx, app, EntryMode::Restore);
+                            return;
+                        };
+                        shared.games.list_group = Some(group);
+                    }
+                    let rows = result
+                        .entries
+                        .iter()
+                        .filter(|entry| {
+                            groups::holds(
+                                grouping,
+                                &key,
+                                top_tags(entry).map(|(kind, value, _)| (kind, value)),
+                            )
+                        })
+                        .map(GameRow::from)
+                        .collect();
+                    apply_fill(ctx, app, ticket, rows, None, None, flip);
+                }
+                Err(message) => show_error(ctx, app, ticket, &message, flip),
+            }
+        });
+    lock(&ctx.shared).games.fill_task.replace(task);
+}
+
+/// What a list's grouping means for one fill: how it is grouped, the
+/// group a list of games is scoped to, and the group a groups screen lands
+/// on.
+struct Grouped {
+    grouping: ListGrouping,
+    group: Option<Group>,
+    kept: Option<GroupKey>,
+}
+
+impl Grouped {
+    fn of(shared: &Shared, mode: GamesMode, list: Flag) -> Self {
+        let top = &shared.persist.top_played;
+        let (grouping, kept) = match mode {
+            GamesMode::Favorites | GamesMode::ListGroups => (
+                crate::user_lists::grouping(shared, list),
+                crate::user_lists::groups_focus(&shared.persist, list).0,
+            ),
+            GamesMode::TopPlayed | GamesMode::TopPlayedGroups => (
+                zaparoo_app::top_played::grouping(&top.grouping),
+                top.group.clone(),
+            ),
+            _ => (ListGrouping::None, String::new()),
+        };
+        Self {
+            grouping,
+            group: shared.games.list_group.clone(),
+            kept: GroupKey::from_token(&kept),
+        }
+    }
+}
+
+/// A list's groups from Core's scoped tags.
+fn groups_from(grouping: ListGrouping, result: &ListGroupsResult) -> Vec<Group> {
+    let counted: Vec<groups::TagCount> = result
+        .counted
+        .iter()
+        .map(|tag| groups::TagCount {
+            value: tag.tag.clone(),
+            label: tag.label.clone(),
+            count: u32::try_from(tag.count).unwrap_or(0),
+        })
+        .collect();
+    groups::build(
+        grouping,
+        &counted,
+        &result.values,
+        u32::try_from(result.unknown).unwrap_or(0),
+    )
+}
+
+/// A group's name in the reader's language.
+pub(crate) fn group_name(app: &App, group: &Group) -> String {
+    crate::game_info_data::name_text(app, &groups::name(group))
+}
+
+/// Fill a groups screen: its groups in order, on the kept one, or the one
+/// that now sorts in its place when it is gone.
+fn land_groups(
+    ctx: &Ctx,
+    app: &App,
+    fill: (u64, bool),
+    mut found: Vec<Group>,
+    kept: Option<&GroupKey>,
+) {
+    let (ticket, flip) = fill;
+    groups::order(&mut found, |group| group_name(app, group));
+    let landed = groups::landing(&found, kept, |group| group_name(app, group));
+    let rows: Vec<GameRow> = found
+        .into_iter()
+        .map(|group| {
+            let name = group_name(app, &group);
+            GameRow::from_group(group, &name)
+        })
+        .collect();
+    fill_rows(ctx, app, ticket, rows.into(), None, None, flip, landed);
+}
 
 /// Fill a flat list from an endpoint's first page: wait for the shared
 /// resource to settle, then apply its rows or show its error. `fill` is
@@ -2521,13 +2955,16 @@ pub(crate) fn show_error(ctx: &Ctx, app: &App, ticket: u64, message: &str, flip:
 /// `limit` up to 100, and rejects anything larger.
 fn fetch_cap(mode: GamesMode) -> u32 {
     match mode {
-        GamesMode::Recents | GamesMode::TopPlayed => rules::HISTORY_FETCH_CAP,
+        GamesMode::Recents | GamesMode::TopPlayed | GamesMode::TopPlayedGroups => {
+            rules::HISTORY_FETCH_CAP
+        }
         GamesMode::Browse
         | GamesMode::Favorites
         | GamesMode::Search
         | GamesMode::Deck
         | GamesMode::Decks
-        | GamesMode::Recommended => rules::JUMP_FETCH_CEILING,
+        | GamesMode::Recommended
+        | GamesMode::ListGroups => rules::JUMP_FETCH_CEILING,
     }
 }
 
@@ -2852,14 +3289,12 @@ fn fetch_more(ctx: &Ctx, app: &App, limit: u32, bulk: bool) {
         fetch_positional(ctx, app);
         return;
     }
-    let (mode, cursor, browse, ticket, sort, scope, search, live, list_tags) = {
+    let (mode, cursor, browse, ticket, list, search, live) = {
         let mut shared = lock(&ctx.shared);
         let search = crate::search::fill_args(&shared);
         let include_hidden = include_hidden(&shared);
         let tags = browse_tags(&shared);
-        let list_tags = list_tags(&shared);
-        let sort = list_sort(&shared);
-        let scope = list_scope(&shared);
+        let list = list_page_params(&shared);
         let model = &mut shared.games;
         if model.loading_more || model.loading {
             return;
@@ -2878,11 +3313,9 @@ fn fetch_more(ctx: &Ctx, app: &App, limit: u32, bulk: bool) {
             cursor,
             browse,
             model.ticket,
-            sort,
-            scope,
+            list,
             search,
             model.live,
-            list_tags,
         )
     };
     render(ctx, app);
@@ -2911,12 +3344,9 @@ fn fetch_more(ctx: &Ctx, app: &App, limit: u32, bulk: bool) {
                     }
                 } else {
                     MediaSearchParams {
-                        systems: scope,
                         max_results: Some(limit),
                         cursor: Some(cursor),
-                        tags: list_tags,
-                        sort,
-                        ..MediaSearchParams::default()
+                        ..list
                     }
                 })
                 .await
@@ -2938,11 +3368,14 @@ fn fetch_more(ctx: &Ctx, app: &App, limit: u32, bulk: bool) {
                     (r.entries.iter().map(GameRow::from).collect(), cursor)
                 })
                 .map_err(PageError::from),
-            // A deck, the deck list, Top played and Recommended fill
-            // whole: there is never a page to follow.
-            GamesMode::Deck | GamesMode::Decks | GamesMode::TopPlayed | GamesMode::Recommended => {
-                Ok((Vec::new(), None))
-            }
+            // A deck, the deck list, Top played, Recommended and a list's
+            // groups fill whole: there is never a page to follow.
+            GamesMode::Deck
+            | GamesMode::Decks
+            | GamesMode::TopPlayed
+            | GamesMode::Recommended
+            | GamesMode::ListGroups
+            | GamesMode::TopPlayedGroups => Ok((Vec::new(), None)),
         };
         let _ = weak.upgrade_in_event_loop(move |app| {
             on_append(&ctx2, &app, ticket, outcome);
@@ -3140,7 +3573,9 @@ fn restart_after_failed_page(ctx: &Ctx, app: &App) {
         | GamesMode::Deck
         | GamesMode::Decks
         | GamesMode::TopPlayed
-        | GamesMode::Recommended => {
+        | GamesMode::Recommended
+        | GamesMode::ListGroups
+        | GamesMode::TopPlayedGroups => {
             enter_flat(ctx, app, mode, false);
         }
     }
@@ -3252,7 +3687,10 @@ pub(crate) fn grid_geometry_for(
         derived.header_bottom + profile.status.top_margin + profile.status.strip_height + row_block;
     let t240 = derived.tier == zaparoo_app::sizing::Tier::T240;
     let (bottom, label_y, label_height) = match mode {
-        GamesMode::Browse | GamesMode::Decks => {
+        GamesMode::Browse
+        | GamesMode::Decks
+        | GamesMode::ListGroups
+        | GamesMode::TopPlayedGroups => {
             let label_height = footer.active_label_height;
             let bottom = if t240 {
                 derived.help_bar_height + label_height
@@ -3378,9 +3816,12 @@ fn cover_size(inputs: &zaparoo_app::sizing::Inputs, mode: GamesMode, tier: u32) 
 }
 
 /// The flat lists name each tile's system over its art; Games and the
-/// Decks screen do not.
+/// Decks and group screens do not.
 fn labelled_mode(mode: GamesMode) -> bool {
-    !matches!(mode, GamesMode::Browse | GamesMode::Decks)
+    !matches!(
+        mode,
+        GamesMode::Browse | GamesMode::Decks | GamesMode::ListGroups | GamesMode::TopPlayedGroups
+    )
 }
 
 /// The system name a flat list's tile shows over its art, empty for a row
@@ -3534,6 +3975,8 @@ pub fn page_covers_waiting(ctx: &Ctx, app: &App) -> bool {
             | crate::Screen::Decks
             | crate::Screen::TopPlayed
             | crate::Screen::Recommended
+            | crate::Screen::ListGroups
+            | crate::Screen::TopPlayedGroups
     ) {
         return false;
     }
@@ -4009,6 +4452,18 @@ pub fn render(ctx: &Ctx, app: &App) {
     } else if mode == GamesMode::Deck {
         let name = model.deck.as_ref().map_or("", |deck| deck.name.as_str());
         view.set_title(SharedString::from(name));
+    } else if matches!(
+        mode,
+        GamesMode::Favorites
+            | GamesMode::TopPlayed
+            | GamesMode::ListGroups
+            | GamesMode::TopPlayedGroups
+    ) {
+        // The view composes the list's title; a group's games add its name.
+        let group = model.list_group.as_ref();
+        view.set_title(group.map_or_else(SharedString::new, |group| {
+            SharedString::from(group_name(app, group))
+        }));
     } else {
         view.set_title(SharedString::from(rules::screen_title(
             path_stack_len,
@@ -4208,6 +4663,8 @@ pub fn render(ctx: &Ctx, app: &App) {
             | crate::Screen::Decks
             | crate::Screen::TopPlayed
             | crate::Screen::Recommended
+            | crate::Screen::ListGroups
+            | crate::Screen::TopPlayedGroups
     ) {
         let bounds = zaparoo_app::logo_cache::Bounds::new(art_tier.tier, art_tier.tier);
         let key = |row: &GameRow| {
@@ -4365,6 +4822,8 @@ pub fn covers_landed(ctx: &Ctx, app: &App, keys: &[MediaKey]) {
             crate::Screen::Deck,
             crate::Screen::Decks,
             crate::Screen::TopPlayed,
+            crate::Screen::ListGroups,
+            crate::Screen::TopPlayedGroups,
         ],
     ) {
         return;
@@ -4510,6 +4969,8 @@ fn schedule_detail(ctx: &Ctx, app: &App, force: bool) {
             crate::Screen::Deck,
             crate::Screen::Decks,
             crate::Screen::TopPlayed,
+            crate::Screen::ListGroups,
+            crate::Screen::TopPlayedGroups,
         ],
     ) {
         return;
@@ -4763,6 +5224,8 @@ impl crate::page_motion::PagedScreen for GamesScreen {
                 | crate::Screen::Decks
                 | crate::Screen::TopPlayed
                 | crate::Screen::Recommended
+                | crate::Screen::ListGroups
+                | crate::Screen::TopPlayedGroups
         )
     }
     fn list_layout(app: &App) -> bool {
@@ -5081,10 +5544,13 @@ fn open_page_menu(ctx: &Ctx, app: &App, mode: GamesMode) {
         GamesMode::Browse if lock(&ctx.shared).games.live => {}
         GamesMode::Browse => crate::router::open_view_menu(ctx, app),
         GamesMode::Favorites => crate::router::open_favorites_page_menu(ctx, app),
+        GamesMode::ListGroups => crate::router::open_favorite_systems_page_menu(ctx, app),
         GamesMode::Search => crate::router::open_search_results_page_menu(ctx, app),
         GamesMode::Deck => crate::decks::open_page_menu(ctx, app),
         GamesMode::Decks => crate::decks::open_list_menu(ctx, app),
-        GamesMode::TopPlayed => crate::router::open_top_played_page_menu(ctx, app),
+        GamesMode::TopPlayed | GamesMode::TopPlayedGroups => {
+            crate::router::open_top_played_page_menu(ctx, app);
+        }
         GamesMode::Recents | GamesMode::Recommended => {}
     }
 }
@@ -5221,7 +5687,9 @@ fn retry(ctx: &Ctx, app: &App) {
         | GamesMode::Deck
         | GamesMode::Decks
         | GamesMode::TopPlayed
-        | GamesMode::Recommended => {
+        | GamesMode::Recommended
+        | GamesMode::ListGroups
+        | GamesMode::TopPlayedGroups => {
             enter_flat(ctx, app, mode, false);
         }
     }
@@ -5256,6 +5724,14 @@ fn accept_current(ctx: &Ctx, app: &App) {
     render(ctx, app);
     let ctx2 = ctx.clone();
     let weak = app.as_weak();
+    if let Some(group) = row.group {
+        if lock(&ctx.shared).games.mode == GamesMode::TopPlayedGroups {
+            enter_top_played_group(ctx, app, group);
+        } else {
+            enter_list_group(ctx, app, group);
+        }
+        return;
+    }
     if row.is_dir() {
         navigate_into_folder(ctx, app, &row.path);
         return;
@@ -5370,12 +5846,16 @@ fn cancel(ctx: &Ctx, app: &App) {
             && shared.systems_model.category == ARCADE_SYSTEM_ID
             && shared.systems_model.rows.len() == 1
             && shared.games.system_id == ARCADE_SYSTEM_ID;
-        // A scoped list climbs back to the systems that hold its games,
-        // the screen it was entered from.
-        let grouped_favorites = !shared.games.list_system.is_empty()
-            && crate::user_lists::grouped(&shared, crate::user_lists::active(&shared));
-        let grouped_top = !shared.games.list_system.is_empty()
-            && zaparoo_app::top_played::grouped(&shared.persist.top_played.grouping);
+        // A scoped list climbs back to the systems or groups that hold
+        // its games, the screen it was entered from.
+        let by_system = !shared.games.list_system.is_empty();
+        let in_group = shared.games.list_group.is_some();
+        let grouped_favorites = by_system
+            && crate::user_lists::grouping(&shared, crate::user_lists::active(&shared))
+                == ListGrouping::System;
+        let grouped_top = by_system
+            && zaparoo_app::top_played::grouping(&shared.persist.top_played.grouping)
+                == ListGrouping::System;
         let target = match mode {
             GamesMode::Browse if arcade_bypass => crate::Screen::Hub,
             GamesMode::Browse if shared.persist.games.entered_from_hub => {
@@ -5384,6 +5864,8 @@ fn cancel(ctx: &Ctx, app: &App) {
             }
             GamesMode::Browse => crate::Screen::Systems,
             GamesMode::Favorites if grouped_favorites => crate::Screen::FavoriteSystems,
+            GamesMode::Favorites if in_group => crate::Screen::ListGroups,
+            GamesMode::TopPlayed if in_group => crate::Screen::TopPlayedGroups,
             GamesMode::Search => {
                 shared.persist.search.from_hub = false;
                 crate::Screen::Hub
@@ -5398,7 +5880,9 @@ fn cancel(ctx: &Ctx, app: &App) {
             | GamesMode::Recents
             | GamesMode::Decks
             | GamesMode::TopPlayed
-            | GamesMode::Recommended => crate::Screen::Hub,
+            | GamesMode::Recommended
+            | GamesMode::ListGroups
+            | GamesMode::TopPlayedGroups => crate::Screen::Hub,
         };
         shared.persist.active_screen = target.token().to_string();
         target
@@ -5414,6 +5898,15 @@ fn cancel(ctx: &Ctx, app: &App) {
     }
     if target == crate::Screen::TopPlayedSystems {
         crate::systems::return_to_top_played(ctx, app);
+        return;
+    }
+    if target == crate::Screen::ListGroups {
+        let list = crate::user_lists::active(&lock(&ctx.shared));
+        enter_list_groups(ctx, app, list, EntryMode::Restore);
+        return;
+    }
+    if target == crate::Screen::TopPlayedGroups {
+        enter_top_played_groups(ctx, app, EntryMode::Restore);
         return;
     }
     if target == crate::Screen::Hub {
@@ -5642,8 +6135,9 @@ fn info_line(row: Option<&GameRow>) -> zaparoo_app::info_line::InfoLine {
         locked: deck.is_some_and(|d| d.locked),
         hidden: row.is_hidden,
         item_count: deck.map(|d| d.item_count),
+        game_count: row.group.as_ref().map(|group| group.count),
         pick: row.pick.clone(),
-        tags: if deck.is_some() || row.pick.is_some() {
+        tags: if deck.is_some() || row.pick.is_some() || row.group.is_some() {
             String::new()
         } else {
             row.suffix.clone()
@@ -5675,6 +6169,9 @@ fn info_data(line: &zaparoo_app::info_line::InfoLine) -> crate::InfoLineData {
         hidden: line.hidden,
         item_count: line
             .item_count
+            .map_or(-1, |n| i32::try_from(n).unwrap_or(i32::MAX)),
+        game_count: line
+            .game_count
             .map_or(-1, |n| i32::try_from(n).unwrap_or(i32::MAX)),
         pick: line
             .pick

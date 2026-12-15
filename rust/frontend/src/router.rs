@@ -20,6 +20,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 use tokio::runtime::Handle;
 use zaparoo_app::action_error;
+use zaparoo_app::list_groups::ListGrouping;
 use zaparoo_app::options_menu::Menu as OptionsMenu;
 use zaparoo_app::user_flags::{Flag, Flags};
 use zaparoo_core::endpoints::run::RunMutation;
@@ -519,10 +520,11 @@ fn save_hidden_prefs(ctx: &Ctx, app: &App, categories: &[String], system_ids: &[
 // ---------- Startup decision dialogs ----------
 
 /// Dev builds and unparseable versions fail open: only a parsed semver
-/// below the floor triggers the warning. 2.24.0 is the first Core that
-/// browses its own image folders for a deck's cover (`files.browse`,
-/// `files.image` and the `browse` cover).
-const MIN_CORE_VERSION: &str = "2.24.0";
+/// below the floor triggers the warning. 2.26.0 is the first Core that
+/// counts a list's tags (`media.tags` scoped by `tags`, with `types`,
+/// `rollup` and `untagged`) and finds games missing a tag type
+/// (`untagged` on `media.search`), which Group by needs.
+const MIN_CORE_VERSION: &str = "2.26.0";
 
 pub(crate) fn version_supported(raw: &str) -> bool {
     let v = raw.trim();
@@ -575,11 +577,11 @@ mod version_gate_tests {
 
     #[test]
     fn semver_floor_enforced() {
-        assert!(version_supported("2.24.0"));
-        assert!(version_supported("2.24.0-beta.1"));
+        assert!(version_supported("2.26.0"));
+        assert!(version_supported("2.26.0-beta.1"));
         assert!(version_supported("3.0.1"));
-        assert!(!version_supported("2.23.1"));
-        assert!(!version_supported("2.23.0-beta.1"));
+        assert!(!version_supported("2.25.0"));
+        assert!(!version_supported("2.25.0-beta.1"));
         assert!(!version_supported("1.0.0"));
     }
 }
@@ -1491,6 +1493,8 @@ fn dispatch_with_focus(ctx: &Ctx, app: &App, action: &str) {
             | crate::Screen::Decks
             | crate::Screen::TopPlayed
             | crate::Screen::Recommended
+            | crate::Screen::ListGroups
+            | crate::Screen::TopPlayedGroups
             | crate::Screen::Games
             | crate::Screen::Favorites
             | crate::Screen::Recents
@@ -1530,7 +1534,9 @@ fn list_layout_active(app: &App) -> bool {
         | crate::Screen::Deck
         | crate::Screen::Decks
         | crate::Screen::TopPlayed
-        | crate::Screen::Recommended => shell.get_browse_list_layout(),
+        | crate::Screen::Recommended
+        | crate::Screen::ListGroups
+        | crate::Screen::TopPlayedGroups => shell.get_browse_list_layout(),
         _ => false,
     }
 }
@@ -1695,7 +1701,9 @@ fn screen_action(ctx: &Ctx, app: &App, action: &str) {
         | crate::Screen::Deck
         | crate::Screen::Decks
         | crate::Screen::TopPlayed
-        | crate::Screen::Recommended => {
+        | crate::Screen::Recommended
+        | crate::Screen::ListGroups
+        | crate::Screen::TopPlayedGroups => {
             crate::games::handle_action(ctx, app, action);
         }
         crate::Screen::Search => crate::search::handle_action(ctx, app, action),
@@ -2804,13 +2812,24 @@ pub(crate) fn open_favorites_page_menu(ctx: &Ctx, app: &App) {
             crate::page_bar::favorites_grouping_label(&shared),
         )
     };
-    let entries = vec![
+    let (random, searchable) = {
+        let shared = lock(&ctx.shared);
+        (
+            random_list_text(&shared).is_some(),
+            crate::search::group_searchable(&shared),
+        )
+    };
+    let mut entries = vec![
         menu_row_keyed("favorites_sort", "favorites_sort", sort),
         menu_row_keyed("favorites_grouping", "favorites_grouping", grouping),
-        menu_row("launch_random_favorite"),
-        menu_row("search_here"),
-        menu_row("back_to_hub"),
     ];
+    if random {
+        entries.push(menu_row("launch_random_favorite"));
+    }
+    if searchable {
+        entries.push(menu_row("search_here"));
+    }
+    entries.push(menu_row("back_to_hub"));
     present_list(
         ctx,
         app,
@@ -2863,19 +2882,10 @@ pub(crate) fn favorites_page_menu_accept(ctx: &Ctx, app: &App, id: &str) {
         "favorites_sort" => open_favorites_sort_menu(ctx, app),
         "favorites_grouping" => open_favorites_grouping_menu(ctx, app),
         "launch_random_favorite" => {
-            let (list, scope) = {
-                let shared = lock(&ctx.shared);
-                (
-                    crate::user_lists::active(&shared),
-                    shared.games.list_system.clone(),
-                )
-            };
-            launch(
-                ctx,
-                app,
-                zaparoo_app::user_lists::random_launch_text(list, &scope),
-                "",
-            );
+            let text = random_list_text(&lock(&ctx.shared));
+            if let Some(text) = text {
+                launch(ctx, app, text, "");
+            }
         }
         "search_here" => crate::search::enter_scoped(ctx, app),
         "back_to_hub" => go_home(ctx, app),
@@ -2883,14 +2893,47 @@ pub(crate) fn favorites_page_menu_accept(ctx: &Ctx, app: &App, id: &str) {
     }
 }
 
+/// The `ZapScript` that launches a random game from the list on screen:
+/// from the system or group it is scoped to, or from all of it. `None`
+/// for a group `ZapScript` cannot name (Unknown, or a value with a comma).
+pub(crate) fn random_list_text(shared: &Shared) -> Option<String> {
+    let list = crate::user_lists::active(shared);
+    match &shared.games.list_group {
+        Some(group) => zaparoo_app::list_groups::random_launch_text(list.tag(), group),
+        None => Some(zaparoo_app::user_lists::random_launch_text(
+            list,
+            &shared.games.list_system,
+        )),
+    }
+}
+
 /// A built-in list from the Hub or a restore: the systems that hold its
-/// games when it is grouped by system, otherwise the list itself.
+/// games when it is grouped by system, otherwise the list itself (its
+/// groups, when it is grouped by a tag).
 pub(crate) fn enter_list(ctx: &Ctx, app: &App, list: Flag, entry: EntryMode) {
-    if crate::user_lists::grouped(&lock(&ctx.shared), list) {
+    if crate::user_lists::grouping(&lock(&ctx.shared), list) == ListGrouping::System {
         crate::systems::enter_list(ctx, app, list, entry);
     } else {
         crate::games::enter_list(ctx, app, list, entry);
     }
+}
+
+/// A Group by page's rows, the current choice marked and focused.
+fn present_grouping(ctx: &Ctx, app: &App, context: ListContext, current: ListGrouping) {
+    let index = ListGrouping::ALL
+        .iter()
+        .position(|grouping| *grouping == current)
+        .unwrap_or(0);
+    let entries = mark_chosen(
+        ListGrouping::ALL
+            .iter()
+            .map(|grouping| menu_row_keyed(grouping.token(), grouping.label_key(), ""))
+            .collect(),
+        index,
+    );
+    present_list(ctx, app, context, "title:group_by", entries);
+    app.global::<crate::Overlays>()
+        .set_list_index(i32::try_from(index).unwrap_or(0));
 }
 
 /// Top played's Menu list (where the chip row is not on screen): its
@@ -2913,103 +2956,83 @@ pub(crate) fn open_top_played_page_menu(ctx: &Ctx, app: &App) {
 
 /// Top played's grouping page.
 pub(crate) fn open_top_played_grouping_menu(ctx: &Ctx, app: &App) {
-    let grouped = zaparoo_app::top_played::grouped(&lock(&ctx.shared).persist.top_played.grouping);
-    let entries = mark_chosen(
-        vec![
-            menu_row_keyed("none", "group:none", ""),
-            menu_row_keyed("system", "group:system", ""),
-        ],
-        usize::from(grouped),
-    );
-    present_list(
-        ctx,
-        app,
-        ListContext::TopPlayedGrouping,
-        "title:group_by",
-        entries,
-    );
-    app.global::<crate::Overlays>()
-        .set_list_index(i32::from(grouped));
+    let current = zaparoo_app::top_played::grouping(&lock(&ctx.shared).persist.top_played.grouping);
+    present_grouping(ctx, app, ListContext::TopPlayedGrouping, current);
 }
 
 /// Switching Top played's grouping re-enters it at the new level.
 fn top_played_grouping_picked(ctx: &Ctx, app: &App, id: &str) {
-    if !matches!(id, "none" | "system") {
+    let Some(grouping) = ListGrouping::ALL
+        .into_iter()
+        .find(|grouping| grouping.token() == id)
+    else {
         return;
-    }
-    let value = if id == "system" {
-        zaparoo_app::user_lists::GROUP_SYSTEM
-    } else {
-        "none"
     };
+    let value = grouping.token();
     let unchanged = {
-        let mut shared = lock(&ctx.shared);
-        let unchanged = shared.persist.top_played.grouping == value;
-        value.clone_into(&mut shared.persist.top_played.grouping);
-        unchanged
+        let shared = lock(&ctx.shared);
+        zaparoo_app::top_played::grouping(&shared.persist.top_played.grouping) == grouping
     };
+    if !unchanged {
+        // Staged before the change, so Cancel puts the old grouping back.
+        crate::navigation::stage(ctx, app);
+        let mut shared = lock(&ctx.shared);
+        let top = &mut shared.persist.top_played;
+        value.clone_into(&mut top.grouping);
+        // A group of another grouping means nothing in this one.
+        top.group.clear();
+        top.groups_list_top = None;
+    }
     // Saved even when unchanged, so picking it again retries a failed
     // write; an identical file is left alone.
     save_list_view(ctx, app, "top_played_grouping", value);
     if unchanged {
         return;
     }
-    if id == "system" {
-        crate::systems::enter_top_played(ctx, app, EntryMode::Restore);
-    } else {
-        crate::games::enter_top_played(ctx, app, EntryMode::Restore);
+    match grouping {
+        ListGrouping::System => crate::systems::enter_top_played(ctx, app, EntryMode::Restore),
+        ListGrouping::None => crate::games::enter_top_played(ctx, app, EntryMode::Restore),
+        _ => crate::games::enter_top_played_groups(ctx, app, EntryMode::Restore),
     }
 }
 
-/// The grouping page, reachable from either of a list's screens.
+/// The grouping page, reachable from any of a list's screens.
 pub(crate) fn open_favorites_grouping_menu(ctx: &Ctx, app: &App) {
-    let grouped = {
+    let current = {
         let shared = lock(&ctx.shared);
-        crate::user_lists::grouped(&shared, crate::user_lists::active(&shared))
+        crate::user_lists::grouping(&shared, crate::user_lists::active(&shared))
     };
-    let entries = mark_chosen(
-        vec![
-            menu_row_keyed("none", "group:none", ""),
-            menu_row_keyed("system", "group:system", ""),
-        ],
-        usize::from(grouped),
-    );
-    present_list(
-        ctx,
-        app,
-        ListContext::FavoritesGrouping,
-        "title:group_by",
-        entries,
-    );
-    app.global::<crate::Overlays>()
-        .set_list_index(i32::from(grouped));
+    present_grouping(ctx, app, ListContext::FavoritesGrouping, current);
 }
 
 /// Switching the grouping re-enters the list at the new level.
 fn favorites_grouping_picked(ctx: &Ctx, app: &App, id: &str) {
-    if !matches!(id, "none" | "system") {
+    let Some(grouping) = ListGrouping::ALL
+        .into_iter()
+        .find(|grouping| grouping.token() == id)
+    else {
+        return;
+    };
+    let (list, unchanged) = {
+        let shared = lock(&ctx.shared);
+        let list = crate::user_lists::active(&shared);
+        (list, crate::user_lists::grouping(&shared, list) == grouping)
+    };
+    if !unchanged {
+        // Staged before the change, so Cancel puts the old grouping back.
+        crate::navigation::stage(ctx, app);
+        crate::user_lists::set_grouping(&mut lock(&ctx.shared), list, grouping);
+    }
+    // Saved even when unchanged, so picking it again retries a failed
+    // write.
+    save_list_grouping(ctx, app, list);
+    if unchanged {
         return;
     }
-    let list = {
-        let mut shared = lock(&ctx.shared);
-        let list = crate::user_lists::active(&shared);
-        if !crate::user_lists::set_grouped(&mut shared, list, id == "system") {
-            drop(shared);
-            // Picking it again retries a failed write.
-            save_stored_view(ctx, app, list);
-            return;
-        }
-        list
-    };
-    if list == Flag::Favorite {
-        crate::settings::save(ctx, app);
-    } else {
-        save_stored_view(ctx, app, list);
-    }
-    if id == "system" {
-        crate::systems::enter_list(ctx, app, list, EntryMode::Restore);
-    } else {
-        crate::games::enter_list(ctx, app, list, EntryMode::Restore);
+    match grouping {
+        ListGrouping::System => crate::systems::enter_list(ctx, app, list, EntryMode::Restore),
+        ListGrouping::None => crate::games::enter_list(ctx, app, list, EntryMode::Restore),
+        _ => crate::games::enter_list_groups(ctx, app, list, EntryMode::Restore),
     }
 }
 
@@ -3069,6 +3092,46 @@ fn favorites_sort_picked(ctx: &Ctx, app: &App, id: &str) {
 /// Write a list's order and grouping to `frontend.toml`, where they
 /// survive a power cycle on `MiSTer` (its state file is in `/tmp`).
 /// Nothing for Favorites, whose keys are saved by their own paths.
+/// Write a list's grouping to the config: Favorites' with the settings,
+/// the other lists' with their view.
+fn save_list_grouping(ctx: &Ctx, app: &App, list: Flag) {
+    if list == Flag::Favorite {
+        crate::settings::save(ctx, app);
+    } else {
+        save_stored_view(ctx, app, list);
+    }
+}
+
+/// After Cancel put the source's state back, write again each list view
+/// the cancelled route had already saved, so the config keeps what the
+/// screen shows.
+pub(crate) fn restore_list_views(ctx: &Ctx, app: &App, discarded: &PersistedState) {
+    let (top, lists) = {
+        let shared = lock(&ctx.shared);
+        let persist = &shared.persist;
+        let top = (persist.top_played.grouping != discarded.top_played.grouping)
+            .then(|| persist.top_played.grouping.clone());
+        let lists: Vec<Flag> = [Flag::Favorite, Flag::Like, Flag::Dislike, Flag::PlayLater]
+            .into_iter()
+            .filter(|&list| {
+                if list == Flag::Favorite {
+                    persist.settings.favorites_grouping != discarded.settings.favorites_grouping
+                } else {
+                    crate::user_lists::stored_view(persist, list)
+                        != crate::user_lists::stored_view(discarded, list)
+                }
+            })
+            .collect();
+        (top, lists)
+    };
+    if let Some(top) = top {
+        save_list_view(ctx, app, "top_played_grouping", &top);
+    }
+    for list in lists {
+        save_list_grouping(ctx, app, list);
+    }
+}
+
 fn save_stored_view(ctx: &Ctx, app: &App, list: Flag) {
     let Some((sort_key, grouping_key)) = crate::user_lists::config_keys(list) else {
         return;

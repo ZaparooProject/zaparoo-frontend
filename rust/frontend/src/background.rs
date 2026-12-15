@@ -63,7 +63,7 @@ const DISK_ENTRIES: usize = 2;
 const DISK_VERSION: u32 = 3;
 
 /// The screens that follow the focused item.
-const GAME_LISTS: [Screen; 8] = [
+const GAME_LISTS: [Screen; 10] = [
     Screen::Games,
     Screen::Favorites,
     Screen::Recents,
@@ -72,6 +72,8 @@ const GAME_LISTS: [Screen; 8] = [
     Screen::Decks,
     Screen::TopPlayed,
     Screen::Recommended,
+    Screen::ListGroups,
+    Screen::TopPlayedGroups,
 ];
 
 /// The screens whose main card can be glass.

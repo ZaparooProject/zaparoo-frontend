@@ -96,7 +96,7 @@ pub fn cancel(ctx: &Ctx, app: &App) -> bool {
         crate::router::clear_pending(app);
         return false;
     };
-    {
+    let discarded = {
         let mut shared = lock(&ctx.shared);
         shared.games.fill_task.cancel();
         shared.systems_model.fill_task.cancel();
@@ -114,10 +114,11 @@ pub fn cancel(ctx: &Ctx, app: &App) -> bool {
         source.systems.release_pulse += 1;
         shared.games = source.games;
         shared.systems_model = source.systems;
-        shared.persist = source.persist;
-    }
+        std::mem::replace(&mut shared.persist, source.persist)
+    };
     finish(app);
     crate::router::save_persist(&ctx.shared);
+    crate::router::restore_list_views(ctx, app, &discarded);
     crate::router::refresh_layout(app);
     match app.global::<Shell>().get_active_screen() {
         crate::Screen::Games
@@ -127,7 +128,9 @@ pub fn cancel(ctx: &Ctx, app: &App) -> bool {
         | crate::Screen::Deck
         | crate::Screen::Decks
         | crate::Screen::TopPlayed
-        | crate::Screen::Recommended => {
+        | crate::Screen::Recommended
+        | crate::Screen::ListGroups
+        | crate::Screen::TopPlayedGroups => {
             crate::games::render(ctx, app);
             crate::games::resume_after_cancel(ctx, app);
         }

@@ -432,6 +432,41 @@ fn systems_response_for_count(params: &Value, indexed_systems: usize) -> Value {
     json!({ "systems": systems })
 }
 
+/// Order a search's matches by its `sort`, as Core does.
+fn sort_matching(matching: &mut [Value], sort: Option<&str>, tags: &[&str]) -> Result<(), String> {
+    match sort {
+        Some("name-asc") => matching.sort_by_key(|game| {
+            game.get("name")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_lowercase()
+        }),
+        Some("name-desc") => matching.sort_by_key(|game| {
+            std::cmp::Reverse(
+                game.get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_lowercase(),
+            )
+        }),
+        Some("added-desc") => {
+            // The first user list filter names the flag whose set time
+            // orders the rows.
+            let flag = tags
+                .iter()
+                .find_map(|tag| tag.strip_prefix("user:").and_then(Flag::from_tag))
+                .ok_or_else(|| {
+                    "invalid params: sort added-desc needs a user:favorite, user:liked, \
+                     user:disliked or user:playlater tag filter"
+                        .to_string()
+                })?;
+            sort_by_added(matching, flag);
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
 pub fn media_search_response(params: &Value) -> Result<Value, String> {
     let systems = params
         .get("systems")
@@ -472,8 +507,10 @@ pub fn media_search_response(params: &Value) -> Result<Value, String> {
         .and_then(Value::as_str)
         .unwrap_or_default();
 
+    let untagged = str_list(params, "untagged");
     let matching: Vec<Value> = games_for_systems(&systems)
         .filter(|game| game_matches(game, &tags))
+        .filter(|game| untagged.iter().all(|kind| !game_has_type(game, kind)))
         .filter(|game| {
             let name = slug(game.get("name").and_then(Value::as_str).unwrap_or_default());
             words.iter().all(|word| name.contains(word.as_str()))
@@ -492,36 +529,11 @@ pub fn media_search_response(params: &Value) -> Result<Value, String> {
     // listing leaves the search too. A mock folder is a view of its whole
     // system, though, so hiding one takes no game out of the search.
     let mut matching = apply_visibility(matching, include_hidden(params), hidden);
-    match params.get("sort").and_then(Value::as_str) {
-        Some("name-asc") => matching.sort_by_key(|game| {
-            game.get("name")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_lowercase()
-        }),
-        Some("name-desc") => matching.sort_by_key(|game| {
-            std::cmp::Reverse(
-                game.get("name")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_lowercase(),
-            )
-        }),
-        Some("added-desc") => {
-            // The first user list filter names the flag whose set time
-            // orders the rows.
-            let flag = tags
-                .iter()
-                .find_map(|tag| tag.strip_prefix("user:").and_then(Flag::from_tag))
-                .ok_or_else(|| {
-                    "invalid params: sort added-desc needs a user:favorite, user:liked, \
-                     user:disliked or user:playlater tag filter"
-                        .to_string()
-                })?;
-            sort_by_added(&mut matching, flag);
-        }
-        _ => {}
-    }
+    sort_matching(
+        &mut matching,
+        params.get("sort").and_then(Value::as_str),
+        &tags,
+    )?;
     if params.get("groupBy").and_then(Value::as_str) == Some("title") {
         matching = group_by_title(matching);
     }
@@ -637,6 +649,26 @@ fn game_matches(game: &Value, filters: &[&str]) -> bool {
         }
     }
     any_of.iter().all(|(_, matched)| *matched)
+}
+
+/// The strings of the array `params[key]`, empty when absent.
+fn str_list<'a>(params: &'a Value, key: &str) -> Vec<&'a str> {
+    params
+        .get(key)
+        .and_then(Value::as_array)
+        .map(|a| a.iter().filter_map(Value::as_str).collect())
+        .unwrap_or_default()
+}
+
+/// Whether a search row carries any tag of `kind`, what Core's `untagged`
+/// filter leaves out.
+fn game_has_type(game: &Value, kind: &str) -> bool {
+    game.get("tags")
+        .and_then(Value::as_array)
+        .is_some_and(|tags| {
+            tags.iter()
+                .any(|tag| tag.get("type").and_then(Value::as_str) == Some(kind))
+        })
 }
 
 /// Match one `type:value` tag against a search row's `tags` array, the
@@ -1791,6 +1823,7 @@ fn tags_for(index: usize, file: &str, system: &str) -> Value {
     const GENRES: [&str; 5] = ["action", "action:platformer", "rpg", "puzzle", "sports"];
     const DEVELOPERS: [&str; 4] = ["Nintendo", "Capcom", "Konami", "Sega"];
     const PLAYERS: [&str; 3] = ["1", "2", "4"];
+    const PUBLISHERS: [&str; 3] = ["Nintendo", "Capcom", "Electronic Arts"];
     let mut tags = disambiguating_tags_for(file)
         .as_array()
         .cloned()
@@ -1809,6 +1842,11 @@ fn tags_for(index: usize, file: &str, system: &str) -> Value {
     tags.push(json!({ "tag": (1985 + index % 12).to_string(), "type": "year" }));
     tags.push(json!({ "tag": PLAYERS[(index + 1) % PLAYERS.len()], "type": "players" }));
     tags.push(json!({ "tag": DEVELOPERS[index % DEVELOPERS.len()], "type": "developer" }));
+    // Every fifth game has no publisher, so grouping by publisher has an
+    // Unknown group to show.
+    if index % 5 != 4 {
+        tags.push(json!({ "tag": PUBLISHERS[index % PUBLISHERS.len()], "type": "publisher" }));
+    }
     Value::Array(tags)
 }
 
@@ -1826,37 +1864,55 @@ fn vertical_rotation(file: &str) -> Option<&'static str> {
 /// `media.tags`: every tag on the games of the requested systems (all
 /// systems when none are named) with its game count, most used first. Core
 /// labels some tags and not others, so the mock labels the nested genre only.
-pub fn media_tags_response(params: &Value) -> Value {
-    let systems = params
-        .get("systems")
-        .and_then(Value::as_array)
-        .map(|a| a.iter().filter_map(Value::as_str).collect::<Vec<_>>())
-        .unwrap_or_default();
-    let mut counts: std::collections::BTreeMap<(String, String), u64> =
-        std::collections::BTreeMap::new();
-    for game in games_for_systems(&systems) {
-        let Some(tags) = game.get("tags").and_then(Value::as_array) else {
-            continue;
-        };
-        for tag in tags {
-            let (Some(tag_type), Some(value)) = (
-                tag.get("type").and_then(Value::as_str),
-                tag.get("tag").and_then(Value::as_str),
-            ) else {
-                continue;
-            };
-            *counts
-                .entry((tag_type.to_string(), value.to_string()))
-                .or_default() += 1;
+///
+/// With `tags` or `untagged` set the call is scoped, as Core's is: only the
+/// games a `media.search` with the same filters returns are counted, hidden
+/// ones left out, rows sorted by type then value, and `types` also asks for
+/// the per-type count of matching games carrying no tag of it. `rollup`
+/// counts a nested value under its first segment, a game once per parent.
+pub fn media_tags_response(params: &Value) -> Result<Value, String> {
+    let systems = str_list(params, "systems");
+    let filters = str_list(params, "tags");
+    let untagged = str_list(params, "untagged");
+    let types = str_list(params, "types");
+    let rollup = params
+        .get("rollup")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let scoped = !filters.is_empty() || !untagged.is_empty();
+    if rollup && !scoped {
+        return Err("invalid params: rollup needs tags or untagged".to_string());
+    }
+    let games: Vec<Value> = games_for_systems(&systems)
+        .filter(|game| game_matches(game, &filters))
+        .filter(|game| untagged.iter().all(|kind| !game_has_type(game, kind)))
+        .collect();
+    let games = if scoped {
+        apply_visibility(games, include_hidden(params), hidden)
+    } else {
+        games
+    };
+    let counts = tag_counts(&games, &types, rollup);
+    let mut missing: std::collections::BTreeMap<String, u64> =
+        types.iter().map(|kind| ((*kind).to_string(), 0)).collect();
+    if scoped {
+        for game in &games {
+            for (kind, count) in &mut missing {
+                if !game_has_type(game, kind) {
+                    *count += 1;
+                }
+            }
         }
     }
     let mut rows: Vec<((String, String), u64)> = counts.into_iter().collect();
-    rows.sort_by(|a, b| {
-        a.0 .0
-            .cmp(&b.0 .0)
-            .then(b.1.cmp(&a.1))
-            .then(a.0 .1.cmp(&b.0 .1))
-    });
+    if !scoped {
+        rows.sort_by(|a, b| {
+            a.0 .0
+                .cmp(&b.0 .0)
+                .then(b.1.cmp(&a.1))
+                .then(a.0 .1.cmp(&b.0 .1))
+        });
+    }
     let tags: Vec<Value> = rows
         .into_iter()
         .map(|((tag_type, value), count)| {
@@ -1867,7 +1923,53 @@ pub fn media_tags_response(params: &Value) -> Value {
             row
         })
         .collect();
-    json!({ "tags": tags })
+    let mut response = json!({ "tags": tags });
+    if scoped && !missing.is_empty() {
+        response["untagged"] = json!(missing);
+    }
+    Ok(response)
+}
+
+/// How many games carry each (type, value), each game counted once per
+/// value; `types` keeps only those types when not empty. `rollup` counts a
+/// nested value under its first segment, so a game tagged with a parent
+/// and its child counts once under the parent.
+fn tag_counts(
+    games: &[Value],
+    types: &[&str],
+    rollup: bool,
+) -> std::collections::BTreeMap<(String, String), u64> {
+    let mut counts = std::collections::BTreeMap::new();
+    for game in games {
+        let mut seen = std::collections::BTreeSet::new();
+        for tag in game
+            .get("tags")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            let (Some(tag_type), Some(value)) = (
+                tag.get("type").and_then(Value::as_str),
+                tag.get("tag").and_then(Value::as_str),
+            ) else {
+                continue;
+            };
+            if !types.is_empty() && !types.contains(&tag_type) {
+                continue;
+            }
+            let value = if rollup {
+                value.split_once(':').map_or(value, |(head, _)| head)
+            } else {
+                value
+            };
+            if seen.insert((tag_type.to_string(), value.to_string())) {
+                *counts
+                    .entry((tag_type.to_string(), value.to_string()))
+                    .or_default() += 1;
+            }
+        }
+    }
+    counts
 }
 
 // Synthesize disambiguating tags for a handful of mock entries so the
@@ -2187,6 +2289,31 @@ pub fn media_image_response(params: &Value) -> Result<Value, String> {
 #[allow(clippy::expect_used, reason = "tests fail fast on malformed fixtures")]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rolled_up_counts_take_a_game_with_parent_and_child_once() {
+        let games = [
+            json!({ "tags": [
+                { "type": "genre", "tag": "action" },
+                { "type": "genre", "tag": "action:platformer" },
+                { "type": "publisher", "tag": "capcom" },
+            ] }),
+            json!({ "tags": [{ "type": "genre", "tag": "action:platformer" }] }),
+        ];
+        let count = |counts: &std::collections::BTreeMap<(String, String), u64>, value: &str| {
+            counts
+                .get(&("genre".to_string(), value.to_string()))
+                .copied()
+                .unwrap_or(0)
+        };
+        let flat = tag_counts(&games, &["genre"], false);
+        assert_eq!(count(&flat, "action"), 1);
+        assert_eq!(count(&flat, "action:platformer"), 2);
+        assert_eq!(flat.len(), 2, "types keeps genre only: {flat:?}");
+        let rolled = tag_counts(&games, &["genre"], true);
+        assert_eq!(count(&rolled, "action"), 2);
+        assert_eq!(count(&rolled, "action:platformer"), 0);
+    }
 
     #[test]
     fn empty_mock_catalog_grows_before_indexing_finishes() {
