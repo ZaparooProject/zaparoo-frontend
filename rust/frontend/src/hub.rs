@@ -1524,7 +1524,7 @@ fn open_context_menu(ctx: &Ctx, app: &App) {
 
 /// Anchor the menu on the focused tile and show it.
 fn present_menu(ctx: &Ctx, app: &App, menu: menu::Menu, target: MenuTarget) {
-    let menu = menu.with_tile_edits(can_change_icon(ctx));
+    let menu = menu.with_tile_edits();
     lock(&ctx.shared).hub.menu_target = target;
     crate::router::set_context_anchor(app, &context_anchor(ctx, app));
     crate::router::present_hub_context_menu(ctx, app, menu);
@@ -1881,16 +1881,13 @@ pub(crate) fn return_to_tile(ctx: &Ctx, app: &App, target: &zaparoo_core::persis
     crate::router::return_to_hub(ctx, app);
 }
 
-/// Change icon… opens the image browser, or the host's own picker where an
-/// embedding host provides one.
+/// Change icon… opens the image browser on every build: the built-in icons
+/// and system logos, the disk where the build reads one, and an embedding
+/// host's own picker where it provides one.
 fn open_icon_picker(ctx: &Ctx, app: &App, hub_index: i32) {
     let Some(tile) = edit_target(ctx, app, hub_index) else {
         return;
     };
-    if ctx.images.available() {
-        crate::image_picker::request(ctx, app, tile.target);
-        return;
-    }
     crate::file_browser::open_hub_icon(ctx, app, tile.target, &tile.icon);
 }
 
@@ -1904,12 +1901,6 @@ pub(crate) fn change_focused_icon(ctx: &Ctx, app: &App) {
     if hub_index >= 0 && app.global::<crate::Shell>().get_active_screen() == crate::Screen::Hub {
         open_icon_picker(ctx, app, hub_index);
     }
-}
-
-/// Change icon… is offered where there is a way to pick one: a host picker,
-/// or the in-app browser on a build that reads its own disk.
-pub(crate) fn can_change_icon(ctx: &Ctx) -> bool {
-    ctx.images.available() || cfg!(not(feature = "hosted"))
 }
 
 /// The Menu list, where the chip row is not on screen.

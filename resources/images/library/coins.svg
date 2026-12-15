@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="lucide lucide-coins" width="72" height="72" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" version="1.1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" stroke="#fff"/>
+ <path d="M15 6h1v4" stroke="#fff"/>
+ <path d="m6.134 14.768.866-.5 2 3.464" stroke="#fff"/>
+ <circle cx="16" cy="8" r="6" stroke="#fff"/>
+</svg>

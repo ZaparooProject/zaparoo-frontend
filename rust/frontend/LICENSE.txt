@@ -438,8 +438,8 @@ Lucide Attribution
 ==================
 
 This software bundles UI glyphs under resources/images/icons/,
-resources/images/status/, resources/images/categories/, and
-resources/images/systems/ derived from:
+resources/images/status/, resources/images/categories/,
+resources/images/systems/, and resources/images/library/ derived from:
 
   Lucide
   https://lucide.dev/
@@ -477,6 +477,10 @@ attribute on the SVG root):
   resources/images/icons/Users.svg
   resources/images/status/NFC.svg
   resources/images/categories/Other.svg
+
+Built-in Hub tile icons: every file under resources/images/library/,
+each named for its Lucide icon, from lucide-static 1.91.0 as imported by
+scripts/import-library-icons.py.
 
 System logos drawn from Lucide icons (icon name in parentheses), for
 systems that are media types or generic groups rather than platforms:

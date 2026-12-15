@@ -244,8 +244,11 @@ crate still owns all UI, navigation and input semantics.
   the same guarded request as the rows. Configuration and status live with
   the window, so a host configures them again for every new window.
 - `Input::configure_image_picker` registers the host's own image picker
-  for Change tile icon… on a Hub tile; without one, a hosted build does not
-  offer that row. The host answers with `image_picker_result`: an ordered
+  for Change tile icon… on a Hub tile, which opens the same file browser
+  on every build: a hosted one lists the built-in icons and system logos
+  and no disk, and a registered picker adds a Device images row to its
+  Places that runs it. A pick through it leaves the browser for the Hub.
+  The host answers with `image_picker_result`: an ordered
   revision and `Picked(path)`, `Cancelled`, `Denied` or `Failed`, where a
   stale revision or an answer with no request open is ignored. Unlike the
   Hub's Browse…, a path crosses this seam: it must be absolute and readable

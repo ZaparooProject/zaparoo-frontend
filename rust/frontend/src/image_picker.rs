@@ -2,10 +2,11 @@
 // Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 
-//! Optional embedding-host image picker for Change icon… on a Hub tile. The
-//! host runs its own picker and answers with a readable absolute path,
-//! which becomes the tile's `icon` exactly as a pick in the file browser
-//! does. Rules live in `zaparoo_app::image_picker`.
+//! Optional embedding-host image picker for Change icon… on a Hub tile,
+//! offered as a row of the file browser's Places. The host runs its own
+//! picker and answers with a readable absolute path, which becomes the
+//! tile's `icon` exactly as a pick in the file browser does, and leaves the
+//! browser for the Hub. Rules live in `zaparoo_app::image_picker`.
 
 use crate::router::Ctx;
 use crate::App;
@@ -100,7 +101,9 @@ pub(crate) fn answered(ctx: &Ctx, app: &App, revision: u64, state: State) {
                 .is_ok_and(|file| file.metadata().is_ok_and(|meta| meta.is_file())) =>
         {
             crate::hub::set_tile_icon(ctx, app, &target, &path);
-            crate::hub::rebuild(ctx, app);
+            if !crate::file_browser::host_picked(ctx, app, &target) {
+                crate::hub::rebuild(ctx, app);
+            }
         }
         State::Picked(path) => {
             tracing::warn!("host image picker answered with a file that cannot be read: {path}");

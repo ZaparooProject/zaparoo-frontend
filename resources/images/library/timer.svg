@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="lucide lucide-timer" width="72" height="72" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" version="1.1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <line x1="10" x2="14" y1="2" y2="2" stroke="#fff"/>
+ <line x1="12" x2="15" y1="14" y2="11" stroke="#fff"/>
+ <circle cx="12" cy="14" r="8" stroke="#fff"/>
+</svg>

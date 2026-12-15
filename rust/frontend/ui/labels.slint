@@ -78,7 +78,23 @@ export global Labels {
         if (key == "network") { return @tr("Network"); }
         if (key == "home") { return @tr("Home"); }
         if (key == "root") { return @tr("Root"); }
+        if (key == "icons") { return @tr("Icons"); }
+        if (key == "logos") { return @tr("System logos"); }
+        if (key == "device") { return @tr("Device images"); }
         return name;
+    }
+    // A folder of the built-in tile icons, by its id in
+    // `zaparoo-app/src/data/icon_library.txt`.
+    public pure function icon-folder(id: string) -> string {
+        if (id == "play") { return @tr("Play"); }
+        if (id == "adventure") { return @tr("Adventure"); }
+        if (id == "sports") { return @tr("Sports and travel"); }
+        if (id == "animals") { return @tr("Animals"); }
+        if (id == "media") { return @tr("Music and video"); }
+        if (id == "home") { return @tr("Home and people"); }
+        if (id == "tech") { return @tr("Tech"); }
+        if (id == "symbols") { return @tr("Symbols"); }
+        return id;
     }
     // A row of the Game picker's sources, by the key Rust sends; a deck is
     // called by its own name.

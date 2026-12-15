@@ -222,9 +222,21 @@ fn hub_cover_key(resolver: &dyn Resolver, id: &str, fallback: &str) -> String {
         .unwrap_or_else(|| fallback.to_string())
 }
 
-/// The art for a tile's own `icon`: an absolute image path is read as
-/// given, anything else is matched in the custom `hub` folder.
+/// The art for a tile's own `icon`: a built-in icon or system logo, an
+/// absolute image path read as given, or else a file matched in the custom
+/// `hub` folder. A built-in icon no longer in the set falls back to the
+/// tile's own glyph.
 fn icon_cover_key(resolver: &dyn Resolver, icon: &str, fallback: &str) -> String {
+    use crate::icon_library::{self, Choice};
+    if let Some(choice) = icon_library::parse_value(icon) {
+        return match choice {
+            Choice::Icon(name) if icon_library::folder_of(name).is_some() => {
+                icon_library::glyph_key(name)
+            }
+            Choice::System(stem) if !stem.is_empty() => format!("systems/{stem}"),
+            Choice::Icon(_) | Choice::System(_) => fallback.to_string(),
+        };
+    }
     if crate::customization::is_absolute_icon(icon) {
         format!("{}{icon}", crate::customization::PATH_ICON_PREFIX)
     } else {
@@ -1899,6 +1911,18 @@ mod tests {
                 icon: "/art/rpg.png".into(),
                 ..search("final", &[], &[])
             },
+            LayoutItem {
+                icon: "icon:trophy".into(),
+                ..item("action", "favorites")
+            },
+            LayoutItem {
+                icon: "system:SNES.jp".into(),
+                ..item("category", "Arcade")
+            },
+            LayoutItem {
+                icon: "icon:gone-from-the-set".into(),
+                ..item("category", "Arcade")
+            },
         ];
         let out = entries(&items, false, &live(&[]), &Custom, 8, 0);
         assert_eq!(out[0].custom_name, "Coin-op");
@@ -1920,6 +1944,12 @@ mod tests {
         assert_eq!(out[3].custom_name, "Continue");
         assert_eq!(out[3].label_key, "action:resume");
         assert_eq!(out[4].cover_key, "custom-path:/art/rpg.png");
+        assert_eq!(out[5].cover_key, "library/trophy");
+        assert_eq!(out[6].cover_key, "systems/SNES.jp");
+        assert_eq!(
+            out[7].cover_key, "custom:Arcade",
+            "an icon gone from the set shows what the tile would without it"
+        );
     }
 
     #[test]

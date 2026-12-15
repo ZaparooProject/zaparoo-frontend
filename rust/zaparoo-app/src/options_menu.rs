@@ -170,11 +170,11 @@ impl Menu {
     /// rows on Options otherwise. A menu with no layout rows is not a
     /// tile's.
     #[must_use]
-    pub fn with_tile_edits(mut self, can_change_icon: bool) -> Self {
-        let mut edits = vec![keyed("hub_rename", "hub_rename:tile")];
-        if can_change_icon {
-            edits.push(keyed("hub_icon", "hub_icon:tile"));
-        }
+    pub fn with_tile_edits(mut self) -> Self {
+        let edits = vec![
+            keyed("hub_rename", "hub_rename:tile"),
+            keyed("hub_icon", "hub_icon:tile"),
+        ];
         if !self.tile.is_empty() {
             self.tile.splice(0..0, edits);
             return self;
@@ -651,7 +651,7 @@ mod deck_tests {
             tile: true,
             ..DeckInput::default()
         })
-        .with_tile_edits(true);
+        .with_tile_edits();
         assert_eq!(
             ids(&menu.root),
             ["play_deck", "write_token", "edit_tile", "manage_deck"]
@@ -925,7 +925,7 @@ mod tests {
             tile: Some(Tile::Resume),
             ..regular()
         })
-        .with_tile_edits(true);
+        .with_tile_edits();
         assert_eq!(
             keys(&menu.root),
             [
@@ -1097,10 +1097,11 @@ mod tests {
             ..SystemInput::default()
         });
         assert_eq!(
-            keys(&pinned.with_tile_edits(false).root),
+            keys(&pinned.with_tile_edits().root),
             [
                 "write_token",
                 "hub_rename:tile",
+                "hub_icon:tile",
                 "hub_move:tile",
                 "hub:remove",
                 "hide:system"
@@ -1116,7 +1117,7 @@ mod tests {
             is_hidden: true,
             ..SystemInput::default()
         })
-        .with_tile_edits(true);
+        .with_tile_edits();
         assert_eq!(
             keys(&menu.root),
             [
@@ -1187,7 +1188,7 @@ mod tests {
     #[test]
     fn a_tile_names_and_draws_itself_ahead_of_its_layout_rows() {
         assert_eq!(
-            keys(&built_in().with_tile_edits(true).root),
+            keys(&built_in().with_tile_edits().root),
             [
                 "hub_rename:tile",
                 "hub_icon:tile",
@@ -1196,16 +1197,17 @@ mod tests {
             ]
         );
         assert_eq!(
-            keys(&category(true).with_tile_edits(false).root),
+            keys(&category(true).with_tile_edits().root),
             [
                 "hub_rename:tile",
+                "hub_icon:tile",
                 "hub_move:tile",
                 "hub:remove",
                 "manage_category"
             ]
         );
         assert_eq!(
-            keys(&shortcut(true, false).with_tile_edits(true).root),
+            keys(&shortcut(true, false).with_tile_edits().root),
             [
                 "write_token",
                 "hub_rename:tile",
@@ -1219,7 +1221,7 @@ mod tests {
             tile: Some(Tile::Pinned),
             ..regular()
         })
-        .with_tile_edits(true);
+        .with_tile_edits();
         assert!(!ids(&pinned.root).contains(&"hub_rename"));
         assert!(!ids(&pinned.manage).contains(&"hub_rename"));
         assert_eq!(
@@ -1228,7 +1230,7 @@ mod tests {
         );
         // A menu with no layout rows gains nothing.
         assert_eq!(
-            folder(Folder::Directory, false, false, false).with_tile_edits(true),
+            folder(Folder::Directory, false, false, false).with_tile_edits(),
             folder(Folder::Directory, false, false, false)
         );
     }

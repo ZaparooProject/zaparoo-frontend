@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="lucide lucide-cassette-tape" width="72" height="72" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" version="1.1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <rect width="20" height="16" x="2" y="4" rx="2" stroke="#fff"/>
+ <circle cx="8" cy="10" r="2" stroke="#fff"/>
+ <path d="M8 12h8" stroke="#fff"/>
+ <circle cx="16" cy="10" r="2" stroke="#fff"/>
+ <path d="m6 20 .7-2.9A1.4 1.4 0 0 1 8.1 16h7.8a1.4 1.4 0 0 1 1.4 1l.7 3" stroke="#fff"/>
+</svg>

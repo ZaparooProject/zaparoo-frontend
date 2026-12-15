@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="lucide lucide-person-cycling" width="72" height="72" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" version="1.1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <path d="M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17" stroke="#fff"/>
+ <circle cx="16" cy="5" r="1" fill="#fff" stroke="#fff"/>
+ <circle cx="18.5" cy="17.5" r="3.5" stroke="#fff"/>
+ <circle cx="5.5" cy="17.5" r="3.5" stroke="#fff"/>
+</svg>
