@@ -131,6 +131,10 @@ const SOURCES: &[(&str, &str)] = &[
         include_str!("../../../resources/images/icons/Lock.svg"),
     ),
     (
+        "icons/LockOpen",
+        include_str!("../../../resources/images/icons/LockOpen.svg"),
+    ),
+    (
         "icons/Library",
         include_str!("../../../resources/images/icons/Library.svg"),
     ),
@@ -707,6 +711,10 @@ const PIXEL_ART: &[(&str, &str)] = &[
     (
         "icons/Lock",
         include_str!("../../../resources/images/pixel/icons/Lock.txt"),
+    ),
+    (
+        "icons/LockOpen",
+        include_str!("../../../resources/images/pixel/icons/LockOpen.txt"),
     ),
     (
         "icons/NavDown",

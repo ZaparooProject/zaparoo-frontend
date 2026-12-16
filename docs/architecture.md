@@ -484,6 +484,54 @@ loader or notice shows, picker focus, a download's stage and amounts) are in
   lists the event on screen (another client answered, it timed out, it was
   replaced), the surface closes without an answer.
 
+### Kiosk lock
+
+Core enforces the kiosk lock: while `kiosk` reports `locked`, the frontend's
+connection may call only a fixed list of methods. The frontend follows the
+lock so it never offers what Core would refuse or what leads out of
+Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
+`rust/frontend/src/kiosk.rs`.
+
+- **State.** The lock is Core's, never persisted. The frontend asks for
+  `kiosk` on every connect and follows `kiosk.state`; a notification newer
+  than the reply wins. `locked` closes everything below, `unlocked` (an
+  admin's temporary unlock, ending at `unlockUntil`) and `off` close nothing.
+- **Closed while locked.** Settings, About, Credits, Rename, the file
+  browser, Update, the RetroAchievements login and the Game picker; Quit,
+  Hub layout edits (Add item, Move, Remove, Change icon, Add to Hub), deck
+  edits, card writing, the collection flags and the music settings rows.
+  Every list a menu shows goes through `kiosk::retain`, and every entry
+  point checks the lock as well, so a stale binding or hotkey cannot reach
+  one. Switch profile opens the profile picker in place of Settings, and
+  only while Core lets the profile change.
+- **Locking.** A change to `locked` closes whatever was open over the
+  screen and routes a screen the lock closes to the Hub (`kiosk::enforce`).
+  Under the boot curtain it waits for the restore to finish. A cold-start
+  restore of a closed screen lands on the Hub, and the saved screen keeps
+  its value for a start on an unlocked device.
+- **Unlock.** With `deviceUnlock` on, the Hub's More holds only "Unlock…",
+  which opens the PIN panel for an admin (`pin::unlock_device`, then
+  `kiosk.unlock`). Without it, More is hidden. While unlocked, "Lock now"
+  leads More and sends `kiosk.lock`. The panel lists the layers Core
+  reports unsealed (`seal.unsealed`).
+- **Header.** A padlock after the profile name while locked; while
+  unlocked, an open padlock and the minutes left, counted down like the
+  playtime readout. At 240p only the padlock shows.
+- **Refused launches.** `kiosk.launch.refused` opens one action-error alert
+  (`ErrorKind::KioskRefused`), never while dormant. The failed `run` that
+  follows a refusal from this frontend (category `blocked`) is the same
+  refusal and opens nothing more.
+- **Idle reset.** `media.stopped` with reason `idle` (Core's idle reset)
+  routes to the Hub, so the next player starts there. On MiSTer the
+  running core has replaced the frontend by then, so a start also compares
+  `lastIdleReset` in Core's first `kiosk` answer with when `state.toml`
+  was last saved (`persist::saved_at`, read before anything saves): a
+  newer reset lands the start on the Hub and saves `hub`.
+- **Seal.** On MiSTer the frontend writes `zaparoo_frontend_kiosk on` to
+  `/dev/MiSTer_cmd` once at startup. Main reports it in
+  `/tmp/zaparoo/frontend_status.json` until this process exits, so Core
+  can count the frontend's layer as sealed.
+
 ### TATE vertical filter
 
 While the screen is rotated (`orientation` `cw` or `ccw`) and Settings >

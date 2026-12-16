@@ -12,7 +12,7 @@ use std::collections::VecDeque;
 
 /// Every kind the alert vocabulary knows. An unknown kind still shows,
 /// with the generic copy.
-pub const KINDS: [&str; 32] = [
+pub const KINDS: [&str; 33] = [
     "launch",
     "launch_repair",
     "favorite",
@@ -45,6 +45,7 @@ pub const KINDS: [&str; 32] = [
     "bluetooth",
     "mapping",
     "playtime_extend",
+    "kiosk_refused",
 ];
 
 /// A context-menu page that failed while the menu still holds its

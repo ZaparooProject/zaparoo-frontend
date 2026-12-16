@@ -43,6 +43,7 @@ pub mod image_picker;
 pub mod info_line;
 pub mod input;
 pub mod keyboard;
+pub mod kiosk;
 pub mod launcher_preference;
 pub mod launcher_scan;
 pub mod launchers;

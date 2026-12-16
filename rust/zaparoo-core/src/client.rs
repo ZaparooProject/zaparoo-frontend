@@ -1674,6 +1674,32 @@ impl Client {
         serde_json::from_value(val).map_err(|e| ClientError::plain(e.to_string()))
     }
 
+    /// Lift the lock for Core's `unlockDuration` as an admin profile with
+    /// its PIN. Core accepts a PIN only from the device, and only while
+    /// `deviceUnlock` is on.
+    pub async fn kiosk_unlock(
+        &self,
+        profile_id: &str,
+        pin: &str,
+    ) -> Result<KioskState, ClientError> {
+        #[derive(Serialize)]
+        #[serde(rename_all = "camelCase")]
+        struct P<'a> {
+            profile_id: &'a str,
+            pin: &'a str,
+        }
+        let val = self.call("kiosk.unlock", &P { profile_id, pin }).await?;
+        serde_json::from_value(val).map_err(|e| ClientError::plain(e.to_string()))
+    }
+
+    /// End a temporary unlock early.
+    pub async fn kiosk_lock(&self) -> Result<KioskState, ClientError> {
+        #[derive(Serialize)]
+        struct P {}
+        let val = self.call("kiosk.lock", &P {}).await?;
+        serde_json::from_value(val).map_err(|e| ClientError::plain(e.to_string()))
+    }
+
     pub async fn profiles_switch(&self, params: SwitchProfileParams) -> Result<(), ClientError> {
         self.call("profiles.switch", &params).await?;
         Ok(())

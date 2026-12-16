@@ -96,7 +96,7 @@ pub fn link_status(notification: &Notification) -> Option<String> {
 }
 
 /// Seconds from now until an RFC 3339 deadline; zero when unreadable.
-fn seconds_until(expires_at: &str) -> i64 {
+pub(crate) fn seconds_until(expires_at: &str) -> i64 {
     let Ok(deadline) =
         time::OffsetDateTime::parse(expires_at, &time::format_description::well_known::Rfc3339)
     else {

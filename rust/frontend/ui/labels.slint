@@ -10,6 +10,16 @@ import { Screen, PickSignal, UserFlag, AppCue, BootStatus, DisabledReason, Dialo
 
 // Key-to-copy vocabulary for labels Rust hands over as stable ids.
 export global Labels {
+    // Why the kiosk lock is not sealed, as `zaparoo_app::kiosk::unsealed_key`
+    // names it. A reason this build does not know is shown as Core gave it.
+    public pure function kiosk-unsealed(key: string) -> string {
+        if (key == "host_menus") { return @tr("the host's own menus are open"); }
+        if (key == "main_lock") { return @tr("MiSTer Main cannot lock its menu"); }
+        if (key == "main_controls") { return @tr("MiSTer Main still answers its controls"); }
+        if (key == "frontend") { return @tr("this frontend does not hide everything"); }
+        if (key == "idle_reset") { return @tr("idle reset cannot tell when it is used"); }
+        return key;
+    }
     // One of a game's image types, as Core names them (`boxart`, ...);
     // empty for one this list does not know.
     public pure function image-type(value: string) -> string {
@@ -412,6 +422,9 @@ export global Labels {
         if (key == "hub_reset") { return @tr("Reset layout"); }
         if (key == "hub_settings") { return @tr("Settings"); }
         if (key == "hub_quit") { return @tr("Quit"); }
+        // The Hub's Menu on a locked device, and while an unlock lasts.
+        if (key == "kiosk_unlock") { return @tr("Unlock…"); }
+        if (key == "kiosk_lock") { return @tr("Lock now"); }
         if (key == "back_to_hub") { return @tr("Back to Hub"); }
         if (key == "more") { return @tr("More"); }
         // The music player's Menu, its Volume page, and a library folder's
@@ -644,6 +657,7 @@ export global DialogLabels {
         if (kind == ErrorKind.backup) { return @tr("Cloud backup failed"); }
         if (kind == ErrorKind.local-backup) { return @tr("Backup not deleted"); }
         if (kind == ErrorKind.config-file) { return @tr("Config file not loaded"); }
+        if (kind == ErrorKind.kiosk-refused) { return @tr("Not allowed"); }
         return @tr("Action failed");
     }
 
@@ -653,6 +667,13 @@ export global DialogLabels {
         if (kind == ErrorKind.launch) {
             if (context == "") { return @tr("Could not start this item. Check Zaparoo Core and try again."); }
             return @tr("Could not start {}. Check Zaparoo Core and try again.", context);
+        }
+        // The lock refused a launch: `launcher` is the profile's name,
+        // empty for the shared profile, and `context` the game's.
+        if (kind == ErrorKind.kiosk-refused) {
+            if (reason == "download") { return @tr("Downloads are off while this device is locked."); }
+            if (launcher != "" && context != "") { return @tr("{} can't play {} while this device is locked.", launcher, context); }
+            return @tr("This game can't be played while this device is locked.");
         }
         if (kind == ErrorKind.launch-repair) {
             return DialogLabels.launch-repair-body(reason, launcher, plugin, context);

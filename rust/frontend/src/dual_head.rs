@@ -478,6 +478,9 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_profile_name => set_profile_name,
         get_playtime_hours => set_playtime_hours,
         get_playtime_minutes => set_playtime_minutes,
+        get_kiosk_lock => set_kiosk_lock,
+        get_kiosk_hours => set_kiosk_hours,
+        get_kiosk_minutes => set_kiosk_minutes,
         get_boot_curtain => set_boot_curtain,
         get_boot_complete => set_boot_complete,
         get_boot_status => set_boot_status,
@@ -925,6 +928,8 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_setting => set_setting,
         get_first_admin => set_first_admin,
         get_unlocking => set_unlocking,
+        get_device => set_device,
+        get_unsealed => set_unsealed,
         get_admins => set_admins,
         get_admin_index => set_admin_index,
     );

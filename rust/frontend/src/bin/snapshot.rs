@@ -284,6 +284,36 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         shell.set_playtime_hours(1);
         shell.set_playtime_minutes(5);
     }
+    // "hub-kiosk-locked": the padlock after the profile name;
+    // "hub-kiosk-unlocked": the open padlock and the unlock's time left;
+    // "hub-kiosk-unlock": the PIN panel unlocking a device that is not
+    // sealed.
+    if screen.contains("hub-kiosk") {
+        shell.set_profile_name("Sam".into());
+        shell.set_playtime_hours(1);
+        shell.set_playtime_minutes(5);
+        if screen.ends_with("kiosk-unlocked") {
+            shell.set_kiosk_lock(generated::KioskLock::Unlocked);
+            shell.set_kiosk_hours(0);
+            shell.set_kiosk_minutes(4);
+        } else {
+            shell.set_kiosk_lock(generated::KioskLock::Locked);
+        }
+        if screen.ends_with("kiosk-unlock") {
+            let pin = app.global::<generated::PinView>();
+            pin.set_page(generated::PinPage::Entry);
+            pin.set_digits(2);
+            pin.set_focus(4);
+            pin.set_unlocking(true);
+            pin.set_device(true);
+            pin.set_unsealed(slint::ModelRc::new(slint::VecModel::from(vec![
+                slint::SharedString::from("main_controls"),
+                slint::SharedString::from("frontend"),
+            ])));
+            pin.set_name("Callan".into());
+            pin.set_open(true);
+        }
+    }
     // Background music plays on the Hub and the music screens, so the
     // header's music note renders there.
     shell.set_music_playing(screen.contains("music") || screen.contains("hub"));
@@ -1385,6 +1415,12 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             } else if screen.ends_with("mapping-alert") {
                 overlays.set_dialog_error(ErrorKind::Mapping);
                 overlays.set_dialog_arg("delete".into());
+            } else if screen.ends_with("kiosk-alert") {
+                // A launch the kiosk lock refused for the active profile.
+                overlays.set_dialog_error(ErrorKind::KioskRefused);
+                overlays.set_dialog_arg("Sonic the Hedgehog".into());
+                overlays.set_dialog_repair_reason("denied".into());
+                overlays.set_dialog_repair_launcher("Sam".into());
             } else {
                 overlays.set_dialog_error(ErrorKind::Launch);
                 overlays.set_dialog_arg("Sonic the Hedgehog".into());
@@ -3641,6 +3677,7 @@ fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize
         resume_known_unavailable: false,
         update_enabled: false,
         internet_available: true,
+        kiosk: zaparoo_app::kiosk::Kiosk::default(),
     };
     let inputs = sizing::Scene::of(app, scene_w, scene_h, crt).inputs();
     let derived = zaparoo_app::sizing::derive(&inputs);

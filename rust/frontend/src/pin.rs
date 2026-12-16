@@ -43,6 +43,8 @@ enum Purpose {
     /// Create the first profile, which Core makes an admin and so needs
     /// a PIN. The name is in `Model::profile`, with no id yet.
     NewAdmin,
+    /// Unlock the locked device for a while (`kiosk.unlock`).
+    Unlock,
 }
 
 #[derive(Default)]
@@ -174,6 +176,52 @@ fn open_gate(ctx: &Ctx, app: &App, admins: Vec<(String, String)>, then: Continua
         m.profile = profile;
     });
     open(ctx, app);
+}
+
+/// Unlock the locked device for a while: an admin's typed PIN, which Core
+/// checks through `kiosk.unlock`. Core unlocks only on a PIN, so a switch
+/// card cannot stand in.
+pub(crate) fn unlock_device(ctx: &Ctx, app: &App) {
+    let client = ctx.store.client();
+    let ctx2 = ctx.clone();
+    let weak = app.as_weak();
+    let ticket = with(|m| {
+        m.ticket += 1;
+        m.ticket
+    });
+    ctx.handle.spawn(async move {
+        let result = client.profiles().await;
+        let _ = weak.upgrade_in_event_loop(move |app| {
+            // Another panel opened meanwhile, or the device locked again.
+            if crate::input::back_owned(&app) || with(|m| m.ticket) != ticket {
+                return;
+            }
+            let admins: Vec<(String, String)> = match result {
+                Ok(list) => list
+                    .profiles
+                    .iter()
+                    .filter(|p| p.is_admin())
+                    .map(|p| (p.profile_id.clone(), p.name.clone()))
+                    .collect(),
+                Err(error) => {
+                    tracing::warn!("profiles for unlock failed: {}", error.message);
+                    Vec::new()
+                }
+            };
+            if admins.is_empty() {
+                crate::router::report_action_error(&ctx2, &app, "setting", "");
+                return;
+            }
+            let profile = (admins.len() == 1).then(|| admins[0].clone());
+            with(|m| {
+                m.purpose = Some(Purpose::Unlock);
+                m.admins = admins;
+                m.admin_index = 0;
+                m.profile = profile;
+            });
+            open(&ctx2, &app);
+        });
+    });
 }
 
 /// Switch to a profile: at once when it has no PIN, otherwise once its
@@ -361,10 +409,29 @@ fn open(ctx: &Ctx, app: &App) {
         m.checking = false;
     });
     let setting = with(|m| setting(m));
-    let can_scan = !setting && lock(&ctx.shared).readers.iter().any(|r| r.connected);
-    let unlocking = with(|m| matches!(m.purpose, Some(Purpose::Gate(_))));
+    let device = with(|m| matches!(m.purpose, Some(Purpose::Unlock)));
+    let (readers, unsealed) = {
+        let shared = lock(&ctx.shared);
+        let unsealed: Vec<SharedString> = shared
+            .kiosk
+            .seal
+            .iter()
+            .flat_map(|seal| seal.unsealed.iter())
+            .map(|reason| SharedString::from(zaparoo_app::kiosk::unsealed_key(reason)))
+            .collect();
+        (shared.readers.iter().any(|r| r.connected), unsealed)
+    };
+    let can_scan = !setting && !device && readers;
+    let unlocking = with(|m| matches!(m.purpose, Some(Purpose::Gate(_) | Purpose::Unlock)));
     let view = app.global::<PinView>();
     view.set_unlocking(unlocking);
+    view.set_device(device);
+    // Why the lock is not sealed, said where an admin unlocks it.
+    view.set_unsealed(ModelRc::new(VecModel::from(if device {
+        unsealed
+    } else {
+        Vec::new()
+    })));
     view.set_can_scan(can_scan);
     view.set_error(PinError::None);
     view.set_error_text(SharedString::default());
@@ -423,8 +490,8 @@ fn scanned(ctx: &Ctx, app: &App, verified: &VerifiedProfile) {
     let purpose = with(|m| match &m.purpose {
         Some(Purpose::Gate(_)) => Some(None),
         Some(Purpose::Switch(id)) => Some(Some(id.clone())),
-        // A new PIN is typed, never scanned.
-        Some(Purpose::SetPin | Purpose::NewAdmin) | None => None,
+        // A new PIN is typed, never scanned; Core unlocks only on a PIN.
+        Some(Purpose::SetPin | Purpose::NewAdmin | Purpose::Unlock) | None => None,
     });
     match purpose {
         Some(None) => {
@@ -537,6 +604,7 @@ pub(crate) fn close(ctx: &Ctx, app: &App) {
     view.set_open(false);
     view.set_setting(false);
     view.set_first_admin(false);
+    view.set_device(false);
 }
 
 fn render(app: &App) {
@@ -685,6 +753,10 @@ fn submit(ctx: &Ctx, app: &App) {
         request_switch(ctx, app, &profile_id, Some(pin), None);
         return;
     }
+    if with(|m| matches!(m.purpose, Some(Purpose::Unlock))) {
+        request_unlock(ctx, app, profile_id, pin, ticket);
+        return;
+    }
     let client = ctx.store.client();
     let ctx2 = ctx.clone();
     let weak = app.as_weak();
@@ -705,6 +777,33 @@ fn submit(ctx: &Ctx, app: &App) {
                     unlocked(&ctx2, &app);
                 }
                 Ok(_) => refused(&app, PinError::NotAdmin, ""),
+                Err(error) => refused(&app, PinError::Failed, &error.message),
+            }
+        });
+    });
+}
+
+/// Ask Core to unlock the device with an admin's PIN. Core's answer is the
+/// new lock, kept as `kiosk.state` would be unless one arrived first; a
+/// refusal is Core's own words.
+fn request_unlock(ctx: &Ctx, app: &App, profile_id: String, pin: String, ticket: u64) {
+    let seq = lock(&ctx.shared).kiosk_seq;
+    let client = ctx.store.client();
+    let ctx2 = ctx.clone();
+    let weak = app.as_weak();
+    ctx.handle.spawn(async move {
+        let result = client.kiosk_unlock(&profile_id, &pin).await;
+        let _ = weak.upgrade_in_event_loop(move |app| {
+            if !is_open(&app) || with(|m| m.ticket) != ticket {
+                return;
+            }
+            match result {
+                Ok(state) => {
+                    close(&ctx2, &app);
+                    if lock(&ctx2.shared).kiosk_seq == seq {
+                        crate::kiosk::store(&ctx2, &app, state);
+                    }
+                }
                 Err(error) => refused(&app, PinError::Failed, &error.message),
             }
         });

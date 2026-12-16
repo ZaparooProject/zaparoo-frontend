@@ -10,7 +10,7 @@
 // these components carry almost no percentages of their own.
 
 import { Theme, Sizing, Motion, Layout, Backdrop } from "theme.slint";
-import { ContentState, StatusKind, HeaderPad, PadFill, HeaderLogo, PaneSide } from "state_types.slint";
+import { ContentState, StatusKind, HeaderPad, PadFill, HeaderLogo, PaneSide, KioskLock } from "state_types.slint";
 import { Labels } from "labels.slint";
 
 // Glyph provider implemented in Rust: the SVG sources under
@@ -368,6 +368,12 @@ export component HeaderBar inherits Rectangle {
     // status icons.
     in property <int> playtime-hours: 0;
     in property <int> playtime-minutes: -1;
+    // Core's kiosk lock, right after the profile: a padlock while locked,
+    // an open padlock and the time left while an admin's unlock lasts
+    // (`kiosk-minutes` -1 shows the glyph alone).
+    in property <KioskLock> kiosk-lock: KioskLock.off;
+    in property <int> kiosk-hours: 0;
+    in property <int> kiosk-minutes: -1;
     in property <string> browse-title: "";
     in property <string> app-text: "";
 
@@ -463,6 +469,16 @@ export component HeaderBar inherits Rectangle {
         : (root.playtime-glyph ? root.icon-size + root.playtime-gap : 0px) + root.playtime-text-width + root.hud-spacing;
     property <length> playtime-x: root.hud-x - root.playtime-width;
 
+    property <bool> lock-visible: root.status-icons-enabled && root.kiosk-lock != KioskLock.off;
+    // The compact header has room for the padlock alone.
+    property <bool> lock-reading: root.lock-visible && root.kiosk-lock == KioskLock.unlocked
+        && root.kiosk-minutes >= 0 && !root.compact-pads;
+    property <string> lock-text: Labels.play-time(root.kiosk-hours, root.kiosk-minutes);
+    property <length> lock-text-width: Math.ceil(lock-measure.preferred-width / 1px) * 1px;
+    property <length> lock-width: !root.lock-visible ? 0px
+        : root.icon-size + (root.lock-reading ? root.playtime-gap + root.lock-text-width : 0px) + root.hud-spacing;
+    property <length> lock-x: root.playtime-x - root.lock-width;
+
     playtime-measure := Text {
         visible: false;
         text: root.playtime-text;
@@ -485,13 +501,35 @@ export component HeaderBar inherits Rectangle {
         font-size: Sizing.font-caption;
     }
 
+    lock-measure := Text {
+        visible: false;
+        text: root.lock-text;
+        font-size: Sizing.font-caption;
+    }
+    if root.lock-visible: Image {
+        x: root.lock-x;
+        y: root.hud-y + Sizing.snap((Sizing.header-row-height - self.height) / 2);
+        width: root.icon-size;
+        height: root.icon-size;
+        source: GlyphSource.glyph(root.kiosk-lock == KioskLock.unlocked ? "icons/LockOpen" : "icons/Lock", root.icon-size, Theme.text-primary);
+        image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+    }
+    if root.lock-reading: Text {
+        x: Sizing.snap(root.lock-x + root.icon-size + root.playtime-gap);
+        y: Sizing.snap(root.hud-y + (Sizing.header-row-height - self.preferred-height) / 2);
+        width: root.lock-text-width;
+        text: root.lock-text;
+        color: Theme.text-primary;
+        font-size: Sizing.font-caption;
+    }
+
     profile-measure := Text {
         visible: false;
         text: root.profile-name;
         font-size: Sizing.font-caption;
     }
     if root.profile-visible && root.profile-compact: Image {
-        x: root.playtime-x - root.profile-width;
+        x: root.lock-x - root.profile-width;
         y: root.hud-y + Sizing.snap((Sizing.header-row-height - self.height) / 2);
         width: root.icon-size;
         height: root.icon-size;
@@ -499,7 +537,7 @@ export component HeaderBar inherits Rectangle {
         image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
     }
     if root.profile-visible && !root.profile-compact: Text {
-        x: root.playtime-x - root.profile-width;
+        x: root.lock-x - root.profile-width;
         y: root.hud-y + (Sizing.header-row-height - self.preferred-height) / 2;
         width: root.profile-name-width;
         text: root.profile-name;
@@ -614,7 +652,7 @@ export component HeaderBar inherits Rectangle {
     property <length> title-gap: Sizing.pct-w(1.5);
     property <length> title-left: Sizing.header-side-margin + root.logo-right + root.title-gap;
     property <length> title-right: root.width - Sizing.header-side-margin - root.title-gap
-        - (Layout.hud-bottom-aligned ? root.hud-width + root.playtime-width + root.profile-width : 0px);
+        - (Layout.hud-bottom-aligned ? root.hud-width + root.playtime-width + root.lock-width + root.profile-width : 0px);
     if Layout.title-in-header && root.browse-title != "": Text {
         property <length> natural: Math.ceil(title-measure.preferred-width / 1px) * 1px;
         property <length> centered-x: (parent.width - self.natural) / 2;

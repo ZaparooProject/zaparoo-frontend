@@ -303,7 +303,7 @@ pub(crate) fn text_owner(app: &App) -> Option<TextOwner> {
 /// Something over the screen takes Back the moment it goes down: every
 /// modal, and the pairing and Online panels, whose own Back handling
 /// cleans up. Wider than `modal_open`, which repeat handling also reads.
-fn back_owned(app: &App) -> bool {
+pub(crate) fn back_owned(app: &App) -> bool {
     let overlays = app.global::<crate::Overlays>();
     modal_open(app)
         || overlays.get_pair_open()

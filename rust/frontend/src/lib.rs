@@ -58,6 +58,7 @@ mod hub_refresh;
 mod image_picker;
 mod input;
 mod keyboard;
+mod kiosk;
 mod latch_protocol;
 mod launcher_prefs;
 mod launcher_scan;
@@ -761,6 +762,7 @@ fn run_application(
 
     // Read before anything saves: a first start has no state to restore.
     let has_saved_state = persist::has_saved_state();
+    kiosk::arm_away_check(persist::saved_at());
     let mut persisted = persist::load();
     merge_config_settings(&mut persisted, &config);
     let screensaver_migrated = migrate_screensaver(&mut persisted.settings);
@@ -1194,6 +1196,8 @@ fn run_application(
             router::refresh_startup_notices(&ctx, app);
             // A Core event that arrived under the curtain shows now.
             core_ui::present(&ctx, app);
+            // A lock learned under the curtain closes what it restored.
+            kiosk::enforce(&ctx, app);
         });
     }
     bind_catalog(&ctx, &app, &store);
@@ -1205,6 +1209,10 @@ fn run_application(
     steam_host::start(&config.core_endpoint);
     bind_status_events(&ctx, &app, &client);
     bind_core_state(&ctx, &app, &client);
+    #[cfg(feature = "mister")]
+    if ctx.is_mister {
+        kiosk::announce_to_main(&ctx);
+    }
     bind_history_changes(&ctx, &app, &client);
     bind_collection_changes(&ctx, &app, &client);
     core_ui::bind(&ctx, &app, &client);
@@ -1263,7 +1271,9 @@ fn run_application(
 /// `MainLayout`'s `coreIndependentStartupVisible` path paints them.
 pub(crate) fn restore_core_independent(ctx: &Ctx, app: &App) -> bool {
     let target = lock(&ctx.shared).persist.active_screen.clone();
-    if !matches!(target.as_str(), "settings" | "about" | "credits") {
+    if !matches!(target.as_str(), "settings" | "about" | "credits")
+        || kiosk::closes_restore(ctx, &target)
+    {
         return false;
     }
     lock(&ctx.shared).restore_pending = false;
@@ -1492,6 +1502,8 @@ fn set_dormant(ctx: &Ctx, app: &App, dormant: bool) {
         }
         tracing::info!("primary media active; frontend dormant");
     } else {
+        // The unlock's countdown stood still while a game ran.
+        kiosk::publish_header(ctx, app);
         let reduce_motion = lock(&ctx.shared).persist.settings.reduce_motion;
         app.global::<Motion>().set_enabled(display::motion_enabled(
             reduce_motion,
@@ -1594,6 +1606,7 @@ fn bind_core_state(ctx: &Arc<Ctx>, app: &App, client: &Arc<Client>) {
                 let _ = weak.upgrade_in_event_loop(move |app| {
                     router::refresh_active_profile(&ctx, &app);
                     router::refresh_readers(&ctx, &app);
+                    kiosk::refresh(&ctx, &app);
                 });
             }
             if connection.changed().await.is_err() {
@@ -1631,12 +1644,27 @@ fn bind_core_state(ctx: &Arc<Ctx>, app: &App, client: &Arc<Client>) {
                         continue;
                     };
                     let _ = weak.upgrade_in_event_loop(move |app| {
-                        {
-                            let mut shared = lock(&ctx.shared);
-                            shared.kiosk = state;
-                            shared.kiosk_seq = shared.kiosk_seq.wrapping_add(1);
-                        }
-                        profile_picker::kiosk_changed(&ctx, &app);
+                        kiosk::store(&ctx, &app, state);
+                    });
+                }
+                "kiosk.launch.refused" => {
+                    let Ok(refused) = serde_json::from_value::<
+                        zaparoo_core::profile_types::KioskLaunchRefused,
+                    >(notification.params) else {
+                        continue;
+                    };
+                    let _ = weak.upgrade_in_event_loop(move |app| {
+                        kiosk::refused(&ctx, &app, &refused);
+                    });
+                }
+                // Core's idle reset stopped the game: the next player
+                // starts from the Hub.
+                "media.stopped"
+                    if notification.params.get("reason").and_then(|v| v.as_str())
+                        == Some(zaparoo_app::kiosk::IDLE_STOP) =>
+                {
+                    let _ = weak.upgrade_in_event_loop(move |app| {
+                        kiosk::idle_reset(&ctx, &app);
                     });
                 }
                 "run.failed" => {
@@ -2361,6 +2389,9 @@ fn apply_catalog(ctx: &Arc<Ctx>, app: &App, status: &ResourceStatus<CatalogData>
             // screens, or reassert the boot curtain.
             if first_catalog {
                 app.global::<Shell>().set_boot_complete(true);
+                // Settings, About or Credits came back before the catalog:
+                // a lock learned meanwhile closes them now.
+                kiosk::enforce(ctx, app);
                 router::reset_idle(ctx, app);
                 fetch_settings(ctx, app);
                 hub_refresh::schedule(ctx, app);
@@ -2610,6 +2641,10 @@ pub(crate) fn restore_target(ctx: &Ctx, app: &App) {
             shared.persist.games.entered_from_hub,
         )
     };
+    // A screen the lock closes is not restored: the Hub shows.
+    if kiosk::closes_restore(ctx, &target) {
+        return;
+    }
     // Favorites/Recents restore straight from the Hub - they don't
     // pass through a category.
     match target.as_str() {

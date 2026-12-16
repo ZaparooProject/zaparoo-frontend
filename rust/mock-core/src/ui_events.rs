@@ -639,7 +639,7 @@ fn respond_at(params: &Value, notifier: &Notifier, now: Instant) -> Result<Value
 }
 
 /// RFC 3339 UTC time with whole seconds, as Go formats `time.Time`.
-fn rfc3339(time: SystemTime) -> String {
+pub fn rfc3339(time: SystemTime) -> String {
     let secs = time
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_secs()) as i64;
