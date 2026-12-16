@@ -16162,3 +16162,180 @@ fn a_refused_launch_opens_one_alert() {
         "Sonic"
     ));
 }
+
+/// A refused launch whose `run` answers long after the notice is still
+/// that one refusal: no generic alert follows it.
+#[test]
+fn a_slow_refused_run_opens_no_second_alert() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(true);
+    let ov = app.global::<crate::Overlays>();
+    crate::kiosk::launch_started("Sonic");
+    crate::kiosk::refused(
+        &ctx,
+        &app,
+        &zaparoo_core::profile_types::KioskLaunchRefused {
+            path: "/g/Genesis/Sonic.md".into(),
+            reason: "denied".into(),
+            ..Default::default()
+        },
+    );
+    advance(zaparoo_app::kiosk::REFUSAL_DEDUPE.as_millis() as u64 + 10);
+    crate::kiosk::launch_ended();
+    assert!(crate::kiosk::launch_blocked(
+        &ctx,
+        &app,
+        Some("blocked"),
+        "Sonic"
+    ));
+    advance(zaparoo_app::kiosk::REFUSAL_WAIT.as_millis() as u64 + 10);
+    assert_eq!(ov.get_dialog_error(), ErrorKind::KioskRefused);
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(!ov.get_dialog_open());
+}
+
+/// A refusal that never comes reports the failed launch, unless a game
+/// started meanwhile: the alert would wait unseen behind it.
+#[test]
+fn a_held_launch_error_stays_quiet_once_a_game_runs() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(true);
+    let ov = app.global::<crate::Overlays>();
+    assert!(crate::kiosk::launch_blocked(
+        &ctx,
+        &app,
+        Some("blocked"),
+        "Sonic"
+    ));
+    ctx.dormant.send_replace(true);
+    advance(zaparoo_app::kiosk::REFUSAL_WAIT.as_millis() as u64 + 10);
+    assert!(!ov.get_dialog_open());
+}
+
+/// The lock hides the focused last tile: the focus moves to the tile
+/// before it instead of resting on the padding left in its cell.
+#[test]
+fn a_lock_moves_the_focus_off_a_hidden_last_tile() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let last = {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let items = &mut shared.hub.layout.items;
+        items.push(hub_item("action", "settings"));
+        items.len() - 1
+    };
+    crate::hub::rebuild(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let hub = &mut shared.hub;
+        let hub_index = i32::try_from(last).unwrap_or_default();
+        let flat = zaparoo_app::hub::flat_index_for_hub_index(&hub.entries, hub_index);
+        assert!(flat.is_some(), "the Settings tile");
+        hub.grid
+            .set_current_index_immediate(flat.unwrap_or_default());
+    }
+    settle(&window);
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    let shared = crate::router::lock(&ctx.shared);
+    let hub = &shared.hub;
+    let focused = hub.entries.get(hub.grid.current_index());
+    assert!(focused.is_some_and(|entry| entry.hub_index >= 0));
+}
+
+/// A lock learned before the first catalog still closes Settings once
+/// the curtain is up: a catalog that never comes does not keep it open.
+#[test]
+fn a_lock_before_the_catalog_still_leaves_settings() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let shell = app.global::<Shell>();
+    crate::settings::enter(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+    shell.set_boot_complete(false);
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+}
+
+/// Core's idle reset during a start under the curtain is kept, and paid
+/// when the curtain lifts.
+#[test]
+fn an_idle_reset_under_the_curtain_goes_to_the_hub_after() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let shell = app.global::<Shell>();
+    crate::router::enter_about(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    shell.set_boot_curtain(true);
+    crate::kiosk::idle_reset(&ctx, &app);
+    assert_eq!(shell.get_active_screen(), Screen::About);
+    shell.set_boot_curtain(false);
+    crate::kiosk::enforce(&ctx, &app);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+}
+
+/// Locking under the setup prompt, which Cancel never closes, retires it.
+#[test]
+fn a_lock_retires_the_setup_prompt() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    crate::router::lock(&ctx.shared).first_run_shown = true;
+    crate::router::open_dialog(
+        &app,
+        DialogKind::FirstRun,
+        "",
+        "",
+        &[DialogButton::StartMediaUpdate],
+        0,
+    );
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert!(!app.global::<crate::Overlays>().get_dialog_open());
+    assert!(!crate::router::lock(&ctx.shared).first_run_shown);
+}
+
+/// Locking under Core's question leaves the question up; what it covered
+/// closes once it is answered.
+#[test]
+fn a_lock_under_a_core_question_closes_the_panel_after_it() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let overlays = app.global::<crate::Overlays>();
+    let _ticket = crate::online::open(&ctx, &app);
+    assert!(overlays.get_online_open());
+    let confirm = serde_json::json!([{
+        "id": "e2", "kind": "confirm", "title": "Change game?",
+        "message": "Launch Tetris?", "dismissible": true
+    }]);
+    crate::core_ui::apply_state(&ctx, &app, core_state(1, &confirm));
+    assert_eq!(overlays.get_dialog_kind(), DialogKind::CoreConfirm);
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert_eq!(overlays.get_dialog_kind(), DialogKind::CoreConfirm);
+    assert!(overlays.get_online_open());
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert!(!overlays.get_dialog_open());
+    assert!(!overlays.get_online_open());
+}

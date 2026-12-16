@@ -839,7 +839,11 @@ fn dialog_accept(ctx: &Ctx, app: &App, kind: DialogKind, focus: usize) {
         DialogKind::FirstRun => {
             close_dialog(app);
             let media = media_state(ctx);
-            if !media.indexing && !media.optimizing && !media.scraping {
+            if !media.indexing
+                && !media.optimizing
+                && !media.scraping
+                && crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Index)
+            {
                 start_index(ctx, app, None);
             }
         }
@@ -976,6 +980,17 @@ pub fn refresh_startup_notices(ctx: &Ctx, app: &App) {
         close_dialog(app);
     }
     maybe_open_startup_notices(ctx, app);
+}
+
+/// The device locked under the setup prompt, which Cancel never closes:
+/// it goes, and comes back on a start the lock lets index.
+pub(crate) fn retire_first_run(ctx: &Ctx, app: &App) {
+    let overlays = app.global::<crate::Overlays>();
+    if overlays.get_dialog_open() && overlays.get_dialog_kind() == DialogKind::FirstRun {
+        lock(&ctx.shared).first_run_shown = false;
+        close_dialog(app);
+        dialog_surface_freed(ctx, app);
+    }
 }
 
 /// A host showing this window again counts as activity even without a key press.

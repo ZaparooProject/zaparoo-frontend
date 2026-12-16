@@ -199,6 +199,10 @@ fn fetch(ctx: &Ctx, app: &App, start: Start) {
 }
 
 fn landed(ctx: &Ctx, app: &App, ticket: u64, fetched: Fetched) {
+    // A newer fetch owns the picker; this reply changes nothing.
+    if lock(&ctx.shared).profile_picker.ticket != ticket {
+        return;
+    }
     let shell = app.global::<crate::Shell>();
     let from_hub = lock(&ctx.shared).profile_picker.start == Start::FromHub;
     // The restore timed out or Core went away meanwhile: the Hub is up.
@@ -208,7 +212,7 @@ fn landed(ctx: &Ctx, app: &App, ticket: u64, fetched: Fetched) {
     } else {
         shell.get_boot_curtain()
     };
-    if lock(&ctx.shared).profile_picker.ticket != ticket || !waiting {
+    if !waiting {
         if from_hub {
             lock(&ctx.shared).profile_picker.start = Start::Done;
         }

@@ -88,7 +88,7 @@ export component PinModal inherits ModalShell {
         : PinView.device && PinView.unsealed.length == 1
             ? @tr("Not sealed: {}", Labels.kiosk-unsealed(PinView.unsealed[0]))
         : PinView.device && PinView.unsealed.length > 1
-            ? @tr("Not sealed: {} (+{} more)", Labels.kiosk-unsealed(PinView.unsealed[0]), PinView.unsealed.length - 1)
+            ? @tr("Not sealed: {0} (+{n} more)" | "Not sealed: {0} (+{n} more)" % (PinView.unsealed.length - 1), Labels.kiosk-unsealed(PinView.unsealed[0]))
         : !PinView.can-scan ? ""
         : PinView.unlocking ? @tr("Or scan an admin card")
         : @tr("Or scan a switch card");

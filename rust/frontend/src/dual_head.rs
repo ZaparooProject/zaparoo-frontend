@@ -928,6 +928,8 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_setting => set_setting,
         get_first_admin => set_first_admin,
         get_unlocking => set_unlocking,
+        get_device => set_device,
+        get_unsealed => set_unsealed,
         get_admins => set_admins,
         get_admin_index => set_admin_index,
     );

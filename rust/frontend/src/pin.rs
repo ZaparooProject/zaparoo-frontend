@@ -193,7 +193,7 @@ pub(crate) fn unlock_device(ctx: &Ctx, app: &App) {
         let result = client.profiles().await;
         let _ = weak.upgrade_in_event_loop(move |app| {
             // Another panel opened meanwhile, or the device locked again.
-            if is_open(&app) || with(|m| m.ticket) != ticket {
+            if crate::input::back_owned(&app) || with(|m| m.ticket) != ticket {
                 return;
             }
             let admins: Vec<(String, String)> = match result {
@@ -784,8 +784,10 @@ fn submit(ctx: &Ctx, app: &App) {
 }
 
 /// Ask Core to unlock the device with an admin's PIN. Core's answer is the
-/// new lock, kept as `kiosk.state` would be; a refusal is Core's own words.
+/// new lock, kept as `kiosk.state` would be unless one arrived first; a
+/// refusal is Core's own words.
 fn request_unlock(ctx: &Ctx, app: &App, profile_id: String, pin: String, ticket: u64) {
+    let seq = lock(&ctx.shared).kiosk_seq;
     let client = ctx.store.client();
     let ctx2 = ctx.clone();
     let weak = app.as_weak();
@@ -798,7 +800,9 @@ fn request_unlock(ctx: &Ctx, app: &App, profile_id: String, pin: String, ticket:
             match result {
                 Ok(state) => {
                     close(&ctx2, &app);
-                    crate::kiosk::store(&ctx2, &app, state);
+                    if lock(&ctx2.shared).kiosk_seq == seq {
+                        crate::kiosk::store(&ctx2, &app, state);
+                    }
                 }
                 Err(error) => refused(&app, PinError::Failed, &error.message),
             }

@@ -356,14 +356,17 @@ pub(crate) fn rebuild_keeping_focus(ctx: &Ctx, app: &App) {
     let moved = {
         let mut shared = lock(&ctx.shared);
         let hub = &mut shared.hub;
-        let flat = rules::flat_index_for_hub_index(&hub.entries, focused);
-        match flat {
-            Some(flat) if flat != hub.grid.current_index() => {
-                hub.grid.set_current_index_immediate(flat);
-                true
-            }
-            _ => false,
+        let current = hub.grid.current_index();
+        // A tile that went leaves the focus where it was, unless that is
+        // now padding past the last tile.
+        let target = match rules::flat_index_for_hub_index(&hub.entries, focused) {
+            Some(flat) => (flat != current).then_some(flat),
+            None => rules::focus_in_range(&hub.entries, current),
+        };
+        if let Some(flat) = target {
+            hub.grid.set_current_index_immediate(flat);
         }
+        target.is_some()
     };
     if moved {
         commit_current(ctx);

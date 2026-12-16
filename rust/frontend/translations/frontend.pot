@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: frontend VERSION\n"
-"POT-Creation-Date: 2026-12-15 09:08+0000\n"
+"POT-Creation-Date: 2026-12-16 00:02+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3189,8 +3189,10 @@ msgid "Not sealed: {}"
 msgstr ""
 
 #: rust/frontend/ui/pin.slint:91
-msgid "Not sealed: {} (+{} more)"
-msgstr ""
+msgid "Not sealed: {0} (+{n} more)"
+msgid_plural "Not sealed: {0} (+{n} more)"
+msgstr[0] ""
+msgstr[1] ""
 
 #: rust/frontend/ui/pin.slint:93
 msgid "Or scan an admin card"

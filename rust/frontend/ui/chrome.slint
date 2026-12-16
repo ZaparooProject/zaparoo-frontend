@@ -471,8 +471,8 @@ export component HeaderBar inherits Rectangle {
 
     property <bool> lock-visible: root.status-icons-enabled && root.kiosk-lock != KioskLock.off;
     // The compact header has room for the padlock alone.
-    property <bool> lock-reading: root.kiosk-lock == KioskLock.unlocked && root.kiosk-minutes >= 0
-        && !root.compact-pads;
+    property <bool> lock-reading: root.lock-visible && root.kiosk-lock == KioskLock.unlocked
+        && root.kiosk-minutes >= 0 && !root.compact-pads;
     property <string> lock-text: Labels.play-time(root.kiosk-hours, root.kiosk-minutes);
     property <length> lock-text-width: Math.ceil(lock-measure.preferred-width / 1px) * 1px;
     property <length> lock-width: !root.lock-visible ? 0px

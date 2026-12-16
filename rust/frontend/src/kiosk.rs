@@ -30,12 +30,19 @@ struct Model {
     refused_at: Option<Instant>,
     /// The name of the game a launch from this frontend is waiting on.
     launching: Option<String>,
+    /// Core refused the launch this frontend is waiting on: its failed
+    /// `run` is that refusal, however long it takes to answer.
+    launch_refused: bool,
     /// When an earlier run last saved where the user was (Unix seconds),
     /// until Core's first answer is compared with it.
     away_since: Option<i64>,
     /// Core's idle reset stopped a game while this frontend was not
-    /// running: the start goes to the Hub.
+    /// running, or while its start was still under the curtain: the
+    /// start goes to the Hub.
     idle_owed: bool,
+    /// Core's own question covered the screen when the device locked:
+    /// what it covered closes once Core lets go of the screen.
+    enforce_owed: bool,
 }
 
 thread_local! {
@@ -165,8 +172,7 @@ pub(crate) fn store(ctx: &Ctx, app: &App, state: KioskState) {
     if missed {
         // Paid here once the start is shown; under the curtain the
         // restore lands on the Hub, and `enforce` pays it after.
-        let shell = app.global::<crate::Shell>();
-        if !shell.get_boot_curtain() && shell.get_boot_complete() {
+        if !app.global::<crate::Shell>().get_boot_curtain() {
             enforce(ctx, app);
         }
     }
@@ -184,6 +190,8 @@ fn changed(ctx: &Ctx, app: &App, before: Kiosk) {
         // what the active profile may play: what was fetched under the
         // other state is no longer what Core would answer.
         ctx.store.invalidate(&zaparoo_core::store::Tag::MEDIA_DB);
+        // An open list asks Core again; a hidden one when it next shows.
+        crate::games::refresh_visibility(ctx, app);
     }
     crate::profile_picker::kiosk_changed(ctx, app);
     crate::hub::rebuild_keeping_focus(ctx, app);
@@ -194,13 +202,12 @@ fn changed(ctx: &Ctx, app: &App, before: Kiosk) {
 }
 
 /// The device is locked: close what was open over the screen, and leave
-/// a screen the lock closes for the Hub. A start still under its curtain,
-/// or still waiting for its first catalog, is held until the curtain
-/// lifts and the catalog is in, when this runs again.
+/// a screen the lock closes for the Hub. A start still under its curtain
+/// is held until the curtain lifts, when this runs again.
 pub(crate) fn enforce(ctx: &Ctx, app: &App) {
     let kiosk = now(&lock(&ctx.shared));
     let shell = app.global::<crate::Shell>();
-    if shell.get_boot_curtain() || !shell.get_boot_complete() {
+    if shell.get_boot_curtain() {
         return;
     }
     if with(|m| std::mem::take(&mut m.idle_owed)) {
@@ -210,18 +217,34 @@ pub(crate) fn enforce(ctx: &Ctx, app: &App) {
         return;
     }
     crate::pin::cancel_pending();
-    crate::router::dismiss_overlays(ctx, app);
+    crate::router::retire_first_run(ctx, app);
+    // Core's question keeps the screen until it is answered; what it
+    // covers closes after.
+    if crate::core_ui::owns_input(app) || crate::core_ui::asking(app) {
+        with(|m| m.enforce_owed = true);
+    } else {
+        crate::router::dismiss_overlays(ctx, app);
+    }
     if shell.get_transitioning() || closes_screen(kiosk, shell.get_active_screen()) {
         crate::router::go_home(ctx, app);
     }
 }
 
+/// Core let go of the screen: close what its question covered when the
+/// device locked, if it is still locked.
+pub(crate) fn core_released(ctx: &Ctx, app: &App) {
+    if with(|m| std::mem::take(&mut m.enforce_owed)) {
+        enforce(ctx, app);
+    }
+}
+
 /// Core's idle reset stopped what was running: go back to the Hub, and
 /// make it the screen a relaunch restores. A cold start still under its
-/// curtain is left to restore.
+/// curtain restores the Hub once it lifts.
 pub(crate) fn idle_reset(ctx: &Ctx, app: &App) {
     let shell = app.global::<crate::Shell>();
-    if shell.get_boot_curtain() || !shell.get_boot_complete() {
+    if shell.get_boot_curtain() {
+        with(|m| m.idle_owed = true);
         return;
     }
     crate::router::dismiss_overlays(ctx, app);
@@ -288,15 +311,18 @@ pub(crate) fn publish_header(ctx: &Ctx, app: &App) {
     });
 }
 
-/// Lock now, ending an unlock before it runs out.
+/// Lock now, ending an unlock before it runs out. A `kiosk.state` that
+/// arrives before the reply is newer, and the reply is dropped.
 pub(crate) fn lock_now(ctx: &Ctx, app: &App) {
+    let seq = lock(&ctx.shared).kiosk_seq;
     let client = ctx.store.client();
     let ctx2 = ctx.clone();
     let weak = app.as_weak();
     ctx.handle.spawn(async move {
         let result = client.kiosk_lock().await;
         let _ = weak.upgrade_in_event_loop(move |app| match result {
-            Ok(state) => store(&ctx2, &app, state),
+            Ok(state) if lock(&ctx2.shared).kiosk_seq == seq => store(&ctx2, &app, state),
+            Ok(_) => {}
             Err(error) => {
                 tracing::warn!("kiosk lock failed: {}", error.message);
                 crate::router::report_action_error(&ctx2, &app, "setting", "");
@@ -308,7 +334,10 @@ pub(crate) fn lock_now(ctx: &Ctx, app: &App) {
 /// A launch from this frontend started (`launch_first`): a refusal that
 /// arrives while it waits names the game as the tile does.
 pub(crate) fn launch_started(name: &str) {
-    with(|m| m.launching = Some(name.to_string()));
+    with(|m| {
+        m.launching = Some(name.to_string());
+        m.launch_refused = false;
+    });
 }
 
 /// The launch Core answered.
@@ -334,6 +363,7 @@ pub(crate) fn refused(ctx: &Ctx, app: &App, refused: &KioskLaunchRefused) {
     };
     let game = with(|m| {
         m.refused_at = Some(Instant::now());
+        m.launch_refused = m.launching.is_some();
         m.launching.clone()
     })
     .filter(|name| !name.is_empty())
@@ -367,7 +397,7 @@ pub(crate) fn launch_blocked(ctx: &Ctx, app: &App, category: Option<&str>, name:
     if !rules::holds_launch_error(now(&lock(&ctx.shared)), category) {
         return false;
     }
-    if refused_lately() {
+    if with(|m| std::mem::take(&mut m.launch_refused)) || refused_lately() {
         return true;
     }
     // The refusal may still be on its way: give it a moment, then report
@@ -377,7 +407,8 @@ pub(crate) fn launch_blocked(ctx: &Ctx, app: &App, category: Option<&str>, name:
     let name = name.to_string();
     slint::Timer::single_shot(rules::REFUSAL_WAIT, move || {
         let Some(app) = weak.upgrade() else { return };
-        if !refused_lately() {
+        // A game started meanwhile: the alert would wait unseen behind it.
+        if !*ctx2.dormant.borrow() && !refused_lately() {
             crate::router::report_action_error(&ctx2, &app, "launch", &name);
         }
     });
