@@ -124,7 +124,7 @@ fontique = { version = "0.11", optional = true, default-features = false, featur
 # renders a page at a time on a worker thread (src/manual.rs). Pure Rust, so
 # it fits the static musl build; the default features embed the 14 standard
 # fonts and the CJK CMaps a manual may lean on.
-hayro = "0.9"
+hayro = "0.10"
 time.workspace = true
 serde.workspace = true
 serde_json.workspace = true
