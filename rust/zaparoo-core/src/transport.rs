@@ -8,7 +8,10 @@
 use futures_util::{Sink, Stream};
 use tokio_tungstenite::tungstenite::{
     client::IntoClientRequest,
-    http::{header::AUTHORIZATION, HeaderValue, Uri},
+    http::{
+        header::{AUTHORIZATION, USER_AGENT},
+        HeaderValue, Uri,
+    },
     protocol::WebSocketConfig,
     Error, Message,
 };
@@ -21,6 +24,10 @@ impl<T> Socket for T where
     T: Stream<Item = Result<Message, Error>> + Sink<Message, Error = Error> + Send + Unpin
 {
 }
+
+/// Core reads the product name to tell the Frontend apart from its other API
+/// clients, such as in a hook that runs when the Frontend disconnects.
+const CORE_USER_AGENT: &str = concat!("Zaparoo-Frontend/", env!("CARGO_PKG_VERSION"));
 
 /// A host may replace this value when its service generation changes. This type
 /// deliberately has no serialization implementation; keys must not enter config.
@@ -114,6 +121,9 @@ impl Transport {
             }
         };
         let mut request = endpoint.into_client_request()?;
+        request
+            .headers_mut()
+            .insert(USER_AGENT, HeaderValue::from_static(CORE_USER_AGENT));
         if let Some(key) = &self.api_key {
             if key.is_empty() {
                 return Err(invalid_input("API key must not be empty"));
@@ -158,6 +168,10 @@ mod tests {
         assert_eq!(
             request.headers()[AUTHORIZATION],
             "Bearer transport-test-key"
+        );
+        assert_eq!(
+            request.headers()[USER_AGENT],
+            concat!("Zaparoo-Frontend/", env!("CARGO_PKG_VERSION"))
         );
         response
     }
