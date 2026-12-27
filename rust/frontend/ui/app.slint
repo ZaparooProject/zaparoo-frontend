@@ -188,6 +188,10 @@ export global Shell {
     // The header shows the clock (the Clock setting is not `Off`). The
     // screensaver's clock styles read `clock-text` either way.
     in-out property <bool> header-clock: true;
+    // The host's own status bar is drawn over the header (a hosted
+    // window's system bar shown by a swipe); the header steps aside so
+    // the two never overlap. Set only through `host::Input`.
+    in-out property <bool> system-bar-shown: false;
     // Widest reading for the clock format, so its slot never reflows.
     in-out property <string> clock-sample: "23:59";
     // Header HUD status icon keys in display order (NFC / WiFi /
@@ -5113,6 +5117,9 @@ export component App inherits Window {
     header := HeaderBar {
         x: 0;
         y: Sizing.header-top-margin;
+        // A small band, so the fade stays cheap on every renderer.
+        opacity: Shell.system-bar-shown ? 0 : 1;
+        animate opacity { duration: Motion.dur(Motion.settle-ms); easing: ease-out; }
         clock-text: Shell.header-clock ? Shell.clock-text : "";
         clock-sample: Shell.clock-sample;
         status-keys: Shell.status-keys;

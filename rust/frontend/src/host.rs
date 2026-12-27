@@ -334,6 +334,15 @@ impl Input {
         })
     }
 
+    /// The host's own status bar is shown over the top of the window (an
+    /// edge swipe revealing a hidden system bar, say). The header fades out
+    /// while it is shown so the two never overlap, and returns when it hides.
+    pub fn system_bar_shown(&self, shown: bool) -> Result<(), slint::EventLoopError> {
+        self.app.upgrade_in_event_loop(move |app| {
+            app.global::<crate::Shell>().set_system_bar_shown(shown);
+        })
+    }
+
     /// A host window regaining focus dismisses the saver and restarts its idle clock.
     pub fn activated(&self) -> Result<(), slint::EventLoopError> {
         let ctx = self.ctx.clone();
