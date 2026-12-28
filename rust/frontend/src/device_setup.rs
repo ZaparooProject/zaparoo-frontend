@@ -445,8 +445,11 @@ fn scan_if_owed(ctx: &Ctx, app: &App) {
         let Err(e) = result else { return };
         tracing::warn!("folder scan failed to start: {}", e.message);
         let _ = weak.upgrade_in_event_loop(move |app| {
-            // Core reports a job over a moment before it takes the next one.
-            if e.message.contains("in progress") {
+            if e.is_transport() {
+                // Reconnecting reads the media status again, which asks again.
+                ctx2.device_setup.with(|data| data.scan_owed = true);
+            } else if e.is_busy() {
+                // Core reports a job over a moment before it takes the next.
                 ctx2.device_setup.with(|data| data.scan_owed = true);
                 let weak = app.as_weak();
                 slint::Timer::single_shot(SCAN_RETRY, move || {
