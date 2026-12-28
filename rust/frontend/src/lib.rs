@@ -2853,7 +2853,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(feature = "mister"))]
+    #[cfg(not(any(feature = "kms", feature = "mister")))]
     fn fullscreen_requested_reads_config_then_flags() {
         let none: Vec<String> = Vec::new();
         let on = vec!["--fullscreen".to_string()];
@@ -2871,7 +2871,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(feature = "mister"))]
+    #[cfg(not(any(feature = "kms", feature = "mister")))]
     fn a_handheld_runtime_is_fullscreen_until_the_config_says_otherwise() {
         let none: Vec<String> = Vec::new();
         let off = vec!["--windowed".to_string()];
@@ -2882,6 +2882,13 @@ mod tests {
         // An explicit false is not an absent key, so it still wins.
         assert!(!fullscreen_requested(Some(false), true, false, &none));
         assert!(!fullscreen_requested(None, true, false, &off));
+    }
+
+    #[test]
+    #[cfg(feature = "kms")]
+    fn the_kms_build_is_always_fullscreen() {
+        let off = vec!["--windowed".to_string()];
+        assert!(fullscreen_requested(Some(false), false, false, &off));
     }
 
     #[test]

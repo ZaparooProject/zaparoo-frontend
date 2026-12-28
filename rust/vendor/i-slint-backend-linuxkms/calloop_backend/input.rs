@@ -127,6 +127,8 @@ pub struct LibInputHandler<'a> {
     last_touch_positions: [(i32, Option<LogicalPosition>); 5],
     window: &'a RefCell<Option<Rc<FullscreenWindowAdapter>>>,
     keystate: Option<xkb::State>,
+    /// Zaparoo: the symbol each held key was pressed with, for its release.
+    held_syms: std::collections::HashMap<u32, xkb::Keysym>,
     libinput_event_hook: &'a Option<Box<dyn Fn(&::input::Event) -> bool>>,
 }
 
@@ -151,6 +153,7 @@ impl<'a> LibInputHandler<'a> {
             last_touch_positions: Default::default(),
             window,
             keystate: Default::default(),
+            held_syms: Default::default(),
             libinput_event_hook,
         };
 
@@ -329,7 +332,16 @@ impl<'a> calloop::EventSource for LibInputHandler<'a> {
                         xkb::State::new(&keymap)
                     });
 
-                    let sym = xkb_key_state.key_get_one_sym(key_code);
+                    let mut sym = xkb_key_state.key_get_one_sym(key_code);
+                    // Zaparoo: the release has to match the press, also when Shift was let go first.
+                    match state {
+                        KeyState::Pressed => {
+                            self.held_syms.insert(key_event.key(), sym);
+                        }
+                        KeyState::Released => {
+                            sym = self.held_syms.remove(&key_event.key()).unwrap_or(sym);
+                        }
+                    }
 
                     xkb_key_state.update_key(
                         key_code,
