@@ -83,18 +83,25 @@ fn open_when_free(
     loop {
         let drm_device = SharedFd(device_opener(device)?);
         match drm_device.acquire_master_lock() {
-            Err(e) if display_is_taken(&e) => {
+            Err(e) if display_is_taken(&e) && has_outputs(&drm_device) => {
                 if !waited {
                     eprintln!("Another process has the display; waiting for it");
                     waited = true;
                 }
             }
-            // Any other error comes up again, with more to say, when a mode is set.
+            // Any other error comes up again, with more to say, when the outputs are read or a
+            // mode is set.
             _ => return Ok(drm_device),
         }
         drop(drm_device);
         std::thread::sleep(std::time::Duration::from_millis(250));
     }
+}
+
+/// Zaparoo: whether the device can show a picture at all. A render node cannot, and refuses a master
+/// with the same error as a display that is taken.
+fn has_outputs(drm_device: &SharedFd) -> bool {
+    drm_device.resource_handles().is_ok_and(|resources| !resources.connectors().is_empty())
 }
 
 /// Zaparoo: whether becoming master failed because another process is it.
