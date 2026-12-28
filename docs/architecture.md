@@ -257,7 +257,8 @@ crate still owns all UI, navigation and input semantics.
   `home_screen_status` offer the platform's home app role the same way as
   playtime access. Emulators come from Core's launcher list: one with a
   `downloadUrl` is an app the user installs, and a system with games and
-  nothing available to play them is offered the closest one. The rules are
+  nothing available to play them is offered the closest one, unless that one
+  is there and only has to be set up. The rules are
   `zaparoo_app::device_setup`; `device_setup.rs` fills the rows.
 - `Input::configure_image_picker` registers the host's own image picker
   for Change tile icon… on a Hub tile, which opens the same file browser

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zaparoo Frontend Zaparoo Frontend v2.3.0 RU\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 10:16+0000\n"
+"POT-Creation-Date: 2026-12-28 11:25+0000\n"
 "PO-Revision-Date: 2026-11-29 00:00+0000\n"
 "Last-Translator: laaruk\n"
 "Language-Team: Russian\n"
@@ -345,7 +345,7 @@ msgstr[2] "{n} файлов"
 msgid "Some files"
 msgstr "Некоторые файлы"
 
-#: rust/frontend/ui/app.slint:2496 rust/frontend/ui/settings.slint:1466
+#: rust/frontend/ui/app.slint:2496 rust/frontend/ui/settings.slint:1467
 msgid "{}, {}"
 msgstr "{}, {}"
 
@@ -1346,7 +1346,7 @@ msgstr "Карта"
 msgid "Marquee"
 msgstr "Баннер"
 
-#: rust/frontend/ui/labels.slint:35 rust/frontend/ui/settings.slint:1195
+#: rust/frontend/ui/labels.slint:35 rust/frontend/ui/settings.slint:1196
 msgid "Fan art"
 msgstr "Фан-арт"
 
@@ -1727,7 +1727,7 @@ msgstr "Недавно добавленные"
 
 #: rust/frontend/ui/labels.slint:245 rust/frontend/ui/settings.slint:675
 #: rust/frontend/ui/settings.slint:687 rust/frontend/ui/settings.slint:878
-#: rust/frontend/ui/settings.slint:1085
+#: rust/frontend/ui/settings.slint:1086
 msgid "None"
 msgstr "Нет"
 
@@ -2189,7 +2189,7 @@ msgstr "По умолчанию ({})"
 
 #: rust/frontend/ui/labels.slint:461 rust/frontend/ui/settings.slint:664
 #: rust/frontend/ui/settings.slint:725 rust/frontend/ui/settings.slint:736
-#: rust/frontend/ui/settings.slint:1201
+#: rust/frontend/ui/settings.slint:1202
 msgid "Automatic"
 msgstr "Автоматически"
 
@@ -3062,7 +3062,7 @@ msgstr "Один"
 
 #: rust/frontend/ui/music.slint:176 rust/frontend/ui/music.slint:194
 #: rust/frontend/ui/settings.slint:724 rust/frontend/ui/settings.slint:830
-#: rust/frontend/ui/settings.slint:1068
+#: rust/frontend/ui/settings.slint:1069
 msgid "Off"
 msgstr "Выкл."
 
@@ -3361,7 +3361,7 @@ msgstr "Сопряжено"
 msgid "Connected"
 msgstr "Подключено"
 
-#: rust/frontend/ui/settings.slint:113 rust/frontend/ui/settings.slint:1062
+#: rust/frontend/ui/settings.slint:113 rust/frontend/ui/settings.slint:1063
 msgid "Not connected"
 msgstr "Не подключено"
 
@@ -3685,7 +3685,7 @@ msgstr "Запускать через"
 msgid "Style"
 msgstr "Стиль"
 
-#: rust/frontend/ui/settings.slint:286 rust/frontend/ui/settings.slint:1177
+#: rust/frontend/ui/settings.slint:286 rust/frontend/ui/settings.slint:1178
 msgid "Bouncing"
 msgstr "Прыгающий"
 
@@ -5213,7 +5213,7 @@ msgstr "Как у всех"
 msgid "Rest of today"
 msgstr "До конца дня"
 
-#: rust/frontend/ui/settings.slint:880 rust/frontend/ui/settings.slint:1157
+#: rust/frontend/ui/settings.slint:880 rust/frontend/ui/settings.slint:1158
 msgid "15 minutes"
 msgstr "15 минут"
 
@@ -5221,11 +5221,11 @@ msgstr "15 минут"
 msgid "Set"
 msgstr "Задано"
 
-#: rust/frontend/ui/settings.slint:893 rust/frontend/ui/settings.slint:1152
+#: rust/frontend/ui/settings.slint:893 rust/frontend/ui/settings.slint:1153
 msgid "1 second"
 msgstr "1 секунда"
 
-#: rust/frontend/ui/settings.slint:894 rust/frontend/ui/settings.slint:1159
+#: rust/frontend/ui/settings.slint:894 rust/frontend/ui/settings.slint:1160
 msgid "{} seconds"
 msgstr "{} с"
 
@@ -5233,7 +5233,7 @@ msgstr "{} с"
 msgid "No limit"
 msgstr "Без ограничений"
 
-#: rust/frontend/ui/settings.slint:900 rust/frontend/ui/settings.slint:1158
+#: rust/frontend/ui/settings.slint:900 rust/frontend/ui/settings.slint:1159
 msgid "30 minutes"
 msgstr "30 минут"
 
@@ -5321,31 +5321,31 @@ msgstr "Скандинавия"
 msgid "Taiwan"
 msgstr "Тайвань"
 
-#: rust/frontend/ui/settings.slint:931 rust/frontend/ui/settings.slint:1105
+#: rust/frontend/ui/settings.slint:931 rust/frontend/ui/settings.slint:1106
 msgid "English"
 msgstr "Английский"
 
-#: rust/frontend/ui/settings.slint:932 rust/frontend/ui/settings.slint:1123
+#: rust/frontend/ui/settings.slint:932 rust/frontend/ui/settings.slint:1124
 msgid "French"
 msgstr "Французский"
 
-#: rust/frontend/ui/settings.slint:933 rust/frontend/ui/settings.slint:1109
+#: rust/frontend/ui/settings.slint:933 rust/frontend/ui/settings.slint:1110
 msgid "German"
 msgstr "Немецкий"
 
-#: rust/frontend/ui/settings.slint:934 rust/frontend/ui/settings.slint:1107
+#: rust/frontend/ui/settings.slint:934 rust/frontend/ui/settings.slint:1108
 msgid "Spanish"
 msgstr "Испанский"
 
-#: rust/frontend/ui/settings.slint:935 rust/frontend/ui/settings.slint:1106
+#: rust/frontend/ui/settings.slint:935 rust/frontend/ui/settings.slint:1107
 msgid "Italian"
 msgstr "Итальянский"
 
-#: rust/frontend/ui/settings.slint:936 rust/frontend/ui/settings.slint:1111
+#: rust/frontend/ui/settings.slint:936 rust/frontend/ui/settings.slint:1112
 msgid "Japanese"
 msgstr "Японский"
 
-#: rust/frontend/ui/settings.slint:937 rust/frontend/ui/settings.slint:1112
+#: rust/frontend/ui/settings.slint:937 rust/frontend/ui/settings.slint:1113
 msgid "Korean"
 msgstr "Корейский"
 
@@ -5357,7 +5357,7 @@ msgstr "Китайский"
 msgid "Portuguese"
 msgstr "Португальский"
 
-#: rust/frontend/ui/settings.slint:940 rust/frontend/ui/settings.slint:1113
+#: rust/frontend/ui/settings.slint:940 rust/frontend/ui/settings.slint:1114
 msgid "Dutch"
 msgstr "Нидерландский"
 
@@ -5381,11 +5381,11 @@ msgstr "Финский"
 msgid "Polish"
 msgstr "Польский"
 
-#: rust/frontend/ui/settings.slint:946 rust/frontend/ui/settings.slint:1115
+#: rust/frontend/ui/settings.slint:946 rust/frontend/ui/settings.slint:1116
 msgid "Russian"
 msgstr "Русский"
 
-#: rust/frontend/ui/settings.slint:947 rust/frontend/ui/settings.slint:1121
+#: rust/frontend/ui/settings.slint:947 rust/frontend/ui/settings.slint:1122
 msgid "Arabic"
 msgstr "Арабский"
 
@@ -5594,263 +5594,263 @@ msgstr ""
 msgid "Optional"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1036
+#: rust/frontend/ui/settings.slint:1037
 msgid "Fix"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1039
+#: rust/frontend/ui/settings.slint:1040
 msgid "Ready"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1067
+#: rust/frontend/ui/settings.slint:1068
 msgid "From file"
 msgstr "Из файла"
 
-#: rust/frontend/ui/settings.slint:1083
+#: rust/frontend/ui/settings.slint:1084
 msgid "1 reader ({})"
 msgstr "1 считыватель ({})"
 
-#: rust/frontend/ui/settings.slint:1084
+#: rust/frontend/ui/settings.slint:1085
 msgid "1 reader"
 msgstr "1 считыватель"
 
-#: rust/frontend/ui/settings.slint:1086
+#: rust/frontend/ui/settings.slint:1087
 msgid "{} readers"
 msgstr "{} считывателей"
 
-#: rust/frontend/ui/settings.slint:1108
+#: rust/frontend/ui/settings.slint:1109
 msgid "Basque"
 msgstr "Баскский"
 
-#: rust/frontend/ui/settings.slint:1110
+#: rust/frontend/ui/settings.slint:1111
 msgid "Greek"
 msgstr "Греческий"
 
-#: rust/frontend/ui/settings.slint:1114
+#: rust/frontend/ui/settings.slint:1115
 msgid "Romanian"
 msgstr "Румынский"
 
-#: rust/frontend/ui/settings.slint:1116
+#: rust/frontend/ui/settings.slint:1117
 msgid "Slovak"
 msgstr "Словацкий"
 
-#: rust/frontend/ui/settings.slint:1117
+#: rust/frontend/ui/settings.slint:1118
 msgid "Ukrainian"
 msgstr "Украинский"
 
-#: rust/frontend/ui/settings.slint:1118
+#: rust/frontend/ui/settings.slint:1119
 msgid "Chinese (Simplified)"
 msgstr "Китайский (упрощённый)"
 
-#: rust/frontend/ui/settings.slint:1119
+#: rust/frontend/ui/settings.slint:1120
 msgid "Chinese (Traditional)"
 msgstr "Китайский (традиционный)"
 
-#: rust/frontend/ui/settings.slint:1120
+#: rust/frontend/ui/settings.slint:1121
 msgid "Hebrew"
 msgstr "Иврит"
 
-#: rust/frontend/ui/settings.slint:1122
+#: rust/frontend/ui/settings.slint:1123
 msgid "Hindi"
 msgstr "Хинди"
 
-#: rust/frontend/ui/settings.slint:1128
+#: rust/frontend/ui/settings.slint:1129
 msgid "Zaparoo Light"
 msgstr "Светлая Zaparoo"
 
-#: rust/frontend/ui/settings.slint:1129
+#: rust/frontend/ui/settings.slint:1130
 msgid "Classic Purple"
 msgstr "Классический фиолетовый"
 
-#: rust/frontend/ui/settings.slint:1130
+#: rust/frontend/ui/settings.slint:1131
 msgid "True Black"
 msgstr "Абсолютный чёрный"
 
-#: rust/frontend/ui/settings.slint:1131
+#: rust/frontend/ui/settings.slint:1132
 msgid "Amber Phosphor"
 msgstr "Янтарный люминофор"
 
-#: rust/frontend/ui/settings.slint:1132
+#: rust/frontend/ui/settings.slint:1133
 msgid "Game Boy"
 msgstr "Game Boy"
 
-#: rust/frontend/ui/settings.slint:1133
+#: rust/frontend/ui/settings.slint:1134
 msgid "Green Phosphor"
 msgstr "Зелёный люминофор"
 
-#: rust/frontend/ui/settings.slint:1134
+#: rust/frontend/ui/settings.slint:1135
 msgid "Neo Geo"
 msgstr "Neo Geo"
 
-#: rust/frontend/ui/settings.slint:1135
+#: rust/frontend/ui/settings.slint:1136
 msgid "NES"
 msgstr "NES"
 
-#: rust/frontend/ui/settings.slint:1136
+#: rust/frontend/ui/settings.slint:1137
 msgid "Virtual Boy"
 msgstr "Virtual Boy"
 
-#: rust/frontend/ui/settings.slint:1137
+#: rust/frontend/ui/settings.slint:1138
 msgid "Dracula"
 msgstr "Дракула"
 
-#: rust/frontend/ui/settings.slint:1138
+#: rust/frontend/ui/settings.slint:1139
 msgid "Everforest"
 msgstr "Everforest"
 
-#: rust/frontend/ui/settings.slint:1139
+#: rust/frontend/ui/settings.slint:1140
 msgid "Gruvbox"
 msgstr "Gruvbox"
 
-#: rust/frontend/ui/settings.slint:1140
+#: rust/frontend/ui/settings.slint:1141
 msgid "Nord"
 msgstr "Nord"
 
-#: rust/frontend/ui/settings.slint:1141
+#: rust/frontend/ui/settings.slint:1142
 msgid "Oxocarbon"
 msgstr "Oxocarbon"
 
-#: rust/frontend/ui/settings.slint:1142
+#: rust/frontend/ui/settings.slint:1143
 msgid "Rosé Pine"
 msgstr "Rosé Pine"
 
-#: rust/frontend/ui/settings.slint:1143
+#: rust/frontend/ui/settings.slint:1144
 msgid "Solarized Dark"
 msgstr "Solarized Dark"
 
-#: rust/frontend/ui/settings.slint:1144
+#: rust/frontend/ui/settings.slint:1145
 msgid "Synthwave '84"
 msgstr "Synthwave '84"
 
-#: rust/frontend/ui/settings.slint:1145
+#: rust/frontend/ui/settings.slint:1146
 msgid "Flexoki Paper"
 msgstr "Flexoki Paper"
 
-#: rust/frontend/ui/settings.slint:1146
+#: rust/frontend/ui/settings.slint:1147
 msgid "Solarized Light"
 msgstr "Solarized Light"
 
-#: rust/frontend/ui/settings.slint:1147
+#: rust/frontend/ui/settings.slint:1148
 msgid "Zaparoo Dark"
 msgstr "Тёмная Zaparoo"
 
-#: rust/frontend/ui/settings.slint:1153
+#: rust/frontend/ui/settings.slint:1154
 msgid "1 minute"
 msgstr "1 минута"
 
-#: rust/frontend/ui/settings.slint:1154
+#: rust/frontend/ui/settings.slint:1155
 msgid "2 minutes"
 msgstr "2 минуты"
 
-#: rust/frontend/ui/settings.slint:1155
+#: rust/frontend/ui/settings.slint:1156
 msgid "5 minutes"
 msgstr "5 минут"
 
-#: rust/frontend/ui/settings.slint:1156
+#: rust/frontend/ui/settings.slint:1157
 msgid "10 minutes"
 msgstr "10 минут"
 
-#: rust/frontend/ui/settings.slint:1163
+#: rust/frontend/ui/settings.slint:1164
 msgid "Spinning logo"
 msgstr "Вращающийся логотип"
 
-#: rust/frontend/ui/settings.slint:1165
+#: rust/frontend/ui/settings.slint:1166
 msgid "Cover wall"
 msgstr "Стена обложек"
 
-#: rust/frontend/ui/settings.slint:1166
+#: rust/frontend/ui/settings.slint:1167
 msgid "Artwork slideshow"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1167
+#: rust/frontend/ui/settings.slint:1168
 msgid "Game names"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1168
+#: rust/frontend/ui/settings.slint:1169
 msgid "Paddle clock"
 msgstr "Часы Pong"
 
-#: rust/frontend/ui/settings.slint:1169
+#: rust/frontend/ui/settings.slint:1170
 msgid "Starfield"
 msgstr "Звёздное поле"
 
-#: rust/frontend/ui/settings.slint:1170
+#: rust/frontend/ui/settings.slint:1171
 msgid "Flyby"
 msgstr "Пролёт"
 
-#: rust/frontend/ui/settings.slint:1171
+#: rust/frontend/ui/settings.slint:1172
 msgid "Aquarium"
 msgstr "Аквариум"
 
-#: rust/frontend/ui/settings.slint:1172
+#: rust/frontend/ui/settings.slint:1173
 msgid "Polygons"
 msgstr "Многоугольники"
 
-#: rust/frontend/ui/settings.slint:1173
+#: rust/frontend/ui/settings.slint:1174
 msgid "Snakes"
 msgstr "Змейки"
 
-#: rust/frontend/ui/settings.slint:1174
+#: rust/frontend/ui/settings.slint:1175
 msgid "Life"
 msgstr "Жизнь"
 
-#: rust/frontend/ui/settings.slint:1175
+#: rust/frontend/ui/settings.slint:1176
 msgid "Maze"
 msgstr "Лабиринт"
 
-#: rust/frontend/ui/settings.slint:1176
+#: rust/frontend/ui/settings.slint:1177
 msgid "Random"
 msgstr "Случайно"
 
-#: rust/frontend/ui/settings.slint:1181
+#: rust/frontend/ui/settings.slint:1182
 msgid "Clock"
 msgstr "Часы"
 
-#: rust/frontend/ui/settings.slint:1182
+#: rust/frontend/ui/settings.slint:1183
 msgid "Game cover"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1183
+#: rust/frontend/ui/settings.slint:1184
 msgid "Logo"
 msgstr "Логотип"
 
-#: rust/frontend/ui/settings.slint:1187
+#: rust/frontend/ui/settings.slint:1188
 msgid "Played games"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1188
+#: rust/frontend/ui/settings.slint:1189
 msgid "Whole library"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1192
+#: rust/frontend/ui/settings.slint:1193
 msgid "Screenshots"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1193
+#: rust/frontend/ui/settings.slint:1194
 msgid "Title screens"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1196
+#: rust/frontend/ui/settings.slint:1197
 msgid "Marquees"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1197
+#: rust/frontend/ui/settings.slint:1198
 msgid "Mixed"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1325
+#: rust/frontend/ui/settings.slint:1326
 msgid "Go to my games"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:1434
+#: rust/frontend/ui/settings.slint:1435
 msgid "Pro"
 msgstr "Pro"
 
-#: rust/frontend/ui/settings.slint:1461
+#: rust/frontend/ui/settings.slint:1462
 msgid "Linked as {}"
 msgstr "Привязано как {}"
 
-#: rust/frontend/ui/settings.slint:1463
+#: rust/frontend/ui/settings.slint:1464
 msgid "Logged in as {}"
 msgstr "Вход выполнен: {}"
 

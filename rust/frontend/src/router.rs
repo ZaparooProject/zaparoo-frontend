@@ -639,16 +639,18 @@ pub(crate) fn open_quit_confirm(app: &App) {
     );
 }
 
-/// A start with nothing indexed: the prompt to index, or, on a host that has
-/// folders to give and gave none, the page that sets the device up.
+/// A start with no games: the prompt to index, or, on a host that has folders
+/// to give and gave none, the page that sets the device up.
 pub(crate) fn open_first_run(ctx: &Ctx, app: &App) {
     // Which of the two waits on the host's own answer.
     if ctx.folders.available() && !ctx.folders.known() {
         return;
     }
-    // A start restored onto the page is already where it should be, and a
-    // folder just added there is indexed without asking.
-    if crate::device_setup::on_screen(app) || crate::device_setup::scan_owed(ctx) {
+    // A start restored onto the page is already where it should be, and
+    // folders with a scan owed are indexed without asking.
+    if crate::device_setup::on_screen(app)
+        || (crate::device_setup::scan_owed(ctx) && !ctx.folders.known_empty())
+    {
         lock(&ctx.shared).first_run_shown = true;
         return;
     }

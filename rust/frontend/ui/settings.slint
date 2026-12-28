@@ -1031,7 +1031,8 @@ export global SettingsLabels {
         if (row.tone == SetupTone.busy) { return row.cells > 0 ? @tr("{}%", row.lit) : @tr("In progress"); }
         if (row.tone == SetupTone.optional) { return @tr("Optional"); }
         if (row.tone == SetupTone.attention) {
-            // The rest of what an app needs is done in the app itself.
+            // Opening the row is the fix for a system; the rest of what an
+            // app needs is done in the app itself.
             if (row.id == "setupMissing" || (row.id == "setupApp" && row.value == "setup")) { return ""; }
             return @tr("Fix");
         }

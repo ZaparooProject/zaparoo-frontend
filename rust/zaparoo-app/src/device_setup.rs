@@ -66,8 +66,8 @@ pub struct FolderFacts<'a> {
     pub games: u32,
     /// An index run is going, and how far it is when Core knows.
     pub scanning: Option<Option<u8>>,
-    /// The user changed the folders and that run has yet to start.
-    pub scan_owed: bool,
+    /// The user gave folders back and their games have yet to go.
+    pub given_back: bool,
     /// The host lost a folder the user did not remove.
     pub revoked: bool,
 }
@@ -84,8 +84,7 @@ pub fn folder_status(facts: &FolderFacts<'_>) -> FolderStatus {
     }
     match (folders, facts.scanning) {
         ([], Some(percent)) if facts.games > 0 => FolderStatus::Scanning(percent),
-        // The games still listed go with the run that is owed.
-        ([], None) if facts.games > 0 && !facts.scan_owed => FolderStatus::Lost,
+        ([], None) if facts.games > 0 && !facts.given_back => FolderStatus::Lost,
         ([], _) => FolderStatus::None,
         (_, Some(percent)) => FolderStatus::Scanning(percent),
         ([only], None) => FolderStatus::One(only.name.clone()),
@@ -285,7 +284,8 @@ pub fn emulators(launchers: &[Launcher<'_>], systems: &[System<'_>]) -> Emulator
 pub enum EmulatorStatus {
     /// Core has not listed its launchers yet.
     Unknown,
-    /// No emulator is installed; `needed` when that leaves games unplayable.
+    /// None of the emulators Core knows is installed; `needed` when that
+    /// leaves games unplayable.
     NoneFound {
         needed: bool,
     },
@@ -508,7 +508,7 @@ mod tests {
         };
         assert_eq!(
             folder_status(&FolderFacts {
-                scan_owed: true,
+                given_back: true,
                 ..facts
             }),
             FolderStatus::None,

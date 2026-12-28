@@ -82,6 +82,16 @@ pub fn source_persist() -> Option<PersistedState> {
     })
 }
 
+/// Change what the screen being left would be restored with, too: for a note
+/// that is not about where the user is.
+pub fn update_source(change: impl FnOnce(&mut PersistedState)) {
+    SOURCE.with(|source| {
+        if let Some(source) = source.borrow_mut().as_mut() {
+            change(&mut source.persist);
+        }
+    });
+}
+
 pub fn finish(app: &App) {
     SEQUENCE.with(|seq| seq.set(seq.get().wrapping_add(1)));
     SOURCE.with(|source| *source.borrow_mut() = None);

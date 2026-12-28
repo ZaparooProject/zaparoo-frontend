@@ -72,7 +72,7 @@ impl Model {
         let repeated = data.reported.replace(state) == Some(state);
         Some(match state {
             State::Saved if !repeated => Reported::NewFolder,
-            State::Cancelled | State::Denied | State::Failed => Reported::NoFolder,
+            State::Cancelled | State::Denied | State::Failed if !repeated => Reported::NoFolder,
             _ => Reported::Nothing,
         })
     }

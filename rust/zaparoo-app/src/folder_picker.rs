@@ -20,6 +20,8 @@ pub enum State {
 pub struct Model {
     pub state: State,
     pub saved: u32,
+    /// Folders the user gave back that the host's count still held.
+    given_back: u32,
     revision: u64,
 }
 
@@ -32,9 +34,10 @@ impl Model {
         true
     }
 
-    /// The user gave a folder back, so the next, lower count is not a loss.
+    /// The user gave a folder back, so the count dropping by it is not a
+    /// loss, whenever it does: a snapshot from before may still be coming.
     pub fn removed(&mut self) {
-        self.saved = self.saved.saturating_sub(1);
+        self.given_back += 1;
         self.state = State::Ready;
     }
 
@@ -47,7 +50,10 @@ impl Model {
         // A revocation stays actionable until access comes back or the user acts. Hosts repeat
         // unchanged snapshots on every resume, which must not erase the notice.
         let still_revoked = self.state == State::Revoked && saved <= self.saved;
-        self.state = if state == State::Ready && (saved < self.saved || still_revoked) {
+        let gone = self.saved.saturating_sub(saved);
+        let lost = gone > self.given_back;
+        self.given_back = self.given_back.saturating_sub(gone);
+        self.state = if state == State::Ready && (lost || still_revoked) {
             State::Revoked
         } else {
             state
@@ -95,6 +101,16 @@ mod tests {
             State::Revoked,
             "the next one was not asked for"
         );
+    }
+
+    #[test]
+    fn a_snapshot_from_before_a_removal_does_not_make_it_a_loss() {
+        let mut model = Model::default();
+        assert!(model.update(1, State::Saved, 2));
+        model.removed();
+        assert!(model.update(2, State::Saved, 2), "taken before the removal");
+        assert!(model.update(3, State::Ready, 1));
+        assert_eq!(model.state, State::Ready);
     }
 
     #[test]

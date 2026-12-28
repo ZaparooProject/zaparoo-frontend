@@ -400,9 +400,49 @@ fn an_owed_scan_survives_a_restart() {
     let rig = rig(port, two());
     crate::router::lock(&rig.ctx.shared)
         .persist
-        .settings
+        .device_setup
         .folder_scan_owed = true;
     assert!(pump(&rig.window, 5000, || core.runs() == 1));
     pump(&rig.window, 500, || false);
     assert!(!crate::device_setup::scan_owed(&rig.ctx));
+}
+
+/// A folder changed after a request whose answer was lost gets a run of its
+/// own: the one still going may have listed the folders before.
+#[test]
+fn a_change_after_a_lost_answer_is_still_scanned() {
+    let (l, port) = listener();
+    let core = FakeCore::start(l);
+    let rig = rig(port, two());
+    assert!(pump(&rig.window, 5000, || rig.seeded()));
+    core.lose_next();
+    rig.remove_first();
+    assert!(pump(&rig.window, 3000, || core.runs() == 1));
+    pump(&rig.window, 100, || false);
+    rig.remove_first();
+    assert!(pump(&rig.window, 15000, || {
+        crate::router::media_state(&rig.ctx).indexing
+    }));
+    core.finish();
+    assert!(pump(&rig.window, 6000, || core.runs() == 2));
+}
+
+/// The last folder's removal still to be scanned does not keep a device
+/// without folders from the page.
+#[test]
+fn an_owed_removal_does_not_hide_the_page() {
+    let (l, port) = listener();
+    drop(l);
+    let rig = rig(port, vec![]);
+    {
+        let mut shared = crate::router::lock(&rig.ctx.shared);
+        shared.systems.clear();
+        shared.persist.device_setup.folder_scan_owed = true;
+    }
+    crate::router::open_first_run(&rig.ctx, &rig.app);
+    pump(&rig.window, 500, || false);
+    assert_eq!(
+        rig.app.global::<Shell>().get_active_screen(),
+        Screen::Settings
+    );
 }

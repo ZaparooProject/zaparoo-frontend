@@ -20,7 +20,7 @@ use zaparoo_app::device_setup::{
 use zaparoo_app::settings::{DEVICE_SETUP_PAGE, SETUP_EMULATORS_PAGE, SETUP_FOLDERS_PAGE};
 use zaparoo_core::client::{ClientError, ConnectionState};
 use zaparoo_core::media_types::{MediaIndexParams, MediaScrapeParams};
-use zaparoo_core::persist::SettingsState;
+use zaparoo_core::persist::DeviceSetupState;
 use zaparoo_core::store::MediaStatusState;
 
 use crate::router::{lock, open_dialog, Ctx};
@@ -56,6 +56,9 @@ struct Data {
     folder: Option<u32>,
     /// The page of the emulator the open dialog is about.
     url: String,
+    /// The user gave back the last folder: games still listed are on their
+    /// way out, not lost.
+    emptied: bool,
     /// The folder being chosen again, and every folder held before it.
     replacing: Option<(u32, Vec<u32>)>,
     /// A look at whether the Hub is uncovered is timed.
@@ -166,17 +169,18 @@ fn view(ctx: &Ctx) -> View {
             folders: listed.as_deref(),
             games,
             scanning: indexing.then(|| rules::percent(ms.current_step, ms.total_steps)),
-            scan_owed: shared.persist.settings.folder_scan_owed,
+            given_back: shared.persist.device_setup.folder_scan_owed
+                || ctx.device_setup.with(|data| data.emptied),
             revoked,
         }),
         art: rules::art_status(&ArtJob {
             games,
             run: art_run(&ms),
-            scraped: shared.persist.settings.box_art_games,
+            scraped: shared.persist.device_setup.box_art_games,
         }),
         playtime: rules::playtime_tone(
             ctx.playtime_access.granted(),
-            shared.persist.settings.playtime_was_on,
+            shared.persist.device_setup.playtime_was_on,
         ),
         home: rules::home_tone(ctx.home_screen.held()),
         language: shared.persist.settings.language.clone(),
@@ -193,7 +197,7 @@ impl View {
         if ctx.playtime_access.available() {
             tones.push(self.playtime);
         }
-        // With no folder there is nothing to be wrong with yet.
+        // With no folder, or none named yet, there is nothing to be wrong.
         !matches!(self.folder, FolderStatus::None | FolderStatus::Unknown)
             && rules::needs_attention(&tones)
     }
@@ -477,7 +481,10 @@ pub(crate) fn folder_reported(ctx: &Ctx, app: &App, reported: crate::folder_pick
     if reported == Reported::Nothing {
         return;
     }
-    let replacing = ctx.device_setup.with(|data| data.replacing.take());
+    let replacing = ctx.device_setup.with(|data| {
+        data.emptied = false;
+        data.replacing.take()
+    });
     if reported == Reported::NoFolder {
         return;
     }
@@ -495,7 +502,10 @@ pub(crate) fn folder_reported(ctx: &Ctx, app: &App, reported: crate::folder_pick
 
 fn remove_folder(ctx: &Ctx, app: &App, id: u32) -> bool {
     let gone = ctx.folders.remove(id);
-    if !gone {
+    if gone {
+        let emptied = ctx.folders.known_empty();
+        ctx.device_setup.with(|data| data.emptied = emptied);
+    } else {
         crate::router::report_action_error(ctx, app, "folder_remove", "");
     }
     gone
@@ -504,14 +514,17 @@ fn remove_folder(ctx: &Ctx, app: &App, id: u32) -> bool {
 /// Core lists its folders when it scans, so a scan is what brings a new
 /// folder's games in and takes a removed one's out: now, or once Core can.
 fn folders_changed(ctx: &Ctx, app: &App) {
-    remember(ctx, |settings| &mut settings.folder_scan_owed, true);
-    ctx.device_setup
-        .with(|data| data.scan.changed = data.scan.asking);
+    remember(ctx, |notes| &mut notes.folder_scan_owed, true);
+    ctx.device_setup.with(|data| {
+        data.scan.changed = data.scan.asking;
+        // A run seen from here on may have started before this change.
+        data.scan.unanswered = false;
+    });
     scan_if_owed(ctx, app);
 }
 
 pub(crate) fn scan_owed(ctx: &Ctx) -> bool {
-    lock(&ctx.shared).persist.settings.folder_scan_owed
+    lock(&ctx.shared).persist.device_setup.folder_scan_owed
 }
 
 /// Core's media status changed: a scan may be owed, or box art have come in.
@@ -521,20 +534,21 @@ pub(crate) fn media_changed(ctx: &Ctx, app: &App) {
     // source's: remember this one's.
     if ms.scrape_scraper_id == ART_SCRAPER && !ms.scraping {
         let games = u32::try_from(ms.scrape_total_scraped).unwrap_or(0);
-        remember(ctx, |settings| &mut settings.box_art_games, games);
+        remember(ctx, |notes| &mut notes.box_art_games, games);
     }
     if ms.indexing
         && ctx
             .device_setup
             .with(|data| std::mem::take(&mut data.scan.unanswered))
     {
-        remember(ctx, |settings| &mut settings.folder_scan_owed, false);
+        remember(ctx, |notes| &mut notes.folder_scan_owed, false);
     }
     scan_if_owed(ctx, app);
 }
 
 /// Start the scan the user's folders are owed, unless Core is busy or the
-/// device locked: media status changes and an unlock ask again.
+/// device locked: media status changes and an unlock ask again. With Core
+/// away a timer does.
 pub(crate) fn scan_if_owed(ctx: &Ctx, app: &App) {
     let ms = crate::router::media_state(ctx);
     if !scan_owed(ctx)
@@ -572,7 +586,7 @@ fn scan_answered(ctx: &Ctx, app: &App, error: Option<ClientError>) {
     });
     let Some(error) = error else {
         // A folder changed meanwhile is owed a run of its own.
-        remember(ctx, |settings| &mut settings.folder_scan_owed, changed);
+        remember(ctx, |notes| &mut notes.folder_scan_owed, changed);
         return;
     };
     tracing::warn!("folder scan failed to start: {}", error.message);
@@ -582,7 +596,7 @@ fn scan_answered(ctx: &Ctx, app: &App, error: Option<ClientError>) {
         }
         scan_later(ctx, app);
     } else {
-        remember(ctx, |settings| &mut settings.folder_scan_owed, false);
+        remember(ctx, |notes| &mut notes.folder_scan_owed, changed);
         crate::router::report_action_error(ctx, app, "media_index", "");
     }
 }
@@ -702,6 +716,9 @@ pub(crate) fn answered(ctx: &Ctx, app: &App, kind: DialogKind, button: DialogBut
             ctx.device_setup
                 .with(|data| data.replacing = data.folder.take().map(|id| (id, held)));
             crate::folder_picker::request(ctx, app);
+            if ctx.folders.status().0 != ActionStatus::FolderOpening {
+                ctx.device_setup.with(|data| data.replacing = None);
+            }
         }
         (DialogKind::SetupManageFolder, DialogButton::Remove) => {
             let folder = ctx.device_setup.with(|data| data.folder.take());
@@ -727,18 +744,20 @@ pub(crate) fn answered(ctx: &Ctx, app: &App, kind: DialogKind, button: DialogBut
 
 /// Keep whether playtime access was on, so losing it later is noticed.
 pub(crate) fn remember_playtime(ctx: &Ctx, on: bool) {
-    remember(ctx, |settings| &mut settings.playtime_was_on, on);
+    remember(ctx, |notes| &mut notes.playtime_was_on, on);
 }
 
-fn remember<T: PartialEq>(ctx: &Ctx, field: impl FnOnce(&mut SettingsState) -> &mut T, value: T) {
+fn remember<T: PartialEq + Copy>(ctx: &Ctx, field: fn(&mut DeviceSetupState) -> &mut T, value: T) {
     {
         let mut shared = lock(&ctx.shared);
-        let kept = field(&mut shared.persist.settings);
+        let kept = field(&mut shared.persist.device_setup);
         if *kept == value {
             return;
         }
         *kept = value;
     }
+    // A route still arriving may be backed out of, which restores the other.
+    crate::navigation::update_source(|persist| *field(&mut persist.device_setup) = value);
     // Notes of this page's own, not settings to write to the config file.
     crate::router::save_persist(&ctx.shared);
 }

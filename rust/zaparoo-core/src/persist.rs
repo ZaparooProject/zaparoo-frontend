@@ -53,6 +53,22 @@ pub struct PersistedState {
     pub credits: CreditsState,
     /// The Readers, Profiles and System pages' focused row.
     pub settings_page: SettingsPageState,
+    /// What the setup page of a host with folders to give keeps for itself.
+    pub device_setup: DeviceSetupState,
+}
+
+/// Notes of the setup page's own, none of them a choice.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeviceSetupState {
+    /// The host had playtime access at some point, so losing it is worth
+    /// saying; turning the offer down clears it.
+    pub playtime_was_on: bool,
+    /// The user changed the game folders and the index run for it has not
+    /// started yet.
+    pub folder_scan_owed: bool,
+    /// Games with box art, after the last run of the page's own source.
+    pub box_art_games: u32,
 }
 
 /// The Settings page a kill returns to and the row it had focus on, by
@@ -664,18 +680,6 @@ pub struct FavoriteSystemsState {
 pub struct SettingsState {
     pub resolution: String,
     pub language: String,
-    /// The host had playtime access at some point, so losing it is worth
-    /// saying; turning the offer down clears it.
-    #[serde(default)]
-    pub playtime_was_on: bool,
-    /// The user changed the game folders and the index run for it has not
-    /// started yet.
-    #[serde(default)]
-    pub folder_scan_owed: bool,
-    /// Games with box art, after the last run of the setup page's own
-    /// source.
-    #[serde(default)]
-    pub box_art_games: u32,
     #[serde(default = "default_clock_format")]
     pub clock_format: String,
     #[serde(default = "default_interface_profile")]
@@ -867,9 +871,6 @@ impl Default for SettingsState {
         Self {
             resolution: String::new(),
             language: String::new(),
-            playtime_was_on: false,
-            box_art_games: 0,
-            folder_scan_owed: false,
             clock_format: default_clock_format(),
             interface_profile: default_interface_profile(),
             orientation: default_orientation(),
@@ -1189,11 +1190,11 @@ mod tests {
     )]
 
     use super::{
-        load_from, save_to, CreditsState, DeckState, DecksState, FavoriteGroupsState,
-        FavoriteSystemsState, FavoritesState, FileBrowserState, GamesState, HubState, HubTarget,
-        ListsState, MusicState, PersistedState, RecentSearch, RecentsState, RenameState,
-        SearchState, SettingsPageState, SettingsState, SystemFilter, SystemFocus, SystemsState,
-        UserListState, MAX_RECENT_SEARCHES, MAX_SYSTEM_FILTERS, MAX_SYSTEM_FOCUS,
+        load_from, save_to, CreditsState, DeckState, DecksState, DeviceSetupState,
+        FavoriteGroupsState, FavoriteSystemsState, FavoritesState, FileBrowserState, GamesState,
+        HubState, HubTarget, ListsState, MusicState, PersistedState, RecentSearch, RecentsState,
+        RenameState, SearchState, SettingsPageState, SettingsState, SystemFilter, SystemFocus,
+        SystemsState, UserListState, MAX_RECENT_SEARCHES, MAX_SYSTEM_FILTERS, MAX_SYSTEM_FOCUS,
         SEARCH_SCOPE_BROWSE, SEARCH_SCOPE_FAVORITES,
     };
     use std::thread;
@@ -1284,6 +1285,11 @@ mod tests {
         "deck.selected_item",
         "decks.list_top",
         "decks.selected_deck",
+        // The setup page's own notes, only written on a host with folders
+        // to give, whose storage keeps them.
+        "device_setup.box_art_games",
+        "device_setup.folder_scan_owed",
+        "device_setup.playtime_was_on",
         "favorite_groups.list_top",
         "favorite_groups.selected_group",
         "favorite_systems.list_top",
@@ -1432,6 +1438,11 @@ mod tests {
     fn every_section() -> PersistedState {
         PersistedState {
             about_scroll_milli: 1234,
+            device_setup: DeviceSetupState {
+                playtime_was_on: true,
+                folder_scan_owed: true,
+                box_art_games: 12,
+            },
             active_screen: "games".into(),
             hub: HubState {
                 category: "Console".into(),
@@ -1528,9 +1539,6 @@ mod tests {
             settings: SettingsState {
                 resolution: "1920x1080".into(),
                 language: "it_IT".into(),
-                playtime_was_on: true,
-                box_art_games: 12,
-                folder_scan_owed: true,
                 clock_format: "24h".into(),
                 interface_profile: "handheld".into(),
                 orientation: "cw".into(),
@@ -1847,6 +1855,7 @@ resolution = "1920x1080"
                                 system_focus: Vec::new(),
                                 filters: Vec::new(),
                             },
+                            device_setup: DeviceSetupState::default(),
                             favorites: FavoritesState::default(),
                             favorite_systems: FavoriteSystemsState::default(),
                             favorite_groups: FavoriteGroupsState::default(),
