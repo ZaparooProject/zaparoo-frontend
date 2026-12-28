@@ -336,6 +336,8 @@ pub fn percent_decoded(segment: &str) -> String {
         if bytes[i] == b'%' {
             let hex = bytes
                 .get(i + 1..i + 3)
+                // from_str_radix also takes a sign, which is not an escape.
+                .filter(|h| h.iter().all(u8::is_ascii_hexdigit))
                 .and_then(|h| std::str::from_utf8(h).ok())
                 .and_then(|h| u8::from_str_radix(h, 16).ok());
             let Some(byte) = hex else {
@@ -1531,6 +1533,7 @@ mod tests {
         assert_eq!(percent_decoded("Caf%C3%A9"), "Café");
         assert_eq!(percent_decoded("50%"), "50%");
         assert_eq!(percent_decoded("bad%ZZ"), "bad%ZZ");
+        assert_eq!(percent_decoded("Folder%+A"), "Folder%+A");
         assert_eq!(percent_decoded("%FF"), "%FF");
     }
 
