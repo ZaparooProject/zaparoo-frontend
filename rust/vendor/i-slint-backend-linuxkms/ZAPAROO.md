@@ -10,6 +10,8 @@ This is `i-slint-backend-linuxkms` 1.18.0 from crates.io, with these changes, ea
 - `ZAPAROO_KMS_MAX_RENDER_HEIGHT` caps the height drawn (240 or more), for boards whose GPU
   cannot fill the screen at 60 Hz. The display hardware scales the picture up; the mode does not
   change.
+- `drmoutput.rs` waits for the display when another process has it at the start. Slint fails at its
+  first frame.
 - `calloop_backend/input.rs` releases a key with the symbol it was pressed with. Letting go of Shift
   before the letter released another symbol, and the Frontend then ignored the next capital.
 
