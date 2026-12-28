@@ -698,11 +698,12 @@ impl Client {
                     biased;
                     changed = transport_rx.changed() => {
                         if changed.is_err() { return; }
+                        slot = RetrySlot::default();
                         continue;
                     }
                     result = transport.connect(ws_config) => result,
                 };
-                match connected {
+                let slot_over = match connected {
                     Ok(ws_stream) => {
                         info!(?transport, "connected to core");
 
@@ -717,6 +718,7 @@ impl Client {
                             if current.as_ref() != Some(&transport)
                                 || transport_rx.has_changed().unwrap_or(true)
                             {
+                                slot = RetrySlot::default();
                                 continue;
                             }
                             #[allow(
@@ -746,7 +748,7 @@ impl Client {
                         match ended {
                             SessionEnd::Replaced => continue,
                             SessionEnd::Closed => return,
-                            SessionEnd::Disconnected => {}
+                            SessionEnd::Disconnected => true,
                         }
                     }
                     Err(e) => {
@@ -760,10 +762,11 @@ impl Client {
                             "ws connect failed (attempt {}, boot_window={boot_window}): {e}",
                             fsm.current_failures()
                         );
+                        counts
                     }
-                }
+                };
                 let now = Instant::now();
-                if slot.over(now) {
+                if slot_over {
                     slot.start(now, backoff_delay(fsm.current_failures(), boot_window));
                 }
                 tokio::select! {
