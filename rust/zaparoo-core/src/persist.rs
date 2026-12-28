@@ -664,6 +664,14 @@ pub struct FavoriteSystemsState {
 pub struct SettingsState {
     pub resolution: String,
     pub language: String,
+    /// The host had playtime access at some point, so losing it is worth
+    /// saying; turning the offer down clears it.
+    #[serde(default)]
+    pub playtime_was_on: bool,
+    /// Games with box art, after the last run of the setup page's own
+    /// source.
+    #[serde(default)]
+    pub box_art_games: u32,
     #[serde(default = "default_clock_format")]
     pub clock_format: String,
     #[serde(default = "default_interface_profile")]
@@ -855,6 +863,8 @@ impl Default for SettingsState {
         Self {
             resolution: String::new(),
             language: String::new(),
+            playtime_was_on: false,
+            box_art_games: 0,
             clock_format: default_clock_format(),
             interface_profile: default_interface_profile(),
             orientation: default_orientation(),
@@ -1513,6 +1523,8 @@ mod tests {
             settings: SettingsState {
                 resolution: "1920x1080".into(),
                 language: "it_IT".into(),
+                playtime_was_on: true,
+                box_art_games: 12,
                 clock_format: "24h".into(),
                 interface_profile: "handheld".into(),
                 orientation: "cw".into(),

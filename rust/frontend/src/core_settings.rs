@@ -1475,6 +1475,9 @@ pub(crate) fn accept(ctx: &Ctx, app: &App, id: &str) -> bool {
 /// Accept on an item row of one of Core's lists.
 pub(crate) fn accept_item(ctx: &Ctx, app: &App, id: &str, index: usize) {
     match id {
+        "setupFolder" | "setupApp" | "setupMissing" => {
+            crate::device_setup::accept_item(ctx, app, id, index);
+        }
         "connectedReader" => {
             let reader = lock(&ctx.shared).readers.get(index).cloned();
             if let Some(reader) = reader {
@@ -1700,6 +1703,9 @@ pub(crate) fn parent(page: SettingsPage) -> Option<(SettingsPage, &'static str)>
         SettingsPage::Language => (SettingsPage::About, rules::LANGUAGE_PAGE),
         SettingsPage::PairedDevices => (SettingsPage::About, rules::PAIRED_DEVICES_PAGE),
         SettingsPage::GameVersions => (SettingsPage::Library, rules::GAME_VERSIONS_PAGE),
+        SettingsPage::DeviceSetup => (SettingsPage::Library, rules::DEVICE_SETUP_PAGE),
+        SettingsPage::SetupFolders => (SettingsPage::DeviceSetup, rules::SETUP_FOLDERS_PAGE),
+        SettingsPage::SetupEmulators => (SettingsPage::DeviceSetup, rules::SETUP_EMULATORS_PAGE),
         SettingsPage::ProfileEdit => (SettingsPage::Profiles, "profile"),
         SettingsPage::PlaytimeLimits => (SettingsPage::Profiles, rules::PLAYTIME_LIMITS_PAGE),
         page => {

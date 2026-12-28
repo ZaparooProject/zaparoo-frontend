@@ -537,6 +537,10 @@ export global DialogLabels {
         if (kind == DialogKind.notice) { return @tr("Welcome to Zaparoo Frontend"); }
         if (kind == DialogKind.core-version) { return @tr("Update Zaparoo Core"); }
         if (kind == DialogKind.first-run) { return @tr("First-time setup"); }
+        if (kind == DialogKind.setup-folder) { return @tr("Where are your games?"); }
+        if (kind == DialogKind.setup-playtime) { return @tr("Track your playtime?"); }
+        if (kind == DialogKind.setup-manage-folder) { return detail; }
+        if (kind == DialogKind.setup-get-app || kind == DialogKind.setup-add-core) { return @tr("{} needs an emulator", detail); }
         if (kind == DialogKind.unlink-online) { return @tr("Unlink Online account?"); }
         if (kind == DialogKind.ra-log-out) { return @tr("Log out of RetroAchievements?"); }
         if (kind == DialogKind.restore-online-backup) { return @tr("Restore this backup?"); }
@@ -560,6 +564,12 @@ export global DialogLabels {
         if (kind == DialogKind.quit-confirm) { return @tr("Are you sure you want to exit?"); }
         if (kind == DialogKind.quit-blocked) { return @tr("Close the running game before exiting Zaparoo Frontend."); }
         if (kind == DialogKind.restart-setting) { return @tr("This setting needs a frontend restart to take effect."); }
+        if (kind == DialogKind.setup-folder) { return @tr("Choose the folder that holds a folder for each system, such as gb, psx and snes. Android opens its own folder picker, so you may need to touch the screen."); }
+        if (kind == DialogKind.setup-playtime) { return @tr("Zaparoo can record how long you play each game. Android calls this Usage Access. Zaparoo uses it to see when a game you started is on screen. On the next screen, choose Zaparoo and turn it on."); }
+        if (kind == DialogKind.setup-manage-folder) { return @tr("Removing this folder hides its games. Choosing it again brings back their favorites and history."); }
+        // `arg` is the emulator.
+        if (kind == DialogKind.setup-get-app) { return @tr("{} can play these games. Install it from its official page, then come back.", arg); }
+        if (kind == DialogKind.setup-add-core) { return @tr("{0} can play these games, but has no core for {1}. Download one in {0}, then come back.", arg, detail); }
         if (kind == DialogKind.unlink-online) { return @tr("This device stops backing up and syncing with your Zaparoo Online account. Local play history stays on this device."); }
         if (kind == DialogKind.restore-online-backup) { return @tr("This replaces this device's settings and data with the backup from {}. Zaparoo restarts when it finishes.", detail); }
         if (kind == DialogKind.delete-local-backup) { return @tr("The local backup from {} is deleted from this device. This cannot be undone.", detail); }
@@ -617,6 +627,12 @@ export global DialogLabels {
         if (key == DialogButton.link-account) { return @tr("Link account"); }
         if (key == DialogButton.write-game) { return @tr("Write game"); }
         if (key == DialogButton.choose-game) { return @tr("Choose a game"); }
+        if (key == DialogButton.choose-folder) { return @tr("Choose folder"); }
+        if (key == DialogButton.choose-again) { return @tr("Choose again"); }
+        if (key == DialogButton.remove) { return @tr("Remove"); }
+        if (key == DialogButton.open-settings) { return @tr("Open settings"); }
+        if (key == DialogButton.not-now) { return @tr("Not now"); }
+        if (key == DialogButton.open-page) { return @tr("Get it"); }
         return "";
     }
 
@@ -658,6 +674,7 @@ export global DialogLabels {
         if (kind == ErrorKind.local-backup) { return @tr("Backup not deleted"); }
         if (kind == ErrorKind.config-file) { return @tr("Config file not loaded"); }
         if (kind == ErrorKind.kiosk-refused) { return @tr("Not allowed"); }
+        if (kind == ErrorKind.open-page) { return @tr("Page not opened"); }
         return @tr("Action failed");
     }
 
@@ -750,6 +767,8 @@ export global DialogLabels {
         if (kind == ErrorKind.local-backup) { return @tr("Could not delete this backup. Check Zaparoo Core and try again."); }
         // `context` is the path of the file that did not load.
         if (kind == ErrorKind.config-file) { return @tr("{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart.", context); }
+        // `context` is the page's address.
+        if (kind == ErrorKind.open-page) { return @tr("Could not open a web browser. The page is {}", context); }
         return @tr("The action could not be completed. Check Zaparoo Core and try again.");
     }
 

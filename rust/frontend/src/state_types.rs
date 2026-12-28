@@ -58,6 +58,8 @@ tokens!(SettingsPage {
     Profiles => "pageProfiles", ProfileEdit => "pageProfileEdit",
     PlaytimeLimits => "pagePlaytimeLimits", GameVersions => "pageGameVersions",
     PairedDevices => "pagePairedDevices", IgnoredSystems => "pageIgnoredSystems",
+    DeviceSetup => "pageDeviceSetup", SetupFolders => "pageSetupFolders",
+    SetupEmulators => "pageSetupEmulators",
 });
 tokens!(Orientation { Horizontal => "horizontal", Cw => "cw", Ccw => "ccw" });
 tokens!(VideoStandard { Ntsc => "ntsc", Pal => "pal" });
@@ -75,6 +77,7 @@ tokens!(ErrorKind {
     ConfigFile => "config_file",
     ImagePicker => "image_picker", Music => "music", Bluetooth => "bluetooth",
     Mapping => "mapping", PlaytimeExtend => "playtime_extend", KioskRefused => "kiosk_refused",
+    OpenPage => "open_page",
 });
 
 impl From<zaparoo_app::branding::HeaderLogo> for crate::HeaderLogo {
@@ -373,6 +376,9 @@ mod tests {
             SettingsPage::GameVersions,
             SettingsPage::PairedDevices,
             SettingsPage::IgnoredSystems,
+            SettingsPage::DeviceSetup,
+            SettingsPage::SetupFolders,
+            SettingsPage::SetupEmulators,
         ] {
             assert_eq!(SettingsPage::try_from(page.token()), Ok(page));
         }

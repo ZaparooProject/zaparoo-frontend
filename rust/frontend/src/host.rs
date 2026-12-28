@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use slint::ComponentHandle;
+pub use zaparoo_app::device_setup::Folder as HostFolder;
 pub use zaparoo_app::folder_picker::State as FolderPickerState;
 pub use zaparoo_app::image_picker::State as ImagePickerState;
 pub use zaparoo_app::launcher_scan::State as LauncherScanState;
@@ -188,6 +189,9 @@ impl Input {
         let ctx = self.ctx.clone();
         self.app.upgrade_in_event_loop(move |app| {
             ctx.playtime_access.set_granted(granted);
+            if granted {
+                crate::device_setup::remember_playtime(&ctx, &app, true);
+            }
             crate::settings::refresh(&ctx, &app);
         })
     }
@@ -248,9 +252,62 @@ impl Input {
     ) -> Result<(), slint::EventLoopError> {
         let ctx = self.ctx.clone();
         self.app.upgrade_in_event_loop(move |app| {
+            // A host repeats its last state on every resume; a folder is
+            // new only when the state was another before.
+            let known = ctx.folders.status().0 == crate::ActionStatus::FolderSaved;
             if ctx.folders.update(revision, state, saved) {
+                if state == FolderPickerState::Saved && !known {
+                    crate::device_setup::folder_saved(&ctx, &app);
+                }
                 crate::settings::refresh(&ctx, &app);
             }
+        })
+    }
+
+    /// The folders the user gave the host, by name, and whether each can be
+    /// opened right now. `id` is any number the host can find the folder by
+    /// again; neither a path nor a platform handle crosses here.
+    pub fn folder_list(&self, folders: Vec<HostFolder>) -> Result<(), slint::EventLoopError> {
+        let ctx = self.ctx.clone();
+        self.app.upgrade_in_event_loop(move |app| {
+            ctx.folders.set_folders(folders);
+            crate::settings::refresh(&ctx, &app);
+            crate::router::refresh_startup_notices(&ctx, &app);
+        })
+    }
+
+    /// Offer to give a folder back. The callback gets the `id` from
+    /// `folder_list` and answers whether the folder is gone; the host then
+    /// sends the new list.
+    pub fn configure_folder_removal(
+        &self,
+        remove: Arc<dyn Fn(u32) -> bool + Send + Sync>,
+    ) -> Result<(), slint::EventLoopError> {
+        let ctx = self.ctx.clone();
+        self.app.upgrade_in_event_loop(move |app| {
+            ctx.folders.configure_remove(remove);
+            crate::settings::refresh(&ctx, &app);
+        })
+    }
+
+    /// Offer to make the host the device's home app. The platform asks the
+    /// user; `home_screen_status` reports what holds afterwards.
+    pub fn configure_home_screen(
+        &self,
+        request: Arc<dyn Fn() -> bool + Send + Sync>,
+    ) -> Result<(), slint::EventLoopError> {
+        let ctx = self.ctx.clone();
+        self.app.upgrade_in_event_loop(move |app| {
+            ctx.home_screen.configure(request);
+            crate::settings::refresh(&ctx, &app);
+        })
+    }
+
+    pub fn home_screen_status(&self, held: bool) -> Result<(), slint::EventLoopError> {
+        let ctx = self.ctx.clone();
+        self.app.upgrade_in_event_loop(move |app| {
+            ctx.home_screen.set_held(held);
+            crate::settings::refresh(&ctx, &app);
         })
     }
 

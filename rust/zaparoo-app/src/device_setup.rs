@@ -1,0 +1,649 @@
+// Zaparoo Frontend
+// Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+
+//! The setup page of a device whose host owns its folders and apps: what
+//! each row says, what it wants the user to do, and which emulator to
+//! suggest for a system that has games and nothing to play them.
+//!
+//! The page opens by itself on a device with no folder and no games, and
+//! stays in Settings as the one place that says what is wrong.
+
+use std::collections::BTreeMap;
+
+/// How a row stands. `Attention` is the only one that marks the page.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Tone {
+    /// Something to do that nothing is waiting on.
+    #[default]
+    Todo,
+    /// Left out by choice; nothing is wrong.
+    Optional,
+    Ready,
+    /// A job is running for it.
+    Busy,
+    /// It worked, or should, and does not.
+    Attention,
+    /// It has to wait for another row.
+    Waiting,
+}
+
+/// One folder the user gave the host. `id` is the host's own number for it;
+/// no path or platform handle comes with it.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Folder {
+    pub id: u32,
+    pub name: String,
+    /// It can be opened right now: false with its card out.
+    pub readable: bool,
+}
+
+/// What the Game folder row says.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FolderStatus {
+    /// Nothing chosen yet.
+    None,
+    /// Folders were chosen before and the host has none now.
+    Lost,
+    /// This one cannot be opened.
+    Unreadable(String),
+    /// The library is being read; percent done, when Core knows it.
+    Scanning(Option<u8>),
+    /// One folder, by name.
+    One(String),
+    Many(usize),
+}
+
+pub fn folder_status(folders: &[Folder], games: u32, scanning: Option<Option<u8>>) -> FolderStatus {
+    if folders.is_empty() {
+        return match scanning {
+            // The run that clears out the last folder's games.
+            Some(percent) if games > 0 => FolderStatus::Scanning(percent),
+            _ if games > 0 => FolderStatus::Lost,
+            _ => FolderStatus::None,
+        };
+    }
+    if let Some(folder) = folders.iter().find(|folder| !folder.readable) {
+        return FolderStatus::Unreadable(folder.name.clone());
+    }
+    if let Some(percent) = scanning {
+        return FolderStatus::Scanning(percent);
+    }
+    match folders {
+        [only] => FolderStatus::One(only.name.clone()),
+        many => FolderStatus::Many(many.len()),
+    }
+}
+
+impl FolderStatus {
+    pub fn tone(&self) -> Tone {
+        match self {
+            Self::None => Tone::Todo,
+            Self::Lost | Self::Unreadable(_) => Tone::Attention,
+            Self::Scanning(_) => Tone::Busy,
+            Self::One(_) | Self::Many(_) => Tone::Ready,
+        }
+    }
+}
+
+/// Percent of a job done, when its total is known.
+pub fn percent(step: i32, total: i32) -> Option<u8> {
+    if total <= 0 {
+        return None;
+    }
+    u8::try_from((i64::from(step.clamp(0, total)) * 100) / i64::from(total)).ok()
+}
+
+/// One launcher as Core lists it.
+#[derive(Debug, Clone, Copy)]
+pub struct Launcher<'a> {
+    pub system_id: &'a str,
+    /// The app it starts; Core names it as the launcher's first group.
+    pub app: &'a str,
+    pub available: bool,
+    /// `None` is "installed, not checked any further", `Some(false)` "not
+    /// there": the app, or the one core of it this launcher needs.
+    pub detected: Option<bool>,
+    /// The official page to get the app from. Only an app the user installs
+    /// has one, which is what makes it an emulator here.
+    pub download_url: Option<&'a str>,
+}
+
+impl Launcher<'_> {
+    fn installed(&self) -> bool {
+        self.available || self.detected != Some(false)
+    }
+
+    /// Whether a game would start with it, as far as anyone has checked.
+    fn plays(&self) -> bool {
+        self.available && self.detected != Some(false)
+    }
+}
+
+/// How an installed app stands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AppState {
+    Ready,
+    /// It has cores nobody has looked for yet.
+    NeedsScan,
+    /// It is installed and not ready to start games: its own first run, or
+    /// its storage access.
+    NeedsSetup,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct App {
+    pub name: String,
+    pub state: AppState,
+    /// Systems with games that it plays.
+    pub systems: Vec<String>,
+}
+
+/// What would let a system's games start.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Fix {
+    /// The app is installed, without the part this system needs.
+    AddCore {
+        app: String,
+    },
+    Install {
+        app: String,
+        url: String,
+    },
+}
+
+/// A system with games and nothing that plays them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Missing {
+    pub system: String,
+    pub games: u32,
+    pub fix: Fix,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Emulators {
+    pub apps: Vec<App>,
+    pub missing: Vec<Missing>,
+}
+
+/// One system of the library.
+#[derive(Debug, Clone, Copy)]
+pub struct System<'a> {
+    pub id: &'a str,
+    pub name: &'a str,
+    pub games: u32,
+}
+
+/// Systems Core fills without a game folder, or with things that are not
+/// games: installed apps and music.
+const NOT_GAMES: [&str; 3] = ["Android", "Application", "Audio"];
+
+/// Games that came out of the user's folders.
+pub fn folder_games(systems: &[System<'_>]) -> u32 {
+    systems
+        .iter()
+        .filter(|s| !NOT_GAMES.contains(&s.id))
+        .fold(0, |sum, s| sum.saturating_add(s.games))
+}
+
+/// Which apps are installed and which systems are left without one. A
+/// system Core lists no emulator for is left out: there is nothing to
+/// suggest, and what plays it (Core's own music, an Android app) needs none.
+pub fn emulators(launchers: &[Launcher<'_>], systems: &[System<'_>]) -> Emulators {
+    let known: Vec<&Launcher<'_>> = launchers
+        .iter()
+        .filter(|l| l.download_url.is_some() && !l.app.is_empty())
+        .collect();
+    let mut by_app: BTreeMap<&str, Vec<&Launcher<'_>>> = BTreeMap::new();
+    for launcher in &known {
+        by_app.entry(launcher.app).or_default().push(launcher);
+    }
+    let with_games = || systems.iter().filter(|s| s.games > 0);
+
+    let apps = by_app
+        .iter()
+        .filter(|(_, all)| all.iter().any(|l| l.installed()))
+        .map(|(name, all)| App {
+            name: (*name).to_string(),
+            state: if all.iter().any(|l| l.available && l.detected.is_none()) {
+                AppState::NeedsScan
+            } else if all.iter().any(|l| l.available) {
+                AppState::Ready
+            } else {
+                AppState::NeedsSetup
+            },
+            systems: with_games()
+                .filter(|s| all.iter().any(|l| l.system_id == s.id && l.plays()))
+                .map(|s| s.name.to_string())
+                .collect(),
+        })
+        .collect();
+
+    let missing = with_games()
+        .filter_map(|system| {
+            let mut offers: Vec<&&Launcher<'_>> =
+                known.iter().filter(|l| l.system_id == system.id).collect();
+            // Anything at all that plays it will do, a custom launcher too.
+            if launchers
+                .iter()
+                .any(|l| l.system_id == system.id && l.plays())
+            {
+                return None;
+            }
+            // An installed app comes first, then the one made for the fewest
+            // systems: a standalone emulator before one of RetroArch's cores.
+            offers.sort_by_key(|l| {
+                let app = &by_app[l.app];
+                (!app.iter().any(|l| l.installed()), app.len(), l.app)
+            });
+            let best = offers.first()?;
+            // Installed but not set up says so on its own row.
+            best.detected?;
+            let app = best.app.to_string();
+            let fix = if by_app[best.app].iter().any(|l| l.installed()) {
+                Fix::AddCore { app }
+            } else {
+                Fix::Install {
+                    app,
+                    url: best.download_url?.to_string(),
+                }
+            };
+            Some(Missing {
+                system: system.name.to_string(),
+                games: system.games,
+                fix,
+            })
+        })
+        .collect();
+    Emulators { apps, missing }
+}
+
+/// What the Emulators row says.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EmulatorStatus {
+    /// Core has not listed its launchers yet.
+    Unknown,
+    NoneFound,
+    /// This app has one more step.
+    Finish(String),
+    /// This system has nothing to play it.
+    MissingFor(String),
+    MissingForMany(usize),
+    /// How many are ready.
+    Found(usize),
+}
+
+impl Emulators {
+    pub fn status(&self) -> EmulatorStatus {
+        if self.apps.is_empty() {
+            return EmulatorStatus::NoneFound;
+        }
+        if let Some(app) = self.apps.iter().find(|a| a.state != AppState::Ready) {
+            return EmulatorStatus::Finish(app.name.clone());
+        }
+        match self.missing.as_slice() {
+            [] => EmulatorStatus::Found(self.apps.len()),
+            [one] => EmulatorStatus::MissingFor(one.system.clone()),
+            many => EmulatorStatus::MissingForMany(many.len()),
+        }
+    }
+}
+
+impl EmulatorStatus {
+    pub fn tone(&self) -> Tone {
+        match self {
+            Self::Unknown => Tone::Waiting,
+            Self::Found(_) => Tone::Ready,
+            _ => Tone::Attention,
+        }
+    }
+}
+
+/// What the Box art row says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArtStatus {
+    /// There are no games to find art for, or they are still being found.
+    Waiting,
+    Offer,
+    Running(Option<u8>),
+    Failed,
+    /// The run ended without a cover for any game: names nobody knows, or
+    /// a source that had nothing to give just then.
+    NothingFound,
+    /// Games given metadata so far.
+    Done(u32),
+}
+
+/// How the last or current box art run stands.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ArtRun {
+    #[default]
+    None,
+    /// Core is busy with another job: an index run, or a metadata run that
+    /// is not this one, such as the one for installed apps' icons.
+    Blocked,
+    Running {
+        step: i32,
+        steps: i32,
+    },
+    Failed,
+    /// It ran to its end since Core started.
+    Finished,
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+pub struct ArtJob {
+    pub games: u32,
+    pub run: ArtRun,
+    pub scraped: u32,
+}
+
+pub fn art_status(job: &ArtJob) -> ArtStatus {
+    match job.run {
+        ArtRun::Running { step, steps } => ArtStatus::Running(percent(step, steps)),
+        _ if job.games == 0 => ArtStatus::Waiting,
+        ArtRun::Blocked => ArtStatus::Waiting,
+        ArtRun::Failed => ArtStatus::Failed,
+        _ if job.scraped > 0 => ArtStatus::Done(job.scraped),
+        ArtRun::Finished => ArtStatus::NothingFound,
+        ArtRun::None => ArtStatus::Offer,
+    }
+}
+
+impl ArtStatus {
+    pub fn tone(self) -> Tone {
+        match self {
+            Self::Waiting => Tone::Waiting,
+            Self::Offer | Self::NothingFound => Tone::Optional,
+            Self::Running(_) => Tone::Busy,
+            Self::Failed => Tone::Attention,
+            Self::Done(_) => Tone::Ready,
+        }
+    }
+}
+
+/// Playtime access: `was_on` remembers that it had been given, so losing it
+/// reads as a fault and never having given it does not.
+pub fn playtime_tone(granted: bool, was_on: bool) -> Tone {
+    match (granted, was_on) {
+        (true, _) => Tone::Ready,
+        (false, true) => Tone::Attention,
+        (false, false) => Tone::Optional,
+    }
+}
+
+pub fn home_tone(held: bool) -> Tone {
+    if held {
+        Tone::Ready
+    } else {
+        Tone::Optional
+    }
+}
+
+/// Whether anything on the page is wrong, which marks its row in Settings.
+/// A device that was never set up is not broken.
+pub fn needs_attention(tones: &[Tone]) -> bool {
+    tones.contains(&Tone::Attention)
+}
+
+/// Whether a start with no games opens on the page: the host has folders to
+/// give, and has said the user gave it none.
+pub fn opens_first(can_pick_folder: bool, no_folders: bool) -> bool {
+    can_pick_folder && no_folders
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const RA: &str = "https://retroarch.example/";
+
+    fn folder(name: &str, readable: bool) -> Folder {
+        Folder {
+            id: 1,
+            name: name.to_string(),
+            readable,
+        }
+    }
+
+    fn launcher<'a>(
+        system_id: &'a str,
+        app: &'a str,
+        available: bool,
+        detected: Option<bool>,
+    ) -> Launcher<'a> {
+        Launcher {
+            system_id,
+            app,
+            available,
+            detected,
+            download_url: Some(RA),
+        }
+    }
+
+    fn system<'a>(id: &'a str, name: &'a str, games: u32) -> System<'a> {
+        System { id, name, games }
+    }
+
+    #[test]
+    fn the_folder_row_leads_with_what_is_wrong() {
+        assert_eq!(folder_status(&[], 0, None), FolderStatus::None);
+        assert_eq!(folder_status(&[], 40, None), FolderStatus::Lost);
+        assert_eq!(
+            folder_status(&[], 40, Some(None)),
+            FolderStatus::Scanning(None),
+            "a removed folder's games are on their way out"
+        );
+        let roms = [folder("ROMs", true)];
+        assert_eq!(
+            folder_status(&roms, 40, None),
+            FolderStatus::One("ROMs".to_string())
+        );
+        assert_eq!(
+            folder_status(&roms, 0, Some(Some(42))),
+            FolderStatus::Scanning(Some(42))
+        );
+        let both = [folder("ROMs", true), folder("Card", false)];
+        assert_eq!(
+            folder_status(&both, 40, Some(None)),
+            FolderStatus::Unreadable("Card".to_string()),
+            "a missing card matters more than a running scan"
+        );
+        assert_eq!(folder_status(&both, 40, None).tone(), Tone::Attention);
+        assert_eq!(FolderStatus::None.tone(), Tone::Todo);
+    }
+
+    #[test]
+    fn percent_needs_a_total_and_stays_in_range() {
+        assert_eq!(percent(3, 0), None);
+        assert_eq!(percent(-1, 10), Some(0));
+        assert_eq!(percent(5, 10), Some(50));
+        assert_eq!(percent(20, 10), Some(100));
+    }
+
+    #[test]
+    fn an_installed_app_says_what_it_still_needs() {
+        let found = emulators(
+            &[
+                launcher("SNES", "RetroArch", true, None),
+                launcher("PSX", "DuckStation", true, Some(true)),
+                launcher("PS2", "ARMSX2", false, None),
+                launcher("PSP", "PPSSPP", false, Some(false)),
+            ],
+            &[
+                system("SNES", "Super Nintendo", 3),
+                system("PSX", "PlayStation", 2),
+            ],
+        );
+        let states: Vec<(&str, AppState)> = found
+            .apps
+            .iter()
+            .map(|a| (a.name.as_str(), a.state))
+            .collect();
+        assert_eq!(
+            states,
+            [
+                ("ARMSX2", AppState::NeedsSetup),
+                ("DuckStation", AppState::Ready),
+                ("RetroArch", AppState::NeedsScan),
+            ],
+            "PPSSPP is not installed"
+        );
+        assert_eq!(found.apps[1].systems, ["PlayStation"]);
+        assert_eq!(found.status(), EmulatorStatus::Finish("ARMSX2".to_string()));
+    }
+
+    #[test]
+    fn a_system_without_an_emulator_gets_the_closest_one() {
+        let launchers = [
+            launcher("PSP", "RetroArch", false, Some(false)),
+            launcher("Dreamcast", "RetroArch", false, Some(false)),
+            launcher("PSP", "PPSSPP", false, Some(false)),
+        ];
+        let library = [
+            system("PSP", "PSP", 118),
+            system("Dreamcast", "Dreamcast", 89),
+            system("SNES", "Super Nintendo", 0),
+        ];
+        let none = emulators(&launchers, &library);
+        assert_eq!(none.status(), EmulatorStatus::NoneFound);
+        let fixes: Vec<(&str, &Fix)> = none
+            .missing
+            .iter()
+            .map(|m| (m.system.as_str(), &m.fix))
+            .collect();
+        assert_eq!(
+            fixes[0],
+            (
+                "PSP",
+                &Fix::Install {
+                    app: "PPSSPP".to_string(),
+                    url: RA.to_string()
+                }
+            ),
+            "a standalone emulator before a RetroArch core"
+        );
+        assert!(matches!(fixes[1].1, Fix::Install { app, .. } if app == "RetroArch"));
+        assert_eq!(fixes.len(), 2, "a system without games is nobody's problem");
+
+        // RetroArch is there, scanned, and has no Dreamcast core.
+        let mut scanned = launchers.to_vec();
+        scanned.push(launcher("SNES", "RetroArch", true, Some(true)));
+        scanned.push(launcher("PSP", "PPSSPP", true, Some(true)));
+        let some = emulators(&scanned, &library);
+        assert_eq!(
+            some.missing,
+            [Missing {
+                system: "Dreamcast".to_string(),
+                games: 89,
+                fix: Fix::AddCore {
+                    app: "RetroArch".to_string()
+                },
+            }]
+        );
+        assert_eq!(
+            some.status(),
+            EmulatorStatus::MissingFor("Dreamcast".to_string())
+        );
+    }
+
+    #[test]
+    fn a_system_that_needs_no_emulator_is_not_missing_one() {
+        let music = Launcher {
+            system_id: "Audio",
+            app: "",
+            available: true,
+            detected: None,
+            download_url: None,
+        };
+        let found = emulators(
+            &[music, launcher("PSX", "DuckStation", true, Some(true))],
+            &[
+                system("Audio", "Audio", 233),
+                system("Unlisted", "Unlisted", 5),
+            ],
+        );
+        assert!(found.missing.is_empty());
+        assert_eq!(found.status(), EmulatorStatus::Found(1));
+        // A launcher of the user's own plays a system as well as any.
+        let custom = Launcher {
+            system_id: "PSX",
+            app: "",
+            available: true,
+            detected: None,
+            download_url: None,
+        };
+        let own = emulators(
+            &[custom, launcher("PSX", "DuckStation", false, Some(false))],
+            &[system("PSX", "PlayStation", 5)],
+        );
+        assert!(own.missing.is_empty());
+    }
+
+    #[test]
+    fn an_unscanned_core_is_not_called_missing() {
+        let found = emulators(
+            &[launcher("Dreamcast", "RetroArch", true, None)],
+            &[system("Dreamcast", "Dreamcast", 89)],
+        );
+        assert!(found.missing.is_empty());
+        assert_eq!(
+            found.status(),
+            EmulatorStatus::Finish("RetroArch".to_string())
+        );
+    }
+
+    #[test]
+    fn only_games_from_folders_count() {
+        let systems = [
+            system("SNES", "Super Nintendo", 4),
+            system("Android", "Android", 20),
+            system("Application", "Apps", 9),
+            system("Audio", "Audio", 200),
+            system("NES", "NES", 2),
+        ];
+        assert_eq!(folder_games(&systems), 6);
+    }
+
+    #[test]
+    fn box_art_waits_for_games_and_reports_its_run() {
+        let status = |games, run, scraped| {
+            art_status(&ArtJob {
+                games,
+                run,
+                scraped,
+            })
+        };
+        assert_eq!(status(0, ArtRun::None, 0), ArtStatus::Waiting);
+        assert_eq!(status(0, ArtRun::Finished, 3), ArtStatus::Waiting);
+        assert_eq!(status(10, ArtRun::Blocked, 0), ArtStatus::Waiting);
+        assert_eq!(status(10, ArtRun::None, 0), ArtStatus::Offer);
+        let running = ArtRun::Running { step: 1, steps: 4 };
+        assert_eq!(status(10, running, 3), ArtStatus::Running(Some(25)));
+        assert_eq!(status(10, ArtRun::Failed, 3), ArtStatus::Failed);
+        assert_eq!(status(10, ArtRun::None, 3), ArtStatus::Done(3));
+        assert_eq!(status(10, ArtRun::Finished, 3), ArtStatus::Done(3));
+        assert_eq!(status(10, ArtRun::Finished, 0), ArtStatus::NothingFound);
+    }
+
+    #[test]
+    fn only_a_fault_marks_the_page() {
+        assert_eq!(playtime_tone(false, false), Tone::Optional);
+        assert_eq!(playtime_tone(false, true), Tone::Attention);
+        assert_eq!(playtime_tone(true, false), Tone::Ready);
+        assert!(!needs_attention(&[
+            Tone::Todo,
+            Tone::Optional,
+            Tone::Waiting,
+            home_tone(false)
+        ]));
+        assert!(needs_attention(&[Tone::Ready, playtime_tone(false, true)]));
+    }
+
+    #[test]
+    fn only_a_host_with_a_picker_opens_on_the_page() {
+        assert!(opens_first(true, true));
+        assert!(!opens_first(true, false));
+        assert!(!opens_first(false, true));
+    }
+}

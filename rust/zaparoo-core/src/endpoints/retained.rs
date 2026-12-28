@@ -243,7 +243,8 @@ fields!(LauncherInfo {
     groups,
     available,
     availability_reason,
-    detected
+    detected,
+    download_url
 });
 fields!(LaunchersResult { launchers });
 

@@ -32,6 +32,12 @@ impl Model {
         true
     }
 
+    /// The user gave a folder back, so the next, lower count is not a loss.
+    pub fn removed(&mut self) {
+        self.saved = self.saved.saturating_sub(1);
+        self.state = State::Ready;
+    }
+
     /// Host snapshots are ordered within one window generation.
     pub fn update(&mut self, revision: u64, state: State, saved: u32) -> bool {
         if revision <= self.revision {
@@ -74,6 +80,21 @@ mod tests {
         assert!(model.begin());
         assert!(model.update(6, State::Saved, 2));
         assert_eq!(model.state, State::Saved, "acting on it clears it");
+    }
+
+    #[test]
+    fn a_folder_the_user_removed_is_not_reported_lost() {
+        let mut model = Model::default();
+        assert!(model.update(1, State::Ready, 2));
+        model.removed();
+        assert!(model.update(2, State::Ready, 1));
+        assert_eq!(model.state, State::Ready);
+        assert!(model.update(3, State::Ready, 0));
+        assert_eq!(
+            model.state,
+            State::Revoked,
+            "the next one was not asked for"
+        );
     }
 
     #[test]
