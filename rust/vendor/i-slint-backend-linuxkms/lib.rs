@@ -13,6 +13,7 @@ use std::os::fd::OwnedFd;
 
 #[cfg(target_os = "linux")]
 thread_local! {
+    /// Zaparoo: the window whose display is handed over and taken back.
     static WINDOW: std::cell::RefCell<std::rc::Weak<fullscreenwindowadapter::FullscreenWindowAdapter>> =
         const { std::cell::RefCell::new(std::rc::Weak::new()) };
 }
@@ -24,8 +25,8 @@ pub fn release_display() -> std::io::Result<()> {
     WINDOW.with(|window| window.borrow().upgrade()).map_or(Ok(()), |w| w.release_display())
 }
 
-/// Zaparoo: take the display back and repaint. An error means another process still holds it;
-/// try again shortly. Call it on the event loop's thread.
+/// Zaparoo: take the display back and repaint. It fails while another process holds the
+/// display, so try again shortly. Call it on the event loop's thread.
 #[cfg(target_os = "linux")]
 pub fn acquire_display() -> std::io::Result<()> {
     WINDOW.with(|window| window.borrow().upgrade()).map_or(Ok(()), |w| w.acquire_display())

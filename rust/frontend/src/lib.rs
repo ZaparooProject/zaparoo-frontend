@@ -892,8 +892,8 @@ fn run_application(
         DESKTOP_WINDOW_SIZE
     };
     let app = App::new()?;
-    // The display's own mode is known as soon as the window exists and never
-    // changes after, so no `viewport-changed` follows to correct a guess.
+    // The size drawn at is known as soon as the window exists and never changes
+    // after, so no `viewport-changed` follows to correct a guess.
     #[cfg(feature = "kms")]
     let ui_framebuffer_size = match app.window().size() {
         size if size.width > 0 && size.height > 0 && !crt => (size.width, size.height),
@@ -1849,7 +1849,7 @@ fn bind_controller_report(ctx: &Arc<Ctx>, app: &App) {
     #[cfg(feature = "gamepad")]
     {
         let reader_started = gamepad::spawn(ctx, app, started);
-        tracing::debug!(started = reader_started, "desktop gamepad reader");
+        tracing::debug!(started = reader_started, "gamepad reader");
     }
     let mut rx = zaparoo_core::controller_report::subscribe();
     // Subscribe before reading the seed so concurrent producer updates stay

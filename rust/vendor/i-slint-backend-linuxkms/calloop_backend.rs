@@ -219,6 +219,7 @@ impl i_slint_core::platform::Platform for Backend {
         let adapter = FullscreenWindowAdapter::new(renderer, rotation)?;
 
         *self.window.borrow_mut() = Some(adapter.clone());
+        // Zaparoo
         crate::WINDOW.with(|window| *window.borrow_mut() = Rc::downgrade(&adapter));
 
         Ok(adapter)

@@ -35,8 +35,8 @@ required-features = ["snapshot"]
 [features]
 # Desktop dev build: winit backend, windowed. MiSTer build: custom
 # slint::platform with the software renderer and its own presenters
-# (fb0, DDR, vblank latch). Exactly one of desktop, kms, and mister must
-# be enabled.
+# (fb0, DDR, vblank latch). Exactly one of desktop, kms, mister,
+# and hosted must be enabled.
 default = ["desktop"]
 # Hosts supply their own Slint backend, paths, logging, and platform lifecycle.
 hosted = ["slint/std", "dep:i-slint-core"]

@@ -58,11 +58,16 @@ fn mode_rank(
     )
 }
 
+/// Zaparoo: the lowest height `ZAPAROO_KMS_MAX_RENDER_HEIGHT` can ask for.
+const MIN_RENDER_HEIGHT: u32 = 240;
+
 /// Zaparoo: the size to draw at for a display of the given size. `limit` caps the height; the
-/// display hardware scales the picture up to the mode.
+/// display hardware scales the picture up to the mode. Both sides come out even.
 fn render_size((width, height): (u32, u32), limit: Option<u32>) -> (u32, u32) {
     match limit {
-        Some(limit) if limit > 0 && limit < height => ((width * limit / height) & !1, limit),
+        Some(limit) if (MIN_RENDER_HEIGHT..height).contains(&limit) => {
+            ((width * limit / height) & !1, limit & !1)
+        }
         _ => (width, height),
     }
 }
@@ -338,15 +343,15 @@ impl DrmOutput {
         )
     }
 
-    /// Zaparoo: let another process drive the display. The last frame stays up until it does.
+    /// Zaparoo: let another process drive the display.
     pub fn release(&self) -> std::io::Result<()> {
         self.wait_for_page_flip();
-        self.drm_device.release_master_lock()?;
+        let released = self.drm_device.release_master_lock();
         // Whoever takes the display changes its mode, so the next frame has to set it again
         // instead of flipping from this one.
         self.last_buffer.set(None);
         *self.page_flip_state.borrow_mut() = PageFlipState::NoFrameBufferPosted;
-        Ok(())
+        released
     }
 
     /// Zaparoo: take the display back. Fails while another process still holds it.
@@ -563,6 +568,8 @@ mod tests {
         assert_eq!(render_size((1920, 1080), Some(720)), (1280, 720));
         assert_eq!(render_size((1920, 1080), None), (1920, 1080));
         assert_eq!(render_size((1920, 1080), Some(0)), (1920, 1080));
+        assert_eq!(render_size((1920, 1080), Some(1)), (1920, 1080), "too small to be meant");
+        assert_eq!(render_size((1920, 1080), Some(541)), (960, 540));
         assert_eq!(render_size((640, 480), Some(720)), (640, 480));
     }
 }

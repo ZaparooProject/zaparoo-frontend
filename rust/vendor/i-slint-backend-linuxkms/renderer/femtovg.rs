@@ -207,6 +207,7 @@ impl crate::fullscreenwindowadapter::FullscreenRenderer for FemtoVGRendererAdapt
     fn size(&self) -> i_slint_core::api::PhysicalSize {
         self.size
     }
+    // Zaparoo
     fn release_display(&self) -> std::io::Result<()> {
         self.gbm_display.drm_output.release()
     }

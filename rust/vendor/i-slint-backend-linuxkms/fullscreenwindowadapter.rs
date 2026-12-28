@@ -43,6 +43,7 @@ pub struct FullscreenWindowAdapter {
     window: i_slint_core::api::Window,
     renderer: Box<dyn FullscreenRenderer>,
     redraw_requested: Cell<bool>,
+    /// Zaparoo: another process may be drawing, so nothing is drawn here.
     display_released: Cell<bool>,
     rotation: RenderingRotation,
     loop_signal: RefCell<Option<calloop::LoopSignal>>,
@@ -127,13 +128,14 @@ impl FullscreenWindowAdapter {
     }
 
     /// Zaparoo: hand the display to another process and draw nothing until
-    /// [`Self::acquire_display`]. Everything else in the event loop carries on.
+    /// [`Self::acquire_display`], even if handing it over fails: that happens when the other
+    /// process already has it, and drawing then would end the event loop. Everything else in the
+    /// event loop carries on.
     pub fn release_display(&self) -> std::io::Result<()> {
-        if !self.display_released.get() {
-            self.renderer.release_display()?;
-            self.display_released.set(true);
+        if self.display_released.replace(true) {
+            return Ok(());
         }
-        Ok(())
+        self.renderer.release_display()
     }
 
     /// Zaparoo: take the display back and repaint. Fails, and stays released, while another
