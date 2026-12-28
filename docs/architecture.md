@@ -246,12 +246,14 @@ crate still owns all UI, navigation and input semantics.
 - A host with a folder picker gets **Set up Zaparoo**, the first row of
   Settings > Library, for the folders, emulators, box art, playtime access
   and home screen of a device whose platform grants each one. A start with
-  nothing indexed opens on it instead of the index prompt, once the host
-  has said through `folder_list` that it holds no folder. `folder_list`
+  no folder and no games from one opens on it instead of the index prompt,
+  once the host has said through `folder_list` what it holds. `folder_list`
   gives each folder's name, whether it opens right now (a card may be out)
   and a number of the host's choosing; `configure_folder_removal` gets that
-  number back. A saved or removed folder starts an index run by itself, or
-  after the job Core is busy with. `configure_home_screen` and
+  number back. A saved or removed folder starts one index run by itself, or
+  once Core is free, reachable and the device unlocked; that it is owed is
+  saved, so a restart does not forget it. A folder chosen again takes the
+  old one's place. `configure_home_screen` and
   `home_screen_status` offer the platform's home app role the same way as
   playtime access. Emulators come from Core's launcher list: one with a
   `downloadUrl` is an app the user installs, and a system with games and

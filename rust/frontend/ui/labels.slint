@@ -540,7 +540,8 @@ export global DialogLabels {
         if (kind == DialogKind.setup-folder) { return @tr("Where are your games?"); }
         if (kind == DialogKind.setup-playtime) { return @tr("Track your playtime?"); }
         if (kind == DialogKind.setup-manage-folder) { return detail; }
-        if (kind == DialogKind.setup-get-app || kind == DialogKind.setup-add-core) { return @tr("{} needs an emulator", detail); }
+        if (kind == DialogKind.setup-get-app) { return @tr("{} needs an emulator", detail); }
+        if (kind == DialogKind.setup-add-core) { return @tr("{} needs a core", detail); }
         if (kind == DialogKind.unlink-online) { return @tr("Unlink Online account?"); }
         if (kind == DialogKind.ra-log-out) { return @tr("Log out of RetroAchievements?"); }
         if (kind == DialogKind.restore-online-backup) { return @tr("Restore this backup?"); }
@@ -675,6 +676,7 @@ export global DialogLabels {
         if (kind == ErrorKind.config-file) { return @tr("Config file not loaded"); }
         if (kind == ErrorKind.kiosk-refused) { return @tr("Not allowed"); }
         if (kind == ErrorKind.open-page) { return @tr("Page not opened"); }
+        if (kind == ErrorKind.folder-remove) { return @tr("Folder not removed"); }
         return @tr("Action failed");
     }
 
@@ -767,6 +769,7 @@ export global DialogLabels {
         if (kind == ErrorKind.local-backup) { return @tr("Could not delete this backup. Check Zaparoo Core and try again."); }
         // `context` is the path of the file that did not load.
         if (kind == ErrorKind.config-file) { return @tr("{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart.", context); }
+        if (kind == ErrorKind.folder-remove) { return @tr("Could not remove this folder. Try again."); }
         // `context` is the page's address.
         if (kind == ErrorKind.open-page) { return @tr("Could not open a web browser. The page is {}", context); }
         return @tr("The action could not be completed. Check Zaparoo Core and try again.");

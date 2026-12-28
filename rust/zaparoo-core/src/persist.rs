@@ -668,6 +668,10 @@ pub struct SettingsState {
     /// saying; turning the offer down clears it.
     #[serde(default)]
     pub playtime_was_on: bool,
+    /// The user changed the game folders and the index run for it has not
+    /// started yet.
+    #[serde(default)]
+    pub folder_scan_owed: bool,
     /// Games with box art, after the last run of the setup page's own
     /// source.
     #[serde(default)]
@@ -865,6 +869,7 @@ impl Default for SettingsState {
             language: String::new(),
             playtime_was_on: false,
             box_art_games: 0,
+            folder_scan_owed: false,
             clock_format: default_clock_format(),
             interface_profile: default_interface_profile(),
             orientation: default_orientation(),
@@ -1525,6 +1530,7 @@ mod tests {
                 language: "it_IT".into(),
                 playtime_was_on: true,
                 box_art_games: 12,
+                folder_scan_owed: true,
                 clock_format: "24h".into(),
                 interface_profile: "handheld".into(),
                 orientation: "cw".into(),

@@ -190,7 +190,7 @@ impl Input {
         self.app.upgrade_in_event_loop(move |app| {
             ctx.playtime_access.set_granted(granted);
             if granted {
-                crate::device_setup::remember_playtime(&ctx, &app, true);
+                crate::device_setup::remember_playtime(&ctx, true);
             }
             crate::settings::refresh(&ctx, &app);
         })
@@ -252,15 +252,11 @@ impl Input {
     ) -> Result<(), slint::EventLoopError> {
         let ctx = self.ctx.clone();
         self.app.upgrade_in_event_loop(move |app| {
-            // A host repeats its last state on every resume; a folder is
-            // new only when the state was another before.
-            let known = ctx.folders.status().0 == crate::ActionStatus::FolderSaved;
-            if ctx.folders.update(revision, state, saved) {
-                if state == FolderPickerState::Saved && !known {
-                    crate::device_setup::folder_saved(&ctx, &app);
-                }
-                crate::settings::refresh(&ctx, &app);
-            }
+            let Some(reported) = ctx.folders.update(revision, state, saved) else {
+                return;
+            };
+            crate::device_setup::folder_reported(&ctx, &app, reported);
+            crate::settings::refresh(&ctx, &app);
         })
     }
 
@@ -575,3 +571,7 @@ mod tests {
         assert!(!take_trimmed(), "nothing was dropped without a cache");
     }
 }
+
+#[cfg(test)]
+#[path = "host_folder_tests.rs"]
+mod folder_tests;

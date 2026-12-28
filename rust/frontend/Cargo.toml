@@ -132,6 +132,11 @@ serde_json.workspace = true
 # is a small TOML path list (see src/hub_covers.rs).
 toml.workspace = true
 
+[dev-dependencies]
+# The Core the setup page and folder picker tests talk to.
+futures-util.workspace = true
+tokio-tungstenite.workspace = true
+
 [build-dependencies]
 slint-build = "=1.18.0"
 # Compresses LICENSE.txt for the Credits screen; the same crate (already

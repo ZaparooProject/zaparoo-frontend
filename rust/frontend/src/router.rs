@@ -639,10 +639,6 @@ pub(crate) fn open_quit_confirm(app: &App) {
     );
 }
 
-/// Advance the sequential startup chain: commercial notice ->
-/// core-version warning -> first-run index gate. Re-entered from each
-/// dialog's close and from the catalog/version fetch completions, so
-/// the modals never stack.
 /// A start with nothing indexed: the prompt to index, or, on a host that has
 /// folders to give and gave none, the page that sets the device up.
 pub(crate) fn open_first_run(ctx: &Ctx, app: &App) {
@@ -650,7 +646,18 @@ pub(crate) fn open_first_run(ctx: &Ctx, app: &App) {
     if ctx.folders.available() && !ctx.folders.known() {
         return;
     }
+    // A start restored onto the page is already where it should be, and a
+    // folder just added there is indexed without asking.
+    if crate::device_setup::on_screen(app) || crate::device_setup::scan_owed(ctx) {
+        lock(&ctx.shared).first_run_shown = true;
+        return;
+    }
     if crate::device_setup::opens_first(ctx) {
+        // Never under a menu; closing one asks again.
+        if crate::input::modal_open(app) {
+            crate::device_setup::ask_again(ctx, app);
+            return;
+        }
         if app.global::<crate::Shell>().get_active_screen() == crate::Screen::Hub {
             lock(&ctx.shared).first_run_shown = true;
             crate::settings::enter_page_from_hub(ctx, app, crate::SettingsPage::DeviceSetup);
@@ -668,6 +675,10 @@ pub(crate) fn open_first_run(ctx: &Ctx, app: &App) {
     );
 }
 
+/// Advance the sequential startup chain: commercial notice ->
+/// core-version warning -> first-run index gate. Re-entered from each
+/// dialog's close and from the catalog/version fetch completions, so
+/// the modals never stack.
 pub fn maybe_open_startup_notices(ctx: &Ctx, app: &App) {
     // A notice waits for the restored screen: it never opens over the
     // cold-start curtain.
@@ -734,7 +745,7 @@ pub fn maybe_open_startup_notices(ctx: &Ctx, app: &App) {
     // setup gate, including after MiSTer's wrapper relaunches the frontend.
     let media = media_state(ctx);
     let busy = media.indexing || media.optimizing || media.scraping;
-    if busy {
+    if busy && !crate::device_setup::may_open_first(ctx) {
         lock(&ctx.shared).first_run_shown = true;
     }
     // Installed apps are indexed without a folder and leave a device with
@@ -1007,9 +1018,12 @@ fn dialog_cancel(ctx: &Ctx, app: &App, kind: DialogKind) {
 pub fn refresh_startup_notices(ctx: &Ctx, app: &App) {
     let media = media_state(ctx);
     let busy = media.indexing || media.optimizing || media.scraping;
+    // A run says the prompt to index is not needed. It does not give a
+    // device without a folder one.
+    let running = busy && !crate::device_setup::may_open_first(ctx);
     let indexed = {
         let mut shared = lock(&ctx.shared);
-        if busy {
+        if running {
             shared.first_run_shown = true;
         }
         zaparoo_core::systems_catalog::indexed_count(&shared.systems)

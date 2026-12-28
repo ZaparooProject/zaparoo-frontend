@@ -1464,6 +1464,7 @@ version = "2.3.0"
 dependencies = [
  "base64",
  "fontique",
+ "futures-util",
  "gilrs",
  "hayro",
  "i-slint-core",
@@ -1481,6 +1482,7 @@ dependencies = [
  "slint-build",
  "time",
  "tokio",
+ "tokio-tungstenite",
  "toml",
  "tracing",
  "tracing-subscriber",

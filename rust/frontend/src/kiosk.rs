@@ -199,6 +199,8 @@ fn changed(ctx: &Ctx, app: &App, before: Kiosk) {
     if kiosk.locked() && !before.locked() {
         enforce(ctx, app);
     }
+    // A folder changed while locked still has its games to look for.
+    crate::device_setup::scan_if_owed(ctx, app);
 }
 
 /// The device is locked: close what was open over the screen, and leave

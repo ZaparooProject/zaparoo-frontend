@@ -480,7 +480,7 @@ export global SettingsLabels {
         return "";
     }
     public pure function description(id: string) -> string {
-        if (id == "pageDeviceSetup") { return @tr("Game folder, emulators, box art and playtime."); }
+        if (id == "pageDeviceSetup") { return @tr("Game folder, emulators, box art, playtime and home screen."); }
         if (id == "pageSetupFolders") { return @tr("The folders Zaparoo finds games in."); }
         if (id == "pageSetupEmulators") { return @tr("The apps that play your games."); }
         if (id == "setupArt") { return @tr("Downloads covers from the internet, looked up by file name."); }
@@ -488,7 +488,7 @@ export global SettingsLabels {
         if (id == "setupHome") { return @tr("You can go back to your old home screen at any time."); }
         if (id == "setupDone") { return @tr("Change any of this later in Settings > Library."); }
         if (id == "setupFolder") { return @tr("Choose it again, or remove it."); }
-        if (id == "setupMissing") { return @tr("Shows how to get an emulator for this system."); }
+        if (id == "setupMissing") { return @tr("Shows what this system needs to play."); }
         if (id == "addGameFolder") { return @tr("Choose the folder that holds a folder for each system."); }
         if (id == "detectLaunchers") { return @tr("Scans a folder you choose for launchers already installed."); }
         if (id == "playtimeAccess") { return @tr("Allows exact game time in system settings. Optional."); }
@@ -975,9 +975,10 @@ export global SettingsLabels {
     public pure function setup-text(row: SettingsRow) -> string {
         if (row.id == "pageDeviceSetup") { return @tr("Something needs attention"); }
         if (row.id == "pageSetupFolders") {
-            if (row.value == "lost") { return @tr("Zaparoo lost access to your game folder"); }
+            if (row.value == "lost") { return @tr("Zaparoo lost access to a game folder"); }
             if (row.value == "unreadable") { return @tr("Can't open {}. Is the SD card in?", row.value-name); }
             if (row.value == "scanning") { return @tr("Finding games"); }
+            if (row.value == "unknown") { return @tr("Checking this device"); }
             if (row.value == "denied") { return self.action-status(ActionStatus.folder-denied, ""); }
             if (row.value == "failed") { return self.action-status(ActionStatus.folder-failed, ""); }
             if (row.value == "one") { return @tr("{0} · {1} game" | "{0} · {1} games" % row.number, row.value-name, row.status-count); }
@@ -987,13 +988,15 @@ export global SettingsLabels {
         if (row.id == "pageSetupEmulators") {
             if (row.value == "none") { return @tr("None found on this device"); }
             if (row.value == "finish") { return @tr("{} needs one more step", row.value-name); }
+            if (row.value == "missingCore") { return @tr("{} needs a core", row.value-name); }
             if (row.value == "missingOne") { return @tr("{} has no emulator", row.value-name); }
-            if (row.value == "missingMany") { return @tr("{n} system has no emulator" | "{n} systems have no emulator" % row.item); }
+            if (row.value == "missingMany") { return @tr("{n} system can't be played yet" | "{n} systems can't be played yet" % row.item); }
             if (row.value == "found") { return @tr("{n} found on this device" | "{n} found on this device" % row.item); }
             return @tr("Checking this device");
         }
         if (row.id == "setupArt") {
             if (row.value == "waiting") { return @tr("Ready once your games are found"); }
+            if (row.value == "blocked") { return @tr("Waiting for another update to finish"); }
             if (row.value == "running") { return @tr("Downloading covers"); }
             if (row.value == "failed") { return @tr("The download stopped. Try again."); }
             if (row.value == "nothing") { return @tr("No covers found. Try again later."); }
@@ -1028,7 +1031,8 @@ export global SettingsLabels {
         if (row.tone == SetupTone.busy) { return row.cells > 0 ? @tr("{}%", row.lit) : @tr("In progress"); }
         if (row.tone == SetupTone.optional) { return @tr("Optional"); }
         if (row.tone == SetupTone.attention) {
-            if (row.id == "setupMissing") { return ""; }
+            // The rest of what an app needs is done in the app itself.
+            if (row.id == "setupMissing" || (row.id == "setupApp" && row.value == "setup")) { return ""; }
             return @tr("Fix");
         }
         if (row.tone == SetupTone.ready) {

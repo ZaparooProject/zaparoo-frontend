@@ -43,7 +43,10 @@ pub struct Folder {
 pub enum FolderStatus {
     /// Nothing chosen yet.
     None,
-    /// Folders were chosen before and the host has none now.
+    /// The host has not said yet.
+    Unknown,
+    /// The host held a folder, or games came from one, and it is gone
+    /// without the user having removed it.
     Lost,
     /// This one cannot be opened.
     Unreadable(String),
@@ -54,30 +57,46 @@ pub enum FolderStatus {
     Many(usize),
 }
 
-pub fn folder_status(folders: &[Folder], games: u32, scanning: Option<Option<u8>>) -> FolderStatus {
-    if folders.is_empty() {
-        return match scanning {
-            // The run that clears out the last folder's games.
-            Some(percent) if games > 0 => FolderStatus::Scanning(percent),
-            _ if games > 0 => FolderStatus::Lost,
-            _ => FolderStatus::None,
-        };
-    }
+/// What `folder_status` goes by.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct FolderFacts<'a> {
+    /// `None` until the host has said what it holds.
+    pub folders: Option<&'a [Folder]>,
+    /// Games that came out of folders.
+    pub games: u32,
+    /// An index run is going, and how far it is when Core knows.
+    pub scanning: Option<Option<u8>>,
+    /// The user changed the folders and that run has yet to start.
+    pub scan_owed: bool,
+    /// The host lost a folder the user did not remove.
+    pub revoked: bool,
+}
+
+pub fn folder_status(facts: &FolderFacts<'_>) -> FolderStatus {
+    let Some(folders) = facts.folders else {
+        return FolderStatus::Unknown;
+    };
     if let Some(folder) = folders.iter().find(|folder| !folder.readable) {
         return FolderStatus::Unreadable(folder.name.clone());
     }
-    if let Some(percent) = scanning {
-        return FolderStatus::Scanning(percent);
+    if facts.revoked {
+        return FolderStatus::Lost;
     }
-    match folders {
-        [only] => FolderStatus::One(only.name.clone()),
-        many => FolderStatus::Many(many.len()),
+    match (folders, facts.scanning) {
+        ([], Some(percent)) if facts.games > 0 => FolderStatus::Scanning(percent),
+        // The games still listed go with the run that is owed.
+        ([], None) if facts.games > 0 && !facts.scan_owed => FolderStatus::Lost,
+        ([], _) => FolderStatus::None,
+        (_, Some(percent)) => FolderStatus::Scanning(percent),
+        ([only], None) => FolderStatus::One(only.name.clone()),
+        (many, None) => FolderStatus::Many(many.len()),
     }
 }
 
 impl FolderStatus {
     pub fn tone(&self) -> Tone {
         match self {
+            Self::Unknown => Tone::Waiting,
             Self::None => Tone::Todo,
             Self::Lost | Self::Unreadable(_) => Tone::Attention,
             Self::Scanning(_) => Tone::Busy,
@@ -237,8 +256,11 @@ pub fn emulators(launchers: &[Launcher<'_>], systems: &[System<'_>]) -> Emulator
                 (!app.iter().any(|l| l.installed()), app.len(), l.app)
             });
             let best = offers.first()?;
-            // Installed but not set up says so on its own row.
-            best.detected?;
+            // Installed but not set up says so on its own row, and so does
+            // one whose cores nobody has looked for.
+            if best.detected != Some(false) {
+                return None;
+            }
             let app = best.app.to_string();
             let fix = if by_app[best.app].iter().any(|l| l.installed()) {
                 Fix::AddCore { app }
@@ -263,11 +285,18 @@ pub fn emulators(launchers: &[Launcher<'_>], systems: &[System<'_>]) -> Emulator
 pub enum EmulatorStatus {
     /// Core has not listed its launchers yet.
     Unknown,
-    NoneFound,
+    /// No emulator is installed; `needed` when that leaves games unplayable.
+    NoneFound {
+        needed: bool,
+    },
     /// This app has one more step.
     Finish(String),
-    /// This system has nothing to play it.
-    MissingFor(String),
+    /// This system has nothing to play it: no emulator, or, with `core`,
+    /// one that lacks the part for it.
+    MissingFor {
+        system: String,
+        core: bool,
+    },
     MissingForMany(usize),
     /// How many are ready.
     Found(usize),
@@ -276,14 +305,19 @@ pub enum EmulatorStatus {
 impl Emulators {
     pub fn status(&self) -> EmulatorStatus {
         if self.apps.is_empty() {
-            return EmulatorStatus::NoneFound;
+            return EmulatorStatus::NoneFound {
+                needed: !self.missing.is_empty(),
+            };
         }
         if let Some(app) = self.apps.iter().find(|a| a.state != AppState::Ready) {
             return EmulatorStatus::Finish(app.name.clone());
         }
         match self.missing.as_slice() {
             [] => EmulatorStatus::Found(self.apps.len()),
-            [one] => EmulatorStatus::MissingFor(one.system.clone()),
+            [one] => EmulatorStatus::MissingFor {
+                system: one.system.clone(),
+                core: matches!(one.fix, Fix::AddCore { .. }),
+            },
             many => EmulatorStatus::MissingForMany(many.len()),
         }
     }
@@ -293,6 +327,7 @@ impl EmulatorStatus {
     pub fn tone(&self) -> Tone {
         match self {
             Self::Unknown => Tone::Waiting,
+            Self::NoneFound { needed: false } => Tone::Todo,
             Self::Found(_) => Tone::Ready,
             _ => Tone::Attention,
         }
@@ -302,8 +337,10 @@ impl EmulatorStatus {
 /// What the Box art row says.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ArtStatus {
-    /// There are no games to find art for, or they are still being found.
+    /// There are no games to find art for.
     Waiting,
+    /// There are, and Core is busy with another job.
+    Blocked,
     Offer,
     Running(Option<u8>),
     Failed,
@@ -342,7 +379,7 @@ pub fn art_status(job: &ArtJob) -> ArtStatus {
     match job.run {
         ArtRun::Running { step, steps } => ArtStatus::Running(percent(step, steps)),
         _ if job.games == 0 => ArtStatus::Waiting,
-        ArtRun::Blocked => ArtStatus::Waiting,
+        ArtRun::Blocked => ArtStatus::Blocked,
         ArtRun::Failed => ArtStatus::Failed,
         _ if job.scraped > 0 => ArtStatus::Done(job.scraped),
         ArtRun::Finished => ArtStatus::NothingFound,
@@ -353,7 +390,7 @@ pub fn art_status(job: &ArtJob) -> ArtStatus {
 impl ArtStatus {
     pub fn tone(self) -> Tone {
         match self {
-            Self::Waiting => Tone::Waiting,
+            Self::Waiting | Self::Blocked => Tone::Waiting,
             Self::Offer | Self::NothingFound => Tone::Optional,
             Self::Running(_) => Tone::Busy,
             Self::Failed => Tone::Attention,
@@ -427,30 +464,100 @@ mod tests {
 
     #[test]
     fn the_folder_row_leads_with_what_is_wrong() {
-        assert_eq!(folder_status(&[], 0, None), FolderStatus::None);
-        assert_eq!(folder_status(&[], 40, None), FolderStatus::Lost);
+        let status = |folders: &[Folder], games, scanning| {
+            folder_status(&FolderFacts {
+                folders: Some(folders),
+                games,
+                scanning,
+                ..FolderFacts::default()
+            })
+        };
+        assert_eq!(status(&[], 0, None), FolderStatus::None);
+        assert_eq!(status(&[], 40, None), FolderStatus::Lost);
         assert_eq!(
-            folder_status(&[], 40, Some(None)),
+            status(&[], 40, Some(None)),
             FolderStatus::Scanning(None),
             "a removed folder's games are on their way out"
         );
         let roms = [folder("ROMs", true)];
         assert_eq!(
-            folder_status(&roms, 40, None),
+            status(&roms, 40, None),
             FolderStatus::One("ROMs".to_string())
         );
         assert_eq!(
-            folder_status(&roms, 0, Some(Some(42))),
+            status(&roms, 0, Some(Some(42))),
             FolderStatus::Scanning(Some(42))
         );
         let both = [folder("ROMs", true), folder("Card", false)];
         assert_eq!(
-            folder_status(&both, 40, Some(None)),
+            status(&both, 40, Some(None)),
             FolderStatus::Unreadable("Card".to_string()),
             "a missing card matters more than a running scan"
         );
-        assert_eq!(folder_status(&both, 40, None).tone(), Tone::Attention);
+        assert_eq!(status(&both, 40, None).tone(), Tone::Attention);
         assert_eq!(FolderStatus::None.tone(), Tone::Todo);
+    }
+
+    #[test]
+    fn only_access_the_user_did_not_give_up_is_lost() {
+        let roms = [folder("ROMs", true)];
+        let facts = FolderFacts {
+            folders: Some(&[]),
+            games: 40,
+            ..FolderFacts::default()
+        };
+        assert_eq!(
+            folder_status(&FolderFacts {
+                scan_owed: true,
+                ..facts
+            }),
+            FolderStatus::None,
+            "the user removed it"
+        );
+        assert_eq!(
+            folder_status(&FolderFacts {
+                folders: None,
+                ..facts
+            }),
+            FolderStatus::Unknown,
+            "the host has not answered"
+        );
+        assert_eq!(FolderStatus::Unknown.tone(), Tone::Waiting);
+        assert_eq!(
+            folder_status(&FolderFacts {
+                folders: Some(&roms),
+                revoked: true,
+                ..facts
+            }),
+            FolderStatus::Lost,
+            "one of two is gone"
+        );
+    }
+
+    #[test]
+    fn a_core_that_is_there_is_not_offered_again() {
+        // RetroArch has the core and lost its storage access.
+        let found = emulators(
+            &[launcher("SNES", "RetroArch", false, Some(true))],
+            &[system("SNES", "Super Nintendo", 3)],
+        );
+        assert_eq!(found.apps[0].state, AppState::NeedsSetup);
+        assert_eq!(found.missing, []);
+    }
+
+    #[test]
+    fn a_library_that_plays_needs_no_attention() {
+        let own = Launcher {
+            download_url: None,
+            ..launcher("PSX", "", true, None)
+        };
+        let found = emulators(
+            &[own, launcher("PSX", "DuckStation", false, Some(false))],
+            &[system("PSX", "PlayStation", 5)],
+        );
+        assert_eq!(found.missing, []);
+        assert_eq!(found.status(), EmulatorStatus::NoneFound { needed: false });
+        assert_eq!(found.status().tone(), Tone::Todo);
     }
 
     #[test]
@@ -506,7 +613,8 @@ mod tests {
             system("SNES", "Super Nintendo", 0),
         ];
         let none = emulators(&launchers, &library);
-        assert_eq!(none.status(), EmulatorStatus::NoneFound);
+        assert_eq!(none.status(), EmulatorStatus::NoneFound { needed: true });
+        assert_eq!(none.status().tone(), Tone::Attention);
         let fixes: Vec<(&str, &Fix)> = none
             .missing
             .iter()
@@ -543,7 +651,10 @@ mod tests {
         );
         assert_eq!(
             some.status(),
-            EmulatorStatus::MissingFor("Dreamcast".to_string())
+            EmulatorStatus::MissingFor {
+                system: "Dreamcast".to_string(),
+                core: true,
+            }
         );
     }
 
@@ -616,7 +727,7 @@ mod tests {
         };
         assert_eq!(status(0, ArtRun::None, 0), ArtStatus::Waiting);
         assert_eq!(status(0, ArtRun::Finished, 3), ArtStatus::Waiting);
-        assert_eq!(status(10, ArtRun::Blocked, 0), ArtStatus::Waiting);
+        assert_eq!(status(10, ArtRun::Blocked, 0), ArtStatus::Blocked);
         assert_eq!(status(10, ArtRun::None, 0), ArtStatus::Offer);
         let running = ArtRun::Running { step: 1, steps: 4 };
         assert_eq!(status(10, running, 3), ArtStatus::Running(Some(25)));

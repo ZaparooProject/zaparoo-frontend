@@ -20,7 +20,22 @@ struct Data {
     remove: Option<Remove>,
     /// `None` until the host has said what it holds.
     folders: Option<Vec<Folder>>,
+    /// The host's own last state, which it repeats on every resume;
+    /// `rules` also holds what happened here since.
+    #[cfg(any(feature = "hosted", all(test, feature = "mister")))]
+    reported: Option<State>,
     rules: Rules,
+}
+
+/// What a host's status says has just happened.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg(any(feature = "hosted", all(test, feature = "mister")))]
+pub enum Reported {
+    NewFolder,
+    /// The picker closed without one.
+    NoFolder,
+    /// Nothing new.
+    Nothing,
 }
 
 #[derive(Default, Clone)]
@@ -49,8 +64,17 @@ impl Model {
     }
 
     #[cfg(any(feature = "hosted", all(test, feature = "mister")))]
-    pub fn update(&self, revision: u64, state: State, saved: u32) -> bool {
-        lock(&self.0).rules.update(revision, state, saved)
+    pub fn update(&self, revision: u64, state: State, saved: u32) -> Option<Reported> {
+        let mut data = lock(&self.0);
+        if !data.rules.update(revision, state, saved) {
+            return None;
+        }
+        let repeated = data.reported.replace(state) == Some(state);
+        Some(match state {
+            State::Saved if !repeated => Reported::NewFolder,
+            State::Cancelled | State::Denied | State::Failed => Reported::NoFolder,
+            _ => Reported::Nothing,
+        })
     }
 
     #[cfg(any(feature = "hosted", all(test, feature = "mister")))]
@@ -61,6 +85,11 @@ impl Model {
     #[cfg(any(feature = "hosted", all(test, feature = "mister")))]
     pub fn set_folders(&self, folders: Vec<Folder>) {
         lock(&self.0).folders = Some(folders);
+    }
+
+    /// The folders, or `None` until the host has said.
+    pub fn listed(&self) -> Option<Vec<Folder>> {
+        lock(&self.0).folders.clone()
     }
 
     pub fn folders(&self) -> Vec<Folder> {
@@ -96,7 +125,6 @@ impl Model {
         gone
     }
 
-    #[cfg(feature = "hosted")]
     pub fn revoked(&self) -> bool {
         lock(&self.0).rules.state == State::Revoked
     }

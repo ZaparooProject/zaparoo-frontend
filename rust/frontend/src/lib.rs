@@ -38,6 +38,12 @@ mod display;
 mod drs;
 #[cfg(feature = "mister")]
 mod dual_head;
+#[cfg(all(test, any(feature = "mister", feature = "hosted")))]
+#[cfg_attr(
+    not(feature = "mister"),
+    allow(dead_code, reason = "the host tests use only part of it")
+)]
+mod fake_core;
 mod file_browser;
 mod folder_motion;
 mod folder_picker;

@@ -621,10 +621,12 @@ fn folder_setting_dispatches_host_once_until_completion() {
     );
     assert!(ctx
         .folders
-        .update(1, zaparoo_app::folder_picker::State::Cancelled, 2));
-    assert!(!ctx
+        .update(1, zaparoo_app::folder_picker::State::Cancelled, 2)
+        .is_some());
+    assert!(ctx
         .folders
-        .update(1, zaparoo_app::folder_picker::State::Failed, 0));
+        .update(1, zaparoo_app::folder_picker::State::Failed, 0)
+        .is_none());
     add();
     assert_eq!(requests.load(Ordering::SeqCst), 2);
 }
@@ -16486,3 +16488,5 @@ fn a_lock_under_a_core_question_closes_the_panel_after_it() {
     assert!(!overlays.get_dialog_open());
     assert!(!overlays.get_online_open());
 }
+
+mod device_setup;
