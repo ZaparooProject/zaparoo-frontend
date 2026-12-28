@@ -504,7 +504,7 @@ fn type_key(ctx: &Ctx, app: &App, owner: TextOwner, key: &str) -> bool {
 /// knowable: the help bar's glyphs and whether the swap settings apply
 /// both depend on which device is driving. `[input.keyboard]` does not
 /// enter into it -- that file remaps keyboard keys, not pad buttons.
-#[cfg(any(feature = "desktop", feature = "hosted"))]
+#[cfg(any(feature = "gamepad", feature = "hosted"))]
 pub fn gamepad_pressed(ctx: &Ctx, app: &App, action: &str, key: &str) {
     if !accept_press(ctx, app, key) {
         return;
@@ -514,7 +514,7 @@ pub fn gamepad_pressed(ctx: &Ctx, app: &App, action: &str, key: &str) {
 
 /// The pad button came up. Same retirement as a key release: only the
 /// hold that started the repeat cancels it.
-#[cfg(any(feature = "desktop", feature = "hosted"))]
+#[cfg(any(feature = "gamepad", feature = "hosted"))]
 pub fn gamepad_released(ctx: &Ctx, app: &App, key: &str) {
     key_released(ctx, app, key);
 }

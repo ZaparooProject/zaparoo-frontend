@@ -5,6 +5,12 @@
 [workspace]
 members = ["build-info", "frontend", "mock-core", "zaparoo-app", "zaparoo-core", "zaparoo-update", "zaparoo-update-api"]
 resolver = "2"
+exclude = ["vendor"]
+
+# Slint's LinuxKMS backend with two calls added to hand the display over
+# and take it back; see vendor/i-slint-backend-linuxkms/ZAPAROO.md.
+[patch.crates-io]
+i-slint-backend-linuxkms = { path = "vendor/i-slint-backend-linuxkms" }
 
 [workspace.package]
 version      = "2.3.0"
