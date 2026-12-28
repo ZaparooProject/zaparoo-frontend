@@ -93,7 +93,9 @@ const LOCAL_RETRY: Duration = Duration::from_secs(1);
 
 /// When the next failed attempt counts. Attempts to a local Core come more
 /// often than the backoff curve, but failures are only counted along it, so
-/// `Unreachable` appears after the same time wherever Core runs.
+/// `Unreachable` appears after the same time wherever Core runs. That holds for
+/// refused connections, which is what a stopped Core gives. An attempt that
+/// hangs counts when it fails, which can be sooner than a remote one would.
 #[derive(Debug, Default)]
 struct RetrySlot {
     ends: Option<Instant>,
