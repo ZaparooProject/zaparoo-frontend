@@ -84,6 +84,45 @@ const BOOT_WINDOW: Duration = Duration::from_secs(45);
 /// of waiting up to 16 s for the next exponential backoff slot.
 const BOOT_RETRY: Duration = Duration::from_millis(250);
 
+/// Longest wait between attempts while Core runs on this device. It says
+/// which game is running, and until the frontend is connected again it does
+/// not know to hand the screen over to one: a Core that starts a game right
+/// after a restart must not wait out a 30 s slot. A refused loopback connect
+/// costs next to nothing.
+const LOCAL_RETRY: Duration = Duration::from_secs(1);
+
+/// When the next failed attempt counts. Attempts to a local Core come more
+/// often than the backoff curve, but failures are only counted along it, so
+/// `Unreachable` appears after the same time wherever Core runs.
+#[derive(Debug, Default)]
+struct RetrySlot {
+    ends: Option<Instant>,
+}
+
+impl RetrySlot {
+    /// Whether a failure at `now` is the slot's own rather than an extra try
+    /// inside it.
+    fn over(&self, now: Instant) -> bool {
+        self.ends.is_none_or(|ends| now >= ends)
+    }
+
+    fn start(&mut self, now: Instant, length: Duration) {
+        self.ends = Some(now + length);
+    }
+
+    /// How long to wait before the next attempt.
+    fn wait(&self, now: Instant, local: bool) -> Duration {
+        let left = self
+            .ends
+            .map_or(Duration::ZERO, |ends| ends.saturating_duration_since(now));
+        if local {
+            left.min(LOCAL_RETRY)
+        } else {
+            left
+        }
+    }
+}
+
 /// Rolling state of the WebSocket link, published via `watch` so late
 /// subscribers (UI bindings that attach after the client has already
 /// connected) read the current value rather than silently missing
@@ -610,6 +649,7 @@ impl Client {
         runtime.spawn(async move {
             let mut fsm = ConnectionFsm::default();
             let process_start = Instant::now();
+            let mut slot = RetrySlot::default();
 
             loop {
                 let target = { transport_rx.borrow_and_update().clone() };
@@ -627,8 +667,7 @@ impl Client {
                 // still starting up. Retry tightly so we pick up Core's
                 // HTTP bind within ~250 ms instead of waiting up to
                 // 16 s for the next exponential slot.
-                let boot_window =
-                    !fsm.ever_connected() && process_start.elapsed() < BOOT_WINDOW;
+                let boot_window = !fsm.ever_connected() && process_start.elapsed() < BOOT_WINDOW;
 
                 // Bind the borrow to a local so it's dropped before
                 // `send_replace` — temporaries in the scrutinee of an
@@ -680,17 +719,27 @@ impl Client {
                             {
                                 continue;
                             }
-                            #[allow(clippy::unwrap_used, reason = "mutex poisoning is unrecoverable")]
+                            #[allow(
+                                clippy::unwrap_used,
+                                reason = "mutex poisoning is unrecoverable"
+                            )]
                             {
                                 *tx_slot_clone.lock().unwrap() = Some(msg_tx);
                             }
                             connection_clone.send_replace(fsm.on_connected());
                         }
 
+                        slot = RetrySlot::default();
                         let ended = serve_session(
-                            ws_stream, &transport, &mut transport_rx, msg_rx,
-                            &pending_clone, &notification_tx_clone, &levels_clone,
-                        ).await;
+                            ws_stream,
+                            &transport,
+                            &mut transport_rx,
+                            msg_rx,
+                            &pending_clone,
+                            &notification_tx_clone,
+                            &levels_clone,
+                        )
+                        .await;
                         teardown_session(&tx_slot_clone, &pending_clone);
                         // A subscription ends with its connection.
                         levels_clone.send_replace(MediaLevels::default());
@@ -701,7 +750,10 @@ impl Client {
                         }
                     }
                     Err(e) => {
-                        if let Some(next) = fsm.on_attempt_failed(e.to_string(), boot_window) {
+                        let counts = slot.over(Instant::now());
+                        if let Some(next) =
+                            fsm.on_attempt_failed(e.to_string(), boot_window || !counts)
+                        {
                             connection_clone.send_replace(next);
                         }
                         debug!(
@@ -710,12 +762,17 @@ impl Client {
                         );
                     }
                 }
+                let now = Instant::now();
+                if slot.over(now) {
+                    slot.start(now, backoff_delay(fsm.current_failures(), boot_window));
+                }
                 tokio::select! {
                     biased;
                     changed = transport_rx.changed() => {
                         if changed.is_err() { return; }
+                        slot = RetrySlot::default();
                     }
-                    () = tokio::time::sleep(backoff_delay(fsm.current_failures(), boot_window)) => {}
+                    () = tokio::time::sleep(slot.wait(now, transport.is_local())) => {}
                 }
             }
         });
@@ -2301,6 +2358,48 @@ mod tests {
             backoff_delay(u32::MAX, false),
             Duration::from_secs(MAX_BACKOFF_SECS)
         );
+    }
+
+    /// Replays failed attempts against `RetrySlot` and returns when each one
+    /// was made and when `Unreachable` was published, in seconds.
+    fn retry_times(local: bool) -> (Vec<u64>, u64) {
+        let start = Instant::now();
+        let mut now = start;
+        let mut fsm = ConnectionFsm::default();
+        fsm.on_connected();
+        let mut slot = RetrySlot::default();
+        // The session just ended.
+        slot.start(now, backoff_delay(fsm.current_failures(), false));
+        let mut attempts = Vec::new();
+        loop {
+            now += slot.wait(now, local);
+            attempts.push((now - start).as_secs());
+            let counts = slot.over(now);
+            if fsm.on_attempt_failed("refused".into(), !counts).is_some() {
+                return (attempts, (now - start).as_secs());
+            }
+            if slot.over(now) {
+                slot.start(now, backoff_delay(fsm.current_failures(), false));
+            }
+        }
+    }
+
+    #[test]
+    fn a_core_on_this_device_is_retried_every_second() {
+        let (attempts, _) = retry_times(true);
+        assert_eq!(attempts[0], 1);
+        assert!(attempts.windows(2).all(|pair| pair[1] - pair[0] == 1));
+    }
+
+    #[test]
+    fn a_remote_core_keeps_the_backoff_curve() {
+        let (attempts, _) = retry_times(false);
+        assert_eq!(attempts[..7], [1, 2, 4, 8, 16, 32, 62]);
+    }
+
+    #[test]
+    fn core_unreachable_appears_after_the_same_time_either_way() {
+        assert_eq!(retry_times(true).1, retry_times(false).1);
     }
 
     #[test]
