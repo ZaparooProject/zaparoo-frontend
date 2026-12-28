@@ -113,6 +113,7 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
         )
     };
     let rotated = crate::games::rotated(&lock(&ctx.shared));
+    let (setup_folders, setup_apps, setup_missing) = crate::device_setup::list_sizes(ctx);
     let mut inputs = rules::Inputs {
         background_active,
         background_custom,
@@ -126,8 +127,16 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
         ra_installed,
         ra_conflict,
         can_pick_folder: ctx.folders.available(),
-        can_scan_launchers: ctx.launcher_scan.available(),
+        // Beside the setup page's list of emulators, a scan with nothing to
+        // look in is not worth a row.
+        can_scan_launchers: ctx.launcher_scan.available()
+            && !(ctx.folders.available()
+                && ctx.launcher_scan.status().0 == crate::ActionStatus::LauncherUnavailable),
         can_request_playtime_access: ctx.playtime_access.available(),
+        can_request_home: ctx.home_screen.available(),
+        setup_folders,
+        setup_apps,
+        setup_missing,
         can_link_online,
         online_linked,
         online_auto_backup: online_backup.online_auto_backup,
@@ -540,7 +549,11 @@ fn rows(ctx: &Ctx, app: &App, page: crate::SettingsPage) -> Vec<SettingsRow> {
                         shared.controllers.fill_row(row, &mut out);
                         crate::core_settings::fill_item(&shared, row, &mut out);
                     }
-                    m.row_height
+                    if crate::device_setup::fill(ctx, row.id(), row.item(), &mut out) {
+                        m.setup_row_height()
+                    } else {
+                        m.row_height
+                    }
                 }
                 Row::Field { id, control } => {
                     out.control = control.into();
@@ -566,7 +579,16 @@ fn rows(ctx: &Ctx, app: &App, page: crate::SettingsPage) -> Vec<SettingsRow> {
                                 zaparoo_app::format::count(i64::from(count), &language).into();
                             if id == "addGameFolder" {
                                 let (status, saved, pending) = ctx.folders.status();
-                                out.status_key = status;
+                                // The folders themselves are listed above
+                                // the row; it only speaks up otherwise.
+                                out.status_key = match status {
+                                    crate::ActionStatus::FoldersReady
+                                    | crate::ActionStatus::FolderSaved
+                                    | crate::ActionStatus::FolderCancelled => {
+                                        crate::ActionStatus::None
+                                    }
+                                    other => other,
+                                };
                                 out.status_count =
                                     zaparoo_app::format::count(i64::from(saved), &language).into();
                                 out.busy = pending;
@@ -609,7 +631,10 @@ fn rows(ctx: &Ctx, app: &App, page: crate::SettingsPage) -> Vec<SettingsRow> {
                     // A row that needs Zaparoo Pro or Warp stays usable:
                     // it carries the Pro badge, and Accept explains.
                     out.premium = branding_locked(ctx, id);
-                    if out.status_key == crate::ActionStatus::None {
+                    crate::device_setup::fill(ctx, id, None, &mut out);
+                    if out.tone != crate::SetupTone::None {
+                        m.setup_row_height()
+                    } else if out.status_key == crate::ActionStatus::None {
                         m.row_height
                     } else {
                         m.row_height + m.action_band_height
@@ -786,6 +811,7 @@ pub fn open_page(ctx: &Ctx, app: &App, page: crate::SettingsPage) {
     // Core's pages ask for what they show every time they open, so a
     // return from another screen never shows a stale answer.
     crate::core_settings::on_open(ctx, app, page);
+    crate::device_setup::opened(ctx, app, page);
     view.set_page(page);
     let seat = rules::first_navigable(&rules::page_rows(page.token(), &inputs(ctx)));
     view.set_index(i32::try_from(seat).unwrap_or(0));
@@ -1274,6 +1300,18 @@ fn back(ctx: &Ctx, app: &App, page: crate::SettingsPage) {
     }
 }
 
+/// The setup page's last row: on to the Hub, from wherever it was opened.
+pub(crate) fn leave_setup(ctx: &Ctx, app: &App) {
+    {
+        let mut shared = lock(&ctx.shared);
+        shared.settings_from_hub = None;
+        shared.persist.active_screen = "hub".to_string();
+    }
+    crate::router::save_persist(&ctx.shared);
+    leave_settings(ctx);
+    crate::router::return_to_hub(ctx, app);
+}
+
 /// A page pinned to the Hub that is also nested (Language under System):
 /// Back from it returns to the Hub it was opened from.
 fn from_hub_page(ctx: &Ctx, page: crate::SettingsPage) -> bool {
@@ -1370,6 +1408,11 @@ fn accept(ctx: &Ctx, app: &App, id: &str, control: Control) {
     }
     // A row that opens a page of its own (Language and region under
     // System, the Readers pages).
+    // With no folder to list, the page of folders has only one thing to do.
+    if id == rules::SETUP_FOLDERS_PAGE && ctx.folders.known_empty() {
+        accept(ctx, app, "addGameFolder", Control::Action);
+        return;
+    }
     if control == Control::Navigate {
         let page = crate::SettingsPage::try_from(id).ok().or_else(|| {
             zaparoo_app::readers::opens(id)
@@ -1401,7 +1444,10 @@ fn accept(ctx: &Ctx, app: &App, id: &str, control: Control) {
             "pairDevice" => {
                 crate::pairing::open(ctx, app);
             }
-            "addGameFolder" => crate::folder_picker::request(ctx, app),
+            "addGameFolder" => crate::device_setup::explain_folder(app),
+            "setupArt" | "setupPlaytime" | "setupHome" | "setupDone" => {
+                crate::device_setup::accept(ctx, app, id);
+            }
             "detectLaunchers" => crate::launcher_scan::request(ctx, app),
             "playtimeAccess" => crate::playtime_access::request(ctx, app),
             "onlineLinkAccount" | "onlineUnlinkAccount" => {

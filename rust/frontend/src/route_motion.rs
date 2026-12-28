@@ -358,6 +358,8 @@ fn offline_ctx() -> (tokio::runtime::Runtime, crate::router::Ctx) {
         images: crate::image_picker::Model::default(),
         launcher_scan: crate::launcher_scan::Model::default(),
         playtime_access: crate::playtime_access::Model::default(),
+        home_screen: crate::home_screen::Model::default(),
+        device_setup: crate::device_setup::Model::default(),
         open_url: crate::open_url::Model::default(),
         store: zaparoo_core::store::Store::new(client, handle.clone()),
         handle,
@@ -596,6 +598,8 @@ fn folder_setting_dispatches_host_once_until_completion() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, _window) = boot();
     let (_runtime, ctx) = offline_ctx();
+    // Adding a folder is gated; this offline test enters unlocked.
+    crate::router::lock(&ctx.shared).core.unlocked = true;
     let requests = Arc::new(AtomicUsize::new(0));
     let counter = requests.clone();
     ctx.folders.configure(Arc::new(move || {
@@ -603,9 +607,15 @@ fn folder_setting_dispatches_host_once_until_completion() {
         true
     }));
     app.global::<Shell>().set_active_screen(Screen::Settings);
-    crate::settings::open_page(&ctx, &app, SettingsPage::Library);
-    crate::settings::handle_action(&ctx, &app, "accept");
-    crate::settings::handle_action(&ctx, &app, "accept");
+    app.global::<crate::Motion>().set_enabled(false);
+    crate::settings::open_page(&ctx, &app, SettingsPage::SetupFolders);
+    // The row explains what to choose, and its answer asks the host.
+    let add = || {
+        crate::router::handle_action(&ctx, &app, "accept");
+        crate::router::handle_action(&ctx, &app, "accept");
+    };
+    add();
+    add();
     assert_eq!(requests.load(Ordering::SeqCst), 1);
     assert_eq!(
         ctx.folders.status(),
@@ -613,11 +623,13 @@ fn folder_setting_dispatches_host_once_until_completion() {
     );
     assert!(ctx
         .folders
-        .update(1, zaparoo_app::folder_picker::State::Cancelled, 2));
-    assert!(!ctx
+        .update(1, zaparoo_app::folder_picker::State::Cancelled, 2)
+        .is_some());
+    assert!(ctx
         .folders
-        .update(1, zaparoo_app::folder_picker::State::Failed, 0));
-    crate::settings::handle_action(&ctx, &app, "accept");
+        .update(1, zaparoo_app::folder_picker::State::Failed, 0)
+        .is_none());
+    add();
     assert_eq!(requests.load(Ordering::SeqCst), 2);
 }
 
@@ -16290,6 +16302,147 @@ fn an_idle_reset_under_the_curtain_goes_to_the_hub_after() {
     assert_eq!(shell.get_active_screen(), Screen::Hub);
 }
 
+fn setup_folder(id: u32, name: &str) -> zaparoo_app::device_setup::Folder {
+    zaparoo_app::device_setup::Folder {
+        id,
+        name: name.into(),
+        readable: true,
+    }
+}
+
+/// Seat the cursor on a Settings row and accept it.
+fn accept_row(ctx: &crate::router::Ctx, app: &App, id: &str) {
+    let view = app.global::<crate::SettingsView>();
+    let index = view.get_rows().iter().position(|row| row.id == id);
+    assert!(index.is_some(), "no {id} row");
+    view.set_index(i32::try_from(index.unwrap_or_default()).unwrap_or_default());
+    // Entering Settings locks what only an admin may do; the caller is one.
+    crate::router::lock(&ctx.shared).core.unlocked = true;
+    crate::router::handle_action(ctx, app, "accept");
+}
+
+/// A host with folders to give opens a first start on the setup page, once
+/// it has said it holds none, and the page's last row leaves for the Hub.
+#[test]
+fn a_device_without_folders_starts_on_the_setup_page() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    {
+        // Installed apps are indexed without a folder, and are not games.
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems.truncate(1);
+        for system in &mut shared.systems {
+            system.id = "Android".into();
+            system.media_count = Some(20);
+        }
+    }
+    let shell = app.global::<Shell>();
+    let view = app.global::<crate::SettingsView>();
+    let overlays = app.global::<crate::Overlays>();
+    ctx.folders.configure(std::sync::Arc::new(|| true));
+    crate::router::open_first_run(&ctx, &app);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert!(!overlays.get_dialog_open(), "the host has not answered yet");
+    assert!(!crate::router::lock(&ctx.shared).first_run_shown);
+
+    ctx.folders.set_folders(vec![]);
+    crate::router::open_first_run(&ctx, &app);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+    assert_eq!(view.get_page(), SettingsPage::DeviceSetup);
+    assert!(!overlays.get_dialog_open());
+    assert!(crate::router::lock(&ctx.shared).first_run_shown);
+
+    accept_row(&ctx, &app, "setupDone");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+}
+
+/// Everyone else keeps the prompt to index: no folders to give, or one
+/// already given.
+#[test]
+fn a_device_with_games_to_index_keeps_the_prompt() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    for picker in [false, true] {
+        let (app, window) = boot();
+        let (_runtime, ctx) = offline_ctx();
+        seed_hub_tiles(&ctx, &app);
+        if picker {
+            ctx.folders.configure(std::sync::Arc::new(|| true));
+            ctx.folders.set_folders(vec![setup_folder(1, "ROMs")]);
+        }
+        crate::router::open_first_run(&ctx, &app);
+        settle(&window);
+        let overlays = app.global::<crate::Overlays>();
+        assert!(overlays.get_dialog_open());
+        assert_eq!(overlays.get_dialog_kind(), DialogKind::FirstRun);
+        assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Hub);
+    }
+}
+
+/// A folder is explained before the system's picker opens, and one already
+/// given can be handed back by its own number.
+#[test]
+fn setup_folders_are_added_and_removed() {
+    use std::sync::atomic::{AtomicU32, Ordering};
+    use std::sync::Arc;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    seed_hub_tiles(&ctx, &app);
+    let (asked, gone) = (Arc::new(AtomicU32::new(0)), Arc::new(AtomicU32::new(0)));
+    let (asked2, gone2) = (asked.clone(), gone.clone());
+    ctx.folders.configure(Arc::new(move || {
+        asked2.fetch_add(1, Ordering::Relaxed);
+        true
+    }));
+    ctx.folders.configure_remove(Arc::new(move |id| {
+        gone2.store(id, Ordering::Relaxed);
+        true
+    }));
+    ctx.folders
+        .set_folders(vec![setup_folder(7, "ROMs"), setup_folder(9, "Arcade")]);
+    crate::settings::enter(&ctx, &app, EntryMode::Fresh);
+    crate::settings::open_page(&ctx, &app, SettingsPage::DeviceSetup);
+    settle(&window);
+    accept_row(&ctx, &app, "pageSetupFolders");
+    settle(&window);
+    let view = app.global::<crate::SettingsView>();
+    assert_eq!(view.get_page(), SettingsPage::SetupFolders);
+    let names = || -> Vec<String> {
+        view.get_rows()
+            .iter()
+            .filter(|row| row.id == "setupFolder")
+            .map(|row| row.title.to_string())
+            .collect()
+    };
+    assert_eq!(names(), ["ROMs", "Arcade"]);
+
+    // The first folder: Choose again, Remove, Cancel.
+    let overlays = app.global::<crate::Overlays>();
+    accept_row(&ctx, &app, "setupFolder");
+    assert_eq!(overlays.get_dialog_kind(), DialogKind::SetupManageFolder);
+    assert_eq!(overlays.get_dialog_detail(), "ROMs");
+    overlays.set_dialog_focus(1);
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert_eq!(gone.load(Ordering::Relaxed), 7);
+    assert_eq!(names(), ["Arcade"]);
+
+    accept_row(&ctx, &app, "addGameFolder");
+    assert_eq!(overlays.get_dialog_kind(), DialogKind::SetupFolder);
+    assert_eq!(asked.load(Ordering::Relaxed), 0, "explained first");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert_eq!(asked.load(Ordering::Relaxed), 1);
+
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(view.get_page(), SettingsPage::DeviceSetup);
+}
+
 /// Locking under the setup prompt, which Cancel never closes, retires it.
 #[test]
 fn a_lock_retires_the_setup_prompt() {
@@ -16339,3 +16492,5 @@ fn a_lock_under_a_core_question_closes_the_panel_after_it() {
     assert!(!overlays.get_dialog_open());
     assert!(!overlays.get_online_open());
 }
+
+mod device_setup;

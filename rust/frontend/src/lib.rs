@@ -32,11 +32,18 @@ mod curl;
 mod customization;
 mod decks;
 mod device_hud;
+mod device_setup;
 mod discs;
 mod display;
 mod drs;
 #[cfg(feature = "mister")]
 mod dual_head;
+#[cfg(all(test, any(feature = "mister", feature = "hosted")))]
+#[cfg_attr(
+    not(feature = "mister"),
+    allow(dead_code, reason = "the host tests use only part of it")
+)]
+mod fake_core;
 mod file_browser;
 mod folder_motion;
 mod folder_picker;
@@ -50,6 +57,7 @@ mod gamepad;
 mod games;
 mod gamescope;
 mod glyphs;
+mod home_screen;
 #[cfg(feature = "hosted")]
 pub mod host;
 mod hub;
@@ -1008,6 +1016,8 @@ fn run_application(
         images: image_picker::Model::default(),
         launcher_scan: launcher_scan::Model::default(),
         playtime_access: playtime_access::Model::default(),
+        home_screen: home_screen::Model::default(),
+        device_setup: device_setup::Model::default(),
         open_url: open_url::Model::default(),
         store: store.clone(),
         handle: handle.clone(),
@@ -1343,6 +1353,8 @@ fn bind_media_status(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
     );
     status::enable_media_activity(&ctx.status, app, &ctx.handle);
     router::refresh_startup_notices(ctx, app);
+    // Core may have answered before this was bound.
+    device_setup::media_changed(ctx, app);
     let weak = app.as_weak();
     let ctx = ctx.clone();
     ctx.handle.clone().spawn(async move {
@@ -1374,6 +1386,7 @@ fn bind_media_status(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
             let ctx = ctx.clone();
             let _ = weak.upgrade_in_event_loop(move |app| {
                 status::set_task(&ctx.status, &app, &ctx.handle, task);
+                device_setup::media_changed(&ctx, &app);
                 settings::refresh(&ctx, &app);
                 router::refresh_startup_notices(&ctx, &app);
                 if finished {

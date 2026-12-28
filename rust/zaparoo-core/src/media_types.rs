@@ -2370,6 +2370,10 @@ pub struct LauncherInfo {
     /// `None` means the platform never checks (unknown, not "missing").
     #[serde(default)]
     pub detected: Option<bool>,
+    /// The official page to get the launcher's app from, for an app the
+    /// user installs themselves.
+    #[serde(default)]
+    pub download_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]

@@ -134,7 +134,8 @@ pub fn launchers_response() -> Value {
             { "id": "RANES",            "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["RetroAchievements"], "available": true },
             { "id": "RASNES",           "systemId": "SNES",       "systemName": "Super Nintendo",                "groups": ["RetroAchievements"], "available": true },
             { "id": "RAMegaDrive",      "systemId": "Genesis",    "systemName": "Sega Genesis",                  "groups": ["RetroAchievements"], "available": true },
-            { "id": "NESdb9",           "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["DB9"], "available": false, "detected": false, "availabilityReason": "core not installed: _Console/NES_db9" }
+            { "id": "NESdb9",           "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["DB9"], "available": false, "detected": false, "availabilityReason": "core not installed: _Console/NES_db9" },
+            { "id": "Dolphin",          "systemId": "GameCube",   "systemName": "Nintendo GameCube",             "groups": ["Dolphin"], "available": false, "detected": false, "availabilityReason": "app not installed", "downloadUrl": "https://dolphin-emu.org/download/" }
         ]
     })
 }
@@ -151,7 +152,8 @@ pub fn scrapers_response() -> Value {
     json!({
         "scrapers": [
             { "id": "gamelist.xml", "name": "gamelist.xml", "supportedSystems": [] },
-            { "id": "screenscraper", "name": "ScreenScraper", "supportedSystems": [] }
+            { "id": "screenscraper", "name": "ScreenScraper", "supportedSystems": [] },
+            { "id": "libretro-thumbnails", "name": "Libretro thumbnails", "supportedSystems": [] }
         ]
     })
 }

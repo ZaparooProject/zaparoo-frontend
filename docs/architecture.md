@@ -233,9 +233,9 @@ crate still owns all UI, navigation and input semantics.
   surface), and a frame-time summary when a held scroll ends. Without hooks
   every mark is a no-op.
 - `Input::configure_folder_picker` and `configure_launcher_scan` register
-  optional host actions. Each adds a row to Settings > Library ("Add game
-  folder", "Detect launchers") that is absent until configured. The host
-  reports progress with `folder_picker_status` and `launcher_scan_status`:
+  optional host actions, absent until configured. A launcher scan alone
+  adds "Detect launchers" to Settings > Library; a folder picker adds the
+  setup page below, which holds both. The host reports progress with `folder_picker_status` and `launcher_scan_status`:
   ordered snapshots of a state and a count, where a stale revision is
   ignored and no path or platform handle crosses the seam. A drop in saved
   folders shows as revoked access until access returns or the user acts. A
@@ -243,6 +243,23 @@ crate still owns all UI, navigation and input semantics.
   launcher list. `request_folder_picker` and `request_launcher_scan` trigger
   the same guarded request as the rows. Configuration and status live with
   the window, so a host configures them again for every new window.
+- A host with a folder picker gets **Set up Zaparoo**, the first row of
+  Settings > Library, for the folders, emulators, box art, playtime access
+  and home screen of a device whose platform grants each one. A start with
+  no folder and no games from one opens on it instead of the index prompt,
+  once the host has said through `folder_list` what it holds. `folder_list`
+  gives each folder's name, whether it opens right now (a card may be out)
+  and a number of the host's choosing; `configure_folder_removal` gets that
+  number back. A saved or removed folder starts one index run by itself, or
+  once Core is free, reachable and the device unlocked; that it is owed is
+  saved, so a restart does not forget it. A folder chosen again takes the
+  old one's place. `configure_home_screen` and
+  `home_screen_status` offer the platform's home app role the same way as
+  playtime access. Emulators come from Core's launcher list: one with a
+  `downloadUrl` is an app the user installs, and a system with games and
+  nothing available to play them is offered the closest one, unless that one
+  is there and only has to be set up. The rules are
+  `zaparoo_app::device_setup`; `device_setup.rs` fills the rows.
 - `Input::configure_image_picker` registers the host's own image picker
   for Change tile icon… on a Hub tile, which opens the same file browser
   on every build: a hosted one lists the built-in icons and system logos
@@ -258,7 +275,8 @@ crate still owns all UI, navigation and input semantics.
   `image_picker_pending` is a diagnostic.
 - `Input::configure_playtime_access` offers a handoff to the system
   setting that lets the host measure foreground playtime exactly; it adds
-  "Verify playtime…" to Settings > Library. `playtime_access_status`
+  "Verify playtime…" to Settings > Library, or Playtime to the setup page.
+  `playtime_access_status`
   reports whether it is granted, which the row shows. Granting stays the
   user's action in system settings.
 - `Input::system_bar_shown` tells the frontend the host's own status bar

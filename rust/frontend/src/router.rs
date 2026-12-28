@@ -327,6 +327,8 @@ pub struct Ctx {
     pub images: crate::image_picker::Model,
     pub launcher_scan: crate::launcher_scan::Model,
     pub playtime_access: crate::playtime_access::Model,
+    pub home_screen: crate::home_screen::Model,
+    pub device_setup: crate::device_setup::Model,
     pub open_url: crate::open_url::Model,
     pub store: Arc<Store>,
     pub handle: Handle,
@@ -637,6 +639,48 @@ pub(crate) fn open_quit_confirm(app: &App) {
     );
 }
 
+/// A start with no games: the prompt to index, or, on a host that has folders
+/// to give and gave none, the page that sets the device up.
+pub(crate) fn open_first_run(ctx: &Ctx, app: &App) {
+    // Which of the two waits on the host's own answer.
+    if ctx.folders.available() && !ctx.folders.known() {
+        return;
+    }
+    // A start restored onto the page is already where it should be, and
+    // folders with a scan owed are indexed without asking.
+    if crate::device_setup::on_screen(app)
+        || (crate::device_setup::scan_owed(ctx) && !ctx.folders.known_empty())
+    {
+        lock(&ctx.shared).first_run_shown = true;
+        return;
+    }
+    if crate::device_setup::opens_first(ctx) {
+        // Never under a menu; closing one asks again.
+        if crate::input::modal_open(app) {
+            crate::device_setup::ask_again(ctx, app);
+            return;
+        }
+        if app.global::<crate::Shell>().get_active_screen() == crate::Screen::Hub {
+            lock(&ctx.shared).first_run_shown = true;
+            crate::settings::enter_page_from_hub(ctx, app, crate::SettingsPage::DeviceSetup);
+            // The user did not go there: a start before it is done begins at
+            // the Hub again, and opens the page again.
+            lock(&ctx.shared).persist.active_screen = crate::Screen::Hub.token().to_string();
+            save_persist(&ctx.shared);
+        }
+        return;
+    }
+    lock(&ctx.shared).first_run_shown = true;
+    open_dialog(
+        app,
+        DialogKind::FirstRun,
+        "",
+        "",
+        &[DialogButton::StartMediaUpdate],
+        0,
+    );
+}
+
 /// Advance the sequential startup chain: commercial notice ->
 /// core-version warning -> first-run index gate. Re-entered from each
 /// dialog's close and from the catalog/version fetch completions, so
@@ -707,22 +751,21 @@ pub fn maybe_open_startup_notices(ctx: &Ctx, app: &App) {
     // setup gate, including after MiSTer's wrapper relaunches the frontend.
     let media = media_state(ctx);
     let busy = media.indexing || media.optimizing || media.scraping;
-    if busy {
+    if busy && !crate::device_setup::may_open_first(ctx) {
         lock(&ctx.shared).first_run_shown = true;
     }
+    // Installed apps are indexed without a folder and leave a device with
+    // none just as much in need of setting up.
+    let indexed = if crate::device_setup::opens_first(ctx) {
+        0
+    } else {
+        indexed
+    };
     // A locked device cannot index: the setup waits for an unlocked start.
     if zaparoo_app::media_setup::needs_first_run(indexed, first_run_shown, media.seeded, busy)
         && crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Index)
     {
-        lock(&ctx.shared).first_run_shown = true;
-        open_dialog(
-            app,
-            DialogKind::FirstRun,
-            "",
-            "",
-            &[DialogButton::StartMediaUpdate],
-            0,
-        );
+        open_first_run(ctx, app);
     }
 }
 
@@ -904,6 +947,19 @@ fn dialog_accept(ctx: &Ctx, app: &App, kind: DialogKind, focus: usize) {
             close_dialog(app);
             crate::controllers::forget_answered(ctx, app, confirmed);
         }
+        DialogKind::SetupFolder
+        | DialogKind::SetupPlaytime
+        | DialogKind::SetupManageFolder
+        | DialogKind::SetupGetApp
+        | DialogKind::SetupAddCore => {
+            let button = app
+                .global::<crate::Overlays>()
+                .get_dialog_buttons()
+                .row_data(focus)
+                .unwrap_or(DialogButton::Cancel);
+            close_dialog(app);
+            crate::device_setup::answered(ctx, app, kind, button);
+        }
         DialogKind::RevokeDevice | DialogKind::DeleteProfile | DialogKind::DeleteMapping => {
             close_dialog(app);
             crate::core_settings::confirm_answered(ctx, app, confirmed);
@@ -968,9 +1024,12 @@ fn dialog_cancel(ctx: &Ctx, app: &App, kind: DialogKind) {
 pub fn refresh_startup_notices(ctx: &Ctx, app: &App) {
     let media = media_state(ctx);
     let busy = media.indexing || media.optimizing || media.scraping;
+    // A run says the prompt to index is not needed. It does not give a
+    // device without a folder one.
+    let running = busy && !crate::device_setup::may_open_first(ctx);
     let indexed = {
         let mut shared = lock(&ctx.shared);
-        if busy {
+        if running {
             shared.first_run_shown = true;
         }
         zaparoo_core::systems_catalog::indexed_count(&shared.systems)
@@ -998,6 +1057,7 @@ pub(crate) fn retire_first_run(ctx: &Ctx, app: &App) {
 #[cfg(any(feature = "hosted", all(test, feature = "mister")))]
 pub(crate) fn on_app_activated(ctx: &Ctx, app: &App) {
     crate::screensaver::disarm(app);
+    crate::device_setup::activated(ctx, app);
     reset_idle(ctx, app);
     #[cfg(feature = "hosted")]
     if crate::host::take_trimmed() {

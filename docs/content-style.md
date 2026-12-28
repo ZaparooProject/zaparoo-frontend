@@ -252,6 +252,13 @@ One term per concept, matching the vocabulary Zaparoo's own docs
 firmware updater. It is never used for the media-database scan, which is
 always the full phrase above.
 
+The setup page (**Set up Zaparoo**) speaks to someone who has not met these
+terms yet, so it has two of its own. **Emulator** is the app a user installs
+from elsewhere, and only that: one app holds several launchers, and what
+starts a game is still a launcher everywhere else. RetroArch's **core** keeps
+RetroArch's name for it there, lower case. **Box art** is what its row
+downloads; the job is Update metadata at every other entry point.
+
 ## Length budget
 
 Menu and settings-row labels should read comfortably at the 240p tier

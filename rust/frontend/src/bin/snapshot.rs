@@ -1439,6 +1439,52 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         }
         overlays.set_dialog_open(true);
     }
+    // The setup page's dialogs: what to choose, what to do with a folder,
+    // what Usage Access is, and where an emulator comes from.
+    let setup = if screen.ends_with("page-device-explain") {
+        Some((
+            DialogKind::SetupFolder,
+            "",
+            "",
+            vec![DialogButton::ChooseFolder, DialogButton::Cancel],
+        ))
+    } else if screen.ends_with("page-device-manage") {
+        Some((
+            DialogKind::SetupManageFolder,
+            "ROMs",
+            "",
+            vec![
+                DialogButton::ChooseAgain,
+                DialogButton::Remove,
+                DialogButton::Cancel,
+            ],
+        ))
+    } else if screen.ends_with("page-device-playtime") {
+        Some((
+            DialogKind::SetupPlaytime,
+            "",
+            "",
+            vec![DialogButton::OpenSettings, DialogButton::NotNow],
+        ))
+    } else if screen.ends_with("page-device-get") {
+        Some((
+            DialogKind::SetupGetApp,
+            "Nintendo GameCube",
+            "Dolphin",
+            vec![DialogButton::OpenPage, DialogButton::NotNow],
+        ))
+    } else {
+        None
+    };
+    if let Some((kind, detail, arg, buttons)) = setup {
+        let overlays = app.global::<generated::Overlays>();
+        overlays.set_dialog_kind(kind);
+        overlays.set_dialog_detail(detail.into());
+        overlays.set_dialog_arg(arg.into());
+        overlays.set_dialog_buttons(slint::ModelRc::new(slint::VecModel::from(buttons)));
+        overlays.set_dialog_focus(0);
+        overlays.set_dialog_open(true);
+    }
     // The confirmations Settings asks before removing something of Core's.
     let removal = if screen.ends_with("revoke-confirm") {
         Some((DialogKind::RevokeDevice, "Living room phone"))
@@ -3844,6 +3890,76 @@ fn fixture_controllers(app: &App, inputs: &zaparoo_app::sizing::Inputs, none_con
     view.set_slots(slint::ModelRc::new(slint::VecModel::from(slots)));
 }
 
+/// The setup page's rows and its two lists, in the state `screen` names.
+fn fixture_device_setup(out: &mut generated::SettingsRow, id: &str, index: usize, screen: &str) {
+    use generated::SetupTone as Tone;
+    let new = screen.ends_with("device-new") || screen.ends_with("device-explain");
+    let busy = screen.ends_with("device-busy");
+    let fix = screen.ends_with("device-fix");
+    let (glyph, tone, value, name) = match id {
+        "pageSetupFolders" if new => ("icons/Folder", Tone::Todo, "none", ""),
+        "pageSetupFolders" if busy => ("icons/Folder", Tone::Busy, "scanning", ""),
+        "pageSetupFolders" if fix => ("icons/Folder", Tone::Attention, "unreadable", "ROMs"),
+        "pageSetupFolders" => ("icons/Folder", Tone::Ready, "one", "ROMs"),
+        "pageSetupEmulators" if fix => ("icons/Gamepad", Tone::Attention, "finish", "RetroArch"),
+        "pageSetupEmulators" => ("icons/Gamepad", Tone::Ready, "found", ""),
+        "setupArt" if new || busy => ("library/image", Tone::Waiting, "waiting", ""),
+        "setupArt" if fix => ("library/image", Tone::Attention, "failed", ""),
+        "setupArt" => ("library/image", Tone::Ready, "done", ""),
+        "setupPlaytime" if new || busy => ("icons/Clock", Tone::Optional, "off", ""),
+        "setupPlaytime" if fix => ("icons/Clock", Tone::Attention, "lost", ""),
+        "setupPlaytime" => ("icons/Clock", Tone::Ready, "on", ""),
+        "setupHome" => ("library/house", Tone::Optional, "off", ""),
+        "setupDone" => ("", Tone::None, if new { "skip" } else { "done" }, ""),
+        "setupFolder" => {
+            out.title = ["ROMs", "Arcade"][index].into();
+            if index == 0 {
+                ("icons/Folder", Tone::Ready, "ready", "")
+            } else {
+                ("icons/Folder", Tone::Attention, "closed", "")
+            }
+        }
+        "setupMissing" => {
+            out.title = ["Nintendo GameCube", "Sega Dreamcast"][index].into();
+            out.status_count = ["14", "9"][index].into();
+            out.number = [14, 9][index];
+            let (value, app) = [("install", "Dolphin"), ("core", "RetroArch")][index];
+            ("library/circle-question-mark", Tone::Attention, value, app)
+        }
+        "setupApp" => {
+            out.title = ["DuckStation", "PPSSPP", "RetroArch"][index].into();
+            out.text = ["PlayStation", "PlayStation Portable", ""][index].into();
+            if index == 2 {
+                ("icons/Gamepad", Tone::Attention, "scan", "")
+            } else {
+                ("icons/Gamepad", Tone::Ready, "ready", "")
+            }
+        }
+        _ => return,
+    };
+    out.glyph = glyph.into();
+    out.tone = tone;
+    out.value = value.into();
+    out.value_name = name.into();
+    match id {
+        "pageSetupFolders" => {
+            out.status_count = "3,392".into();
+            out.number = 3392;
+        }
+        "pageSetupEmulators" => out.item = 5,
+        "setupArt" => {
+            out.status_count = "2,910".into();
+            out.number = 2910;
+            out.enabled = tone != Tone::Waiting;
+        }
+        _ => {}
+    }
+    if tone == Tone::Busy {
+        out.cells = 100;
+        out.lit = 42;
+    }
+}
+
 /// One of Core's list rows, filled the way `core_settings::fill_item`
 /// fills it. False when the row is not one of Core's.
 #[allow(clippy::too_many_arguments, reason = "one list per kind of row")]
@@ -4066,6 +4182,15 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     let inspector_page = screen.contains("settings-page-inspector");
     let inspector_none = screen.contains("inspector-none");
     let inspector_scanned = screen.contains("inspector-scanned");
+    // "…-device-new", "-busy", "-ready", "-fix": the setup page of a host
+    // that owns its folders, before, during and after setup and with every
+    // row wrong; "-folders" and "-emulators" its lists; the rest its
+    // dialogs, over the page.
+    let device_page = screen.contains("settings-page-device");
+    let device_folders =
+        screen.ends_with("page-device-folders") || screen.ends_with("page-device-manage");
+    let device_emulators =
+        screen.ends_with("page-device-emulators") || screen.ends_with("page-device-get");
     let core_page = readers_page
         || types_page
         || add_page
@@ -4107,7 +4232,13 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     let inputs = sizing::Scene::of(app, scene_w, scene_h, crt).inputs();
     let derived = zaparoo_app::sizing::derive(&inputs);
     let view = app.global::<generated::SettingsView>();
-    let page_id = if online {
+    let page_id = if device_folders {
+        SettingsPage::SetupFolders
+    } else if device_emulators {
+        SettingsPage::SetupEmulators
+    } else if device_page {
+        SettingsPage::DeviceSetup
+    } else if online {
         SettingsPage::Online
     } else if appearance {
         SettingsPage::Appearance
@@ -4161,9 +4292,13 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         crt_enabled: crt,
         debug_build: false,
         log_upload: system_page,
-        can_pick_folder: false,
-        can_scan_launchers: false,
-        can_request_playtime_access: playtime,
+        can_pick_folder: device_page,
+        can_scan_launchers: device_page,
+        can_request_playtime_access: playtime || device_page,
+        can_request_home: device_page,
+        setup_folders: 2,
+        setup_apps: 3,
+        setup_missing: 2,
         can_link_online: online,
         online_linked: online && !unlinked,
         online_auto_backup: online,
@@ -4256,7 +4391,9 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
                 Row::Item { id, index, control } => {
                     out.control = control.into();
                     out.item = i32::try_from(index).unwrap_or(0);
-                    if fixture_core_item(
+                    if device_page {
+                        fixture_device_setup(&mut out, id, index, screen);
+                    } else if fixture_core_item(
                         &mut out, id, index, &readers, &drivers, &mappings, &profiles, regions,
                         langs,
                     ) {
@@ -4272,7 +4409,11 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
                         out.name_tail = tail.into();
                         out.device = value;
                     }
-                    geometry.row_height
+                    if device_page {
+                        geometry.setup_row_height()
+                    } else {
+                        geometry.row_height
+                    }
                 }
                 Row::Field { id, control } => {
                     out.control = control.into();
@@ -4391,7 +4532,12 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
                             out.value = if unlinked { "off" } else { "mixed" }.into();
                         }
                     }
-                    if out.status_key == ActionStatus::None {
+                    if device_page {
+                        fixture_device_setup(&mut out, id, 0, screen);
+                    }
+                    if out.tone != generated::SetupTone::None {
+                        geometry.setup_row_height()
+                    } else if out.status_key == ActionStatus::None {
                         geometry.row_height
                     } else {
                         geometry.row_height + geometry.action_band_height
@@ -4488,6 +4634,8 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
             .position(|row| row.id == focus)
             .and_then(|i| i32::try_from(i).ok())
             .unwrap_or(0)
+    } else if device_page {
+        0
     } else if paired_page || page {
         2
     } else {

@@ -1,0 +1,795 @@
+// Zaparoo Frontend
+// Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+//
+// Settings > Library > Set up Zaparoo, on a host that owns the device's
+// folders and apps. A start with no folder and no games opens on it; later
+// it is where a missing card or emulator is explained and fixed. The rows
+// live on Settings pages; what they say is decided in
+// `zaparoo_app::device_setup`, and this reads the state they need, fills
+// them, and runs what the user picks.
+
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use slint::ComponentHandle as _;
+use zaparoo_app::device_setup::{
+    self as rules, AppState, ArtJob, ArtRun, ArtStatus, EmulatorStatus, Emulators, Fix, Folder,
+    FolderFacts, FolderStatus, Launcher, System, Tone,
+};
+use zaparoo_app::settings::{DEVICE_SETUP_PAGE, SETUP_EMULATORS_PAGE, SETUP_FOLDERS_PAGE};
+use zaparoo_core::client::{ClientError, ConnectionState};
+use zaparoo_core::media_types::{MediaIndexParams, MediaScrapeParams};
+use zaparoo_core::persist::DeviceSetupState;
+use zaparoo_core::store::MediaStatusState;
+
+use crate::router::{lock, open_dialog, Ctx};
+use crate::{ActionStatus, App, DialogButton, DialogKind, SettingsPage, SettingsRow, SetupTone};
+
+/// The one source of box art that needs no account and covers every system.
+const ART_SCRAPER: &str = "libretro-thumbnails";
+
+/// How long a scan Core could not take waits before asking again.
+const SCAN_RETRY: Duration = Duration::from_secs(2);
+/// How long the page waits before looking whether what covers the Hub is
+/// gone.
+const UNCOVERED_RETRY: Duration = Duration::from_millis(500);
+
+/// Where the request for an owed scan stands. That one is owed is kept in
+/// the saved state, so a restart does not forget it.
+#[derive(Debug, Default)]
+struct Scan {
+    asking: bool,
+    /// The folders changed again while Core was being asked.
+    changed: bool,
+    /// The last request may have reached Core and its answer did not come
+    /// back: a run seen after it is that run.
+    unanswered: bool,
+}
+
+#[derive(Debug, Default)]
+struct Data {
+    scan: Scan,
+    /// Asking again for the scan is timed.
+    retrying: bool,
+    /// The folder the open dialog is about.
+    folder: Option<u32>,
+    /// The page of the emulator the open dialog is about.
+    url: String,
+    /// The user gave back the last folder: games still listed are on their
+    /// way out, not lost.
+    emptied: bool,
+    /// The folder being chosen again, and every folder held before it.
+    replacing: Option<(u32, Vec<u32>)>,
+    /// A look at whether the Hub is uncovered is timed.
+    waiting: bool,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct Model(Arc<Mutex<Data>>);
+
+impl Model {
+    fn with<T>(&self, f: impl FnOnce(&mut Data) -> T) -> T {
+        f(&mut self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner))
+    }
+}
+
+impl From<Tone> for SetupTone {
+    fn from(tone: Tone) -> Self {
+        match tone {
+            Tone::Todo => Self::Todo,
+            Tone::Optional => Self::Optional,
+            Tone::Ready => Self::Ready,
+            Tone::Busy => Self::Busy,
+            Tone::Attention => Self::Attention,
+            Tone::Waiting => Self::Waiting,
+        }
+    }
+}
+
+/// Everything the pages show, read once.
+struct View {
+    folders: Vec<Folder>,
+    folder: FolderStatus,
+    emulators: Emulators,
+    emulator: EmulatorStatus,
+    art: ArtStatus,
+    playtime: Tone,
+    home: Tone,
+    games: u32,
+    language: String,
+}
+
+fn emulators(shared: &crate::router::Shared) -> Emulators {
+    let launchers: Vec<Launcher<'_>> = shared
+        .launchers
+        .iter()
+        .map(|l| Launcher {
+            system_id: &l.system_id,
+            app: l.groups.first().map_or("", String::as_str),
+            available: l.available,
+            detected: l.detected,
+            download_url: l.download_url.as_deref(),
+        })
+        .collect();
+    rules::emulators(&launchers, &systems(shared))
+}
+
+fn systems(shared: &crate::router::Shared) -> Vec<System<'_>> {
+    shared
+        .systems
+        .iter()
+        .filter(|s| s.zap_script.is_empty())
+        .map(|s| System {
+            id: &s.id,
+            name: &s.name,
+            games: s.media_count.unwrap_or(0),
+        })
+        .collect()
+}
+
+fn art_run(ms: &MediaStatusState) -> ArtRun {
+    let ours = ms.scrape_scraper_id == ART_SCRAPER;
+    if ms.indexing || ms.optimizing || (ms.scraping && !ours) {
+        ArtRun::Blocked
+    } else if ms.scraping {
+        ArtRun::Running {
+            step: ms.scrape_current_step,
+            steps: ms.scrape_total_steps,
+        }
+    } else if !ours {
+        ArtRun::None
+    } else if !ms.scrape_error.is_empty() {
+        ArtRun::Failed
+    } else if ms.scrape_done {
+        ArtRun::Finished
+    } else {
+        ArtRun::None
+    }
+}
+
+fn view(ctx: &Ctx) -> View {
+    let ms = crate::router::media_state(ctx);
+    let indexing = ms.indexing || ms.optimizing;
+    let listed = ctx.folders.listed();
+    let revoked = ctx.folders.revoked();
+    let shared = lock(&ctx.shared);
+    let games = rules::folder_games(&systems(&shared));
+    let emulators = emulators(&shared);
+    let emulator = if shared.launchers.is_empty() {
+        EmulatorStatus::Unknown
+    } else {
+        emulators.status()
+    };
+    View {
+        folder: rules::folder_status(&FolderFacts {
+            folders: listed.as_deref(),
+            games,
+            scanning: indexing.then(|| rules::percent(ms.current_step, ms.total_steps)),
+            given_back: shared.persist.device_setup.folder_scan_owed
+                || ctx.device_setup.with(|data| data.emptied),
+            revoked,
+        }),
+        art: rules::art_status(&ArtJob {
+            games,
+            run: art_run(&ms),
+            scraped: shared.persist.device_setup.box_art_games,
+        }),
+        playtime: rules::playtime_tone(
+            ctx.playtime_access.granted(),
+            shared.persist.device_setup.playtime_was_on,
+        ),
+        home: rules::home_tone(ctx.home_screen.held()),
+        language: shared.persist.settings.language.clone(),
+        folders: listed.unwrap_or_default(),
+        emulators,
+        emulator,
+        games,
+    }
+}
+
+impl View {
+    fn attention(&self, ctx: &Ctx) -> bool {
+        let mut tones = vec![self.folder.tone(), self.emulator.tone(), self.art.tone()];
+        if ctx.playtime_access.available() {
+            tones.push(self.playtime);
+        }
+        // With no folder, or none named yet, there is nothing to be wrong.
+        !matches!(self.folder, FolderStatus::None | FolderStatus::Unknown)
+            && rules::needs_attention(&tones)
+    }
+
+    fn count(&self, out: &mut SettingsRow, value: u32) {
+        out.status_count = zaparoo_app::format::count(i64::from(value), &self.language).into();
+        out.number = i32::try_from(value).unwrap_or(i32::MAX);
+    }
+}
+
+/// How many entries the lists on the setup pages hold.
+pub(crate) fn list_sizes(ctx: &Ctx) -> (usize, usize, usize) {
+    if !ctx.folders.available() {
+        return (0, 0, 0);
+    }
+    let found = emulators(&lock(&ctx.shared));
+    (
+        ctx.folders.folders().len(),
+        found.apps.len(),
+        found.missing.len(),
+    )
+}
+
+fn percent(out: &mut SettingsRow, percent: Option<u8>) {
+    // The slider's fields carry it: a known percent lights `lit` of 100.
+    out.cells = if percent.is_some() { 100 } else { 0 };
+    out.lit = i32::from(percent.unwrap_or(0));
+}
+
+/// Fill a row of the setup pages, or the row in Library that opens them.
+/// True when it is drawn as one of theirs, which Library's is only while
+/// something is wrong.
+pub(crate) fn fill(ctx: &Ctx, id: &str, item: Option<usize>, out: &mut SettingsRow) -> bool {
+    match id {
+        DEVICE_SETUP_PAGE => {
+            // Plain, like any other page's row, until something is wrong.
+            if !view(ctx).attention(ctx) {
+                return false;
+            }
+            out.tone = SetupTone::Attention;
+        }
+        SETUP_FOLDERS_PAGE => {
+            let view = view(ctx);
+            out.glyph = "icons/Folder".into();
+            out.tone = view.folder.tone().into();
+            view.count(out, view.games);
+            // What the picker last came back with, when it was no folder.
+            let refused = match ctx.folders.status().0 {
+                ActionStatus::FolderDenied => Some("denied"),
+                ActionStatus::FolderFailed => Some("failed"),
+                _ => None,
+            };
+            if refused.is_some() {
+                out.tone = SetupTone::Attention;
+            }
+            out.value = match &view.folder {
+                _ if refused.is_some() => refused.unwrap_or_default(),
+                FolderStatus::Unknown => "unknown",
+                FolderStatus::None => "none",
+                FolderStatus::Lost => "lost",
+                FolderStatus::Unreadable(name) => {
+                    out.value_name = name.into();
+                    "unreadable"
+                }
+                FolderStatus::Scanning(done) => {
+                    percent(out, *done);
+                    "scanning"
+                }
+                FolderStatus::One(name) => {
+                    out.value_name = name.into();
+                    "one"
+                }
+                FolderStatus::Many(count) => {
+                    out.item = i32::try_from(*count).unwrap_or(0);
+                    "many"
+                }
+            }
+            .into();
+        }
+        SETUP_EMULATORS_PAGE => {
+            let view = view(ctx);
+            out.glyph = "icons/Gamepad".into();
+            out.tone = view.emulator.tone().into();
+            out.value = match &view.emulator {
+                EmulatorStatus::Unknown => "unknown",
+                EmulatorStatus::NoneFound { .. } => "none",
+                EmulatorStatus::Finish(app) => {
+                    out.value_name = app.into();
+                    "finish"
+                }
+                EmulatorStatus::MissingFor { system, core } => {
+                    out.value_name = system.into();
+                    if *core {
+                        "missingCore"
+                    } else {
+                        "missingOne"
+                    }
+                }
+                EmulatorStatus::MissingForMany(count) => {
+                    out.item = i32::try_from(*count).unwrap_or(0);
+                    "missingMany"
+                }
+                EmulatorStatus::Found(count) => {
+                    out.item = i32::try_from(*count).unwrap_or(0);
+                    "found"
+                }
+            }
+            .into();
+        }
+        "setupArt" => fill_art(ctx, out),
+        "setupPlaytime" => {
+            let tone = view(ctx).playtime;
+            out.glyph = "icons/Clock".into();
+            out.tone = tone.into();
+            out.value = match tone {
+                Tone::Ready => "on",
+                Tone::Attention => "lost",
+                _ => "off",
+            }
+            .into();
+        }
+        "setupHome" => {
+            let tone = view(ctx).home;
+            out.glyph = "library/house".into();
+            out.tone = tone.into();
+            out.value = if tone == Tone::Ready { "on" } else { "off" }.into();
+        }
+        "setupDone" => {
+            // The way out reads as done once there is something to go to.
+            let ready = !ctx.folders.folders().is_empty();
+            out.value = if ready { "done" } else { "skip" }.into();
+        }
+        "setupFolder" | "setupApp" | "setupMissing" => fill_item(ctx, id, item, out),
+        _ => return false,
+    }
+    true
+}
+
+fn fill_art(ctx: &Ctx, out: &mut SettingsRow) {
+    let view = view(ctx);
+    out.glyph = "library/image".into();
+    out.tone = view.art.tone().into();
+    out.enabled = !matches!(
+        view.art,
+        ArtStatus::Waiting | ArtStatus::Blocked | ArtStatus::Running(_)
+    );
+    out.value = match view.art {
+        ArtStatus::Waiting => "waiting",
+        ArtStatus::Blocked => "blocked",
+        ArtStatus::Offer => "offer",
+        ArtStatus::Running(done) => {
+            percent(out, done);
+            "running"
+        }
+        ArtStatus::Failed => "failed",
+        ArtStatus::NothingFound => "nothing",
+        ArtStatus::Done(count) => {
+            view.count(out, count);
+            "done"
+        }
+    }
+    .into();
+}
+
+fn fill_item(ctx: &Ctx, id: &str, item: Option<usize>, out: &mut SettingsRow) {
+    let Some(index) = item else { return };
+    let view = view(ctx);
+    out.item = i32::try_from(index).unwrap_or(0);
+    match id {
+        "setupFolder" => {
+            let Some(folder) = view.folders.get(index) else {
+                return;
+            };
+            out.glyph = "icons/Folder".into();
+            out.title = folder.name.as_str().into();
+            out.value = if folder.readable { "ready" } else { "closed" }.into();
+            out.tone = if folder.readable {
+                SetupTone::Ready
+            } else {
+                SetupTone::Attention
+            };
+        }
+        "setupApp" => {
+            let Some(app) = view.emulators.apps.get(index) else {
+                return;
+            };
+            out.glyph = "icons/Gamepad".into();
+            out.title = app.name.as_str().into();
+            out.text = app.systems.join(", ").into();
+            out.value = match app.state {
+                AppState::Ready => "ready",
+                AppState::NeedsScan => "scan",
+                AppState::NeedsSetup => "setup",
+            }
+            .into();
+            out.tone = if app.state == AppState::Ready {
+                SetupTone::Ready
+            } else {
+                SetupTone::Attention
+            };
+        }
+        _ => {
+            let Some(missing) = view.emulators.missing.get(index) else {
+                return;
+            };
+            out.glyph = "library/circle-question-mark".into();
+            out.title = missing.system.as_str().into();
+            view.count(out, missing.games);
+            let (value, app) = match &missing.fix {
+                Fix::AddCore { app } => ("core", app),
+                Fix::Install { app, .. } => ("install", app),
+            };
+            out.value = value.into();
+            out.value_name = app.as_str().into();
+            out.tone = SetupTone::Attention;
+        }
+    }
+}
+
+/// Core re-reads what is installed each time the pages open and each time
+/// the user comes back to them, which may be from installing something.
+pub(crate) fn opened(ctx: &Ctx, app: &App, page: SettingsPage) {
+    if matches!(
+        page,
+        SettingsPage::DeviceSetup | SettingsPage::SetupEmulators
+    ) {
+        crate::launchers::refresh(ctx, app);
+    }
+}
+
+#[cfg(any(feature = "hosted", all(test, feature = "mister")))]
+pub(crate) fn activated(ctx: &Ctx, app: &App) {
+    if app.global::<crate::Shell>().get_active_screen() == crate::Screen::Settings {
+        opened(ctx, app, app.global::<crate::SettingsView>().get_page());
+    }
+}
+
+/// Whether this start opens on the page: the host has no folder yet, and
+/// nothing indexed came from one.
+pub(crate) fn opens_first(ctx: &Ctx) -> bool {
+    rules::opens_first(ctx.folders.available(), ctx.folders.known_empty())
+        && rules::folder_games(&systems(&lock(&ctx.shared))) == 0
+}
+
+/// Whether a start may yet open on the page: it would, or the host has not
+/// said what it holds.
+pub(crate) fn may_open_first(ctx: &Ctx) -> bool {
+    ctx.folders.available() && (!ctx.folders.known() || opens_first(ctx))
+}
+
+/// Whether one of the setup pages is what the user is looking at.
+pub(crate) fn on_screen(app: &App) -> bool {
+    app.global::<crate::Shell>().get_active_screen() == crate::Screen::Settings
+        && matches!(
+            app.global::<crate::SettingsView>().get_page(),
+            SettingsPage::DeviceSetup | SettingsPage::SetupFolders | SettingsPage::SetupEmulators
+        )
+}
+
+/// Something covers the Hub: look again shortly whether the page can open.
+pub(crate) fn ask_again(ctx: &Ctx, app: &App) {
+    if ctx
+        .device_setup
+        .with(|data| std::mem::replace(&mut data.waiting, true))
+    {
+        return;
+    }
+    let (ctx, weak) = (ctx.clone(), app.as_weak());
+    slint::Timer::single_shot(UNCOVERED_RETRY, move || {
+        ctx.device_setup.with(|data| data.waiting = false);
+        if let Some(app) = weak.upgrade() {
+            crate::router::maybe_open_startup_notices(&ctx, &app);
+        }
+    });
+}
+
+/// The host's picker reported back.
+#[cfg(any(feature = "hosted", all(test, feature = "mister")))]
+pub(crate) fn folder_reported(ctx: &Ctx, app: &App, reported: crate::folder_picker::Reported) {
+    use crate::folder_picker::Reported;
+    if reported == Reported::Nothing {
+        return;
+    }
+    let replacing = ctx.device_setup.with(|data| {
+        data.emptied = false;
+        data.replacing.take()
+    });
+    if reported == Reported::NoFolder {
+        return;
+    }
+    // Choosing the same folder again brings nothing new to replace it with.
+    if let Some((old, before)) = replacing {
+        let new = ctx.folders.folders();
+        if new.iter().any(|folder| !before.contains(&folder.id))
+            && new.iter().any(|folder| folder.id == old)
+        {
+            remove_folder(ctx, app, old);
+        }
+    }
+    folders_changed(ctx, app);
+}
+
+fn remove_folder(ctx: &Ctx, app: &App, id: u32) -> bool {
+    let gone = ctx.folders.remove(id);
+    if gone {
+        let emptied = ctx.folders.known_empty();
+        ctx.device_setup.with(|data| data.emptied = emptied);
+    } else {
+        crate::router::report_action_error(ctx, app, "folder_remove", "");
+    }
+    gone
+}
+
+/// Core lists its folders when it scans, so a scan is what brings a new
+/// folder's games in and takes a removed one's out: now, or once Core can.
+fn folders_changed(ctx: &Ctx, app: &App) {
+    remember(ctx, |notes| &mut notes.folder_scan_owed, true);
+    ctx.device_setup.with(|data| {
+        data.scan.changed = data.scan.asking;
+        // A run seen from here on may have started before this change.
+        data.scan.unanswered = false;
+    });
+    scan_if_owed(ctx, app);
+}
+
+pub(crate) fn scan_owed(ctx: &Ctx) -> bool {
+    lock(&ctx.shared).persist.device_setup.folder_scan_owed
+}
+
+/// Core's media status changed: a scan may be owed, or box art have come in.
+pub(crate) fn media_changed(ctx: &Ctx, app: &App) {
+    let ms = crate::router::media_state(ctx);
+    // Core only keeps the last run's count, and the next run is another
+    // source's: remember this one's.
+    if ms.scrape_scraper_id == ART_SCRAPER && !ms.scraping {
+        let games = u32::try_from(ms.scrape_total_scraped).unwrap_or(0);
+        remember(ctx, |notes| &mut notes.box_art_games, games);
+    }
+    if ms.indexing
+        && ctx
+            .device_setup
+            .with(|data| std::mem::take(&mut data.scan.unanswered))
+    {
+        remember(ctx, |notes| &mut notes.folder_scan_owed, false);
+    }
+    scan_if_owed(ctx, app);
+}
+
+/// Start the scan the user's folders are owed, unless Core is busy or the
+/// device locked: media status changes and an unlock ask again. With Core
+/// away a timer does.
+pub(crate) fn scan_if_owed(ctx: &Ctx, app: &App) {
+    let ms = crate::router::media_state(ctx);
+    if !scan_owed(ctx)
+        || ms.indexing
+        || ms.optimizing
+        || ms.scraping
+        || !crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Index)
+    {
+        return;
+    }
+    let client = ctx.store.client();
+    if !matches!(*client.connection.borrow(), ConnectionState::Connected) {
+        scan_later(ctx, app);
+        return;
+    }
+    if ctx
+        .device_setup
+        .with(|data| std::mem::replace(&mut data.scan.asking, true))
+    {
+        return;
+    }
+    let (ctx2, weak) = (ctx.clone(), app.as_weak());
+    ctx.handle.spawn(async move {
+        let result = client
+            .media_generate(MediaIndexParams { systems: None })
+            .await;
+        let _ = weak.upgrade_in_event_loop(move |app| scan_answered(&ctx2, &app, result.err()));
+    });
+}
+
+fn scan_answered(ctx: &Ctx, app: &App, error: Option<ClientError>) {
+    let changed = ctx.device_setup.with(|data| {
+        data.scan.asking = false;
+        std::mem::take(&mut data.scan.changed)
+    });
+    let Some(error) = error else {
+        // A folder changed meanwhile is owed a run of its own.
+        remember(ctx, |notes| &mut notes.folder_scan_owed, changed);
+        return;
+    };
+    tracing::warn!("folder scan failed to start: {}", error.message);
+    if error.is_transport() || error.is_busy() {
+        if error.is_transport() && !changed {
+            ctx.device_setup.with(|data| data.scan.unanswered = true);
+        }
+        scan_later(ctx, app);
+    } else {
+        remember(ctx, |notes| &mut notes.folder_scan_owed, changed);
+        crate::router::report_action_error(ctx, app, "media_index", "");
+    }
+}
+
+fn scan_later(ctx: &Ctx, app: &App) {
+    if ctx
+        .device_setup
+        .with(|data| std::mem::replace(&mut data.retrying, true))
+    {
+        return;
+    }
+    let (ctx, weak) = (ctx.clone(), app.as_weak());
+    slint::Timer::single_shot(SCAN_RETRY, move || {
+        ctx.device_setup.with(|data| data.retrying = false);
+        if let Some(app) = weak.upgrade() {
+            scan_if_owed(&ctx, &app);
+        }
+    });
+}
+
+pub(crate) fn accept(ctx: &Ctx, app: &App, id: &str) {
+    match id {
+        "setupArt" => download_art(ctx, app),
+        "setupPlaytime" if ctx.playtime_access.granted() => {
+            crate::playtime_access::request(ctx, app);
+        }
+        "setupPlaytime" => open_dialog(
+            app,
+            DialogKind::SetupPlaytime,
+            "",
+            "",
+            &[DialogButton::OpenSettings, DialogButton::NotNow],
+            0,
+        ),
+        "setupHome" => crate::home_screen::request(ctx, app),
+        "setupDone" => crate::settings::leave_setup(ctx, app),
+        _ => {}
+    }
+}
+
+/// Add a game folder: what to choose, then the platform's own picker.
+pub(crate) fn explain_folder(app: &App) {
+    open_dialog(
+        app,
+        DialogKind::SetupFolder,
+        "",
+        "",
+        &[DialogButton::ChooseFolder, DialogButton::Cancel],
+        0,
+    );
+}
+
+pub(crate) fn accept_item(ctx: &Ctx, app: &App, id: &str, index: usize) {
+    let view = view(ctx);
+    match id {
+        "setupFolder" => {
+            let Some(folder) = view.folders.get(index) else {
+                return;
+            };
+            ctx.device_setup.with(|data| data.folder = Some(folder.id));
+            let mut buttons = vec![DialogButton::ChooseAgain];
+            if ctx.folders.can_remove() {
+                buttons.push(DialogButton::Remove);
+            }
+            buttons.push(DialogButton::Cancel);
+            open_dialog(
+                app,
+                DialogKind::SetupManageFolder,
+                &folder.name,
+                "",
+                &buttons,
+                0,
+            );
+        }
+        "setupApp" => {
+            if view
+                .emulators
+                .apps
+                .get(index)
+                .is_some_and(|app| app.state == AppState::NeedsScan)
+            {
+                crate::launcher_scan::request(ctx, app);
+            }
+        }
+        "setupMissing" => {
+            let Some(missing) = view.emulators.missing.get(index) else {
+                return;
+            };
+            let (kind, name, buttons) = match &missing.fix {
+                Fix::Install { app, url } if ctx.open_url.available() => {
+                    ctx.device_setup.with(|data| data.url.clone_from(url));
+                    (
+                        DialogKind::SetupGetApp,
+                        app,
+                        vec![DialogButton::OpenPage, DialogButton::NotNow],
+                    )
+                }
+                Fix::Install { app, .. } => (DialogKind::SetupGetApp, app, vec![DialogButton::Ok]),
+                Fix::AddCore { app } => (DialogKind::SetupAddCore, app, vec![DialogButton::Ok]),
+            };
+            open_dialog(app, kind, &missing.system, name, &buttons, 0);
+        }
+        _ => {}
+    }
+}
+
+/// A setup dialog's button. Back answers none of them.
+pub(crate) fn answered(ctx: &Ctx, app: &App, kind: DialogKind, button: DialogButton) {
+    match (kind, button) {
+        (DialogKind::SetupFolder, DialogButton::ChooseFolder) => {
+            ctx.device_setup.with(|data| data.replacing = None);
+            crate::folder_picker::request(ctx, app);
+        }
+        // What is chosen takes the folder's place, once it is there.
+        (DialogKind::SetupManageFolder, DialogButton::ChooseAgain) => {
+            let held = ctx.folders.folders().iter().map(|f| f.id).collect();
+            let folder = ctx.device_setup.with(|data| data.folder.take());
+            let replacing = folder.filter(|_| ctx.folders.can_remove());
+            ctx.device_setup
+                .with(|data| data.replacing = replacing.map(|id| (id, held)));
+            crate::folder_picker::request(ctx, app);
+            if ctx.folders.status().0 != ActionStatus::FolderOpening {
+                ctx.device_setup.with(|data| data.replacing = None);
+            }
+        }
+        (DialogKind::SetupManageFolder, DialogButton::Remove) => {
+            let folder = ctx.device_setup.with(|data| data.folder.take());
+            if folder.is_some_and(|id| remove_folder(ctx, app, id)) {
+                folders_changed(ctx, app);
+            }
+        }
+        (DialogKind::SetupPlaytime, DialogButton::OpenSettings) => {
+            crate::playtime_access::request(ctx, app);
+        }
+        // Turned down: having had it once no longer reads as a fault.
+        (DialogKind::SetupPlaytime, DialogButton::NotNow) => remember_playtime(ctx, false),
+        (DialogKind::SetupGetApp, DialogButton::OpenPage) => {
+            let url = ctx.device_setup.with(|data| std::mem::take(&mut data.url));
+            if !ctx.open_url.open(&url) {
+                crate::router::report_action_error(ctx, app, "open_page", &url);
+            }
+        }
+        _ => {}
+    }
+    crate::settings::refresh(ctx, app);
+}
+
+/// Keep whether playtime access was on, so losing it later is noticed.
+pub(crate) fn remember_playtime(ctx: &Ctx, on: bool) {
+    remember(ctx, |notes| &mut notes.playtime_was_on, on);
+}
+
+fn remember<T: PartialEq + Copy>(ctx: &Ctx, field: fn(&mut DeviceSetupState) -> &mut T, value: T) {
+    {
+        let mut shared = lock(&ctx.shared);
+        let kept = field(&mut shared.persist.device_setup);
+        if *kept == value {
+            return;
+        }
+        *kept = value;
+    }
+    // A route still arriving may be backed out of, which restores the other.
+    crate::navigation::update_source(|persist| *field(&mut persist.device_setup) = value);
+    // Notes of this page's own, not settings to write to the config file.
+    crate::router::save_persist(&ctx.shared);
+}
+
+fn download_art(ctx: &Ctx, app: &App) {
+    if matches!(
+        view(ctx).art,
+        ArtStatus::Waiting | ArtStatus::Blocked | ArtStatus::Running(_)
+    ) {
+        return;
+    }
+    let client = ctx.store.client();
+    let weak = app.as_weak();
+    let ctx2 = ctx.clone();
+    let wait = crate::cue::begin(ctx, app, crate::AppCue::Starting, "", "");
+    ctx.handle.spawn(async move {
+        let result = client
+            .media_scrape(MediaScrapeParams {
+                scraper_id: ART_SCRAPER.to_string(),
+                systems: Vec::new(),
+                scope: None,
+                force: false,
+            })
+            .await;
+        let _ = weak.upgrade_in_event_loop(move |app| {
+            crate::cue::end(&ctx2, &app, wait);
+            if let Err(e) = result {
+                tracing::warn!("box art download failed to start: {}", e.message);
+                crate::router::report_action_error(&ctx2, &app, "media_scrape", "");
+            }
+        });
+    });
+}

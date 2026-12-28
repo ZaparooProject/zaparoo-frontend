@@ -4733,6 +4733,15 @@ export component App inherits Window {
                         { buttons: ["ButtonB"], label: @tr("Back") },
                     ];
                 }
+                // An emulator with a step left: Accept starts it.
+                if (SettingsView.rows[SettingsView.index].id == "setupApp"
+                    && SettingsView.rows[SettingsView.index].value == "scan") {
+                    return [
+                        { buttons: ["DpadUp", "DpadDown"], label: @tr("Move") },
+                        { buttons: ["ButtonA"], label: @tr("Select") },
+                        { buttons: ["ButtonB"], label: @tr("Back") },
+                    ];
+                }
                 // A profile: Accept switches to it, Options edits it.
                 if (SettingsView.rows[SettingsView.index].id == "profile"
                     && SettingsView.rows[SettingsView.index].value != "active") {

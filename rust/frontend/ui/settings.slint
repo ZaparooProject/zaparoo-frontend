@@ -10,7 +10,7 @@ import { Theme, Sizing, Motion, Layout } from "theme.slint";
 import { GlyphSource } from "chrome.slint";
 import { GridCell, Tile } from "tiles.slint";
 import { Labels } from "labels.slint";
-import { SettingsPage, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, ActionStatus, SetupKind, ScopeKind, SetupAction, StateTokens } from "state_types.slint";
+import { SettingsPage, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, ActionStatus, SetupKind, ScopeKind, SetupAction, SetupTone, StateTokens } from "state_types.slint";
 
 // One row: a group header, or a field with its control and state.
 export struct SettingsRow {
@@ -54,6 +54,12 @@ export struct SettingsRow {
     title: string,
     driver: string,
     text: string,
+    // A setup row: how it stands and its icon. It is drawn as two lines,
+    // with `setup-text` under the label.
+    tone: SetupTone,
+    glyph: string,
+    // The number `status-count` writes out, for its plural form.
+    number: int,
 }
 
 // The Settings string table: labels, the hint line under the list, and
@@ -307,6 +313,15 @@ export global SettingsLabels {
         if (id == "controllers") { return @tr("Controllers"); }
         if (id == "pairedControllers") { return @tr("Paired controllers"); }
         if (id == "noPairedControllers") { return @tr("No paired controllers"); }
+        // Device setup.
+        if (id == "pageDeviceSetup") { return @tr("Set up Zaparoo"); }
+        if (id == "pageSetupFolders") { return @tr("Game folder"); }
+        if (id == "pageSetupEmulators") { return @tr("Emulators"); }
+        if (id == "setupArt") { return @tr("Box art"); }
+        if (id == "setupPlaytime") { return @tr("Playtime"); }
+        if (id == "setupHome") { return @tr("Home screen"); }
+        if (id == "setupDone") { return @tr("Skip for now"); }
+        if (id == "noEmulators") { return @tr("No emulators found"); }
         // Library.
         if (id == "addGameFolder") { return @tr("Add game folder…"); }
         if (id == "detectLaunchers") { return @tr("Detect launchers…"); }
@@ -465,7 +480,16 @@ export global SettingsLabels {
         return "";
     }
     public pure function description(id: string) -> string {
-        if (id == "addGameFolder") { return @tr("Adds a folder of system folders. Update media database scans it."); }
+        if (id == "pageDeviceSetup") { return @tr("Game folder, emulators, box art, playtime and home screen."); }
+        if (id == "pageSetupFolders") { return @tr("The folders Zaparoo finds games in."); }
+        if (id == "pageSetupEmulators") { return @tr("The apps that play your games."); }
+        if (id == "setupArt") { return @tr("Downloads covers from the internet, looked up by file name."); }
+        if (id == "setupPlaytime") { return @tr("Uses Android's Usage Access to time the games you start."); }
+        if (id == "setupHome") { return @tr("You can go back to your old home screen at any time."); }
+        if (id == "setupDone") { return @tr("Change any of this later in Settings > Library."); }
+        if (id == "setupFolder") { return @tr("Choose it again, or remove it."); }
+        if (id == "setupMissing") { return @tr("Shows what this system needs to play."); }
+        if (id == "addGameFolder") { return @tr("Choose the folder that holds a folder for each system."); }
         if (id == "detectLaunchers") { return @tr("Scans a folder you choose for launchers already installed."); }
         if (id == "playtimeAccess") { return @tr("Allows exact game time in system settings. Optional."); }
         if (id == "colorScheme") { return @tr("Changes colors across screens, including text and highlights."); }
@@ -946,9 +970,82 @@ export global SettingsLabels {
     }
 
     // Rows that each stand for one thing Core has: named by that thing.
+    // What a setup row says under its label. Rust gives the key, a name,
+    // a count already written for the language, and a plain number.
+    public pure function setup-text(row: SettingsRow) -> string {
+        if (row.id == "pageDeviceSetup") { return @tr("Something needs attention"); }
+        if (row.id == "pageSetupFolders") {
+            if (row.value == "lost") { return @tr("Zaparoo lost access to a game folder"); }
+            if (row.value == "unreadable") { return @tr("Can't open {}. Is the SD card in?", row.value-name); }
+            if (row.value == "scanning") { return @tr("Finding games"); }
+            if (row.value == "unknown") { return @tr("Checking this device"); }
+            if (row.value == "denied") { return self.action-status(ActionStatus.folder-denied, ""); }
+            if (row.value == "failed") { return self.action-status(ActionStatus.folder-failed, ""); }
+            if (row.value == "one") { return @tr("{0} · {1} game" | "{0} · {1} games" % row.number, row.value-name, row.status-count); }
+            if (row.value == "many") { return @tr("{0} folders · {1} game" | "{0} folders · {1} games" % row.number, row.item, row.status-count); }
+            return @tr("Choose where your games are");
+        }
+        if (row.id == "pageSetupEmulators") {
+            if (row.value == "none") { return @tr("None found on this device"); }
+            if (row.value == "finish") { return @tr("{} needs one more step", row.value-name); }
+            if (row.value == "missingCore") { return @tr("{} needs a core", row.value-name); }
+            if (row.value == "missingOne") { return @tr("{} has no emulator", row.value-name); }
+            if (row.value == "missingMany") { return @tr("{n} system can't be played yet" | "{n} systems can't be played yet" % row.item); }
+            if (row.value == "found") { return @tr("{n} found on this device" | "{n} found on this device" % row.item); }
+            return @tr("Checking this device");
+        }
+        if (row.id == "setupArt") {
+            if (row.value == "waiting") { return @tr("Ready once your games are found"); }
+            if (row.value == "blocked") { return @tr("Waiting for another update to finish"); }
+            if (row.value == "running") { return @tr("Downloading covers"); }
+            if (row.value == "failed") { return @tr("The download stopped. Try again."); }
+            if (row.value == "nothing") { return @tr("No covers found. Try again later."); }
+            if (row.value == "done") { return @tr("{0} game updated" | "{0} games updated" % row.number, row.status-count); }
+            return @tr("Download covers for your games");
+        }
+        if (row.id == "setupPlaytime") {
+            if (row.value == "on") { return @tr("Recording how long you play"); }
+            if (row.value == "lost") { return @tr("Access was turned off"); }
+            return @tr("Record how long you play each game");
+        }
+        if (row.id == "setupHome") {
+            return row.value == "on" ? @tr("Zaparoo opens when you press home") : @tr("Open Zaparoo when you press home");
+        }
+        if (row.id == "setupFolder") {
+            return row.value == "ready" ? @tr("Zaparoo can open it") : @tr("Can't open it. Is the SD card in?");
+        }
+        if (row.id == "setupApp") {
+            if (row.value == "scan") { return @tr("Choose its cores folder to finish"); }
+            if (row.value == "setup") { return @tr("Open it once and finish its own setup"); }
+            return row.text != "" ? row.text : @tr("Installed");
+        }
+        if (row.id == "setupMissing") {
+            if (row.value == "core") { return @tr("{0} game · Add a core for it in {1}" | "{0} games · Add a core for it in {1}" % row.number, row.status-count, row.value-name); }
+            return @tr("{0} game · Get {1}" | "{0} games · Get {1}" % row.number, row.status-count, row.value-name);
+        }
+        return "";
+    }
+
+    // How it stands, at the right of the row.
+    public pure function setup-value(row: SettingsRow) -> string {
+        if (row.tone == SetupTone.busy) { return row.cells > 0 ? @tr("{}%", row.lit) : @tr("In progress"); }
+        if (row.tone == SetupTone.optional) { return @tr("Optional"); }
+        if (row.tone == SetupTone.attention) {
+            // Opening the row is the fix for a system; the rest of what an
+            // app needs is done in the app itself.
+            if (row.id == "setupMissing" || (row.id == "setupApp" && row.value == "setup")) { return ""; }
+            return @tr("Fix");
+        }
+        if (row.tone == SetupTone.ready) {
+            return row.id == "setupPlaytime" || row.id == "setupHome" ? @tr("On") : @tr("Ready");
+        }
+        return "";
+    }
+
     public pure function is-item(id: string) -> bool {
         return id == "connectedReader" || id == "addReaderType" || id == "addReaderPort"
             || id == "readerType" || id == "mapping" || id == "ignoredSystem"
+            || id == "setupFolder" || id == "setupApp" || id == "setupMissing"
             || id == "pairedClient" || id == "profile" || id == "gameRegion" || id == "gameLang";
     }
 
@@ -1190,7 +1287,13 @@ export component SettingsRowView inherits Rectangle {
     property <bool> dim: !root.entry.enabled
         || (root.entry.control == ControlKind.info && root.value-text == "");
 
-    property <bool> is-action: root.entry.control == ControlKind.action;
+    // A setup row: an icon, two lines from the left, and how it stands at
+    // the right.
+    property <bool> is-setup: root.entry.tone != SetupTone.none;
+    property <length> setup-glyph: root.is-setup && root.entry.glyph != ""
+        ? GlyphSource.side(Sizing.pct-h(5)) : 0px;
+    property <length> text-x: root.pad + (root.setup-glyph > 0px ? root.setup-glyph + Sizing.pct-w(1.6) : 0px);
+    property <bool> is-action: root.entry.control == ControlKind.action && !root.is-setup;
     property <length> pad: Sizing.pct-w(2);
     property <length> knob-h: Sizing.pct-h(3.8);
 
@@ -1208,7 +1311,9 @@ export component SettingsRowView inherits Rectangle {
     // *body* line for a caption sat them high with a gap underneath.
     property <bool> has-status: root.entry.status-key != ActionStatus.none;
     property <length> status-gap: Sizing.pct-h(0.3);
-    property <length> stack-height: root.has-status
+    property <length> stack-height: root.is-setup
+        ? label.height + root.status-gap + setup-measure.preferred-height
+        : root.has-status
         ? label.height + root.status-gap + status-measure.preferred-height
         : label.height;
 
@@ -1217,7 +1322,9 @@ export component SettingsRowView inherits Rectangle {
         ? SettingsLabels.device-name(root.entry.value-name, root.entry.name-tail, root.entry.item + 1)
         : SettingsLabels.is-item(root.entry.id)
             ? SettingsLabels.item-label(root.entry)
-            : SettingsLabels.label(root.entry.id);
+            : root.entry.id == "setupDone" && root.entry.value == "done"
+                ? @tr("Go to my games")
+                : SettingsLabels.label(root.entry.id);
 
     label-measure := Text {
         visible: false;
@@ -1228,6 +1335,11 @@ export component SettingsRowView inherits Rectangle {
     status-measure := Text {
         visible: false;
         text: SettingsLabels.action-status(root.entry.status-key, root.entry.status-count);
+        font-size: Sizing.font-caption;
+    }
+    setup-measure := Text {
+        visible: false;
+        text: root.is-setup ? SettingsLabels.setup-text(root.entry) : "";
         font-size: Sizing.font-caption;
     }
     // A device row's state, and a profile's Active or Admin, is the point
@@ -1247,16 +1359,64 @@ export component SettingsRowView inherits Rectangle {
     property <length> badge-room: root.entry.premium ? badge.width + root.badge-gap : 0px;
 
     label := Text {
-        x: root.is-action ? Sizing.snap((parent.width - self.width) / 2) : root.pad;
+        x: root.is-action ? Sizing.snap((parent.width - self.width) / 2) : root.text-x;
         y: Sizing.snap((parent.height - root.stack-height) / 2);
         width: Math.min(Math.ceil(label-measure.preferred-width / 1px) * 1px + Sizing.stroke(2),
-            parent.width - 2 * root.pad - root.value-reserve - root.badge-room);
+            parent.width - root.text-x - root.pad - root.value-reserve - root.badge-room - root.setup-reserve);
         overflow: elide;
         text: root.label-text;
         color: root.focused ? (root.dim ? Theme.on-accent-muted : root.content-color)
             : (root.dim ? Theme.text-label : (root.is-action ? Theme.accent : Theme.text-primary));
         font-size: Sizing.font-body;
         font-weight: root.content-weight;
+    }
+
+    property <string> setup-value: root.is-setup ? SettingsLabels.setup-value(root.entry) : "";
+    property <length> setup-mark-side: root.entry.tone == SetupTone.ready || root.entry.tone == SetupTone.attention
+        ? GlyphSource.side(Sizing.pct-h(3.4)) : 0px;
+    // The room its state takes at the right, so a long second line elides
+    // before it.
+    property <length> setup-reserve: !root.is-setup ? 0px
+        : (root.setup-value != "" ? setup-state.width + Sizing.pct-w(1) : 0px)
+            + (root.setup-mark-side > 0px ? root.setup-mark-side + Sizing.pct-w(1) : 0px)
+            + (chevron.width > 0px ? chevron.width + Sizing.pct-w(1) : 0px);
+    property <color> setup-ink: root.focused ? (root.dim ? Theme.on-accent-muted : root.content-color) : Theme.text-label;
+
+    if root.is-setup && root.setup-glyph > 0px: Image {
+        x: root.pad;
+        y: Sizing.snap((parent.height - self.height) / 2);
+        width: root.setup-glyph;
+        height: self.width;
+        source: GlyphSource.glyph(root.entry.glyph, Math.max(1px, self.width),
+            root.focused ? root.setup-ink : (root.dim ? Theme.text-label : Theme.text-primary));
+    }
+    if root.is-setup: Text {
+        x: root.text-x;
+        y: label.y + label.height + root.status-gap;
+        width: Math.max(0px, parent.width - root.text-x - root.pad - root.setup-reserve);
+        overflow: elide;
+        text: SettingsLabels.setup-text(root.entry);
+        color: root.setup-ink;
+        font-size: Sizing.font-caption;
+        font-weight: root.content-weight;
+    }
+    setup-state := Text {
+        visible: root.setup-value != "";
+        x: parent.width - self.width - root.pad - (chevron.width > 0px ? chevron.width + Sizing.pct-w(1) : 0px);
+        y: Sizing.snap((parent.height - self.height) / 2);
+        text: root.setup-value;
+        color: root.setup-ink;
+        font-size: Sizing.font-body;
+        font-weight: root.content-weight;
+    }
+    if root.setup-mark-side > 0px: Image {
+        x: setup-state.x - (root.setup-value != "" ? Sizing.pct-w(1) : -setup-state.width) - self.width;
+        y: Sizing.snap((parent.height - self.height) / 2);
+        width: root.setup-mark-side;
+        height: self.width;
+        source: GlyphSource.glyph(root.entry.tone == SetupTone.ready ? "icons/Check" : "icons/Warning",
+            Math.max(1px, self.width),
+            root.focused ? root.content-color : (root.entry.tone == SetupTone.ready ? Theme.accent : Theme.marker));
     }
 
     // A borderless pill in the accent, inverted on the selected row so it
@@ -1331,7 +1491,7 @@ export component SettingsRowView inherits Rectangle {
     property <length> cell-h: Sizing.pct-h(2.6);
     property <length> track-w: track.width;
 
-    if root.shows-value: Text {
+    if root.shows-value && !root.is-setup: Text {
         x: root.is-info
             ? parent.width - self.width - root.pad
             : root.is-slider
