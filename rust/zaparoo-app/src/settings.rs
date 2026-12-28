@@ -1243,6 +1243,9 @@ pub fn gated_row(id: &str) -> bool {
         id,
         "updateMediaDb"
             | "runScraper"
+            | "setupArt"
+            | "setupFolder"
+            | "addGameFolder"
             | "launcherPreference"
             | "raLogIn"
             | "pairDevice"
@@ -2853,6 +2856,9 @@ mod profile_rules_tests {
         }
         for row in [
             "updateMediaDb",
+            "setupArt",
+            "setupFolder",
+            "addGameFolder",
             "pairDevice",
             "encryption",
             "newProfile",

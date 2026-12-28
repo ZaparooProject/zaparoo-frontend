@@ -598,6 +598,8 @@ fn folder_setting_dispatches_host_once_until_completion() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, _window) = boot();
     let (_runtime, ctx) = offline_ctx();
+    // Adding a folder is gated; this offline test enters unlocked.
+    crate::router::lock(&ctx.shared).core.unlocked = true;
     let requests = Arc::new(AtomicUsize::new(0));
     let counter = requests.clone();
     ctx.folders.configure(Arc::new(move || {
@@ -16314,6 +16316,8 @@ fn accept_row(ctx: &crate::router::Ctx, app: &App, id: &str) {
     let index = view.get_rows().iter().position(|row| row.id == id);
     assert!(index.is_some(), "no {id} row");
     view.set_index(i32::try_from(index.unwrap_or_default()).unwrap_or_default());
+    // Entering Settings locks what only an admin may do; the caller is one.
+    crate::router::lock(&ctx.shared).core.unlocked = true;
     crate::router::handle_action(ctx, app, "accept");
 }
 

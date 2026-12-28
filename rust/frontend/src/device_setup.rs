@@ -713,8 +713,10 @@ pub(crate) fn answered(ctx: &Ctx, app: &App, kind: DialogKind, button: DialogBut
         // What is chosen takes the folder's place, once it is there.
         (DialogKind::SetupManageFolder, DialogButton::ChooseAgain) => {
             let held = ctx.folders.folders().iter().map(|f| f.id).collect();
+            let folder = ctx.device_setup.with(|data| data.folder.take());
+            let replacing = folder.filter(|_| ctx.folders.can_remove());
             ctx.device_setup
-                .with(|data| data.replacing = data.folder.take().map(|id| (id, held)));
+                .with(|data| data.replacing = replacing.map(|id| (id, held)));
             crate::folder_picker::request(ctx, app);
             if ctx.folders.status().0 != ActionStatus::FolderOpening {
                 ctx.device_setup.with(|data| data.replacing = None);

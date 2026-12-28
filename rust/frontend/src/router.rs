@@ -663,6 +663,10 @@ pub(crate) fn open_first_run(ctx: &Ctx, app: &App) {
         if app.global::<crate::Shell>().get_active_screen() == crate::Screen::Hub {
             lock(&ctx.shared).first_run_shown = true;
             crate::settings::enter_page_from_hub(ctx, app, crate::SettingsPage::DeviceSetup);
+            // The user did not go there: a start before it is done begins at
+            // the Hub again, and opens the page again.
+            lock(&ctx.shared).persist.active_screen = crate::Screen::Hub.token().to_string();
+            save_persist(&ctx.shared);
         }
         return;
     }

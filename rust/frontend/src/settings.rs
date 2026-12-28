@@ -1410,7 +1410,7 @@ fn accept(ctx: &Ctx, app: &App, id: &str, control: Control) {
     // System, the Readers pages).
     // With no folder to list, the page of folders has only one thing to do.
     if id == rules::SETUP_FOLDERS_PAGE && ctx.folders.known_empty() {
-        crate::device_setup::explain_folder(app);
+        accept(ctx, app, "addGameFolder", Control::Action);
         return;
     }
     if control == Control::Navigate {

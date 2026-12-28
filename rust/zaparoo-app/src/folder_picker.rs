@@ -41,6 +41,12 @@ impl Model {
         self.state = State::Ready;
     }
 
+    /// The host listed its folders after every removal so far: a drop from
+    /// here on is a loss.
+    pub fn settled(&mut self) {
+        self.given_back = 0;
+    }
+
     /// Host snapshots are ordered within one window generation.
     pub fn update(&mut self, revision: u64, state: State, saved: u32) -> bool {
         if revision <= self.revision {
@@ -111,6 +117,18 @@ mod tests {
         assert!(model.update(2, State::Saved, 2), "taken before the removal");
         assert!(model.update(3, State::Ready, 1));
         assert_eq!(model.state, State::Ready);
+    }
+
+    #[test]
+    fn a_removal_does_not_excuse_a_later_loss() {
+        let mut model = Model::default();
+        assert!(model.update(1, State::Ready, 2));
+        model.removed();
+        // Another was added before the host's lower count came.
+        assert!(model.update(2, State::Saved, 2));
+        model.settled();
+        assert!(model.update(3, State::Ready, 1));
+        assert_eq!(model.state, State::Revoked);
     }
 
     #[test]

@@ -261,7 +261,8 @@ impl Input {
     }
 
     /// The folders the user gave the host, by name, and whether each can be
-    /// opened right now. `id` is any number the host can find the folder by
+    /// opened right now. After a change, sent before the
+    /// `folder_picker_status` that reports it. `id` is any number the host can find the folder by
     /// again; neither a path nor a platform handle crosses here.
     pub fn folder_list(&self, folders: Vec<HostFolder>) -> Result<(), slint::EventLoopError> {
         let ctx = self.ctx.clone();

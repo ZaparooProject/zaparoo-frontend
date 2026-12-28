@@ -1331,6 +1331,8 @@ fn bind_media_status(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
     );
     status::enable_media_activity(&ctx.status, app, &ctx.handle);
     router::refresh_startup_notices(ctx, app);
+    // Core may have answered before this was bound.
+    device_setup::media_changed(ctx, app);
     let weak = app.as_weak();
     let ctx = ctx.clone();
     ctx.handle.clone().spawn(async move {

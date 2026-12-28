@@ -23,7 +23,7 @@ struct Data {
     /// The host's own last state, which it repeats on every resume;
     /// `rules` also holds what happened here since.
     #[cfg(any(feature = "hosted", all(test, feature = "mister")))]
-    reported: Option<State>,
+    reported: Option<(State, u32)>,
     rules: Rules,
 }
 
@@ -69,9 +69,13 @@ impl Model {
         if !data.rules.update(revision, state, saved) {
             return None;
         }
-        let repeated = data.reported.replace(state) == Some(state);
+        let last = data.reported.replace((state, saved));
+        let repeated = last.is_some_and(|(before, held)| before == state && saved <= held);
         Some(match state {
-            State::Saved if !repeated => Reported::NewFolder,
+            State::Saved if !repeated => {
+                data.rules.settled();
+                Reported::NewFolder
+            }
             State::Cancelled | State::Denied | State::Failed if !repeated => Reported::NoFolder,
             _ => Reported::Nothing,
         })

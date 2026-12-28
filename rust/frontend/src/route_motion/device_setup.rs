@@ -53,6 +53,15 @@ struct Rig {
 /// The app with a folder-owning host, bound to Core at `port` as it is at
 /// a real start.
 fn rig(port: u16, folders: Vec<zaparoo_app::device_setup::Folder>) -> Rig {
+    rig_after(port, folders, |_| {})
+}
+
+/// The same, with `before` run ahead of the binding.
+fn rig_after(
+    port: u16,
+    folders: Vec<zaparoo_app::device_setup::Folder>,
+    before: impl FnOnce(&crate::router::Ctx),
+) -> Rig {
     slint::platform::set_platform(Box::new(LoopPlatform)).unwrap();
     let (app, window) = boot();
     app.global::<crate::Motion>().set_enabled(false);
@@ -77,6 +86,7 @@ fn rig(port: u16, folders: Vec<zaparoo_app::device_setup::Folder>) -> Rig {
     ctx.folders.configure(Arc::new(|| true));
     ctx.folders.configure_remove(Arc::new(|_| true));
     ctx.folders.set_folders(folders);
+    before(&ctx);
     crate::bind_media_status(&Arc::new(ctx.clone()), &app, &ctx.store.clone());
     Rig {
         app,
@@ -445,4 +455,37 @@ fn an_owed_removal_does_not_hide_the_page() {
         rig.app.global::<Shell>().get_active_screen(),
         Screen::Settings
     );
+}
+
+/// Closed before setup was done, the next start opens on the page again.
+#[test]
+fn an_unfinished_setup_starts_over_from_the_hub() {
+    let (l, port) = listener();
+    drop(l);
+    let rig = rig(port, vec![]);
+    crate::router::lock(&rig.ctx.shared).systems.clear();
+    crate::router::open_first_run(&rig.ctx, &rig.app);
+    pump(&rig.window, 500, || false);
+    assert!(crate::device_setup::on_screen(&rig.app));
+    let shared = crate::router::lock(&rig.ctx.shared);
+    assert_eq!(shared.persist.active_screen, Screen::Hub.token());
+}
+
+/// Core answered before the frontend listened: an owed scan still starts.
+#[test]
+fn an_owed_scan_starts_when_core_was_quicker() {
+    let (l, port) = listener();
+    let core = FakeCore::start(l);
+    let rig = rig_after(port, two(), |ctx| {
+        crate::router::lock(&ctx.shared)
+            .persist
+            .device_setup
+            .folder_scan_owed = true;
+        let end = std::time::Instant::now() + Duration::from_secs(5);
+        while !crate::router::media_state(ctx).seeded && std::time::Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert!(crate::router::media_state(ctx).seeded);
+    });
+    assert!(pump(&rig.window, 3000, || core.runs() == 1));
 }

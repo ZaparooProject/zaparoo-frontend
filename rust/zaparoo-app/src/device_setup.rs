@@ -255,9 +255,9 @@ pub fn emulators(launchers: &[Launcher<'_>], systems: &[System<'_>]) -> Emulator
                 (!app.iter().any(|l| l.installed()), app.len(), l.app)
             });
             let best = offers.first()?;
-            // Installed but not set up says so on its own row, and so does
-            // one whose cores nobody has looked for.
-            if best.detected != Some(false) {
+            // One that is there and not set up says so on its own row, and
+            // so does one whose cores nobody has looked for.
+            if offers.iter().any(|l| l.detected != Some(false)) {
                 return None;
             }
             let app = best.app.to_string();
@@ -543,6 +543,17 @@ mod tests {
         );
         assert_eq!(found.apps[0].state, AppState::NeedsSetup);
         assert_eq!(found.missing, []);
+        // Nor when another of its cores for the system is missing.
+        for (first, second) in [(false, true), (true, false)] {
+            let found = emulators(
+                &[
+                    launcher("SNES", "RetroArch", false, Some(first)),
+                    launcher("SNES", "RetroArch", false, Some(second)),
+                ],
+                &[system("SNES", "Super Nintendo", 3)],
+            );
+            assert_eq!(found.missing, []);
+        }
     }
 
     #[test]

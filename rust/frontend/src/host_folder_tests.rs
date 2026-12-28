@@ -43,18 +43,40 @@ fn pump(ms: u64, mut done: impl FnMut() -> bool) -> bool {
     }
 }
 
+/// Where the state is saved, removed with the test.
+struct StateDir(std::path::PathBuf);
+
+impl StateDir {
+    fn new() -> Self {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let name = format!("zaparoo-host-{}-{stamp}", std::process::id());
+        let dir = std::env::temp_dir().join(name);
+        std::fs::create_dir(&dir).unwrap();
+        std::env::set_var("ZAPAROO_STATE_FILE", dir.join("state.toml"));
+        Self(dir)
+    }
+}
+
+impl Drop for StateDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
 struct Rig {
     input: Input,
     core: FakeCore,
     _app: App,
     _runtime: tokio::runtime::Runtime,
+    _state: StateDir,
 }
 
 fn rig() -> Rig {
     slint::platform::set_platform(Box::new(LoopPlatform)).unwrap();
-    let dir = std::env::temp_dir().join(format!("zaparoo-host-folders-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    std::env::set_var("ZAPAROO_STATE_FILE", dir.join("state.toml"));
+    let state = StateDir::new();
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -109,6 +131,7 @@ fn rig() -> Rig {
         core,
         _app: app,
         _runtime: runtime,
+        _state: state,
     }
 }
 
