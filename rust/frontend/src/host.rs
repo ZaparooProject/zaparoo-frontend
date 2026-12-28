@@ -336,7 +336,7 @@ impl Input {
 
     /// The host's own status bar is shown over the top of the window (an
     /// edge swipe revealing a hidden system bar, say). The header fades out
-    /// while it is shown so the two never overlap, and returns when it hides.
+    /// of its way while it is shown, and returns when it hides.
     pub fn system_bar_shown(&self, shown: bool) -> Result<(), slint::EventLoopError> {
         self.app.upgrade_in_event_loop(move |app| {
             app.global::<crate::Shell>().set_system_bar_shown(shown);

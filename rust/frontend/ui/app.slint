@@ -189,8 +189,8 @@ export global Shell {
     // screensaver's clock styles read `clock-text` either way.
     in-out property <bool> header-clock: true;
     // The host's own status bar is drawn over the header (a hosted
-    // window's system bar shown by a swipe); the header steps aside so
-    // the two never overlap. Set only through `host::Input`.
+    // window's system bar shown by a swipe); the header fades out of its
+    // way. Set only through `host::Input`.
     in-out property <bool> system-bar-shown: false;
     // Widest reading for the clock format, so its slot never reflows.
     in-out property <string> clock-sample: "23:59";
@@ -5119,6 +5119,7 @@ export component App inherits Window {
         y: Sizing.header-top-margin;
         // A small band, so the fade stays cheap on every renderer.
         opacity: Shell.system-bar-shown ? 0 : 1;
+        visible: self.opacity > 0;
         animate opacity { duration: Motion.dur(Motion.settle-ms); easing: ease-out; }
         clock-text: Shell.header-clock ? Shell.clock-text : "";
         clock-sample: Shell.clock-sample;

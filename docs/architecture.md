@@ -263,8 +263,8 @@ crate still owns all UI, navigation and input semantics.
   user's action in system settings.
 - `Input::system_bar_shown` tells the frontend the host's own status bar
   is drawn over the top of the window, as when an edge swipe reveals a
-  hidden system bar. The header fades out while it is shown, so the two
-  never overlap, and fades back when the host reports it hidden.
+  hidden system bar. The header fades out of its way while it is shown,
+  and fades back when the host reports it hidden.
 - `Input::navigation_events`, `indexed_system_count`, `core_connected`,
   `folder_picker_pending`, `folder_permission_count` and
   `folder_permission_revoked` are read-only diagnostics for host tests; they
