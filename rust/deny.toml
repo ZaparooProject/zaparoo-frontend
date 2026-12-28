@@ -27,6 +27,10 @@ ignore  = [
     "RUSTSEC-2026-0441", # pin-utils
     # chrono, through `i-slint-core` (all versions affected, no upgrade).
     "RUSTSEC-2026-0543", # chrono
+    # zbus, through Slint's winit backend and accesskit (Linux desktop only;
+    # fixed in 6.9.0, which Slint 1.18 cannot use). An unknown message header
+    # field can disconnect the app from D-Bus. Remove once Slint moves to it.
+    "RUSTSEC-2026-0724", # zbus
 ]
 
 [licenses]
