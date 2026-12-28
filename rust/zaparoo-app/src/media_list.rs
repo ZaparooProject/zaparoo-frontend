@@ -249,6 +249,9 @@ pub fn file_stem_or_name(path: &str, name: &str, is_folder: bool) -> String {
         .rsplit(['/', '\\'])
         .next()
         .unwrap_or_default();
+    // A virtual path's segments are stored percent-escaped.
+    let decoded = path.contains("://").then(|| percent_decoded(file));
+    let file = decoded.as_deref().unwrap_or(file);
     let stem = if is_folder {
         file
     } else {
@@ -1463,6 +1466,18 @@ mod tests {
             "Sonic"
         );
         assert_eq!(file_stem_or_name("", "Sonic", false), "Sonic");
+        assert_eq!(
+            file_stem_or_name("source://abc/NES/Super%20Mario%20%28USA%29.nes", "x", false),
+            "Super Mario (USA)"
+        );
+        assert_eq!(
+            file_stem_or_name("source://abc/Music/Toby%20Fox/", "x", true),
+            "Toby Fox"
+        );
+        assert_eq!(
+            file_stem_or_name("/g/100%25 Done.nes", "x", false),
+            "100%25 Done"
+        );
         assert_eq!(file_stem_or_name("", "Sonic", true), "Sonic");
         assert_eq!(
             file_stem_or_name("/g/.hidden", "Fallback", false),
