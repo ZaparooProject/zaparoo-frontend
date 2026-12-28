@@ -472,8 +472,12 @@ fn fold_notification(notification: &Notification, state: &Arc<watch::Sender<Medi
     }
 }
 
+/// Core names the launcher in `media.stopped` and `media.active` but not in
+/// `media.started`, so a missing launcher matches any.
 fn same_media_identity(left: &ActiveMediaInfo, right: &ActiveMediaInfo) -> bool {
-    left.launcher_id == right.launcher_id
+    (left.launcher_id.is_empty()
+        || right.launcher_id.is_empty()
+        || left.launcher_id == right.launcher_id)
         && left.system_id == right.system_id
         && left.media_path == right.media_path
         && left.media_name == right.media_name
@@ -823,7 +827,7 @@ mod tests {
                 params: json!({
                     "systemId": "SNES", "systemName": "Super Nintendo",
                     "mediaPath": "/games/Super Metroid.sfc", "mediaName": "Super Metroid",
-                    "slot": "primary"
+                    "launcherId": "RetroArchSnes9x", "slot": "primary"
                 }),
             },
             &tx,
