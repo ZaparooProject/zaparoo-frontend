@@ -423,10 +423,15 @@ fn resolve_system(resolver: &dyn Resolver, item: &LayoutItem) -> Option<Entry> {
     })
 }
 
-/// The path's final segment, the way a folder row is named.
+/// The path's final segment, the way a folder row is named: decoded when it
+/// is a virtual path's percent-escaped segment.
 pub fn folder_name_for_path(path: &str) -> String {
     let trimmed = path.trim_end_matches('/');
-    trimmed.rsplit('/').next().unwrap_or(trimmed).to_string()
+    let segment = trimmed.rsplit('/').next().unwrap_or(trimmed);
+    if trimmed.contains("://") {
+        return crate::media_list::percent_decoded(segment);
+    }
+    segment.to_string()
 }
 
 fn resolve_folder(resolver: &dyn Resolver, item: &LayoutItem) -> Option<Entry> {
@@ -1650,6 +1655,10 @@ mod tests {
             "Homebrew"
         );
         assert_eq!(folder_name_for_path("Homebrew"), "Homebrew");
+        assert_eq!(
+            folder_name_for_path("source://abc/Music/Toby%20Fox/"),
+            "Toby Fox"
+        );
     }
 
     #[test]
