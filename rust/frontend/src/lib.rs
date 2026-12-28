@@ -59,6 +59,8 @@ mod image_picker;
 mod input;
 mod keyboard;
 mod kiosk;
+#[cfg(feature = "kms")]
+mod kms;
 mod latch_protocol;
 mod launcher_prefs;
 mod launcher_scan;
@@ -125,11 +127,20 @@ mod view_model;
 
 #[cfg(any(
     all(feature = "desktop", feature = "mister"),
-    all(feature = "hosted", any(feature = "desktop", feature = "mister"))
+    all(feature = "kms", any(feature = "desktop", feature = "mister")),
+    all(
+        feature = "hosted",
+        any(feature = "desktop", feature = "kms", feature = "mister")
+    )
 ))]
-compile_error!("enable exactly one of desktop, mister, or hosted");
-#[cfg(not(any(feature = "desktop", feature = "mister", feature = "hosted")))]
-compile_error!("enable exactly one of desktop, mister, or hosted");
+compile_error!("enable exactly one of desktop, kms, mister, or hosted");
+#[cfg(not(any(
+    feature = "desktop",
+    feature = "kms",
+    feature = "mister",
+    feature = "hosted"
+)))]
+compile_error!("enable exactly one of desktop, kms, mister, or hosted");
 
 // The generated component code does not follow the workspace's
 // warn-level style lints; scope the allowances to the macro output.
@@ -530,7 +541,7 @@ pub(crate) fn apply_interface_profile(app: &App, setting: &str) {
 ///
 /// An explicit `SLINT_SCALE_FACTOR` still wins, so a high-density desktop
 /// display can ask for the old behavior for one run.
-#[cfg(feature = "desktop")]
+#[cfg(any(feature = "desktop", feature = "kms"))]
 fn pin_logical_pixels_to_physical() {
     const VAR: &str = "SLINT_SCALE_FACTOR";
     if std::env::var_os(VAR).is_none() {
@@ -556,6 +567,10 @@ fn fullscreen_requested(
 ) -> bool {
     if cfg!(feature = "mister") || crt {
         return false;
+    }
+    // The display itself is the only window there is.
+    if cfg!(feature = "kms") {
+        return true;
     }
     let configured = config_fullscreen.unwrap_or(default_on);
     (configured || args.iter().any(|a| a == "--fullscreen"))
@@ -696,7 +711,7 @@ fn run_application(
     #[cfg(feature = "hosted")] options: &host::Options,
     #[cfg(feature = "hosted")] ready: impl FnOnce(host::Input),
 ) -> Result<(), slint::PlatformError> {
-    #[cfg(feature = "desktop")]
+    #[cfg(any(feature = "desktop", feature = "kms"))]
     pin_logical_pixels_to_physical();
 
     let config = zaparoo_core::config::load_config(&platform_paths::config_file_path());
@@ -877,6 +892,13 @@ fn run_application(
         DESKTOP_WINDOW_SIZE
     };
     let app = App::new()?;
+    // The display's own mode is known as soon as the window exists and never
+    // changes after, so no `viewport-changed` follows to correct a guess.
+    #[cfg(feature = "kms")]
+    let ui_framebuffer_size = match app.window().size() {
+        size if size.width > 0 && size.height > 0 && !crt => (size.width, size.height),
+        _ => ui_framebuffer_size,
+    };
     #[cfg(feature = "hosted")]
     perf::attach(&app);
     if fullscreen {
@@ -1486,6 +1508,8 @@ fn set_dormant(ctx: &Ctx, app: &App, dormant: bool) {
     shell.set_dormant(dormant);
     ctx.dormant.send_replace(dormant);
     ctx.logos.suspend(dormant);
+    #[cfg(feature = "kms")]
+    kms::follow_dormant(dormant);
     if dormant {
         hub::interrupt_page(ctx, app);
         input::stop_repeat(ctx);
@@ -1822,7 +1846,7 @@ fn bind_controller_report(ctx: &Arc<Ctx>, app: &App) {
     // when the level is disabled, so calling `spawn` inside one left the
     // reader unstarted, and the frontend without a controller, on every
     // run that did not have debug logging turned on.
-    #[cfg(feature = "desktop")]
+    #[cfg(feature = "gamepad")]
     {
         let reader_started = gamepad::spawn(ctx, app, started);
         tracing::debug!(started = reader_started, "desktop gamepad reader");

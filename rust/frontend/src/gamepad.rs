@@ -23,13 +23,13 @@
 /// A real keyboard event arrived, so the help bar should show keycaps
 /// until the pad is touched again. No-op unless the pad reader owns the
 /// controller-report channel: on `MiSTer` the report comes from Main.
-#[cfg(not(feature = "desktop"))]
+#[cfg(not(feature = "gamepad"))]
 pub fn note_keyboard_input() {}
 
-#[cfg(feature = "desktop")]
+#[cfg(feature = "gamepad")]
 pub use desktop::{note_keyboard_input, spawn};
 
-#[cfg(feature = "desktop")]
+#[cfg(feature = "gamepad")]
 mod desktop {
     use std::collections::HashMap;
     use std::hash::Hash;
