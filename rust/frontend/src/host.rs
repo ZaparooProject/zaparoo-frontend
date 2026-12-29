@@ -257,6 +257,7 @@ impl Input {
                 return;
             };
             crate::device_setup::folder_reported(&ctx, &app, reported);
+            crate::device_setup::take_stock(&ctx, &app, false);
             crate::settings::refresh(&ctx, &app);
         })
     }

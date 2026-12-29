@@ -247,10 +247,10 @@ pub(crate) fn take_stock(ctx: &Ctx, app: &App, looking: bool) {
     // problem that is not found may only be not found yet.
     let settled = !matches!(view.folder, FolderStatus::Unknown)
         && view.emulator != EmulatorStatus::Unknown
-        && !lock(&ctx.shared).systems.is_empty();
+        && lock(&ctx.shared).hub.categories_loaded;
     let mut seen = lock(&ctx.shared).persist.device_setup.seen.clone();
     if settled {
-        seen = rules::still_seen(&problems, &seen);
+        seen = rules::still_seen(&problems, view.art, &seen);
     }
     if looking || on_screen(app) {
         for problem in &problems {

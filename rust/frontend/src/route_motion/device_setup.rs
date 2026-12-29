@@ -505,6 +505,7 @@ fn the_tile_counts_what_is_new_until_the_page_is_opened() {
     };
     {
         let mut shared = crate::router::lock(&ctx.shared);
+        shared.hub.categories_loaded = true;
         shared.hub.layout.items = vec![hub_item("action", "settings")];
         shared.launchers = vec![zaparoo_core::media_types::LauncherInfo {
             id: "own".into(),

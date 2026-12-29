@@ -306,7 +306,7 @@ export component NotificationBadge inherits Rectangle {
             visible: !root.dot;
             x: Sizing.snap((parent.width - self.width) / 2);
             y: Sizing.snap((parent.height - self.height) / 2);
-            text: root.count > 9 ? "9+" : root.count;
+            text: root.count > 9 ? @tr("{}+", 9) : root.count;
             color: Theme.on-marker;
             font-size: Sizing.font-size(2.8);
             font-weight: FontWeight.bold;
@@ -809,14 +809,15 @@ export component PagedGridView inherits Rectangle {
     // moves. Cross-page changes snap through focus-scope, like the cursor.
     // Over the ring, which would otherwise cut through the selected
     // tile's badge. It keeps its size as the tile grows and moves with the
-    // tile's corner.
+    // tile's corner. Put away while a tile is being moved: the tiles trade
+    // places under it.
     for cell[i] in root.cells: Rectangle {
         property <bool> chosen: root.has-selection && i == root.selected-local;
         x: 0px;
         y: 0px;
         width: 0px;
         height: 0px;
-        if cell.badge != 0 && !cell.is-empty && i != root.held-local: NotificationBadge {
+        if cell.badge != 0 && !cell.is-empty && root.held-local < 0: NotificationBadge {
             count: cell.badge;
             x: Sizing.snap(root.left-inset + root.block-offset-x
                 + Math.mod(i, root.columns) * (root.cell-width + root.column-gap) + root.cell-width

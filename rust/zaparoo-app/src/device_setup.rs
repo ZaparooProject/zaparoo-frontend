@@ -477,10 +477,14 @@ pub fn waiting(problems: &[Problem], seen: &[String]) -> usize {
 }
 
 /// What is left of the seen problems: one that went away counts as new when
-/// it comes back.
-pub fn still_seen(problems: &[Problem], seen: &[String]) -> Vec<String> {
+/// it comes back. A failed download only hidden behind Core's other job has
+/// not gone away.
+pub fn still_seen(problems: &[Problem], art: ArtStatus, seen: &[String]) -> Vec<String> {
     seen.iter()
-        .filter(|key| problems.iter().any(|problem| problem.key == **key))
+        .filter(|key| {
+            problems.iter().any(|problem| problem.key == **key)
+                || (art == ArtStatus::Blocked && key.starts_with("art:"))
+        })
         .cloned()
         .collect()
 }
@@ -860,8 +864,17 @@ mod tests {
             1,
             "a new one"
         );
-        let left = still_seen(&found(&["Saturn"]), &seen);
+        let left = still_seen(&found(&["Saturn"]), ArtStatus::Offer, &seen);
         assert_eq!(waiting(&both, &left), 1, "the fixed one came back");
+
+        let art = |status| problems(&one, &play(&[]), status, Tone::Ready);
+        let failed = art(ArtStatus::Failed);
+        let seen = vec![failed[0].key.clone()];
+        let blocked = still_seen(&art(ArtStatus::Blocked), ArtStatus::Blocked, &seen);
+        assert_eq!(waiting(&failed, &blocked), 0, "the same failure");
+        let again = ArtStatus::Running(None);
+        let again = still_seen(&art(again), again, &seen);
+        assert_eq!(waiting(&failed, &again), 1, "a new attempt failed too");
     }
 
     #[test]
