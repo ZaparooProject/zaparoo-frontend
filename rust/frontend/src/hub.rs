@@ -1017,6 +1017,7 @@ pub fn restore(ctx: &Ctx, app: &App) {
             selected_item: &persisted.selected_item,
         };
         let index = rules::restore_index(&hub.entries, &saved, &ids, resume_visible, fallback);
+        let index = rules::focus_in_range(&hub.entries, index).unwrap_or(index);
         hub.grid.set_current_index_immediate(index);
     }
     render(ctx, app);
@@ -1317,8 +1318,8 @@ fn emit_activate(ctx: &Ctx, app: &App) {
 fn begin_move(ctx: &Ctx, app: &App, hub_index: i32) {
     {
         let mut shared = lock(&ctx.shared);
-        // Filtered by a deck, the tiles on screen are not the layout's
-        // neighbors, so there is no place to move one to.
+        // Filtered by a deck, a place that looks empty may be a hidden
+        // tile's, so there is no telling where a tile would land.
         let filtered = crate::deck_filter::active(&shared).is_some();
         let hub = &mut shared.hub;
         if hub_index < 0 || hub.move_armed() || filtered {

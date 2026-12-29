@@ -716,13 +716,12 @@ fn resolve_setting(resolver: &dyn Resolver, item: &LayoutItem) -> Option<Entry> 
 
 /// Whether the deck filter keeps a tile. It narrows the library only: the
 /// lists, the settings, the decks themselves and a hand-written script are
-/// not part of one, and Resume stays whatever its game is. The layout's gaps go, as most tiles around them do.
+/// not part of one, and Resume stays whatever its game is.
 fn in_deck(live: &Live, item: &LayoutItem) -> bool {
     let Some(deck) = live.deck else {
         return true;
     };
     match item.kind.as_str() {
-        "blank" => false,
         "category" => deck.has_category(&item.id),
         "system" => deck.has_system(&item.id),
         "folder" => deck.has_folder(&item.path),
@@ -740,9 +739,6 @@ fn resolve_item(
     item: &LayoutItem,
 ) -> Option<Entry> {
     let hub_index = i32::try_from(index).unwrap_or(-1);
-    if !in_deck(live, item) {
-        return None;
-    }
     if item.kind == "blank" {
         return Some(Entry::blank(hub_index));
     }
@@ -764,6 +760,12 @@ fn resolve_item(
         }
         _ => None,
     }?;
+    // A tile the deck filter hides leaves its place empty, so the others
+    // stay where the user put them. It is not a gap of the layout's, so
+    // nothing can act on it.
+    if !in_deck(live, item) {
+        return Some(Entry::blank(-1));
+    }
     entry.hub_index = hub_index;
     Some(entry)
 }
@@ -843,6 +845,8 @@ pub fn entries(
                 list.push(entry);
             }
         }
+        // Places hidden past the last tile left need no page of their own.
+        list.truncate(first_pad_flat_index(&list));
     }
     pad_to_page_size(list, page_size, min_pages)
 }
@@ -989,19 +993,30 @@ pub fn commit(entry: &Entry) -> Option<Commit> {
 }
 
 /// Flat index of the first synthetic tail-padding entry, or the length.
+/// The place of a tile the deck filter hides, between two others, is not
+/// padding.
 pub fn first_pad_flat_index(entries: &[Entry]) -> usize {
     entries
         .iter()
-        .position(|e| e.hub_index < 0)
-        .unwrap_or(entries.len())
+        .rposition(|e| e.hub_index >= 0)
+        .map_or(0, |last| last + 1)
 }
 
 /// Where focus goes when the focused tile is gone: removing the last tile
 /// takes the layout's trailing gap with it, leaving `current` on padding or
-/// past the end. Focus then lands on the last real tile; None leaves it be.
+/// past the end. Focus then lands on the last real tile. A tile the deck
+/// filter hid passes it to the nearest one left. None leaves it be.
 pub fn focus_in_range(entries: &[Entry], current: usize) -> Option<usize> {
     let end = first_pad_flat_index(entries);
-    (end > 0 && current >= end).then(|| end - 1)
+    if end > 0 && current >= end {
+        return Some(end - 1);
+    }
+    entries
+        .get(current)
+        .filter(|entry| entry.is_empty() && entry.hub_index < 0)?;
+    (0..end)
+        .filter(|&flat| !entries[flat].is_empty())
+        .min_by_key(|&flat| flat.abs_diff(current))
 }
 
 /// The layout position placing a tile at flat index `flat` means: the
@@ -1507,8 +1522,21 @@ mod tests {
         };
         assert_eq!(kept(&l).len(), items.len());
         l.deck = Some(&deck);
-        // The tiles keep their real layout positions, and Resume stays.
-        assert_eq!(kept(&l), [0, 2, 4, 6, 8, 10]);
+        // Every tile left keeps its place, the layout's gap and Resume too;
+        // a hidden one's is empty and backed by nothing.
+        assert_eq!(kept(&l), [0, -1, 2, 3, 4, -1, 6, -1, 8, -1, 10]);
+        let filtered = entries(&items, false, &l, &Names, 4, 0);
+        assert!(filtered[1].is_empty() && filtered[3].is_empty());
+        assert_eq!(filtered.len(), 12);
+        assert_eq!(first_pad_flat_index(&filtered), 11);
+        // Focus leaves a hidden tile for the nearest one, and only then.
+        assert_eq!(focus_in_range(&filtered, 1), Some(0));
+        assert_eq!(focus_in_range(&filtered, 5), Some(4));
+        assert_eq!(focus_in_range(&filtered, 4), None);
+        assert_eq!(focus_in_range(&filtered, 11), Some(10));
+        // Places hidden at the end add no empty page.
+        let ends = [item("action", "resume"), item("system", "NES")];
+        assert_eq!(entries(&ends, false, &l, &Names, 1, 0).len(), 1);
     }
 
     fn board() -> Vec<Entry> {
