@@ -480,13 +480,12 @@ export global SettingsLabels {
         return "";
     }
     public pure function description(id: string) -> string {
-        if (id == "pageDeviceSetup") { return @tr("Game folder, emulators, box art, playtime and home screen."); }
         if (id == "pageSetupFolders") { return @tr("The folders Zaparoo finds games in."); }
         if (id == "pageSetupEmulators") { return @tr("The apps that play your games."); }
         if (id == "setupArt") { return @tr("Downloads covers from the internet, looked up by file name."); }
         if (id == "setupPlaytime") { return @tr("Uses Android's Usage Access to time the games you start."); }
         if (id == "setupHome") { return @tr("You can go back to your old home screen at any time."); }
-        if (id == "setupDone") { return @tr("Change any of this later in Settings > Library."); }
+        if (id == "setupDone") { return @tr("Change any of this later in Settings > Set up Zaparoo."); }
         if (id == "setupFolder") { return @tr("Choose it again, or remove it."); }
         if (id == "setupMissing") { return @tr("Shows what this system needs to play."); }
         if (id == "addGameFolder") { return @tr("Choose the folder that holds a folder for each system."); }
@@ -973,7 +972,6 @@ export global SettingsLabels {
     // What a setup row says under its label. Rust gives the key, a name,
     // a count already written for the language, and a plain number.
     public pure function setup-text(row: SettingsRow) -> string {
-        if (row.id == "pageDeviceSetup") { return @tr("Something needs attention"); }
         if (row.id == "pageSetupFolders") {
             if (row.value == "lost") { return @tr("Zaparoo lost access to a game folder"); }
             if (row.value == "unreadable") { return @tr("Can't open {}. Is the SD card in?", row.value-name); }

@@ -1861,7 +1861,7 @@ fn every_screen_route_and_settings_category_commits_without_animation_delay() {
     shell.set_active_screen(Screen::Settings);
     crate::settings::open_page(&ctx, &app, SettingsPage::Root);
     let settings = app.global::<crate::SettingsView>();
-    for (index, page) in crate::settings::root_pages().into_iter().enumerate() {
+    for (index, page) in crate::settings::root_pages(&ctx).into_iter().enumerate() {
         settings.set_index(index as i32);
         settle(&window);
         // A gated page asks Core for its profiles first; this offline test
@@ -14328,9 +14328,8 @@ fn music_slot(slot: &str, playing: bool) -> zaparoo_core::store::SlotMedia {
 /// Music is not a Settings tile any more; the player opens from the Hub.
 #[test]
 fn settings_has_no_music_tile() {
-    assert!(!crate::settings::root_pages()
-        .iter()
-        .any(|page| page.id == zaparoo_app::settings::MUSIC_PAGE));
+    assert!(zaparoo_app::settings::root_pages(true, true)
+        .all(|page| page.id != zaparoo_app::settings::MUSIC_PAGE));
 }
 
 /// A pinned Hub tile opens the player, and Back goes to the Hub.
@@ -14840,7 +14839,7 @@ fn a_settings_tile_pins_to_the_hub_and_opens_its_page_from_there() {
     let (_runtime, ctx) = offline_ctx();
     app.global::<crate::Motion>().set_enabled(false);
     crate::settings::enter(&ctx, &app, EntryMode::Fresh);
-    let display = crate::settings::root_pages()
+    let display = crate::settings::root_pages(&ctx)
         .iter()
         .position(|page| page.id == "pageDisplayInterface")
         .expect("a Display tile");

@@ -129,6 +129,7 @@ pub(crate) fn refresh(ctx: &Ctx, app: &App) {
         };
         let _ = weak.upgrade_in_event_loop(move |app| {
             lock(&ctx2.shared).launchers = result.launchers;
+            crate::device_setup::take_stock(&ctx2, &app, false);
             crate::settings::refresh(&ctx2, &app);
         });
     });

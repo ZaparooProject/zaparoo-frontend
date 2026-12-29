@@ -489,3 +489,74 @@ fn an_owed_scan_starts_when_core_was_quicker() {
     });
     assert!(pump(&rig.window, 3000, || core.runs() == 1));
 }
+
+/// The page has a tile of its own in Settings. Its badge counts what is
+/// newly wrong: looking clears it, and only something new brings it back.
+#[test]
+fn the_tile_counts_what_is_new_until_the_page_is_opened() {
+    let (l, port) = listener();
+    drop(l);
+    let rig = rig(port, two());
+    let (ctx, app) = (&rig.ctx, &rig.app);
+    let hub_badge = || {
+        let cells = app.global::<HubView>().get_cells();
+        let tile = cells.iter().find(|c| c.label_key == "action:settings");
+        tile.map(|c| c.badge)
+    };
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.hub.categories_loaded = true;
+        shared.hub.layout.items = vec![hub_item("action", "settings")];
+        shared.launchers = vec![zaparoo_core::media_types::LauncherInfo {
+            id: "own".into(),
+            system_id: "System00".into(),
+            available: true,
+            ..Default::default()
+        }];
+    }
+    crate::hub::rebuild(ctx, app);
+    let card = |readable: bool| {
+        let mut folders = two();
+        folders[1].readable = readable;
+        ctx.folders.set_folders(folders);
+        crate::device_setup::take_stock(ctx, app, false);
+    };
+    card(true);
+    assert_eq!(hub_badge(), Some(0));
+    card(false);
+    assert_eq!(hub_badge(), Some(1), "Settings on the Hub passes it on");
+
+    crate::settings::enter(ctx, app, EntryMode::Fresh);
+    pump(&rig.window, 300, || false);
+    let view = app.global::<crate::SettingsView>();
+    let last = || {
+        let cells = view.get_cells();
+        let index = cells.row_count() - 1;
+        let cell = cells.row_data(index);
+        (index, cell.map(|c| (c.label_key.to_string(), c.badge)))
+    };
+    let (index, tile) = last();
+    assert_eq!(tile, Some(("pageDeviceSetup".into(), 1)));
+
+    let index = i32::try_from(index).unwrap_or_default();
+    view.set_index(index);
+    crate::router::handle_action(ctx, app, "accept");
+    pump(&rig.window, 300, || false);
+    assert_eq!(view.get_page(), SettingsPage::DeviceSetup);
+    crate::router::handle_action(ctx, app, "cancel");
+    pump(&rig.window, 300, || false);
+    assert_eq!(
+        (view.get_page(), view.get_index()),
+        (SettingsPage::Root, index)
+    );
+    assert_eq!(last().1.map(|c| c.1), Some(0), "seen, though still wrong");
+    card(false);
+    assert_eq!(last().1.map(|c| c.1), Some(0));
+    card(true);
+    card(false);
+    assert_eq!(
+        last().1.map(|c| c.1),
+        Some(1),
+        "out again after it was back"
+    );
+}

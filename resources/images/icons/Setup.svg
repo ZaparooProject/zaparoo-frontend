@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="lucide lucide-list-checks" width="72" height="72" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" version="1.1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <path d="M13 5h8" stroke="#fff"/>
+ <path d="M13 12h8" stroke="#fff"/>
+ <path d="M13 19h8" stroke="#fff"/>
+ <path d="m3 17 2 2 4-4" stroke="#fff"/>
+ <path d="m3 7 2 2 4-4" stroke="#fff"/>
+</svg>

@@ -61,8 +61,12 @@ fn ra_state(shared: &crate::router::Shared) -> (bool, Vec<String>) {
 }
 
 /// The root tiles this machine shows.
-pub(crate) fn root_pages() -> Vec<&'static rules::Page> {
-    rules::root_pages(crate::retro_achievements::available()).collect()
+pub(crate) fn root_pages(ctx: &Ctx) -> Vec<&'static rules::Page> {
+    rules::root_pages(
+        crate::retro_achievements::available(),
+        ctx.folders.available(),
+    )
+    .collect()
 }
 
 /// What the registry needs to know about this machine.
@@ -657,12 +661,14 @@ fn root_geometry(ctx: &Ctx, app: &App) -> (i32, i32, i32, i32, Insets, paged_gri
     root_geometry_for(
         &crate::router::output_scene(app).inputs(),
         lock(&ctx.shared).persist.settings.orientation != "horizontal",
+        root_pages(ctx).len(),
     )
 }
 
 fn root_geometry_for(
     inputs: &zaparoo_app::sizing::Inputs,
     rotated: bool,
+    count: usize,
 ) -> (i32, i32, i32, i32, Insets, paged_grid::Fit) {
     let derived = zaparoo_app::sizing::derive(inputs);
     let profile = layouts::profile(ThemeId::current(inputs), View::GamesGrid, inputs);
@@ -686,7 +692,6 @@ fn root_geometry_for(
         column_gap: derived.hub_grid_column_gap,
         row_gap: derived.hub_grid_row_gap,
     };
-    let count = root_pages().len();
     let (columns, grid_rows) = rules::root_grid_shape(count, rotated);
     let columns = i32::try_from(columns).unwrap_or(3);
     let grid_rows = i32::try_from(grid_rows).unwrap_or(2);
@@ -772,11 +777,16 @@ pub fn render(ctx: &Ctx, app: &App) {
     view.set_scroll(scroll);
 
     if page == crate::SettingsPage::Root {
-        let cells: Vec<GridCell> = root_pages()
+        let cells: Vec<GridCell> = root_pages(ctx)
             .into_iter()
             .map(|p| GridCell {
                 label_key: SharedString::from(p.id),
                 glyph_key: SharedString::from(p.glyph),
+                badge: if p.id == rules::DEVICE_SETUP_PAGE {
+                    crate::device_setup::badge(ctx)
+                } else {
+                    0
+                },
                 ..Default::default()
             })
             .collect();
@@ -873,7 +883,7 @@ pub(crate) fn navigate_page(ctx: &Ctx, app: &App, page: crate::SettingsPage) {
     crate::router::transition_settings_page(app, direction, move |app| {
         open_page(&ctx, app, page);
         if page == crate::SettingsPage::Root {
-            let index = root_pages()
+            let index = root_pages(&ctx)
                 .iter()
                 .position(|page| page.id == from.token())
                 .unwrap_or(0);
@@ -1963,6 +1973,8 @@ pub(crate) fn mirror_geometry(primary: &App, crt: &App) {
     let (columns, rows, y, height, _, fit) = root_geometry_for(
         &inputs,
         crt.global::<crate::Shell>().get_orientation() != crate::Orientation::Horizontal,
+        // Only an embedded build has a host with folders to give.
+        rules::root_pages(crate::retro_achievements::available(), false).count(),
     );
     target.set_columns(columns);
     target.set_rows_count(rows);

@@ -2402,6 +2402,7 @@ fn apply_catalog(ctx: &Arc<Ctx>, app: &App, status: &ResourceStatus<CatalogData>
             };
 
             hub::on_catalog_ready(ctx, app);
+            device_setup::take_stock(ctx, app, false);
             // The arcade systems are known now: the vertical counts can
             // start, and a list filled before they were decides again.
             tate::sync(ctx, app);
@@ -2576,7 +2577,10 @@ fn bind_launchers(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
                 lock(&shared).launchers.clone_from(&data.launchers);
                 // What is installed decides rows on the RetroAchievements page.
                 let ctx = ctx2.clone();
-                let _ = weak.upgrade_in_event_loop(move |app| settings::refresh(&ctx, &app));
+                let _ = weak.upgrade_in_event_loop(move |app| {
+                    device_setup::take_stock(&ctx, &app, false);
+                    settings::refresh(&ctx, &app);
+                });
             }
             if rx.changed().await.is_err() {
                 return;
