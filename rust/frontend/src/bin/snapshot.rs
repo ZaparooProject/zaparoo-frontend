@@ -4698,6 +4698,9 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         return;
     };
     if screen.ends_with("page-device-covers") {
+        let overlays = app.global::<generated::Overlays>();
+        overlays.set_list_arg("550".into());
+        overlays.set_list_number(550);
         fixture_covers_list(
             app,
             "title:covers_missing",

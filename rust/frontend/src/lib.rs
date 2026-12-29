@@ -1403,8 +1403,11 @@ fn bind_media_status(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
                 device_setup::media_changed(&ctx, &app);
                 settings::refresh(&ctx, &app);
                 router::refresh_startup_notices(&ctx, &app);
+                if more_art || art_changed {
+                    games::expect_covers(&ctx);
+                }
                 if more_art && !finished {
-                    hub::render(&ctx, &app);
+                    hub::rebuild_keeping_focus(&ctx, &app);
                     games::render(&ctx, &app);
                 }
                 if finished {

@@ -1334,7 +1334,11 @@ pub(crate) fn go_home(ctx: &Ctx, app: &App) {
         crate::navigation::cancel(ctx, app);
     }
     crate::games::flush_persist(ctx);
-    lock(&ctx.shared).persist.active_screen = crate::Screen::Hub.token().to_string();
+    {
+        let mut shared = lock(&ctx.shared);
+        shared.persist.active_screen = crate::Screen::Hub.token().to_string();
+        shared.first_start.away = false;
+    }
     save_persist(&ctx.shared);
     return_to_hub(ctx, app);
 }

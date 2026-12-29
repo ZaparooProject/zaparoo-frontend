@@ -112,7 +112,13 @@ fn start(ctx: &Ctx, app: &App, scope: Scope, first: Page) {
     .then(|| crate::press_feedback::keep_held(app));
     let client = ctx.store.client();
     let (ctx2, weak) = (ctx.clone(), app.as_weak());
-    let screen = app.global::<crate::Shell>().get_active_screen();
+    let place = |app: &App| {
+        (
+            app.global::<crate::Shell>().get_active_screen(),
+            app.global::<crate::SettingsView>().get_page(),
+        )
+    };
+    let from = place(app);
     let wait = crate::cue::begin(ctx, app, crate::AppCue::LoadingDetails, "", "");
     ctx.handle.spawn(async move {
         let found = look(&client, count).await;
@@ -126,9 +132,7 @@ fn start(ctx: &Ctx, app: &App, scope: Scope, first: Page) {
                 release_menu(&ctx2, &app);
             }
             // The user has moved on: the panel would open over something else.
-            if app.global::<crate::Shell>().get_active_screen() != screen
-                || crate::input::modal_open(&app)
-            {
+            if place(&app) != from || crate::input::modal_open(&app) {
                 return;
             }
             landed(&ctx2, &app, found);
@@ -329,6 +333,8 @@ fn show(ctx: &Ctx, app: &App, page: Page) {
     crate::router::present_list(ctx, app, ListContext::Covers(page), title, entries);
     let overlays = app.global::<crate::Overlays>();
     overlays.set_list_arg(arg.into());
+    let missing = lock(&ctx.shared).covers.missing.unwrap_or(0);
+    overlays.set_list_number(i32::try_from(missing).unwrap_or(i32::MAX));
     overlays.set_list_form(long);
     overlays.set_list_index(i32::try_from(chosen).unwrap_or(0));
 }
@@ -484,7 +490,8 @@ fn fetch(ctx: &Ctx, app: &App, source: &str) {
         crate::router::report_action_error(ctx, app, "media_scrape", "");
         return;
     };
-    if keeps_covers(ctx) && systems.is_empty() {
+    let whole = keeps_covers(ctx) && scope.is_none() && systems.is_empty();
+    if whole {
         crate::device_setup::covers_from(ctx, app, source);
     }
     let params = MediaScrapeParams {
@@ -507,7 +514,9 @@ fn fetch(ctx: &Ctx, app: &App, source: &str) {
         let result = client.media_scrape(params).await;
         let _ = weak.upgrade_in_event_loop(move |app| {
             crate::cue::end(&ctx2, &app, wait);
-            if let Err(e) = result {
+            let again =
+                whole && crate::device_setup::covers_asked(&ctx2, &app, result.as_ref().err());
+            if let (Err(e), false) = (result, again) {
                 tracing::warn!("covers failed to start: {}", e.message);
                 crate::router::report_action_error(&ctx2, &app, "media_scrape", "");
             }

@@ -4858,6 +4858,15 @@ pub fn covers_landed(ctx: &Ctx, app: &App, keys: &[MediaKey]) {
     }
 }
 
+/// Covers are coming in, and which rows have one was said when the list was
+/// read. Ask for every game's: one without is remembered as such again.
+pub(crate) fn expect_covers(ctx: &Ctx) {
+    let mut shared = lock(&ctx.shared);
+    for row in shared.games.rows.iter_mut() {
+        row.has_cover |= row.media_capable;
+    }
+}
+
 /// Settings changed the naming or the count language: recompute the
 /// display strings and repaint.
 pub fn reproject(ctx: &Ctx, app: &App) {

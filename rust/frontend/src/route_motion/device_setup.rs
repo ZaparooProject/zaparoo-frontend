@@ -208,6 +208,8 @@ fn an_owed_scan_starts_on_unlock() {
     let rig = rig(port, two());
     assert!(pump(&rig.window, 5000, || rig.seeded()));
     rig.remove_first();
+    // Core has turned the request down before the device locks.
+    pump(&rig.window, 500, || false);
     crate::kiosk::store(&rig.ctx, &rig.app, kiosk_locked(true));
     core.finish();
     pump(&rig.window, 1000, || false);
@@ -830,4 +832,141 @@ fn the_covers_row_counts_and_offers_the_rest() {
             "covers:options"
         ]
     );
+}
+
+/// The row in focus goes away: Accept is what the button in focus says.
+#[test]
+fn a_solved_problem_leaves_the_focus_on_start_playing() {
+    let (l, port) = listener();
+    let _core = FakeCore::start(l).queueing();
+    let rig = first_start_rig(port);
+    let mut lost = setup_folder(1, "ROMs");
+    lost.readable = false;
+    rig.give_folders(vec![lost]);
+    for _ in 0..3 {
+        rig.press("up");
+    }
+    assert_eq!(rig.first_start().get_index(), 0);
+    rig.ctx.folders.set_folders(vec![setup_folder(1, "ROMs")]);
+    crate::settings::refresh(&rig.ctx, &rig.app);
+    assert_eq!(rig.first_start().get_index(), 2);
+    rig.press("accept");
+    pump(&rig.window, 300, || false);
+    assert_eq!(rig.screen(), Screen::Hub);
+}
+
+/// Straight home from a page opened on the first start: Back on the next
+/// page opened from the Hub is the Hub's.
+#[test]
+fn a_held_back_does_not_leave_a_way_back_to_the_first_start() {
+    let (l, port) = listener();
+    let _core = FakeCore::start(l).queueing();
+    let rig = first_start_rig(port);
+    let mut lost = setup_folder(1, "ROMs");
+    lost.readable = false;
+    rig.give_folders(vec![lost]);
+    for _ in 0..3 {
+        rig.press("up");
+    }
+    rig.press("accept");
+    pump(&rig.window, 300, || false);
+    assert_eq!(rig.screen(), Screen::Settings);
+    crate::router::go_home(&rig.ctx, &rig.app);
+    pump(&rig.window, 300, || false);
+    crate::settings::enter_page_from_hub(&rig.ctx, &rig.app, SettingsPage::DeviceSetup);
+    pump(&rig.window, 300, || false);
+    rig.press("cancel");
+    pump(&rig.window, 300, || false);
+    assert_eq!(rig.screen(), Screen::Hub);
+}
+
+/// Skipping the first start and giving the folder later is no different for
+/// covers. A device that already had games was never asked, and is not now.
+#[test]
+fn a_first_folder_given_later_brings_covers_too() {
+    let (l, port) = listener();
+    let core = FakeCore::start(l).queueing();
+    let rig = first_start_rig(port);
+    rig.press("right");
+    rig.press("accept");
+    pump(&rig.window, 300, || false);
+    assert_eq!(rig.screen(), Screen::Hub);
+    rig.give_folders(vec![setup_folder(1, "ROMs")]);
+    assert!(pump(&rig.window, 5000, || core.asked().len() == 2));
+    assert_eq!(core.asked(), ["index", "scrape libretro-thumbnails"]);
+}
+
+#[test]
+fn another_folder_on_a_device_with_games_brings_only_its_games() {
+    let (l, port) = listener();
+    let core = FakeCore::start(l).queueing();
+    let rig = rig(port, vec![setup_folder(1, "ROMs")]);
+    assert!(pump(&rig.window, 5000, || rig.seeded()));
+    rig.give_folders(two());
+    assert!(pump(&rig.window, 5000, || !core.asked().is_empty()));
+    pump(&rig.window, 500, || false);
+    assert_eq!(core.asked(), ["index"]);
+    assert_eq!(rig.covers(), "");
+}
+
+/// Covers owed when the device locks are asked for when it unlocks.
+#[test]
+fn owed_covers_are_asked_for_on_unlock() {
+    let (l, port) = listener();
+    let core = FakeCore::start(l).queueing();
+    let rig = rig_after(port, two(), |ctx| {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.kiosk = kiosk_locked(true);
+        shared.persist.device_setup.covers = "libretro-thumbnails".into();
+        shared.persist.device_setup.covers_owed = true;
+    });
+    assert!(pump(&rig.window, 5000, || rig.seeded()));
+    pump(&rig.window, 500, || false);
+    assert!(core.asked().is_empty());
+    crate::kiosk::store(&rig.ctx, &rig.app, kiosk_unlocked());
+    assert!(pump(&rig.window, 5000, || !core.asked().is_empty()));
+    assert_eq!(core.asked(), ["scrape libretro-thumbnails"]);
+}
+
+/// Leaving the page while Core is still answering calls the panel off, and
+/// covers a Core too busy to take are still owed.
+#[test]
+fn the_covers_panel_stays_with_the_page_it_was_opened_on() {
+    let (l, port) = listener();
+    let core = FakeCore::start(l).queueing();
+    let rig = rig_after(port, two(), |ctx| {
+        crate::router::lock(&ctx.shared).persist.device_setup.covers = "libretro-thumbnails".into();
+    });
+    assert!(pump(&rig.window, 5000, || rig.seeded()));
+    let overlays = rig.app.global::<crate::Overlays>();
+    crate::settings::enter(&rig.ctx, &rig.app, EntryMode::Fresh);
+    crate::settings::open_page(&rig.ctx, &rig.app, SettingsPage::DeviceSetup);
+    pump(&rig.window, 500, || false);
+    crate::cover_sources::choose(&rig.ctx, &rig.app);
+    crate::settings::open_page(&rig.ctx, &rig.app, SettingsPage::Root);
+    pump(&rig.window, 800, || false);
+    assert!(!overlays.get_list_open());
+
+    crate::settings::open_page(&rig.ctx, &rig.app, SettingsPage::DeviceSetup);
+    crate::router::lock(&rig.ctx.shared)
+        .persist
+        .device_setup
+        .covers_owed = true;
+    core.refuse_covers();
+    crate::cover_sources::choose(&rig.ctx, &rig.app);
+    assert!(pump(&rig.window, 5000, || overlays.get_list_open()));
+    rig.press("accept");
+    pump(&rig.window, 500, || false);
+    let owed = || {
+        crate::router::lock(&rig.ctx.shared)
+            .persist
+            .device_setup
+            .covers_owed
+    };
+    assert!(owed() || !core.asked().is_empty());
+    assert!(
+        pump(&rig.window, 6000, || !owed()),
+        "asked for again until Core has it"
+    );
+    assert_eq!(core.asked().last().unwrap(), "scrape libretro-thumbnails");
 }

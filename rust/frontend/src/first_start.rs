@@ -29,7 +29,7 @@ pub struct Model {
     focus: String,
     welcome_button: usize,
     /// A Settings page was opened from here, and Back returns here.
-    away: bool,
+    pub(crate) away: bool,
 }
 
 /// Open on the welcome.
@@ -50,19 +50,11 @@ fn active(app: &App) -> bool {
     app.global::<crate::Shell>().get_active_screen() == Screen::FirstStart
 }
 
-/// The user gave the first folder: covers follow by themselves from here on,
-/// and there is nothing more to wait for.
+/// The user gave a folder: there is nothing more to wait for.
 #[cfg(any(feature = "hosted", all(test, feature = "mister")))]
 pub(crate) fn folder_chosen(ctx: &Ctx, app: &App) {
     if !active(app) {
         return;
-    }
-    if lock(&ctx.shared).persist.device_setup.covers.is_empty() {
-        crate::device_setup::remember(
-            ctx,
-            |notes| &mut notes.covers,
-            cover_sources::LIBRETRO.to_string(),
-        );
     }
     {
         let mut shared = lock(&ctx.shared);
@@ -208,7 +200,16 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
     }
     let rows = rows(ctx);
     view.set_page(FirstStartPage::Ready);
-    view.set_index(i32::try_from(focused(&lock(&ctx.shared), &rows)).unwrap_or(0));
+    let at = {
+        let mut shared = lock(&ctx.shared);
+        let at = focused(&shared, &rows);
+        // The row went, and the button has the focus now.
+        if at == rows.len() {
+            shared.first_start.focus.clear();
+        }
+        at
+    };
+    view.set_index(i32::try_from(at).unwrap_or(0));
     crate::view_model::publish(&view.get_rows(), rows, |rows| view.set_rows(rows));
 
     let ms = crate::router::media_state(ctx);
@@ -318,8 +319,11 @@ fn accept(ctx: &Ctx, app: &App) {
 
 /// A Settings page that Back returns here from.
 fn away(ctx: &Ctx, app: &App, page: crate::SettingsPage) {
-    lock(&ctx.shared).first_start.away = true;
     crate::settings::enter_page_from_hub(ctx, app, page);
+    {
+        let mut shared = lock(&ctx.shared);
+        shared.first_start.away = shared.settings_from_hub == Some(page);
+    }
     // A start before setup is done begins at the Hub, not on that page.
     lock(&ctx.shared).persist.active_screen = Screen::Hub.token().to_string();
     crate::router::save_persist(&ctx.shared);

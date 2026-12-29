@@ -772,6 +772,8 @@ export global Overlays {
     in-out property <string> list-title: "";
     // The name or count the title carries.
     in-out property <string> list-arg: "";
+    // The same count as a number, for a title with a plural.
+    in-out property <int> list-number;
     in-out property <bool> launcher-saving: false;
     in-out property <bool> launcher-saving-visible: false;
     // Non-empty while the picker is choosing a settings value: its rows
@@ -5249,7 +5251,9 @@ export component App inherits Window {
     }
 
     if Overlays.list-open: ListModal {
-        title-text: Labels.menu(Overlays.list-title, Overlays.list-arg);
+        title-text: Overlays.list-title == "title:covers_missing"
+            ? @tr("{0} game has no cover" | "{0} games have no cover" % Overlays.list-number, Overlays.list-arg)
+            : Labels.menu(Overlays.list-title, Overlays.list-arg);
         setting-id: Overlays.list-setting-id;
         entries: Overlays.list-entries;
         current-index: Overlays.list-index;

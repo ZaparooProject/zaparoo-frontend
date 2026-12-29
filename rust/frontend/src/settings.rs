@@ -912,6 +912,7 @@ pub(crate) fn enter_page_from_hub(ctx: &Ctx, app: &App, page: crate::SettingsPag
         shared.persist.active_screen = "settings".to_string();
         shared.settings_from_hub = Some(page);
         shared.settings_focus = None;
+        shared.first_start.away = false;
     }
     crate::router::save_persist(&ctx.shared);
     if page == crate::SettingsPage::Online {

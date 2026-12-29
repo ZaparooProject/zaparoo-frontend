@@ -568,6 +568,17 @@ pub(crate) fn folder_reported(ctx: &Ctx, app: &App, reported: crate::folder_pick
         crate::first_start::render(ctx, app);
         return;
     }
+    // A device's first folder brings covers by itself, on the first start or
+    // after skipping it. One that already has games was never asked.
+    let first =
+        ctx.folders.folders().len() == 1 && rules::folder_games(&systems(&lock(&ctx.shared))) == 0;
+    if first && lock(&ctx.shared).persist.device_setup.covers.is_empty() {
+        remember(
+            ctx,
+            |notes| &mut notes.covers,
+            cover_sources::LIBRETRO.to_string(),
+        );
+    }
     crate::first_start::folder_chosen(ctx, app);
     // Choosing the same folder again brings nothing new to replace it with.
     if let Some((old, before)) = replacing {
@@ -626,16 +637,21 @@ pub(crate) fn media_changed(ctx: &Ctx, app: &App) {
     {
         remember(ctx, |notes| &mut notes.folder_scan_owed, false);
     }
+    ask_if_owed(ctx, app);
+    take_stock(ctx, app, false);
+}
+
+/// Ask for whatever the user's folders are owed.
+pub(crate) fn ask_if_owed(ctx: &Ctx, app: &App) {
     scan_if_owed(ctx, app);
     covers_if_owed(ctx, app);
-    take_stock(ctx, app, false);
 }
 
 /// Ask for the scan the user's folders are owed, unless the device is
 /// locked: an unlock asks again. Core runs it after whatever it is busy with,
 /// and has a cover download step aside for it. With Core away, or one that
 /// cannot queue, a timer asks again.
-pub(crate) fn scan_if_owed(ctx: &Ctx, app: &App) {
+fn scan_if_owed(ctx: &Ctx, app: &App) {
     if !scan_owed(ctx) || !crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Index) {
         return;
     }
@@ -696,8 +712,7 @@ fn scan_later(ctx: &Ctx, app: &App) {
     slint::Timer::single_shot(SCAN_RETRY, move || {
         ctx.device_setup.with(|data| data.retrying = false);
         if let Some(app) = weak.upgrade() {
-            scan_if_owed(&ctx, &app);
-            covers_if_owed(&ctx, &app);
+            ask_if_owed(&ctx, &app);
         }
     });
 }
@@ -712,8 +727,20 @@ fn covers_wanted(ctx: &Ctx) -> bool {
 /// The user chose where covers come from, now and for games added later.
 pub(crate) fn covers_from(ctx: &Ctx, app: &App, source: &str) {
     remember(ctx, |notes| &mut notes.covers, source.to_string());
-    remember(ctx, |notes| &mut notes.covers_owed, false);
     crate::settings::refresh(ctx, app);
+}
+
+/// Core's answer to a request for the whole library's covers. True when it
+/// did not take it and will be asked again, so there is no failure to show.
+pub(crate) fn covers_asked(ctx: &Ctx, app: &App, error: Option<&ClientError>) -> bool {
+    let again = error.is_some_and(|e| e.is_transport() || e.is_busy());
+    if error.is_none() || again {
+        remember(ctx, |notes| &mut notes.covers_owed, again);
+    }
+    if again {
+        scan_later(ctx, app);
+    }
+    again
 }
 
 /// No covers, now or later. What is there stays.

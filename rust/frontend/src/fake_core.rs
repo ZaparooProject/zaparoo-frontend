@@ -59,6 +59,8 @@ struct State {
     /// The source being fetched from, or that waits to be.
     scrape: Option<String>,
     signed_in: bool,
+    /// It turns the next request for covers down.
+    refuses_covers: bool,
     /// What it was asked to do, in order.
     asked: Vec<String>,
 }
@@ -118,6 +120,10 @@ impl FakeCore {
         if let Some(source) = state.scrape.take() {
             state.outbox.push(scraping(&source, false, false));
         }
+    }
+
+    pub(crate) fn refuse_covers(&self) {
+        self.0.lock().unwrap().refuses_covers = true;
     }
 
     pub(crate) fn asked(&self) -> Vec<String> {
@@ -194,6 +200,9 @@ impl FakeCore {
             "systems" if params["covers"] == true => json!({"result": {"systems": [
                 {"id": "NES", "name": "NES", "mediaCount": 10, "coverCount": 7},
             ]}}),
+            "media.scrape" if std::mem::take(&mut state.refuses_covers) => json!({"error": {
+                "code": 1, "message": "busy", "data": {"category": "busy"},
+            }}),
             "media.scrape" => {
                 let source = params["scraperId"].as_str().unwrap().to_string();
                 state.asked.push(format!("scrape {source}"));

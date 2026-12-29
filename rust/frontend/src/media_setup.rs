@@ -691,10 +691,15 @@ pub(crate) fn scrape_scope(
     }))
 }
 
+/// Close the form for good: Back is not on its way to what opened it.
+fn finish(ctx: &Ctx, app: &App) {
+    lock(&ctx.shared).covers.form = false;
+    close(ctx, app);
+}
+
 /// Start the job over the chosen scope and close the panel.
 fn start(ctx: &Ctx, app: &App) {
     crate::router::forget_menu_return(ctx);
-    lock(&ctx.shared).covers.form = false;
     let (kind, scoped, systems, scraper, rescrape, covered, game, core_version) = {
         let shared = lock(&ctx.shared);
         let systems = scope_systems(&shared);
@@ -728,7 +733,7 @@ fn start(ctx: &Ctx, app: &App) {
     // to nothing (its category emptied since the panel opened) must not
     // widen into a full run.
     if scoped && systems.is_empty() {
-        close(ctx, app);
+        finish(ctx, app);
         return;
     }
     match kind {
@@ -802,7 +807,7 @@ fn start(ctx: &Ctx, app: &App) {
             });
         }
     }
-    close(ctx, app);
+    finish(ctx, app);
 }
 
 // ---------- Pointer ----------
