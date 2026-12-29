@@ -5,8 +5,9 @@
 // The Hub's deck filter: which deck is chosen (`persist.hub.deck_filter`,
 // kept in `frontend.toml`) and what Core says is in it. The Hub, a
 // category's systems and a system's games read it
-// (`zaparoo_app::deck_filter` holds the rules). Lists that are not part of
-// the library's own tree (Favorites, Recents, Search) stay whole.
+// (`zaparoo_app::deck_filter` holds the rules), and so does Search. Lists
+// that are not part of the library's own tree (Favorites, Recents), and a
+// search of one, stay whole.
 
 use slint::ComponentHandle;
 use zaparoo_app::deck_filter::{self as rules, Scope};

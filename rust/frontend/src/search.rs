@@ -138,13 +138,21 @@ pub(crate) fn fill_args(shared: &Shared) -> SearchArgs {
 fn args_with(shared: &Shared, vertical: bool) -> SearchArgs {
     let search = &shared.persist.search;
     let chosen = chosen_tags(shared);
+    let include_hidden = rules::includes_hidden(shared.show_hidden, &chosen);
+    let mut tags = scope(shared).request_tags(chosen);
+    // While the Hub is filtered by a deck, a search finds that deck's games.
+    // A list's own search does not: the list on screen is not narrowed.
+    if scope(shared).list().is_none() {
+        tags = crate::deck_filter::request_tags(shared, tags);
+    }
     SearchArgs {
         query: rules::query_text(&search.query).to_string(),
         systems: SearchArgs::systems(&search.systems),
-        include_hidden: rules::includes_hidden(shared.show_hidden, &chosen),
-        // The vertical pair narrows a search that is already one
-        // (`can_search` never counts it), across arcade systems only.
-        tags: crate::tate::request_tags(scope(shared).request_tags(chosen), vertical),
+        include_hidden,
+        // The vertical pair, like the deck's tag, narrows a search that is
+        // already one (`can_search` counts neither), across arcade systems
+        // only.
+        tags: crate::tate::request_tags(tags, vertical),
         path_prefix: search.scope_path.clone(),
         max_results: rules::PREVIEW_LIMIT,
         sort: rules::RESULT_SORT.to_string(),
@@ -843,6 +851,15 @@ fn recent_systems(shared: &Shared) -> Vec<String> {
         .collect()
 }
 
+/// The games a search of the system can find: the deck's while the Hub is
+/// filtered by one, which are already narrowed to vertical ones.
+fn picker_count(shared: &Shared, system: &zaparoo_core::media_types::SystemInfo) -> Option<u32> {
+    crate::deck_filter::scope(shared).map_or_else(
+        || crate::tate::count(shared, &system.id, &system.category, system.media_count),
+        |deck| Some(deck.count(&system.id)),
+    )
+}
+
 /// The system picker: every system with games under its manufacturer,
 /// behind All systems and the ones used lately.
 fn open_system_picker(ctx: &Ctx, app: &App) {
@@ -858,11 +875,12 @@ fn open_system_picker(ctx: &Ctx, app: &App) {
             .systems
             .iter()
             .filter(|s| s.zap_script.trim().is_empty() && s.media_count != Some(0))
+            .filter(|s| crate::deck_filter::scope(&shared).is_none_or(|d| d.has_system(&s.id)))
             .map(|s| picker::System {
                 id: s.id.clone(),
                 name: system_name(&shared, &s.id),
                 manufacturer: s.manufacturer.clone().unwrap_or_default(),
-                games: crate::tate::count(&shared, &s.id, &s.category, s.media_count),
+                games: picker_count(&shared, s),
             })
             .collect();
         let mut rows = vec![menu_row_keyed("all", "search:all_systems", "")];
@@ -920,7 +938,7 @@ pub(crate) fn refresh_system_counts(ctx: &Ctx, app: &App) {
         else {
             continue;
         };
-        let games = crate::tate::count(&shared, &system.id, &system.category, system.media_count);
+        let games = picker_count(&shared, system);
         let detail = SharedString::from(games.map(|n| n.to_string()).unwrap_or_default());
         if entry.detail != detail {
             entry.detail = detail;
@@ -1439,6 +1457,35 @@ mod tests {
         assert_eq!(fill_args(&shared).tags, ["genre:maze"]);
         shared.games.vertical = true;
         assert_eq!(fill_args(&shared).tags, args(&shared).tags);
+    }
+
+    #[test]
+    fn a_deck_filter_narrows_every_search_but_a_lists_own() {
+        let mut shared = shared();
+        shared.persist.hub.deck_filter = "abc".into();
+        // The deck alone is nothing to search for.
+        assert!(!can_search(&shared));
+        shared.persist.search.query = "mario".into();
+        shared.persist.search.tags = vec!["genre:platform".into()];
+        assert_eq!(args(&shared).tags, ["genre:platform", "user:deck:abc"]);
+        assert_eq!(fill_args(&shared).tags, args(&shared).tags);
+        // A Hub tile keeps the search the user wrote.
+        assert_eq!(tile_parts(&shared).2, ["genre:platform"]);
+        shared.persist.search.scoped = true;
+        for scope in [Scope::Browse, Scope::Category] {
+            shared.persist.search.scope_kind = scope.token();
+            assert!(args(&shared).tags.contains(&"user:deck:abc".to_string()));
+        }
+        for scope in [
+            Scope::List(Flag::Favorite),
+            Scope::ListSystems(Flag::Favorite),
+        ] {
+            shared.persist.search.scope_kind = scope.token();
+            assert!(!args(&shared).tags.contains(&"user:deck:abc".to_string()));
+        }
+        shared.persist.search.scoped = false;
+        shared.persist.hub.deck_filter.clear();
+        assert_eq!(args(&shared).tags, ["genre:platform"]);
     }
 
     #[test]
