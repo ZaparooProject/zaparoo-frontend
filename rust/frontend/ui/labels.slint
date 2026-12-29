@@ -309,6 +309,22 @@ export global Labels {
     public pure function menu(key: string, name: string) -> string {
         // A picker's mark on the choice that is the default.
         if (key == "setting:default") { return @tr("Default"); }
+        // Where covers come from, and what to do about the ones not found.
+        if (key == "title:covers_source") { return @tr("Where should covers come from?"); }
+        if (key == "title:covers_complete") { return @tr("Every game has a cover"); }
+        if (key == "title:covers_for") { return @tr("Covers for {}", name); }
+        if (key == "title:covers") { return @tr("Covers"); }
+        if (key == "covers:get") { return @tr("Get covers from {}", name); }
+        if (key == "covers:stop") { return @tr("Stop downloading covers"); }
+        if (key == "covers:options") { return @tr("More options"); }
+        if (key == "covers:signed_in") { return @tr("Signed in"); }
+        if (key == "covers:more") { return @tr("More sources"); }
+        if (key == "covers:none") { return @tr("Don't download covers"); }
+        if (key == "covers:try") { return @tr("Try {}", name); }
+        if (key == "covers:again") { return @tr("Look again with {}", name); }
+        if (key == "covers:other") { return @tr("Use something else"); }
+        if (key == "covers:free") { return @tr("No account"); }
+        if (key == "covers:account") { return @tr("Free account"); }
         // A mapping's options.
         if (key == "mapping:enable") { return @tr("Turn on"); }
         if (key == "mapping:disable") { return @tr("Turn off"); }

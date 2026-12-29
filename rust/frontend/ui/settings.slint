@@ -160,6 +160,7 @@ export global SettingsLabels {
     // row, what its state says. MiSTer shows nothing over a running game,
     // so there a second scan is the only way to switch.
     public pure function row-description(row: SettingsRow, mister: bool) -> string {
+        if (row.id == "setupFolder" && row.value != "ready") { return @tr("Is the SD card in? You can also choose it again or remove it."); }
         if (row.id == "launchGuardScanAgain" && mister) {
             return @tr("On MiSTer, this is the only way to switch while a game is running.");
         }
@@ -316,11 +317,11 @@ export global SettingsLabels {
         // Device setup.
         if (id == "pageDeviceSetup") { return @tr("Set up Zaparoo"); }
         if (id == "pageSetupFolders") { return @tr("Game folder"); }
-        if (id == "pageSetupEmulators") { return @tr("Emulators"); }
-        if (id == "setupArt") { return @tr("Box art"); }
-        if (id == "setupPlaytime") { return @tr("Playtime"); }
-        if (id == "setupHome") { return @tr("Home screen"); }
-        if (id == "setupDone") { return @tr("Skip for now"); }
+        if (id == "pageSetupEmulators" || id == "startApp") { return @tr("Emulators"); }
+        if (id == "setupArt" || id == "startCovers") { return @tr("Covers"); }
+        if (id == "startAddFolder") { return @tr("Add another folder"); }
+        if (id == "setupPlaytime" || id == "startPlaytime") { return @tr("Playtime"); }
+        if (id == "setupHome" || id == "startHome") { return @tr("Home screen"); }
         if (id == "noEmulators") { return @tr("No emulators found"); }
         // Library.
         if (id == "addGameFolder") { return @tr("Add game folder…"); }
@@ -474,8 +475,6 @@ export global SettingsLabels {
             return @tr("Link your Zaparoo Online account first.");
         }
         // The two media jobs cannot run at once; each waits for the other.
-        if (id == "updateMediaDb") { return @tr("Wait for the metadata update to finish."); }
-        if (id == "runScraper") { return @tr("Wait for the media database update to finish."); }
         if (id == "raLaunchers") { return @tr("Install RetroAchievements with Update All first."); }
         return "";
     }
@@ -483,9 +482,8 @@ export global SettingsLabels {
         if (id == "pageSetupFolders") { return @tr("The folders Zaparoo finds games in."); }
         if (id == "pageSetupEmulators") { return @tr("The apps that play your games."); }
         if (id == "setupArt") { return @tr("Downloads covers from the internet, looked up by file name."); }
-        if (id == "setupPlaytime") { return @tr("Uses Android's Usage Access to time the games you start."); }
-        if (id == "setupHome") { return @tr("You can go back to your old home screen at any time."); }
-        if (id == "setupDone") { return @tr("Change any of this later in Settings > Set up Zaparoo."); }
+        if (id == "setupPlaytime") { return @tr("Records how long you play each game."); }
+        if (id == "setupHome") { return @tr("Opens Zaparoo when you press home. Change it back at any time."); }
         if (id == "setupFolder") { return @tr("Choose it again, or remove it."); }
         if (id == "setupMissing") { return @tr("Shows what this system needs to play."); }
         if (id == "addGameFolder") { return @tr("Choose the folder that holds a folder for each system."); }
@@ -971,6 +969,15 @@ export global SettingsLabels {
     // Rows that each stand for one thing Core has: named by that thing.
     // What a setup row says under its label. Rust gives the key, a name,
     // a count already written for the language, and a plain number.
+    pure function setup-emulators-text(row: SettingsRow) -> string {
+        if (row.value == "none") { return @tr("None found on this device"); }
+        if (row.value == "finish") { return @tr("{} needs one more step", row.value-name); }
+        if (row.value == "missingCore") { return @tr("{} needs a core", row.value-name); }
+        if (row.value == "missingOne") { return @tr("{} has no emulator", row.value-name); }
+        if (row.value == "missingMany") { return @tr("{n} system can't be played yet" | "{n} systems can't be played yet" % row.item); }
+        if (row.value == "found") { return @tr("{n} found" | "{n} found" % row.item); }
+        return @tr("Checking this device");
+    }
     public pure function setup-text(row: SettingsRow) -> string {
         if (row.id == "pageSetupFolders") {
             if (row.value == "lost") { return @tr("Zaparoo lost access to a game folder"); }
@@ -983,34 +990,40 @@ export global SettingsLabels {
             if (row.value == "many") { return @tr("{0} folders · {1} game" | "{0} folders · {1} games" % row.number, row.item, row.status-count); }
             return @tr("Choose where your games are");
         }
-        if (row.id == "pageSetupEmulators") {
-            if (row.value == "none") { return @tr("None found on this device"); }
-            if (row.value == "finish") { return @tr("{} needs one more step", row.value-name); }
-            if (row.value == "missingCore") { return @tr("{} needs a core", row.value-name); }
-            if (row.value == "missingOne") { return @tr("{} has no emulator", row.value-name); }
-            if (row.value == "missingMany") { return @tr("{n} system can't be played yet" | "{n} systems can't be played yet" % row.item); }
-            if (row.value == "found") { return @tr("{n} found on this device" | "{n} found on this device" % row.item); }
-            return @tr("Checking this device");
-        }
+        if (row.id == "pageSetupEmulators") { return self.setup-emulators-text(row); }
         if (row.id == "setupArt") {
             if (row.value == "waiting") { return @tr("Ready once your games are found"); }
-            if (row.value == "blocked") { return @tr("Waiting for another update to finish"); }
+            if (row.value == "off") { return @tr("Not downloading covers"); }
+            if (row.value == "queued") { return @tr("Next, once your games are found"); }
             if (row.value == "running") { return @tr("Downloading covers"); }
             if (row.value == "failed") { return @tr("The download stopped. Try again."); }
-            if (row.value == "nothing") { return @tr("No covers found. Try again later."); }
-            if (row.value == "done") { return @tr("{0} game updated" | "{0} games updated" % row.number, row.status-count); }
+            if (row.value == "unavailable") { return @tr("{} isn't answering", row.value-name); }
+            if (row.value == "nothing") { return @tr("No covers found. Try another source."); }
+            if (row.value == "done") { return @tr("{0} game has a cover" | "{0} games have covers" % row.number, row.status-count); }
             return @tr("Download covers for your games");
         }
-        if (row.id == "setupPlaytime") {
-            if (row.value == "on") { return @tr("Recording how long you play"); }
-            if (row.value == "lost") { return @tr("Access was turned off"); }
-            return @tr("Record how long you play each game");
+        if (row.id == "startAddFolder") { return @tr("Using {}", row.value-name); }
+        if (row.id == "startCovers") {
+            if (row.value == "unavailable") { return @tr("{} isn't answering. Choose another.", row.value-name); }
+            if (row.value == "off") { return @tr("Choose where to get them"); }
+            return row.value == "account" ? @tr("From {}", row.value-name) : @tr("From {}. Free, no account.", row.value-name);
         }
-        if (row.id == "setupHome") {
-            return row.value == "on" ? @tr("Zaparoo opens when you press home") : @tr("Open Zaparoo when you press home");
+        if (row.id == "startLostFolder") { return @tr("Is the SD card in?"); }
+        if (row.id == "startApp") {
+            // Not one app's last step: whatever the setup page says of them.
+            if (row.value != "") { return self.setup-emulators-text(row); }
+            return @tr("{n} system uses it" | "{n} systems use it" % row.item);
+        }
+        if (row.id == "setupPlaytime") {
+            if (row.value == "lost") { return @tr("Access was turned off"); }
+            return "";
+        }
+        if (row.id == "startPlaytime") { return @tr("Record how long you play each game"); }
+        if (row.id == "startHome") {
+            return @tr("Open Zaparoo when you press home");
         }
         if (row.id == "setupFolder") {
-            return row.value == "ready" ? @tr("Zaparoo can open it") : @tr("Can't open it. Is the SD card in?");
+            return row.value == "ready" ? "" : @tr("Can't open it");
         }
         if (row.id == "setupApp") {
             if (row.value == "scan") { return @tr("Choose its cores folder to finish"); }
@@ -1025,21 +1038,15 @@ export global SettingsLabels {
     }
 
     // How it stands, at the right of the row.
+    // Words only where the row's switch or mark does not already say it.
     public pure function setup-value(row: SettingsRow) -> string {
+        if (row.control == ControlKind.toggle) { return ""; }
         if (row.tone == SetupTone.busy) { return row.cells > 0 ? @tr("{}%", row.lit) : @tr("In progress"); }
-        if (row.tone == SetupTone.optional) { return @tr("Optional"); }
-        if (row.tone == SetupTone.attention) {
-            // Opening the row is the fix for a system; the rest of what an
-            // app needs is done in the app itself.
-            if (row.id == "setupMissing" || (row.id == "setupApp" && row.value == "setup")) { return ""; }
-            return @tr("Fix");
-        }
-        if (row.tone == SetupTone.ready) {
-            return row.id == "setupPlaytime" || row.id == "setupHome" ? @tr("On") : @tr("Ready");
+        if (row.id == "startCovers") {
+            return row.value == "off" ? @tr("Off") : row.value == "unavailable" ? "" : @tr("On");
         }
         return "";
     }
-
     public pure function is-item(id: string) -> bool {
         return id == "connectedReader" || id == "addReaderType" || id == "addReaderPort"
             || id == "readerType" || id == "mapping" || id == "ignoredSystem"
@@ -1272,6 +1279,8 @@ export component ToggleSwitch inherits Rectangle {
 export component SettingsRowView inherits Rectangle {
     in property <SettingsRow> entry;
     in property <bool> focused: false;
+    // A setup row without its second line, where a page has no room for one.
+    in property <bool> one-line: false;
     // The list cursor's activation flash. During it the fill and the row's
     // content swap colors, so the inverted copy has to swap with them or it
     // goes invisible against `Theme.on-accent` for the length of the cue.
@@ -1309,7 +1318,8 @@ export component SettingsRowView inherits Rectangle {
     // *body* line for a caption sat them high with a gap underneath.
     property <bool> has-status: root.entry.status-key != ActionStatus.none;
     property <length> status-gap: Sizing.pct-h(0.3);
-    property <length> stack-height: root.is-setup
+    property <string> setup-line: root.is-setup && !root.one-line ? SettingsLabels.setup-text(root.entry) : "";
+    property <length> stack-height: root.setup-line != ""
         ? label.height + root.status-gap + setup-measure.preferred-height
         : root.has-status
         ? label.height + root.status-gap + status-measure.preferred-height
@@ -1320,8 +1330,9 @@ export component SettingsRowView inherits Rectangle {
         ? SettingsLabels.device-name(root.entry.value-name, root.entry.name-tail, root.entry.item + 1)
         : SettingsLabels.is-item(root.entry.id)
             ? SettingsLabels.item-label(root.entry)
-            : root.entry.id == "setupDone" && root.entry.value == "done"
-                ? @tr("Go to my games")
+            : root.entry.id == "startApp" && root.entry.value == ""
+                ? @tr("Finish setting up {}", root.entry.value-name)
+            : root.entry.id == "startLostFolder" ? @tr("Can't open {}", root.entry.value-name)
                 : SettingsLabels.label(root.entry.id);
 
     label-measure := Text {
@@ -1337,7 +1348,7 @@ export component SettingsRowView inherits Rectangle {
     }
     setup-measure := Text {
         visible: false;
-        text: root.is-setup ? SettingsLabels.setup-text(root.entry) : "";
+        text: root.setup-line;
         font-size: Sizing.font-caption;
     }
     // A device row's state, and a profile's Active or Admin, is the point
@@ -1370,13 +1381,14 @@ export component SettingsRowView inherits Rectangle {
     }
 
     property <string> setup-value: root.is-setup ? SettingsLabels.setup-value(root.entry) : "";
-    property <length> setup-mark-side: root.entry.tone == SetupTone.ready || root.entry.tone == SetupTone.attention
+    property <length> setup-mark-side: (root.entry.tone == SetupTone.ready && root.entry.control != ControlKind.toggle) || root.entry.tone == SetupTone.attention
         ? GlyphSource.side(Sizing.pct-h(3.4)) : 0px;
     // The room its state takes at the right, so a long second line elides
     // before it.
     property <length> setup-reserve: !root.is-setup ? 0px
         : (root.setup-value != "" ? setup-state.width + Sizing.pct-w(1) : 0px)
             + (root.setup-mark-side > 0px ? root.setup-mark-side + Sizing.pct-w(1) : 0px)
+            + (root.entry.control == ControlKind.toggle ? root.knob-h * 1.85 + Sizing.pct-w(1) : 0px)
             + (chevron.width > 0px ? chevron.width + Sizing.pct-w(1) : 0px);
     property <color> setup-ink: root.focused ? (root.dim ? Theme.on-accent-muted : root.content-color) : Theme.text-label;
 
@@ -1388,12 +1400,12 @@ export component SettingsRowView inherits Rectangle {
         source: GlyphSource.glyph(root.entry.glyph, Math.max(1px, self.width),
             root.focused ? root.setup-ink : (root.dim ? Theme.text-label : Theme.text-primary));
     }
-    if root.is-setup: Text {
+    if root.setup-line != "": Text {
         x: root.text-x;
         y: label.y + label.height + root.status-gap;
         width: Math.max(0px, parent.width - root.text-x - root.pad - root.setup-reserve);
         overflow: elide;
-        text: SettingsLabels.setup-text(root.entry);
+        text: root.setup-line;
         color: root.setup-ink;
         font-size: Sizing.font-caption;
         font-weight: root.content-weight;

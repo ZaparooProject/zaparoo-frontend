@@ -244,8 +244,8 @@ renders: `glyphs.rs` maps its fill and keyline to `marker` and
 
 Where the bitmap face is in use (`Sizing.pixel-grid`: CRT, and MiSTer outputs
 under 400 px tall) the small glyphs come from hand-drawn pixel art instead
-(`resources/images/pixel/`): the status icons, the list and tile heart,
-Filter, the scroll and chevron arrows, and the keyboard's Search, Check and
+(`resources/images/pixel/`): the status icons, the setup rows' icons and
+warning mark, the list and tile heart, Filter, the scroll and chevron arrows, and the keyboard's Search, Check and
 Shift glyphs. A vector icon squeezed into 6-9 px turns to grey blur, and
 these are drawn on their own few-pixel grid. `glyph()` passes the pixel-grid
 flag to Rust with every request, and Rust blits the art at the largest whole
@@ -683,7 +683,6 @@ Where this applies today:
 |---|---|---|
 | Hub tile (Resume, Update, a category) | no history, no internet, not confirmed by Core | active label suffix |
 | Online toggles, Schedule, Manage backups | no linked account (`needs_online_link`) | Settings hint line |
-| Update media database / Update metadata | the other job is running | Settings hint line |
 | Cloud backup snapshot | made by a newer Zaparoo | the row's detail column |
 
 A launcher picker row that is not ready is not disabled: it stays
@@ -1935,6 +1934,17 @@ it does in Settings (`SelectionCursor` with each row drawn again inside a
 Manual buttons each their own fill. Back from details opened from Similar
 games returns to that page on the same row. Opening the panel, or coming back to it, scrolls
 straight to the focused row; only the user's moves glide.
+
+### First start
+
+`first_start.slint` is the one screen outside the list-in-a-card pattern: its
+way on is a raised button below the card (`PressableSurface`, title size) and
+has the focus from the first frame, since nothing on the page has to be done
+first. The card's rows are `SettingsRowView`s: what is wrong first, then
+choices, with a switch where Android turns the thing on or off. The job line
+over the card uses the header's `ProgressTrack`, and the header leaves its own
+out there. On the 240p tier the rows keep only their name and control, and the
+line under the button explains the focused one.
 
 ### Back to Options
 

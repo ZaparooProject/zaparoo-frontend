@@ -16,9 +16,7 @@ use crate::user_flags::Flags;
 /// What an Options row opens in the menu's place, for Back to return from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Opens {
-    /// The Update metadata setup panel.
-    Setup,
-    /// The launcher picker.
+    /// A picker: the launchers, the artwork, or where covers come from.
     Picker,
     QrCode,
     /// Waiting for a token to write.
@@ -135,8 +133,9 @@ impl Menu {
     /// what it opened (Start, Save, a pick) goes to the screen instead.
     pub fn opens(id: &str) -> Option<Opens> {
         Some(match id {
-            "scrape_game" | "scrape_system" | "scrape_category" => Opens::Setup,
-            "change_launcher" | "artwork" => Opens::Picker,
+            "scrape_game" | "scrape_system" | "scrape_category" | "change_launcher" | "artwork" => {
+                Opens::Picker
+            }
             "qr_code" => Opens::QrCode,
             "write_card" => Opens::TokenWrite,
             "more_info" => Opens::Details,
@@ -158,6 +157,9 @@ impl Menu {
             "hub_rename"
                 | "hub_icon"
                 | "change_launcher"
+                | "scrape_game"
+                | "scrape_system"
+                | "scrape_category"
                 | "more_info"
                 | "deck_rename"
                 | "deck_cover_choose"
@@ -1254,7 +1256,7 @@ mod tests {
 
     #[test]
     fn rows_that_open_a_surface_say_which() {
-        assert_eq!(Menu::opens("scrape_system"), Some(Opens::Setup));
+        assert_eq!(Menu::opens("scrape_system"), Some(Opens::Picker));
         assert_eq!(Menu::opens("change_launcher"), Some(Opens::Picker));
         assert_eq!(Menu::opens("artwork"), Some(Opens::Picker));
         assert_eq!(Menu::opens("qr_code"), Some(Opens::QrCode));

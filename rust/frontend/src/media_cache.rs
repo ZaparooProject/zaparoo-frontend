@@ -547,6 +547,16 @@ impl MediaCache {
         inner.seed_epoch = inner.seed_epoch.wrapping_add(1);
     }
 
+    /// Ask again for the games that had no image, and keep the ones that had
+    /// one. For a run still bringing art in, where `clear` would fetch
+    /// everything on screen again each time.
+    pub fn forget_missing(&self) {
+        let mut inner = lock_inner(&self.inner);
+        inner.negatives.clear();
+        inner.negative_order.clear();
+        inner.generation = inner.generation.wrapping_add(1);
+    }
+
     fn generation(&self) -> u64 {
         lock_inner(&self.inner).generation
     }

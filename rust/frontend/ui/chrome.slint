@@ -356,6 +356,8 @@ export component HeaderBar inherits Rectangle {
     // profile) has room for one glyph, a warning before the battery that
     // never carries a percentage.
     in property <bool> controller-battery-low: false;
+    // Off where the screen reports the running task itself.
+    in property <bool> show-status: true;
     // Every other header shows a glyph per controller battery instead.
     in property <[HeaderPad]> controller-batteries: [];
     in property <bool> has-battery: false;
@@ -694,7 +696,8 @@ export component HeaderBar inherits Rectangle {
         y: Layout.status-pill-pinned-top
             ? 0px
             : root.hud-y + Sizing.header-row-height + Sizing.header-stack-gap;
-        width: Math.max(0px, parent.width - Sizing.header-side-margin - self.left);
+        width: root.show-status ? Math.max(0px, parent.width - Sizing.header-side-margin - self.left) : 0px;
+        clip: !root.show-status;
         app-text: root.app-text;
     }
 }

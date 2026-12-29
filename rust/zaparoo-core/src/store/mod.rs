@@ -40,6 +40,7 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::{Arc, Mutex, Weak};
+use std::time::{Duration, Instant};
 use subscription::Lease;
 use tokio::runtime::Handle;
 use tokio::sync::{broadcast, watch};
@@ -333,9 +334,12 @@ impl Store {
         let mut rx = media_status.subscribe();
         store.runtime.spawn(async move {
             let mut prev = rx.borrow_and_update().clone();
+            let mut arriving = Paced::default();
             while rx.changed().await.is_ok() {
                 let curr = rx.borrow_and_update().clone();
-                let fire = is_media_db_completion_edge(&prev, &curr);
+                // Core lists each system as soon as it has read it.
+                let more = arriving.step(curr.indexing, curr.current_step, Instant::now());
+                let fire = more || is_media_db_completion_edge(&prev, &curr);
                 prev = curr;
                 if !fire {
                     continue;
@@ -524,6 +528,42 @@ pub fn is_media_db_completion_edge(prev: &MediaStatusState, curr: &MediaStatusSt
     let prev_busy = prev.indexing || prev.optimizing || prev.scraping;
     let curr_busy = curr.indexing || curr.optimizing || curr.scraping;
     prev_busy && !curr_busy
+}
+
+/// When to show what a running job has brought in so far. The first look
+/// comes soon, since a first scan is what the user is waiting on, and each
+/// after it waits twice as long: a library that takes an hour to read must
+/// not be fetched again every few seconds of it.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Paced {
+    run: Option<(Instant, Duration)>,
+    mark: i32,
+}
+
+impl Paced {
+    const FIRST: Duration = Duration::from_secs(2);
+    const LONGEST: Duration = Duration::from_mins(1);
+
+    /// `mark` is the job's own progress: with none since the last look there
+    /// is nothing new to show.
+    pub fn step(&mut self, running: bool, mark: i32, now: Instant) -> bool {
+        if !running {
+            *self = Self::default();
+            return false;
+        }
+        let Some((due, wait)) = self.run else {
+            self.run = Some((now + Self::FIRST, Self::FIRST));
+            self.mark = mark;
+            return false;
+        };
+        if now < due || mark == self.mark {
+            return false;
+        }
+        let wait = (wait * 2).min(Self::LONGEST);
+        self.run = Some((now + wait, wait));
+        self.mark = mark;
+        true
+    }
 }
 
 /// Follows the media DB's busy periods and answers, on each idle edge,
@@ -763,6 +803,28 @@ mod tests {
         assert!(is_media_db_completion_edge(&scraping, &idle()));
         // An index handing straight over to an import has not finished.
         assert!(!is_media_db_completion_edge(&busy(), &scraping));
+    }
+
+    #[test]
+    fn a_long_run_is_looked_at_less_and_less_often() {
+        let start = Instant::now();
+        let at = |secs: u64| start + Duration::from_secs(secs);
+        let mut paced = Paced::default();
+        assert!(!paced.step(true, 0, at(0)), "nothing has come in yet");
+        assert!(!paced.step(true, 1, at(1)), "too soon");
+        assert!(paced.step(true, 2, at(2)));
+        assert!(!paced.step(true, 3, at(5)));
+        assert!(!paced.step(true, 2, at(6)), "nothing new since");
+        assert!(paced.step(true, 3, at(6)));
+        assert!(!paced.step(true, 4, at(13)));
+        assert!(paced.step(true, 4, at(14)));
+        let looks = (15u16..7200)
+            .filter(|s| paced.step(true, i32::from(*s), at(u64::from(*s))))
+            .count();
+        assert!(looks < 125, "{looks} in two hours");
+        assert!(!paced.step(false, 0, at(7200)));
+        assert!(!paced.step(true, 1, at(7201)), "a new run starts over");
+        assert!(paced.step(true, 2, at(7203)));
     }
 
     #[test]

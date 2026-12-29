@@ -42,7 +42,7 @@ tokens!(Screen {
     TopPlayed => "top-played", TopPlayedSystems => "top-played-systems",
     ListGroups => "list-groups", TopPlayedGroups => "top-played-groups", Music => "music",
     GamePicker => "game-picker", Recommended => "recommended",
-    ProfilePicker => "profile-picker", None => "",
+    ProfilePicker => "profile-picker", FirstStart => "first-start", None => "",
 });
 tokens!(SettingsPage {
     Root => "", Appearance => "pageAppearance", Library => "pageLibraryData",
@@ -343,6 +343,7 @@ mod tests {
             Screen::GamePicker,
             Screen::Recommended,
             Screen::ProfilePicker,
+            Screen::FirstStart,
             Screen::None,
         ] {
             assert_eq!(Screen::try_from(value.token()), Ok(value));
