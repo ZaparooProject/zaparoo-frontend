@@ -73,8 +73,11 @@ can change where it holds the game, toggles in place, dims a full deck,
 and ends with `New deck…`.
 
 A deck's Options (on the Decks screen and its Hub tile) leads with `Play
-deck`, since Accept opens the deck rather than playing it; then `Add to
-Hub` (or, on its Hub tile, the `Edit tile` page). A deck the user can
+deck`, since Accept opens the deck rather than playing it; then `Filter
+Hub by deck` (`Clear deck filter` on the deck the Hub is filtered by), and
+`Add to Hub` (or, on its Hub tile, the `Edit tile` page). While it
+filters, the Hub's Menu names the deck (`Deck: RPGs`), and that opens a
+list with `Clear deck filter`. A deck the user can
 change keeps its edits on a `Manage deck` page: `Rename deck…`, `Choose
 cover image…` (Core's image folders, through `files.browse`),
 `Remove cover`, then `Delete deck`, which asks first. A saved or locked deck has no edit rows at all.

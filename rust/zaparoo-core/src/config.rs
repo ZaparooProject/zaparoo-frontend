@@ -222,6 +222,8 @@ pub struct SettingsConfig {
     pub disliked_sort: Option<String>,
     pub disliked_grouping: Option<String>,
     pub top_played_grouping: Option<String>,
+    /// The id of the deck the Hub is filtered by.
+    pub deck_filter: Option<String>,
     pub show_hidden: Option<bool>,
     pub show_original_filenames: Option<bool>,
     pub show_tags: Option<bool>,
@@ -495,6 +497,7 @@ struct RawSettings {
     disliked_sort: Option<String>,
     disliked_grouping: Option<String>,
     top_played_grouping: Option<String>,
+    deck_filter: Option<String>,
     show_hidden: Option<bool>,
     show_original_filenames: Option<bool>,
     show_tags: Option<bool>,
@@ -692,6 +695,7 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         disliked_sort: trim_opt(raw.disliked_sort),
         disliked_grouping: trim_opt(raw.disliked_grouping),
         top_played_grouping: trim_opt(raw.top_played_grouping),
+        deck_filter: trim_opt(raw.deck_filter),
         show_hidden: raw.show_hidden,
         show_original_filenames: raw.show_original_filenames,
         show_tags: raw.show_tags,
@@ -1016,6 +1020,12 @@ pub fn save_favorites_sort(path: &Path, sort: &str) -> Result<(), String> {
     save_optional_setting(path, "favorites_sort", sort)
 }
 
+/// Persist the deck the Hub is filtered by into `frontend.toml`, so it
+/// survives a power cycle on `MiSTer`. Empty removes the key.
+pub fn save_deck_filter(path: &Path, deck_id: &str) -> Result<(), String> {
+    save_optional_setting(path, "deck_filter", deck_id)
+}
+
 /// The `[settings]` keys that keep the other lists' order and grouping.
 pub const LIST_VIEW_KEYS: [&str; 7] = [
     "liked_sort",
@@ -1262,7 +1272,7 @@ mod tests {
     )]
 
     use super::{
-        backup_path, load_config, save_artwork_choice, save_favorites_sort,
+        backup_path, load_config, save_artwork_choice, save_deck_filter, save_favorites_sort,
         save_hidden_browse_prefs, save_list_view, save_notice_ack, save_settings_mirror, Config,
         ConfigFault, SettingsMirror,
     };
@@ -1644,6 +1654,19 @@ mod tests {
         save_list_view(f.path(), "liked_sort", "").expect("default sort");
         assert_eq!(load_config(f.path()).settings.liked_sort, None);
         assert!(save_list_view(f.path(), "favorites_grouping", "system").is_err());
+    }
+
+    #[test]
+    fn the_deck_filter_round_trips_and_keeps_other_config() {
+        let _env = env_guard();
+        let f = write_tmp("[settings]\nbutton_layout = \"b\"\n");
+        save_deck_filter(f.path(), "abc").expect("save filter");
+        let cfg = load_config(f.path());
+        assert_eq!(cfg.settings.deck_filter.as_deref(), Some("abc"));
+        assert_eq!(cfg.settings.button_layout.as_deref(), Some("b"));
+
+        save_deck_filter(f.path(), "").expect("clear filter");
+        assert_eq!(load_config(f.path()).settings.deck_filter, None);
     }
 
     #[test]

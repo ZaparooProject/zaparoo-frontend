@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2026-12-29 05:55+0000\n"
+"POT-Creation-Date: 2026-12-29 21:08+0000\n"
 "Language: zh_TW\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -112,7 +112,7 @@ msgstr "尚無遊玩記錄"
 msgid "No systems in this category"
 msgstr "此類別沒有系統"
 
-#: rust/frontend/ui/app.slint:1730 rust/frontend/ui/labels.slint:507
+#: rust/frontend/ui/app.slint:1730 rust/frontend/ui/labels.slint:511
 msgid "Saving…"
 msgstr "儲存中…"
 
@@ -127,7 +127,7 @@ msgid "{n}s left"
 msgid_plural "{n}s left"
 msgstr[0] ""
 
-#: rust/frontend/ui/app.slint:1946 rust/frontend/ui/labels.slint:407
+#: rust/frontend/ui/app.slint:1946 rust/frontend/ui/labels.slint:411
 msgid "Go to…"
 msgstr "跳至…"
 
@@ -254,11 +254,11 @@ msgstr "請用手機掃描此 QR Code，或開啟下方網址並輸入代碼。"
 msgid "Or press Accept to open it on this device."
 msgstr "或按確認鍵在此裝置上開啟。"
 
-#: rust/frontend/ui/app.slint:2475 rust/frontend/ui/labels.slint:784
+#: rust/frontend/ui/app.slint:2475 rust/frontend/ui/labels.slint:788
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "此裝置尚未連結。請先連結 Zaparoo Online 帳號後再試一次。"
 
-#: rust/frontend/ui/app.slint:2478 rust/frontend/ui/labels.slint:783
+#: rust/frontend/ui/app.slint:2478 rust/frontend/ui/labels.slint:787
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "雲端備份需要有效的 Zaparoo Warp 訂閱。"
 
@@ -457,7 +457,7 @@ msgstr ""
 msgid "Move"
 msgstr "移動"
 
-#: rust/frontend/ui/app.slint:2643 rust/frontend/ui/labels.slint:657
+#: rust/frontend/ui/app.slint:2643 rust/frontend/ui/labels.slint:661
 msgid "Remove"
 msgstr ""
 
@@ -668,7 +668,7 @@ msgstr ""
 msgid "Credits"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:3892 rust/frontend/ui/labels.slint:450
+#: rust/frontend/ui/app.slint:3892 rust/frontend/ui/labels.slint:454
 msgid "Browse music"
 msgstr ""
 
@@ -818,7 +818,7 @@ msgstr "選單"
 #: rust/frontend/ui/app.slint:4202 rust/frontend/ui/app.slint:4611
 #: rust/frontend/ui/app.slint:4662 rust/frontend/ui/app.slint:4680
 #: rust/frontend/ui/app.slint:4765 rust/frontend/ui/app.slint:4927
-#: rust/frontend/ui/app.slint:4962 rust/frontend/ui/labels.slint:462
+#: rust/frontend/ui/app.slint:4962 rust/frontend/ui/labels.slint:466
 msgid "Options"
 msgstr "選項"
 
@@ -830,7 +830,7 @@ msgstr ""
 msgid "Track"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:4320 rust/frontend/ui/labels.slint:647
+#: rust/frontend/ui/app.slint:4320 rust/frontend/ui/labels.slint:651
 msgid "OK"
 msgstr "確定"
 
@@ -880,7 +880,7 @@ msgid_plural "{0} games have no cover"
 msgstr[0] ""
 
 #: rust/frontend/ui/browse_list.slint:31 rust/frontend/ui/labels.slint:176
-#: rust/frontend/ui/labels.slint:485 rust/frontend/ui/settings.slint:243
+#: rust/frontend/ui/labels.slint:489 rust/frontend/ui/settings.slint:243
 msgid "System"
 msgstr "系統"
 
@@ -1216,7 +1216,7 @@ msgstr ""
 msgid "Choose the folder that holds your system folders."
 msgstr ""
 
-#: rust/frontend/ui/first_start.slint:159 rust/frontend/ui/labels.slint:655
+#: rust/frontend/ui/first_start.slint:159 rust/frontend/ui/labels.slint:659
 msgid "Choose folder"
 msgstr ""
 
@@ -1250,7 +1250,7 @@ msgstr ""
 msgid "Games and covers appear as they're found."
 msgstr ""
 
-#: rust/frontend/ui/game_info.slint:266 rust/frontend/ui/labels.slint:506
+#: rust/frontend/ui/game_info.slint:266 rust/frontend/ui/labels.slint:510
 msgid "Loading details…"
 msgstr "正在載入詳細資訊…"
 
@@ -1546,7 +1546,7 @@ msgstr "家用主機"
 msgid "Handhelds"
 msgstr "掌上型主機"
 
-#: rust/frontend/ui/labels.slint:149 rust/frontend/ui/labels.slint:413
+#: rust/frontend/ui/labels.slint:149 rust/frontend/ui/labels.slint:417
 msgid "Other"
 msgstr "其他"
 
@@ -1749,7 +1749,7 @@ msgstr ""
 msgid "Mirror"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:260 rust/frontend/ui/labels.slint:417
+#: rust/frontend/ui/labels.slint:260 rust/frontend/ui/labels.slint:421
 msgid "Any"
 msgstr "不限"
 
@@ -1773,23 +1773,23 @@ msgstr "輸入方式"
 msgid "Arcade board"
 msgstr "街機基板"
 
-#: rust/frontend/ui/labels.slint:288 rust/frontend/ui/labels.slint:484
+#: rust/frontend/ui/labels.slint:288 rust/frontend/ui/labels.slint:488
 msgid "Tags"
 msgstr "標籤"
 
-#: rust/frontend/ui/labels.slint:289 rust/frontend/ui/labels.slint:461
+#: rust/frontend/ui/labels.slint:289 rust/frontend/ui/labels.slint:465
 msgid "Volume"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:290 rust/frontend/ui/labels.slint:453
+#: rust/frontend/ui/labels.slint:290 rust/frontend/ui/labels.slint:457
 msgid "Play on startup"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:291 rust/frontend/ui/labels.slint:454
+#: rust/frontend/ui/labels.slint:291 rust/frontend/ui/labels.slint:458
 msgid "Pause during games"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:292 rust/frontend/ui/labels.slint:455
+#: rust/frontend/ui/labels.slint:292 rust/frontend/ui/labels.slint:459
 msgid "Visualizer"
 msgstr ""
 
@@ -1797,11 +1797,11 @@ msgstr ""
 msgid "Visualizer style"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:294 rust/frontend/ui/labels.slint:487
+#: rust/frontend/ui/labels.slint:294 rust/frontend/ui/labels.slint:491
 msgid "Sort"
 msgstr "排序"
 
-#: rust/frontend/ui/labels.slint:295 rust/frontend/ui/labels.slint:488
+#: rust/frontend/ui/labels.slint:295 rust/frontend/ui/labels.slint:492
 msgid "Group by"
 msgstr "分組方式"
 
@@ -1913,11 +1913,11 @@ msgstr ""
 msgid "New deck…"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:347 rust/frontend/ui/labels.slint:489
+#: rust/frontend/ui/labels.slint:347 rust/frontend/ui/labels.slint:493
 msgid "Change launcher"
 msgstr "變更啟動器"
 
-#: rust/frontend/ui/labels.slint:348 rust/frontend/ui/labels.slint:490
+#: rust/frontend/ui/labels.slint:348 rust/frontend/ui/labels.slint:494
 msgid "Preferred artwork"
 msgstr "偏好的圖片"
 
@@ -2005,7 +2005,7 @@ msgstr "儲存到 Hub"
 msgid "Remove from Hub"
 msgstr "從 Hub 移除"
 
-#: rust/frontend/ui/labels.slint:375 rust/frontend/ui/labels.slint:406
+#: rust/frontend/ui/labels.slint:375 rust/frontend/ui/labels.slint:410
 msgid "Update metadata"
 msgstr "更新中繼資料"
 
@@ -2038,546 +2038,562 @@ msgid "Play deck"
 msgstr ""
 
 #: rust/frontend/ui/labels.slint:385
-msgid "Rename deck…"
-msgstr ""
-
-#: rust/frontend/ui/labels.slint:386
-msgid "Choose cover image…"
+msgid "Filter Hub by deck"
 msgstr ""
 
 #: rust/frontend/ui/labels.slint:387
-msgid "Remove cover"
+msgid "Deck"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:387
+msgid "Deck: {}"
 msgstr ""
 
 #: rust/frontend/ui/labels.slint:388
-msgid "Delete deck"
+msgid "Clear deck filter"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:389
+msgid "Rename deck…"
 msgstr ""
 
 #: rust/frontend/ui/labels.slint:390
-msgid "Forget"
+msgid "Choose cover image…"
 msgstr ""
 
 #: rust/frontend/ui/labels.slint:391
-msgid "Use as deck cover"
+msgid "Remove cover"
 msgstr ""
 
 #: rust/frontend/ui/labels.slint:392
-msgid "Move in deck"
+msgid "Delete deck"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:393
-msgid "Remove from deck"
+#: rust/frontend/ui/labels.slint:394
+msgid "Forget"
 msgstr ""
 
 #: rust/frontend/ui/labels.slint:395
+msgid "Use as deck cover"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:396
+msgid "Move in deck"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:397
+msgid "Remove from deck"
+msgstr ""
+
+#: rust/frontend/ui/labels.slint:399
 msgid "Hide game"
 msgstr "隱藏遊戲"
 
-#: rust/frontend/ui/labels.slint:396
+#: rust/frontend/ui/labels.slint:400
 msgid "Unhide game"
 msgstr "取消隱藏遊戲"
 
-#: rust/frontend/ui/labels.slint:397
+#: rust/frontend/ui/labels.slint:401
 msgid "Hide system"
 msgstr "隱藏系統"
 
-#: rust/frontend/ui/labels.slint:398
+#: rust/frontend/ui/labels.slint:402
 msgid "Unhide system"
 msgstr "取消隱藏系統"
 
-#: rust/frontend/ui/labels.slint:399
+#: rust/frontend/ui/labels.slint:403
 msgid "Hide folder"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:400
+#: rust/frontend/ui/labels.slint:404
 msgid "Unhide folder"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:402
+#: rust/frontend/ui/labels.slint:406
 msgid "Launch system"
 msgstr "啟動系統"
 
-#: rust/frontend/ui/labels.slint:403
+#: rust/frontend/ui/labels.slint:407
 msgid "Random game"
 msgstr "隨機遊戲"
 
-#: rust/frontend/ui/labels.slint:404
+#: rust/frontend/ui/labels.slint:408
 msgid "Random favorite game"
 msgstr "隨機最愛遊戲"
 
-#: rust/frontend/ui/labels.slint:405 rust/frontend/ui/settings.slint:203
+#: rust/frontend/ui/labels.slint:409 rust/frontend/ui/settings.slint:203
 msgid "Update media database"
 msgstr "更新媒體資料庫"
 
-#: rust/frontend/ui/labels.slint:409
+#: rust/frontend/ui/labels.slint:413
 msgid "Search here…"
 msgstr "在此搜尋…"
 
-#: rust/frontend/ui/labels.slint:410
+#: rust/frontend/ui/labels.slint:414
 msgid "Edit search…"
 msgstr "編輯搜尋…"
 
-#: rust/frontend/ui/labels.slint:411 rust/frontend/ui/search.slint:96
+#: rust/frontend/ui/labels.slint:415 rust/frontend/ui/search.slint:96
 msgid "All systems"
 msgstr "所有系統"
 
-#: rust/frontend/ui/labels.slint:412
+#: rust/frontend/ui/labels.slint:416
 msgid "Recent"
 msgstr "最近"
 
-#: rust/frontend/ui/labels.slint:415
+#: rust/frontend/ui/labels.slint:419
 msgid "Tags: {}"
 msgstr "標籤：{}"
 
-#: rust/frontend/ui/labels.slint:416
+#: rust/frontend/ui/labels.slint:420
 msgid "Clear tags"
 msgstr "清除標籤"
 
-#: rust/frontend/ui/labels.slint:418
+#: rust/frontend/ui/labels.slint:422
 msgid "Loading tags…"
 msgstr "正在載入標籤…"
 
-#: rust/frontend/ui/labels.slint:421
+#: rust/frontend/ui/labels.slint:425
 msgid "Failed to load tags"
 msgstr "無法載入標籤"
 
-#: rust/frontend/ui/labels.slint:422
+#: rust/frontend/ui/labels.slint:426
 msgid "No tags available"
 msgstr "沒有可用的標籤"
 
-#: rust/frontend/ui/labels.slint:425
+#: rust/frontend/ui/labels.slint:429
 msgid "Search…"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:426
+#: rust/frontend/ui/labels.slint:430
 msgid "Add item…"
 msgstr "新增項目…"
 
-#: rust/frontend/ui/labels.slint:428
+#: rust/frontend/ui/labels.slint:432
 msgid "Browse…"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:429
+#: rust/frontend/ui/labels.slint:433
 msgid "Move tile"
 msgstr "移動磚塊"
 
-#: rust/frontend/ui/labels.slint:430
+#: rust/frontend/ui/labels.slint:434
 msgid "Rename tile…"
 msgstr "重新命名磚塊…"
 
-#: rust/frontend/ui/labels.slint:431
+#: rust/frontend/ui/labels.slint:435
 msgid "Change tile icon…"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:433
+#: rust/frontend/ui/labels.slint:437
 msgid "Use default icon"
 msgstr "使用預設圖示"
 
-#: rust/frontend/ui/labels.slint:434
+#: rust/frontend/ui/labels.slint:438
 msgid "No background image"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:436
+#: rust/frontend/ui/labels.slint:440
 msgid "Add this folder"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:438
+#: rust/frontend/ui/labels.slint:442
 msgid "Use this folder"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:439
+#: rust/frontend/ui/labels.slint:443
 msgid "Reset layout"
 msgstr "重設版面"
 
-#: rust/frontend/ui/labels.slint:441
+#: rust/frontend/ui/labels.slint:445
 msgid "Quit"
 msgstr "結束"
 
-#: rust/frontend/ui/labels.slint:443
+#: rust/frontend/ui/labels.slint:447
 msgid "Unlock…"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:444
+#: rust/frontend/ui/labels.slint:448
 msgid "Lock now"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:445
+#: rust/frontend/ui/labels.slint:449
 msgid "Back to Hub"
 msgstr "返回 Hub"
 
-#: rust/frontend/ui/labels.slint:446 rust/frontend/ui/labels.slint:483
+#: rust/frontend/ui/labels.slint:450 rust/frontend/ui/labels.slint:487
 msgid "More"
 msgstr "更多"
 
-#: rust/frontend/ui/labels.slint:449
+#: rust/frontend/ui/labels.slint:453
 msgid "Show playlist"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:451
+#: rust/frontend/ui/labels.slint:455
 msgid "Stop"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:452
+#: rust/frontend/ui/labels.slint:456
 msgid "Volume: {}%"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:456
+#: rust/frontend/ui/labels.slint:460
 msgid "Visualizer: {}"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:457
+#: rust/frontend/ui/labels.slint:461
 msgid "Play folder"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:458
+#: rust/frontend/ui/labels.slint:462
 msgid "Shuffle folder"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:459
+#: rust/frontend/ui/labels.slint:463
 msgid "Play all"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:460
+#: rust/frontend/ui/labels.slint:464
 msgid "Shuffle all"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:466
+#: rust/frontend/ui/labels.slint:470
 msgid "Sort: {}"
 msgstr "排序：{}"
 
-#: rust/frontend/ui/labels.slint:467
+#: rust/frontend/ui/labels.slint:471
 msgid "Group by: {}"
 msgstr "分組：{}"
 
-#: rust/frontend/ui/labels.slint:475
+#: rust/frontend/ui/labels.slint:479
 msgid "Current: {}"
 msgstr "目前：{}"
 
-#: rust/frontend/ui/labels.slint:478
+#: rust/frontend/ui/labels.slint:482
 msgid "Default ({})"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:478 rust/frontend/ui/settings.slint:661
+#: rust/frontend/ui/labels.slint:482 rust/frontend/ui/settings.slint:661
 #: rust/frontend/ui/settings.slint:722 rust/frontend/ui/settings.slint:733
 #: rust/frontend/ui/settings.slint:1207
 msgid "Automatic"
 msgstr "自動"
 
-#: rust/frontend/ui/labels.slint:486
+#: rust/frontend/ui/labels.slint:490
 msgid "Add item"
 msgstr "新增項目"
 
-#: rust/frontend/ui/labels.slint:500
+#: rust/frontend/ui/labels.slint:504
 msgid "Launching…"
 msgstr "啟動中…"
 
-#: rust/frontend/ui/labels.slint:501
+#: rust/frontend/ui/labels.slint:505
 msgid "Launching {}…"
 msgstr "正在啟動 {}…"
 
-#: rust/frontend/ui/labels.slint:503
+#: rust/frontend/ui/labels.slint:507
 msgid "Loading more…"
 msgstr "正在載入更多…"
 
-#: rust/frontend/ui/labels.slint:504
+#: rust/frontend/ui/labels.slint:508
 msgid "Loading {} of {}…"
 msgstr "正在載入 {} / {}…"
 
-#: rust/frontend/ui/labels.slint:505
+#: rust/frontend/ui/labels.slint:509
 msgid "Loading launchers…"
 msgstr "正在載入啟動器…"
 
-#: rust/frontend/ui/labels.slint:509
+#: rust/frontend/ui/labels.slint:513
 msgid "Cancelling…"
 msgstr "取消中…"
 
-#: rust/frontend/ui/labels.slint:510
+#: rust/frontend/ui/labels.slint:514
 msgid "Unlinking…"
 msgstr "正在解除連結…"
 
-#: rust/frontend/ui/labels.slint:511
+#: rust/frontend/ui/labels.slint:515
 msgid "Added to Hub"
 msgstr "已加入 Hub"
 
-#: rust/frontend/ui/labels.slint:512
+#: rust/frontend/ui/labels.slint:516
 msgid "Saved to Hub"
 msgstr "已儲存到 Hub"
 
-#: rust/frontend/ui/labels.slint:513
+#: rust/frontend/ui/labels.slint:517
 msgid "Removed from Hub"
 msgstr "已從 Hub 移除"
 
-#: rust/frontend/ui/labels.slint:514
+#: rust/frontend/ui/labels.slint:518
 msgid "Token written"
 msgstr "令牌已寫入"
 
-#: rust/frontend/ui/labels.slint:522
+#: rust/frontend/ui/labels.slint:526
 msgid "Something needs attention"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:523
+#: rust/frontend/ui/labels.slint:527
 msgid "{n} thing needs attention"
 msgid_plural "{n} things need attention"
 msgstr[0] ""
 
-#: rust/frontend/ui/labels.slint:526
+#: rust/frontend/ui/labels.slint:530
 msgid "No recent games"
 msgstr "沒有最近玩過的遊戲"
 
-#: rust/frontend/ui/labels.slint:527
+#: rust/frontend/ui/labels.slint:531
 msgid "No internet connection"
 msgstr "無網路連線"
 
-#: rust/frontend/ui/labels.slint:528 rust/frontend/ui/settings.slint:819
+#: rust/frontend/ui/labels.slint:532 rust/frontend/ui/settings.slint:819
 msgid "Not available"
 msgstr "無法使用"
 
-#: rust/frontend/ui/labels.slint:529
+#: rust/frontend/ui/labels.slint:533
 msgid "Deck not found"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:536
+#: rust/frontend/ui/labels.slint:540
 msgid "not installed"
 msgstr "未安裝"
 
-#: rust/frontend/ui/labels.slint:537
+#: rust/frontend/ui/labels.slint:541
 msgid "unavailable"
 msgstr "無法使用"
 
-#: rust/frontend/ui/labels.slint:538
+#: rust/frontend/ui/labels.slint:542
 msgid "not supported"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:539
+#: rust/frontend/ui/labels.slint:543
 msgid "no playlist"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:540
+#: rust/frontend/ui/labels.slint:544
 msgid "nothing playing"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:541
+#: rust/frontend/ui/labels.slint:545
 msgid "no tracks here"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:542
+#: rust/frontend/ui/labels.slint:546
 msgid "loading"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:543
+#: rust/frontend/ui/labels.slint:547
 msgid "tag limit reached"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:544
+#: rust/frontend/ui/labels.slint:548
 msgid "Core did not answer"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:545
+#: rust/frontend/ui/labels.slint:549
 msgid "Auto-detect readers is off"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:546
+#: rust/frontend/ui/labels.slint:550
 msgid "this type cannot be found automatically"
 msgstr ""
 
 #. Core words its own confirmations; they read as Core sent them.
-#: rust/frontend/ui/labels.slint:557
+#: rust/frontend/ui/labels.slint:561
 msgid "Confirm"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:558
+#: rust/frontend/ui/labels.slint:562
 msgid "Quit Zaparoo Frontend?"
 msgstr "要結束 Zaparoo Frontend 嗎？"
 
-#: rust/frontend/ui/labels.slint:559
+#: rust/frontend/ui/labels.slint:563
 msgid "Game still running"
 msgstr "遊戲仍在執行"
 
-#: rust/frontend/ui/labels.slint:560
+#: rust/frontend/ui/labels.slint:564
 msgid "Quit and restart Zaparoo Frontend?"
 msgstr "要結束並重新啟動 Zaparoo Frontend 嗎？"
 
-#: rust/frontend/ui/labels.slint:561
+#: rust/frontend/ui/labels.slint:565
 msgid "Welcome to Zaparoo Frontend"
 msgstr "歡迎使用 Zaparoo Frontend"
 
-#: rust/frontend/ui/labels.slint:562
+#: rust/frontend/ui/labels.slint:566
 msgid "Update Zaparoo Core"
 msgstr "更新 Zaparoo Core"
 
-#: rust/frontend/ui/labels.slint:563
+#: rust/frontend/ui/labels.slint:567
 msgid "First-time setup"
 msgstr "初次設定"
 
-#: rust/frontend/ui/labels.slint:564
+#: rust/frontend/ui/labels.slint:568
 msgid "Where are your games?"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:565
+#: rust/frontend/ui/labels.slint:569
 msgid "Track your playtime?"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:567
+#: rust/frontend/ui/labels.slint:571
 msgid "{} needs an emulator"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:568 rust/frontend/ui/settings.slint:975
+#: rust/frontend/ui/labels.slint:572 rust/frontend/ui/settings.slint:975
 msgid "{} needs a core"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:569
+#: rust/frontend/ui/labels.slint:573
 msgid "Unlink Online account?"
 msgstr "要解除 Online 帳號連結嗎？"
 
-#: rust/frontend/ui/labels.slint:570
+#: rust/frontend/ui/labels.slint:574
 msgid "Log out of RetroAchievements?"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:571
+#: rust/frontend/ui/labels.slint:575
 msgid "Restore this backup?"
 msgstr "要還原此備份嗎？"
 
-#: rust/frontend/ui/labels.slint:572
+#: rust/frontend/ui/labels.slint:576
 msgid "Delete this backup?"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:573
+#: rust/frontend/ui/labels.slint:577
 msgid "Stop update?"
 msgstr "要停止更新嗎？"
 
-#: rust/frontend/ui/labels.slint:574
+#: rust/frontend/ui/labels.slint:578
 msgid "Delete deck?"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:575
+#: rust/frontend/ui/labels.slint:579
 msgid "Forget controller?"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:576
+#: rust/frontend/ui/labels.slint:580
 msgid "Support Zaparoo"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:577
+#: rust/frontend/ui/labels.slint:581
 msgid "Unpair device?"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:578
+#: rust/frontend/ui/labels.slint:582
 msgid "Delete profile?"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:579
+#: rust/frontend/ui/labels.slint:583
 msgid "Delete mapping?"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:580
+#: rust/frontend/ui/labels.slint:584
 msgid "This token is blank"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:589
+#: rust/frontend/ui/labels.slint:593
 msgid "Are you sure you want to exit?"
 msgstr "確定要結束嗎？"
 
-#: rust/frontend/ui/labels.slint:590
+#: rust/frontend/ui/labels.slint:594
 msgid "Close the running game before exiting Zaparoo Frontend."
 msgstr "請先關閉執行中的遊戲，再結束 Zaparoo Frontend。"
 
-#: rust/frontend/ui/labels.slint:591
+#: rust/frontend/ui/labels.slint:595
 msgid "This setting needs a frontend restart to take effect."
 msgstr "此設定需重新啟動 Frontend 才會生效。"
 
-#: rust/frontend/ui/labels.slint:592
+#: rust/frontend/ui/labels.slint:596
 msgid "Choose the folder that holds a folder for each system, such as gb, psx and snes. Android opens its own folder picker, so you may need to touch the screen."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:593
+#: rust/frontend/ui/labels.slint:597
 msgid "Zaparoo can record how long you play each game. Android calls this Usage Access. Zaparoo uses it to see when a game you started is on screen. On the next screen, choose Zaparoo and turn it on."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:594
+#: rust/frontend/ui/labels.slint:598
 msgid "Removing this folder hides its games. Choosing it again brings back their favorites and history."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:596
+#: rust/frontend/ui/labels.slint:600
 msgid "{} can play these games. Install it from its official page, then come back."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:597
+#: rust/frontend/ui/labels.slint:601
 msgid "{0} can play these games, but has no core for {1}. Download one in {0}, then come back."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:598
+#: rust/frontend/ui/labels.slint:602
 msgid "This device stops backing up and syncing with your Zaparoo Online account. Local play history stays on this device."
 msgstr "此裝置將停止與您的 Zaparoo Online 帳號備份及同步。本機的遊玩記錄會保留在此裝置上。"
 
-#: rust/frontend/ui/labels.slint:599
+#: rust/frontend/ui/labels.slint:603
 msgid "This replaces this device's settings and data with the backup from {}. Zaparoo restarts when it finishes."
 msgstr "這會以 {} 的備份取代此裝置的設定與資料。完成後 Zaparoo 會重新啟動。"
 
-#: rust/frontend/ui/labels.slint:600
+#: rust/frontend/ui/labels.slint:604
 msgid "The local backup from {} is deleted from this device. This cannot be undone."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:601
+#: rust/frontend/ui/labels.slint:605
 msgid "An update is still running. Leaving this screen stops it."
 msgstr "更新仍在進行中。離開此畫面將停止更新。"
 
-#: rust/frontend/ui/labels.slint:602
+#: rust/frontend/ui/labels.slint:606
 msgid "Games stop earning achievements until you log in again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:603
+#: rust/frontend/ui/labels.slint:607
 msgid "{} and the list of what is in it are deleted. This cannot be undone."
 msgstr ""
 
 #. `arg` is the address tail that tells two of the same name apart.
-#: rust/frontend/ui/labels.slint:606
+#: rust/frontend/ui/labels.slint:610
 msgid "{} has to be paired again before it can connect."
 msgstr ""
 
 #. `arg` is the address tail that tells two of the same name apart.
-#: rust/frontend/ui/labels.slint:606 rust/frontend/ui/settings.slint:132
+#: rust/frontend/ui/labels.slint:610 rust/frontend/ui/settings.slint:132
 msgid "{} ({})"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:609
+#: rust/frontend/ui/labels.slint:613
 msgid "{} cannot control Zaparoo until you pair it again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:610
+#: rust/frontend/ui/labels.slint:614
 msgid "{} is deleted. This cannot be undone."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:614
+#: rust/frontend/ui/labels.slint:618
 msgid "Its token will go back to running what's written on it."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:615
+#: rust/frontend/ui/labels.slint:619
 msgid "Scanning its token will no longer start {}."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:620
+#: rust/frontend/ui/labels.slint:624
 msgid "Write a game to it?"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:621
+#: rust/frontend/ui/labels.slint:625
 msgid "Write {} to it, or choose another game."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:626
+#: rust/frontend/ui/labels.slint:630
 msgid ""
 "Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
 "\n"
 "To replace or hide the logo, please support the project by buying Zaparoo Pro in the Zaparoo App or subscribing to Zaparoo Warp on Zaparoo Online. This device picks it up the next time it checks with Zaparoo Online."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:627
+#: rust/frontend/ui/labels.slint:631
 msgid ""
 "Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
 "\n"
 "To replace or hide the logo, please support the project by buying Zaparoo Pro in the Zaparoo App or subscribing to Zaparoo Warp on Zaparoo Online, then link this device to your account."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:630
+#: rust/frontend/ui/labels.slint:634
 msgid ""
 "Copyright 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.\n"
 "\n"
@@ -2591,511 +2607,511 @@ msgid ""
 "Andrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:633
+#: rust/frontend/ui/labels.slint:637
 msgid "This frontend needs Zaparoo Core {} or newer. You're running {}. Some features may not work until you update."
 msgstr "此 Frontend 需要 Zaparoo Core {} 以上版本，目前執行的是 {}。更新前部分功能可能無法使用。"
 
-#: rust/frontend/ui/labels.slint:636
+#: rust/frontend/ui/labels.slint:640
 msgid "Start a media database update to find your games. It runs in the background, and systems appear as they are indexed."
 msgstr "請開始更新媒體資料庫以尋找您的遊戲。更新會在背景執行，系統建立索引後就會陸續顯示。"
 
-#: rust/frontend/ui/labels.slint:645 rust/frontend/ui/settings.slint:847
+#: rust/frontend/ui/labels.slint:649 rust/frontend/ui/settings.slint:847
 msgid "Yes"
 msgstr "是"
 
-#: rust/frontend/ui/labels.slint:646 rust/frontend/ui/settings.slint:848
+#: rust/frontend/ui/labels.slint:650 rust/frontend/ui/settings.slint:848
 msgid "No"
 msgstr "否"
 
-#: rust/frontend/ui/labels.slint:650
+#: rust/frontend/ui/labels.slint:654
 msgid "I understand"
 msgstr "我了解"
 
-#: rust/frontend/ui/labels.slint:651
+#: rust/frontend/ui/labels.slint:655
 msgid "Start media update"
 msgstr "開始更新媒體"
 
-#: rust/frontend/ui/labels.slint:652 rust/frontend/ui/settings.slint:358
+#: rust/frontend/ui/labels.slint:656 rust/frontend/ui/settings.slint:358
 msgid "Link account"
 msgstr "連結帳號"
 
-#: rust/frontend/ui/labels.slint:653
+#: rust/frontend/ui/labels.slint:657
 msgid "Write game"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:656
+#: rust/frontend/ui/labels.slint:660
 msgid "Choose again"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:658
+#: rust/frontend/ui/labels.slint:662
 msgid "Open settings"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:659
+#: rust/frontend/ui/labels.slint:663
 msgid "Not now"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:660
+#: rust/frontend/ui/labels.slint:664
 msgid "Get it"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:668
+#: rust/frontend/ui/labels.slint:672
 msgid "Launch failed"
 msgstr "啟動失敗"
 
-#: rust/frontend/ui/labels.slint:669
+#: rust/frontend/ui/labels.slint:673
 msgid "Favorite update failed"
 msgstr "我的最愛更新失敗"
 
-#: rust/frontend/ui/labels.slint:670
+#: rust/frontend/ui/labels.slint:674
 msgid "Collection update failed"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:671
+#: rust/frontend/ui/labels.slint:675
 msgid "Deck list unavailable"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:672
+#: rust/frontend/ui/labels.slint:676
 msgid "Deck update failed"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:673
+#: rust/frontend/ui/labels.slint:677
 msgid "Deck not created"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:674
+#: rust/frontend/ui/labels.slint:678
 msgid "Visibility update failed"
 msgstr "顯示狀態更新失敗"
 
-#: rust/frontend/ui/labels.slint:675
+#: rust/frontend/ui/labels.slint:679
 msgid "Media database is busy"
 msgstr "媒體資料庫忙碌中"
 
-#: rust/frontend/ui/labels.slint:676
+#: rust/frontend/ui/labels.slint:680
 msgid "Add to Hub failed"
 msgstr "加入 Hub 失敗"
 
-#: rust/frontend/ui/labels.slint:677
+#: rust/frontend/ui/labels.slint:681
 msgid "Save to Hub failed"
 msgstr "儲存到 Hub 失敗"
 
-#: rust/frontend/ui/labels.slint:678
+#: rust/frontend/ui/labels.slint:682
 msgid "Media update failed"
 msgstr "媒體更新失敗"
 
-#: rust/frontend/ui/labels.slint:679
+#: rust/frontend/ui/labels.slint:683
 msgid "Update metadata failed"
 msgstr "中繼資料更新失敗"
 
-#: rust/frontend/ui/labels.slint:680
+#: rust/frontend/ui/labels.slint:684
 msgid "Source list unavailable"
 msgstr "無法取得來源清單"
 
-#: rust/frontend/ui/labels.slint:681
+#: rust/frontend/ui/labels.slint:685
 msgid "Cancel failed"
 msgstr "取消失敗"
 
-#: rust/frontend/ui/labels.slint:682
+#: rust/frontend/ui/labels.slint:686
 msgid "Launcher update failed"
 msgstr "啟動器變更失敗"
 
-#: rust/frontend/ui/labels.slint:683
+#: rust/frontend/ui/labels.slint:687
 msgid "Disc list unavailable"
 msgstr "無法取得光碟清單"
 
-#: rust/frontend/ui/labels.slint:684
+#: rust/frontend/ui/labels.slint:688
 msgid "Version list unavailable"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:685
+#: rust/frontend/ui/labels.slint:689
 msgid "Similar games unavailable"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:686
+#: rust/frontend/ui/labels.slint:690
 msgid "QR code failed"
 msgstr "QR Code 產生失敗"
 
-#: rust/frontend/ui/labels.slint:687
+#: rust/frontend/ui/labels.slint:691
 msgid "Token write failed"
 msgstr "令牌寫入失敗"
 
-#: rust/frontend/ui/labels.slint:688
+#: rust/frontend/ui/labels.slint:692
 msgid "Image picker failed"
 msgstr "圖片選擇器失敗"
 
-#: rust/frontend/ui/labels.slint:689
+#: rust/frontend/ui/labels.slint:693
 msgid "Setting not saved"
 msgstr "設定未儲存"
 
-#: rust/frontend/ui/labels.slint:690
+#: rust/frontend/ui/labels.slint:694
 msgid "Extra time not added"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:692
+#: rust/frontend/ui/labels.slint:696
 msgid "Mapping not removed"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:692
+#: rust/frontend/ui/labels.slint:696
 msgid "Mapping not saved"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:694
+#: rust/frontend/ui/labels.slint:698
 msgid "Music control failed"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:695
+#: rust/frontend/ui/labels.slint:699
 msgid "Pairing could not start"
 msgstr "無法開始配對"
 
-#: rust/frontend/ui/labels.slint:696
+#: rust/frontend/ui/labels.slint:700
 msgid "Bluetooth request failed"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:697
+#: rust/frontend/ui/labels.slint:701
 msgid "Online account unavailable"
 msgstr "無法使用 Online 帳號"
 
-#: rust/frontend/ui/labels.slint:698
+#: rust/frontend/ui/labels.slint:702
 msgid "Cloud backup failed"
 msgstr "雲端備份失敗"
 
-#: rust/frontend/ui/labels.slint:699
+#: rust/frontend/ui/labels.slint:703
 msgid "Backup not deleted"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:700
+#: rust/frontend/ui/labels.slint:704
 msgid "Config file not loaded"
 msgstr "設定檔未載入"
 
-#: rust/frontend/ui/labels.slint:701
+#: rust/frontend/ui/labels.slint:705
 msgid "Not allowed"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:702
+#: rust/frontend/ui/labels.slint:706
 msgid "Page not opened"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:703
+#: rust/frontend/ui/labels.slint:707
 msgid "Folder not removed"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:704
+#: rust/frontend/ui/labels.slint:708
 msgid "Action failed"
 msgstr "操作失敗"
 
-#: rust/frontend/ui/labels.slint:711
+#: rust/frontend/ui/labels.slint:715
 msgid "Could not start this item. Check Zaparoo Core and try again."
 msgstr "無法啟動此項目。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:712
+#: rust/frontend/ui/labels.slint:716
 msgid "Could not start {}. Check Zaparoo Core and try again."
 msgstr "無法啟動 {}。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:717
+#: rust/frontend/ui/labels.slint:721
 msgid "Downloads are off while this device is locked."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:718
+#: rust/frontend/ui/labels.slint:722
 msgid "{} can't play {} while this device is locked."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:719
+#: rust/frontend/ui/labels.slint:723
 msgid "This game can't be played while this device is locked."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:724
+#: rust/frontend/ui/labels.slint:728
 msgid "Could not update this favorite. Check Zaparoo Core and try again."
 msgstr "無法更新我的最愛。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:726
+#: rust/frontend/ui/labels.slint:730
 msgid "Could not update the collections of this game. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:727
+#: rust/frontend/ui/labels.slint:731
 msgid "Could not update the collections of {}. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:729
+#: rust/frontend/ui/labels.slint:733
 msgid "Could not load your decks. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:731
+#: rust/frontend/ui/labels.slint:735
 msgid "Could not update this deck. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:732
+#: rust/frontend/ui/labels.slint:736
 msgid "Could not update {}. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:735
+#: rust/frontend/ui/labels.slint:739
 msgid "Could not create the deck. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:736
+#: rust/frontend/ui/labels.slint:740
 msgid "Could not create {}. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:738
+#: rust/frontend/ui/labels.slint:742
 msgid "Could not hide or unhide this game. Check Zaparoo Core and try again."
 msgstr "無法隱藏或取消隱藏此遊戲。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:740
+#: rust/frontend/ui/labels.slint:744
 msgid "Zaparoo Core is updating the media database. Try again when it finishes."
 msgstr "Zaparoo Core 正在更新媒體資料庫。請於完成後再試一次。"
 
-#: rust/frontend/ui/labels.slint:742
+#: rust/frontend/ui/labels.slint:746
 msgid "Could not add this item to the Hub. Check Zaparoo Core and try again."
 msgstr "無法將此項目加入 Hub。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:743
+#: rust/frontend/ui/labels.slint:747
 msgid "Could not add {} to the Hub. Check Zaparoo Core and try again."
 msgstr "無法將 {} 加入 Hub。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:746
+#: rust/frontend/ui/labels.slint:750
 msgid "Could not save this search to the Hub. Check Zaparoo Core and try again."
 msgstr "無法將此搜尋儲存到 Hub。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:747
+#: rust/frontend/ui/labels.slint:751
 msgid "Could not save {} to the Hub. Check Zaparoo Core and try again."
 msgstr "無法將 {} 儲存到 Hub。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:749
+#: rust/frontend/ui/labels.slint:753
 msgid "Could not start the media database update. Check Zaparoo Core and try again."
 msgstr "無法開始更新媒體資料庫。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:750
+#: rust/frontend/ui/labels.slint:754
 msgid "Could not start updating metadata. Check Zaparoo Core and try again."
 msgstr "無法開始更新中繼資料。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:751
+#: rust/frontend/ui/labels.slint:755
 msgid "Could not load the list of metadata sources. Check Zaparoo Core and try again."
 msgstr "無法載入中繼資料來源清單。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:752
+#: rust/frontend/ui/labels.slint:756
 msgid "Could not cancel the media operation. Check Zaparoo Core and try again."
 msgstr "無法取消媒體作業。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:753
+#: rust/frontend/ui/labels.slint:757
 msgid "Could not change the launcher. Check Zaparoo Core and try again."
 msgstr "無法變更啟動器。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:754
+#: rust/frontend/ui/labels.slint:758
 msgid "Could not list the discs of this game. Check Zaparoo Core and try again."
 msgstr "無法列出此遊戲的光碟。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:755
+#: rust/frontend/ui/labels.slint:759
 msgid "Could not list the versions of this game. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:756
+#: rust/frontend/ui/labels.slint:760
 msgid "Could not find games like this one. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:757
+#: rust/frontend/ui/labels.slint:761
 msgid "Could not create the QR code for this item."
 msgstr "無法為此項目建立 QR Code。"
 
-#: rust/frontend/ui/labels.slint:758
+#: rust/frontend/ui/labels.slint:762
 msgid "Could not write to this token. Check that it is writable and try again."
 msgstr "無法寫入此令牌。請確認令牌可寫入後再試一次。"
 
-#: rust/frontend/ui/labels.slint:759
+#: rust/frontend/ui/labels.slint:763
 msgid "Could not open an image picker, or the image chosen could not be read."
 msgstr "無法開啟圖片選擇器，或無法讀取所選圖片。"
 
-#: rust/frontend/ui/labels.slint:760
+#: rust/frontend/ui/labels.slint:764
 msgid "Could not save this setting. Try again."
 msgstr "無法儲存此設定。請再試一次。"
 
-#: rust/frontend/ui/labels.slint:761
+#: rust/frontend/ui/labels.slint:765
 msgid "Could not add extra time. Try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:764
+#: rust/frontend/ui/labels.slint:768
 msgid "Could not remove this mapping. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:765
+#: rust/frontend/ui/labels.slint:769
 msgid "Could not save this mapping. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:768
+#: rust/frontend/ui/labels.slint:772
 msgid "This folder has no tracks of its own."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:769
+#: rust/frontend/ui/labels.slint:773
 msgid "Could not read this folder. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:770
+#: rust/frontend/ui/labels.slint:774
 msgid "Could not control the music. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:772
+#: rust/frontend/ui/labels.slint:776
 msgid "Core would not start a pairing. It may already have as many paired devices as it allows, or it may be running on another device."
 msgstr "Core 無法開始配對。可能已達配對裝置數量上限，或 Core 正在其他裝置上執行。"
 
-#: rust/frontend/ui/labels.slint:775
+#: rust/frontend/ui/labels.slint:779
 msgid "Could not forget this controller. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:776
+#: rust/frontend/ui/labels.slint:780
 msgid "Could not search for controllers. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:778
+#: rust/frontend/ui/labels.slint:782
 msgid "Core could not reach or update your Zaparoo Online account. Check the network connection and try again."
 msgstr "Core 無法連線至您的 Zaparoo Online 帳號或更新帳號。請檢查網路連線後再試一次。"
 
-#: rust/frontend/ui/labels.slint:782
+#: rust/frontend/ui/labels.slint:786
 msgid "A backup was uploaded recently. Wait a few minutes, then try again."
 msgstr "最近已上傳過備份。請稍候幾分鐘再試一次。"
 
-#: rust/frontend/ui/labels.slint:785
+#: rust/frontend/ui/labels.slint:789
 msgid "Your cloud backup storage is full."
 msgstr "您的雲端備份空間已滿。"
 
-#: rust/frontend/ui/labels.slint:786
+#: rust/frontend/ui/labels.slint:790
 msgid "Zaparoo is busy with another backup or request. Wait for it to finish, then try again."
 msgstr "Zaparoo 正在處理其他備份或要求。請等待完成後再試一次。"
 
-#: rust/frontend/ui/labels.slint:787
+#: rust/frontend/ui/labels.slint:791
 msgid "Stop the game that is running, then try again."
 msgstr "請先停止執行中的遊戲，再試一次。"
 
-#: rust/frontend/ui/labels.slint:788
+#: rust/frontend/ui/labels.slint:792
 msgid "Restart Zaparoo to finish the previous restore, then try again."
 msgstr "請重新啟動 Zaparoo 以完成上次的還原，然後再試一次。"
 
-#: rust/frontend/ui/labels.slint:789
+#: rust/frontend/ui/labels.slint:793
 msgid "This backup was made by a newer Zaparoo. Update Zaparoo, then try again."
 msgstr "此備份由較新版的 Zaparoo 建立。請更新 Zaparoo 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:790
+#: rust/frontend/ui/labels.slint:794
 msgid "Free some storage space on this device, then try again."
 msgstr "請先釋出此裝置的儲存空間，再試一次。"
 
-#: rust/frontend/ui/labels.slint:791
+#: rust/frontend/ui/labels.slint:795
 msgid "Could not finish the cloud backup. Check the network connection and try again."
 msgstr "無法完成雲端備份。請檢查網路連線後再試一次。"
 
-#: rust/frontend/ui/labels.slint:793
+#: rust/frontend/ui/labels.slint:797
 msgid "Could not delete this backup. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:795
+#: rust/frontend/ui/labels.slint:799
 msgid "{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart."
 msgstr "無法讀取 {}，因此目前使用預設值，變更不會儲存。請修正或移除該檔案，然後重新啟動。"
 
-#: rust/frontend/ui/labels.slint:796
+#: rust/frontend/ui/labels.slint:800
 msgid "Could not remove this folder. Try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:798
+#: rust/frontend/ui/labels.slint:802
 msgid "Could not open a web browser. The page is {}"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:799
+#: rust/frontend/ui/labels.slint:803
 msgid "The action could not be completed. Check Zaparoo Core and try again."
 msgstr "無法完成此操作。請檢查 Zaparoo Core 後再試一次。"
 
-#: rust/frontend/ui/labels.slint:811
+#: rust/frontend/ui/labels.slint:815
 msgid "This launcher isn't installed."
 msgstr "尚未安裝此啟動器。"
 
-#: rust/frontend/ui/labels.slint:812
+#: rust/frontend/ui/labels.slint:816
 msgid "{} isn't installed."
 msgstr "尚未安裝 {}。"
 
-#: rust/frontend/ui/labels.slint:815
+#: rust/frontend/ui/labels.slint:819
 msgid "This launcher is installed, but its entry point is missing or disabled."
 msgstr "此啟動器已安裝，但其進入點遺失或已停用。"
 
-#: rust/frontend/ui/labels.slint:816
+#: rust/frontend/ui/labels.slint:820
 msgid "{} is installed, but its entry point is missing or disabled."
 msgstr "{} 已安裝，但其進入點遺失或已停用。"
 
-#: rust/frontend/ui/labels.slint:819
+#: rust/frontend/ui/labels.slint:823
 msgid "This launcher's plugin for this system isn't installed."
 msgstr "尚未安裝此啟動器用於此系統的外掛。"
 
-#: rust/frontend/ui/labels.slint:820
+#: rust/frontend/ui/labels.slint:824
 msgid "{}'s plugin for this system isn't installed."
 msgstr "尚未安裝 {} 用於此系統的外掛。"
 
-#: rust/frontend/ui/labels.slint:821
+#: rust/frontend/ui/labels.slint:825
 msgid "{}'s {} plugin isn't installed."
 msgstr "尚未安裝 {} 的 {} 外掛。"
 
-#: rust/frontend/ui/labels.slint:824
+#: rust/frontend/ui/labels.slint:828
 msgid "This build of the launcher can't be used for this media. A different build is needed."
 msgstr "此版本的啟動器無法用於此媒體，需要其他版本。"
 
-#: rust/frontend/ui/labels.slint:825
+#: rust/frontend/ui/labels.slint:829
 msgid "This build of {} can't be used for this media. A different build is needed."
 msgstr "此版本的 {} 無法用於此媒體，需要其他版本。"
 
-#: rust/frontend/ui/labels.slint:828
+#: rust/frontend/ui/labels.slint:832
 msgid "This launcher can't play this media."
 msgstr "此啟動器無法執行此媒體。"
 
-#: rust/frontend/ui/labels.slint:829
+#: rust/frontend/ui/labels.slint:833
 msgid "{} can't play this media."
 msgstr "{} 無法執行此媒體。"
 
-#: rust/frontend/ui/labels.slint:832
+#: rust/frontend/ui/labels.slint:836
 msgid "This launcher doesn't support the requested launch options."
 msgstr "此啟動器不支援所要求的啟動選項。"
 
-#: rust/frontend/ui/labels.slint:833
+#: rust/frontend/ui/labels.slint:837
 msgid "{} doesn't support the requested launch options."
 msgstr "{} 不支援所要求的啟動選項。"
 
-#: rust/frontend/ui/labels.slint:836
+#: rust/frontend/ui/labels.slint:840
 msgid "This launcher doesn't have the storage permission it needs."
 msgstr "此啟動器沒有所需的儲存空間權限。"
 
-#: rust/frontend/ui/labels.slint:837
+#: rust/frontend/ui/labels.slint:841
 msgid "{} doesn't have the storage permission it needs."
 msgstr "{} 沒有所需的儲存空間權限。"
 
-#: rust/frontend/ui/labels.slint:840
+#: rust/frontend/ui/labels.slint:844
 msgid "This launcher can't read media from where it's stored."
 msgstr "此啟動器無法從媒體的儲存位置讀取。"
 
-#: rust/frontend/ui/labels.slint:841
+#: rust/frontend/ui/labels.slint:845
 msgid "{} can't read media from where it's stored."
 msgstr "{} 無法從媒體的儲存位置讀取。"
 
-#: rust/frontend/ui/labels.slint:843
+#: rust/frontend/ui/labels.slint:847
 msgid "The storage holding this media isn't available."
 msgstr "存放此媒體的儲存裝置無法使用。"
 
-#: rust/frontend/ui/labels.slint:844
+#: rust/frontend/ui/labels.slint:848
 msgid "This media could not be resolved or opened."
 msgstr "無法解析或開啟此媒體。"
 
-#: rust/frontend/ui/labels.slint:845
+#: rust/frontend/ui/labels.slint:849
 msgid "Access to this media's folder was revoked. Re-grant it in Settings > Set up Zaparoo."
 msgstr "此媒體資料夾的存取權已被撤銷。請至「設定 > Set up Zaparoo」重新授權。"
 
-#: rust/frontend/ui/labels.slint:846
+#: rust/frontend/ui/labels.slint:850
 msgid "The launcher service isn't responding."
 msgstr "啟動器服務沒有回應。"
 
-#: rust/frontend/ui/labels.slint:847
+#: rust/frontend/ui/labels.slint:851
 msgid "Return to Zaparoo before launching this."
 msgstr "請先返回 Zaparoo 再啟動。"
 
-#: rust/frontend/ui/labels.slint:848
+#: rust/frontend/ui/labels.slint:852
 msgid "The launch was cancelled before it started."
 msgstr "啟動已在開始前取消。"
 
-#: rust/frontend/ui/labels.slint:849
+#: rust/frontend/ui/labels.slint:853
 msgid "The launch was sent, but its outcome could not be confirmed."
 msgstr "啟動要求已送出，但無法確認結果。"
 
-#: rust/frontend/ui/labels.slint:850
+#: rust/frontend/ui/labels.slint:854
 msgid "The system refused the launch request."
 msgstr "系統拒絕了啟動要求。"
 

@@ -2482,6 +2482,10 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
         render(ctx, app);
     }
 
+    if crate::deck_filter::flat_browse(&lock(&ctx.shared)) {
+        fill_deck_games(ctx, app, ticket, path, flip);
+        return;
+    }
     let resource = ctx.store.subscribe::<MediaBrowseEndpoint>(args);
     let mut rx = resource.subscribe();
     let weak = app.as_weak();
@@ -2509,6 +2513,39 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
                 return;
             }
         }
+    });
+    lock(&ctx.shared).games.fill_task.replace(task);
+}
+
+/// Fill Browse with the system's games in the deck the Hub is filtered by,
+/// at or below `path`, as one list without folders. One page holds them
+/// all: a deck has far fewer items than Core's page limit.
+fn fill_deck_games(ctx: &Ctx, app: &App, ticket: u64, path: &str, flip: bool) {
+    let params = {
+        let shared = lock(&ctx.shared);
+        MediaSearchParams {
+            systems: vec![shared.games.system_id.clone()],
+            tags: crate::deck_filter::request_tags(&shared, browse_tags(&shared)),
+            path_prefix: (!path.is_empty()).then(|| path.to_string()),
+            include_hidden: Some(include_hidden(&shared)),
+            sort: Some("name-asc".to_string()),
+            max_results: Some(rules::JUMP_FETCH_CEILING),
+            ..MediaSearchParams::default()
+        }
+    };
+    let client = ctx.store.client();
+    let weak = app.as_weak();
+    let ctx2 = ctx.clone();
+    let task = ctx.handle.spawn(async move {
+        let outcome = client.media_search(params).await;
+        let _ = weak.upgrade_in_event_loop(move |app| match outcome {
+            Ok(result) => {
+                let rows: Vec<GameRow> = result.results.iter().map(GameRow::from).collect();
+                let totals = Some((u32::try_from(rows.len()).unwrap_or(u32::MAX), 0));
+                apply_fill(&ctx2, &app, ticket, rows, None, totals, flip);
+            }
+            Err(e) => show_error(&ctx2, &app, ticket, &e.message, flip),
+        });
     });
     lock(&ctx.shared).games.fill_task.replace(task);
 }
@@ -5279,6 +5316,7 @@ fn letter_leading(shared: &Shared) -> usize {
 pub(crate) fn go_to_available(shared: &Shared) -> bool {
     shared.games.mode == GamesMode::Browse
         && !shared.games.live
+        && !crate::deck_filter::flat_browse(shared)
         && shared.games.state() == State::Ready
 }
 

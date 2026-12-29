@@ -264,6 +264,18 @@ pub struct DeckInput {
     pub tile: bool,
     /// A connected reader can write NFC tokens.
     pub has_nfc: bool,
+    /// The Hub is filtered by this deck.
+    pub filtering: bool,
+}
+
+/// The deck row that filters the Hub by the deck, or stops. An empty deck
+/// would leave nothing to show.
+pub fn deck_filter_key(input: &DeckInput) -> Option<&'static str> {
+    if input.filtering {
+        Some("deck_filter:clear")
+    } else {
+        input.has_items.then_some("deck_filter")
+    }
 }
 
 /// A deck's menu. Accept opens the deck, so playing it leads; then its
@@ -278,6 +290,9 @@ pub fn deck(input: &DeckInput) -> Menu {
         if input.has_nfc {
             menu.write.push(row("write_deck_games"));
         }
+    }
+    if let Some(key) = deck_filter_key(input) {
+        menu.root.push(keyed("deck_filter", key));
     }
     if input.tile {
         menu.tile.extend(tile_rows());
@@ -610,7 +625,13 @@ mod deck_tests {
         });
         assert_eq!(
             ids(&menu.root),
-            ["play_deck", "write_token", "deck_hub", "manage_deck"]
+            [
+                "play_deck",
+                "write_token",
+                "deck_filter",
+                "deck_hub",
+                "manage_deck"
+            ]
         );
         assert_eq!(menu.page_for("write_token"), None);
         assert_eq!(
@@ -632,8 +653,11 @@ mod deck_tests {
             on_hub: true,
             ..DeckInput::default()
         });
-        assert_eq!(ids(&menu.root), ["play_deck", "write_token", "deck_hub"]);
-        assert_eq!(menu.root[2].key, "hub:remove");
+        assert_eq!(
+            ids(&menu.root),
+            ["play_deck", "write_token", "deck_filter", "deck_hub"]
+        );
+        assert_eq!(menu.root[3].key, "hub:remove");
         assert!(menu.manage.is_empty());
     }
 
@@ -663,6 +687,20 @@ mod deck_tests {
     }
 
     #[test]
+    fn the_deck_the_hub_is_filtered_by_offers_to_stop() {
+        let mut input = DeckInput {
+            has_items: true,
+            ..DeckInput::default()
+        };
+        assert_eq!(deck_filter_key(&input), Some("deck_filter"));
+        input.filtering = true;
+        assert_eq!(deck_filter_key(&input), Some("deck_filter:clear"));
+        // Emptied while it filters, it still has the way out.
+        input.has_items = false;
+        assert_eq!(ids(&deck(&input).root), ["deck_filter", "deck_hub"]);
+    }
+
+    #[test]
     fn a_deck_tile_keeps_the_tiles_rows_on_edit_tile() {
         let menu = deck(&DeckInput {
             editable: true,
@@ -673,7 +711,13 @@ mod deck_tests {
         .with_tile_edits();
         assert_eq!(
             ids(&menu.root),
-            ["play_deck", "write_token", "edit_tile", "manage_deck"]
+            [
+                "play_deck",
+                "write_token",
+                "deck_filter",
+                "edit_tile",
+                "manage_deck"
+            ]
         );
         assert_eq!(
             ids(&menu.tile),

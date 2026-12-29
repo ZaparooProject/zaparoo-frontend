@@ -184,6 +184,9 @@ pub struct Live<'a> {
     /// Core's kiosk lock: a locked device drops the tiles that lead out of
     /// what it allows (`crate::kiosk`).
     pub kiosk: crate::kiosk::Kiosk,
+    /// What the deck the Hub is filtered by holds; a tile for anything
+    /// else in the library is left out.
+    pub deck: Option<&'a crate::deck_filter::Scope>,
 }
 
 /// What the caller knows about a pinned deck.
@@ -691,6 +694,25 @@ fn resolve_setting(resolver: &dyn Resolver, item: &LayoutItem) -> Option<Entry> 
     ))
 }
 
+/// Whether the deck filter keeps a tile. It narrows the library only: the
+/// lists, the settings, the decks themselves and a hand-written script are
+/// not part of one, and Resume stays whatever its game is. The layout's gaps go, as most tiles around them do.
+fn in_deck(live: &Live, item: &LayoutItem) -> bool {
+    let Some(deck) = live.deck else {
+        return true;
+    };
+    match item.kind.as_str() {
+        "blank" => false,
+        "category" => deck.has_category(&item.id),
+        "system" => deck.has_system(&item.id),
+        "folder" => deck.has_folder(&item.path),
+        "zapscript" if !item.system.is_empty() && !item.path.is_empty() => {
+            deck.has_game(&item.system, &item.path)
+        }
+        _ => true,
+    }
+}
+
 fn resolve_item(
     live: &Live,
     resolver: &dyn Resolver,
@@ -698,6 +720,9 @@ fn resolve_item(
     item: &LayoutItem,
 ) -> Option<Entry> {
     let hub_index = i32::try_from(index).unwrap_or(-1);
+    if !in_deck(live, item) {
+        return None;
+    }
     if item.kind == "blank" {
         return Some(Entry::blank(hub_index));
     }
@@ -1233,6 +1258,7 @@ mod tests {
             update_enabled: true,
             internet_available: false,
             kiosk: crate::kiosk::Kiosk::default(),
+            deck: None,
         }
     }
 
@@ -1420,6 +1446,49 @@ mod tests {
         assert_eq!(pad_to_page_size(list.clone(), 4, 3).len(), 12);
         assert_eq!(pad_to_page_size(Vec::new(), 4, 0).len(), 4);
         assert_eq!(pad_to_page_size(list, 0, 0).len(), 3);
+    }
+
+    #[test]
+    fn a_deck_filter_keeps_only_the_library_tiles_the_deck_holds() {
+        let confirmed = vec!["Arcade".to_string(), "Console".to_string()];
+        let game = |system: &str, path: &str| LayoutItem {
+            system: system.into(),
+            path: path.into(),
+            script: path.into(),
+            ..item("zapscript", "")
+        };
+        let folder = |path: &str| LayoutItem {
+            path: path.into(),
+            ..item("folder", "")
+        };
+        let items = [
+            item("action", "resume"),
+            item("category", "Arcade"),
+            item("category", "Console"),
+            item("blank", ""),
+            item("system", "SNES"),
+            item("system", "NES"),
+            game("SNES", "/g/SNES/a.sfc"),
+            game("SNES", "/g/SNES/b.sfc"),
+            folder("/g/SNES"),
+            folder("/g/NES"),
+            item("action", "settings"),
+        ];
+        let deck = crate::deck_filter::Scope::new(
+            [("SNES", "Console", 1)],
+            Some(vec![("SNES".into(), "/g/SNES/a.sfc".into())]),
+        );
+        let mut l = live(&confirmed);
+        let kept = |l: &Live| -> Vec<i32> {
+            entries(&items, false, l, &Names, 0, 0)
+                .iter()
+                .map(|entry| entry.hub_index)
+                .collect()
+        };
+        assert_eq!(kept(&l).len(), items.len());
+        l.deck = Some(&deck);
+        // The tiles keep their real layout positions, and Resume stays.
+        assert_eq!(kept(&l), [0, 2, 4, 6, 8, 10]);
     }
 
     fn board() -> Vec<Entry> {

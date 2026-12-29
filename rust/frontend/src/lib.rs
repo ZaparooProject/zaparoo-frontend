@@ -31,6 +31,7 @@ mod cue;
 #[cfg(not(feature = "hosted"))]
 mod curl;
 mod customization;
+mod deck_filter;
 mod decks;
 mod device_hud;
 mod device_setup;
@@ -508,6 +509,7 @@ fn merge_list_views(
         list.grouping = grouping.clone().unwrap_or_default();
     }
     persisted.top_played.grouping = c.top_played_grouping.clone().unwrap_or_default();
+    persisted.hub.deck_filter = c.deck_filter.clone().unwrap_or_default();
 }
 
 /// Runtimes that present like a console rather than a desktop: held in
@@ -2427,6 +2429,7 @@ fn apply_catalog(ctx: &Arc<Ctx>, app: &App, status: &ResourceStatus<CatalogData>
             // The arcade systems are known now: the vertical counts can
             // start, and a list filled before they were decides again.
             tate::sync(ctx, app);
+            deck_filter::sync(ctx, app);
             games::recheck_vertical(ctx, app);
             // Core answers: a deck list asked for before it could has its
             // answer now, for the Hub's deck tiles.
@@ -2515,12 +2518,13 @@ fn give_up_boot_restore(ctx: &Arc<Ctx>, app: &App) {
 }
 
 /// A start on the Hub is complete once the catalog and the Resume tile
-/// are both in; until then the curtain stays, bounded like any restore.
-fn finish_hub_restore(ctx: &Arc<Ctx>, app: &App) {
+/// (and what a chosen deck holds) are in; until then the curtain stays,
+/// bounded like any restore.
+fn finish_hub_restore(ctx: &Ctx, app: &App) {
     if !router::restoring(app) {
         return;
     }
-    if hub::resume_settled(ctx) {
+    if hub::start_settled(ctx) {
         router::finish_restore(app);
     } else {
         router::arm_restore_timeout(ctx, app);
@@ -2632,7 +2636,12 @@ fn fetch_settings(ctx: &Arc<Ctx>, app: &App) {
 /// available: kill-and-relaunch must come back where the user was. The
 /// curtain covers the whole of it: each target fills under the curtain
 /// and its commit lifts it, so no parent or half-filled screen shows.
-fn restore_screens(ctx: &Arc<Ctx>, app: &App) {
+pub(crate) fn restore_screens(ctx: &Ctx, app: &App) {
+    // Filtered by a deck, the saved screen waits to know what is in it.
+    if router::restoring(app) && deck_filter::hold_restore(ctx) {
+        router::arm_restore_timeout(ctx, app);
+        return;
+    }
     restore_target(ctx, app);
     if !router::restoring(app) {
         return;
@@ -2944,6 +2953,7 @@ mod tests {
         config.settings.liked_grouping = Some("system".to_string());
         config.settings.disliked_grouping = Some("none".to_string());
         config.settings.top_played_grouping = Some("system".to_string());
+        config.settings.deck_filter = Some("abc".to_string());
 
         merge_config_settings(&mut persisted, &config);
 
@@ -2952,6 +2962,7 @@ mod tests {
         assert_eq!(persisted.lists.disliked.grouping, "none");
         assert_eq!(persisted.lists.play_later.sort, "");
         assert_eq!(persisted.top_played.grouping, "system");
+        assert_eq!(persisted.hub.deck_filter, "abc");
     }
 
     #[test]

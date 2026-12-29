@@ -61,6 +61,8 @@ pub struct Shared {
     pub systems: Vec<SystemInfo>,
     /// The TATE vertical filter's per-system counts.
     pub tate: crate::tate::TateState,
+    /// The Hub's deck filter: what the chosen deck holds.
+    pub deck_filter: crate::deck_filter::State,
     /// `MiSTer`'s `names.txt`, read once when Use names.txt is first on;
     /// `None` until then, empty when the file is missing or unreadable.
     pub mister_names: Option<std::collections::HashMap<String, String>>,
@@ -381,6 +383,7 @@ impl Shared {
             show_hidden,
             systems: Vec::new(),
             tate: crate::tate::TateState::default(),
+            deck_filter: crate::deck_filter::State::default(),
             mister_names: None,
             systems_model: crate::systems::SystemsModel::new(),
             games: crate::games::GamesModel::new(),
@@ -2152,7 +2155,10 @@ pub(crate) fn apply_clock_setting(ctx: &Ctx, app: &App) {
 pub(crate) fn open_view_menu(ctx: &Ctx, app: &App) {
     ensure_letter_index(ctx, app);
     crate::browse_filter::begin(ctx, app);
-    let mut entries = vec![menu_row("jump_letter"), menu_row("search_here")];
+    let mut entries = vec![menu_row("search_here")];
+    if !crate::deck_filter::flat_browse(&lock(&ctx.shared)) {
+        entries.insert(0, menu_row("jump_letter"));
+    }
     entries.extend(crate::browse_filter::view_rows(&lock(&ctx.shared)));
     present_list(ctx, app, ListContext::ViewMenu, "title:menu", entries);
 }
@@ -2374,9 +2380,13 @@ fn list_action(ctx: &Ctx, app: &App, action: &str) {
 /// properties and the fast-scroll rail as it lands; the seq ticket drops
 /// stale responses.
 pub(crate) fn fetch_letter_index(ctx: &Ctx, app: &App) {
-    // Core has no letter index for a folder read from disk.
-    if lock(&ctx.shared).games.live {
-        return;
+    // Core has no letter index for a folder read from disk, nor for a
+    // deck's games listed without their folders.
+    {
+        let shared = lock(&ctx.shared);
+        if shared.games.live || crate::deck_filter::flat_browse(&shared) {
+            return;
+        }
     }
     let (browse_path, system_id, ticket, include_hidden, tags) = {
         let mut guard = lock(&ctx.shared);

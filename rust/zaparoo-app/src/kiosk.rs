@@ -107,7 +107,7 @@ pub fn allows(kiosk: Kiosk, area: Area) -> bool {
 
 /// Menu rows a locked device hides, wherever they appear: Options menus,
 /// their pages, and the page menus.
-const LOCKED_ROWS: [&str; 33] = [
+const LOCKED_ROWS: [&str; 34] = [
     // Writing a card.
     "write_token",
     "write_card",
@@ -140,6 +140,7 @@ const LOCKED_ROWS: [&str; 33] = [
     "deck_use_cover",
     "deck_move",
     "deck_remove",
+    "deck_filter",
     "deck_hub",
     "deck_rename",
     "deck_cover_choose",
@@ -379,7 +380,7 @@ mod tests {
             ["music_visualizer", "music_visualizer_style"]
         );
         assert_eq!(more_rows(LOCKED, Surface::Favorites), ["back_to_hub"]);
-        assert_eq!(more_rows(UNLOCKED, Surface::Deck).len(), 5);
+        assert_eq!(more_rows(UNLOCKED, Surface::Deck).len(), 6);
     }
 
     #[test]

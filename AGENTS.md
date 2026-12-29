@@ -140,9 +140,9 @@ private `_` recipe. Container builds write to `rust/target/docker/`.
     restored before the first frame. On MiSTer it lives in `/tmp`: it
     survives a kill and relaunch, not a power cycle.
   - What the user chose (any setting, a list's sort or grouping, a layout,
-    any option picked from a menu to keep) goes in `frontend.toml` through
+    any option picked from a menu to keep, the Hub's deck filter) goes in `frontend.toml` through
     `zaparoo_core::config`: read in `merge_config_settings` at startup and
-    saved when it changes. Never in `state.toml`. A filter is session state;
+    saved when it changes. Never in `state.toml`. A browse filter is session state;
     a saved filter preset is a choice.
   - A new `state.toml` key fails `persist::tests::state_file_keys_are_approved`
     until it is added to that allowlist; add it only if it is where the user
@@ -284,6 +284,7 @@ update rules, in short:
 | `rust/frontend/src/controllers.rs` | Core's controllers and Bluetooth (`device.status`, `device.changed`, `device.bluetooth.*`): the header's controller battery glyphs (one low-battery warning glyph at 240p and on CRT), the Controls page's Controllers row, and the Controllers page it opens (`ui/controllers.slint`: connected cards in fixed slots, a search renewed while the page is open, an append-only found list, the cursor moved only by input) and its Paired controllers page (Forget), pages of the same panel |
 | `rust/frontend/src/core_ui.rs` | Core's UI events (`ui`, `ui.changed`, `ui.respond`): the picker panel, confirmations in the decision dialog, loaders and notices in the header line. See `docs/architecture.md` → "Core UI events" |
 | `rust/frontend/src/decks.rs` | Decks: the Decks screen (games grid in its `decks` mode), the Deck screen (games grid in its `deck` mode), deck menus, Move, covers and the session deck list |
+| `rust/frontend/src/deck_filter.rs` | The Hub's deck filter: the chosen deck (`persist.hub.deck_filter`, kept in `frontend.toml`), what Core says it holds, and which tiles, systems and games stay (rules in `zaparoo_app::deck_filter`). A system's games then list flat, since Core's tag filter leaves folders alone |
 | `rust/frontend/src/{context_page,discs,title_versions,similar}.rs` | Context-menu pages: the shared page (Manage and Write to token included), a multi-disc game's discs, a game's versions (`media.versions`, or a search result's title), Similar games (`media.similar`) |
 | `rust/frontend/src/{input,actions,gamepad,keyboard}.rs` | Key path: duplicate guard, swaps, hold-repeat, the text field owner; keyboard bindings; desktop gamepads; the on-screen keyboard's shared state and buttons |
 | `rust/frontend/src/{media_cache,hub_covers,customization}.rs` | Bounded in-memory cover cache, cold-boot cover manifest, user overrides |
