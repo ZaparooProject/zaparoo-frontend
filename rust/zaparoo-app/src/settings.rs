@@ -148,6 +148,10 @@ pub const PAGES: &[Page] = &[
         id: SYSTEM_PAGE,
         glyph: "icons/Settings",
     },
+    Page {
+        id: DEVICE_SETUP_PAGE,
+        glyph: "icons/Setup",
+    },
 ];
 
 /// The readers Core scans tokens with, and what a scan does.
@@ -168,8 +172,7 @@ pub const LANGUAGE_PAGE: &str = "pageLanguage";
 /// languages for a game with several versions.
 pub const GAME_VERSIONS_PAGE: &str = "pageGameVersions";
 
-/// Setting up a device whose host owns its folders and apps; Library's
-/// first row. See `crate::device_setup`.
+/// Setting up a device whose host owns its folders and apps: a root tile. See `crate::device_setup`.
 pub const DEVICE_SETUP_PAGE: &str = "pageDeviceSetup";
 /// The folders given to the host, opened from the setup page.
 pub const SETUP_FOLDERS_PAGE: &str = "pageSetupFolders";
@@ -194,10 +197,15 @@ pub const BROWSING_PAGE: &str = "pageBrowsing";
 pub const RETRO_ACHIEVEMENTS_PAGE: &str = "pageRetroAchievements";
 
 /// The root tiles this machine shows, in `PAGES` order.
-pub fn root_pages(retro_achievements: bool) -> impl Iterator<Item = &'static Page> {
-    PAGES
-        .iter()
-        .filter(move |p| retro_achievements || p.id != RETRO_ACHIEVEMENTS_PAGE)
+pub fn root_pages(
+    retro_achievements: bool,
+    device_setup: bool,
+) -> impl Iterator<Item = &'static Page> {
+    PAGES.iter().filter(move |p| match p.id {
+        RETRO_ACHIEVEMENTS_PAGE => retro_achievements,
+        DEVICE_SETUP_PAGE => device_setup,
+        _ => true,
+    })
 }
 
 /// The music player's old root tile. It is a Hub action now; a tile pinned
@@ -519,12 +527,9 @@ fn setup_emulator_rows(inputs: &Inputs) -> Vec<Row> {
 /// preferences. The launcher rows close the page.
 fn library_rows(inputs: &Inputs) -> Vec<Row> {
     let mut rows = Vec::new();
-    // One page holds everything a host with folders to give needs setting
-    // up, so its rows are not listed here as well.
+    // The setup page of a host with folders to give holds these two.
     let setup = inputs.can_pick_folder;
-    if setup {
-        rows.push(field(DEVICE_SETUP_PAGE));
-    } else if inputs.can_request_playtime_access {
+    if inputs.can_request_playtime_access && !setup {
         rows.push(field("playtimeAccess"));
     }
     rows.extend([
@@ -840,7 +845,7 @@ fn appearance_rows(inputs: &Inputs) -> Vec<Row> {
 /// The rows of one page; the empty page id is the root category grid.
 pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
     match page {
-        "" => root_pages(inputs.retro_achievements)
+        "" => root_pages(inputs.retro_achievements, inputs.can_pick_folder)
             .map(|p| field(p.id))
             .collect(),
         "pageAppearance" => appearance_rows(inputs),
@@ -1873,19 +1878,17 @@ mod tests {
     }
 
     #[test]
-    fn the_setup_page_requires_host_capability_and_leads_library() {
+    fn the_setup_page_is_a_root_tile_of_a_host_with_folders() {
         let mut inputs = Inputs::default();
-        assert!(!page_rows("pageLibraryData", &inputs)
-            .iter()
-            .any(|row| row.id() == DEVICE_SETUP_PAGE));
+        let on = |page: &str, inputs: &Inputs| {
+            page_rows(page, inputs)
+                .iter()
+                .any(|row| row.id() == DEVICE_SETUP_PAGE)
+        };
+        assert!(!on("", &inputs));
         inputs.can_pick_folder = true;
-        assert_eq!(
-            page_rows("pageLibraryData", &inputs)[0],
-            Row::Field {
-                id: DEVICE_SETUP_PAGE,
-                control: Control::Navigate
-            }
-        );
+        assert!(on("", &inputs));
+        assert!(!on("pageLibraryData", &inputs));
         assert_eq!(control("addGameFolder"), Control::Action);
     }
 
@@ -2114,7 +2117,6 @@ mod tests {
         assert_eq!(
             hosted,
             [
-                DEVICE_SETUP_PAGE,
                 "maintenance",
                 "updateMediaDb",
                 "runScraper",

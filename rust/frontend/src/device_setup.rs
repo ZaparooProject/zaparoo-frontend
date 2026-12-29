@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 //
-// Settings > Library > Set up Zaparoo, on a host that owns the device's
+// Settings > Set up Zaparoo, on a host that owns the device's
 // folders and apps. A start with no folder and no games opens on it; later
 // it is where a missing card or emulator is explained and fixed. The rows
 // live on Settings pages; what they say is decided in
@@ -17,7 +17,7 @@ use zaparoo_app::device_setup::{
     self as rules, AppState, ArtJob, ArtRun, ArtStatus, EmulatorStatus, Emulators, Fix, Folder,
     FolderFacts, FolderStatus, Launcher, System, Tone,
 };
-use zaparoo_app::settings::{DEVICE_SETUP_PAGE, SETUP_EMULATORS_PAGE, SETUP_FOLDERS_PAGE};
+use zaparoo_app::settings::{SETUP_EMULATORS_PAGE, SETUP_FOLDERS_PAGE};
 use zaparoo_core::client::{ClientError, ConnectionState};
 use zaparoo_core::media_types::{MediaIndexParams, MediaScrapeParams};
 use zaparoo_core::persist::DeviceSetupState;
@@ -62,7 +62,9 @@ struct Data {
     /// The folder being chosen again, and every folder held before it.
     replacing: Option<(u32, Vec<u32>)>,
     /// A look at whether the Hub is uncovered is timed.
-    waiting: bool,
+    uncovering: bool,
+    /// Rows with a problem the user has not seen: the tile's badge.
+    waiting: i32,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -192,14 +194,13 @@ fn view(ctx: &Ctx) -> View {
 }
 
 impl View {
-    fn attention(&self, ctx: &Ctx) -> bool {
-        let mut tones = vec![self.folder.tone(), self.emulator.tone(), self.art.tone()];
-        if ctx.playtime_access.available() {
-            tones.push(self.playtime);
-        }
-        // With no folder, or none named yet, there is nothing to be wrong.
-        !matches!(self.folder, FolderStatus::None | FolderStatus::Unknown)
-            && rules::needs_attention(&tones)
+    fn problems(&self, ctx: &Ctx) -> Vec<rules::Problem> {
+        let playtime = if ctx.playtime_access.available() {
+            self.playtime
+        } else {
+            Tone::Optional
+        };
+        rules::problems(&self.folder, &self.emulators, self.art, playtime)
     }
 
     fn count(&self, out: &mut SettingsRow, value: u32) {
@@ -227,18 +228,51 @@ fn percent(out: &mut SettingsRow, percent: Option<u8>) {
     out.lit = i32::from(percent.unwrap_or(0));
 }
 
-/// Fill a row of the setup pages, or the row in Library that opens them.
-/// True when it is drawn as one of theirs, which Library's is only while
-/// something is wrong.
+/// The badge of a tile that opens the page: rows with something wrong the
+/// user has not looked at yet. Kept by `take_stock`.
+pub(crate) fn badge(ctx: &Ctx) -> i32 {
+    ctx.device_setup.with(|data| data.waiting)
+}
+
+/// Look over what is wrong after any of it may have changed. `looking` at
+/// the page sees all of it; otherwise what went away is forgotten, so that
+/// it is new again if it returns.
+pub(crate) fn take_stock(ctx: &Ctx, app: &App, looking: bool) {
+    if !ctx.folders.available() {
+        return;
+    }
+    let view = view(ctx);
+    let problems = view.problems(ctx);
+    // Before the host, Core's launchers and its library are all in, a
+    // problem that is not found may only be not found yet.
+    let settled = !matches!(view.folder, FolderStatus::Unknown)
+        && view.emulator != EmulatorStatus::Unknown
+        && !lock(&ctx.shared).systems.is_empty();
+    let mut seen = lock(&ctx.shared).persist.device_setup.seen.clone();
+    if settled {
+        seen = rules::still_seen(&problems, &seen);
+    }
+    if looking || on_screen(app) {
+        for problem in &problems {
+            if !seen.contains(&problem.key) {
+                seen.push(problem.key.clone());
+            }
+        }
+    }
+    let waiting = i32::try_from(rules::waiting(&problems, &seen)).unwrap_or(i32::MAX);
+    remember(ctx, |notes| &mut notes.seen, seen);
+    let before = ctx
+        .device_setup
+        .with(|data| std::mem::replace(&mut data.waiting, waiting));
+    if before != waiting {
+        crate::hub::rebuild_keeping_focus(ctx, app);
+        crate::settings::refresh(ctx, app);
+    }
+}
+
+/// Fill a row of the setup pages. True when it is one of theirs.
 pub(crate) fn fill(ctx: &Ctx, id: &str, item: Option<usize>, out: &mut SettingsRow) -> bool {
     match id {
-        DEVICE_SETUP_PAGE => {
-            // Plain, like any other page's row, until something is wrong.
-            if !view(ctx).attention(ctx) {
-                return false;
-            }
-            out.tone = SetupTone::Attention;
-        }
         SETUP_FOLDERS_PAGE => {
             let view = view(ctx);
             out.glyph = "icons/Folder".into();
@@ -426,6 +460,9 @@ pub(crate) fn opened(ctx: &Ctx, app: &App, page: SettingsPage) {
     ) {
         crate::launchers::refresh(ctx, app);
     }
+    if page == SettingsPage::DeviceSetup {
+        take_stock(ctx, app, true);
+    }
 }
 
 #[cfg(any(feature = "hosted", all(test, feature = "mister")))]
@@ -461,13 +498,13 @@ pub(crate) fn on_screen(app: &App) -> bool {
 pub(crate) fn ask_again(ctx: &Ctx, app: &App) {
     if ctx
         .device_setup
-        .with(|data| std::mem::replace(&mut data.waiting, true))
+        .with(|data| std::mem::replace(&mut data.uncovering, true))
     {
         return;
     }
     let (ctx, weak) = (ctx.clone(), app.as_weak());
     slint::Timer::single_shot(UNCOVERED_RETRY, move || {
-        ctx.device_setup.with(|data| data.waiting = false);
+        ctx.device_setup.with(|data| data.uncovering = false);
         if let Some(app) = weak.upgrade() {
             crate::router::maybe_open_startup_notices(&ctx, &app);
         }
@@ -544,6 +581,7 @@ pub(crate) fn media_changed(ctx: &Ctx, app: &App) {
         remember(ctx, |notes| &mut notes.folder_scan_owed, false);
     }
     scan_if_owed(ctx, app);
+    take_stock(ctx, app, false);
 }
 
 /// Start the scan the user's folders are owed, unless Core is busy or the
@@ -749,14 +787,14 @@ pub(crate) fn remember_playtime(ctx: &Ctx, on: bool) {
     remember(ctx, |notes| &mut notes.playtime_was_on, on);
 }
 
-fn remember<T: PartialEq + Copy>(ctx: &Ctx, field: fn(&mut DeviceSetupState) -> &mut T, value: T) {
+fn remember<T: PartialEq + Clone>(ctx: &Ctx, field: fn(&mut DeviceSetupState) -> &mut T, value: T) {
     {
         let mut shared = lock(&ctx.shared);
         let kept = field(&mut shared.persist.device_setup);
         if *kept == value {
             return;
         }
-        *kept = value;
+        *kept = value.clone();
     }
     // A route still arriving may be backed out of, which restores the other.
     crate::navigation::update_source(|persist| *field(&mut persist.device_setup) = value);

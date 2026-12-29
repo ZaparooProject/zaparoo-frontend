@@ -235,17 +235,18 @@ crate still owns all UI, navigation and input semantics.
 - `Input::configure_folder_picker` and `configure_launcher_scan` register
   optional host actions, absent until configured. A launcher scan alone
   adds "Detect launchers" to Settings > Library; a folder picker adds the
-  setup page below, which holds both. The host reports progress with `folder_picker_status` and `launcher_scan_status`:
-  ordered snapshots of a state and a count, where a stale revision is
+  setup page below, which holds both. The host reports progress with
+  `folder_picker_status` and `launcher_scan_status`: ordered snapshots of a state and a count, where a stale revision is
   ignored and no path or platform handle crosses the seam. A drop in saved
   folders shows as revoked access until access returns or the user acts. A
   finished launcher scan makes the frontend ask Core to refresh its
   launcher list. `request_folder_picker` and `request_launcher_scan` trigger
   the same guarded request as the rows. Configuration and status live with
   the window, so a host configures them again for every new window.
-- A host with a folder picker gets **Set up Zaparoo**, the first row of
-  Settings > Library, for the folders, emulators, box art, playtime access
-  and home screen of a device whose platform grants each one. A start with
+- A host with a folder picker gets **Set up Zaparoo**, a tile of its own in
+  Settings, for the folders, emulators, box art, playtime access and home
+  screen of a device whose platform grants each one. The tile's badge
+  counts what is newly wrong there until the page is opened. A start with
   no folder and no games from one opens on it instead of the index prompt,
   once the host has said through `folder_list` what it holds. `folder_list`
   gives each folder's name, whether it opens right now (a card may be out)

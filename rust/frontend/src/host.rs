@@ -192,6 +192,7 @@ impl Input {
             if granted {
                 crate::device_setup::remember_playtime(&ctx, true);
             }
+            crate::device_setup::take_stock(&ctx, &app, false);
             crate::settings::refresh(&ctx, &app);
         })
     }
@@ -268,6 +269,7 @@ impl Input {
         let ctx = self.ctx.clone();
         self.app.upgrade_in_event_loop(move |app| {
             ctx.folders.set_folders(folders);
+            crate::device_setup::take_stock(&ctx, &app, false);
             crate::settings::refresh(&ctx, &app);
             crate::router::refresh_startup_notices(&ctx, &app);
         })

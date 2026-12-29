@@ -239,6 +239,10 @@ const SOURCES: &[(&str, &str)] = &[
         include_str!("../../../resources/images/icons/Settings.svg"),
     ),
     (
+        "icons/Setup",
+        include_str!("../../../resources/images/icons/Setup.svg"),
+    ),
+    (
         "icons/Users",
         include_str!("../../../resources/images/icons/Users.svg"),
     ),

@@ -338,6 +338,8 @@ export global HubView {
     // The user's own name for a built-in tile; empty for none.
     in-out property <string> label-custom: "";
     in-out property <DisabledReason> label-reason: DisabledReason.none;
+    // The focused tile's `GridCell.badge`, for the caption to say in words.
+    in-out property <int> label-badge: 0;
     in-out property <bool> label-visible: true;
     in-out property <bool> focused-is-category: false;
     // Focus paints only once the restore or the first input has seated it.
@@ -1001,6 +1003,9 @@ component SettingsScreen inherits Rectangle {
         text: (root.index >= 0 && root.index < SettingsView.cells.length)
             ? SettingsLabels.label(SettingsView.cells[root.index].label-key)
             : "";
+        tags: (root.index >= 0 && root.index < SettingsView.cells.length)
+            ? Labels.badge(SettingsView.cells[root.index].badge)
+            : "";
     }
 
     // Page: rows in a card, with the hint band pinned to its bottom.
@@ -1402,7 +1407,9 @@ component HubScreen inherits Rectangle {
         height: HubView.label-height;
         side-inset: indicator.width + Sizing.hub-grid-side-inset;
         text: Labels.hub-tile(HubView.label-key, HubView.label-name, HubView.label-custom);
-        tags: Labels.hub-reason(HubView.label-reason);
+        tags: HubView.label-reason != DisabledReason.none
+            ? Labels.hub-reason(HubView.label-reason)
+            : Labels.badge(HubView.label-badge);
         visible: !root.gated && HubView.label-visible && !PageBar.focused;
     }
 

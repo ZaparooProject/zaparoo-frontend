@@ -69,6 +69,9 @@ pub struct DeviceSetupState {
     pub folder_scan_owed: bool,
     /// Games with box art, after the last run of the page's own source.
     pub box_art_games: u32,
+    /// The problems the user has seen on the page, which its tile no longer
+    /// counts.
+    pub seen: Vec<String>,
 }
 
 /// The Settings page a kill returns to and the row it had focus on, by
@@ -1290,6 +1293,7 @@ mod tests {
         "device_setup.box_art_games",
         "device_setup.folder_scan_owed",
         "device_setup.playtime_was_on",
+        "device_setup.seen",
         "favorite_groups.list_top",
         "favorite_groups.selected_group",
         "favorite_systems.list_top",
@@ -1442,6 +1446,7 @@ mod tests {
                 playtime_was_on: true,
                 folder_scan_owed: true,
                 box_art_games: 12,
+                seen: vec!["folder:ROMs".into()],
             },
             active_screen: "games".into(),
             hub: HubState {

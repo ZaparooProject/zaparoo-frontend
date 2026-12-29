@@ -11,7 +11,7 @@
 
 use std::collections::BTreeMap;
 
-/// How a row stands. `Attention` is the only one that marks the page.
+/// How a row stands. `Attention` is the only one that is a problem.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Tone {
     /// Something to do that nothing is waiting on.
@@ -417,10 +417,72 @@ pub fn home_tone(held: bool) -> Tone {
     }
 }
 
-/// Whether anything on the page is wrong, which marks its row in Settings.
-/// A device that was never set up is not broken.
-pub fn needs_attention(tones: &[Tone]) -> bool {
-    tones.contains(&Tone::Attention)
+/// One thing wrong on the page. `row` is the row that shows it, `key` tells
+/// it from another problem of the same row.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Problem {
+    pub row: &'static str,
+    pub key: String,
+}
+
+/// Everything wrong on the page. A device with no folder was never set up,
+/// which is not a fault, and one still unnamed has nothing to say yet.
+pub fn problems(
+    folder: &FolderStatus,
+    emulators: &Emulators,
+    art: ArtStatus,
+    playtime: Tone,
+) -> Vec<Problem> {
+    let mut found = Vec::new();
+    let mut add = |row: &'static str, what: &str| {
+        found.push(Problem {
+            row,
+            key: format!("{row}:{what}"),
+        });
+    };
+    match folder {
+        FolderStatus::None | FolderStatus::Unknown => return found,
+        FolderStatus::Lost => add("folder", ""),
+        FolderStatus::Unreadable(name) => add("folder", name),
+        FolderStatus::Scanning(_) | FolderStatus::One(_) | FolderStatus::Many(_) => {}
+    }
+    if emulators.status().tone() == Tone::Attention {
+        for app in &emulators.apps {
+            if app.state != AppState::Ready {
+                add("emulator", &app.name);
+            }
+        }
+        for missing in &emulators.missing {
+            add("emulator", &missing.system);
+        }
+    }
+    if art.tone() == Tone::Attention {
+        add("art", "");
+    }
+    if playtime == Tone::Attention {
+        add("playtime", "");
+    }
+    found
+}
+
+/// How many rows have something wrong the user has not seen yet.
+pub fn waiting(problems: &[Problem], seen: &[String]) -> usize {
+    let mut rows: Vec<&str> = problems
+        .iter()
+        .filter(|problem| !seen.contains(&problem.key))
+        .map(|problem| problem.row)
+        .collect();
+    rows.dedup();
+    rows.len()
+}
+
+/// What is left of the seen problems: one that went away counts as new when
+/// it comes back.
+pub fn still_seen(problems: &[Problem], seen: &[String]) -> Vec<String> {
+    seen.iter()
+        .filter(|key| problems.iter().any(|problem| problem.key == **key))
+        .cloned()
+        .collect()
 }
 
 /// Whether a start with no games opens on the page: the host has folders to
@@ -749,17 +811,57 @@ mod tests {
     }
 
     #[test]
-    fn only_a_fault_marks_the_page() {
+    fn only_a_fault_is_a_problem() {
         assert_eq!(playtime_tone(false, false), Tone::Optional);
         assert_eq!(playtime_tone(false, true), Tone::Attention);
         assert_eq!(playtime_tone(true, false), Tone::Ready);
-        assert!(!needs_attention(&[
-            Tone::Todo,
-            Tone::Optional,
-            Tone::Waiting,
-            home_tone(false)
-        ]));
-        assert!(needs_attention(&[Tone::Ready, playtime_tone(false, true)]));
+        assert_eq!(home_tone(false), Tone::Optional);
+        let none = Emulators::default();
+        let one = FolderStatus::One("ROMs".to_string());
+        let quiet = problems(&one, &none, ArtStatus::Offer, Tone::Optional);
+        assert_eq!(quiet, []);
+        let found = problems(&one, &none, ArtStatus::Failed, Tone::Attention);
+        assert_eq!(waiting(&found, &[]), 2);
+        for unset in [FolderStatus::None, FolderStatus::Unknown] {
+            let found = problems(&unset, &none, ArtStatus::Failed, Tone::Attention);
+            assert_eq!(found, [], "never set up is not broken");
+        }
+    }
+
+    #[test]
+    fn a_problem_is_new_until_seen_and_again_after_it_was_gone() {
+        let play = |systems: &[&str]| Emulators {
+            apps: vec![App {
+                name: "RetroArch".to_string(),
+                state: AppState::Ready,
+                systems: Vec::new(),
+            }],
+            missing: systems
+                .iter()
+                .map(|name| Missing {
+                    system: (*name).to_string(),
+                    games: 3,
+                    fix: Fix::AddCore {
+                        app: "RetroArch".to_string(),
+                    },
+                })
+                .collect(),
+        };
+        let one = FolderStatus::One("ROMs".to_string());
+        let found =
+            |systems: &[&str]| problems(&one, &play(systems), ArtStatus::Offer, Tone::Ready);
+        let both = found(&["Neo Geo Pocket", "Saturn"]);
+        assert_eq!(waiting(&both, &[]), 1, "one row, however many systems");
+        let seen: Vec<String> = both.iter().map(|p| p.key.clone()).collect();
+        assert_eq!(waiting(&both, &seen), 0);
+        assert_eq!(waiting(&found(&["Saturn"]), &seen), 0, "one of them fixed");
+        assert_eq!(
+            waiting(&found(&["Saturn", "Dreamcast"]), &seen),
+            1,
+            "a new one"
+        );
+        let left = still_seen(&found(&["Saturn"]), &seen);
+        assert_eq!(waiting(&both, &left), 1, "the fixed one came back");
     }
 
     #[test]

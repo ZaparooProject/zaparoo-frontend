@@ -4709,8 +4709,10 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         row_gap: grid.row_gap,
     };
     // The CRT fixtures stand in for a MiSTer, which has the
-    // RetroAchievements tile.
-    let pages: Vec<&rules::Page> = rules::root_pages(crt).collect();
+    // RetroAchievements tile. "settings-device-tile": a host with folders to
+    // give, its tile focused with two things new on the page.
+    let setup_tile = screen.ends_with("settings-device-tile");
+    let pages: Vec<&rules::Page> = rules::root_pages(crt, setup_tile).collect();
     let (columns, grid_rows) = rules::root_grid_shape(pages.len(), inputs.swap_percentage_axes);
     let columns = i32::try_from(columns).unwrap_or(3);
     let grid_rows = i32::try_from(grid_rows).unwrap_or(2);
@@ -4728,9 +4730,17 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         .map(|p| GridCell {
             label_key: p.id.into(),
             glyph_key: p.glyph.into(),
+            badge: if p.id == rules::DEVICE_SETUP_PAGE {
+                2
+            } else {
+                0
+            },
             ..Default::default()
         })
         .collect();
+    if setup_tile {
+        view.set_index(i32::try_from(cells.len()).unwrap_or(1) - 1);
+    }
     view.set_cells(slint::ModelRc::new(slint::VecModel::from(cells)));
     view.set_columns(columns);
     view.set_rows_count(grid_rows);
