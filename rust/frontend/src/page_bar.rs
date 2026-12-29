@@ -397,7 +397,7 @@ pub(crate) fn clicked(ctx: &Ctx, app: &App, index: usize) {
     let bar = app.global::<PageBar>();
     bar.set_index(i32::try_from(index).unwrap_or(0));
     bar.set_focused(true);
-    activate(ctx, app, index);
+    crate::sounds::accepting(ctx, app, || activate(ctx, app, index));
 }
 
 fn activate(ctx: &Ctx, app: &App, index: usize) {

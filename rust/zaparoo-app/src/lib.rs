@@ -79,6 +79,7 @@ pub mod screensaver;
 pub mod search;
 pub mod settings;
 pub mod sizing;
+pub mod sounds;
 pub mod status_line;
 pub mod suggestions;
 pub mod system_picker;

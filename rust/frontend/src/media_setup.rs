@@ -871,7 +871,7 @@ pub fn bind_input(ctx: &Arc<Ctx>, app: &App) {
                 return;
             };
             if focus_picker(&ctx, &app, i) {
-                pick(&ctx, &app);
+                crate::sounds::accepting(&ctx, &app, || pick(&ctx, &app));
             }
         });
     }

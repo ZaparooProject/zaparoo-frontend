@@ -12,6 +12,7 @@
 // Toolkit-free and Core-free: the caller hands in the visible layout
 // items, the live state, and a resolver for system names and art.
 
+use crate::media_list::StandIn;
 use crate::paged_grid::{self, Fit, Insets};
 use crate::sizing::{Derived, Inputs, Tier};
 
@@ -202,7 +203,7 @@ pub enum DeckLookup {
 }
 
 /// The glyph a deck without a cover shows.
-pub const DECK_GLYPH: &str = "icons/BookMarked";
+pub const DECK_GLYPH: &str = "icons/Deck";
 
 /// Name and art lookups the caller owns.
 pub trait Resolver {
@@ -274,9 +275,23 @@ pub fn canonical_category(id: &str) -> &str {
     }
 }
 
+/// The categories with art of their own.
+const CATEGORY_ART: [&str; 7] = [
+    "Arcade", "Computer", "Console", "Handheld", "Media", "Other", "Software",
+];
+
+/// The glyph of a category without art of its own: Core's config can
+/// declare any name.
+pub const CUSTOM_CATEGORY_GLYPH: &str = "icons/Shapes";
+
 /// The cover-art key for a category id.
 pub fn category_cover_key(id: &str) -> String {
-    format!("categories/{}", canonical_category(id))
+    let canonical = canonical_category(id);
+    if CATEGORY_ART.contains(&canonical) {
+        format!("categories/{canonical}")
+    } else {
+        CUSTOM_CATEGORY_GLYPH.to_string()
+    }
 }
 
 fn action_entry(
@@ -418,9 +433,9 @@ fn resolve_system(resolver: &dyn Resolver, item: &LayoutItem) -> Option<Entry> {
         cover_key: if item.icon.is_empty() {
             resolver.system_cover_key(&item.id)
         } else {
-            icon_cover_key(resolver, &item.icon, "icons/File")
+            icon_cover_key(resolver, &item.icon, &resolver.system_cover_key(&item.id))
         },
-        fallback_cover_key: "icons/File".into(),
+        fallback_cover_key: resolver.system_cover_key(&item.id),
         hub_index: -1,
         ..Entry::default()
     })
@@ -467,14 +482,19 @@ fn resolve_zapscript(resolver: &dyn Resolver, item: &LayoutItem) -> Option<Entry
     if item.script.is_empty() {
         return None;
     }
+    let glyph = if item.path.is_empty() {
+        StandIn::Script.glyph()
+    } else {
+        StandIn::Game.glyph()
+    };
     let cover_key = if !item.icon.is_empty() {
-        icon_cover_key(resolver, &item.icon, "icons/File")
+        icon_cover_key(resolver, &item.icon, glyph)
     } else if !item.system.is_empty() && !item.path.is_empty() {
         resolver.media_cover_key(&item.system, &item.path, &item.relative)
     } else if !item.system.is_empty() {
         resolver.system_cover_key(&item.system)
     } else {
-        "icons/File".to_string()
+        glyph.to_string()
     };
     Some(Entry {
         kind: Some(Kind::ZapScript),
@@ -488,7 +508,7 @@ fn resolve_zapscript(resolver: &dyn Resolver, item: &LayoutItem) -> Option<Entry
             item.name.clone()
         },
         cover_key,
-        fallback_cover_key: "icons/File".into(),
+        fallback_cover_key: glyph.into(),
         hub_index: -1,
         ..Entry::default()
     })
@@ -2102,6 +2122,33 @@ mod tests {
         }];
         let out = entries(&items, false, &live(&[]), &Names, 4, 0);
         assert_eq!(out[0].cover_key, "icons/Folder");
+    }
+
+    #[test]
+    fn no_tile_is_left_without_an_icon() {
+        assert_eq!(category_cover_key("Software"), "categories/Software");
+        assert_eq!(category_cover_key("Consoles"), "categories/Console");
+        assert_eq!(category_cover_key("Racing"), CUSTOM_CATEGORY_GLYPH);
+
+        let mut tile = LayoutItem {
+            kind: "zapscript".into(),
+            script: "**stop".into(),
+            ..LayoutItem::default()
+        };
+        let script = resolve_zapscript(&Names, &tile).expect("script");
+        assert_eq!(script.cover_key, StandIn::Script.glyph());
+        assert_eq!(script.fallback_cover_key, StandIn::Script.glyph());
+        // A game whose own icon cannot be shown is still a game.
+        tile.system = "SNES".into();
+        tile.path = "SNES/a.sfc".into();
+        tile.icon = "/gone.png".into();
+        let game = resolve_zapscript(&Names, &tile).expect("game");
+        assert_eq!(game.fallback_cover_key, StandIn::Game.glyph());
+        // A system tile falls back to its logo.
+        let mut tile = item("system", "SNES");
+        tile.icon = "/gone.png".into();
+        let system = resolve_system(&Names, &tile).expect("system");
+        assert_eq!(system.fallback_cover_key, "systems/SNES");
     }
 
     #[test]

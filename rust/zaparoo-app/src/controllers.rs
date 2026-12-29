@@ -162,27 +162,40 @@ pub struct HeaderPad {
 pub const HEADER_PADS: usize = 4;
 
 /// The header's controller batteries, in Core's order: one per controller
-/// with a battery whose charge Core can read, up to [`HEADER_PADS`].
+/// with a battery whose charge Core can read, up to [`HEADER_PADS`]. With
+/// more than that, the ones running low keep their places ahead of the
+/// rest, so a warning is never what gets left out.
 /// `None` is a controller without one (wired, or a driver that keeps its
 /// charge to itself), which gets no glyph.
 pub fn header_pads<'a>(batteries: impl IntoIterator<Item = Option<&'a Battery>>) -> Vec<HeaderPad> {
-    let mut marks = 0;
-    batteries
+    let readable: Vec<(&Battery, Fill)> = batteries
         .into_iter()
         .flatten()
-        .filter_map(|battery| {
-            let fill = Fill::from_percent(bar_percent(battery)?);
+        .filter_map(|battery| Some((battery, Fill::from_percent(bar_percent(battery)?))))
+        .collect();
+    let mut low_room = readable
+        .iter()
+        .filter(|(battery, _)| battery.is_low())
+        .count()
+        .min(HEADER_PADS);
+    let mut other_room = HEADER_PADS - low_room;
+    let mut marks = 0;
+    readable
+        .into_iter()
+        .filter_map(|(battery, fill)| {
+            let low = battery.is_low();
+            let room = if low { &mut low_room } else { &mut other_room };
+            *room = room.checked_sub(1)?;
             let charging = battery.charge == Charge::Charging;
             let pad = HeaderPad {
                 fill,
                 charging,
-                low: battery.is_low(),
+                low,
                 marks_before: marks,
             };
             marks += usize::from(charging);
             Some(pad)
         })
-        .take(HEADER_PADS)
         .collect()
 }
 
@@ -1098,6 +1111,31 @@ mod tests {
             "no glyph without a battery or a readable charge, four at most"
         );
         assert!(header_pads([]).is_empty());
+    }
+
+    #[test]
+    fn the_header_keeps_a_low_pad_when_there_are_too_many() {
+        let full = Battery::new(Some(90), "full", None);
+        let charging = Battery::new(Some(60), "medium", Some("charging"));
+        let low = Battery::new(Some(8), "empty", None);
+        let shown = |batteries: &[&Battery]| -> Vec<(bool, usize)> {
+            header_pads(batteries.iter().map(|battery| Some(*battery)))
+                .iter()
+                .map(|pad| (pad.low, pad.marks_before))
+                .collect()
+        };
+        // The fifth is running low: it takes the last place, and the pad it
+        // moves out leaves no charging mark behind.
+        assert_eq!(
+            shown(&[&full, &charging, &full, &charging, &low]),
+            [(false, 0), (false, 0), (false, 1), (true, 1)]
+        );
+        // Core's order holds, whichever ones are low.
+        assert_eq!(
+            shown(&[&low, &full, &full, &full, &full, &low]),
+            [(true, 0), (false, 0), (false, 0), (true, 0)]
+        );
+        assert_eq!(shown(&[&low; 6]), [(true, 0); HEADER_PADS]);
     }
 
     #[test]

@@ -48,6 +48,7 @@ RUN apt-get update \
         ca-certificates \
         curl \
         git \
+        libasound2-dev \
         libfontconfig1-dev \
         libudev-dev \
         libwayland-dev \

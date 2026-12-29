@@ -236,6 +236,19 @@ impl FakeCore {
                 state.outbox.push(notice(true));
                 json!({"result": null})
             }
+            "media.tags.update" => {
+                let tags: Vec<Value> = params["add"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|tag| tag.as_str()?.split_once(':'))
+                    .map(|(kind, tag)| json!({"type": kind, "tag": tag}))
+                    .collect();
+                state.asked.push(format!("tag {}", tags.len()));
+                json!({"result": {"tags": tags}})
+            }
+            "decks" => json!({"result": {"decks": []}}),
+            "decks.update" => json!({"result": {"deckId": params["deckId"], "owned": true}}),
             _ => json!({"result": null}),
         })
     }

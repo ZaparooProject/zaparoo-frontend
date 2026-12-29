@@ -128,6 +128,12 @@ pub fn end(ctx: &Ctx, app: &App, wait: Wait) {
 /// Confirm something that happened where the user cannot see it. Shown at
 /// once, for `ms`; a wait or another confirmation replaces it.
 pub fn flash(ctx: &Ctx, app: &App, cue: AppCue, ms: u64) {
+    if matches!(
+        cue,
+        AppCue::AddedToHub | AppCue::SavedToHub | AppCue::TokenWritten
+    ) {
+        ctx.sounds.play(zaparoo_app::sounds::Sound::Success);
+    }
     let seq = {
         let mut shared = lock(&ctx.shared);
         let model = &mut shared.cue;

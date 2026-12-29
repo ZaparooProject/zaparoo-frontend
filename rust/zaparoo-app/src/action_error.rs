@@ -65,6 +65,8 @@ pub fn closes_context_menu(kind: &str) -> bool {
 pub struct Entry {
     pub kind: String,
     pub context: String,
+    /// Nothing the user did failed, so the alert makes no sound.
+    pub quiet: bool,
 }
 
 impl Entry {
@@ -72,6 +74,7 @@ impl Entry {
         Self {
             kind: kind.to_string(),
             context: context.to_string(),
+            quiet: false,
         }
     }
 
@@ -103,10 +106,13 @@ impl ErrorQueue {
     /// screen now, or `None` when it was dropped as a duplicate or
     /// queued behind one already waiting.
     pub fn present(&mut self, kind: &str, context: &str, slot_free: bool) -> Option<Entry> {
-        if kind.is_empty() {
+        self.present_entry(Entry::new(kind, context), slot_free)
+    }
+
+    pub fn present_entry(&mut self, entry: Entry, slot_free: bool) -> Option<Entry> {
+        if entry.kind.is_empty() {
             return None;
         }
-        let entry = Entry::new(kind, context);
         let key = entry.key();
         if self.showing.as_ref().is_some_and(|e| e.key() == key)
             || self.queued.iter().any(|e| e.key() == key)

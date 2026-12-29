@@ -742,6 +742,9 @@ pub struct SettingsState {
     pub mouse_enabled: bool,
     #[serde(default)]
     pub reduce_motion: bool,
+    /// How loud the menu sounds are: `off`, `quiet`, `normal` or `loud`.
+    #[serde(default = "default_menu_sounds")]
+    pub menu_sounds: String,
     /// Open on "Who is playing?" at a fresh start (a power-on on `MiSTer`,
     /// every start on desktop). A state file from before the setting
     /// existed reads as off.
@@ -900,6 +903,7 @@ impl Default for SettingsState {
             button_layout: default_button_layout(),
             mouse_enabled: default_mouse_enabled(),
             reduce_motion: false,
+            menu_sounds: default_menu_sounds(),
             choose_profile_at_startup: false,
             show_menu_row: default_show_menu_row(),
             show_help_bar: default_show_help_bar(),
@@ -994,6 +998,10 @@ fn default_color_scheme() -> String {
 /// this key.
 fn default_color_intensity() -> String {
     "subtle".into()
+}
+
+fn default_menu_sounds() -> String {
+    "normal".into()
 }
 
 /// Core ships this scraper in-tree and it supports every system, so it stays
@@ -1575,6 +1583,7 @@ mod tests {
                 button_layout: "b".into(),
                 mouse_enabled: false,
                 reduce_motion: true,
+                menu_sounds: "quiet".into(),
                 choose_profile_at_startup: true,
                 show_menu_row: true,
                 show_help_bar: true,

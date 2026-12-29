@@ -226,16 +226,16 @@ private `_` recipe. Container builds write to `rust/target/docker/`.
   to `rust/frontend/build.rs`. Provenance lives in the `rust/build-info` leaf
   crate precisely so commits don't re-run the Slint compiler. See
   `docs/building.md` → "Build caching".
-- Do not load assets from loose files at runtime. Fonts, logos, glyph SVGs and
-  catalogs are embedded (`include_bytes!`, `include_str!`, `@image-url`,
-  bundled translations). The only images read from disk are user overrides
-  from the `custom/` folder, a Hub tile's `icon` when it is an absolute
-  path, the background image and the header logo image (Settings >
-  Appearance), the file browser's
-  previews, and, on a colocated MiSTer, Core's own thumbnail files. The
-  user-chosen kinds go through the customization pipeline's limits and are
-  never copied or cached to disk, except the prepared background bitmap
-  described above.
+- Do not load assets from loose files at runtime. Fonts, logos, glyph SVGs,
+  menu sounds and catalogs are embedded (`include_bytes!`, `include_str!`,
+  `@image-url`, bundled translations). The only images read from disk are user
+  overrides from the `custom/` folder, a Hub tile's `icon` when it is an
+  absolute path, the background image and the header logo image (Settings >
+  Appearance), the file browser's previews, and, on a colocated MiSTer, Core's
+  own thumbnail files. The only sounds are the WAV files `[custom.sounds]`
+  names, read once at startup. The user-chosen kinds go through the
+  customization pipeline's limits and are never copied or cached to disk,
+  except the prepared background bitmap described above.
 
 ## Build caching couplings
 
@@ -257,8 +257,10 @@ update rules, in short:
   `scripts/toolchain/VERSION` bump), and the Slint exceptions in
   `rust/deny.toml`; then regenerate `just notices`.
 - `RUSTC_WRAPPER` is sccache for host builds (set by the justfile). The
-  toolchain container clears it and keeps its own target directory
-  (`rust/target/docker/`) and cargo cache (`rust/target/docker-cargo/`).
+  toolchain container clears it, keeps its own target directory
+  (`rust/target/docker/`), and builds without incremental state
+  (`CARGO_INCREMENTAL=1` turns it back on). Worktrees share downloaded crates
+  through `~/.cache/zaparoo-frontend/cargo`, never a target directory.
 
 ## Project Map
 
@@ -287,7 +289,9 @@ update rules, in short:
 | `rust/frontend/src/deck_filter.rs` | The Hub's deck filter: the chosen deck (`persist.hub.deck_filter`, kept in `frontend.toml`), what Core says it holds, and which tiles, systems and games stay (rules in `zaparoo_app::deck_filter`). A system's games then list flat, since Core's tag filter leaves folders alone |
 | `rust/frontend/src/{context_page,discs,title_versions,similar}.rs` | Context-menu pages: the shared page (Manage and Write to token included), a multi-disc game's discs, a game's versions (`media.versions`, or a search result's title), Similar games (`media.similar`) |
 | `rust/frontend/src/{input,actions,gamepad,keyboard}.rs` | Key path: duplicate guard, swaps, hold-repeat, the text field owner; keyboard bindings; desktop gamepads; the on-screen keyboard's shared state and buttons |
+| `rust/frontend/src/sounds.rs`, `sounds/`, `mister/audio.rs` | Menu sounds: the sound thread and the user's files; `triggers.rs` compares focus around each press (a new screen or overlay adds its focus there); cpal and MiSTer outputs. See `docs/architecture.md` → "Menu sounds" |
 | `rust/frontend/src/{media_cache,hub_covers,customization}.rs` | Bounded in-memory cover cache, cold-boot cover manifest, user overrides |
+| `rust/frontend/src/stand_in.rs` | What an item without art shows: the user's `custom/covers/` image, the system logo or a stand-in icon (rules in `zaparoo_app::media_list`) |
 | `rust/frontend/src/background.rs` | The screen background: the user's image or the focused game's art, prepared off the event loop (rules in `zaparoo_app::background`) and published through the `Backdrop` global and to the presenters' page slides |
 | `rust/frontend/src/hub_refresh.rs` | Refreshes pinned Hub tiles' stored identifiers from Core after a catalog load or rescan |
 | `rust/frontend/src/{theme,sizing,glyphs,system_logos,fonts}.rs` | Palette push, scene sizing adapter, embedded art and fonts |
@@ -304,7 +308,7 @@ update rules, in short:
 | `rust/zaparoo-core/src/platform_paths.rs` | Config, log, state, and cache paths per runtime |
 | `rust/mock-core/` | Mock Zaparoo Core for dev runs |
 | `rust/build-info/` | Build provenance leaf crate |
-| `resources/` | Fonts, glyph SVGs, logos, system logo sources |
+| `resources/` | Fonts, glyph SVGs, logos, system logo sources, menu sounds and their generator |
 
 ## Screens and routing
 

@@ -357,6 +357,8 @@ pub struct Ctx {
     pub is_mister: bool,
     /// Posts the support bundle; `None` hides Upload log.
     pub log_uploader: Option<crate::log_upload::LogUploader>,
+    /// The menu sounds; without a player Settings hides their row.
+    pub sounds: crate::sounds::Sounds,
     /// Physical framebuffer geometry, used to resize desktop previews
     /// and by the `MiSTer` renderer when orientation changes live.
     pub framebuffer_size: (u32, u32),
@@ -835,7 +837,7 @@ fn dialog_action(ctx: &Ctx, app: &App, action: &str) {
             lock(&ctx.shared).errors.take_next()
         };
         if let Some(entry) = next {
-            show_action_error(app, &entry);
+            show_action_error(ctx, app, &entry);
         } else if config_alert {
             // The config alert opens the startup ladder; the rest follows it.
             maybe_open_startup_notices(ctx, app);
@@ -1438,7 +1440,7 @@ pub(crate) fn arm_restore_timeout(ctx: &Ctx, app: &App) {
         if app.global::<crate::Shell>().get_transitioning() {
             tracing::warn!("cold-start restore timed out");
             abandon_restore(&ctx, &app);
-            report_action_error(&ctx, &app, "browse", "");
+            report_error(&ctx, &app, "browse", "", true);
         } else {
             // Only the Hub's Resume tile, or the profile picker's fetch,
             // was outstanding. A dropped picker still brings back a saved
@@ -1523,14 +1525,19 @@ pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
         crate::games::abandon_pending_menu(ctx);
         if let Some(target) = crate::press_feedback::prepare(ctx, app) {
             reset_idle(ctx, app);
+            let sounded = crate::sounds::before_accept(ctx, app);
             let ctx = ctx.clone();
             crate::press_feedback::dispatch(app, &target, move |app| {
-                dispatch_with_focus(&ctx, app, actions::ACCEPT);
+                crate::sounds::while_accepting(&ctx, app, sounded, || {
+                    dispatch_with_focus(&ctx, app, actions::ACCEPT);
+                });
             });
             return;
         }
     }
-    dispatch_with_focus(ctx, app, action);
+    crate::sounds::during(ctx, app, crate::sounds::press_of(action), || {
+        dispatch_with_focus(ctx, app, action);
+    });
 }
 
 fn focus_index(app: &App) -> i32 {
@@ -2030,8 +2037,8 @@ fn crt_calibration_action(ctx: &Ctx, app: &App, action: &str) {
             overlays.set_crt_size_mode(!size_mode);
             return;
         }
-        // Width stretch: left widens (negative steps), right narrows,
-        // matching the picture edge the arrow pushes.
+        // Width stretch: left narrows (negative steps), right widens,
+        // matching the way the arrow moves the picture's right edge.
         actions::LEFT if size_mode => w -= 1,
         actions::RIGHT if size_mode => w += 1,
         actions::UP | actions::DOWN if size_mode => return,
@@ -3306,6 +3313,12 @@ pub(crate) fn config_writable(ctx: &Ctx) -> bool {
 }
 
 pub(crate) fn report_action_error(ctx: &Ctx, app: &App, kind: &str, context: &str) {
+    // Behind the curtain nothing answers a press.
+    let quiet = app.global::<crate::Shell>().get_boot_curtain();
+    report_error(ctx, app, kind, context, quiet);
+}
+
+fn report_error(ctx: &Ctx, app: &App, kind: &str, context: &str, quiet: bool) {
     // An error ends on the screen, never back in a menu.
     forget_menu_return(ctx);
     // An alert is the one thing allowed above a modal, but a failed page
@@ -3317,9 +3330,13 @@ pub(crate) fn report_action_error(ctx: &Ctx, app: &App, kind: &str, context: &st
         close_context_menu(ctx, app);
     }
     let slot_free = !app.global::<crate::Overlays>().get_dialog_open();
-    let entry = lock(&ctx.shared).errors.present(kind, context, slot_free);
+    let entry = action_error::Entry {
+        quiet,
+        ..action_error::Entry::new(kind, context)
+    };
+    let entry = lock(&ctx.shared).errors.present_entry(entry, slot_free);
     if let Some(entry) = entry {
-        show_action_error(app, &entry);
+        show_action_error(ctx, app, &entry);
     }
 }
 
@@ -3328,11 +3345,14 @@ pub(crate) fn report_action_error(ctx: &Ctx, app: &App, kind: &str, context: &st
 pub(crate) fn dialog_surface_freed(ctx: &Ctx, app: &App) {
     let next = lock(&ctx.shared).errors.take_next();
     if let Some(entry) = next {
-        show_action_error(app, &entry);
+        show_action_error(ctx, app, &entry);
     }
 }
 
-fn show_action_error(app: &App, entry: &action_error::Entry) {
+fn show_action_error(ctx: &Ctx, app: &App, entry: &action_error::Entry) {
+    if !entry.quiet && zaparoo_app::sounds::alert_sounds(&entry.kind) {
+        ctx.sounds.play(zaparoo_app::sounds::Sound::Error);
+    }
     let error = ErrorKind::try_from(entry.kind.as_str()).unwrap_or(ErrorKind::Generic);
     let button = if matches!(error, ErrorKind::CardWrite | ErrorKind::LauncherSave) {
         DialogButton::Retry

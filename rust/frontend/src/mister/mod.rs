@@ -12,6 +12,7 @@
 // stock-MiSTer HDMI, the DDR contract v2 writer for the Menu fork's
 // native CRT path, and the vblank-latch scanout path.
 
+pub(crate) mod audio;
 mod ddr;
 mod fb0;
 mod fb_mapping;

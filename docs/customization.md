@@ -1,9 +1,10 @@
 # Customization
 
 The frontend lets you personalize a few things without rebuilding: system
-artwork, the Hub menu icons, and the display names of systems. Everything
-lives in one place and falls back to the built-in defaults, so you only supply
-what you want to change.
+artwork, the Hub menu icons, the picture shown for games without art, the menu
+sounds, and the display names of systems. Everything lives in one place and
+falls back to the built-in defaults, so you only supply what you want to
+change.
 
 Files in the `custom/` folder are read **once at startup**. After adding,
 changing, or removing files there, restart the frontend to pick them up. A
@@ -18,6 +19,8 @@ Override images go in a single customization root with one subfolder per kind:
 <root>/
   systems/      # system artwork (the paged systems grid)
   hub/          # Hub menu icons (categories + actions)
+  covers/       # what a game without art shows
+  sounds/       # menu sounds, named in frontend.toml
 ```
 
 The default root is:
@@ -57,6 +60,7 @@ systems/turbografx16.png
 | `computer`  | Computer category    |
 | `console`   | Console category     |
 | `handheld`  | Handheld category    |
+| `software`  | Software category    |
 | `resume`    | Resume Game          |
 | `favorites` | Favorites            |
 | `recents`   | Recently played      |
@@ -69,6 +73,26 @@ hub/arcade.png
 hub/favorites.svg
 hub/settings.svg
 ```
+
+A category declared in Core's config takes its own name as its id, so
+`hub/racing.png` is the icon of a `Racing` category.
+
+**Pictures for games without art** (`covers/`) replace the small icon a game,
+movie or app shows when Core has no art for it. `default` is for every system,
+and a file named after a system id is for that system and wins over it:
+
+```text
+covers/default.png
+covers/snes.png
+```
+
+The picture fills the art area in its own colors, in grids, in the details
+beside a list, on a game pinned to the Hub and in Core's pickers. Lists that
+mix systems (Favorites, Recently played, search results and so on) show the
+system's logo in their grids for a game without art. A system's own file
+replaces that logo; `default` is used there only for a system without a logo.
+Scripts that name no game, cards, decks, files and the Resume tile keep their
+icons.
 
 Any Hub tile (a built-in one, a specific system, a folder, a saved search,
 or arbitrary ZapScript; see `[[hub.items]]` in `frontend.toml`) can set its
@@ -233,8 +257,9 @@ the theme's terms; otherwise expect your PNG/JPG to appear unchanged.
 ### Loading and memory limits
 
 Artwork discovery, file reads, decoding, and resizing run in the background.
-Built-in art remains visible until an override is ready. Original files are
-never changed; prepared images keep their colors and aspect ratio.
+Built-in art remains visible until an override is ready. A game without art is
+the exception: while its `covers/` picture is being prepared the slot is blank.
+Original files are never changed; prepared images keep their colors and aspect ratio.
 
 Preparation is serial, with at most 32 queued requests and a 16 MiB in-memory
 LRU cache, shared with the file browser's image previews and the icons named
@@ -243,10 +268,11 @@ and the decoder's 32 MiB allocation budget. Output follows the displayed size,
 capped at 1024 pixels per edge. Small bitmaps are not enlarged during preparation.
 
 SVG files are limited to 256 KiB and must be self-contained vector artwork:
-referenced/embedded images and filter graphs fall back to built-in art rather
-than bypassing the decode-memory limits. Paths, gradients, clipping, and masks
+files with referenced/embedded images or filter graphs are skipped rather than
+bypassing the decode-memory limits. Paths, gradients, clipping, and masks
 remain supported. Discovery retains up to 512 files per namespace within a
-shared 1 MiB index budget. Invalid or over-budget files use built-in art.
+shared index budget of 1536 files and 1.5 MiB. Invalid or over-budget files
+are skipped: the next choice is used, and built-in art after that.
 
 ## Header logo
 
@@ -418,6 +444,37 @@ exactly as written, however low its contrast. A scheme is saved as
 `color_scheme = "custom:Midnight"`; if the entry is removed or renamed, the
 default scheme is used. An entry with a missing field, an invalid color or a
 repeated name is skipped and noted in the log.
+
+## Menu sounds
+
+Settings > Appearance > Menu sounds sets how loud the interface's own sounds
+are: Off, Quiet, Normal (the default) or Loud. It is saved as `menu_sounds`
+under `[settings]`. The sounds play on the machine the frontend runs on, not
+on the one that runs Zaparoo Core.
+
+To replace any of them, add a `[custom.sounds]` table to `frontend.toml`:
+
+```toml
+[custom.sounds]
+move = "tick.wav"                    # a file in custom/sounds/
+select = "/media/usb/sounds/ok.wav"  # or a full path
+back = "none"                        # no sound for this one
+```
+
+| key          | plays when                                                  |
+|--------------|-------------------------------------------------------------|
+| `move`       | the selection moves                                         |
+| `select`     | something is chosen, or a menu opens                        |
+| `back`       | a screen, page or menu is left                              |
+| `switch_on`  | a setting is turned on                                      |
+| `switch_off` | a setting is turned off                                     |
+| `success`    | a favorite, deck or Hub item is added, or a token is written |
+| `error`      | an action fails                                             |
+
+A sound you leave out keeps the built-in one. Files are 16-bit WAV, mono or
+stereo, up to 2 seconds long, at a sample rate from 8 to 192 kHz; 48 kHz is
+played as it is. A file that cannot be used is noted in the log and the built-in sound
+plays instead. The table and its files are read once at startup.
 
 ## System display names
 

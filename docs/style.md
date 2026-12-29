@@ -245,7 +245,7 @@ renders: `glyphs.rs` maps its fill and keyline to `marker` and
 Where the bitmap face is in use (`Sizing.pixel-grid`: CRT, and MiSTer outputs
 under 400 px tall) the small glyphs come from hand-drawn pixel art instead
 (`resources/images/pixel/`): the status icons, the setup rows' icons and
-warning mark, the list and tile heart, Filter, the scroll and chevron arrows, and the keyboard's Search, Check and
+warning mark, the stand-in icons, the list and tile heart, Filter, the scroll and chevron arrows, and the keyboard's Search, Check and
 Shift glyphs. A vector icon squeezed into 6-9 px turns to grey blur, and
 these are drawn on their own few-pixel grid. `glyph()` passes the pixel-grid
 flag to Rust with every request, and Rust blits the art at the largest whole
@@ -259,14 +259,20 @@ art there too.
 The header shows each controller's battery as a gamepad with its charge
 inside (`status/ControllerEmpty`, `Low`, `Half`, `Full`, on the same steps
 as the header's own battery glyph), before the battery reading, in Core's
-order, four at most (`zaparoo_app::controllers::header_pads`). A wired pad,
+order, four at most (`zaparoo_app::controllers::header_pads`), where a pad
+running low is never the one left out. A wired pad,
 or one whose charge Core cannot read, gets none. A charging pad has the
 charging bolt tucked against it, and a pad that is low or empty with
 nothing charging it is drawn in the error color. No percentage goes with
 them; the percentages live on the Controllers page's cards. The compact
-header (240p and the CRT profile) has no room for that row: it shows one
-`status/ControllerLow` glyph, only while some controller is running flat,
-as a warning rather than a reading.
+header (240p and the CRT profile) has no room for both sets, so the
+controller glyphs take turns with the status icons, a hard cut every
+`Motion.header-cycle-ms`, while some controller has a battery to show.
+The icons keep the wider set's room throughout, so the title, the profile
+and the clock never move. Its status icons also hold one
+`status/ControllerLow` glyph while some controller is running flat, so
+the warning shows on both turns. Under Reduce motion the status icons
+stay.
 
 The Controllers page (`ui/controllers.slint`) is laid out to stay still.
 Every figure comes from `zaparoo_app::controllers::page_layout` and is
@@ -548,6 +554,39 @@ told apart by their tags and, where those match, by the folder each copy
 sits in (`Hacks`, `Mario`), or where those folders share a name, by the
 first folder where their paths part (`fat` and `usb0`). Favorites and Recently
 played stay one row per file: they hold the files the user chose.
+
+### Items without a picture, a small faint icon
+
+Where a picture is missing, `StandIn` (`ui/tiles.slint`) draws an icon for
+what the item is, at a third of the art box (on CRT at least 17 px, the widest
+of the pixel art) in `Theme.stand-in-ink`, the logo ink drawn back toward the
+card so it is faint on light schemes too. A library without artwork is a page
+of these, so they have to stay quiet: the same icon at full size in the logo
+ink turned such a grid into a wall of outlines. The selected tile's icon takes
+the focus ink, and the details pane's keeps the faint one.
+
+| Item | Icon |
+|---|---|
+| Game | `icons/Game` |
+| Item of a Media system | `categories/Media` |
+| Item of a Software system | `categories/Software` |
+| Script in a deck that names no game, card in a deck | `icons/Script`, `icons/Card` |
+| File, image that cannot be read | `icons/Document`, `icons/ImageOff` |
+| Anything else | `icons/File` |
+
+`zaparoo_app::media_list::StandIn` owns the table, and `missing_art` beside it
+the order of what is tried first: the system's `custom/covers/` image, then
+`covers/default`, then the icon. The grids of lists that mix systems try the
+system logo before `covers/default`; the details pane names the system beside
+it, so it never shows the logo. The slot stays blank while art, a logo or the
+user's image is still loading, except in the file browser, where the file icon
+holds a preview's place.
+
+An icon that is the tile's own identity is not a stand-in and keeps its full
+size: folders, decks (two thirds of the box in the details pane), and
+everything on the Hub, a pinned game without art included, where a small faint
+icon among full ones would read as disabled. A category without art of its own
+shows `icons/Shapes`.
 
 ### Inverse-video rows (browse lists, Settings rows, menus, and pickers)
 
@@ -1659,7 +1698,9 @@ centered rows and the bar grows to two glyphs plus a `pct-h(1)` row gap. The bar
 input and re-solves the sizing table and every screen, so the grid or card
 above gives up exactly the second row and gets it back when the entries fit
 again. The wrap is decided from the entries' width alone, never from the
-bar's height, so growing the bar cannot change the answer.
+bar's height, so growing the bar cannot change the answer. Only the bar's
+change handler (`sizing::bind_help_bar_rows`) writes that input: a read taken
+at startup, before the window has a size, can leave the bar stuck at two rows.
 
 The bar can be hidden: Settings > Appearance > Show button hints
 (`show_help_bar` in the persisted settings and `[settings]` in
@@ -2382,11 +2423,19 @@ algorithm behind d-pad navigation on Android TV). The one place a blank IS
 still a legitimate destination is a Move session (Hub Options → Move), which
 needs to target one, or the reserve page `begin_move` in
 `rust/frontend/src/hub.rs` pads in, to place a held tile there; Move disarms
-`skip_empty_cells` for exactly that reason, and the held tile swaps into the
+`skip_empty_cells` for exactly that reason, and the held tile takes the
 cell within the same synchronous call, so no frame ever actually paints an
 empty cell under the cursor either way. A held tile wraps at the grid's
 edges exactly as the cursor does, so Up from the first page carries it onto
 the reserve page.
+
+A held tile inserts, it does not swap. Landing on a tile shifts that tile and
+the ones after it one cell toward where the held tile came from, in reading
+order across rows and pages. The first empty cell on the way absorbs the
+shift, so nothing past it moves and pages arranged around gaps stay as they
+were. Landing on an empty cell shifts nothing. The cell the held tile left
+stays empty unless the shift reaches it; a gap never closes by itself. The
+rule is `HubLayout::insert_visible_item`.
 
 This wasn't always the rule. An earlier version let the cursor rest on a gap
 and drew an accent ring around it so it still read as "here." It didn't work:

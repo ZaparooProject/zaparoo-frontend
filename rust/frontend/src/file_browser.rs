@@ -20,7 +20,7 @@
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use zaparoo_app::file_browser::{self as rules, EntryKind, Mode, Place, PlaceKind, Platform, Up};
 use zaparoo_app::icon_library;
-use zaparoo_app::media_list::{self as list_rules, SelectionPersist};
+use zaparoo_app::media_list::{self as list_rules, SelectionPersist, StandIn};
 use zaparoo_app::paged_grid::Grid;
 use zaparoo_core::files_types::{
     FilesBrowseParams, FilesBrowseResult, FILES_PAGE_MAX, FILES_PURPOSE_IMAGE,
@@ -30,9 +30,11 @@ use zaparoo_core::media_types::{MediaBrowseParams, MediaBrowseResult};
 use zaparoo_core::persist::{FileBrowserState, HubTarget};
 
 use crate::browse_motion::Rapid;
+use crate::customization::Art;
 use crate::media_cache::{MediaCache, MediaKey};
 use crate::page_motion::PageMotion;
 use crate::router::{lock, Ctx, Shared};
+use crate::sounds::paging;
 use crate::{App, ContentState, FileBrowserInput, FileBrowserView, GridCell};
 
 /// What a pick is for. A new caller adds a variant here, not a browser.
@@ -1365,6 +1367,11 @@ struct Previews<'a> {
     logos: Option<LogoArt<'a>>,
 }
 
+fn show_stand_in(cell: &mut GridCell, stand_in: StandIn) {
+    cell.glyph_key = stand_in.glyph().into();
+    cell.stand_in = true;
+}
+
 fn cell_for(app: &App, row: &Row, mode: Mode, art_size: u32, previews: &Previews<'_>) -> GridCell {
     let mut cell = GridCell {
         name: SharedString::from(row_name(app, row, mode)),
@@ -1400,8 +1407,7 @@ fn cell_for(app: &App, row: &Row, mode: Mode, art_size: u32, previews: &Previews
                     cell.has_cover = true;
                 }
                 None if key.is_none_or(|key| previews.media.is_negative(&key)) => {
-                    cell.fetched = true;
-                    cell.glyph_key = "icons/File".into();
+                    show_stand_in(&mut cell, StandIn::UnreadableImage);
                 }
                 None => {}
             }
@@ -1411,14 +1417,16 @@ fn cell_for(app: &App, row: &Row, mode: Mode, art_size: u32, previews: &Previews
             // in where the tile is on screen.
             cell.fetched = true;
             match crate::customization::path_image(&row.path, art_size) {
-                Some(image) => {
+                Art::Ready(image) => {
                     cell.cover = image;
                     cell.has_cover = true;
                 }
-                None => cell.glyph_key = "icons/File".into(),
+                // The file icon holds the preview's place until it lands.
+                Art::Pending => show_stand_in(&mut cell, StandIn::File),
+                Art::None => show_stand_in(&mut cell, StandIn::UnreadableImage),
             }
         }
-        RowKind::File => cell.glyph_key = "icons/File".into(),
+        RowKind::File => show_stand_in(&mut cell, StandIn::File),
         RowKind::Icon(name) => cell.glyph_key = icon_library::glyph_key(name).into(),
         RowKind::Logo(ref stem) => {
             // Built in, so it cuts in as the Hub's logos do. A logo that
@@ -2368,8 +2376,8 @@ pub fn bind(ctx: &Ctx, app: &App) {
             handle_action(&ctx, &app, action);
         }
     };
-    input.on_wheel(page(ctx.clone(), app.as_weak()));
-    input.on_page_requested(page(ctx.clone(), app.as_weak()));
+    input.on_wheel(paging(ctx, app, page(ctx.clone(), app.as_weak())));
+    input.on_page_requested(paging(ctx, app, page(ctx.clone(), app.as_weak())));
 }
 
 #[cfg(test)]

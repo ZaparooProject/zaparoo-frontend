@@ -9,13 +9,13 @@ Install the pieces you do not already have.
 **Fedora / RHEL:**
 ```bash
 sudo dnf install fontconfig-devel wayland-devel libxkbcommon-devel \
-    systemd-devel mold just
+    systemd-devel alsa-lib-devel mold just
 ```
 
 **Ubuntu / Debian:**
 ```bash
 sudo apt install libfontconfig1-dev libwayland-dev libxkbcommon-dev \
-    libudev-dev mold just
+    libudev-dev libasound2-dev mold just
 ```
 
 (If `just` isn't packaged for your distro, install it with

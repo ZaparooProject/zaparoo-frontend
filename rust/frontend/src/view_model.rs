@@ -90,6 +90,7 @@ pub fn same_cell(left: &crate::GridCell, right: &crate::GridCell) -> bool {
     left.label_key == right.label_key
         && left.name == right.name
         && left.glyph_key == right.glyph_key
+        && left.stand_in == right.stand_in
         && left.has_cover == right.has_cover
         && left.has_cover_focus == right.has_cover_focus
         && left.cover_exact == right.cover_exact
@@ -302,6 +303,17 @@ mod tests {
             publish_hub_cells(&board, vec![moved], |_| {}).is_empty(),
             "a tile swapped into the slot brings its art with it"
         );
+    }
+
+    #[test]
+    fn a_tile_repaints_when_its_icon_becomes_a_stand_in() {
+        let icon = crate::GridCell {
+            glyph_key: "icons/Script".into(),
+            ..Default::default()
+        };
+        let mut stand_in = icon.clone();
+        stand_in.stand_in = true;
+        assert!(!same_cell(&icon, &stand_in));
     }
 
     #[test]
