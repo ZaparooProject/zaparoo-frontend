@@ -8,7 +8,7 @@
 // logic; forward orchestration lives in the router.
 
 import { Theme, Backdrop, GlassCard, Sizing, Motion, Layout } from "theme.slint";
-import { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, EmptyReason, KioskLock } from "state_types.slint";
+import { FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, EmptyReason, KioskLock } from "state_types.slint";
 export { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, EmptyReason, KioskLock }
 import { FastScrollRail, GlyphSource, Brand, Buttons, HelpEntry, Status, HeaderBar, StatusLine, ProgressTrack, WaitCue, TopStatusStrip, FooterIndicator, ActiveLabel, HelpBar, SectionHeader, Divider, CheckBox, ScrollCue, ModalShell, QrPlate, StateCue } from "chrome.slint";
 import { GridCell, MarqueeCaption, PressableSurface, Tile, PagedGridView, PageStrip } from "tiles.slint";
@@ -33,6 +33,8 @@ import { SearchView, SearchInput, SearchPaneRow, SearchScreen } from "search.sli
 export { KeyCell, SearchView, SearchInput, SearchPaneRow }
 import { RenameView, RenameInput, RenameScreen } from "rename.slint";
 export { RenameView, RenameInput }
+import { FirstStartView, FirstStartInput, FirstStartScreen } from "first_start.slint";
+export { FirstStartView, FirstStartInput }
 import { RaLoginView, RaLoginInput, RaLoginScreen } from "ra_login.slint";
 export { RaLoginView, RaLoginInput }
 import { FileBrowserView, FileBrowserInput, FileBrowserScreen } from "file_browser.slint";
@@ -768,6 +770,8 @@ export global Overlays {
     in-out property <bool> context-anchor-zoomed: false;
     in-out property <bool> list-open: false;
     in-out property <string> list-title: "";
+    // The name or count the title carries.
+    in-out property <string> list-arg: "";
     in-out property <bool> launcher-saving: false;
     in-out property <bool> launcher-saving-visible: false;
     // Non-empty while the picker is choosing a settings value: its rows
@@ -3773,6 +3777,7 @@ component RouteScreen inherits Rectangle {
     if root.screen-token == Screen.credits: CreditsScreen {}
     if root.screen-token == Screen.game-picker: GamePickerScreen {}
     if root.screen-token == Screen.profile-picker: ProfilePickerScreen {}
+    if root.screen-token == Screen.first-start: FirstStartScreen {}
 
     if root.screen-token == Screen.update: UpdateScreen {}
 
@@ -3868,7 +3873,7 @@ export component App inherits Window {
                 : RenameView.purpose == RenamePurpose.reader-path ? @tr("File reader")
                 : @tr("Rename tile");
         }
-        if (Shell.active-screen == Screen.ra-login) { return @tr("RetroAchievements"); }
+        if (Shell.active-screen == Screen.ra-login) { return RaLoginView.service; }
         if (Shell.active-screen == Screen.file-browser) {
             return FileBrowserView.places ? @tr("Places") : FileBrowserView.title;
         }
@@ -4840,6 +4845,12 @@ export component App inherits Window {
                 { buttons: ["ButtonB"], label: @tr("Back") },
             ];
         }
+        if (Shell.active-screen == Screen.first-start && !Shell.transitioning) {
+            return [
+                { buttons: ["Dpad"], label: @tr("Move") },
+                { buttons: ["ButtonA"], label: @tr("Select") },
+            ];
+        }
         if (Shell.active-screen == Screen.profile-picker && !Shell.transitioning) {
             return [
                 { buttons: ["DpadUp", "DpadDown"], label: @tr("Move") },
@@ -5133,8 +5144,11 @@ export component App inherits Window {
     header := HeaderBar {
         x: 0;
         y: Sizing.header-top-margin;
+        // The first start reports its own progress, and its welcome is all
+        // logo already.
+        show-status: Shell.active-screen != Screen.first-start;
         // A small band, so the fade stays cheap on every renderer.
-        opacity: Shell.system-bar-shown ? 0 : 1;
+        opacity: Shell.system-bar-shown || (Shell.active-screen == Screen.first-start && FirstStartView.page == FirstStartPage.welcome) ? 0 : 1;
         visible: self.opacity > 0;
         animate opacity { duration: Motion.dur(Motion.settle-ms); easing: ease-out; }
         clock-text: Shell.header-clock ? Shell.clock-text : "";
@@ -5235,7 +5249,7 @@ export component App inherits Window {
     }
 
     if Overlays.list-open: ListModal {
-        title-text: Labels.menu(Overlays.list-title, "");
+        title-text: Labels.menu(Overlays.list-title, Overlays.list-arg);
         setting-id: Overlays.list-setting-id;
         entries: Overlays.list-entries;
         current-index: Overlays.list-index;

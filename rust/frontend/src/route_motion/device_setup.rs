@@ -363,7 +363,7 @@ fn a_busy_start_still_opens_the_page_once_idle() {
     let shell = app.global::<Shell>();
     assert!(
         pump(&rig.window, 3000, || shell.get_active_screen()
-            == Screen::Settings),
+            == Screen::FirstStart),
         "no folder, no games, and nothing asked for one"
     );
 }
@@ -453,7 +453,7 @@ fn an_owed_removal_does_not_hide_the_page() {
     pump(&rig.window, 500, || false);
     assert_eq!(
         rig.app.global::<Shell>().get_active_screen(),
-        Screen::Settings
+        Screen::FirstStart
     );
 }
 
@@ -558,5 +558,276 @@ fn the_tile_counts_what_is_new_until_the_page_is_opened() {
         last().1.map(|c| c.1),
         Some(1),
         "out again after it was back"
+    );
+}
+
+impl Rig {
+    fn first_start(&self) -> crate::FirstStartView<'_> {
+        self.app.global::<crate::FirstStartView>()
+    }
+    fn press(&self, action: &str) {
+        crate::router::handle_action(&self.ctx, &self.app, action);
+    }
+    /// What the host sends for a folder the picker came back with.
+    fn give_folders(&self, folders: Vec<zaparoo_app::device_setup::Folder>) {
+        use zaparoo_app::folder_picker::State;
+        let saved = u32::try_from(folders.len()).unwrap();
+        self.ctx.folders.set_folders(folders);
+        let reported = self
+            .ctx
+            .folders
+            .update(u64::from(saved), State::Saved, saved)
+            .unwrap();
+        crate::device_setup::folder_reported(&self.ctx, &self.app, reported);
+        crate::settings::refresh(&self.ctx, &self.app);
+    }
+    fn screen(&self) -> Screen {
+        self.app.global::<Shell>().get_active_screen()
+    }
+    fn first_rows(&self) -> Vec<String> {
+        self.first_start()
+            .get_rows()
+            .iter()
+            .map(|row| row.id.to_string())
+            .collect()
+    }
+    fn covers(&self) -> String {
+        crate::router::lock(&self.ctx.shared)
+            .persist
+            .device_setup
+            .covers
+            .clone()
+    }
+}
+
+/// The app on its first start, with a Core that queues.
+fn first_start_rig(port: u16) -> Rig {
+    let rig = rig(port, vec![]);
+    crate::router::lock(&rig.ctx.shared).systems.clear();
+    assert!(pump(&rig.window, 5000, || rig.seeded()));
+    crate::first_start::open(&rig.ctx, &rig.app);
+    pump(&rig.window, 300, || false);
+    assert_eq!(rig.screen(), Screen::FirstStart);
+    rig
+}
+
+/// One folder is all a first start needs: the scan and then the covers are
+/// asked for, and Start playing leaves at once, with both still going.
+#[test]
+fn a_first_folder_brings_games_and_covers_and_holds_nobody_up() {
+    let (l, port) = listener();
+    let core = FakeCore::start(l).queueing();
+    let rig = first_start_rig(port);
+    let view = rig.first_start();
+    assert_eq!(view.get_page(), crate::FirstStartPage::Welcome);
+
+    rig.give_folders(vec![setup_folder(1, "ROMs")]);
+    assert_eq!(view.get_page(), crate::FirstStartPage::Ready);
+    assert_eq!(rig.first_rows(), ["startAddFolder", "startCovers"]);
+    assert_eq!(view.get_index(), 2, "on Start playing");
+    assert!(pump(&rig.window, 5000, || core.asked().len() == 2));
+    assert_eq!(core.asked(), ["index", "scrape libretro-thumbnails"]);
+    assert!(pump(&rig.window, 3000, || view.get_job()
+        == crate::FirstStartJob::Games));
+
+    // A second folder during the scan is one more, and no less covers.
+    rig.give_folders(vec![setup_folder(1, "ROMs"), setup_folder(2, "Card")]);
+    assert!(
+        pump(&rig.window, 5000, || core.asked().len() == 4),
+        "{:?}",
+        core.asked()
+    );
+    assert_eq!(core.asked()[2..], ["index", "scrape libretro-thumbnails"]);
+
+    rig.press("accept");
+    pump(&rig.window, 300, || false);
+    assert_eq!(rig.screen(), Screen::Hub);
+    core.finish();
+    assert!(pump(&rig.window, 3000, || core.runs() == 2));
+    core.finish();
+    core.finish_covers();
+    pump(&rig.window, 500, || false);
+    assert_eq!(core.asked().len(), 4, "nothing is asked for twice");
+}
+
+/// The focus stays on the row it is on when one comes in above it.
+#[test]
+fn a_problem_found_later_does_not_move_the_focus() {
+    let (l, port) = listener();
+    let _core = FakeCore::start(l).queueing();
+    let rig = first_start_rig(port);
+    rig.give_folders(vec![setup_folder(1, "ROMs")]);
+    rig.press("up");
+    assert_eq!(rig.first_start().get_index(), 1);
+    let mut lost = setup_folder(1, "ROMs");
+    lost.readable = false;
+    rig.ctx.folders.set_folders(vec![lost]);
+    crate::settings::refresh(&rig.ctx, &rig.app);
+    assert_eq!(
+        rig.first_rows(),
+        ["startLostFolder", "startAddFolder", "startCovers"]
+    );
+    assert_eq!(rig.first_start().get_index(), 2, "still on Covers");
+}
+
+/// No covers: what is coming in stops, and a folder added later brings only
+/// its games.
+#[test]
+fn covers_can_be_turned_off() {
+    let (l, port) = listener();
+    let core = FakeCore::start(l).queueing();
+    let rig = first_start_rig(port);
+    rig.give_folders(vec![setup_folder(1, "ROMs")]);
+    assert!(pump(&rig.window, 5000, || core.asked().len() == 2));
+    let overlays = rig.app.global::<crate::Overlays>();
+    rig.press("up");
+    rig.press("accept");
+    assert!(pump(&rig.window, 5000, || overlays.get_list_open()));
+    let off = overlays
+        .get_list_entries()
+        .iter()
+        .position(|row| row.id == "off")
+        .unwrap();
+    overlays.set_list_index(i32::try_from(off).unwrap());
+    rig.press("accept");
+    assert!(pump(&rig.window, 5000, || core.asked().len() == 3));
+    assert_eq!(core.asked()[2], "cancel libretro-thumbnails");
+    assert_eq!(rig.covers(), "off");
+    assert_eq!(
+        rig.first_start().get_rows().row_data(1).unwrap().value,
+        "off"
+    );
+
+    rig.give_folders(vec![setup_folder(1, "ROMs"), setup_folder(2, "Card")]);
+    assert!(pump(&rig.window, 5000, || core.asked().len() == 4));
+    pump(&rig.window, 500, || false);
+    assert_eq!(core.asked()[3..], ["index"]);
+}
+
+/// A source with an account: the login, checked by Core, then its covers in
+/// place of the other source's, and the page again.
+#[test]
+fn a_source_with_an_account_signs_in_on_the_way() {
+    let (l, port) = listener();
+    let core = FakeCore::start(l).queueing();
+    let rig = first_start_rig(port);
+    rig.give_folders(vec![setup_folder(1, "ROMs")]);
+    assert!(pump(&rig.window, 5000, || core.asked().len() == 2));
+    let overlays = rig.app.global::<crate::Overlays>();
+    let choose = || {
+        rig.press("accept");
+        assert!(pump(&rig.window, 5000, || overlays.get_list_open()));
+        overlays.set_list_index(1);
+        rig.press("accept");
+        assert!(pump(&rig.window, 3000, || rig.screen() == Screen::RaLogin));
+    };
+    let type_in = |text: &str| {
+        for c in text.chars() {
+            crate::ra_login::type_char(&rig.ctx, &rig.app, c);
+        }
+        crate::ra_login::submit_for_test(&rig.ctx, &rig.app);
+    };
+    rig.press("up");
+    choose();
+    let login = rig.app.global::<crate::RaLoginView>();
+    assert_eq!(login.get_service(), "ScreenScraper");
+    type_in("sam");
+    type_in("wrong");
+    assert!(pump(&rig.window, 3000, || login.get_status()
+        == crate::RaLoginStatus::WrongCredentials));
+    assert_eq!(
+        rig.covers(),
+        "libretro-thumbnails",
+        "nothing has changed yet"
+    );
+
+    // Back out, and in again with the right one.
+    rig.press("cancel");
+    rig.press("cancel");
+    assert!(pump(&rig.window, 3000, || rig.screen() == Screen::FirstStart));
+    choose();
+    type_in("sam");
+    type_in("right");
+    assert!(pump(&rig.window, 5000, || core.asked().len() == 5));
+    assert_eq!(
+        core.asked()[2..],
+        [
+            "login screenscraper sam",
+            "cancel libretro-thumbnails",
+            "scrape screenscraper"
+        ]
+    );
+    assert_eq!(rig.screen(), Screen::FirstStart);
+    assert_eq!(rig.covers(), "screenscraper");
+}
+
+/// The folder picker closed without one: the welcome stays, with why.
+#[test]
+fn a_refused_folder_keeps_the_welcome() {
+    use zaparoo_app::folder_picker::State;
+    let (l, port) = listener();
+    let core = FakeCore::start(l).queueing();
+    let rig = first_start_rig(port);
+    let reported = rig.ctx.folders.update(1, State::Denied, 0).unwrap();
+    crate::device_setup::folder_reported(&rig.ctx, &rig.app, reported);
+    let view = rig.first_start();
+    assert_eq!(view.get_page(), crate::FirstStartPage::Welcome);
+    assert_eq!(view.get_problem(), crate::ActionStatus::FolderDenied);
+    assert!(core.asked().is_empty());
+    assert_eq!(rig.covers(), "");
+}
+
+/// A page of Settings opened from here leads back here.
+#[test]
+fn back_from_a_problems_page_returns_to_the_first_start() {
+    let (l, port) = listener();
+    let _core = FakeCore::start(l).queueing();
+    let rig = first_start_rig(port);
+    let mut lost = setup_folder(1, "ROMs");
+    lost.readable = false;
+    rig.give_folders(vec![lost]);
+    rig.press("up");
+    rig.press("up");
+    rig.press("up");
+    rig.press("accept");
+    pump(&rig.window, 300, || false);
+    assert_eq!(rig.screen(), Screen::Settings);
+    rig.press("cancel");
+    pump(&rig.window, 300, || false);
+    assert_eq!(rig.screen(), Screen::FirstStart);
+}
+
+/// The setup page counts what Core has, and offers the rest to another
+/// source.
+#[test]
+fn the_covers_row_counts_and_offers_the_rest() {
+    let (l, port) = listener();
+    let _core = FakeCore::start(l).queueing();
+    let rig = rig_after(port, two(), |ctx| {
+        crate::router::lock(&ctx.shared).persist.device_setup.covers = "libretro-thumbnails".into();
+    });
+    assert!(pump(&rig.window, 5000, || rig.seeded()));
+    crate::settings::enter(&rig.ctx, &rig.app, EntryMode::Fresh);
+    crate::settings::open_page(&rig.ctx, &rig.app, SettingsPage::DeviceSetup);
+    assert!(pump(&rig.window, 5000, || rig.row("setupArt").value == "done"));
+    assert_eq!(rig.row("setupArt").status_count, "7");
+    accept_row(&rig.ctx, &rig.app, "setupArt");
+    let overlays = rig.app.global::<crate::Overlays>();
+    assert!(pump(&rig.window, 5000, || overlays.get_list_open()));
+    assert_eq!(overlays.get_list_title(), "title:covers_missing");
+    assert_eq!(overlays.get_list_arg(), "3");
+    let rows: Vec<_> = overlays
+        .get_list_entries()
+        .iter()
+        .map(|row| row.label_key.to_string())
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            "covers:try",
+            "covers:again",
+            "covers:other",
+            "covers:options"
+        ]
     );
 }

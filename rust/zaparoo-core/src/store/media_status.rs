@@ -58,6 +58,9 @@ pub struct MediaStatusState {
     pub total_files: i32,
     pub total_media: i32,
 
+    /// Another index waits to run.
+    pub index_queued: bool,
+
     // Primary launch lifecycle from `media.active` and the
     // `media.started` / `media.stopped` notifications. Secondary slots
     // (for example background audio) must not suspend the frontend.
@@ -78,6 +81,10 @@ pub struct MediaStatusState {
     pub scrape_scraper_id: String,
     pub scrape_state: String,
     pub scrape_error: String,
+    /// The run failed because its source is down.
+    pub scrape_unavailable: bool,
+    /// The scrape waits for its turn; `scraping` is true too.
+    pub scrape_queued: bool,
     pub scrape_current_step: i32,
     pub scrape_total_steps: i32,
     pub scrape_current_step_display: String,
@@ -100,6 +107,7 @@ impl MediaStatusState {
         self.indexing = status.indexing;
         self.optimizing = status.optimizing;
         self.paused = status.paused;
+        self.index_queued = status.queued;
         self.current_step = status.current_step.unwrap_or(0);
         self.total_steps = status.total_steps.unwrap_or(0);
         status
@@ -142,6 +150,8 @@ impl MediaStatusState {
         self.scrape_scraper_id.clone_from(&status.scraper_id);
         self.scrape_state.clone_from(&status.state);
         self.scrape_error.clone_from(&status.error);
+        self.scrape_unavailable = status.error_category == "unavailable";
+        self.scrape_queued = status.queued;
         self.scrape_current_step = status.current_step.unwrap_or(0);
         self.scrape_total_steps = status.total_steps.unwrap_or(0);
         status
@@ -506,6 +516,7 @@ mod tests {
             indexing: true,
             optimizing: false,
             paused: false,
+            queued: false,
         };
         state.apply_indexing(&status);
         assert!(state.exists);

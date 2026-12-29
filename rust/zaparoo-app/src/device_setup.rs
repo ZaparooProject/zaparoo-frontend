@@ -194,7 +194,7 @@ pub struct System<'a> {
 
 /// Systems Core fills without a game folder, or with things that are not
 /// games: installed apps and music.
-const NOT_GAMES: [&str; 3] = ["Android", "Application", "Audio"];
+pub const NOT_GAMES: [&str; 3] = ["Android", "Application", "Audio"];
 
 /// Games that came out of the user's folders.
 pub fn folder_games(systems: &[System<'_>]) -> u32 {
@@ -339,15 +339,19 @@ impl EmulatorStatus {
 pub enum ArtStatus {
     /// There are no games to find art for.
     Waiting,
-    /// There are, and Core is busy with another job.
-    Blocked,
+    /// The user wants none.
+    Off,
+    /// They follow once Core is done with another job.
+    Queued,
     Offer,
     Running(Option<u8>),
     Failed,
+    /// The source is down, or had nothing to give at all.
+    Unavailable,
     /// The run ended without a cover for any game: names nobody knows, or
     /// a source that had nothing to give just then.
     NothingFound,
-    /// Games given metadata so far.
+    /// Games with a cover.
     Done(u32),
 }
 
@@ -356,14 +360,15 @@ pub enum ArtStatus {
 pub enum ArtRun {
     #[default]
     None,
-    /// Core is busy with another job: an index run, or a metadata run that
-    /// is not this one, such as the one for installed apps' icons.
-    Blocked,
+    Off,
+    /// It waits for its turn.
+    Queued,
     Running {
         step: i32,
         steps: i32,
     },
     Failed,
+    Unavailable,
     /// It ran to its end since Core started.
     Finished,
 }
@@ -372,16 +377,19 @@ pub enum ArtRun {
 pub struct ArtJob {
     pub games: u32,
     pub run: ArtRun,
-    pub scraped: u32,
+    /// Games with a cover, as last counted.
+    pub covered: u32,
 }
 
 pub fn art_status(job: &ArtJob) -> ArtStatus {
     match job.run {
+        ArtRun::Off => ArtStatus::Off,
         ArtRun::Running { step, steps } => ArtStatus::Running(percent(step, steps)),
+        ArtRun::Queued => ArtStatus::Queued,
         _ if job.games == 0 => ArtStatus::Waiting,
-        ArtRun::Blocked => ArtStatus::Blocked,
+        ArtRun::Unavailable => ArtStatus::Unavailable,
         ArtRun::Failed => ArtStatus::Failed,
-        _ if job.scraped > 0 => ArtStatus::Done(job.scraped),
+        _ if job.covered > 0 => ArtStatus::Done(job.covered),
         ArtRun::Finished => ArtStatus::NothingFound,
         ArtRun::None => ArtStatus::Offer,
     }
@@ -390,10 +398,10 @@ pub fn art_status(job: &ArtJob) -> ArtStatus {
 impl ArtStatus {
     pub fn tone(self) -> Tone {
         match self {
-            Self::Waiting | Self::Blocked => Tone::Waiting,
-            Self::Offer | Self::NothingFound => Tone::Optional,
+            Self::Waiting | Self::Queued => Tone::Waiting,
+            Self::Offer | Self::NothingFound | Self::Off => Tone::Optional,
             Self::Running(_) => Tone::Busy,
-            Self::Failed => Tone::Attention,
+            Self::Failed | Self::Unavailable => Tone::Attention,
             Self::Done(_) => Tone::Ready,
         }
     }
@@ -465,6 +473,29 @@ pub fn problems(
     found
 }
 
+/// The rows that have something wrong, which the page starts with.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "one flag per row of the page"
+)]
+pub struct Leading {
+    pub folder: bool,
+    pub emulator: bool,
+    pub art: bool,
+    pub playtime: bool,
+}
+
+pub fn leading(problems: &[Problem]) -> Leading {
+    let has = |row: &str| problems.iter().any(|problem| problem.row == row);
+    Leading {
+        folder: has("folder"),
+        emulator: has("emulator"),
+        art: has("art"),
+        playtime: has("playtime"),
+    }
+}
+
 /// How many rows have something wrong the user has not seen yet.
 pub fn waiting(problems: &[Problem], seen: &[String]) -> usize {
     let mut rows: Vec<&str> = problems
@@ -477,13 +508,13 @@ pub fn waiting(problems: &[Problem], seen: &[String]) -> usize {
 }
 
 /// What is left of the seen problems: one that went away counts as new when
-/// it comes back. A failed download only hidden behind Core's other job has
+/// it comes back. A failed download that waits to run again has
 /// not gone away.
 pub fn still_seen(problems: &[Problem], art: ArtStatus, seen: &[String]) -> Vec<String> {
     seen.iter()
         .filter(|key| {
             problems.iter().any(|problem| problem.key == **key)
-                || (art == ArtStatus::Blocked && key.starts_with("art:"))
+                || (art == ArtStatus::Queued && key.starts_with("art:"))
         })
         .cloned()
         .collect()
@@ -795,16 +826,23 @@ mod tests {
 
     #[test]
     fn box_art_waits_for_games_and_reports_its_run() {
-        let status = |games, run, scraped| {
+        let status = |games, run, covered| {
             art_status(&ArtJob {
                 games,
                 run,
-                scraped,
+                covered,
             })
         };
         assert_eq!(status(0, ArtRun::None, 0), ArtStatus::Waiting);
         assert_eq!(status(0, ArtRun::Finished, 3), ArtStatus::Waiting);
-        assert_eq!(status(10, ArtRun::Blocked, 0), ArtStatus::Blocked);
+        assert_eq!(status(10, ArtRun::Queued, 0), ArtStatus::Queued);
+        assert_eq!(
+            status(0, ArtRun::Queued, 0),
+            ArtStatus::Queued,
+            "asked for before the first scan has found anything"
+        );
+        assert_eq!(status(10, ArtRun::Off, 4), ArtStatus::Off);
+        assert_eq!(status(10, ArtRun::Unavailable, 4), ArtStatus::Unavailable);
         assert_eq!(status(10, ArtRun::None, 0), ArtStatus::Offer);
         let running = ArtRun::Running { step: 1, steps: 4 };
         assert_eq!(status(10, running, 3), ArtStatus::Running(Some(25)));
@@ -870,7 +908,7 @@ mod tests {
         let art = |status| problems(&one, &play(&[]), status, Tone::Ready);
         let failed = art(ArtStatus::Failed);
         let seen = vec![failed[0].key.clone()];
-        let blocked = still_seen(&art(ArtStatus::Blocked), ArtStatus::Blocked, &seen);
+        let blocked = still_seen(&art(ArtStatus::Queued), ArtStatus::Queued, &seen);
         assert_eq!(waiting(&failed, &blocked), 0, "the same failure");
         let again = ArtStatus::Running(None);
         let again = still_seen(&art(again), again, &seen);

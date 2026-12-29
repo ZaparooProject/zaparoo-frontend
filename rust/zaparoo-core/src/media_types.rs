@@ -39,6 +39,9 @@ pub struct SystemInfo {
     /// `systems` requests return only positive-count systems.
     #[serde(default)]
     pub media_count: Option<u32>,
+    /// How many of them have a cover, on a request that asked.
+    #[serde(default)]
+    pub cover_count: Option<u32>,
     /// `zaparoo://...` launch URI for launch-only "virtual" systems
     /// (Core's launchables). Empty for normal indexed systems. When
     /// present, the system must be launched by running this script
@@ -1322,6 +1325,10 @@ pub struct MediaTagsUpdateResult {
 pub struct MediaIndexParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub systems: Option<Vec<String>>,
+    /// Wait for the media job that is running instead of being refused. A
+    /// running metadata update steps aside. An older Core refuses as before.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub queue: bool,
 }
 
 /// One indexed item for `media.scrape` to run over instead of whole
@@ -1353,6 +1360,9 @@ pub struct MediaScrapeParams {
     pub scope: Option<MediaScrapeScope>,
     #[serde(default)]
     pub force: bool,
+    /// Wait for the media job that is running instead of being refused.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub queue: bool,
 }
 
 /// Snapshot of Core's media database build state. Mirrors the upstream
@@ -1389,6 +1399,9 @@ pub struct IndexingStatusResponse {
     pub optimizing: bool,
     #[serde(default)]
     pub paused: bool,
+    /// Another index waits to run after this one.
+    #[serde(default)]
+    pub queued: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -1453,6 +1466,14 @@ pub struct ScrapingStatusResponse {
     pub done: bool,
     #[serde(default)]
     pub paused: bool,
+    /// The scrape waits for its turn: it has not started, or it stepped
+    /// aside for an index. `scraping` is true too.
+    #[serde(default)]
+    pub queued: bool,
+    /// `unavailable` when the source could not be reached or had nothing to
+    /// give, as opposed to having nothing for these games.
+    #[serde(default)]
+    pub error_category: String,
 }
 
 /// Currently-active media as reported by `media`. Also accepts the
@@ -1867,6 +1888,18 @@ pub struct SettingsResult {
 pub struct AuthStatusResult {
     #[serde(default)]
     pub linked: bool,
+    /// Set when the request named `ScreenScraper`.
+    #[serde(default)]
+    pub screenscraper: Option<ScreenScraperStatus>,
+}
+
+/// What `settings.auth.status` says about `ScreenScraper` beside `linked`.
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ScreenScraperStatus {
+    /// This build of Core may use `ScreenScraper` at all.
+    #[serde(default)]
+    pub dev_credentials: bool,
 }
 
 /// `online.status`: whether this device is linked to an Online account and
@@ -2404,6 +2437,10 @@ pub struct SystemsParams {
     pub tags: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub all: Option<bool>,
+    /// Count each system's media with a cover too. Core reads the whole
+    /// library for it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub covers: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -2719,6 +2756,7 @@ mod tests {
             serde_json::to_value(SystemsParams {
                 tags: vec!["user:favorite".into()],
                 all: Some(true),
+                covers: false,
             })
             .expect("serialize"),
             serde_json::json!({"tags": ["user:favorite"], "all": true}),
@@ -4007,6 +4045,7 @@ mod tests {
     fn media_index_params_serialises_systems_when_set() {
         let params = MediaIndexParams {
             systems: Some(vec!["SNES".into(), "NES".into()]),
+            queue: false,
         };
         let json = serde_json::to_value(&params).expect("serialise");
         let object = json.as_object().expect("object");
@@ -4076,6 +4115,7 @@ mod tests {
             systems: vec!["SNES".into()],
             scope: None,
             force: true,
+            queue: true,
         };
         let json = serde_json::to_value(&params).expect("serialise");
         let object = json.as_object().expect("object");

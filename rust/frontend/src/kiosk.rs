@@ -106,7 +106,7 @@ pub(crate) fn retain(kiosk: Kiosk, entries: &mut Vec<crate::MenuEntry>) {
 /// The area a screen belongs to, where the lock can close it.
 fn screen_area(screen: Screen) -> Option<Area> {
     Some(match screen {
-        Screen::Settings => Area::Settings,
+        Screen::Settings | Screen::FirstStart => Area::Settings,
         Screen::About => Area::About,
         Screen::Credits => Area::Credits,
         Screen::Rename => Area::Rename,

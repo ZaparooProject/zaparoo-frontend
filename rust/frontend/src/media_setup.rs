@@ -541,7 +541,7 @@ pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
         actions::ACCEPT => accept(ctx, app),
         actions::CANCEL => {
             close(ctx, app);
-            crate::router::return_to_menu(ctx, app, zaparoo_app::options_menu::Opens::Setup);
+            crate::cover_sources::form_closed(ctx, app);
         }
         _ => {}
     }
@@ -653,8 +653,13 @@ fn leave_picker(ctx: &Ctx, app: &App) {
 
 /// The systems Core is given for the panel's scope; empty means all.
 fn scope_systems(shared: &Shared) -> Vec<String> {
+    systems_of(shared, &shared.setup.scope)
+}
+
+/// The systems a scope names; empty means all.
+pub(crate) fn systems_of(shared: &Shared, scope: &rules::Scope) -> Vec<String> {
     let catalog = zaparoo_app::systems::indexable_ids;
-    rules::resolved_systems(&shared.setup.scope, &|category| {
+    rules::resolved_systems(scope, &|category| {
         catalog(&crate::systems::catalog_systems(&shared.systems), category)
     })
 }
@@ -662,7 +667,7 @@ fn scope_systems(shared: &Shared) -> Vec<String> {
 /// The scope Core is given for a game; None for a job over systems. An
 /// error when the game cannot be asked for on its own, which must not
 /// widen into its system or the whole library.
-fn scrape_scope(
+pub(crate) fn scrape_scope(
     game: Option<&rules::GameTarget>,
     core_version: &str,
 ) -> Result<Option<MediaScrapeScope>, ()> {
@@ -689,6 +694,7 @@ fn scrape_scope(
 /// Start the job over the chosen scope and close the panel.
 fn start(ctx: &Ctx, app: &App) {
     crate::router::forget_menu_return(ctx);
+    lock(&ctx.shared).covers.form = false;
     let (kind, scoped, systems, scraper, rescrape, covered, game, core_version) = {
         let shared = lock(&ctx.shared);
         let systems = scope_systems(&shared);
@@ -731,6 +737,7 @@ fn start(ctx: &Ctx, app: &App) {
             let weak = app.as_weak();
             let params = MediaIndexParams {
                 systems: (!systems.is_empty()).then_some(systems),
+                queue: true,
             };
             let ctx2 = ctx.clone();
             let wait = crate::cue::begin(ctx, app, crate::AppCue::Starting, "", "");
@@ -779,6 +786,7 @@ fn start(ctx: &Ctx, app: &App) {
                 systems: if scope.is_some() { Vec::new() } else { systems },
                 scope,
                 force: rescrape,
+                queue: true,
             };
             let ctx2 = ctx.clone();
             let wait = crate::cue::begin(ctx, app, crate::AppCue::Starting, "", "");

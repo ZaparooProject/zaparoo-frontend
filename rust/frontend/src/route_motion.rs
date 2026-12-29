@@ -2638,10 +2638,12 @@ fn manage_and_write_to_token_are_pages_that_back_returns_from() {
     settle(&window);
     focus_context_row(&app, "scrape_game");
     crate::router::handle_action(&ctx, &app, "accept");
+    advance(zaparoo_app::input::PRESS_FEEDBACK_MS);
     settle(&window);
+    crate::cover_sources::landed_for_test(&ctx, &app, cover_sources_found());
     assert!(!overlays.get_context_open() && !crate::context_page::showing(&ctx));
     assert_eq!(overlays.get_context_page(), crate::ContextPage::Root);
-    assert!(app.global::<crate::SetupModalView>().get_open());
+    assert!(overlays.get_list_open());
 }
 
 #[test]
@@ -9894,40 +9896,91 @@ fn hub_and_flat_list_logos_follow_the_logo_style_and_region_settings() {
 }
 
 #[test]
-fn update_metadata_opens_the_setup_panel_on_the_menus_scope() {
+fn update_metadata_offers_covers_for_the_menus_scope() {
     use zaparoo_app::media_setup::{Kind, Scope};
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
-    let (app, _window) = boot();
+    let (app, window) = boot();
     let (_runtime, ctx) = offline_ctx();
+    let overlays = app.global::<crate::Overlays>();
     {
         let mut shared = crate::router::lock(&ctx.shared);
         shared.systems = navigation_catalog();
         shared.categories = vec!["Console".into()];
     }
-    let opened = |ctx: &crate::router::Ctx| {
-        let shared = crate::router::lock(&ctx.shared);
-        (
-            shared.setup.open,
-            shared.setup.kind,
-            shared.setup.scope.clone(),
-            shared.setup.rescrape,
-        )
+    let rows = || -> Vec<String> {
+        overlays
+            .get_list_entries()
+            .iter()
+            .map(|row| row.id.to_string())
+            .collect()
     };
-    crate::router::open_scrape_setup(&ctx, &app, Scope::System("System08".into()));
+    let press = |action: &str| {
+        crate::router::handle_action(&ctx, &app, action);
+        advance(zaparoo_app::input::PRESS_FEEDBACK_MS);
+        settle(&window);
+    };
+    crate::router::open_covers(&ctx, &app, Scope::System("System08".into()));
+    crate::cover_sources::landed_for_test(&ctx, &app, cover_sources_found());
+    assert!(overlays.get_list_open());
+    assert_eq!(overlays.get_list_title(), "title:covers_for");
+    assert_eq!(rows(), ["get:libretro-thumbnails", "other", "more"]);
+
+    // The page of sources, and back.
+    overlays.set_list_index(1);
+    press("accept");
     assert_eq!(
-        opened(&ctx),
-        (true, Kind::Scrape, Scope::System("System08".into()), false)
+        rows(),
+        ["get:libretro-thumbnails", "get:screenscraper", "all"]
     );
-    crate::media_setup::close(&ctx, &app);
-    crate::router::scrape_category(&ctx, &app, "Console");
-    assert_eq!(
-        opened(&ctx),
-        (true, Kind::Scrape, Scope::Category("Console".into()), false)
+    overlays.set_list_index(2);
+    press("accept");
+    assert_eq!(rows().len(), 3, "with the one not suggested by name");
+    press("cancel");
+    press("cancel");
+    assert_eq!(rows(), ["get:libretro-thumbnails", "other", "more"]);
+
+    // The form with every choice keeps the scope, and Back returns.
+    overlays.set_list_index(2);
+    press("accept");
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        assert!(shared.setup.open);
+        assert_eq!(shared.setup.kind, Kind::Scrape);
+        assert_eq!(shared.setup.scope, Scope::System("System08".into()));
+    }
+    assert!(!overlays.get_list_open());
+    press("cancel");
+    assert!(!crate::router::lock(&ctx.shared).setup.open);
+    assert!(
+        overlays.get_list_open(),
+        "the panel is what is under the form"
     );
-    crate::media_setup::close(&ctx, &app);
+    press("cancel");
+    assert!(!overlays.get_list_open());
+
     // A category with nothing to scrape opens nothing.
+    let asked = crate::router::lock(&ctx.shared).covers.clone_seq();
     crate::router::scrape_category(&ctx, &app, "Empty");
-    assert!(!opened(&ctx).0);
+    assert_eq!(crate::router::lock(&ctx.shared).covers.clone_seq(), asked);
+}
+
+/// Two sources by name, one of them needing an account, and one more.
+fn cover_sources_found() -> crate::cover_sources::Found {
+    use zaparoo_app::cover_sources::{Account, Source};
+    let source = |id: &str, account| Source {
+        id: id.into(),
+        name: id.into(),
+        systems: Vec::new(),
+        account,
+    };
+    crate::cover_sources::Found {
+        sources: vec![
+            source("gamelist.xml", Account::NotNeeded),
+            source("libretro-thumbnails", Account::NotNeeded),
+            source("screenscraper", Account::Needed),
+        ],
+        missing: None,
+    }
 }
 
 #[test]
@@ -9937,7 +9990,7 @@ fn back_from_what_an_options_row_opened_returns_to_the_menu_on_its_row() {
     let (_runtime, ctx) = offline_ctx();
     seat_visibility_list(&ctx, &app, GamesMode::Browse);
     let overlays = app.global::<crate::Overlays>();
-    let setup_open = |ctx: &crate::router::Ctx| crate::router::lock(&ctx.shared).setup.open;
+    let covers_open = || overlays.get_list_open();
     let open_manage_row = |id: &str| {
         crate::router::handle_action(&ctx, &app, "context_menu");
         focus_context_row(&app, "manage_game");
@@ -9952,10 +10005,15 @@ fn back_from_what_an_options_row_opened_returns_to_the_menu_on_its_row() {
 
     // Update metadata, then Back: the Manage page again, on that row.
     open_manage_row("scrape_game");
-    assert!(setup_open(&ctx));
+    assert!(
+        overlays.get_context_open(),
+        "it stays until Core has said what there is"
+    );
+    crate::cover_sources::landed_for_test(&ctx, &app, cover_sources_found());
+    assert!(covers_open());
     assert!(!overlays.get_context_open());
     crate::router::handle_action(&ctx, &app, "cancel");
-    assert!(!setup_open(&ctx));
+    assert!(!covers_open());
     assert!(overlays.get_context_open(), "the menu comes back");
     assert_eq!(
         overlays.get_context_page(),
@@ -9972,9 +10030,10 @@ fn back_from_what_an_options_row_opened_returns_to_the_menu_on_its_row() {
 
     // Once it has finished, Back from anything later is the screen's own.
     open_manage_row("scrape_game");
+    crate::cover_sources::landed_for_test(&ctx, &app, cover_sources_found());
     crate::router::forget_menu_return(&ctx);
     crate::router::handle_action(&ctx, &app, "cancel");
-    assert!(!setup_open(&ctx));
+    assert!(!covers_open());
     assert!(
         !overlays.get_context_open(),
         "a finished action ends on the screen"
@@ -10030,7 +10089,12 @@ fn a_scoped_metadata_run_never_widens_and_needs_a_source_that_covers_it() {
         shared.systems = navigation_catalog();
         shared.categories = vec!["Console".into()];
     }
-    crate::router::open_scrape_setup(&ctx, &app, Scope::System("System08".into()));
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        Scope::System("System08".into()),
+    );
     {
         let mut shared = crate::router::lock(&ctx.shared);
         shared.setup.scrapers = vec![zaparoo_core::media_types::ScraperInfo {
@@ -10054,7 +10118,12 @@ fn a_scoped_metadata_run_never_widens_and_needs_a_source_that_covers_it() {
         shared.systems = navigation_catalog();
         shared.categories = vec!["Console".into()];
     }
-    crate::router::open_scrape_setup(&ctx, &app, Scope::Category("Console".into()));
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        Scope::Category("Console".into()),
+    );
     crate::router::lock(&ctx.shared).systems.clear();
     focus_start(&ctx);
     crate::media_setup::handle_action(&ctx, &app, "accept");
@@ -10084,7 +10153,12 @@ fn the_systems_page_checks_systems_and_back_keeps_them() {
 
     // The form's own system starts checked and leads the list: All
     // systems, the category, the Selected heading, then System 08.
-    crate::router::open_scrape_setup(&ctx, &app, Scope::System("System08".into()));
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        Scope::System("System08".into()),
+    );
     open_systems_page();
     assert_eq!(page(&ctx), Some(FormRow::Systems));
     assert_eq!(crate::router::lock(&ctx.shared).setup.picker_index, 3);
@@ -10158,7 +10232,12 @@ fn a_game_stays_on_offer_and_never_widens_to_its_system() {
     };
 
     // The game leads the Systems page, and the page opens on it.
-    crate::router::open_scrape_setup(&ctx, &app, game.clone());
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        game.clone(),
+    );
     open_systems_page();
     assert_eq!(crate::router::lock(&ctx.shared).setup.picker_index, 0);
     let first = app
@@ -10203,9 +10282,10 @@ fn a_game_is_not_sent_to_a_core_that_would_ignore_its_scope() {
         // Below the floor: it reads the request as every system.
         shared.core_version = "2.17.2".into();
     }
-    crate::router::open_scrape_setup(
+    crate::media_setup::open(
         &ctx,
         &app,
+        zaparoo_app::media_setup::Kind::Scrape,
         Scope::Game(GameTarget {
             media_id: Some(7),
             system: "System08".into(),
@@ -10706,13 +10786,23 @@ fn a_scraper_list_answer_reaches_only_the_form_that_asked() {
     let seq = |ctx: &crate::router::Ctx| crate::router::lock(&ctx.shared).setup.sources_seq;
     let listed = |ctx: &crate::router::Ctx| crate::router::lock(&ctx.shared).setup.scrapers.len();
 
-    crate::router::open_scrape_setup(&ctx, &app, Scope::All);
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        Scope::All,
+    );
     let first = seq(&ctx);
     crate::media_setup::close(&ctx, &app);
     crate::media_setup::scrapers_answered(&ctx, &app, first, answer());
     assert_eq!(listed(&ctx), 0, "a closed form takes no answer");
 
-    crate::router::open_scrape_setup(&ctx, &app, Scope::All);
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        Scope::All,
+    );
     let second = seq(&ctx);
     crate::media_setup::scrapers_answered(&ctx, &app, first, answer());
     assert_eq!(listed(&ctx), 0);
@@ -10733,7 +10823,12 @@ fn a_scraper_list_answer_reaches_only_the_form_that_asked() {
     advance(CUE_HOLD_MS);
     assert_eq!(listed(&ctx), 0);
 
-    crate::router::open_scrape_setup(&ctx, &app, Scope::All);
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        Scope::All,
+    );
     let third = seq(&ctx);
     crate::media_setup::scrapers_answered(&ctx, &app, third, answer());
     assert_eq!(listed(&ctx), 1);
@@ -16321,7 +16416,7 @@ fn accept_row(ctx: &crate::router::Ctx, app: &App, id: &str) {
 }
 
 /// A host with folders to give opens a first start on the setup page, once
-/// it has said it holds none, and the page's last row leaves for the Hub.
+/// it has said it holds none, and skipping it leaves for the Hub.
 #[test]
 fn a_device_without_folders_starts_on_the_setup_page() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
@@ -16338,7 +16433,6 @@ fn a_device_without_folders_starts_on_the_setup_page() {
         }
     }
     let shell = app.global::<Shell>();
-    let view = app.global::<crate::SettingsView>();
     let overlays = app.global::<crate::Overlays>();
     ctx.folders.configure(std::sync::Arc::new(|| true));
     crate::router::open_first_run(&ctx, &app);
@@ -16350,12 +16444,13 @@ fn a_device_without_folders_starts_on_the_setup_page() {
     ctx.folders.set_folders(vec![]);
     crate::router::open_first_run(&ctx, &app);
     settle(&window);
-    assert_eq!(shell.get_active_screen(), Screen::Settings);
-    assert_eq!(view.get_page(), SettingsPage::DeviceSetup);
+    assert_eq!(shell.get_active_screen(), Screen::FirstStart);
     assert!(!overlays.get_dialog_open());
     assert!(crate::router::lock(&ctx.shared).first_run_shown);
 
-    accept_row(&ctx, &app, "setupDone");
+    // Skip for now.
+    crate::router::handle_action(&ctx, &app, "right");
+    crate::router::handle_action(&ctx, &app, "accept");
     settle(&window);
     assert_eq!(shell.get_active_screen(), Screen::Hub);
 }

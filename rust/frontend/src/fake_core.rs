@@ -44,11 +44,23 @@ pub(crate) fn run_events() {
 }
 
 #[derive(Default)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "independent things a test sets"
+)]
 struct State {
     indexing: bool,
     runs: u32,
     lose_next: bool,
     outbox: Vec<Value>,
+    /// It lets a request wait for the job that is running.
+    queues: bool,
+    index_waits: bool,
+    /// The source being fetched from, or that waits to be.
+    scrape: Option<String>,
+    signed_in: bool,
+    /// What it was asked to do, in order.
+    asked: Vec<String>,
 }
 
 #[derive(Clone)]
@@ -85,6 +97,31 @@ impl FakeCore {
         let mut state = self.0.lock().unwrap();
         state.indexing = false;
         state.outbox.push(notice(false));
+        if std::mem::take(&mut state.index_waits) {
+            state.runs += 1;
+            state.indexing = true;
+            state.outbox.push(notice(true));
+        } else if let Some(source) = state.scrape.clone() {
+            state.outbox.push(scraping(&source, true, false));
+        }
+    }
+
+    /// One that queues, and sources that need a login.
+    pub(crate) fn queueing(self) -> Self {
+        self.0.lock().unwrap().queues = true;
+        self
+    }
+
+    /// The covers are in.
+    pub(crate) fn finish_covers(&self) {
+        let mut state = self.0.lock().unwrap();
+        if let Some(source) = state.scrape.take() {
+            state.outbox.push(scraping(&source, false, false));
+        }
+    }
+
+    pub(crate) fn asked(&self) -> Vec<String> {
+        self.0.lock().unwrap().asked.clone()
     }
 
     /// Take the next request to index, start, and drop the link unanswered.
@@ -113,8 +150,10 @@ impl FakeCore {
                 Ok(_) => return,
             };
             let request: Value = serde_json::from_str(&text).unwrap();
-            let Some(mut answer) = self.answer(request["method"].as_str().unwrap_or_default())
-            else {
+            let Some(mut answer) = self.answer(
+                request["method"].as_str().unwrap_or_default(),
+                &request["params"],
+            ) else {
                 return;
             };
             answer["jsonrpc"] = "2.0".into();
@@ -124,7 +163,7 @@ impl FakeCore {
     }
 
     /// `None` drops the link.
-    fn answer(&self, method: &str) -> Option<Value> {
+    fn answer(&self, method: &str, params: &Value) -> Option<Value> {
         let mut state = self.0.lock().unwrap();
         Some(match method {
             "media" => json!({"result": {"database": database(state.indexing), "active": []}}),
@@ -132,10 +171,54 @@ impl FakeCore {
                 "scraperId": "", "systemId": "", "processed": 0, "total": 0,
                 "matched": 0, "skipped": 0, "scraping": false, "done": false,
             }}),
+            "scrapers" => json!({"result": {"scrapers": [
+                {"id": "gamelist.xml", "name": "ES gamelist.xml", "supportedSystems": []},
+                {"id": "libretro-thumbnails", "name": "Libretro", "supportedSystems": []},
+                {"id": "screenscraper", "name": "ScreenScraper", "supportedSystems": []},
+            ]}}),
+            "settings.auth.status" => json!({"result": {
+                "linked": state.signed_in, "screenscraper": {"devCredentials": true},
+            }}),
+            "settings.auth.login" if params["password"] == "right" => {
+                state.signed_in = true;
+                state.asked.push(format!(
+                    "login {} {}",
+                    params["provider"].as_str().unwrap(),
+                    params["username"].as_str().unwrap()
+                ));
+                json!({"result": {"provider": params["provider"], "username": params["username"]}})
+            }
+            "settings.auth.login" => json!({"error": {
+                "code": 1, "message": "refused", "data": {"category": "invalid_params"},
+            }}),
+            "systems" if params["covers"] == true => json!({"result": {"systems": [
+                {"id": "NES", "name": "NES", "mediaCount": 10, "coverCount": 7},
+            ]}}),
+            "media.scrape" => {
+                let source = params["scraperId"].as_str().unwrap().to_string();
+                state.asked.push(format!("scrape {source}"));
+                state.scrape = Some(source.clone());
+                let waits = state.indexing;
+                state.outbox.push(scraping(&source, true, waits));
+                json!({"result": {"queued": waits}})
+            }
+            "media.scrape.cancel" => {
+                let source = params["scraperId"].as_str().unwrap_or("all").to_string();
+                state.asked.push(format!("cancel {source}"));
+                state.scrape = None;
+                state.outbox.push(scraping(&source, false, false));
+                json!({"result": {"message": "scraping cancelled"}})
+            }
+            "media.generate" if state.indexing && state.queues && params["queue"] == true => {
+                state.asked.push("index".into());
+                state.index_waits = true;
+                json!({"result": {"queued": true}})
+            }
             "media.generate" if state.indexing => json!({"error": {
                 "code": 1, "message": "indexing", "data": {"category": "busy"},
             }}),
             "media.generate" => {
+                state.asked.push("index".into());
                 state.runs += 1;
                 state.indexing = true;
                 if std::mem::take(&mut state.lose_next) {
@@ -158,4 +241,12 @@ fn database(indexing: bool) -> Value {
 
 fn notice(indexing: bool) -> Value {
     json!({"jsonrpc": "2.0", "method": "media.indexing", "params": database(indexing)})
+}
+
+fn scraping(source: &str, running: bool, queued: bool) -> Value {
+    json!({"jsonrpc": "2.0", "method": "media.scraping", "params": {
+        "scraperId": source, "systemId": "", "processed": 0, "total": 0,
+        "matched": 0, "skipped": 0, "scraping": running, "done": !running,
+        "paused": false, "queued": queued,
+    }})
 }

@@ -244,16 +244,22 @@ crate still owns all UI, navigation and input semantics.
   the same guarded request as the rows. Configuration and status live with
   the window, so a host configures them again for every new window.
 - A host with a folder picker gets **Set up Zaparoo**, a tile of its own in
-  Settings, for the folders, emulators, box art, playtime access and home
-  screen of a device whose platform grants each one. The tile's badge
-  counts what is newly wrong there until the page is opened. A start with
-  no folder and no games from one opens on it instead of the index prompt,
-  once the host has said through `folder_list` what it holds. `folder_list`
+  Settings, for the folders, emulators, covers, playtime access and home
+  screen of a device whose platform grants each one. What is wrong leads
+  the page, in the order it had when it opened, and the tile's badge
+  counts what is newly wrong there until then. A start with no folder and
+  no games from one opens on the first start instead of the index prompt
+  (`first_start.rs`, `Screen.first-start`): a welcome that asks for the
+  folder, then a page to leave from at once with the same choices as rows.
+  It waits until the host has said through `folder_list` what it holds, and
+  the Hub stays the saved screen under it. `folder_list`
   gives each folder's name, whether it opens right now (a card may be out)
   and a number of the host's choosing; `configure_folder_removal` gets that
-  number back. A saved or removed folder starts one index run by itself, or
-  once Core is free, reachable and the device unlocked; that it is owed is
-  saved, so a restart does not forget it. A folder chosen again takes the
+  number back. A saved or removed folder asks Core for one index run by
+  itself, once Core is reachable and the device unlocked, and, unless covers
+  are off, for the covers of what it brings. Both are asked for with `queue`,
+  so Core runs them in that order behind whatever it is doing; that they are
+  owed is saved, so a restart does not forget them. A folder chosen again takes the
   old one's place. `configure_home_screen` and
   `home_screen_status` offer the platform's home app role the same way as
   playtime access. Emulators come from Core's launcher list: one with a
@@ -261,6 +267,17 @@ crate still owns all UI, navigation and input semantics.
   nothing available to play them is offered the closest one, unless that one
   is there and only has to be set up. The rules are
   `zaparoo_app::device_setup`; `device_setup.rs` fills the rows.
+- Update metadata, on Settings > Library, in the system, category and game
+  menus and on the setup page's Covers row, opens the covers panel
+  (`cover_sources.rs`, rules in `zaparoo_app::cover_sources`): the likely
+  source first, other sources a page further, and `media_setup`'s form with
+  every choice behind "More options". A source that needs an account signs
+  in on the way, on the RetroAchievements login screen (`ra_login.rs`), with
+  Core checking and keeping the login.
+- Games and covers show while Core is still working. The store refetches its
+  lists during an index, and the frontend asks again for covers it was told
+  a game does not have during a metadata run, both paced by
+  `zaparoo_core::store::Paced`: two seconds in, then half as often each time.
 - `Input::configure_image_picker` registers the host's own image picker
   for Change tile icon… on a Hub tile, which opens the same file browser
   on every build: a hosted one lists the built-in icons and system logos
