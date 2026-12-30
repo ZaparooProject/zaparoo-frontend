@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zaparoo Frontend Zaparoo Frontend v2.3.0 RU\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 05:55+0000\n"
-"PO-Revision-Date: 2026-11-29 00:00+0000\n"
+"POT-Creation-Date: 2026-12-30 03:41+0000\n"
+"PO-Revision-Date: 2026-12-30 07:55+0000\n"
 "Last-Translator: laaruk\n"
 "Language-Team: Russian\n"
 "Language: ru\n"
@@ -21,7 +21,7 @@ msgstr ""
 msgid "Version and license"
 msgstr "Версия и лицензия"
 
-#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3830
+#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3833
 msgid "Zaparoo Frontend"
 msgstr "Zaparoo Frontend"
 
@@ -75,265 +75,280 @@ msgstr ""
 msgid "Full license texts in Settings > About > Credits."
 msgstr "Полные тексты лицензий: Настройки > О программе > Авторы."
 
-#: rust/frontend/ui/app.slint:609 rust/frontend/ui/app.slint:621
-#: rust/frontend/ui/app.slint:3346 rust/frontend/ui/setup.slint:108
+#: rust/frontend/ui/app.slint:612 rust/frontend/ui/app.slint:624
+#: rust/frontend/ui/app.slint:612 rust/frontend/ui/app.slint:624 rust/frontend/ui/app.slint:3349
+#: rust/frontend/ui/app.slint:612 rust/frontend/ui/app.slint:624 rust/frontend/ui/app.slint:3349 rust/frontend/ui/setup.slint:108
 msgid "{} · {}"
 msgstr "{} · {}"
 
-#: rust/frontend/ui/app.slint:1440
+#: rust/frontend/ui/app.slint:1443
 msgid "Updating the media database"
 msgstr "Обновление медиабазы"
 
-#: rust/frontend/ui/app.slint:1440
+#: rust/frontend/ui/app.slint:1443
 msgid "No games found yet"
 msgstr "Игры пока не найдены"
 
-#: rust/frontend/ui/app.slint:1442
+#: rust/frontend/ui/app.slint:1445
 msgid "Your games appear here as Core finds them."
 msgstr "Игры появятся здесь, когда Core их обнаружит."
 
-#: rust/frontend/ui/app.slint:1443
+#: rust/frontend/ui/app.slint:1446
 msgid "Update media database in Settings > Library."
 msgstr "Обновите медиабазу в Настройках > Библиотека."
 
-#: rust/frontend/ui/app.slint:1464 rust/frontend/ui/app.slint:3320
-#: rust/frontend/ui/app.slint:3867
+#: rust/frontend/ui/app.slint:1467 rust/frontend/ui/app.slint:3323
+#: rust/frontend/ui/app.slint:1467 rust/frontend/ui/app.slint:3323 rust/frontend/ui/app.slint:3870
+#: rust/frontend/ui/app.slint:1467 rust/frontend/ui/app.slint:3323 rust/frontend/ui/app.slint:3870
 msgid "Top played"
 msgstr "Самые популярные"
 
-#: rust/frontend/ui/app.slint:1473
+#: rust/frontend/ui/app.slint:1476
 msgid "{} systems"
 msgstr "{} систем"
 
-#: rust/frontend/ui/app.slint:1669 rust/frontend/ui/info_line.slint:46
+#: rust/frontend/ui/app.slint:1672 rust/frontend/ui/info_line.slint:46
+#: rust/frontend/ui/app.slint:1672 rust/frontend/ui/info_line.slint:46
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} игра"
 msgstr[1] "{n} игры"
 msgstr[2] "{n} игр"
 
-#: rust/frontend/ui/app.slint:1672 rust/frontend/ui/browse_list.slint:49
+#: rust/frontend/ui/app.slint:1675 rust/frontend/ui/browse_list.slint:49
+#: rust/frontend/ui/app.slint:1675 rust/frontend/ui/browse_list.slint:49
 msgid "Hidden"
 msgstr "Скрыто"
 
-#: rust/frontend/ui/app.slint:1709 rust/frontend/ui/app.slint:3626
+#: rust/frontend/ui/app.slint:1712 rust/frontend/ui/app.slint:3629
 msgid "Nothing played yet"
 msgstr "Вы ещё не запускали игры"
 
-#: rust/frontend/ui/app.slint:1710
+#: rust/frontend/ui/app.slint:1713
 msgid "No systems in this category"
 msgstr "В этой категории нет систем"
 
-#: rust/frontend/ui/app.slint:1730 rust/frontend/ui/labels.slint:507
+#: rust/frontend/ui/app.slint:1733 rust/frontend/ui/labels.slint:507
 msgid "Saving…"
 msgstr "Сохранение…"
 
-#: rust/frontend/ui/app.slint:1739 rust/frontend/ui/chrome.slint:191
-#: rust/frontend/ui/chrome.slint:553 rust/frontend/ui/chrome.slint:909
-#: rust/frontend/ui/settings.slint:121 rust/frontend/ui/settings.slint:1044
+#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/chrome.slint:191
+#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:582
+#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:582 rust/frontend/ui/chrome.slint:952
+#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:582 rust/frontend/ui/chrome.slint:952 rust/frontend/ui/settings.slint:121
+#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:582 rust/frontend/ui/chrome.slint:952 rust/frontend/ui/settings.slint:121 rust/frontend/ui/settings.slint:1044
 msgid "{}%"
 msgstr "{}%"
 
-#: rust/frontend/ui/app.slint:1850
+#: rust/frontend/ui/app.slint:1853
 msgid "{n}s left"
 msgid_plural "{n}s left"
 msgstr[0] "Осталось {n} с"
 msgstr[1] "Осталось {n} с"
 msgstr[2] "Осталось {n} с"
 
-#: rust/frontend/ui/app.slint:1946 rust/frontend/ui/labels.slint:407
+#: rust/frontend/ui/app.slint:1949 rust/frontend/ui/labels.slint:407
 msgid "Go to…"
 msgstr "Перейти…"
 
 #. The status line in place of the grid, with the wait cue's hourglass.
-#: rust/frontend/ui/app.slint:1948
+#: rust/frontend/ui/app.slint:1951
 msgid "Loading sections…"
 msgstr "Загрузка разделов…"
 
-#: rust/frontend/ui/app.slint:1949
+#: rust/frontend/ui/app.slint:1952
 msgid "Failed to load sections"
 msgstr "Не удалось загрузить разделы"
 
-#: rust/frontend/ui/app.slint:1949
+#: rust/frontend/ui/app.slint:1952
 msgid "No sections"
 msgstr "Разделов нет"
 
-#: rust/frontend/ui/app.slint:2062
+#: rust/frontend/ui/app.slint:2065
 msgid "Could not write to this token"
 msgstr "Не удалось записать данные на эту метку"
 
-#: rust/frontend/ui/app.slint:2063
+#: rust/frontend/ui/app.slint:2066
 msgid "Hold a token on the reader"
 msgstr "Поднесите метку к считывателю"
 
-#: rust/frontend/ui/app.slint:2087 rust/frontend/ui/app.slint:4190
-#: rust/frontend/ui/app.slint:4623 rust/frontend/ui/app.slint:4649
-#: rust/frontend/ui/app.slint:4885 rust/frontend/ui/app.slint:4897
-#: rust/frontend/ui/setup.slint:366
+#: rust/frontend/ui/app.slint:2090 rust/frontend/ui/app.slint:4193
+#: rust/frontend/ui/app.slint:2090 rust/frontend/ui/app.slint:4193 rust/frontend/ui/app.slint:4626
+#: rust/frontend/ui/app.slint:2090 rust/frontend/ui/app.slint:4193 rust/frontend/ui/app.slint:4626 rust/frontend/ui/app.slint:4652
+#: rust/frontend/ui/app.slint:2090 rust/frontend/ui/app.slint:4193 rust/frontend/ui/app.slint:4626 rust/frontend/ui/app.slint:4652 rust/frontend/ui/app.slint:4888
+#: rust/frontend/ui/app.slint:2090 rust/frontend/ui/app.slint:4193 rust/frontend/ui/app.slint:4626 rust/frontend/ui/app.slint:4652 rust/frontend/ui/app.slint:4888 rust/frontend/ui/app.slint:4900
+#: rust/frontend/ui/app.slint:2090 rust/frontend/ui/app.slint:4193 rust/frontend/ui/app.slint:4626 rust/frontend/ui/app.slint:4652 rust/frontend/ui/app.slint:4888 rust/frontend/ui/app.slint:4900 rust/frontend/ui/setup.slint:366
 msgid "Retry"
 msgstr "Повторить"
 
-#: rust/frontend/ui/app.slint:2088 rust/frontend/ui/app.slint:4860
+#: rust/frontend/ui/app.slint:2091 rust/frontend/ui/app.slint:4863
 msgid "Skip"
 msgstr "Пропустить"
 
-#: rust/frontend/ui/app.slint:2089 rust/frontend/ui/app.slint:2925
-#: rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4116
-#: rust/frontend/ui/app.slint:4266 rust/frontend/ui/app.slint:4337
-#: rust/frontend/ui/app.slint:4355 rust/frontend/ui/app.slint:4409
-#: rust/frontend/ui/app.slint:4425 rust/frontend/ui/app.slint:4570
-#: rust/frontend/ui/app.slint:4908 rust/frontend/ui/settings.slint:642
+#: rust/frontend/ui/app.slint:2092 rust/frontend/ui/app.slint:2928
+#: rust/frontend/ui/app.slint:2092 rust/frontend/ui/app.slint:2928 rust/frontend/ui/app.slint:3980
+#: rust/frontend/ui/app.slint:2092 rust/frontend/ui/app.slint:2928 rust/frontend/ui/app.slint:3980 rust/frontend/ui/app.slint:4119
+#: rust/frontend/ui/app.slint:2092 rust/frontend/ui/app.slint:2928 rust/frontend/ui/app.slint:3980 rust/frontend/ui/app.slint:4119 rust/frontend/ui/app.slint:4269
+#: rust/frontend/ui/app.slint:2092 rust/frontend/ui/app.slint:2928 rust/frontend/ui/app.slint:3980 rust/frontend/ui/app.slint:4119 rust/frontend/ui/app.slint:4269 rust/frontend/ui/app.slint:4340
+#: rust/frontend/ui/app.slint:2092 rust/frontend/ui/app.slint:2928 rust/frontend/ui/app.slint:3980 rust/frontend/ui/app.slint:4119 rust/frontend/ui/app.slint:4269 rust/frontend/ui/app.slint:4340 rust/frontend/ui/app.slint:4358
+#: rust/frontend/ui/app.slint:2092 rust/frontend/ui/app.slint:2928 rust/frontend/ui/app.slint:3980 rust/frontend/ui/app.slint:4119 rust/frontend/ui/app.slint:4269 rust/frontend/ui/app.slint:4340 rust/frontend/ui/app.slint:4358 rust/frontend/ui/app.slint:4412
+#: rust/frontend/ui/app.slint:2092 rust/frontend/ui/app.slint:2928 rust/frontend/ui/app.slint:3980 rust/frontend/ui/app.slint:4119 rust/frontend/ui/app.slint:4269 rust/frontend/ui/app.slint:4340 rust/frontend/ui/app.slint:4358 rust/frontend/ui/app.slint:4412 rust/frontend/ui/app.slint:4428
+#: rust/frontend/ui/app.slint:2092 rust/frontend/ui/app.slint:2928 rust/frontend/ui/app.slint:3980 rust/frontend/ui/app.slint:4119 rust/frontend/ui/app.slint:4269 rust/frontend/ui/app.slint:4340 rust/frontend/ui/app.slint:4358 rust/frontend/ui/app.slint:4412 rust/frontend/ui/app.slint:4428 rust/frontend/ui/app.slint:4573
+#: rust/frontend/ui/app.slint:2092 rust/frontend/ui/app.slint:2928 rust/frontend/ui/app.slint:3980 rust/frontend/ui/app.slint:4119 rust/frontend/ui/app.slint:4269 rust/frontend/ui/app.slint:4340 rust/frontend/ui/app.slint:4358 rust/frontend/ui/app.slint:4412 rust/frontend/ui/app.slint:4428 rust/frontend/ui/app.slint:4573 rust/frontend/ui/app.slint:4911
+#: rust/frontend/ui/app.slint:2092 rust/frontend/ui/app.slint:2928 rust/frontend/ui/app.slint:3980 rust/frontend/ui/app.slint:4119 rust/frontend/ui/app.slint:4269 rust/frontend/ui/app.slint:4340 rust/frontend/ui/app.slint:4358 rust/frontend/ui/app.slint:4412 rust/frontend/ui/app.slint:4428 rust/frontend/ui/app.slint:4573 rust/frontend/ui/app.slint:4911 rust/frontend/ui/settings.slint:642
 msgid "Cancel"
 msgstr "Отмена"
 
-#: rust/frontend/ui/app.slint:2123
+#: rust/frontend/ui/app.slint:2126
 msgid "Token {} of {}"
 msgstr "Метка {} из {}"
 
-#: rust/frontend/ui/app.slint:2135
+#: rust/frontend/ui/app.slint:2138
 msgid "Check the token isn't locked."
 msgstr "Проверьте, не заблокирована ли метка."
 
-#: rust/frontend/ui/app.slint:2179 rust/frontend/ui/settings.slint:376
+#: rust/frontend/ui/app.slint:2182 rust/frontend/ui/settings.slint:376
 msgid "Pair a device"
 msgstr "Сопрячь устройство"
 
-#: rust/frontend/ui/app.slint:2211 rust/frontend/ui/settings.slint:861
+#: rust/frontend/ui/app.slint:2214 rust/frontend/ui/settings.slint:861
 msgid "Member"
 msgstr "Участник"
 
-#: rust/frontend/ui/app.slint:2211 rust/frontend/ui/settings.slint:860
+#: rust/frontend/ui/app.slint:2214 rust/frontend/ui/settings.slint:860
+#: rust/frontend/ui/app.slint:2214 rust/frontend/ui/settings.slint:860
 msgid "Admin"
 msgstr "Администратор"
 
-#: rust/frontend/ui/app.slint:2233 rust/frontend/ui/settings.slint:172
+#: rust/frontend/ui/app.slint:2236 rust/frontend/ui/settings.slint:172
 msgid "Can change settings and manage profiles."
 msgstr "Может изменять настройки и управлять профилями."
 
-#: rust/frontend/ui/app.slint:2234 rust/frontend/ui/settings.slint:173
+#: rust/frontend/ui/app.slint:2237 rust/frontend/ui/settings.slint:173
 msgid "Can play games and switch profiles, but not change settings."
 msgstr "Может запускать игры и переключать профили, но не изменять настройки."
 
-#: rust/frontend/ui/app.slint:2244 rust/frontend/ui/app.slint:2349
+#: rust/frontend/ui/app.slint:2247 rust/frontend/ui/app.slint:2352
+#: rust/frontend/ui/app.slint:2247 rust/frontend/ui/app.slint:2352
 msgid "Starting…"
 msgstr "Запуск…"
 
-#: rust/frontend/ui/app.slint:2266
+#: rust/frontend/ui/app.slint:2269
 msgid "Enter this PIN on the device you are pairing."
 msgstr "Введите этот PIN-код на подключаемом устройстве."
 
-#: rust/frontend/ui/app.slint:2280 rust/frontend/ui/app.slint:2438
+#: rust/frontend/ui/app.slint:2283 rust/frontend/ui/app.slint:2441
 msgid "Expires in {n} minute"
 msgid_plural "Expires in {n} minutes"
 msgstr[0] "Истекает через {n} минуту"
 msgstr[1] "Истекает через {n} минуты"
 msgstr[2] "Истекает через {n} минут"
 
-#: rust/frontend/ui/app.slint:2281 rust/frontend/ui/app.slint:2439
+#: rust/frontend/ui/app.slint:2284 rust/frontend/ui/app.slint:2442
 msgid "Expires in {n} second"
 msgid_plural "Expires in {n} seconds"
 msgstr[0] "Истекает через {n} секунду"
 msgstr[1] "Истекает через {n} секунды"
 msgstr[2] "Истекает через {n} секунд"
 
-#: rust/frontend/ui/app.slint:2298
+#: rust/frontend/ui/app.slint:2301
 msgid "A device is now paired with Core."
 msgstr "Устройство сопряжено с Core."
 
-#: rust/frontend/ui/app.slint:2299
+#: rust/frontend/ui/app.slint:2302
 msgid "{} is now paired with Core."
 msgstr "{} сопряжено с Core."
 
-#: rust/frontend/ui/app.slint:2313
+#: rust/frontend/ui/app.slint:2316
 msgid "The PIN expired before a device used it. Pair again for a new one."
 msgstr "Срок действия PIN-кода истёк. Начните сопряжение заново."
 
-#: rust/frontend/ui/app.slint:2335
+#: rust/frontend/ui/app.slint:2338
 msgid "Link Online account"
 msgstr "Связать онлайн-аккаунт"
 
-#: rust/frontend/ui/app.slint:2359
+#: rust/frontend/ui/app.slint:2362
 msgid "This device is now linked to your Zaparoo Online account."
 msgstr "Устройство связано с вашим аккаунтом Zaparoo Online."
 
-#: rust/frontend/ui/app.slint:2360
+#: rust/frontend/ui/app.slint:2363
 msgid "The code expired before it was approved. Link again for a new one."
 msgstr "Срок действия кода истёк до подтверждения. Запросите новый код."
 
-#: rust/frontend/ui/app.slint:2361
+#: rust/frontend/ui/app.slint:2364
 msgid "Linking failed. Check the network connection and try again."
 msgstr "Не удалось связать аккаунт. Проверьте соединение и повторите попытку."
 
-#: rust/frontend/ui/app.slint:2375
+#: rust/frontend/ui/app.slint:2378
 msgid "Scan this code with your phone, or open the address below and enter the code."
 msgstr "Отсканируйте код телефоном или откройте адрес ниже и введите код."
 
-#: rust/frontend/ui/app.slint:2388
+#: rust/frontend/ui/app.slint:2391
 msgid "Or press Accept to open it on this device."
 msgstr "Или нажмите «Принять», чтобы открыть его на этом устройстве."
 
-#: rust/frontend/ui/app.slint:2475 rust/frontend/ui/labels.slint:784
+#: rust/frontend/ui/app.slint:2478 rust/frontend/ui/labels.slint:784
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "Устройство не привязано. Свяжите аккаунт Zaparoo Online и повторите попытку."
 
-#: rust/frontend/ui/app.slint:2478 rust/frontend/ui/labels.slint:783
+#: rust/frontend/ui/app.slint:2481 rust/frontend/ui/labels.slint:783
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "Для облачных копий требуется активная подписка Zaparoo Warp."
 
-#: rust/frontend/ui/app.slint:2482
+#: rust/frontend/ui/app.slint:2485
 msgid "Could not load this. Check Zaparoo Core and try again."
 msgstr "Не удалось загрузить. Проверьте Zaparoo Core и повторите попытку."
 
-#: rust/frontend/ui/app.slint:2484
+#: rust/frontend/ui/app.slint:2487
 msgid "Could not load this. Check the network connection and try again."
 msgstr "Не удалось загрузить. Проверьте сеть и повторите попытку."
 
-#: rust/frontend/ui/app.slint:2487
+#: rust/frontend/ui/app.slint:2490
 msgid "Back up now"
 msgstr "Создать копию"
 
-#: rust/frontend/ui/app.slint:2488
+#: rust/frontend/ui/app.slint:2491
 msgid "Created"
 msgstr "Создано"
 
-#: rust/frontend/ui/app.slint:2489 rust/frontend/ui/app.slint:4576
+#: rust/frontend/ui/app.slint:2492 rust/frontend/ui/app.slint:4579
 msgid "Size"
 msgstr "Размер"
 
-#: rust/frontend/ui/app.slint:2490 rust/frontend/ui/settings.slint:810
+#: rust/frontend/ui/app.slint:2493 rust/frontend/ui/settings.slint:810
 msgid "Skipped"
 msgstr "Пропущено"
 
-#: rust/frontend/ui/app.slint:2491
+#: rust/frontend/ui/app.slint:2494
 msgid "Error"
 msgstr "Ошибка"
 
-#: rust/frontend/ui/app.slint:2492 rust/frontend/ui/settings.slint:685
+#: rust/frontend/ui/app.slint:2495 rust/frontend/ui/settings.slint:685
 msgid "Zaparoo"
 msgstr "Zaparoo"
 
-#: rust/frontend/ui/app.slint:2493 rust/frontend/ui/labels.slint:163
-#: rust/frontend/ui/settings.slint:196
+#: rust/frontend/ui/app.slint:2496 rust/frontend/ui/labels.slint:163
+#: rust/frontend/ui/app.slint:2496 rust/frontend/ui/labels.slint:163 rust/frontend/ui/settings.slint:196
 msgid "Settings"
 msgstr "Настройки"
 
-#: rust/frontend/ui/app.slint:2494
+#: rust/frontend/ui/app.slint:2497
 msgid "Inputs"
 msgstr "Устройства ввода"
 
-#: rust/frontend/ui/app.slint:2495
+#: rust/frontend/ui/app.slint:2498
 msgid "Saves"
 msgstr "Сохранения"
 
-#: rust/frontend/ui/app.slint:2496
+#: rust/frontend/ui/app.slint:2499
 msgid "Save states"
 msgstr "Состояния сохранения"
 
-#: rust/frontend/ui/app.slint:2497
+#: rust/frontend/ui/app.slint:2500
 msgid "Delete backup…"
 msgstr "Удалить копию…"
 
-#: rust/frontend/ui/app.slint:2501
+#: rust/frontend/ui/app.slint:2504
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "{n} файл"
@@ -341,572 +356,664 @@ msgstr[1] "{n} файла"
 msgstr[2] "{n} файлов"
 
 #. Core names no files when it only knows the backup is partial.
-#: rust/frontend/ui/app.slint:2505
+#: rust/frontend/ui/app.slint:2508
 msgid "Some files"
 msgstr "Некоторые файлы"
 
-#: rust/frontend/ui/app.slint:2509 rust/frontend/ui/settings.slint:1477
+#: rust/frontend/ui/app.slint:2512 rust/frontend/ui/settings.slint:1477
 msgid "{}, {}"
 msgstr "{}, {}"
 
-#: rust/frontend/ui/app.slint:2513
+#: rust/frontend/ui/app.slint:2516
 msgid "{}, needs a newer Zaparoo"
 msgstr "{}, требуется более новая версия Zaparoo"
 
-#: rust/frontend/ui/app.slint:2514
+#: rust/frontend/ui/app.slint:2517
 msgid "{}, this device"
 msgstr "{}, это устройство"
 
-#: rust/frontend/ui/app.slint:2521
+#: rust/frontend/ui/app.slint:2524
 msgid "Cloud backups"
 msgstr "Облачные копии"
 
-#: rust/frontend/ui/app.slint:2522 rust/frontend/ui/settings.slint:368
+#: rust/frontend/ui/app.slint:2525 rust/frontend/ui/settings.slint:368
 msgid "Local backups"
 msgstr "Локальные копии"
 
-#: rust/frontend/ui/app.slint:2524
+#: rust/frontend/ui/app.slint:2527
 msgid "Remote activity"
 msgstr "Удалённые действия"
 
-#: rust/frontend/ui/app.slint:2548
+#: rust/frontend/ui/app.slint:2551
 msgid "Backup paused while a game runs"
 msgstr "Резервное копирование приостановлено во время игры"
 
-#: rust/frontend/ui/app.slint:2549
+#: rust/frontend/ui/app.slint:2552
 msgid "Backing up slowly while a game runs…"
 msgstr "Медленное резервное копирование во время игры…"
 
-#: rust/frontend/ui/app.slint:2550
+#: rust/frontend/ui/app.slint:2553
 msgid "Backing up…"
 msgstr "Создание копии…"
 
-#: rust/frontend/ui/app.slint:2552
+#: rust/frontend/ui/app.slint:2555
 msgid "Restore paused while a game runs"
 msgstr "Восстановление приостановлено во время игры"
 
-#: rust/frontend/ui/app.slint:2553
+#: rust/frontend/ui/app.slint:2556
 msgid "Restoring slowly while a game runs…"
 msgstr "Медленное восстановление во время игры…"
 
-#: rust/frontend/ui/app.slint:2554
+#: rust/frontend/ui/app.slint:2557
 msgid "Restoring…"
 msgstr "Восстановление…"
 
-#: rust/frontend/ui/app.slint:2555
+#: rust/frontend/ui/app.slint:2558
 msgid "Deleting…"
 msgstr "Удаление…"
 
-#: rust/frontend/ui/app.slint:2556
+#: rust/frontend/ui/app.slint:2559
 msgid "Loading backup…"
 msgstr "Загрузка копии…"
 
-#: rust/frontend/ui/app.slint:2557
+#: rust/frontend/ui/app.slint:2560
 msgid "Loading backups…"
 msgstr "Загрузка копий…"
 
-#: rust/frontend/ui/app.slint:2558
+#: rust/frontend/ui/app.slint:2561
 msgid "Loading activity…"
 msgstr "Загрузка действий…"
 
-#: rust/frontend/ui/app.slint:2569
+#: rust/frontend/ui/app.slint:2572
 msgid "No cloud backups yet."
 msgstr "Облачных копий пока нет."
 
-#: rust/frontend/ui/app.slint:2570
+#: rust/frontend/ui/app.slint:2573
 msgid "No local backups yet."
 msgstr "Локальных копий пока нет."
 
-#: rust/frontend/ui/app.slint:2571
+#: rust/frontend/ui/app.slint:2574
 msgid "Nothing has run through remote control yet."
 msgstr "Действий удалённого управления пока нет."
 
-#: rust/frontend/ui/app.slint:2630
+#: rust/frontend/ui/app.slint:2633
 msgid "Dual SDRAM"
 msgstr "Двойная SDRAM"
 
-#: rust/frontend/ui/app.slint:2631
+#: rust/frontend/ui/app.slint:2634
 msgid "Kodi TV"
 msgstr "Kodi TV"
 
-#: rust/frontend/ui/app.slint:2632
+#: rust/frontend/ui/app.slint:2635
 msgid "Kodi music"
 msgstr "Kodi Music"
 
-#: rust/frontend/ui/app.slint:2633
+#: rust/frontend/ui/app.slint:2636
 msgid "MiSTer arcade"
 msgstr "Аркады MiSTer"
 
-#: rust/frontend/ui/app.slint:2634
+#: rust/frontend/ui/app.slint:2637
 msgid "Media players"
 msgstr "Медиаплееры"
 
-#: rust/frontend/ui/app.slint:2635
+#: rust/frontend/ui/app.slint:2638
 msgid "Native"
 msgstr "Родная система"
 
-#: rust/frontend/ui/app.slint:2636
+#: rust/frontend/ui/app.slint:2639
 msgid "Unstable"
 msgstr "Нестабильно"
 
-#: rust/frontend/ui/app.slint:2637
+#: rust/frontend/ui/app.slint:2640
 msgid "Video"
 msgstr "Видео"
 
-#: rust/frontend/ui/app.slint:2641
+#: rust/frontend/ui/app.slint:2644
 msgid "Add…"
 msgstr "Добавить…"
 
-#: rust/frontend/ui/app.slint:2642 rust/frontend/ui/app.slint:3957
-#: rust/frontend/ui/app.slint:3974 rust/frontend/ui/app.slint:3999
-#: rust/frontend/ui/app.slint:4014 rust/frontend/ui/app.slint:4029
-#: rust/frontend/ui/app.slint:4046 rust/frontend/ui/app.slint:4061
-#: rust/frontend/ui/app.slint:4084 rust/frontend/ui/app.slint:4098
-#: rust/frontend/ui/app.slint:4121 rust/frontend/ui/app.slint:4220
-#: rust/frontend/ui/app.slint:4234 rust/frontend/ui/app.slint:4264
-#: rust/frontend/ui/app.slint:4292 rust/frontend/ui/app.slint:4312
-#: rust/frontend/ui/app.slint:4335 rust/frontend/ui/app.slint:4374
-#: rust/frontend/ui/app.slint:4395 rust/frontend/ui/app.slint:4469
-#: rust/frontend/ui/app.slint:4486 rust/frontend/ui/app.slint:4501
-#: rust/frontend/ui/app.slint:4561 rust/frontend/ui/app.slint:4585
-#: rust/frontend/ui/app.slint:4686 rust/frontend/ui/app.slint:4700
-#: rust/frontend/ui/app.slint:4720 rust/frontend/ui/app.slint:4738
-#: rust/frontend/ui/app.slint:4754 rust/frontend/ui/app.slint:4778
-#: rust/frontend/ui/app.slint:4790 rust/frontend/ui/app.slint:4832
-#: rust/frontend/ui/app.slint:4845 rust/frontend/ui/app.slint:4858
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504 rust/frontend/ui/app.slint:4564
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504 rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4588
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504 rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4588 rust/frontend/ui/app.slint:4689
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504 rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4588 rust/frontend/ui/app.slint:4689 rust/frontend/ui/app.slint:4703
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504 rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4588 rust/frontend/ui/app.slint:4689 rust/frontend/ui/app.slint:4703 rust/frontend/ui/app.slint:4723
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504 rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4588 rust/frontend/ui/app.slint:4689 rust/frontend/ui/app.slint:4703 rust/frontend/ui/app.slint:4723 rust/frontend/ui/app.slint:4741
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504 rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4588 rust/frontend/ui/app.slint:4689 rust/frontend/ui/app.slint:4703 rust/frontend/ui/app.slint:4723 rust/frontend/ui/app.slint:4741 rust/frontend/ui/app.slint:4757
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504 rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4588 rust/frontend/ui/app.slint:4689 rust/frontend/ui/app.slint:4703 rust/frontend/ui/app.slint:4723 rust/frontend/ui/app.slint:4741 rust/frontend/ui/app.slint:4757 rust/frontend/ui/app.slint:4781
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504 rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4588 rust/frontend/ui/app.slint:4689 rust/frontend/ui/app.slint:4703 rust/frontend/ui/app.slint:4723 rust/frontend/ui/app.slint:4741 rust/frontend/ui/app.slint:4757 rust/frontend/ui/app.slint:4781 rust/frontend/ui/app.slint:4793
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504 rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4588 rust/frontend/ui/app.slint:4689 rust/frontend/ui/app.slint:4703 rust/frontend/ui/app.slint:4723 rust/frontend/ui/app.slint:4741 rust/frontend/ui/app.slint:4757 rust/frontend/ui/app.slint:4781 rust/frontend/ui/app.slint:4793 rust/frontend/ui/app.slint:4835
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504 rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4588 rust/frontend/ui/app.slint:4689 rust/frontend/ui/app.slint:4703 rust/frontend/ui/app.slint:4723 rust/frontend/ui/app.slint:4741 rust/frontend/ui/app.slint:4757 rust/frontend/ui/app.slint:4781 rust/frontend/ui/app.slint:4793 rust/frontend/ui/app.slint:4835 rust/frontend/ui/app.slint:4848
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504 rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4588 rust/frontend/ui/app.slint:4689 rust/frontend/ui/app.slint:4703 rust/frontend/ui/app.slint:4723 rust/frontend/ui/app.slint:4741 rust/frontend/ui/app.slint:4757 rust/frontend/ui/app.slint:4781 rust/frontend/ui/app.slint:4793 rust/frontend/ui/app.slint:4835 rust/frontend/ui/app.slint:4848 rust/frontend/ui/app.slint:4861
+#: rust/frontend/ui/app.slint:2645 rust/frontend/ui/app.slint:3960 rust/frontend/ui/app.slint:3977 rust/frontend/ui/app.slint:4002 rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4267 rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4338 rust/frontend/ui/app.slint:4377 rust/frontend/ui/app.slint:4398 rust/frontend/ui/app.slint:4472 rust/frontend/ui/app.slint:4489 rust/frontend/ui/app.slint:4504 rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4588 rust/frontend/ui/app.slint:4689 rust/frontend/ui/app.slint:4703 rust/frontend/ui/app.slint:4723 rust/frontend/ui/app.slint:4741 rust/frontend/ui/app.slint:4757 rust/frontend/ui/app.slint:4781 rust/frontend/ui/app.slint:4793 rust/frontend/ui/app.slint:4835 rust/frontend/ui/app.slint:4848 rust/frontend/ui/app.slint:4861
 msgid "Move"
 msgstr "Переместить"
 
-#: rust/frontend/ui/app.slint:2643 rust/frontend/ui/labels.slint:657
+#: rust/frontend/ui/app.slint:2646 rust/frontend/ui/labels.slint:657
+#: rust/frontend/ui/app.slint:2646 rust/frontend/ui/labels.slint:657
 msgid "Remove"
 msgstr "Удалить"
 
-#: rust/frontend/ui/app.slint:2649
+#: rust/frontend/ui/app.slint:2652
 msgid "Group"
 msgstr "Группа"
 
-#: rust/frontend/ui/app.slint:2649
+#: rust/frontend/ui/app.slint:2652
 msgid "Group, not installed"
 msgstr "Группа, не установлена"
 
-#: rust/frontend/ui/app.slint:2653 rust/frontend/ui/settings.slint:772
+#: rust/frontend/ui/app.slint:2656 rust/frontend/ui/settings.slint:772
 msgid "Not installed"
 msgstr "Не установлено"
 
-#: rust/frontend/ui/app.slint:2653
+#: rust/frontend/ui/app.slint:2656
 msgid "{}, not installed"
 msgstr "{}, не установлено"
 
-#: rust/frontend/ui/app.slint:2659 rust/frontend/ui/app.slint:4122
+#: rust/frontend/ui/app.slint:2662 rust/frontend/ui/app.slint:4125
 msgid "Add"
 msgstr "Добавить"
 
-#: rust/frontend/ui/app.slint:2660 rust/frontend/ui/settings.slint:340
+#: rust/frontend/ui/app.slint:2663 rust/frontend/ui/settings.slint:340
 msgid "Launcher preference"
 msgstr "Предпочтительный запуск"
 
-#: rust/frontend/ui/app.slint:2709 rust/frontend/ui/settings.slint:379
+#: rust/frontend/ui/app.slint:2712 rust/frontend/ui/settings.slint:379
 msgid "Documentation"
 msgstr "Документация"
 
-#: rust/frontend/ui/app.slint:2709 rust/frontend/ui/labels.slint:350
+#: rust/frontend/ui/app.slint:2712 rust/frontend/ui/labels.slint:350
 msgid "Write with App"
 msgstr "Записать через приложение"
 
-#: rust/frontend/ui/app.slint:2728
+#: rust/frontend/ui/app.slint:2731
 msgid "Scan this code to open the Zaparoo Frontend guide on your phone."
 msgstr "Отсканируйте код, чтобы открыть руководство Zaparoo Frontend на телефоне."
 
-#: rust/frontend/ui/app.slint:2729
+#: rust/frontend/ui/app.slint:2732
 msgid "Scan this code with the Zaparoo App to write this game to a Zaparoo token."
 msgstr "Отсканируйте код в приложении Zaparoo, чтобы записать эту игру на метку."
 
-#: rust/frontend/ui/app.slint:2911
+#: rust/frontend/ui/app.slint:2914
 msgid "Downloading"
 msgstr "Загрузка"
 
-#: rust/frontend/ui/app.slint:2912
+#: rust/frontend/ui/app.slint:2915
 msgid "Extracting"
 msgstr "Распаковка"
 
-#: rust/frontend/ui/app.slint:2913 rust/frontend/ui/browse_list.slint:384
-#: rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1454
-#: rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:352
-#: rust/frontend/ui/labels.slint:358
+#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384
+#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176
+#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1498
+#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1498 rust/frontend/ui/labels.slint:80
+#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1498 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:352
+#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1498 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:352 rust/frontend/ui/labels.slint:358
 msgid "Loading…"
 msgstr "Загрузка…"
 
 #. The widest amount the row holds, so both sides keep one width.
-#: rust/frontend/ui/app.slint:2914 rust/frontend/ui/app.slint:2915
+#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/app.slint:2918
+#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/app.slint:2918
 msgid "{} MB"
 msgstr "{} МБ"
 
-#: rust/frontend/ui/app.slint:3318 rust/frontend/ui/app.slint:3861
-#: rust/frontend/ui/labels.slint:157
+#: rust/frontend/ui/app.slint:3321 rust/frontend/ui/app.slint:3864
+#: rust/frontend/ui/app.slint:3321 rust/frontend/ui/app.slint:3864 rust/frontend/ui/labels.slint:157
 msgid "Decks"
 msgstr "Коллекции"
 
-#: rust/frontend/ui/app.slint:3321 rust/frontend/ui/app.slint:3866
-#: rust/frontend/ui/settings.slint:74
+#: rust/frontend/ui/app.slint:3324 rust/frontend/ui/app.slint:3869
+#: rust/frontend/ui/app.slint:3324 rust/frontend/ui/app.slint:3869 rust/frontend/ui/settings.slint:74
 msgid "Recommended"
 msgstr "Рекомендуемое"
 
-#: rust/frontend/ui/app.slint:3323 rust/frontend/ui/app.slint:3860
-#: rust/frontend/ui/labels.slint:158
+#: rust/frontend/ui/app.slint:3326 rust/frontend/ui/app.slint:3863
+#: rust/frontend/ui/app.slint:3326 rust/frontend/ui/app.slint:3863 rust/frontend/ui/labels.slint:158
 msgid "Recently played"
 msgstr "Недавно играли"
 
-#: rust/frontend/ui/app.slint:3324 rust/frontend/ui/app.slint:3898
-#: rust/frontend/ui/app.slint:4008 rust/frontend/ui/app.slint:4470
-#: rust/frontend/ui/game_picker.slint:181 rust/frontend/ui/labels.slint:161
+#: rust/frontend/ui/app.slint:3327 rust/frontend/ui/app.slint:3901
+#: rust/frontend/ui/app.slint:3327 rust/frontend/ui/app.slint:3901 rust/frontend/ui/app.slint:4011
+#: rust/frontend/ui/app.slint:3327 rust/frontend/ui/app.slint:3901 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4473
+#: rust/frontend/ui/app.slint:3327 rust/frontend/ui/app.slint:3901 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4473 rust/frontend/ui/game_picker.slint:181
+#: rust/frontend/ui/app.slint:3327 rust/frontend/ui/app.slint:3901 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4473 rust/frontend/ui/game_picker.slint:181 rust/frontend/ui/labels.slint:161
+#: rust/frontend/ui/app.slint:3327 rust/frontend/ui/app.slint:3901 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4473 rust/frontend/ui/game_picker.slint:181 rust/frontend/ui/labels.slint:161
 msgid "Search"
 msgstr "Поиск"
 
-#: rust/frontend/ui/app.slint:3335
+#: rust/frontend/ui/app.slint:3338
 msgid "{n} deck"
 msgid_plural "{n} decks"
 msgstr[0] "{n} коллекция"
 msgstr[1] "{n} коллекции"
 msgstr[2] "{n} коллекций"
 
-#: rust/frontend/ui/app.slint:3338
+#: rust/frontend/ui/app.slint:3341
 msgid "{n} group"
 msgid_plural "{n} groups"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{n} группа"
+msgstr[1] "{n} группы"
+msgstr[2] "{n} групп"
 
-#: rust/frontend/ui/app.slint:3340
+#: rust/frontend/ui/app.slint:3343
 msgid "{} games"
 msgstr "{} игр"
 
-#: rust/frontend/ui/app.slint:3497
+#: rust/frontend/ui/app.slint:3500
 msgid "Loading game…"
 msgstr "Запуск игры…"
 
-#: rust/frontend/ui/app.slint:3622
+#: rust/frontend/ui/app.slint:3625
 msgid "This deck is empty"
 msgstr "Эта коллекция пуста"
 
-#: rust/frontend/ui/app.slint:3623
+#: rust/frontend/ui/app.slint:3626
 msgid "No decks yet"
 msgstr "Коллекций пока нет"
 
-#: rust/frontend/ui/app.slint:3624
+#: rust/frontend/ui/app.slint:3627
 msgid "Nothing to recommend yet"
 msgstr "Рекомендаций пока нет"
 
-#: rust/frontend/ui/app.slint:3627 rust/frontend/ui/search.slint:103
+#: rust/frontend/ui/app.slint:3630 rust/frontend/ui/search.slint:103
 msgid "No matches"
 msgstr "Ничего не найдено"
 
-#: rust/frontend/ui/app.slint:3631 rust/frontend/ui/labels.slint:75
+#: rust/frontend/ui/app.slint:3634 rust/frontend/ui/labels.slint:75
 msgid "Loading deck…"
 msgstr "Загрузка коллекции…"
 
-#: rust/frontend/ui/app.slint:3632 rust/frontend/ui/labels.slint:74
+#: rust/frontend/ui/app.slint:3635 rust/frontend/ui/labels.slint:74
 msgid "Loading decks…"
 msgstr "Загрузка коллекций…"
 
-#: rust/frontend/ui/app.slint:3634 rust/frontend/ui/labels.slint:77
+#: rust/frontend/ui/app.slint:3637 rust/frontend/ui/labels.slint:77
 msgid "Loading top played…"
 msgstr "Загрузка популярных игр…"
 
-#: rust/frontend/ui/app.slint:3635 rust/frontend/ui/labels.slint:79
+#: rust/frontend/ui/app.slint:3638 rust/frontend/ui/labels.slint:79
 msgid "Loading recommended…"
 msgstr "Загрузка рекомендаций…"
 
-#: rust/frontend/ui/app.slint:3636 rust/frontend/ui/labels.slint:72
+#: rust/frontend/ui/app.slint:3639 rust/frontend/ui/labels.slint:72
 msgid "Loading recently played…"
 msgstr "Загрузка недавно запущенных…"
 
-#: rust/frontend/ui/app.slint:3637 rust/frontend/ui/labels.slint:73
+#: rust/frontend/ui/app.slint:3640 rust/frontend/ui/labels.slint:73
+#: rust/frontend/ui/app.slint:3640 rust/frontend/ui/labels.slint:73
 msgid "Searching…"
 msgstr "Поиск…"
 
-#: rust/frontend/ui/app.slint:3637 rust/frontend/ui/labels.slint:70
+#: rust/frontend/ui/app.slint:3640 rust/frontend/ui/labels.slint:70
 msgid "Loading games…"
 msgstr "Загрузка игр…"
 
-#: rust/frontend/ui/app.slint:3718
+#: rust/frontend/ui/app.slint:3721
 msgid "Left/Right adjust width"
 msgstr "Влево/вправо — ширина"
 
-#: rust/frontend/ui/app.slint:3719
+#: rust/frontend/ui/app.slint:3722
 msgid "Arrows adjust position"
 msgstr "Стрелки — положение"
 
-#: rust/frontend/ui/app.slint:3742
+#: rust/frontend/ui/app.slint:3745
 msgid "Adjust position"
 msgstr "Положение"
 
-#: rust/frontend/ui/app.slint:3742
+#: rust/frontend/ui/app.slint:3745
 msgid "Adjust width"
 msgstr "Ширина"
 
-#: rust/frontend/ui/app.slint:3749
+#: rust/frontend/ui/app.slint:3752
 msgid "Accept or Back saves"
 msgstr "Принять или Назад — сохранить"
 
-#: rust/frontend/ui/app.slint:3870 rust/frontend/ui/rename.slint:61
+#: rust/frontend/ui/app.slint:3873 rust/frontend/ui/rename.slint:61
 msgid "New deck"
 msgstr "Новая коллекция"
 
-#: rust/frontend/ui/app.slint:3871 rust/frontend/ui/rename.slint:62
+#: rust/frontend/ui/app.slint:3874 rust/frontend/ui/rename.slint:62
 msgid "Rename deck"
 msgstr "Переименовать коллекцию"
 
-#: rust/frontend/ui/app.slint:3872 rust/frontend/ui/rename.slint:63
+#: rust/frontend/ui/app.slint:3875 rust/frontend/ui/rename.slint:63
 msgid "Rename profile"
 msgstr "Переименовать профиль"
 
-#: rust/frontend/ui/app.slint:3873 rust/frontend/ui/rename.slint:64
+#: rust/frontend/ui/app.slint:3876 rust/frontend/ui/rename.slint:64
+#: rust/frontend/ui/app.slint:3876 rust/frontend/ui/rename.slint:64
 msgid "New profile"
 msgstr "Новый профиль"
 
-#: rust/frontend/ui/app.slint:3874 rust/frontend/ui/rename.slint:65
+#: rust/frontend/ui/app.slint:3877 rust/frontend/ui/rename.slint:65
+#: rust/frontend/ui/app.slint:3877 rust/frontend/ui/rename.slint:65
 msgid "MQTT reader"
 msgstr "Считыватель MQTT"
 
-#: rust/frontend/ui/app.slint:3875 rust/frontend/ui/rename.slint:66
+#: rust/frontend/ui/app.slint:3878 rust/frontend/ui/rename.slint:66
+#: rust/frontend/ui/app.slint:3878 rust/frontend/ui/rename.slint:66
 msgid "File reader"
 msgstr "Файловый считыватель"
 
-#: rust/frontend/ui/app.slint:3876 rust/frontend/ui/rename.slint:67
+#: rust/frontend/ui/app.slint:3879 rust/frontend/ui/rename.slint:67
 msgid "Rename tile"
 msgstr "Переименовать плитку"
 
-#: rust/frontend/ui/app.slint:3880 rust/frontend/ui/file_browser.slint:96
+#: rust/frontend/ui/app.slint:3883 rust/frontend/ui/file_browser.slint:96
 msgid "Places"
 msgstr "Места"
 
-#: rust/frontend/ui/app.slint:3884 rust/frontend/ui/game_picker.slint:94
+#: rust/frontend/ui/app.slint:3887 rust/frontend/ui/game_picker.slint:94
+#: rust/frontend/ui/app.slint:3887 rust/frontend/ui/game_picker.slint:94
 msgid "Choose a game"
 msgstr "Выбрать игру"
 
-#: rust/frontend/ui/app.slint:3886 rust/frontend/ui/profile_picker.slint:40
+#: rust/frontend/ui/app.slint:3889 rust/frontend/ui/profile_picker.slint:40
 msgid "Who is playing?"
 msgstr "Кто играет?"
 
-#: rust/frontend/ui/app.slint:3888 rust/frontend/ui/credits.slint:150
+#: rust/frontend/ui/app.slint:3891 rust/frontend/ui/credits.slint:150
+#: rust/frontend/ui/app.slint:3891 rust/frontend/ui/credits.slint:150
 msgid "Credits"
 msgstr "Авторы"
 
-#: rust/frontend/ui/app.slint:3892 rust/frontend/ui/labels.slint:450
+#: rust/frontend/ui/app.slint:3895 rust/frontend/ui/labels.slint:450
+#: rust/frontend/ui/app.slint:3895 rust/frontend/ui/labels.slint:450
 msgid "Browse music"
 msgstr "Просмотр музыки"
 
-#: rust/frontend/ui/app.slint:3894 rust/frontend/ui/music.slint:498
+#: rust/frontend/ui/app.slint:3897 rust/frontend/ui/music.slint:498
 msgid "Now playing"
 msgstr "Сейчас играет"
 
-#: rust/frontend/ui/app.slint:3894 rust/frontend/ui/labels.slint:167
-#: rust/frontend/ui/settings.slint:236
+#: rust/frontend/ui/app.slint:3897 rust/frontend/ui/labels.slint:167
+#: rust/frontend/ui/app.slint:3897 rust/frontend/ui/labels.slint:167 rust/frontend/ui/settings.slint:236
 msgid "Background music"
 msgstr "Фоновая музыка"
 
-#: rust/frontend/ui/app.slint:3930 rust/frontend/ui/app.slint:4480
+#: rust/frontend/ui/app.slint:3933 rust/frontend/ui/app.slint:4483
 msgid "View"
 msgstr "Просмотр"
 
-#: rust/frontend/ui/app.slint:3931 rust/frontend/ui/app.slint:4201
-#: rust/frontend/ui/app.slint:4919 rust/frontend/ui/app.slint:4935
-#: rust/frontend/ui/app.slint:4970 rust/frontend/ui/game_info.slint:397
-#: rust/frontend/ui/music.slint:169
+#: rust/frontend/ui/app.slint:3934 rust/frontend/ui/app.slint:4204
+#: rust/frontend/ui/app.slint:3934 rust/frontend/ui/app.slint:4204 rust/frontend/ui/app.slint:4922
+#: rust/frontend/ui/app.slint:3934 rust/frontend/ui/app.slint:4204 rust/frontend/ui/app.slint:4922 rust/frontend/ui/app.slint:4938
+#: rust/frontend/ui/app.slint:3934 rust/frontend/ui/app.slint:4204 rust/frontend/ui/app.slint:4922 rust/frontend/ui/app.slint:4938 rust/frontend/ui/app.slint:4973
+#: rust/frontend/ui/app.slint:3934 rust/frontend/ui/app.slint:4204 rust/frontend/ui/app.slint:4922 rust/frontend/ui/app.slint:4938 rust/frontend/ui/app.slint:4973 rust/frontend/ui/game_info.slint:397
+#: rust/frontend/ui/app.slint:3934 rust/frontend/ui/app.slint:4204 rust/frontend/ui/app.slint:4922 rust/frontend/ui/app.slint:4938 rust/frontend/ui/app.slint:4973 rust/frontend/ui/game_info.slint:397 rust/frontend/ui/music.slint:169
 msgid "Play"
 msgstr "Играть"
 
-#: rust/frontend/ui/app.slint:3932 rust/frontend/ui/app.slint:4024
-#: rust/frontend/ui/app.slint:4145 rust/frontend/ui/app.slint:4623
-#: rust/frontend/ui/app.slint:4661 rust/frontend/ui/app.slint:4679
-#: rust/frontend/ui/app.slint:4819 rust/frontend/ui/app.slint:4919
-#: rust/frontend/ui/app.slint:4935 rust/frontend/ui/app.slint:4955
-#: rust/frontend/ui/app.slint:4970 rust/frontend/ui/settings.slint:656
+#: rust/frontend/ui/app.slint:3935 rust/frontend/ui/app.slint:4027
+#: rust/frontend/ui/app.slint:3935 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4148
+#: rust/frontend/ui/app.slint:3935 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4626
+#: rust/frontend/ui/app.slint:3935 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4626 rust/frontend/ui/app.slint:4664
+#: rust/frontend/ui/app.slint:3935 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4626 rust/frontend/ui/app.slint:4664 rust/frontend/ui/app.slint:4682
+#: rust/frontend/ui/app.slint:3935 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4626 rust/frontend/ui/app.slint:4664 rust/frontend/ui/app.slint:4682 rust/frontend/ui/app.slint:4822
+#: rust/frontend/ui/app.slint:3935 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4626 rust/frontend/ui/app.slint:4664 rust/frontend/ui/app.slint:4682 rust/frontend/ui/app.slint:4822 rust/frontend/ui/app.slint:4922
+#: rust/frontend/ui/app.slint:3935 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4626 rust/frontend/ui/app.slint:4664 rust/frontend/ui/app.slint:4682 rust/frontend/ui/app.slint:4822 rust/frontend/ui/app.slint:4922 rust/frontend/ui/app.slint:4938
+#: rust/frontend/ui/app.slint:3935 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4626 rust/frontend/ui/app.slint:4664 rust/frontend/ui/app.slint:4682 rust/frontend/ui/app.slint:4822 rust/frontend/ui/app.slint:4922 rust/frontend/ui/app.slint:4938 rust/frontend/ui/app.slint:4958
+#: rust/frontend/ui/app.slint:3935 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4626 rust/frontend/ui/app.slint:4664 rust/frontend/ui/app.slint:4682 rust/frontend/ui/app.slint:4822 rust/frontend/ui/app.slint:4922 rust/frontend/ui/app.slint:4938 rust/frontend/ui/app.slint:4958 rust/frontend/ui/app.slint:4973
+#: rust/frontend/ui/app.slint:3935 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4626 rust/frontend/ui/app.slint:4664 rust/frontend/ui/app.slint:4682 rust/frontend/ui/app.slint:4822 rust/frontend/ui/app.slint:4922 rust/frontend/ui/app.slint:4938 rust/frontend/ui/app.slint:4958 rust/frontend/ui/app.slint:4973 rust/frontend/ui/settings.slint:656
 msgid "Open"
 msgstr "Открыть"
 
-#: rust/frontend/ui/app.slint:3943
+#: rust/frontend/ui/app.slint:3946
 msgid "Page"
 msgstr "Страница"
 
-#: rust/frontend/ui/app.slint:3946
+#: rust/frontend/ui/app.slint:3949
 msgid "Whole page"
 msgstr "Вся страница"
 
-#: rust/frontend/ui/app.slint:3946
+#: rust/frontend/ui/app.slint:3949
 msgid "Fit width"
 msgstr "По ширине"
 
-#: rust/frontend/ui/app.slint:3951 rust/frontend/ui/app.slint:3954
-#: rust/frontend/ui/app.slint:4008 rust/frontend/ui/app.slint:4024
-#: rust/frontend/ui/app.slint:4062 rust/frontend/ui/app.slint:4128
-#: rust/frontend/ui/app.slint:4145 rust/frontend/ui/app.slint:4265
-#: rust/frontend/ui/app.slint:4313 rust/frontend/ui/app.slint:4356
-#: rust/frontend/ui/app.slint:4389 rust/frontend/ui/app.slint:4586
-#: rust/frontend/ui/app.slint:4755 rust/frontend/ui/app.slint:4853
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:4011
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4027
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4065
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4131
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4131 rust/frontend/ui/app.slint:4148
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4131 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4268
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4131 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4268 rust/frontend/ui/app.slint:4316
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4131 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4268 rust/frontend/ui/app.slint:4316 rust/frontend/ui/app.slint:4359
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4131 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4268 rust/frontend/ui/app.slint:4316 rust/frontend/ui/app.slint:4359 rust/frontend/ui/app.slint:4392
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4131 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4268 rust/frontend/ui/app.slint:4316 rust/frontend/ui/app.slint:4359 rust/frontend/ui/app.slint:4392 rust/frontend/ui/app.slint:4589
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4131 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4268 rust/frontend/ui/app.slint:4316 rust/frontend/ui/app.slint:4359 rust/frontend/ui/app.slint:4392 rust/frontend/ui/app.slint:4589 rust/frontend/ui/app.slint:4758
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4131 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4268 rust/frontend/ui/app.slint:4316 rust/frontend/ui/app.slint:4359 rust/frontend/ui/app.slint:4392 rust/frontend/ui/app.slint:4589 rust/frontend/ui/app.slint:4758 rust/frontend/ui/app.slint:4856
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4131 rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4268 rust/frontend/ui/app.slint:4316 rust/frontend/ui/app.slint:4359 rust/frontend/ui/app.slint:4392 rust/frontend/ui/app.slint:4589 rust/frontend/ui/app.slint:4758 rust/frontend/ui/app.slint:4856
 msgid "Select"
 msgstr "Выбрать"
 
-#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/app.slint:3979
-#: rust/frontend/ui/settings.slint:222
+#: rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:3982
+#: rust/frontend/ui/app.slint:3957 rust/frontend/ui/app.slint:3982 rust/frontend/ui/settings.slint:222
 msgid "Toggle"
 msgstr "Переключить"
 
-#: rust/frontend/ui/app.slint:3976 rust/frontend/ui/settings.slint:221
+#: rust/frontend/ui/app.slint:3979 rust/frontend/ui/settings.slint:221
 msgid "Start"
 msgstr "Начать"
 
-#: rust/frontend/ui/app.slint:3978 rust/frontend/ui/app.slint:4129
-#: rust/frontend/ui/app.slint:4343 rust/frontend/ui/app.slint:4396
-#: rust/frontend/ui/app.slint:4406 rust/frontend/ui/app.slint:4481
-#: rust/frontend/ui/app.slint:4495 rust/frontend/ui/app.slint:4509
+#: rust/frontend/ui/app.slint:3981 rust/frontend/ui/app.slint:4132
+#: rust/frontend/ui/app.slint:3981 rust/frontend/ui/app.slint:4132 rust/frontend/ui/app.slint:4346
+#: rust/frontend/ui/app.slint:3981 rust/frontend/ui/app.slint:4132 rust/frontend/ui/app.slint:4346 rust/frontend/ui/app.slint:4399
+#: rust/frontend/ui/app.slint:3981 rust/frontend/ui/app.slint:4132 rust/frontend/ui/app.slint:4346 rust/frontend/ui/app.slint:4399 rust/frontend/ui/app.slint:4409
+#: rust/frontend/ui/app.slint:3981 rust/frontend/ui/app.slint:4132 rust/frontend/ui/app.slint:4346 rust/frontend/ui/app.slint:4399 rust/frontend/ui/app.slint:4409 rust/frontend/ui/app.slint:4484
+#: rust/frontend/ui/app.slint:3981 rust/frontend/ui/app.slint:4132 rust/frontend/ui/app.slint:4346 rust/frontend/ui/app.slint:4399 rust/frontend/ui/app.slint:4409 rust/frontend/ui/app.slint:4484 rust/frontend/ui/app.slint:4498
+#: rust/frontend/ui/app.slint:3981 rust/frontend/ui/app.slint:4132 rust/frontend/ui/app.slint:4346 rust/frontend/ui/app.slint:4399 rust/frontend/ui/app.slint:4409 rust/frontend/ui/app.slint:4484 rust/frontend/ui/app.slint:4498 rust/frontend/ui/app.slint:4512
+#: rust/frontend/ui/app.slint:3981 rust/frontend/ui/app.slint:4132 rust/frontend/ui/app.slint:4346 rust/frontend/ui/app.slint:4399 rust/frontend/ui/app.slint:4409 rust/frontend/ui/app.slint:4484 rust/frontend/ui/app.slint:4498 rust/frontend/ui/app.slint:4512
 msgid "Close"
 msgstr "Закрыть"
 
-#: rust/frontend/ui/app.slint:3980
+#: rust/frontend/ui/app.slint:3983
 msgid "Info"
 msgstr "Сведения"
 
-#: rust/frontend/ui/app.slint:3981 rust/frontend/ui/app.slint:3995
-#: rust/frontend/ui/app.slint:4009 rust/frontend/ui/app.slint:4025
-#: rust/frontend/ui/app.slint:4042 rust/frontend/ui/app.slint:4057
-#: rust/frontend/ui/app.slint:4080 rust/frontend/ui/app.slint:4094
-#: rust/frontend/ui/app.slint:4123 rust/frontend/ui/app.slint:4140
-#: rust/frontend/ui/app.slint:4153 rust/frontend/ui/app.slint:4191
-#: rust/frontend/ui/app.slint:4204 rust/frontend/ui/app.slint:4214
-#: rust/frontend/ui/app.slint:4229 rust/frontend/ui/app.slint:4245
-#: rust/frontend/ui/app.slint:4281 rust/frontend/ui/app.slint:4306
-#: rust/frontend/ui/app.slint:4369 rust/frontend/ui/app.slint:4378
-#: rust/frontend/ui/app.slint:4434 rust/frontend/ui/app.slint:4445
-#: rust/frontend/ui/app.slint:4459 rust/frontend/ui/app.slint:4471
-#: rust/frontend/ui/app.slint:4530 rust/frontend/ui/app.slint:4555
-#: rust/frontend/ui/app.slint:4587 rust/frontend/ui/app.slint:4637
-#: rust/frontend/ui/app.slint:4651 rust/frontend/ui/app.slint:4664
-#: rust/frontend/ui/app.slint:4681 rust/frontend/ui/app.slint:4695
-#: rust/frontend/ui/app.slint:4709 rust/frontend/ui/app.slint:4721
-#: rust/frontend/ui/app.slint:4740 rust/frontend/ui/app.slint:4756
-#: rust/frontend/ui/app.slint:4780 rust/frontend/ui/app.slint:4792
-#: rust/frontend/ui/app.slint:4809 rust/frontend/ui/app.slint:4820
-#: rust/frontend/ui/app.slint:4826 rust/frontend/ui/app.slint:4841
-#: rust/frontend/ui/app.slint:4881 rust/frontend/ui/app.slint:4893
-#: rust/frontend/ui/app.slint:4920 rust/frontend/ui/app.slint:4937
-#: rust/frontend/ui/app.slint:4956 rust/frontend/ui/app.slint:4972
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759 rust/frontend/ui/app.slint:4783
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759 rust/frontend/ui/app.slint:4783 rust/frontend/ui/app.slint:4795
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759 rust/frontend/ui/app.slint:4783 rust/frontend/ui/app.slint:4795 rust/frontend/ui/app.slint:4812
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759 rust/frontend/ui/app.slint:4783 rust/frontend/ui/app.slint:4795 rust/frontend/ui/app.slint:4812 rust/frontend/ui/app.slint:4823
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759 rust/frontend/ui/app.slint:4783 rust/frontend/ui/app.slint:4795 rust/frontend/ui/app.slint:4812 rust/frontend/ui/app.slint:4823 rust/frontend/ui/app.slint:4829
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759 rust/frontend/ui/app.slint:4783 rust/frontend/ui/app.slint:4795 rust/frontend/ui/app.slint:4812 rust/frontend/ui/app.slint:4823 rust/frontend/ui/app.slint:4829 rust/frontend/ui/app.slint:4844
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759 rust/frontend/ui/app.slint:4783 rust/frontend/ui/app.slint:4795 rust/frontend/ui/app.slint:4812 rust/frontend/ui/app.slint:4823 rust/frontend/ui/app.slint:4829 rust/frontend/ui/app.slint:4844 rust/frontend/ui/app.slint:4884
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759 rust/frontend/ui/app.slint:4783 rust/frontend/ui/app.slint:4795 rust/frontend/ui/app.slint:4812 rust/frontend/ui/app.slint:4823 rust/frontend/ui/app.slint:4829 rust/frontend/ui/app.slint:4844 rust/frontend/ui/app.slint:4884 rust/frontend/ui/app.slint:4896
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759 rust/frontend/ui/app.slint:4783 rust/frontend/ui/app.slint:4795 rust/frontend/ui/app.slint:4812 rust/frontend/ui/app.slint:4823 rust/frontend/ui/app.slint:4829 rust/frontend/ui/app.slint:4844 rust/frontend/ui/app.slint:4884 rust/frontend/ui/app.slint:4896 rust/frontend/ui/app.slint:4923
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759 rust/frontend/ui/app.slint:4783 rust/frontend/ui/app.slint:4795 rust/frontend/ui/app.slint:4812 rust/frontend/ui/app.slint:4823 rust/frontend/ui/app.slint:4829 rust/frontend/ui/app.slint:4844 rust/frontend/ui/app.slint:4884 rust/frontend/ui/app.slint:4896 rust/frontend/ui/app.slint:4923 rust/frontend/ui/app.slint:4940
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759 rust/frontend/ui/app.slint:4783 rust/frontend/ui/app.slint:4795 rust/frontend/ui/app.slint:4812 rust/frontend/ui/app.slint:4823 rust/frontend/ui/app.slint:4829 rust/frontend/ui/app.slint:4844 rust/frontend/ui/app.slint:4884 rust/frontend/ui/app.slint:4896 rust/frontend/ui/app.slint:4923 rust/frontend/ui/app.slint:4940 rust/frontend/ui/app.slint:4959
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759 rust/frontend/ui/app.slint:4783 rust/frontend/ui/app.slint:4795 rust/frontend/ui/app.slint:4812 rust/frontend/ui/app.slint:4823 rust/frontend/ui/app.slint:4829 rust/frontend/ui/app.slint:4844 rust/frontend/ui/app.slint:4884 rust/frontend/ui/app.slint:4896 rust/frontend/ui/app.slint:4923 rust/frontend/ui/app.slint:4940 rust/frontend/ui/app.slint:4959 rust/frontend/ui/app.slint:4975
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/app.slint:3998 rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4045 rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4126 rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4248 rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4372 rust/frontend/ui/app.slint:4381 rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4474 rust/frontend/ui/app.slint:4533 rust/frontend/ui/app.slint:4558 rust/frontend/ui/app.slint:4590 rust/frontend/ui/app.slint:4640 rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4667 rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4698 rust/frontend/ui/app.slint:4712 rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4743 rust/frontend/ui/app.slint:4759 rust/frontend/ui/app.slint:4783 rust/frontend/ui/app.slint:4795 rust/frontend/ui/app.slint:4812 rust/frontend/ui/app.slint:4823 rust/frontend/ui/app.slint:4829 rust/frontend/ui/app.slint:4844 rust/frontend/ui/app.slint:4884 rust/frontend/ui/app.slint:4896 rust/frontend/ui/app.slint:4923 rust/frontend/ui/app.slint:4940 rust/frontend/ui/app.slint:4959 rust/frontend/ui/app.slint:4975
 msgid "Back"
 msgstr "Назад"
 
-#: rust/frontend/ui/app.slint:4000 rust/frontend/ui/app.slint:4016
-#: rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4100
-#: rust/frontend/ui/settings.slint:655
+#: rust/frontend/ui/app.slint:4003 rust/frontend/ui/app.slint:4019
+#: rust/frontend/ui/app.slint:4003 rust/frontend/ui/app.slint:4019 rust/frontend/ui/app.slint:4067
+#: rust/frontend/ui/app.slint:4003 rust/frontend/ui/app.slint:4019 rust/frontend/ui/app.slint:4067 rust/frontend/ui/app.slint:4103
+#: rust/frontend/ui/app.slint:4003 rust/frontend/ui/app.slint:4019 rust/frontend/ui/app.slint:4067 rust/frontend/ui/app.slint:4103 rust/frontend/ui/settings.slint:655
 msgid "Delete"
 msgstr "Удалить"
 
-#: rust/frontend/ui/app.slint:4001 rust/frontend/ui/app.slint:4017
-#: rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4101
+#: rust/frontend/ui/app.slint:4004 rust/frontend/ui/app.slint:4020
+#: rust/frontend/ui/app.slint:4004 rust/frontend/ui/app.slint:4020 rust/frontend/ui/app.slint:4068
+#: rust/frontend/ui/app.slint:4004 rust/frontend/ui/app.slint:4020 rust/frontend/ui/app.slint:4068 rust/frontend/ui/app.slint:4104
 msgid "Space"
 msgstr "Пробел"
 
-#: rust/frontend/ui/app.slint:4030 rust/frontend/ui/app.slint:4693
-#: rust/frontend/ui/settings.slint:223
+#: rust/frontend/ui/app.slint:4033 rust/frontend/ui/app.slint:4696
+#: rust/frontend/ui/app.slint:4033 rust/frontend/ui/app.slint:4696 rust/frontend/ui/settings.slint:223
 msgid "Change"
 msgstr "Изменить"
 
-#: rust/frontend/ui/app.slint:4056 rust/frontend/ui/app.slint:4063
+#: rust/frontend/ui/app.slint:4059 rust/frontend/ui/app.slint:4066
+#: rust/frontend/ui/app.slint:4059 rust/frontend/ui/app.slint:4066
 msgid "Create"
 msgstr "Создать"
 
-#: rust/frontend/ui/app.slint:4056 rust/frontend/ui/app.slint:4063
+#: rust/frontend/ui/app.slint:4059 rust/frontend/ui/app.slint:4066
+#: rust/frontend/ui/app.slint:4059 rust/frontend/ui/app.slint:4066
 msgid "Save"
 msgstr "Сохранить"
 
-#: rust/frontend/ui/app.slint:4107 rust/frontend/ui/settings.slint:649
+#: rust/frontend/ui/app.slint:4110 rust/frontend/ui/settings.slint:649
 msgid "Log in"
 msgstr "Войти"
 
-#: rust/frontend/ui/app.slint:4107 rust/frontend/ui/music.slint:170
+#: rust/frontend/ui/app.slint:4110 rust/frontend/ui/music.slint:170
 msgid "Next"
 msgstr "Далее"
 
-#: rust/frontend/ui/app.slint:4115 rust/frontend/ui/app.slint:4280
-#: rust/frontend/ui/app.slint:4421
+#: rust/frontend/ui/app.slint:4118 rust/frontend/ui/app.slint:4283
+#: rust/frontend/ui/app.slint:4118 rust/frontend/ui/app.slint:4283 rust/frontend/ui/app.slint:4424
+#: rust/frontend/ui/app.slint:4118 rust/frontend/ui/app.slint:4283 rust/frontend/ui/app.slint:4424
 msgid "Done"
 msgstr "Готово"
 
-#: rust/frontend/ui/app.slint:4139 rust/frontend/ui/app.slint:4152
-#: rust/frontend/ui/app.slint:4222 rust/frontend/ui/app.slint:4237
-#: rust/frontend/ui/app.slint:4612 rust/frontend/ui/app.slint:4625
-#: rust/frontend/ui/app.slint:4650 rust/frontend/ui/app.slint:4898
-#: rust/frontend/ui/app.slint:4945 rust/frontend/ui/app.slint:4979
+#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4155
+#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4155 rust/frontend/ui/app.slint:4225
+#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4155 rust/frontend/ui/app.slint:4225 rust/frontend/ui/app.slint:4240
+#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4155 rust/frontend/ui/app.slint:4225 rust/frontend/ui/app.slint:4240 rust/frontend/ui/app.slint:4615
+#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4155 rust/frontend/ui/app.slint:4225 rust/frontend/ui/app.slint:4240 rust/frontend/ui/app.slint:4615 rust/frontend/ui/app.slint:4628
+#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4155 rust/frontend/ui/app.slint:4225 rust/frontend/ui/app.slint:4240 rust/frontend/ui/app.slint:4615 rust/frontend/ui/app.slint:4628 rust/frontend/ui/app.slint:4653
+#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4155 rust/frontend/ui/app.slint:4225 rust/frontend/ui/app.slint:4240 rust/frontend/ui/app.slint:4615 rust/frontend/ui/app.slint:4628 rust/frontend/ui/app.slint:4653 rust/frontend/ui/app.slint:4901
+#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4155 rust/frontend/ui/app.slint:4225 rust/frontend/ui/app.slint:4240 rust/frontend/ui/app.slint:4615 rust/frontend/ui/app.slint:4628 rust/frontend/ui/app.slint:4653 rust/frontend/ui/app.slint:4901 rust/frontend/ui/app.slint:4948
+#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4155 rust/frontend/ui/app.slint:4225 rust/frontend/ui/app.slint:4240 rust/frontend/ui/app.slint:4615 rust/frontend/ui/app.slint:4628 rust/frontend/ui/app.slint:4653 rust/frontend/ui/app.slint:4901 rust/frontend/ui/app.slint:4948 rust/frontend/ui/app.slint:4982
+#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4155 rust/frontend/ui/app.slint:4225 rust/frontend/ui/app.slint:4240 rust/frontend/ui/app.slint:4615 rust/frontend/ui/app.slint:4628 rust/frontend/ui/app.slint:4653 rust/frontend/ui/app.slint:4901 rust/frontend/ui/app.slint:4948 rust/frontend/ui/app.slint:4982
 msgid "Menu"
 msgstr "Меню"
 
-#: rust/frontend/ui/app.slint:4202 rust/frontend/ui/app.slint:4611
-#: rust/frontend/ui/app.slint:4662 rust/frontend/ui/app.slint:4680
-#: rust/frontend/ui/app.slint:4765 rust/frontend/ui/app.slint:4927
-#: rust/frontend/ui/app.slint:4962 rust/frontend/ui/labels.slint:462
+#: rust/frontend/ui/app.slint:4205 rust/frontend/ui/app.slint:4614
+#: rust/frontend/ui/app.slint:4205 rust/frontend/ui/app.slint:4614 rust/frontend/ui/app.slint:4665
+#: rust/frontend/ui/app.slint:4205 rust/frontend/ui/app.slint:4614 rust/frontend/ui/app.slint:4665 rust/frontend/ui/app.slint:4683
+#: rust/frontend/ui/app.slint:4205 rust/frontend/ui/app.slint:4614 rust/frontend/ui/app.slint:4665 rust/frontend/ui/app.slint:4683 rust/frontend/ui/app.slint:4768
+#: rust/frontend/ui/app.slint:4205 rust/frontend/ui/app.slint:4614 rust/frontend/ui/app.slint:4665 rust/frontend/ui/app.slint:4683 rust/frontend/ui/app.slint:4768 rust/frontend/ui/app.slint:4930
+#: rust/frontend/ui/app.slint:4205 rust/frontend/ui/app.slint:4614 rust/frontend/ui/app.slint:4665 rust/frontend/ui/app.slint:4683 rust/frontend/ui/app.slint:4768 rust/frontend/ui/app.slint:4930 rust/frontend/ui/app.slint:4965
+#: rust/frontend/ui/app.slint:4205 rust/frontend/ui/app.slint:4614 rust/frontend/ui/app.slint:4665 rust/frontend/ui/app.slint:4683 rust/frontend/ui/app.slint:4768 rust/frontend/ui/app.slint:4930 rust/frontend/ui/app.slint:4965 rust/frontend/ui/labels.slint:462
 msgid "Options"
 msgstr "Параметры"
 
-#: rust/frontend/ui/app.slint:4213 rust/frontend/ui/music.slint:169
+#: rust/frontend/ui/app.slint:4216 rust/frontend/ui/music.slint:169
 msgid "Pause"
 msgstr "Пауза"
 
-#: rust/frontend/ui/app.slint:4221 rust/frontend/ui/app.slint:4236
+#: rust/frontend/ui/app.slint:4224 rust/frontend/ui/app.slint:4239
 msgid "Track"
 msgstr "Трек"
 
-#: rust/frontend/ui/app.slint:4320 rust/frontend/ui/labels.slint:647
+#: rust/frontend/ui/app.slint:4323 rust/frontend/ui/labels.slint:647
+#: rust/frontend/ui/app.slint:4323 rust/frontend/ui/labels.slint:647
 msgid "OK"
 msgstr "ОК"
 
-#: rust/frontend/ui/app.slint:4355 rust/frontend/ui/app.slint:4415
-#: rust/frontend/ui/app.slint:4859
+#: rust/frontend/ui/app.slint:4358 rust/frontend/ui/app.slint:4418
+#: rust/frontend/ui/app.slint:4358 rust/frontend/ui/app.slint:4418 rust/frontend/ui/app.slint:4862
 msgid "Choose"
 msgstr "Выбрать"
 
-#: rust/frontend/ui/app.slint:4430 rust/frontend/ui/app.slint:4479
-#: rust/frontend/ui/app.slint:4494 rust/frontend/ui/app.slint:4925
-#: rust/frontend/ui/app.slint:4942 rust/frontend/ui/settings.slint:291
+#: rust/frontend/ui/app.slint:4433 rust/frontend/ui/app.slint:4482
+#: rust/frontend/ui/app.slint:4433 rust/frontend/ui/app.slint:4482 rust/frontend/ui/app.slint:4497
+#: rust/frontend/ui/app.slint:4433 rust/frontend/ui/app.slint:4482 rust/frontend/ui/app.slint:4497 rust/frontend/ui/app.slint:4928
+#: rust/frontend/ui/app.slint:4433 rust/frontend/ui/app.slint:4482 rust/frontend/ui/app.slint:4497 rust/frontend/ui/app.slint:4928 rust/frontend/ui/app.slint:4945
+#: rust/frontend/ui/app.slint:4433 rust/frontend/ui/app.slint:4482 rust/frontend/ui/app.slint:4497 rust/frontend/ui/app.slint:4928 rust/frontend/ui/app.slint:4945 rust/frontend/ui/settings.slint:291
 msgid "Image"
 msgstr "Изображение"
 
-#: rust/frontend/ui/app.slint:4443 rust/frontend/ui/app.slint:4457
-#: rust/frontend/ui/app.slint:4811
+#: rust/frontend/ui/app.slint:4446 rust/frontend/ui/app.slint:4460
+#: rust/frontend/ui/app.slint:4446 rust/frontend/ui/app.slint:4460 rust/frontend/ui/app.slint:4814
+#: rust/frontend/ui/app.slint:4446 rust/frontend/ui/app.slint:4460 rust/frontend/ui/app.slint:4814
 msgid "Scroll"
 msgstr "Прокрутка"
 
-#: rust/frontend/ui/app.slint:4554 rust/frontend/ui/app.slint:4575
+#: rust/frontend/ui/app.slint:4557 rust/frontend/ui/app.slint:4578
+#: rust/frontend/ui/app.slint:4557 rust/frontend/ui/app.slint:4578
 msgid "Adjust"
 msgstr "Настроить"
 
-#: rust/frontend/ui/app.slint:4576
+#: rust/frontend/ui/app.slint:4579
 msgid "Position"
 msgstr "Положение"
 
-#: rust/frontend/ui/app.slint:4600
+#: rust/frontend/ui/app.slint:4603
 msgid "Reposition"
 msgstr "Переместить"
 
-#: rust/frontend/ui/app.slint:4601
+#: rust/frontend/ui/app.slint:4604
 msgid "Place"
 msgstr "Разместить"
 
-#: rust/frontend/ui/app.slint:4764
+#: rust/frontend/ui/app.slint:4767
 msgid "Switch"
 msgstr "Переключить"
 
-#: rust/frontend/ui/app.slint:4907
+#: rust/frontend/ui/app.slint:4910
 msgid "Drop"
 msgstr "Убрать"
 
-#: rust/frontend/ui/app.slint:5255
+#: rust/frontend/ui/app.slint:5261
 msgid "{0} game has no cover"
 msgid_plural "{0} games have no cover"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{0} игра без обложки"
+msgstr[1] "{0} игры без обложек"
+msgstr[2] "{0} игр без обложек"
 
 #: rust/frontend/ui/browse_list.slint:31 rust/frontend/ui/labels.slint:176
-#: rust/frontend/ui/labels.slint:485 rust/frontend/ui/settings.slint:243
+#: rust/frontend/ui/browse_list.slint:31 rust/frontend/ui/labels.slint:176 rust/frontend/ui/labels.slint:485
+#: rust/frontend/ui/browse_list.slint:31 rust/frontend/ui/labels.slint:176 rust/frontend/ui/labels.slint:485 rust/frontend/ui/settings.slint:243
 msgid "System"
 msgstr "Система"
 
@@ -919,6 +1026,7 @@ msgid "Category"
 msgstr "Категория"
 
 #: rust/frontend/ui/browse_list.slint:34 rust/frontend/ui/labels.slint:251
+#: rust/frontend/ui/browse_list.slint:34 rust/frontend/ui/labels.slint:251
 msgid "Year"
 msgstr "Год"
 
@@ -926,6 +1034,7 @@ msgstr "Год"
 msgid "Release date"
 msgstr "Дата выхода"
 
+#: rust/frontend/ui/browse_list.slint:36 rust/frontend/ui/labels.slint:250
 #: rust/frontend/ui/browse_list.slint:36 rust/frontend/ui/labels.slint:250
 msgid "Genre"
 msgstr "Жанр"
@@ -943,9 +1052,11 @@ msgid "Cooperative"
 msgstr "Совместная игра"
 
 #: rust/frontend/ui/browse_list.slint:40 rust/frontend/ui/labels.slint:249
+#: rust/frontend/ui/browse_list.slint:40 rust/frontend/ui/labels.slint:249
 msgid "Developer"
 msgstr "Разработчик"
 
+#: rust/frontend/ui/browse_list.slint:41 rust/frontend/ui/labels.slint:248
 #: rust/frontend/ui/browse_list.slint:41 rust/frontend/ui/labels.slint:248
 msgid "Publisher"
 msgstr "Издатель"
@@ -1054,8 +1165,9 @@ msgstr "Влад."
 msgid "Hid"
 msgstr "Скрыт."
 
-#: rust/frontend/ui/browse_list.slint:632 rust/frontend/ui/chrome.slint:911
-#: rust/frontend/ui/game_info.slint:361
+#: rust/frontend/ui/browse_list.slint:632 rust/frontend/ui/chrome.slint:954
+#: rust/frontend/ui/browse_list.slint:632 rust/frontend/ui/chrome.slint:954 rust/frontend/ui/game_info.slint:361
+#: rust/frontend/ui/browse_list.slint:632 rust/frontend/ui/chrome.slint:954 rust/frontend/ui/game_info.slint:361
 msgid "{}/{}"
 msgstr "{}/{}"
 
@@ -1189,27 +1301,27 @@ msgstr "Не удалось запустить метку"
 msgid "Could not switch save files"
 msgstr "Не удалось переключить файлы сохранения"
 
-#: rust/frontend/ui/chrome.slint:914
+#: rust/frontend/ui/chrome.slint:957
 msgid "{}"
 msgstr "{}"
 
-#: rust/frontend/ui/chrome.slint:1007
+#: rust/frontend/ui/chrome.slint:1050
 msgid "Page {} / {}"
 msgstr "Страница {} / {}"
 
-#: rust/frontend/ui/chrome.slint:1008
+#: rust/frontend/ui/chrome.slint:1051
 msgid "Page {}"
 msgstr "Страница {}"
 
-#: rust/frontend/ui/chrome.slint:1451 rust/frontend/ui/music.slint:589
+#: rust/frontend/ui/chrome.slint:1495 rust/frontend/ui/music.slint:589
 msgid "Nothing here"
 msgstr "Здесь ничего нет"
 
-#: rust/frontend/ui/chrome.slint:1453
+#: rust/frontend/ui/chrome.slint:1497
 msgid "Check Zaparoo Core and try again."
 msgstr "Проверьте Zaparoo Core и повторите попытку."
 
-#: rust/frontend/ui/chrome.slint:1465
+#: rust/frontend/ui/chrome.slint:1509
 msgid "Failed to load"
 msgstr "Ошибка загрузки"
 
@@ -1234,53 +1346,53 @@ msgstr "Не удаётся открыть эту папку."
 
 #: rust/frontend/ui/first_start.slint:107
 msgid "Choose this one"
-msgstr ""
+msgstr "Выберите эту"
 
 #: rust/frontend/ui/first_start.slint:135
 msgid "Let's find your games"
-msgstr ""
+msgstr "Найдём ваши игры"
 
 #: rust/frontend/ui/first_start.slint:148
 msgid "Choose the folder that holds your system folders."
-msgstr ""
+msgstr "Выберите папку с каталогами систем."
 
 #: rust/frontend/ui/first_start.slint:159 rust/frontend/ui/labels.slint:655
 msgid "Choose folder"
-msgstr ""
+msgstr "Выбрать папку"
 
 #: rust/frontend/ui/first_start.slint:167
 msgid "Skip for now"
-msgstr ""
+msgstr "Пока пропустить"
 
 #: rust/frontend/ui/first_start.slint:191
 msgid "You're ready to play"
-msgstr ""
+msgstr "Можно играть"
 
 #: rust/frontend/ui/first_start.slint:208
 msgid "{0} game so far"
 msgid_plural "{0} games so far"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Найдена {0} игра"
+msgstr[1] "Найдены {0} игры"
+msgstr[2] "Найдено {0} игр"
 
 #: rust/frontend/ui/first_start.slint:209 rust/frontend/ui/settings.slint:998
 msgid "Downloading covers"
-msgstr ""
+msgstr "Загрузка обложек"
 
 #: rust/frontend/ui/first_start.slint:210
 msgid "{0} game"
 msgid_plural "{0} games"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{0} игра"
+msgstr[1] "{0} игры"
+msgstr[2] "{0} игр"
 
 #: rust/frontend/ui/first_start.slint:270
 msgid "Start playing"
-msgstr ""
+msgstr "Начать играть"
 
 #: rust/frontend/ui/first_start.slint:282
 msgid "Games and covers appear as they're found."
-msgstr ""
+msgstr "Игры и обложки появятся сами."
 
 #: rust/frontend/ui/game_info.slint:266 rust/frontend/ui/labels.slint:506
 msgid "Loading details…"
@@ -1348,23 +1460,23 @@ msgstr "Автор: {}"
 
 #: rust/frontend/ui/labels.slint:16
 msgid "the host's own menus are open"
-msgstr ""
+msgstr "Сист. меню доступны"
 
 #: rust/frontend/ui/labels.slint:17
 msgid "MiSTer Main cannot lock its menu"
-msgstr ""
+msgstr "Меню MiSTer открыто"
 
 #: rust/frontend/ui/labels.slint:18
 msgid "MiSTer Main still answers its controls"
-msgstr ""
+msgstr "Ввод MiSTer активен"
 
 #: rust/frontend/ui/labels.slint:19
 msgid "this frontend does not hide everything"
-msgstr ""
+msgstr "Не всё скрыто"
 
 #: rust/frontend/ui/labels.slint:20
 msgid "idle reset cannot tell when it is used"
-msgstr ""
+msgstr "Сброс не видит ввод"
 
 #: rust/frontend/ui/labels.slint:27
 msgid "Thumbnail"
@@ -1496,54 +1608,57 @@ msgstr "Корень"
 
 #: rust/frontend/ui/labels.slint:91
 msgid "Icons"
-msgstr ""
+msgstr "Значки"
 
+#: rust/frontend/ui/labels.slint:92 rust/frontend/ui/settings.slint:277
 #: rust/frontend/ui/labels.slint:92 rust/frontend/ui/settings.slint:277
 msgid "System logos"
 msgstr "Логотипы систем"
 
 #: rust/frontend/ui/labels.slint:93
 msgid "Device images"
-msgstr ""
+msgstr "Галерея"
 
 #: rust/frontend/ui/labels.slint:100
 msgid "Adventure"
-msgstr ""
+msgstr "Приключения"
 
 #: rust/frontend/ui/labels.slint:101
 msgid "Sports and travel"
-msgstr ""
+msgstr "Спорт, поездки"
 
 #: rust/frontend/ui/labels.slint:102
 msgid "Animals"
-msgstr ""
+msgstr "Животные"
 
 #: rust/frontend/ui/labels.slint:103
 msgid "Music and video"
-msgstr ""
+msgstr "Музыка и видео"
 
 #: rust/frontend/ui/labels.slint:104
 msgid "Home and people"
-msgstr ""
+msgstr "Дом и люди"
 
 #: rust/frontend/ui/labels.slint:105
 msgid "Tech"
-msgstr ""
+msgstr "Техника"
 
 #: rust/frontend/ui/labels.slint:106
 msgid "Symbols"
-msgstr ""
+msgstr "Символы"
 
+#: rust/frontend/ui/labels.slint:113 rust/frontend/ui/labels.slint:151
 #: rust/frontend/ui/labels.slint:113 rust/frontend/ui/labels.slint:151
 msgid "Favorites"
 msgstr "Избранное"
 
 #: rust/frontend/ui/labels.slint:114 rust/frontend/ui/labels.slint:152
+#: rust/frontend/ui/labels.slint:114 rust/frontend/ui/labels.slint:152
 msgid "Liked"
 msgstr "Понравившиеся"
 
 #: rust/frontend/ui/labels.slint:115 rust/frontend/ui/labels.slint:153
-#: rust/frontend/ui/labels.slint:342
+#: rust/frontend/ui/labels.slint:115 rust/frontend/ui/labels.slint:153 rust/frontend/ui/labels.slint:342
 msgid "Play later"
 msgstr "Играть позже"
 
@@ -1551,6 +1666,7 @@ msgstr "Играть позже"
 msgid "Shared profile"
 msgstr "Общий профиль"
 
+#: rust/frontend/ui/labels.slint:128 rust/frontend/ui/settings.slint:778
 #: rust/frontend/ui/labels.slint:128 rust/frontend/ui/settings.slint:778
 msgid "Active"
 msgstr "Активно"
@@ -1582,6 +1698,7 @@ msgstr "Консоли"
 msgid "Handhelds"
 msgstr "Портативные"
 
+#: rust/frontend/ui/labels.slint:149 rust/frontend/ui/labels.slint:413
 #: rust/frontend/ui/labels.slint:149 rust/frontend/ui/labels.slint:413
 msgid "Other"
 msgstr "Другое"
@@ -1635,6 +1752,7 @@ msgid "Language and region"
 msgstr "Язык и регион"
 
 #: rust/frontend/ui/labels.slint:172 rust/frontend/ui/settings.slint:244
+#: rust/frontend/ui/labels.slint:172 rust/frontend/ui/settings.slint:244
 msgid "Readers"
 msgstr "Считыватели"
 
@@ -1652,7 +1770,7 @@ msgstr "RetroAchievements"
 
 #: rust/frontend/ui/labels.slint:177 rust/frontend/ui/settings.slint:318
 msgid "Set up Zaparoo"
-msgstr ""
+msgstr "Настройка Zaparoo"
 
 #: rust/frontend/ui/labels.slint:195
 msgid "No games match these tags"
@@ -1660,7 +1778,7 @@ msgstr "Нет игр с такими метками"
 
 #: rust/frontend/ui/labels.slint:196
 msgid "No vertical games in this system"
-msgstr ""
+msgstr "В этой системе нет вертикальных игр"
 
 #: rust/frontend/ui/labels.slint:197
 msgid "No games in this system"
@@ -1668,11 +1786,11 @@ msgstr "В этой системе нет игр"
 
 #: rust/frontend/ui/labels.slint:204
 msgid "Vertical"
-msgstr ""
+msgstr "Вертикальные"
 
 #: rust/frontend/ui/labels.slint:205
 msgid "Vertical +{}"
-msgstr ""
+msgstr "Верт. +{}"
 
 #: rust/frontend/ui/labels.slint:208
 msgid "No liked games yet"
@@ -1777,7 +1895,7 @@ msgstr "А–Я"
 
 #. A picker's mark on the choice that is the default.
 #: rust/frontend/ui/labels.slint:244 rust/frontend/ui/labels.slint:311
-#: rust/frontend/ui/settings.slint:895
+#: rust/frontend/ui/labels.slint:244 rust/frontend/ui/labels.slint:311 rust/frontend/ui/settings.slint:895
 msgid "Default"
 msgstr "По умолчанию"
 
@@ -1786,8 +1904,9 @@ msgid "Recently added"
 msgstr "Недавно добавленные"
 
 #: rust/frontend/ui/labels.slint:246 rust/frontend/ui/settings.slint:672
-#: rust/frontend/ui/settings.slint:684 rust/frontend/ui/settings.slint:875
-#: rust/frontend/ui/settings.slint:1091
+#: rust/frontend/ui/labels.slint:246 rust/frontend/ui/settings.slint:672 rust/frontend/ui/settings.slint:684
+#: rust/frontend/ui/labels.slint:246 rust/frontend/ui/settings.slint:672 rust/frontend/ui/settings.slint:684 rust/frontend/ui/settings.slint:875
+#: rust/frontend/ui/labels.slint:246 rust/frontend/ui/settings.slint:672 rust/frontend/ui/settings.slint:684 rust/frontend/ui/settings.slint:875 rust/frontend/ui/settings.slint:1091
 msgid "None"
 msgstr "Нет"
 
@@ -1799,6 +1918,7 @@ msgstr "Полосы"
 msgid "Mirror"
 msgstr "Зеркало"
 
+#: rust/frontend/ui/labels.slint:260 rust/frontend/ui/labels.slint:417
 #: rust/frontend/ui/labels.slint:260 rust/frontend/ui/labels.slint:417
 msgid "Any"
 msgstr "Любой"
@@ -1823,6 +1943,7 @@ msgstr "Ввод"
 msgid "Arcade board"
 msgstr "Аркадная плата"
 
+#: rust/frontend/ui/labels.slint:288 rust/frontend/ui/labels.slint:484
 #: rust/frontend/ui/labels.slint:288 rust/frontend/ui/labels.slint:484
 msgid "Tags"
 msgstr "Метки"
@@ -1857,63 +1978,63 @@ msgstr "Группировать по"
 
 #: rust/frontend/ui/labels.slint:313
 msgid "Where should covers come from?"
-msgstr ""
+msgstr "Откуда брать обложки?"
 
 #: rust/frontend/ui/labels.slint:314
 msgid "Every game has a cover"
-msgstr ""
+msgstr "У всех игр есть обложки"
 
 #: rust/frontend/ui/labels.slint:315
 msgid "Covers for {}"
-msgstr ""
+msgstr "Обложки для {}"
 
 #: rust/frontend/ui/labels.slint:316 rust/frontend/ui/settings.slint:321
 msgid "Covers"
-msgstr ""
+msgstr "Обложки"
 
 #: rust/frontend/ui/labels.slint:317
 msgid "Get covers from {}"
-msgstr ""
+msgstr "Скачать из {}"
 
 #: rust/frontend/ui/labels.slint:318
 msgid "Stop downloading covers"
-msgstr ""
+msgstr "Остановить загрузку обложек"
 
 #: rust/frontend/ui/labels.slint:319
 msgid "More options"
-msgstr ""
+msgstr "Другие варианты"
 
 #: rust/frontend/ui/labels.slint:320
 msgid "Signed in"
-msgstr ""
+msgstr "Вы вошли"
 
 #: rust/frontend/ui/labels.slint:321
 msgid "More sources"
-msgstr ""
+msgstr "Другие источники"
 
 #: rust/frontend/ui/labels.slint:322
 msgid "Don't download covers"
-msgstr ""
+msgstr "Не загружать обложки"
 
 #: rust/frontend/ui/labels.slint:323
 msgid "Try {}"
-msgstr ""
+msgstr "Искать в {}"
 
 #: rust/frontend/ui/labels.slint:324
 msgid "Look again with {}"
-msgstr ""
+msgstr "Снова искать в {}"
 
 #: rust/frontend/ui/labels.slint:325
 msgid "Use something else"
-msgstr ""
+msgstr "Другой источник"
 
 #: rust/frontend/ui/labels.slint:326
 msgid "No account"
-msgstr ""
+msgstr "Без аккаунта"
 
 #: rust/frontend/ui/labels.slint:327
 msgid "Free account"
-msgstr ""
+msgstr "Беспл. аккаунт"
 
 #: rust/frontend/ui/labels.slint:329
 msgid "Turn on"
@@ -1967,6 +2088,7 @@ msgstr "Новая коллекция…"
 msgid "Change launcher"
 msgstr "Изменить способ запуска"
 
+#: rust/frontend/ui/labels.slint:348 rust/frontend/ui/labels.slint:490
 #: rust/frontend/ui/labels.slint:348 rust/frontend/ui/labels.slint:490
 msgid "Preferred artwork"
 msgstr "Предпочтительные изображения"
@@ -2055,6 +2177,7 @@ msgstr "Сохранить на главном экране"
 msgid "Remove from Hub"
 msgstr "Убрать с главного экрана"
 
+#: rust/frontend/ui/labels.slint:375 rust/frontend/ui/labels.slint:406
 #: rust/frontend/ui/labels.slint:375 rust/frontend/ui/labels.slint:406
 msgid "Update metadata"
 msgstr "Обновить метаданные"
@@ -2168,6 +2291,7 @@ msgid "Edit search…"
 msgstr "Изменить поиск…"
 
 #: rust/frontend/ui/labels.slint:411 rust/frontend/ui/search.slint:96
+#: rust/frontend/ui/labels.slint:411 rust/frontend/ui/search.slint:96
 msgid "All systems"
 msgstr "Все системы"
 
@@ -2245,11 +2369,11 @@ msgstr "Выход"
 
 #: rust/frontend/ui/labels.slint:443
 msgid "Unlock…"
-msgstr ""
+msgstr "Разблокировать…"
 
 #: rust/frontend/ui/labels.slint:444
 msgid "Lock now"
-msgstr ""
+msgstr "Заблокировать"
 
 #: rust/frontend/ui/labels.slint:445
 msgid "Back to Hub"
@@ -2308,8 +2432,9 @@ msgid "Default ({})"
 msgstr "По умолчанию ({})"
 
 #: rust/frontend/ui/labels.slint:478 rust/frontend/ui/settings.slint:661
-#: rust/frontend/ui/settings.slint:722 rust/frontend/ui/settings.slint:733
-#: rust/frontend/ui/settings.slint:1207
+#: rust/frontend/ui/labels.slint:478 rust/frontend/ui/settings.slint:661 rust/frontend/ui/settings.slint:722
+#: rust/frontend/ui/labels.slint:478 rust/frontend/ui/settings.slint:661 rust/frontend/ui/settings.slint:722 rust/frontend/ui/settings.slint:733
+#: rust/frontend/ui/labels.slint:478 rust/frontend/ui/settings.slint:661 rust/frontend/ui/settings.slint:722 rust/frontend/ui/settings.slint:733 rust/frontend/ui/settings.slint:1207
 msgid "Automatic"
 msgstr "Автоматически"
 
@@ -2363,14 +2488,14 @@ msgstr "Метка записана"
 
 #: rust/frontend/ui/labels.slint:522
 msgid "Something needs attention"
-msgstr ""
+msgstr "Проверьте"
 
 #: rust/frontend/ui/labels.slint:523
 msgid "{n} thing needs attention"
 msgid_plural "{n} things need attention"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{n} задача"
+msgstr[1] "{n} задачи"
+msgstr[2] "{n} задач"
 
 #: rust/frontend/ui/labels.slint:526
 msgid "No recent games"
@@ -2463,19 +2588,19 @@ msgstr "Первоначальная настройка"
 
 #: rust/frontend/ui/labels.slint:564
 msgid "Where are your games?"
-msgstr ""
+msgstr "Где ваши игры?"
 
 #: rust/frontend/ui/labels.slint:565
 msgid "Track your playtime?"
-msgstr ""
+msgstr "Учитывать время игры?"
 
 #: rust/frontend/ui/labels.slint:567
 msgid "{} needs an emulator"
-msgstr ""
+msgstr "Эмулятор для {}"
 
 #: rust/frontend/ui/labels.slint:568 rust/frontend/ui/settings.slint:975
 msgid "{} needs a core"
-msgstr ""
+msgstr "Нужно ядро: {}"
 
 #: rust/frontend/ui/labels.slint:569
 msgid "Unlink Online account?"
@@ -2539,23 +2664,23 @@ msgstr "Чтобы изменение вступило в силу, переза
 
 #: rust/frontend/ui/labels.slint:592
 msgid "Choose the folder that holds a folder for each system, such as gb, psx and snes. Android opens its own folder picker, so you may need to touch the screen."
-msgstr ""
+msgstr "Выберите папку, в которой есть папки систем, например gb, psx и snes. Android откроет своё окно выбора. Возможно, придётся коснуться экрана."
 
 #: rust/frontend/ui/labels.slint:593
 msgid "Zaparoo can record how long you play each game. Android calls this Usage Access. Zaparoo uses it to see when a game you started is on screen. On the next screen, choose Zaparoo and turn it on."
-msgstr ""
+msgstr "Zaparoo может учитывать время игры. Для этого нужен «Доступ к истории использования» в Android. Так Zaparoo узнаёт, когда запущенная игра на экране. На следующем экране выберите Zaparoo и разрешите доступ."
 
 #: rust/frontend/ui/labels.slint:594
 msgid "Removing this folder hides its games. Choosing it again brings back their favorites and history."
-msgstr ""
+msgstr "Если удалить папку из списка, её игры будут скрыты. Выберите её снова, чтобы вернуть избранное и историю этих игр."
 
 #: rust/frontend/ui/labels.slint:596
 msgid "{} can play these games. Install it from its official page, then come back."
-msgstr ""
+msgstr "Эти игры запускаются в {}. Установите эмулятор с официального сайта и вернитесь сюда."
 
 #: rust/frontend/ui/labels.slint:597
 msgid "{0} can play these games, but has no core for {1}. Download one in {0}, then come back."
-msgstr ""
+msgstr "В {0} нет ядра для {1}. Загрузите его в {0} и вернитесь сюда, чтобы играть."
 
 #: rust/frontend/ui/labels.slint:598
 msgid "This device stops backing up and syncing with your Zaparoo Online account. Local play history stays on this device."
@@ -2693,19 +2818,19 @@ msgstr "Записать игру"
 
 #: rust/frontend/ui/labels.slint:656
 msgid "Choose again"
-msgstr ""
+msgstr "Заново"
 
 #: rust/frontend/ui/labels.slint:658
 msgid "Open settings"
-msgstr ""
+msgstr "Настройки"
 
 #: rust/frontend/ui/labels.slint:659
 msgid "Not now"
-msgstr ""
+msgstr "Не сейчас"
 
 #: rust/frontend/ui/labels.slint:660
 msgid "Get it"
-msgstr ""
+msgstr "Скачать"
 
 #: rust/frontend/ui/labels.slint:668
 msgid "Launch failed"
@@ -2837,15 +2962,15 @@ msgstr "Файл настроек не загружен"
 
 #: rust/frontend/ui/labels.slint:701
 msgid "Not allowed"
-msgstr ""
+msgstr "Не разрешено"
 
 #: rust/frontend/ui/labels.slint:702
 msgid "Page not opened"
-msgstr ""
+msgstr "Страница не открыта"
 
 #: rust/frontend/ui/labels.slint:703
 msgid "Folder not removed"
-msgstr ""
+msgstr "Папка не удалена"
 
 #: rust/frontend/ui/labels.slint:704
 msgid "Action failed"
@@ -2861,15 +2986,15 @@ msgstr "Не удалось запустить {}. Проверьте Zaparoo Co
 
 #: rust/frontend/ui/labels.slint:717
 msgid "Downloads are off while this device is locked."
-msgstr ""
+msgstr "Загрузки отключены, пока устройство заблокировано."
 
 #: rust/frontend/ui/labels.slint:718
 msgid "{} can't play {} while this device is locked."
-msgstr ""
+msgstr "Пока устройство заблокировано, {} не может запустить {}."
 
 #: rust/frontend/ui/labels.slint:719
 msgid "This game can't be played while this device is locked."
-msgstr ""
+msgstr "Эту игру нельзя запустить, пока устройство заблокировано."
 
 #: rust/frontend/ui/labels.slint:724
 msgid "Could not update this favorite. Check Zaparoo Core and try again."
@@ -3057,11 +3182,11 @@ msgstr "Не удалось прочитать файл {}. Используют
 
 #: rust/frontend/ui/labels.slint:796
 msgid "Could not remove this folder. Try again."
-msgstr ""
+msgstr "Не удалось убрать папку. Повторите попытку."
 
 #: rust/frontend/ui/labels.slint:798
 msgid "Could not open a web browser. The page is {}"
-msgstr ""
+msgstr "Не удалось открыть браузер. Адрес страницы: {}"
 
 #: rust/frontend/ui/labels.slint:799
 msgid "The action could not be completed. Check Zaparoo Core and try again."
@@ -3145,7 +3270,7 @@ msgstr "Не удалось найти или открыть файл."
 
 #: rust/frontend/ui/labels.slint:845
 msgid "Access to this media's folder was revoked. Re-grant it in Settings > Set up Zaparoo."
-msgstr "Доступ к папке с файлом отозван. Предоставьте его снова в Настройках > Set up Zaparoo."
+msgstr "Доступ к папке с этим файлом отозван. Верните его в Настройках > Настройка Zaparoo."
 
 #: rust/frontend/ui/labels.slint:846
 msgid "The launcher service isn't responding."
@@ -3188,8 +3313,10 @@ msgid "One"
 msgstr "Один"
 
 #: rust/frontend/ui/music.slint:176 rust/frontend/ui/music.slint:194
-#: rust/frontend/ui/settings.slint:721 rust/frontend/ui/settings.slint:827
-#: rust/frontend/ui/settings.slint:1046 rust/frontend/ui/settings.slint:1157
+#: rust/frontend/ui/music.slint:176 rust/frontend/ui/music.slint:194 rust/frontend/ui/settings.slint:721
+#: rust/frontend/ui/music.slint:176 rust/frontend/ui/music.slint:194 rust/frontend/ui/settings.slint:721 rust/frontend/ui/settings.slint:827
+#: rust/frontend/ui/music.slint:176 rust/frontend/ui/music.slint:194 rust/frontend/ui/settings.slint:721 rust/frontend/ui/settings.slint:827 rust/frontend/ui/settings.slint:1046
+#: rust/frontend/ui/music.slint:176 rust/frontend/ui/music.slint:194 rust/frontend/ui/settings.slint:721 rust/frontend/ui/settings.slint:827 rust/frontend/ui/settings.slint:1046 rust/frontend/ui/settings.slint:1157
 msgid "Off"
 msgstr "Выкл."
 
@@ -3209,6 +3336,7 @@ msgstr "Не поддерживается"
 msgid "Starting track"
 msgstr "Запуск трека"
 
+#: rust/frontend/ui/music.slint:194 rust/frontend/ui/settings.slint:864
 #: rust/frontend/ui/music.slint:194 rust/frontend/ui/settings.slint:864
 msgid "On"
 msgstr "Вкл."
@@ -3275,14 +3403,14 @@ msgstr "Используйте от 4 до 8 цифр."
 
 #: rust/frontend/ui/pin.slint:89
 msgid "Not sealed: {}"
-msgstr ""
+msgstr "{}"
 
 #: rust/frontend/ui/pin.slint:91
 msgid "Not sealed: {0} (+{n} more)"
 msgid_plural "Not sealed: {0} (+{n} more)"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{0} +{n}"
+msgstr[1] "{0} +{n}"
+msgstr[2] "{0} +{n}"
 
 #: rust/frontend/ui/pin.slint:93
 msgid "Or scan an admin card"
@@ -3294,7 +3422,7 @@ msgstr "Или отсканируйте карту переключения"
 
 #: rust/frontend/ui/ra_login.slint:40
 msgid "That key didn't work."
-msgstr ""
+msgstr "Ключ не подошёл."
 
 #: rust/frontend/ui/ra_login.slint:40
 msgid "Wrong username or password."
@@ -3306,11 +3434,11 @@ msgstr "{} отклонил вход."
 
 #: rust/frontend/ui/ra_login.slint:43
 msgid "Could not reach {}. Check the network connection."
-msgstr "Нет связи с {}. Проверьте сеть."
+msgstr "Проверьте связь с {}."
 
 #: rust/frontend/ui/ra_login.slint:44
 msgid "{} is busy. Try again soon."
-msgstr ""
+msgstr "Зайдите позже: {} занят."
 
 #: rust/frontend/ui/ra_login.slint:45
 msgid "Could not save the login."
@@ -3322,7 +3450,7 @@ msgstr "Эти данные входа нельзя использовать н�
 
 #: rust/frontend/ui/ra_login.slint:87
 msgid "API key"
-msgstr ""
+msgstr "Ключ API"
 
 #: rust/frontend/ui/ra_login.slint:88
 msgid "Password"
@@ -3344,6 +3472,7 @@ msgstr "Сервер и тема"
 msgid "Path"
 msgstr "Путь"
 
+#: rust/frontend/ui/rename.slint:79 rust/frontend/ui/search.slint:209
 #: rust/frontend/ui/rename.slint:79 rust/frontend/ui/search.slint:209
 msgid "Name"
 msgstr "Название"
@@ -3464,6 +3593,7 @@ msgstr "Выкл.: время игры нельзя подтвердить"
 msgid "Linked to Zaparoo Online"
 msgstr "Связано с Zaparoo Online"
 
+#: rust/frontend/ui/settings.slint:99 rust/frontend/ui/settings.slint:775
 #: rust/frontend/ui/settings.slint:99 rust/frontend/ui/settings.slint:775
 msgid "Not linked"
 msgstr "Не связано"
@@ -3586,7 +3716,7 @@ msgstr "Ошибка сопряжения. Включите режим сопр�
 
 #: rust/frontend/ui/settings.slint:163
 msgid "Is the SD card in? You can also choose it again or remove it."
-msgstr ""
+msgstr "SD-карта вставлена? Выберите папку снова или удалите её."
 
 #: rust/frontend/ui/settings.slint:165
 msgid "On MiSTer, this is the only way to switch while a game is running."
@@ -3874,7 +4004,7 @@ msgstr "Ориентация"
 
 #: rust/frontend/ui/settings.slint:300
 msgid "Vertical games only"
-msgstr ""
+msgstr "Только вертикальные игры"
 
 #: rust/frontend/ui/settings.slint:301
 msgid "CRT mode"
@@ -3918,27 +4048,27 @@ msgstr "Нет сопряжённых контроллеров"
 
 #: rust/frontend/ui/settings.slint:319
 msgid "Game folder"
-msgstr ""
+msgstr "Папка с играми"
 
 #: rust/frontend/ui/settings.slint:320
 msgid "Emulators"
-msgstr ""
+msgstr "Эмуляторы"
 
 #: rust/frontend/ui/settings.slint:322
 msgid "Add another folder"
-msgstr ""
+msgstr "Добавить ещё папку"
 
 #: rust/frontend/ui/settings.slint:323
 msgid "Playtime"
-msgstr ""
+msgstr "Время игры"
 
 #: rust/frontend/ui/settings.slint:324
 msgid "Home screen"
-msgstr ""
+msgstr "Главный экран"
 
 #: rust/frontend/ui/settings.slint:325
 msgid "No emulators found"
-msgstr ""
+msgstr "Эмуляторы не найдены"
 
 #: rust/frontend/ui/settings.slint:327
 msgid "Add game folder…"
@@ -3989,7 +4119,8 @@ msgid "Detail pane side"
 msgstr "Сторона панели"
 
 #: rust/frontend/ui/settings.slint:342 rust/frontend/ui/settings.slint:346
-#: rust/frontend/ui/settings.slint:373
+#: rust/frontend/ui/settings.slint:342 rust/frontend/ui/settings.slint:346 rust/frontend/ui/settings.slint:373
+#: rust/frontend/ui/settings.slint:342 rust/frontend/ui/settings.slint:346 rust/frontend/ui/settings.slint:373
 msgid "Status"
 msgstr "Состояние"
 
@@ -4182,6 +4313,7 @@ msgid "No ports found"
 msgstr "Порты не найдены"
 
 #: rust/frontend/ui/settings.slint:409 rust/frontend/ui/settings.slint:413
+#: rust/frontend/ui/settings.slint:409 rust/frontend/ui/settings.slint:413
 msgid "Type"
 msgstr "Тип"
 
@@ -4339,35 +4471,35 @@ msgstr "Сначала установите RetroAchievements через Update 
 
 #: rust/frontend/ui/settings.slint:482
 msgid "The folders Zaparoo finds games in."
-msgstr ""
+msgstr "Папки, в которых Zaparoo ищет игры."
 
 #: rust/frontend/ui/settings.slint:483
 msgid "The apps that play your games."
-msgstr ""
+msgstr "Приложения для запуска игр."
 
 #: rust/frontend/ui/settings.slint:484
 msgid "Downloads covers from the internet, looked up by file name."
-msgstr ""
+msgstr "Загружает обложки из интернета по имени файла."
 
 #: rust/frontend/ui/settings.slint:485
 msgid "Records how long you play each game."
-msgstr ""
+msgstr "Записывает, сколько времени вы играете в каждую игру."
 
 #: rust/frontend/ui/settings.slint:486
 msgid "Opens Zaparoo when you press home. Change it back at any time."
-msgstr ""
+msgstr "Кнопка «Домой» открывает Zaparoo. Можно отменить."
 
 #: rust/frontend/ui/settings.slint:487
 msgid "Choose it again, or remove it."
-msgstr ""
+msgstr "Выберите папку снова или удалите её."
 
 #: rust/frontend/ui/settings.slint:488
 msgid "Shows what this system needs to play."
-msgstr ""
+msgstr "Показывает, что нужно для запуска игр этой системы."
 
 #: rust/frontend/ui/settings.slint:489
 msgid "Choose the folder that holds a folder for each system."
-msgstr ""
+msgstr "Выберите папку с каталогами систем."
 
 #: rust/frontend/ui/settings.slint:490
 msgid "Scans a folder you choose for launchers already installed."
@@ -4475,7 +4607,7 @@ msgstr "Поворачивает интерфейс для бокового эк
 
 #: rust/frontend/ui/settings.slint:516
 msgid "Shows only vertical arcade games while the screen is rotated."
-msgstr ""
+msgstr "При повороте экрана — только вертикальные аркадные игры."
 
 #: rust/frontend/ui/settings.slint:517
 msgid "Outputs 15 kHz analog video. Restarts the frontend."
@@ -5562,175 +5694,175 @@ msgstr "Дисплей TTY2OLED"
 
 #: rust/frontend/ui/settings.slint:973
 msgid "None found on this device"
-msgstr ""
+msgstr "Нет эмуляторов"
 
 #: rust/frontend/ui/settings.slint:974
 msgid "{} needs one more step"
-msgstr ""
+msgstr "Настроить {}"
 
 #: rust/frontend/ui/settings.slint:976
 msgid "{} has no emulator"
-msgstr ""
+msgstr "Нет эмулятора: {}"
 
 #: rust/frontend/ui/settings.slint:977
 msgid "{n} system can't be played yet"
 msgid_plural "{n} systems can't be played yet"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Недоступна {n} система"
+msgstr[1] "Недоступны {n} системы"
+msgstr[2] "Недоступны {n} систем"
 
 #: rust/frontend/ui/settings.slint:978
 msgid "{n} found"
 msgid_plural "{n} found"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Найден {n} эмулятор"
+msgstr[1] "Найдены {n} эмулятора"
+msgstr[2] "Найдено {n} эмуляторов"
 
 #: rust/frontend/ui/settings.slint:979 rust/frontend/ui/settings.slint:986
 msgid "Checking this device"
-msgstr ""
+msgstr "Проверка устройства"
 
 #: rust/frontend/ui/settings.slint:983
 msgid "Zaparoo lost access to a game folder"
-msgstr ""
+msgstr "Нет доступа к папке"
 
 #: rust/frontend/ui/settings.slint:984
 msgid "Can't open {}. Is the SD card in?"
-msgstr ""
+msgstr "Не открыть {}. Проверьте SD-карту."
 
 #: rust/frontend/ui/settings.slint:985
 msgid "Finding games"
-msgstr ""
+msgstr "Поиск игр"
 
 #: rust/frontend/ui/settings.slint:989
 msgid "{0} · {1} game"
 msgid_plural "{0} · {1} games"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{0} · {1} игра"
+msgstr[1] "{0} · {1} игры"
+msgstr[2] "{0} · {1} игр"
 
 #: rust/frontend/ui/settings.slint:990
 msgid "{0} folders · {1} game"
 msgid_plural "{0} folders · {1} games"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Папки: {0} · {1} игра"
+msgstr[1] "Папки: {0} · {1} игры"
+msgstr[2] "Папки: {0} · {1} игр"
 
 #: rust/frontend/ui/settings.slint:991
 msgid "Choose where your games are"
-msgstr ""
+msgstr "Укажите папку с играми"
 
 #: rust/frontend/ui/settings.slint:995
 msgid "Ready once your games are found"
-msgstr ""
+msgstr "После поиска игр"
 
 #: rust/frontend/ui/settings.slint:996
 msgid "Not downloading covers"
-msgstr ""
+msgstr "Загрузка отключена"
 
 #: rust/frontend/ui/settings.slint:997
 msgid "Next, once your games are found"
-msgstr ""
+msgstr "После поиска игр"
 
 #: rust/frontend/ui/settings.slint:999
 msgid "The download stopped. Try again."
-msgstr ""
+msgstr "Сбой. Попробуйте снова"
 
 #: rust/frontend/ui/settings.slint:1000
 msgid "{} isn't answering"
-msgstr ""
+msgstr "Сбой у {}"
 
 #: rust/frontend/ui/settings.slint:1001
 msgid "No covers found. Try another source."
-msgstr ""
+msgstr "Нет обложек. Сменить?"
 
 #: rust/frontend/ui/settings.slint:1002
 msgid "{0} game has a cover"
 msgid_plural "{0} games have covers"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Обложка у {0} игры"
+msgstr[1] "Обложки у {0} игр"
+msgstr[2] "Обложки у {0} игр"
 
 #: rust/frontend/ui/settings.slint:1003
 msgid "Download covers for your games"
-msgstr ""
+msgstr "Скачать обложки"
 
 #: rust/frontend/ui/settings.slint:1005
 msgid "Using {}"
-msgstr ""
+msgstr "Используется {}"
 
 #: rust/frontend/ui/settings.slint:1007
 msgid "{} isn't answering. Choose another."
-msgstr ""
+msgstr "{} не отвечает. Сменить?"
 
 #: rust/frontend/ui/settings.slint:1008
 msgid "Choose where to get them"
-msgstr ""
+msgstr "Выбрать источник"
 
 #: rust/frontend/ui/settings.slint:1009
 msgid "From {}"
-msgstr ""
+msgstr "Из {}"
 
 #: rust/frontend/ui/settings.slint:1009
 msgid "From {}. Free, no account."
-msgstr ""
+msgstr "Из {}. Бесплатно без входа"
 
 #: rust/frontend/ui/settings.slint:1011
 msgid "Is the SD card in?"
-msgstr ""
+msgstr "SD-карта вставлена?"
 
 #: rust/frontend/ui/settings.slint:1015
 msgid "{n} system uses it"
 msgid_plural "{n} systems use it"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Для {n} системы"
+msgstr[1] "Для {n} систем"
+msgstr[2] "Для {n} систем"
 
 #: rust/frontend/ui/settings.slint:1018
 msgid "Access was turned off"
-msgstr ""
+msgstr "Доступ отключён"
 
 #: rust/frontend/ui/settings.slint:1021
 msgid "Record how long you play each game"
-msgstr ""
+msgstr "Учитывать время в каждой игре"
 
 #: rust/frontend/ui/settings.slint:1023
 msgid "Open Zaparoo when you press home"
-msgstr ""
+msgstr "Zaparoo по кнопке «Домой»"
 
 #: rust/frontend/ui/settings.slint:1026
 msgid "Can't open it"
-msgstr ""
+msgstr "Не открывается"
 
 #: rust/frontend/ui/settings.slint:1029
 msgid "Choose its cores folder to finish"
-msgstr ""
+msgstr "Укажите папку с ядрами"
 
 #: rust/frontend/ui/settings.slint:1030
 msgid "Open it once and finish its own setup"
-msgstr ""
+msgstr "Запустите и настройте"
 
 #: rust/frontend/ui/settings.slint:1031
 msgid "Installed"
-msgstr ""
+msgstr "Установлен"
 
 #: rust/frontend/ui/settings.slint:1034
 msgid "{0} game · Add a core for it in {1}"
 msgid_plural "{0} games · Add a core for it in {1}"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{0} игра · Ядро в {1}"
+msgstr[1] "{0} игры · Ядро в {1}"
+msgstr[2] "{0} игр · Ядро в {1}"
 
 #: rust/frontend/ui/settings.slint:1035
 msgid "{0} game · Get {1}"
 msgid_plural "{0} games · Get {1}"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{0} игра · Нужен {1}"
+msgstr[1] "{0} игры · Нужен {1}"
+msgstr[2] "{0} игр · Нужен {1}"
 
 #: rust/frontend/ui/settings.slint:1044
 msgid "In progress"
-msgstr ""
+msgstr "В работе"
 
 #: rust/frontend/ui/settings.slint:1073
 msgid "From file"
@@ -5970,11 +6102,11 @@ msgstr "Смешанный"
 
 #: rust/frontend/ui/settings.slint:1334
 msgid "Finish setting up {}"
-msgstr ""
+msgstr "Настроить {}"
 
 #: rust/frontend/ui/settings.slint:1335
 msgid "Can't open {}"
-msgstr ""
+msgstr "Не открывается {}"
 
 #: rust/frontend/ui/settings.slint:1445
 msgid "Pro"
@@ -6309,7 +6441,7 @@ msgstr "{} игроков"
 #: rust/frontend/ui/tag_names.slint:80
 msgctxt "tag-value"
 msgid "Unknown"
-msgstr ""
+msgstr "Неизвестно"
 
 #: rust/frontend/ui/tag_names.slint:81
 msgctxt "tag-value"
@@ -7973,4 +8105,4 @@ msgstr "Том {}"
 
 #: rust/frontend/ui/tiles.slint:309
 msgid "{}+"
-msgstr ""
+msgstr "{}+"
