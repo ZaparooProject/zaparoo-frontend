@@ -1,9 +1,9 @@
 # Customization
 
 The frontend lets you personalize a few things without rebuilding: system
-artwork, the Hub menu icons, and the display names of systems. Everything
-lives in one place and falls back to the built-in defaults, so you only supply
-what you want to change.
+artwork, the Hub menu icons, the picture shown for games without art, and the
+display names of systems. Everything lives in one place and falls back to the
+built-in defaults, so you only supply what you want to change.
 
 Files in the `custom/` folder are read **once at startup**. After adding,
 changing, or removing files there, restart the frontend to pick them up. A
@@ -18,6 +18,7 @@ Override images go in a single customization root with one subfolder per kind:
 <root>/
   systems/      # system artwork (the paged systems grid)
   hub/          # Hub menu icons (categories + actions)
+  covers/       # what a game without art shows
 ```
 
 The default root is:
@@ -57,6 +58,7 @@ systems/turbografx16.png
 | `computer`  | Computer category    |
 | `console`   | Console category     |
 | `handheld`  | Handheld category    |
+| `software`  | Software category    |
 | `resume`    | Resume Game          |
 | `favorites` | Favorites            |
 | `recents`   | Recently played      |
@@ -69,6 +71,24 @@ hub/arcade.png
 hub/favorites.svg
 hub/settings.svg
 ```
+
+A category declared in Core's config takes its own name as its id, so
+`hub/racing.png` is the icon of a `Racing` category.
+
+**Pictures for games without art** (`covers/`) replace the small icon a game,
+movie or app shows when Core has no art for it. `default` is for every system,
+and a file named after a system id is for that system and wins over it:
+
+```text
+covers/default.png
+covers/snes.png
+```
+
+The picture fills the art area in its own colors, in grids, in the details
+beside a list, on a game pinned to the Hub and in Core's pickers. Lists that
+mix systems (Favorites, Recently played, search results and so on) show the
+system's logo for a game without art; a system's own file replaces that logo
+there, `default` does not. Scripts, cards, decks and files keep their icons.
 
 Any Hub tile (a built-in one, a specific system, a folder, a saved search,
 or arbitrary ZapScript; see `[[hub.items]]` in `frontend.toml`) can set its

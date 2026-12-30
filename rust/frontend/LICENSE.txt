@@ -161,9 +161,12 @@ covered by this repository's project license or trademark notice, not by a
 third-party asset license:
 
   resources/images/logo/*.png
+  resources/images/icons/Card.svg
   resources/images/icons/Charging.svg
   resources/images/icons/Gamepad.svg
+  resources/images/pixel/icons/Card.txt
   resources/images/pixel/icons/Charging.txt
+  resources/images/pixel/icons/Game.txt
   resources/images/pixel/icons/Gamepad.txt
   resources/images/pixel/status/ControllerEmpty.txt
   resources/images/pixel/status/ControllerFull.txt
@@ -453,21 +456,25 @@ Bundled icons (identifiable by the `class="lucide lucide-..."`
 attribute on the SVG root):
 
   resources/images/icons/Backspace.svg
-  resources/images/icons/BookMarked.svg
   resources/images/icons/Bookmark.svg
   resources/images/icons/BookmarkOutline.svg
   resources/images/icons/Clock.svg
   resources/images/icons/Controls.svg
+  resources/images/icons/Deck.svg
+  resources/images/icons/Document.svg
   resources/images/icons/EyeOff.svg
   resources/images/icons/Filter.svg
   resources/images/icons/Heart.svg
   resources/images/icons/HeartFilled.svg
   resources/images/icons/HeartOutline.svg
   resources/images/icons/History.svg
+  resources/images/icons/ImageOff.svg
   resources/images/icons/Lock.svg
   resources/images/icons/LockOpen.svg
   resources/images/icons/RefreshCw.svg
+  resources/images/icons/Script.svg
   resources/images/icons/Setup.svg
+  resources/images/icons/Shapes.svg
   resources/images/icons/Sparkles.svg
   resources/images/icons/PlayOutline.svg
   resources/images/icons/Stack.svg
@@ -479,6 +486,7 @@ attribute on the SVG root):
   resources/images/icons/Users.svg
   resources/images/status/NFC.svg
   resources/images/categories/Other.svg
+  resources/images/categories/Software.svg
 
 Built-in Hub tile icons: every file under resources/images/library/,
 each named for its Lucide icon, from lucide-static 1.91.0 as imported by

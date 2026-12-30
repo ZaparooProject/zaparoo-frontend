@@ -11,7 +11,7 @@ import { Theme, Backdrop, GlassCard, Sizing, Motion, Layout } from "theme.slint"
 import { FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, EmptyReason, KioskLock } from "state_types.slint";
 export { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, EmptyReason, KioskLock }
 import { FastScrollRail, GlyphSource, Brand, Buttons, HelpEntry, Status, HeaderBar, StatusLine, ProgressTrack, WaitCue, TopStatusStrip, FooterIndicator, ActiveLabel, HelpBar, SectionHeader, Divider, CheckBox, ScrollCue, ModalShell, QrPlate, StateCue } from "chrome.slint";
-import { GridCell, MarqueeCaption, PressableSurface, Tile, PagedGridView, PageStrip } from "tiles.slint";
+import { GridCell, MarqueeCaption, PressableSurface, StandIn, Tile, PagedGridView, PageStrip } from "tiles.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip, FocusCursor } from "focus.slint";
 import { ListPanel, ListViewport, ListRow } from "list_panel.slint";
 import { PressFeedback } from "press_feedback.slint";
@@ -91,6 +91,8 @@ export global CoreUiView {
     in-out property <bool> has-cover: false;
     // Core said the focused game has no art, or the choice is no game.
     in-out property <bool> cover-absent: false;
+    // The glyph shown then.
+    in-out property <string> stand-in;
     // The painted cover box in physical pixels, so the cover is asked for
     // and fitted at that size.
     callback art-box(int, int);
@@ -713,6 +715,8 @@ export global GamesView {
     in-out property <image> detail-cover;
     in-out property <bool> detail-has-cover: false;
     in-out property <bool> detail-cover-absent: false;
+    // The glyph shown then.
+    in-out property <string> detail-stand-in;
     // The pane's place among the game's images when Left and Right step
     // them; a count under two shows nothing.
     in-out property <int> detail-image-index: 0;
@@ -1873,16 +1877,12 @@ component CorePickerModal inherits ModalShell {
             image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
             visible: CoreUiView.has-cover;
         }
-        // Only a confirmed lack of art shows the chip; a cover on its way
+        // Only a confirmed lack of art shows an icon; a cover on its way
         // leaves the box empty, like the detail pane.
-        if !CoreUiView.has-cover && CoreUiView.cover-absent: Image {
-            property <length> s: GlyphSource.side(parent.width * 0.4);
-            x: (parent.width - self.s) / 2;
-            y: (parent.height - self.s) / 2;
-            width: self.s;
-            height: self.s;
-            source: GlyphSource.glyph("icons/File", self.s, Theme.text-label);
-            image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+        if !CoreUiView.has-cover && CoreUiView.cover-absent: StandIn {
+            key: CoreUiView.stand-in;
+            area-w: parent.width;
+            area-h: parent.height;
         }
     }
 
@@ -2837,14 +2837,10 @@ component DialogModal inherits ModalShell {
                 image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
                 visible: CoreUiView.has-cover;
             }
-            if !CoreUiView.has-cover && CoreUiView.cover-absent: Image {
-                property <length> s: GlyphSource.side(parent.width * 0.4);
-                x: (parent.width - self.s) / 2;
-                y: (parent.height - self.s) / 2;
-                width: self.s;
-                height: self.s;
-                source: GlyphSource.glyph("icons/File", self.s, Theme.text-label);
-                image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+            if !CoreUiView.has-cover && CoreUiView.cover-absent: StandIn {
+                key: CoreUiView.stand-in;
+                area-w: parent.width;
+                area-h: parent.height;
             }
         }
 
@@ -3490,6 +3486,7 @@ component GamesScreen inherits Rectangle {
         cover: GamesView.detail-cover;
         has-cover: GamesView.detail-has-cover;
         cover-absent: GamesView.detail-cover-absent;
+        placeholder-key: GamesView.detail-stand-in;
         image-index: GamesView.detail-image-index;
         image-count: GamesView.detail-image-count;
         image-kind: GamesView.detail-image-kind;

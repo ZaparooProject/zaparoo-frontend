@@ -47,6 +47,9 @@ export global Theme {
     in-out property <color> logo-primary: #8c8c8c;
     in-out property <color> logo-secondary: #5e5e5e;
     in-out property <color> logo-shadow: #3d3d3d;
+    // A stand-in icon at rest: the logo ink drawn back toward the card, so
+    // it is faint on light schemes too, where `logo-secondary` is darker.
+    out property <color> stand-in-ink: self.logo-primary.mix(self.surface-card, 60%);
     in-out property <color> logo-focus-primary: #8fc1ff;
     in-out property <color> logo-focus-secondary: #168bff;
     in-out property <color> logo-focus-shadow: #004c94;

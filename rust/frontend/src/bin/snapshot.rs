@@ -28,6 +28,7 @@ use slint::platform::software_renderer::{
 };
 use slint::platform::{Platform, WindowAdapter};
 use slint::ComponentHandle;
+use zaparoo_app::media_list::StandIn;
 
 #[allow(
     unused_qualifications,
@@ -323,7 +324,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     // shortcut and one folder shortcut the user added.
     // "hub-deck" focuses the pinned deck.
     let hub_selected = if screen.ends_with("hub-deck") {
-        fixture_hub_items(false)
+        fixture_hub_items(HubTiles::Plain)
             .iter()
             .position(|item| item.kind == "collection")
             .unwrap_or(1)
@@ -336,7 +337,13 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         scene_h,
         crt,
         hub_selected,
-        screen.ends_with("hub-icons"),
+        if screen.ends_with("hub-icons") {
+            HubTiles::Icons
+        } else if screen.ends_with("hub-no-art") {
+            HubTiles::NoArt
+        } else {
+            HubTiles::Plain
+        },
     );
     // Games fixtures so the grid, top strip, and page counter render.
     // `*-i18n` screens swap the fixture titles for one string per script
@@ -391,6 +398,9 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         (screen.contains("context") || screen.ends_with("blank-token-game")).then_some(6),
         screen.contains("markers"),
     );
+    if screen.ends_with("no-art") {
+        fixture_missing_art(&app);
+    }
     // `…-list-images`: Left and Right step the pane's images.
     if screen.ends_with("list-images") {
         let view = app.global::<GamesView>();
@@ -1718,7 +1728,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             renderer.render(first.as_mut_slice(), width as usize);
         });
         assert!(drew, "first frame had nothing to draw");
-        fixture_hub(&app, scene_w, scene_h, crt, 0, false);
+        fixture_hub(&app, scene_w, scene_h, crt, 0, HubTiles::Plain);
         let mut probe = vec![PremultipliedRgbaColor::default(); width as usize * height as usize];
         let dirty_model = window.draw_if_needed(|r| {
             r.render(probe.as_mut_slice(), width as usize);
@@ -1804,7 +1814,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         let _ = window.draw_if_needed(|r| {
             r.render(probe.as_mut_slice(), width as usize);
         });
-        fixture_hub(&app, scene_w, scene_h, crt, 0, false);
+        fixture_hub(&app, scene_w, scene_h, crt, 0, HubTiles::Plain);
         println!("late-set applied; drawing final frame");
     }
     if background && rotation == RenderingRotation::NoRotation {
@@ -2445,9 +2455,10 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
         glyph_key: if i < folders {
             "icons/Folder"
         } else {
-            "icons/File"
+            StandIn::File.glyph()
         }
         .into(),
+        stand_in: i >= folders,
         tags: if list { path.into() } else { "".into() },
         ..Default::default()
     };
@@ -3654,21 +3665,81 @@ fn fixture_manual_pdf() -> Vec<u8> {
     out
 }
 
+/// `…-no-art`: most games have no cover, a few do, and one is an app and one
+/// a movie. The list's pane shows a game without one.
+fn fixture_missing_art(app: &App) {
+    use slint::Model;
+    let view = app.global::<GamesView>();
+    let cells: Vec<GridCell> = view
+        .get_cells()
+        .iter()
+        .enumerate()
+        .map(|(i, mut cell)| {
+            if cell.glyph_key.is_empty() && i % 5 != 2 {
+                cell.glyph_key = match i {
+                    3 => StandIn::Software,
+                    4 => StandIn::Media,
+                    _ => StandIn::Game,
+                }
+                .glyph()
+                .into();
+                cell.stand_in = true;
+                cell.has_placeholder = false;
+            }
+            cell
+        })
+        .collect();
+    view.set_cells(slint::ModelRc::new(slint::VecModel::from(cells)));
+    view.set_detail_has_placeholder(false);
+    view.set_detail_stand_in(StandIn::Game.glyph().into());
+    view.set_detail_cover_absent(true);
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum HubTiles {
+    Plain,
+    /// Recents and Top played have icons picked for them ("hub-icons").
+    Icons,
+    /// The tiles without a picture, and a category of the user's own
+    /// ("hub-no-art").
+    NoArt,
+}
+
 /// The Hub fixture's tiles: Resume, the five categories, the built-in
 /// actions and a pinned folder. `icons` ("hub-icons") gives Recents and
 /// Top played built-in icons from Change tile icon….
-fn fixture_hub_items(icons: bool) -> Vec<zaparoo_app::hub::LayoutItem> {
+fn fixture_hub_items(tiles: HubTiles) -> Vec<zaparoo_app::hub::LayoutItem> {
     use zaparoo_app::hub::LayoutItem;
     let item = |kind: &str, id: &str| LayoutItem {
         kind: kind.into(),
         id: id.into(),
-        icon: match (icons, id) {
+        icon: match (tiles == HubTiles::Icons, id) {
             (true, "recents") => "icon:rocket".into(),
             (true, "topplayed") => "icon:crown".into(),
             _ => String::new(),
         },
         ..LayoutItem::default()
     };
+    if tiles == HubTiles::NoArt {
+        let script = |name: &str, path: &str| LayoutItem {
+            kind: "zapscript".into(),
+            script: "**x".into(),
+            name: name.into(),
+            path: path.into(),
+            system: if path.is_empty() { "" } else { "SNES" }.into(),
+            ..LayoutItem::default()
+        };
+        return vec![
+            item("category", "Software"),
+            item("category", "Arcade"),
+            item("category", "Racing"),
+            item("category", "Other"),
+            item("action", "decks"),
+            item("collection", "0k3v9x2rq7bm"),
+            script("Lights off", ""),
+            script("Super Metroid", "SNES/Super Metroid.sfc"),
+        ];
+    }
     vec![
         item("action", "resume"),
         item("category", "Arcade"),
@@ -3697,7 +3768,7 @@ fn fixture_hub_items(icons: bool) -> Vec<zaparoo_app::hub::LayoutItem> {
     ]
 }
 
-fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize, icons: bool) {
+fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize, tiles: HubTiles) {
     use zaparoo_app::hub::{self, Live, Resolver};
     struct Names;
     impl Resolver for Names {
@@ -3708,7 +3779,7 @@ fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize
             format!("systems/{id}")
         }
         fn media_cover_key(&self, _system: &str, _path: &str, _relative: &str) -> String {
-            "icons/File".to_string()
+            StandIn::Game.glyph().to_string()
         }
         fn deck(&self, _id: &str) -> hub::DeckLookup {
             hub::DeckLookup::Found {
@@ -3717,11 +3788,13 @@ fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize
             }
         }
     }
-    let items = fixture_hub_items(icons);
-    let confirmed: Vec<String> = ["Arcade", "Console", "Computer", "Handheld", "Other"]
-        .iter()
-        .map(|c| (*c).to_string())
-        .collect();
+    let items = fixture_hub_items(tiles);
+    let confirmed: Vec<String> = [
+        "Arcade", "Console", "Computer", "Handheld", "Other", "Software", "Racing",
+    ]
+    .iter()
+    .map(|c| (*c).to_string())
+    .collect();
     let live = Live {
         categories_loaded: true,
         confirmed_categories: &confirmed,
@@ -5125,12 +5198,14 @@ fn fixture_games(
             glyph_key: if groups || (i == 1 && !flat) {
                 "icons/Folder".into()
             } else if decks && i % 2 == 0 {
-                "icons/BookMarked".into()
+                zaparoo_app::hub::DECK_GLYPH.into()
             } else if card(i) {
-                "icons/File".into()
+                // A card, then a script.
+                [StandIn::Card, StandIn::Script][i / 3 % 2].glyph().into()
             } else {
                 "".into()
             },
+            stand_in: card(i),
             top_label: if labelled && !card(i) {
                 ["Genesis", "Super Nintendo", "PlayStation"][i % 3].into()
             } else {

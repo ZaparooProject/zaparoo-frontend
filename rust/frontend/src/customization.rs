@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 //
 // User overrides from the customization folder (`docs/customization.md`):
-// artwork under `systems/` and `hub/`, plus the `[custom.system_names]`
+// artwork under `systems/`, `hub/` and `covers/`, plus the `[custom.system_names]`
 // display names. The folder is scanned once, off the event loop, after
 // the first frame - on `MiSTer` it lives on the SD card and the frontend
 // must not wait on it to paint. Overrides are user files, so they are
@@ -58,7 +58,7 @@ pub fn system_name(system_id: &str) -> Option<String> {
     rules::system_name(&names, system_id).map(str::to_string)
 }
 
-/// Walk both namespaces and record what is there. Blocking; the caller
+/// Walk every namespace and record what is there. Blocking; the caller
 /// runs it off the event loop.
 pub fn scan() -> usize {
     let generation = GENERATION.load(Ordering::Acquire);
@@ -295,6 +295,10 @@ pub fn start(ctx: &Arc<Ctx>, app: &App) -> crate::scoped_task::ScopedTask {
                             ("systems", Screen::Systems | Screen::FavoriteSystems) => {
                                 crate::systems::render(&ctx, &app);
                             }
+                            ("covers", _) => {
+                                crate::system_logos::refresh(&ctx, &app);
+                                crate::core_ui::refresh_cover(&ctx, &app);
+                            }
                             _ => {}
                         }
                     }
@@ -325,20 +329,46 @@ pub fn stop() {
     DECODED.with(|cache| *cache.borrow_mut() = Cache::default());
 }
 
+/// What a lookup knows of an image.
+pub enum Art {
+    Ready(slint::Image),
+    /// Being prepared; the screen repaints when it lands.
+    Pending,
+    /// There is no such file, or it cannot be shown.
+    None,
+}
+
+impl Art {
+    fn ready(self) -> Option<slint::Image> {
+        match self {
+            Self::Ready(image) => Some(image),
+            Self::Pending | Self::None => None,
+        }
+    }
+}
+
 /// Lookups never read a file or decode. A miss schedules bounded preparation;
 /// callers keep their built-in art until the prepared image lands.
-fn image_for(namespace: &'static str, id: &str, size: u32) -> Option<slint::Image> {
-    let key = Key {
-        namespace,
-        id: rules::match_key(id),
-        size: size.clamp(1, rules::ART_OUTPUT_EDGE),
+fn image_for(namespace: &'static str, id: &str, size: u32) -> Art {
+    let Some(path) = override_path(namespace, id) else {
+        return Art::None;
     };
+    prepared(
+        Key {
+            namespace,
+            id: rules::match_key(id),
+            size: size.clamp(1, rules::ART_OUTPUT_EDGE),
+        },
+        path,
+    )
+}
+
+fn prepared(key: Key, path: PathBuf) -> Art {
     match DECODED.with(|cache| cache.borrow_mut().get(&key)) {
-        Lookup::Ready(image) => return Some(image),
-        Lookup::Rejected => return None,
+        Lookup::Ready(image) => return Art::Ready(image),
+        Lookup::Rejected => return Art::None,
         Lookup::Missing => {}
     }
-    let path = override_path(namespace, id)?;
     WORKER.with(|slot| {
         if let Some(worker) = slot.borrow().as_ref() {
             worker
@@ -349,7 +379,7 @@ fn image_for(namespace: &'static str, id: &str, size: u32) -> Option<slint::Imag
             worker.wake.notify_one();
         }
     });
-    None
+    Art::Pending
 }
 
 /// The cache namespace for an image named by its own absolute path: a Hub
@@ -360,34 +390,18 @@ const PATH_NAMESPACE: &str = "path";
 /// the customization folder's art. A file that is missing or over budget is
 /// remembered as rejected for the session, so a drive that is not mounted
 /// is not read again on every paint.
-pub fn path_image(path: &str, size: u32) -> Option<slint::Image> {
+pub fn path_image(path: &str, size: u32) -> Art {
     if !rules::is_absolute_icon(path) {
-        return None;
+        return Art::None;
     }
-    let key = Key {
-        namespace: PATH_NAMESPACE,
-        id: path.to_string(),
-        size: size.clamp(1, rules::ART_OUTPUT_EDGE),
-    };
-    match DECODED.with(|cache| cache.borrow_mut().get(&key)) {
-        Lookup::Ready(image) => return Some(image),
-        Lookup::Rejected => return None,
-        Lookup::Missing => {}
-    }
-    WORKER.with(|slot| {
-        if let Some(worker) = slot.borrow().as_ref() {
-            worker
-                .queue
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .push(Job {
-                    key,
-                    path: PathBuf::from(path),
-                });
-            worker.wake.notify_one();
-        }
-    });
-    None
+    prepared(
+        Key {
+            namespace: PATH_NAMESPACE,
+            id: path.to_string(),
+            size: size.clamp(1, rules::ART_OUTPUT_EDGE),
+        },
+        PathBuf::from(path),
+    )
 }
 
 /// The customization folder, where the file browser starts.
@@ -398,16 +412,47 @@ pub fn root() -> PathBuf {
 }
 
 pub fn system_image(system_id: &str, size: u32) -> Option<slint::Image> {
-    image_for("systems", system_id, size)
+    image_for("systems", system_id, size).ready()
 }
 
 pub fn hub_image(id: &str, size: u32) -> Option<slint::Image> {
-    image_for("hub", id, size)
+    image_for("hub", id, size).ready()
+}
+
+/// The image for items without art: a system's, or the one for all of them
+/// (`rules::DEFAULT_COVER`).
+pub fn cover_image(id: &str, size: u32) -> Art {
+    image_for("covers", id, size)
 }
 
 /// Discovery is separate from decoding so Hub resolution retains a fallback.
 pub fn has_hub_override(id: &str) -> bool {
     override_path("hub", id).is_some()
+}
+
+/// Index a `covers/` file and leave it at `size` in this state: `Pending` is
+/// not read yet, `None` cannot be shown.
+#[cfg(all(test, feature = "mister"))]
+pub(crate) fn seed_cover(id: &str, size: u32, state: Art) {
+    art()
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .insert(("covers".into(), id.into()), PathBuf::from("/seeded.png"));
+    let image = match state {
+        Art::Ready(image) => Some(image),
+        Art::None => None,
+        Art::Pending => return,
+    };
+    let key = Key {
+        namespace: "covers",
+        id: id.into(),
+        size,
+    };
+    DECODED.with(|cache| {
+        cache
+            .borrow_mut()
+            .insert(key, image, rules::ART_CACHE_BYTES);
+    });
 }
 
 #[cfg(test)]

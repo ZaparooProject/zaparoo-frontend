@@ -287,6 +287,7 @@ update rules, in short:
 | `rust/frontend/src/{context_page,discs,title_versions,similar}.rs` | Context-menu pages: the shared page (Manage and Write to token included), a multi-disc game's discs, a game's versions (`media.versions`, or a search result's title), Similar games (`media.similar`) |
 | `rust/frontend/src/{input,actions,gamepad,keyboard}.rs` | Key path: duplicate guard, swaps, hold-repeat, the text field owner; keyboard bindings; desktop gamepads; the on-screen keyboard's shared state and buttons |
 | `rust/frontend/src/{media_cache,hub_covers,customization}.rs` | Bounded in-memory cover cache, cold-boot cover manifest, user overrides |
+| `rust/frontend/src/stand_in.rs` | What an item without art shows: the user's `custom/covers/` image, the system logo or a stand-in icon (rules in `zaparoo_app::media_list`) |
 | `rust/frontend/src/background.rs` | The screen background: the user's image or the focused game's art, prepared off the event loop (rules in `zaparoo_app::background`) and published through the `Backdrop` global and to the presenters' page slides |
 | `rust/frontend/src/hub_refresh.rs` | Refreshes pinned Hub tiles' stored identifiers from Core after a catalog load or rescan |
 | `rust/frontend/src/{theme,sizing,glyphs,system_logos,fonts}.rs` | Palette push, scene sizing adapter, embedded art and fonts |

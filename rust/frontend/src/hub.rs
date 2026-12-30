@@ -279,8 +279,8 @@ impl SharedResolver<'_> {
     /// key once it is settled, the loading glyph until then.
     fn cover_key_for(&self, key: MediaKey) -> String {
         let encoded = encode_media_key(&key);
-        // A cover Core has none for resolves like a present one: the tile
-        // stays blank either way, but it is settled rather than loading.
+        // A cover Core has none for resolves like a present one: it is
+        // settled rather than loading, and the tile shows a stand-in.
         let settled = self.media.get(&key).is_some() || self.media.is_negative(&key);
         // A cover kept on screen through a rescan is asked for again here;
         // a current one is not.
@@ -464,6 +464,7 @@ pub(crate) fn logo_key(
 
 fn cell_for(
     ctx: &Ctx,
+    shared: &Shared,
     entry: &Entry,
     logo_style: &str,
     bounds: zaparoo_app::logo_cache::Bounds,
@@ -492,7 +493,9 @@ fn cell_for(
         key = &entry.fallback_cover_key;
     }
     if let Some(path) = key.strip_prefix(zaparoo_app::customization::PATH_ICON_PREFIX) {
-        if let Some(image) = crate::customization::path_image(path, art_size) {
+        if let crate::customization::Art::Ready(image) =
+            crate::customization::path_image(path, art_size)
+        {
             cell.cover = image;
             cell.has_cover = true;
             return cell;
@@ -518,12 +521,32 @@ fn cell_for(
             if let Some(decoded) = ctx.media.get(&media_key) {
                 cell.cover = slint::Image::from_rgba8(decoded.buffer);
                 cell.has_cover = true;
+            } else if ctx.media.is_negative(&media_key) {
+                without_art(shared, entry, &media_key.system, art_size, &mut cell);
             }
         }
     } else if key != LOADING_KEY && !key.is_empty() {
         cell.glyph_key = SharedString::from(key);
     }
     cell
+}
+
+/// A tile whose art Core confirmed it has none of. Its icon is drawn at
+/// full size, as every Hub tile's is.
+fn without_art(shared: &Shared, entry: &Entry, system: &str, art_size: u32, cell: &mut GridCell) {
+    use crate::stand_in::Filled;
+    if entry.kind != Some(Kind::ZapScript) {
+        cell.glyph_key = SharedString::from(entry.fallback_cover_key.as_str());
+        return;
+    }
+    match crate::stand_in::resolve_plain(shared, system, art_size) {
+        Filled::Image(image) => {
+            cell.cover = image;
+            cell.has_cover = true;
+        }
+        Filled::Icon(icon) => cell.glyph_key = icon.glyph().into(),
+        Filled::Logo(()) | Filled::Pending => {}
+    }
 }
 
 /// Whether the Hub page on screen still waits on any of its game art, for
@@ -693,7 +716,7 @@ fn request_logos(
 
 fn page_cells(
     ctx: &Ctx,
-    hub: &HubModel,
+    shared: &Shared,
     logo_style: &str,
     bounds: zaparoo_app::logo_cache::Bounds,
     geometry: &rules::Geometry,
@@ -702,6 +725,7 @@ fn page_cells(
         geometry.fit.cell_width as f32,
         geometry.fit.cell_height as f32,
     );
+    let hub = &shared.hub;
     let page_size = hub.grid.page_size();
     hub.entries
         .iter()
@@ -709,7 +733,7 @@ fn page_cells(
         .take(page_size)
         .map(|entry| GridCell {
             badge: badge_of(ctx, entry),
-            ..cell_for(ctx, entry, logo_style, bounds, art_size)
+            ..cell_for(ctx, shared, entry, logo_style, bounds, art_size)
         })
         .collect()
 }
@@ -763,7 +787,7 @@ pub fn render(ctx: &Ctx, app: &App) {
     } else {
         crate::system_logos::defer_refresh(ctx, app);
     }
-    let cells = page_cells(ctx, hub, logo_style, bounds, &geometry);
+    let cells = page_cells(ctx, &shared, logo_style, bounds, &geometry);
     if crate::perf::enabled() {
         let (mut covers, mut outstanding) = (0, 0);
         for (entry, cell) in hub.entries.iter().skip(start).zip(&cells) {
