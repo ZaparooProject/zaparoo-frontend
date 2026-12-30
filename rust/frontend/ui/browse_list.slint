@@ -373,12 +373,14 @@ export component BrowseDetailPane inherits Rectangle {
     // The cover is a bitmap prepared for the reported art box (a system
     // logo), painted one pixel for one where bitmaps are painted that way.
     in property <bool> cover-exact: false;
-    // Core confirmed no art exists: show `placeholder-key`. Pending fetches stay
+    // Nothing to show but `placeholder-key`. Art still on its way stays
     // blank, like the grid tiles.
     in property <bool> cover-absent: false;
     // A system row with no bundled logo: the fitted name stands in.
     in property <bool> wordmark: false;
     in property <string> placeholder-key: "icons/File";
+    // The icon is the item's own (a deck), not a stand-in for its picture.
+    in property <bool> placeholder-own: false;
     in property <[DetailRow]> rows: [];
     in property <bool> loading: false;
     in property <string> loading-text: @tr("Loading…");
@@ -594,7 +596,7 @@ export component BrowseDetailPane inherits Rectangle {
                     }
                 ]
             }
-            // Only a confirmed no-cover state shows the icon; the pane
+            // Only a settled lack of a picture shows the icon; the pane
             // never shows an hourglass.
             if !root.has-cover && !root.wordmark && root.cover-absent: StandIn {
                 key: root.placeholder-key;
@@ -602,6 +604,8 @@ export component BrowseDetailPane inherits Rectangle {
                 area-y: parent.art-y;
                 area-w: parent.art-w;
                 area-h: parent.art-h;
+                share: root.placeholder-own ? 2 / 3 : 1 / 3;
+                ink: root.placeholder-own ? Theme.logo-primary : Theme.stand-in-ink;
             }
             // Over the art's corner on a card-colored plate, so the art box
             // and the covers fitted to it stay the size they always are.
@@ -793,6 +797,8 @@ export component BrowseListDetailView inherits Rectangle {
     in property <bool> cover-absent: false;
     in property <bool> wordmark: false;
     in property <string> placeholder-key: "icons/File";
+    // The icon is the item's own (a deck), not a stand-in for its picture.
+    in property <bool> placeholder-own: false;
     in property <[DetailRow]> detail-rows: [];
     in property <bool> detail-loading: false;
     in property <string> loading-text: @tr("Loading…");
@@ -876,6 +882,7 @@ export component BrowseListDetailView inherits Rectangle {
         cover-absent: root.cover-absent;
         wordmark: root.wordmark;
         placeholder-key: root.placeholder-key;
+        placeholder-own: root.placeholder-own;
         rows: root.detail-rows;
         loading: root.detail-loading;
         loading-text: root.loading-text;

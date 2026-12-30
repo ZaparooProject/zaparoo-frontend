@@ -531,8 +531,9 @@ fn cell_for(
     cell
 }
 
-/// A tile whose art Core confirmed it has none of. Its icon is drawn at
-/// full size, as every Hub tile's is.
+/// A tile whose art Core confirmed it has none of: the user's image for a
+/// pinned game, blank while that is prepared, or an icon at full size, as
+/// every Hub tile's is.
 fn without_art(shared: &Shared, entry: &Entry, system: &str, art_size: u32, cell: &mut GridCell) {
     use crate::stand_in::Filled;
     if entry.kind != Some(Kind::ZapScript) {

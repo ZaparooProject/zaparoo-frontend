@@ -3961,8 +3961,8 @@ fn cell_for(
     cell
 }
 
-/// What a row Core has no art for shows. A deck's card or script has no
-/// system, so it is only ever its own icon.
+/// What a row Core has no art for shows. A deck's card is always a card; its
+/// script is a game when it names one.
 fn without_art<L>(
     shared: &Shared,
     row: &GameRow,
@@ -3971,11 +3971,12 @@ fn without_art<L>(
     logo: impl Fn() -> Option<Filled<L>>,
 ) -> Filled<L> {
     use zaparoo_core::collections::DeckItemKind;
-    if let Some(item) = row.deck_item.as_ref().filter(|_| row.system_id.is_empty()) {
-        return Filled::Icon(match item.kind {
-            DeckItemKind::Card => StandIn::Card,
-            DeckItemKind::Script => StandIn::Script,
-        });
+    match row.deck_item.as_ref().map(|item| item.kind) {
+        Some(DeckItemKind::Card) => return Filled::Icon(StandIn::Card),
+        Some(DeckItemKind::Script) if row.system_id.is_empty() => {
+            return Filled::Icon(StandIn::Script);
+        }
+        Some(DeckItemKind::Script) | None => {}
     }
     let edge =
         zaparoo_app::customization::artwork_size(size.fit.width as f32, size.fit.height as f32);

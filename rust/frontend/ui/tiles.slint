@@ -79,13 +79,15 @@ export component StandIn inherits Image {
     in property <length> settled-w: root.area-w;
     in property <length> settled-h: root.area-h;
     in property <color> ink: Theme.stand-in-ink;
+    // How much of the art box the icon takes.
+    in property <float> share: 1 / 3;
 
     property <length> box: Math.max(0px, Math.min(root.settled-w, root.settled-h));
-    // The pixel art is 17 px across; a slot a hair under that would fall
+    // The pixel art is up to 17 px across; a slot a hair under that would fall
     // back to a blurred vector.
     property <length> side: GlyphSource.side(Sizing.pixel-grid
-        ? Math.floor(Math.max(root.box / 3, Math.min(17px, root.box)) / 1px) * 1px
-        : root.box / 3);
+        ? Math.floor(Math.max(root.box * root.share, Math.min(17px, root.box)) / 1px) * 1px
+        : root.box * root.share);
     // Exact-pixel contract, as for a tile's glyph: painted at the size it
     // was rasterized at, from a whole pixel.
     property <bool> exact: Motion.zoom-by-size || Sizing.pixel-grid;

@@ -5308,8 +5308,13 @@ fn fixture_games(
     // A group row is no game, so the app leaves the detail pane empty.
     if !groups {
         view.set_detail_title("Example Game Title 3".into());
-        view.set_detail_placeholder(snapshot_cover_color(3));
-        view.set_detail_has_placeholder(true);
+        if decks {
+            view.set_detail_stand_in(zaparoo_app::hub::DECK_GLYPH.into());
+            view.set_detail_cover_absent(true);
+        } else {
+            view.set_detail_placeholder(snapshot_cover_color(3));
+            view.set_detail_has_placeholder(true);
+        }
         view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(vec![
             generated::DetailRow {
                 key: "system".into(),

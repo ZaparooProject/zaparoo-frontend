@@ -89,7 +89,7 @@ export global CoreUiView {
     in-out property <bool> has-art: false;
     in-out property <image> cover;
     in-out property <bool> has-cover: false;
-    // Core said the focused game has no art, or the choice is no game.
+    // The focused choice has no picture to show or to wait for.
     in-out property <bool> cover-absent: false;
     // The glyph shown then.
     in-out property <string> stand-in;
@@ -1877,7 +1877,7 @@ component CorePickerModal inherits ModalShell {
             image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
             visible: CoreUiView.has-cover;
         }
-        // Only a confirmed lack of art shows an icon; a cover on its way
+        // Only a settled lack of a picture shows an icon; one on its way
         // leaves the box empty, like the detail pane.
         if !CoreUiView.has-cover && CoreUiView.cover-absent: StandIn {
             key: CoreUiView.stand-in;
@@ -3487,6 +3487,7 @@ component GamesScreen inherits Rectangle {
         has-cover: GamesView.detail-has-cover;
         cover-absent: GamesView.detail-cover-absent;
         placeholder-key: GamesView.detail-stand-in;
+        placeholder-own: GamesView.mode == GamesMode.decks;
         image-index: GamesView.detail-image-index;
         image-count: GamesView.detail-image-count;
         image-kind: GamesView.detail-image-kind;

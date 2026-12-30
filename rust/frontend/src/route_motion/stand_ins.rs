@@ -113,21 +113,28 @@ fn a_decks_cards_and_scripts_have_their_own_icons() {
     let (app, _window) = boot();
     let (_runtime, ctx) = offline_ctx();
     let deck: zaparoo_core::collections::Deck = serde_json::from_value(serde_json::json!({
-        "deckId": "abc", "name": "Couch", "itemCount": 2,
+        "deckId": "abc", "name": "Couch", "itemCount": 4,
         "items": [
             {"id": 1, "position": 1, "kind": "card", "name": "Party"},
             {"id": 2, "position": 2, "kind": "script", "name": "Random",
-             "zapscript": "**launch.random:genesis"}
+             "zapscript": "**launch.random:genesis"},
+            {"id": 3, "position": 3, "kind": "card", "name": "Metroid",
+             "media": {"system": "SNES", "path": "SNES/Metroid.sfc", "available": false}},
+            {"id": 4, "position": 4, "kind": "script", "name": "Zelda",
+             "media": {"system": "NoLogo", "path": "NoLogo/Zelda.bin", "available": false}}
         ]
     }))
     .expect("deck");
-    seed_cover("default", 64, Art::Pending);
+    // A card stays a card whatever it launches.
+    seed_cover("snes", 64, Art::Ready(picture(16)));
     grid(&ctx, &app, GamesMode::Deck, crate::decks::rows(&deck));
     assert_eq!(
-        icons(&app)[..2],
+        icons(&app)[..4],
         [
             ("icons/Card".to_string(), true),
-            ("icons/Script".to_string(), true)
+            ("icons/Script".to_string(), true),
+            ("icons/Card".to_string(), true),
+            ("icons/Game".to_string(), true)
         ]
     );
 }

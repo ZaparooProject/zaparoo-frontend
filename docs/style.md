@@ -557,13 +557,13 @@ played stay one row per file: they hold the files the user chose.
 
 ### Items without a picture, a small faint icon
 
-Where a picture is missing, `StandIn` (`ui/tiles.slint`) draws an icon for what
-the item is, at a third of the art box in `Theme.stand-in-ink`, the logo ink
-drawn back toward the card so it is faint on light schemes too. A library
-without artwork is a page of these, so they have to stay quiet: the same icon
-at full size in the logo ink turned such a grid into a wall of outlines. The
-selected tile's icon takes the focus ink, and the details pane's keeps the
-faint one.
+Where a picture is missing, `StandIn` (`ui/tiles.slint`) draws an icon for
+what the item is, at a third of the art box (never under its 17 px pixel art
+on CRT) in `Theme.stand-in-ink`, the logo ink drawn back toward the card so it
+is faint on light schemes too. A library without artwork is a page of these,
+so they have to stay quiet: the same icon at full size in the logo ink turned
+such a grid into a wall of outlines. The selected tile's icon takes the focus
+ink, and the details pane's keeps the faint one.
 
 | Item | Icon |
 |---|---|
@@ -575,15 +575,18 @@ faint one.
 | Anything else | `icons/File` |
 
 `zaparoo_app::media_list::StandIn` owns the table, and `missing_art` beside it
-the order a user's `custom/covers/` image, the system logo and the icon are
-tried in. The slot stays blank while art, a logo or the user's image is still
-loading, except in the file browser, where the file icon holds a preview's
-place.
+the order of what is tried first: the system's `custom/covers/` image, then
+`covers/default`, then the icon. The grids of lists that mix systems try the
+system logo before `covers/default`; the details pane names the system beside
+it, so it never shows the logo. The slot stays blank while art, a logo or the
+user's image is still loading, except in the file browser, where the file icon
+holds a preview's place.
 
 An icon that is the tile's own identity is not a stand-in and keeps its full
-size: folders, decks, and everything on the Hub, a pinned game without art
-included, where a small faint icon among full ones would read as disabled. A
-category without art of its own shows `icons/Shapes`.
+size: folders, decks (two thirds of the box in the details pane), and
+everything on the Hub, a pinned game without art included, where a small faint
+icon among full ones would read as disabled. A category without art of its own
+shows `icons/Shapes`.
 
 ### Inverse-video rows (browse lists, Settings rows, menus, and pickers)
 

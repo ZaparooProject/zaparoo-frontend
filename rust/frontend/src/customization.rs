@@ -347,8 +347,9 @@ impl Art {
     }
 }
 
-/// Lookups never read a file or decode. A miss schedules bounded preparation;
-/// callers keep their built-in art until the prepared image lands.
+/// Lookups never read a file or decode. A miss schedules bounded preparation.
+/// Until the image lands, `systems` and `hub` callers keep their built-in art
+/// and `covers` callers leave the slot blank.
 fn image_for(namespace: &'static str, id: &str, size: u32) -> Art {
     let Some(path) = override_path(namespace, id) else {
         return Art::None;
