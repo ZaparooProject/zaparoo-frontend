@@ -257,8 +257,10 @@ update rules, in short:
   `scripts/toolchain/VERSION` bump), and the Slint exceptions in
   `rust/deny.toml`; then regenerate `just notices`.
 - `RUSTC_WRAPPER` is sccache for host builds (set by the justfile). The
-  toolchain container clears it and keeps its own target directory
-  (`rust/target/docker/`) and cargo cache (`rust/target/docker-cargo/`).
+  toolchain container clears it, keeps its own target directory
+  (`rust/target/docker/`), and builds without incremental state
+  (`CARGO_INCREMENTAL=1` turns it back on). Worktrees share downloaded crates
+  through `~/.cache/zaparoo-frontend/cargo`, never a target directory.
 
 ## Project Map
 
