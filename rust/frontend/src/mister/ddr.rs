@@ -183,11 +183,16 @@ pub fn pack_word2(h_size: i32) -> u32 {
     (0x5A52_u32 << 16) | u32::from(h)
 }
 
-/// Whether word1 and word2 were wiped: Main blanks the DDR window on the CRT
-/// handoff. Any value under the right magic is left alone, because Main's OSD
-/// Position page moves the picture under a running frontend by writing it.
-const fn control_words_wiped(word1: u32, word2: u32) -> bool {
-    !matches!(word1 >> 16, 0x5A50 | 0x5A51) || word2 >> 16 != 0x5A52
+/// Whether word1 was wiped: Main blanks the DDR window on the CRT handoff.
+/// Any value under the right magic is left alone, because Main's OSD Position
+/// page moves the picture under a running frontend by writing it.
+const fn word1_wiped(word1: u32) -> bool {
+    !matches!(word1 >> 16, 0x5A50 | 0x5A51)
+}
+
+/// Whether word2 was wiped, on the same terms as [`word1_wiped`].
+const fn word2_wiped(word2: u32) -> bool {
+    word2 >> 16 != 0x5A52
 }
 
 fn mode_for_geometry(width: u32, height: u32) -> Option<NativeVideoMode> {
@@ -715,8 +720,10 @@ impl DdrPresenter {
         // Ahead of word0, so word1 (timing/mode) and word2 (H size) come
         // back on the next frame after a wipe. The reader latches all three
         // with word0 at vblank.
-        if control_words_wiped(self.read_word(WORD1_OFFSET), self.read_word(WORD2_OFFSET)) {
+        if word1_wiped(self.read_word(WORD1_OFFSET)) {
             self.write_word(WORD1_OFFSET, self.word1);
+        }
+        if word2_wiped(self.read_word(WORD2_OFFSET)) {
             self.write_word(WORD2_OFFSET, self.word2);
         }
 
@@ -902,12 +909,12 @@ mod tests {
 
     #[test]
     fn control_words_come_back_after_a_wipe_but_not_over_an_osd_preview() {
-        assert!(control_words_wiped(0, 0));
-        assert!(control_words_wiped(pack_word1(3, -2, 0), 0));
-        assert!(control_words_wiped(0, pack_word2(-4)));
-        assert!(!control_words_wiped(pack_word1(3, -2, 0), pack_word2(-4)));
+        assert!(word1_wiped(0));
+        assert!(word2_wiped(0));
+        assert!(!word1_wiped(pack_word1(3, -2, 0)));
+        assert!(!word2_wiped(pack_word2(-4)));
         // Main packs word1 with the older magic.
-        assert!(!control_words_wiped(0x5A50_0000, pack_word2(2)));
+        assert!(!word1_wiped(0x5A50_0000));
     }
 
     #[test]
