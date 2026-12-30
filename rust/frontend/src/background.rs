@@ -788,7 +788,7 @@ fn run(job: Job) {
 /// Run the calling thread at the lowest CPU priority. On the `MiSTer`,
 /// `MiSTer_Zaparoo` pins every frontend thread to CPU 0, so the worker
 /// shares that one core with the render thread and gives way to it.
-fn lowest_priority() {
+pub(crate) fn lowest_priority() {
     #[cfg(feature = "mister")]
     // SAFETY: `setpriority` on `PRIO_PROCESS` with who 0 changes only the
     // calling thread's nice value on Linux; it reads no memory of ours.

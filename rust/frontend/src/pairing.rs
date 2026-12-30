@@ -224,6 +224,7 @@ pub fn bind_events(ctx: &Arc<Ctx>, app: &App, client: &Arc<Client>) {
                 shared.pairing.flip_role();
             }
         }
+        pointer_ctx.sounds.play(zaparoo_app::sounds::Sound::Select);
         start(&pointer_ctx, &app);
     });
     let mut rx = client.subscribe_notifications();

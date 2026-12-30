@@ -33,6 +33,7 @@ use zaparoo_core::store::{MusicMediaState, MusicSlot};
 use crate::browse_motion::Rapid;
 use crate::music_layout::{layout_for, push_layout, Layout};
 use crate::router::{lock, Ctx, Shared};
+use crate::sounds::paging;
 use crate::{App, ContentState, GridCell, MusicInput, MusicView};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -625,6 +626,9 @@ pub(crate) fn media_changed(ctx: &Ctx, app: &App, state: MusicMediaState) {
     );
     app.global::<crate::Shell>()
         .set_music_playing(state.playing());
+    if state.playing() {
+        ctx.sounds.music_playing();
+    }
     let fetch_cover = {
         let mut shared = lock(&ctx.shared);
         let model = &mut shared.music;
@@ -2748,8 +2752,8 @@ pub fn bind(ctx: &Ctx, app: &App) {
             handle_action(&ctx, &app, action);
         }
     };
-    input.on_wheel(page(ctx.clone(), app.as_weak()));
-    input.on_page_requested(page(ctx.clone(), app.as_weak()));
+    input.on_wheel(paging(ctx, app, page(ctx.clone(), app.as_weak())));
+    input.on_page_requested(paging(ctx, app, page(ctx.clone(), app.as_weak())));
     bind_media(ctx, app);
 }
 

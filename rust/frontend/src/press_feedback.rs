@@ -159,6 +159,7 @@ fn online_list_target(ov: &Overlays<'_>) -> Option<Target> {
 fn pin_target(app: &App) -> Option<Target> {
     let view = app.global::<crate::PinView>();
     match view.get_page() {
+        crate::PinPage::Entry if crate::pin::checking() => None,
         crate::PinPage::Entry => {
             let focus = view.get_focus();
             Some(target(PressOwner::Pin, focus, format!("entry:{focus}")))

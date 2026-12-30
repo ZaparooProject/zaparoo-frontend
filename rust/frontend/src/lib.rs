@@ -120,6 +120,7 @@ mod search;
 mod settings;
 mod similar;
 mod sizing;
+mod sounds;
 mod stand_in;
 mod state_types;
 mod status;
@@ -430,6 +431,9 @@ fn merge_config_settings(
     }
     s.mouse_enabled = c.mouse_enabled.unwrap_or(s.mouse_enabled);
     s.reduce_motion = c.reduce_motion.unwrap_or(s.reduce_motion);
+    if let Some(v) = &c.menu_sounds {
+        s.menu_sounds.clone_from(v);
+    }
     s.choose_profile_at_startup = c
         .choose_profile_at_startup
         .unwrap_or(s.choose_profile_at_startup);
@@ -1014,6 +1018,19 @@ fn run_application(
     )));
     let status_language = effective_language(&persisted.settings.language);
     let (dormant, _) = tokio::sync::watch::channel(false);
+    let custom_dir = config
+        .custom_dir
+        .as_ref()
+        .map_or_else(platform_paths::custom_dir, std::path::PathBuf::from);
+    let sound_level = zaparoo_app::sounds::Level::parse(&persisted.settings.menu_sounds);
+    let sound_files = sounds::Files {
+        dir: custom_dir.join("sounds"),
+        names: config.sounds.clone(),
+    };
+    #[cfg(not(feature = "hosted"))]
+    let sounds = sounds::Sounds::open(sound_level, sound_files);
+    #[cfg(feature = "hosted")]
+    let sounds = sounds::Sounds::hosted(options.sounds.clone(), sound_level, sound_files);
     let ctx = Arc::new(Ctx {
         folders: folder_picker::Model::default(),
         images: image_picker::Model::default(),
@@ -1036,6 +1053,7 @@ fn run_application(
         log_uploader: Some(log_upload::LogUploader::curl()),
         #[cfg(feature = "hosted")]
         log_uploader: options.log_upload.clone(),
+        sounds,
         framebuffer_size: ui_framebuffer_size,
         shared: Arc::new(Mutex::new(Shared::new(
             persisted,
@@ -1163,13 +1181,7 @@ fn run_application(
     }
     // User customization: the name table applies at once, the artwork
     // folder is walked off the event loop once there is a frame up.
-    customization::configure(
-        config
-            .custom_dir
-            .as_ref()
-            .map_or_else(platform_paths::custom_dir, std::path::PathBuf::from),
-        config.system_names.clone(),
-    );
+    customization::configure(custom_dir, config.system_names.clone());
     let customization_task = customization::start(&ctx, &app);
     scan_customization(&ctx, &app);
     input::bind(&ctx, &app, config.key_to_action.clone());
@@ -1528,6 +1540,7 @@ fn set_dormant(ctx: &Ctx, app: &App, dormant: bool) {
     shell.set_dormant(dormant);
     ctx.dormant.send_replace(dormant);
     ctx.logos.suspend(dormant);
+    ctx.sounds.suspend(dormant);
     #[cfg(feature = "kms")]
     kms::follow_dormant(dormant);
     if dormant {
@@ -3004,6 +3017,7 @@ mod tests {
             button_layout: "style_b".to_string(),
             mouse_enabled: false,
             reduce_motion: true,
+            menu_sounds: "loud".to_string(),
             choose_profile_at_startup: true,
             show_menu_row: false,
             show_help_bar: false,

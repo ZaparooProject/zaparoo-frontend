@@ -28,19 +28,21 @@ That is enough for the lint, test, MiSTer, and portable builds.
 - mold (the x86_64 Linux linker, set in `rust/.cargo/config.toml`)
 - Slint's desktop system libraries: fontconfig, wayland, xkbcommon, and udev
   development packages
+- ALSA's development package, for the menu sounds. A Linux build also needs
+  ALSA's library (`libasound.so.2`) to run; a desktop install has it.
 - Optional: sccache (the justfile uses it as `RUSTC_WRAPPER` when installed)
 
 Fedora / RHEL:
 ```bash
 sudo dnf install fontconfig-devel wayland-devel libxkbcommon-devel \
-    systemd-devel mold just
+    systemd-devel alsa-lib-devel mold just
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
 Ubuntu / Debian:
 ```bash
 sudo apt install libfontconfig1-dev libwayland-dev libxkbcommon-dev \
-    libudev-dev mold just
+    libudev-dev libasound2-dev mold just
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
