@@ -1187,8 +1187,10 @@ library pages fill that band with one browse list.
 - **Shuffle and Repeat** draw their glyph in the accent while they are on.
   Repeat One has its own glyph.
 - **Menu.** The player's page actions are a Menu chip row (see below):
-  Show playlist, Browse music, Stop, Volume, and More with Play on startup and
-  Pause during games. A chip the slot cannot take right now is left off.
+  Show playlist, Browse music, Stop, Volume, and More with Play on startup,
+  Pause during games, Show track name (only with a CRT output, the one
+  header that shows it), Visualizer and Visualizer style. A chip the slot
+  cannot take right now is left off.
   Where the scene has no row, Menu opens the same actions as the Menu
   list, where a row that cannot act stays, muted, with its reason; while
   Core's settings have not answered, the setting rows say so rather than
@@ -1220,7 +1222,8 @@ library pages fill that band with one browse list.
   second; asking Core again every 30 seconds is only a backup (every 5
   seconds against a Core that does not push). A background `media.stopped`
   is held 750 ms before the card reads as idle, so a track change never
-  blanks it. The header's music note is a status icon (`status/Music`).
+  blanks it. The header's music note is a status icon (`status/Music`); the
+  CRT header also names the track (see "Header status line").
 
 ## Menu chip row
 
@@ -1246,7 +1249,7 @@ once, through the same relayout a scene change runs.
 | Favorites | Sort [value], Group by [value], Random game, Search here | Back to Hub |
 | Favorite systems | Group by [value], Search here | |
 | Search results | Edit search, Save to Hub / Remove from Hub | |
-| Background music (player) | Show playlist, Browse music, Stop, Volume [value] | Play on startup, Pause during games |
+| Background music (player) | Show playlist, Browse music, Stop, Volume [value] | Play on startup, Pause during games, Show track name (CRT output only), Visualizer, Visualizer style [value] |
 | Background music (library) | Play all, Shuffle all | |
 
 - **Placement.** Directly under the title strip and above the grid or list
@@ -1406,6 +1409,17 @@ reserved by the header's own fixed height (`Sizing.header-height`) whether or
 not the line has anything to show, matching every other fixed-slot
 discipline in this file; the line itself still collapses to zero height
 when idle.
+
+On the CRT profile, where the line has the header's top row to itself, an
+idle line names the playing track (`StatusLine`'s `track-name`, from
+`Shell.music-track`). It is the last thing the line says: any status or cue
+takes the row at once and the name returns after it. It is `text-label`, not
+`text-primary`, so it never reads as a status. It has the same room as one
+(over the Zaparoo logo, up to the kangaroo's tip) and elides rather than
+scrolls, and it has no glyph, since the header's music note sits under it.
+The Background music screen leaves it off, as the player shows the title.
+"Show track name" in the player's Menu (`music_track_name` in `[settings]`
+in `frontend.toml`, on by default) turns it off.
 
 There is deliberately no trailing count next to the track. Two things were
 tried and both cut: a step ratio ("3 / 10", redundant with what the track

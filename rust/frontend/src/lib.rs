@@ -463,6 +463,11 @@ fn merge_config_settings(
         .show_original_filenames
         .unwrap_or(s.show_original_filenames);
     s.show_tags = c.show_tags.unwrap_or(s.show_tags);
+    s.music_track_name = c.music_track_name.unwrap_or(s.music_track_name);
+    s.music_visualizer = c.music_visualizer.unwrap_or(s.music_visualizer);
+    if let Some(v) = &c.music_visualizer_style {
+        s.music_visualizer_style.clone_from(v);
+    }
     if let Some(v) = &c.list_left_right {
         s.list_left_right.clone_from(v);
     }
@@ -3014,20 +3019,27 @@ mod tests {
         assert_eq!(persisted.settings.crt_h_size, w);
     }
 
-    /// `MiSTer` loses the state snapshot on every reboot, so a setting the
-    /// mirror writes but the merge skips silently resets to its default.
+    /// `MiSTer` loses the state snapshot at every power-off, so a setting
+    /// that is not both written to `frontend.toml` and read back silently
+    /// resets to its default. Every field is listed on purpose, with no
+    /// `..default()`: a new setting does not compile until it is added here,
+    /// and then fails until it is saved.
     #[test]
     #[allow(
         clippy::expect_used,
         reason = "tests should fail fast on a filesystem they just set up"
     )]
-    fn every_mirrored_setting_survives_a_lost_state_snapshot() {
+    fn every_setting_survives_a_lost_state_snapshot() {
         let saved = persist::SettingsState {
             resolution: "1280x720".to_string(),
             language: "de".to_string(),
             clock_format: "24h".to_string(),
             interface_profile: "handheld".to_string(),
             orientation: "cw".to_string(),
+            vertical_games_only: false,
+            // Read once from an old state file and split into the two
+            // layouts below; never a setting of its own.
+            browse_layout: persist::SettingsState::default().browse_layout,
             systems_browse_layout: "list".to_string(),
             games_browse_layout: "list".to_string(),
             favorites_grouping: "system".to_string(),
@@ -3053,10 +3065,15 @@ mod tests {
             screensaver_timeout: "600".to_string(),
             screensaver_style: "maze".to_string(),
             screensaver_bouncing: "clock".to_string(),
+            screensaver_games: "favorites".to_string(),
+            screensaver_artwork: "fanart".to_string(),
             media_image_type: "boxart".to_string(),
             show_hidden: true,
             show_original_filenames: true,
             show_tags: false,
+            music_track_name: false,
+            music_visualizer: false,
+            music_visualizer_style: "mirror".to_string(),
             list_left_right: "image".to_string(),
             detail_pane_side: "left".to_string(),
             hub_tile_size: "small".to_string(),
@@ -3068,8 +3085,19 @@ mod tests {
             crt_h_offset: 2,
             crt_v_offset: -1,
             crt_h_size: -3,
-            ..persist::SettingsState::default()
         };
+        // A field left at its default would pass even if nothing saved it.
+        let table = |s: &persist::SettingsState| toml::Table::try_from(s).expect("settings table");
+        let defaults = table(&persist::SettingsState::default());
+        let untested: Vec<String> = table(&saved)
+            .into_iter()
+            .filter(|(key, value)| key != "browse_layout" && defaults.get(key) == Some(value))
+            .map(|(key, _)| key)
+            .collect();
+        assert!(
+            untested.is_empty(),
+            "give {untested:?} a value other than the default above"
+        );
         let dir = std::env::temp_dir().join(format!("zaparoo-mirror-merge-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temp dir");
@@ -3082,7 +3110,12 @@ mod tests {
         let mut persisted = persist::PersistedState::default();
         merge_config_settings(&mut persisted, &config);
 
-        assert_eq!(persisted.settings, saved);
+        assert_eq!(
+            persisted.settings, saved,
+            "a setting is not kept in frontend.toml, so MiSTer forgets it at power-off: add it to \
+             SettingsConfig and SettingsMirror (zaparoo_core::config), settings::mirror_of and \
+             merge_config_settings"
+        );
     }
 
     #[test]

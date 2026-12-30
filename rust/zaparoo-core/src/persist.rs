@@ -880,6 +880,10 @@ pub struct SettingsState {
     /// `bars` or `mirror`. Anything unknown reads as `bars`.
     #[serde(default = "default_music_visualizer_style")]
     pub music_visualizer_style: String,
+    /// The playing track's name in the CRT header's status row, while the
+    /// row has nothing else to say.
+    #[serde(default = "default_music_track_name")]
+    pub music_track_name: bool,
 }
 
 impl Default for SettingsState {
@@ -936,11 +940,16 @@ impl Default for SettingsState {
             crt_h_size: 0,
             music_visualizer: default_music_visualizer(),
             music_visualizer_style: default_music_visualizer_style(),
+            music_track_name: default_music_track_name(),
         }
     }
 }
 
 fn default_music_visualizer() -> bool {
+    true
+}
+
+fn default_music_track_name() -> bool {
     true
 }
 
@@ -1620,6 +1629,7 @@ mod tests {
                 crt_h_size: -5,
                 music_visualizer: false,
                 music_visualizer_style: "mirror".into(),
+                music_track_name: false,
             },
             rename: RenameState {
                 target: HubTarget {
@@ -1994,6 +2004,7 @@ resolution = "1920x1080"
         assert_eq!(state.settings.hub_tile_size, "medium");
         assert!(state.settings.music_visualizer);
         assert_eq!(state.settings.music_visualizer_style, "bars");
+        assert!(state.settings.music_track_name);
     }
 
     #[test]

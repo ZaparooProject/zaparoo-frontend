@@ -209,6 +209,9 @@ export global Shell {
     in-out property <bool> status-icons-enabled: false;
     // Core's background slot is playing music (the header's music note).
     in-out property <bool> music-playing: false;
+    // The playing track's name for the CRT header's idle status row, empty
+    // while nothing plays or its setting is off.
+    in-out property <string> music-track;
     // A controller Core lists is running flat and nothing is charging it
     // (`zaparoo_app::controllers::any_low`): the compact header's
     // warning glyph.
@@ -5160,6 +5163,8 @@ export component App inherits Window {
         wifi-pending: Shell.wifi-pending;
         status-icons-enabled: Shell.status-icons-enabled;
         music-playing: Shell.music-playing;
+        // The player already shows it, and the curtain has the screen.
+        music-track: Shell.active-screen == Screen.music || Shell.boot-curtain ? "" : Shell.music-track;
         controller-battery-low: Shell.controller-battery-low;
         controller-batteries: Shell.controller-batteries;
         reduce-motion: Shell.reduce-motion;

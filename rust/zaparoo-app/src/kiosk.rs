@@ -376,7 +376,11 @@ mod tests {
         assert!(more_rows(LOCKED, Surface::Deck).is_empty());
         assert_eq!(
             more_rows(LOCKED, Surface::MusicPlayer),
-            ["music_visualizer", "music_visualizer_style"]
+            [
+                "music_track_name",
+                "music_visualizer",
+                "music_visualizer_style"
+            ]
         );
         assert_eq!(more_rows(LOCKED, Surface::Favorites), ["back_to_hub"]);
         assert_eq!(more_rows(UNLOCKED, Surface::Deck).len(), 5);
