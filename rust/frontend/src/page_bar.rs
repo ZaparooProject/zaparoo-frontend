@@ -504,7 +504,9 @@ pub(crate) fn bind(ctx: &std::sync::Arc<Ctx>, app: &App) {
             };
             crate::router::reset_idle(&ctx, &app);
             if let Ok(index) = usize::try_from(index) {
-                clicked(&ctx, &app, index);
+                crate::sounds::accepting(&ctx, &app, || {
+                    clicked(&ctx, &app, index);
+                });
             }
         });
 }

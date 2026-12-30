@@ -20,6 +20,7 @@ use zaparoo_core::input_actions::actions;
 
 use crate::navigation::EntryMode;
 use crate::router::{lock, Ctx, Shared};
+use crate::sounds::paging;
 use crate::{App, CreditsBlock, CreditsInput, CreditsPage, CreditsView, GridCell};
 
 /// `rust/frontend/LICENSE.txt`, deflated by `build.rs`.
@@ -493,8 +494,8 @@ pub(crate) fn bind(ctx: &Arc<Ctx>, app: &App) {
             handle_action(&ctx, &app, action);
         }
     };
-    input.on_wheel(page(ctx.clone(), app.as_weak()));
-    input.on_page_requested(page(ctx.clone(), app.as_weak()));
+    input.on_wheel(paging(ctx, app, page(ctx.clone(), app.as_weak())));
+    input.on_page_requested(paging(ctx, app, page(ctx.clone(), app.as_weak())));
     let view = app.global::<CreditsView>();
     {
         let ctx = ctx.clone();

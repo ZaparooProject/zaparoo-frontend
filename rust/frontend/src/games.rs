@@ -48,6 +48,7 @@ use zaparoo_core::store::{Endpoint, Tag};
 use crate::media_cache::{MediaCache, MediaKey};
 use crate::navigation::EntryMode;
 use crate::router::{lock, Ctx, Shared};
+use crate::sounds::paging;
 use crate::{App, GamesInput, GamesView, GridCell};
 
 const HIDDEN_TAG: &str = "user:hidden";
@@ -6315,7 +6316,7 @@ pub(crate) fn versions_answered(
             row.versions_with_hidden = true;
         }
     }
-    present_context_menu(ctx, app);
+    crate::sounds::opening(ctx, app, || present_context_menu(ctx, app));
 }
 
 /// Open the focused row's Options menu with what the row knows now.
@@ -6593,6 +6594,9 @@ pub(crate) fn change_flag(
                 // Core's answer is the game's flags as it left them.
                 Ok(result) if newest => {
                     let flags = user_flags(&result.tags);
+                    if flag == Flag::Favorite && flags.has(flag) {
+                        ctx2.sounds.play(zaparoo_app::sounds::Sound::Success);
+                    }
                     if flags != after {
                         crate::router::show_strip_flags(&ctx2, &app, seq, flags);
                         apply(&ctx2, &app, flags);
@@ -6869,7 +6873,9 @@ pub fn bind_input(ctx: &Arc<Ctx>, app: &App) {
         input.on_cell_right_clicked(move |local| {
             if let Some(app) = weak.upgrade() {
                 if pointer_select(&ctx, &app, local) {
-                    handle_action(&ctx, &app, actions::CONTEXT_MENU);
+                    crate::sounds::opening(&ctx, &app, || {
+                        handle_action(&ctx, &app, actions::CONTEXT_MENU);
+                    });
                 }
             }
         });
@@ -6886,8 +6892,8 @@ pub fn bind_input(ctx: &Arc<Ctx>, app: &App) {
             }
         }
     };
-    input.on_wheel(page(ctx.clone(), app.as_weak()));
-    input.on_page_requested(page(ctx.clone(), app.as_weak()));
+    input.on_wheel(paging(ctx, app, page(ctx.clone(), app.as_weak())));
+    input.on_page_requested(paging(ctx, app, page(ctx.clone(), app.as_weak())));
 }
 
 #[cfg(test)]

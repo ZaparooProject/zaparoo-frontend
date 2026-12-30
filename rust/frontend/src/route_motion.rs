@@ -380,6 +380,7 @@ fn offline_ctx() -> (tokio::runtime::Runtime, crate::router::Ctx) {
         crt_enabled: false,
         is_mister: false,
         log_uploader: None,
+        sounds: crate::sounds::Sounds::none(),
         framebuffer_size: (W, H),
     };
     (runtime, ctx)
@@ -16782,3 +16783,4 @@ fn the_compact_header_alternates_status_icons_and_controller_batteries() {
 }
 
 mod device_setup;
+mod menu_sounds;

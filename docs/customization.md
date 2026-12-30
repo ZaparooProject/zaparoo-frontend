@@ -1,7 +1,8 @@
 # Customization
 
 The frontend lets you personalize a few things without rebuilding: system
-artwork, the Hub menu icons, and the display names of systems. Everything
+artwork, the Hub menu icons, the menu sounds, and the display names of
+systems. Everything
 lives in one place and falls back to the built-in defaults, so you only supply
 what you want to change.
 
@@ -18,6 +19,7 @@ Override images go in a single customization root with one subfolder per kind:
 <root>/
   systems/      # system artwork (the paged systems grid)
   hub/          # Hub menu icons (categories + actions)
+  sounds/       # menu sounds, named in frontend.toml
 ```
 
 The default root is:
@@ -418,6 +420,37 @@ exactly as written, however low its contrast. A scheme is saved as
 `color_scheme = "custom:Midnight"`; if the entry is removed or renamed, the
 default scheme is used. An entry with a missing field, an invalid color or a
 repeated name is skipped and noted in the log.
+
+## Menu sounds
+
+Settings > Appearance > Menu sounds sets how loud the interface's own sounds
+are: Off, Quiet, Normal (the default) or Loud. It is saved as `menu_sounds`
+under `[settings]`. The sounds play on the machine the frontend runs on, not
+on the one that runs Zaparoo Core.
+
+To replace any of them, add a `[custom.sounds]` table to `frontend.toml`:
+
+```toml
+[custom.sounds]
+move = "tick.wav"                    # a file in custom/sounds/
+select = "/media/usb/sounds/ok.wav"  # or a full path
+back = "none"                        # no sound for this one
+```
+
+| key          | plays when                                                  |
+|--------------|-------------------------------------------------------------|
+| `move`       | the selection moves                                         |
+| `select`     | something is chosen, or a menu opens                        |
+| `back`       | a screen, page or menu is left                              |
+| `switch_on`  | a setting is turned on                                      |
+| `switch_off` | a setting is turned off                                     |
+| `success`    | a favorite, deck or Hub item is added, or a token is written |
+| `error`      | an action fails                                             |
+
+A sound you leave out keeps the built-in one. Files are 16-bit WAV, mono or
+stereo, up to 2 seconds long; any sample rate works, and 48 kHz is played as
+it is. A file that cannot be used is noted in the log and the built-in sound
+plays instead. The table and its files are read once at startup.
 
 ## System display names
 

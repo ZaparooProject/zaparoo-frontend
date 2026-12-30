@@ -638,10 +638,12 @@ pub fn bind(ctx: &Ctx, app: &App) {
     }));
     input.on_row_clicked(on(|ctx, app, index| {
         if point_at(ctx, app, index) {
-            pick_focused(ctx, app);
+            crate::sounds::accepting(ctx, app, || pick_focused(ctx, app));
         }
     }));
     input.on_wheel(on(|ctx, app, delta| {
-        move_by(ctx, app, i64::from(delta.signum()));
+        crate::sounds::during(ctx, app, Some(zaparoo_app::sounds::Press::Move), || {
+            move_by(ctx, app, i64::from(delta.signum()));
+        });
     }));
 }

@@ -834,7 +834,7 @@ pub fn bind(ctx: &Ctx, app: &App) {
             ok
         };
         if ok {
-            enter_source(ctx, app);
+            crate::sounds::accepting(ctx, app, || enter_source(ctx, app));
         }
     }));
     input.on_game_hovered(on(|ctx, app, index| {
@@ -873,7 +873,7 @@ pub fn bind(ctx: &Ctx, app: &App) {
             ok
         };
         if ok {
-            pick_focused(ctx, app);
+            crate::sounds::accepting(ctx, app, || pick_focused(ctx, app));
         }
     }));
     input.on_key_hovered(on(|ctx, app, index| {
@@ -900,16 +900,23 @@ pub fn bind(ctx: &Ctx, app: &App) {
             model.pane = Pane::Keyboard;
             model.keyboard.set_index(index);
         }
-        keyboard_action(ctx, app, actions::ACCEPT);
+        crate::sounds::accepting(ctx, app, || {
+            keyboard_action(ctx, app, actions::ACCEPT);
+        });
     }));
     input.on_wheel(on(|ctx, app, delta| {
         let pane = lock(&ctx.shared).game_picker.pane;
         let delta = i64::from(delta.signum());
-        match pane {
-            Pane::Sources => move_source(ctx, app, delta),
-            Pane::Games => move_game(ctx, app, delta),
-            Pane::Keyboard => {}
-        }
+        crate::sounds::during(
+            ctx,
+            app,
+            Some(zaparoo_app::sounds::Press::Move),
+            || match pane {
+                Pane::Sources => move_source(ctx, app, delta),
+                Pane::Games => move_game(ctx, app, delta),
+                Pane::Keyboard => {}
+            },
+        );
     }));
 }
 

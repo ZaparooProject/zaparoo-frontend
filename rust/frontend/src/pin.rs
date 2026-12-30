@@ -819,12 +819,15 @@ pub(crate) fn bind(ctx: &Arc<Ctx>, app: &App) {
         let Some(app) = weak.upgrade() else { return };
         let index = usize::try_from(index).unwrap_or(0);
         with(|m| m.focus = index.min(rules::KEYS.len() - 1));
+        c.sounds.play(zaparoo_app::sounds::Sound::Select);
         press(&c, &app, rules::key_at(index));
     });
+    let c = ctx.clone();
     let weak = app.as_weak();
     view.on_pointer_admin(move |index| {
         let Some(app) = weak.upgrade() else { return };
         with(|m| m.admin_index = usize::try_from(index).unwrap_or(0));
+        c.sounds.play(zaparoo_app::sounds::Sound::Select);
         pick_admin(&app);
     });
 }

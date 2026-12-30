@@ -1717,7 +1717,7 @@ pub(crate) fn game_answered(
             None => (menu::unresolved_shortcut(), MenuTarget::Tile),
         }
     };
-    present_menu(ctx, app, menu, target);
+    crate::sounds::opening(ctx, app, || present_menu(ctx, app, menu, target));
 }
 
 /// A strip button on a tile game's Options menu. The tile draws none of
@@ -2449,7 +2449,7 @@ pub fn bind_input(ctx: &std::sync::Arc<Ctx>, app: &App) {
         input.on_cell_right_clicked(move |local| {
             if let Some(app) = weak.upgrade() {
                 if pointer_select(&ctx, &app, local) && !lock(&ctx.shared).hub.move_armed() {
-                    open_context_menu(&ctx, &app);
+                    crate::sounds::opening(&ctx, &app, || open_context_menu(&ctx, &app));
                 }
             }
         });

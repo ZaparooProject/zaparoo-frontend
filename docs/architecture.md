@@ -46,6 +46,11 @@ rust/frontend/  [frontend library and binary; Slint UI]
   │                        an append-only found list) and its Paired
   │                        controllers page
   ├── src/keyboard.rs    : on-screen keyboard state for one text field
+  ├── src/sounds.rs      : menu sounds: the sound thread, the built-in set
+  │                        and the user's files; sounds/triggers.rs reads
+  │                        what a press did, sounds/device.rs is the
+  │                        computer's audio output and mister/audio.rs the
+  │                        MiSTer's
   ├── src/browse_filter.rs : the tags picker, for Games and Search
   ├── src/{game_info,media_setup,log_upload,launchers,card_write}.rs
   │                        modal drivers
@@ -128,7 +133,7 @@ rust/zaparoo-app/  [toolkit-free product rules]
                                     maze and its raycaster)
   input, status_line, action_error, buttons, clock, covers, customization,
   launchers, multi_disc, title_versions, suggestions, media_setup,
-  log_upload, format
+  log_upload, format, sounds
   (no Slint or other toolkit dependency; scripts/check-toolkit-free.sh)
 
 rust/zaparoo-core/  [Core client and shared state]
@@ -173,12 +178,45 @@ rust/mock-core/   : mock Zaparoo Core for dev runs
 - **Resolution-agnostic layout.** The UI runs from 240p CRT output to 1080p.
   Geometry comes from the `Sizing` and `Layout` globals, which Rust pushes from
   `zaparoo_app::sizing` and `zaparoo_app::layouts` whenever the scene changes.
-- **One static binary.** Fonts, glyph SVGs, logos and translation catalogs are
-  embedded at build time. The MiSTer binary is a static musl build made in
+- **One static binary.** Fonts, glyph SVGs, logos, menu sounds and translation
+  catalogs are embedded at build time. The MiSTer binary is a static musl build made in
   the toolchain image (`Dockerfile.toolchain`).
 - **Core is the canonical store.** Covers and metadata live in process memory
   only, with a strict bytes cap. The one on-disk exception is the Hub cover
   path manifest (see `AGENTS.md`).
+
+## Menu sounds
+
+The frontend plays its own sounds on the machine it runs on. Core is never
+asked to: it may be another machine, with several frontends connected.
+
+- **What sounds** is decided by `zaparoo_app::sounds::for_press`. The router
+  wraps every press in `sounds::during`, which compares what has focus before
+  and after it. `sounds/triggers.rs` matches every `Screen` by name, so a new
+  screen has to say what its focused item is. A new overlay goes in
+  `overlay_focus`, in the order `route_action` hands out input.
+- **Select plays with the push** a control makes, not 50 ms later when it
+  lands. A toggle plays Switch on or off instead, once its row has changed.
+- **Results that come later** are played where they land: Success in
+  `cue::flash`, `games::change_flag` and the deck updates, Error in
+  `router::show_action_error`. A failed launch stays silent because Core
+  plays its own sound for it.
+- **A held direction** ticks for 400 ms and then scrolls in silence.
+- **One worker thread** does the loading, scaling and playing. It sleeps
+  until a sound arrives, drops one that is over 100 ms late, and lets go of
+  the output while a game runs.
+
+Desktop and `kms` builds play through cpal, opened on the first sound and
+closed after 3 seconds without one. The MiSTer has one audio queue,
+`/dev/MrAudio`, which every program appends to and nothing mixes. With the
+queue empty, sounds are written to it in small pieces. With Core's music in
+it, they are added to the samples already queued, 15 ms ahead of the play
+position, through `/dev/mem`. The driver does not say where the queue is, so
+`mister/audio.rs` finds it by reading alone: it is the one block of memory
+that changes exactly where the write position passes, three times running.
+The search starts when Core says its music is playing, and takes a second or
+two. Until the queue has been found, nothing is written through `/dev/mem` and sounds
+stay silent while music plays.
 
 ## Hosted library
 
@@ -206,6 +244,10 @@ crate still owns all UI, navigation and input semantics.
   offered. Standalone builds post with curl; on MiSTer curl is pointed at
   the downloader's CA bundle when it exists, because the stock bundle is
   too old to verify the upload service.
+- `Options::sounds` (`SoundPlayer`) plays the menu sounds. It is called on the
+  frontend's sound thread with one whole sound, 48 kHz stereo at the user's
+  level, and should hand it to the host's own mixer and return. Without one,
+  Settings > Appearance > Menu sounds is not offered.
 - `Input::action(Action, pressed)` takes semantic actions as raw press and
   release; duplicate suppression and hold-repeat stay in `input.rs`, so
   framework key repeat must not be forwarded. `Input::clear` drops held

@@ -21,6 +21,7 @@ use zaparoo_core::remote_resource::ResourceStatus;
 
 use crate::navigation::EntryMode;
 use crate::router::{lock, Ctx, Shared};
+use crate::sounds::paging;
 use crate::{App, GridCell, SystemsInput, SystemsView};
 
 /// Which list the screen shows: one category's systems, or the systems
@@ -1920,7 +1921,9 @@ pub fn bind_input(ctx: &std::sync::Arc<Ctx>, app: &App) {
         input.on_cell_right_clicked(move |local| {
             if let Some(app) = weak.upgrade() {
                 if pointer_select(&ctx, &app, local) {
-                    handle_action(&ctx, &app, actions::CONTEXT_MENU);
+                    crate::sounds::opening(&ctx, &app, || {
+                        handle_action(&ctx, &app, actions::CONTEXT_MENU);
+                    });
                 }
             }
         });
@@ -1937,6 +1940,6 @@ pub fn bind_input(ctx: &std::sync::Arc<Ctx>, app: &App) {
             }
         }
     };
-    input.on_wheel(page(ctx.clone(), app.as_weak()));
-    input.on_page_requested(page(ctx.clone(), app.as_weak()));
+    input.on_wheel(paging(ctx, app, page(ctx.clone(), app.as_weak())));
+    input.on_page_requested(paging(ctx, app, page(ctx.clone(), app.as_weak())));
 }
