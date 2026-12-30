@@ -1111,13 +1111,92 @@ pub enum CoverState {
     Art,
     /// A fetch may still land: stay blank.
     Pending,
-    /// Core confirmed there is no cover: the file chip (or the system
-    /// logo on the flat lists).
+    /// Core confirmed there is no cover: what [`missing_art`] says.
     Absent,
 }
 
+/// What a stand-in icon speaks for, where an item has no picture of its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StandIn {
+    Game,
+    /// An item of a `Media` system: a movie, an album.
+    Media,
+    /// An item of a `Software` system: an app.
+    Software,
+    Script,
+    Card,
+    File,
+    /// An image file that could not be read.
+    UnreadableImage,
+    /// Nothing better is known of it.
+    Unknown,
+}
+
+impl StandIn {
+    pub const ALL: [Self; 8] = [
+        Self::Game,
+        Self::Media,
+        Self::Software,
+        Self::Script,
+        Self::Card,
+        Self::File,
+        Self::UnreadableImage,
+        Self::Unknown,
+    ];
+
+    /// For something that launches from a system of this category. A
+    /// category not known here holds games.
+    pub fn for_category(category: &str) -> Self {
+        if category.eq_ignore_ascii_case("Media") {
+            Self::Media
+        } else if category.eq_ignore_ascii_case("Software") {
+            Self::Software
+        } else {
+            Self::Game
+        }
+    }
+
+    pub fn glyph(self) -> &'static str {
+        match self {
+            Self::Game => "icons/Game",
+            Self::Media => "categories/Media",
+            Self::Software => "categories/Software",
+            Self::Script => "icons/Script",
+            Self::Card => "icons/Card",
+            Self::File => "icons/Document",
+            Self::UnreadableImage => "icons/ImageOff",
+            Self::Unknown => "icons/File",
+        }
+    }
+}
+
+/// Where the picture for an item without art comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MissingArt {
+    /// The user's `custom/covers/` image for the system.
+    SystemCover,
+    /// The system's logo.
+    Logo,
+    /// The user's `custom/covers/default` image.
+    DefaultCover,
+    /// The small stand-in icon.
+    Icon,
+}
+
+/// The order those are tried in. A list that mixes systems shows the
+/// system's logo, which says whose item it is, so there the user's image
+/// for every system comes after it.
+pub fn missing_art(mixed_systems: bool) -> &'static [MissingArt] {
+    use MissingArt::{DefaultCover, Icon, Logo, SystemCover};
+    if mixed_systems {
+        &[SystemCover, Logo, DefaultCover, Icon]
+    } else {
+        &[SystemCover, DefaultCover, Icon]
+    }
+}
+
 /// The cover-key policy: a folder keeps its glyph until artwork of its own
-/// has arrived; otherwise cached art wins, a confirmed miss shows the chip
+/// has arrived; otherwise cached art wins, a confirmed miss shows a stand-in
 /// and everything else stays blank.
 #[allow(
     clippy::fn_params_excessive_bools,
@@ -2337,6 +2416,18 @@ mod tests {
             Some("**launch.random:NES?tags=user:favorite")
         );
         assert_eq!(random_launch_text("", "", false), None);
+    }
+
+    #[test]
+    fn missing_art_prefers_the_users_image_and_names_the_system_in_mixed_lists() {
+        use MissingArt::{DefaultCover, Icon, Logo, SystemCover};
+        assert_eq!(missing_art(false), [SystemCover, DefaultCover, Icon]);
+        assert_eq!(missing_art(true), [SystemCover, Logo, DefaultCover, Icon]);
+        assert_eq!(StandIn::for_category("Media"), StandIn::Media);
+        assert_eq!(StandIn::for_category("software"), StandIn::Software);
+        for category in ["Console", "Other", "Racing", ""] {
+            assert_eq!(StandIn::for_category(category), StandIn::Game);
+        }
     }
 
     #[test]

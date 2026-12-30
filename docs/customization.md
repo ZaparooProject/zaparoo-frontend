@@ -1,10 +1,10 @@
 # Customization
 
 The frontend lets you personalize a few things without rebuilding: system
-artwork, the Hub menu icons, the menu sounds, and the display names of
-systems. Everything
-lives in one place and falls back to the built-in defaults, so you only supply
-what you want to change.
+artwork, the Hub menu icons, the picture shown for games without art, the menu
+sounds, and the display names of systems. Everything lives in one place and
+falls back to the built-in defaults, so you only supply what you want to
+change.
 
 Files in the `custom/` folder are read **once at startup**. After adding,
 changing, or removing files there, restart the frontend to pick them up. A
@@ -19,6 +19,7 @@ Override images go in a single customization root with one subfolder per kind:
 <root>/
   systems/      # system artwork (the paged systems grid)
   hub/          # Hub menu icons (categories + actions)
+  covers/       # what a game without art shows
   sounds/       # menu sounds, named in frontend.toml
 ```
 
@@ -59,6 +60,7 @@ systems/turbografx16.png
 | `computer`  | Computer category    |
 | `console`   | Console category     |
 | `handheld`  | Handheld category    |
+| `software`  | Software category    |
 | `resume`    | Resume Game          |
 | `favorites` | Favorites            |
 | `recents`   | Recently played      |
@@ -71,6 +73,25 @@ hub/arcade.png
 hub/favorites.svg
 hub/settings.svg
 ```
+
+A category declared in Core's config takes its own name as its id, so
+`hub/racing.png` is the icon of a `Racing` category.
+
+**Pictures for games without art** (`covers/`) replace the small icon a game,
+movie or app shows when Core has no art for it. `default` is for every system,
+and a file named after a system id is for that system and wins over it:
+
+```text
+covers/default.png
+covers/snes.png
+```
+
+The picture fills the art area in its own colors, in grids, in the details
+beside a list, on a game pinned to the Hub and in Core's pickers. Lists that
+mix systems (Favorites, Recently played, search results and so on) show the
+system's logo in their grids for a game without art. A system's own file
+replaces that logo; `default` is used there only for a system without a logo.
+Scripts, cards, decks, files and the Resume tile keep their icons.
 
 Any Hub tile (a built-in one, a specific system, a folder, a saved search,
 or arbitrary ZapScript; see `[[hub.items]]` in `frontend.toml`) can set its
@@ -235,7 +256,8 @@ the theme's terms; otherwise expect your PNG/JPG to appear unchanged.
 ### Loading and memory limits
 
 Artwork discovery, file reads, decoding, and resizing run in the background.
-Built-in art remains visible until an override is ready. Original files are
+Built-in art remains visible until an override is ready, except that a game
+without art stays blank until its `covers/` picture is. Original files are
 never changed; prepared images keep their colors and aspect ratio.
 
 Preparation is serial, with at most 32 queued requests and a 16 MiB in-memory
@@ -248,7 +270,8 @@ SVG files are limited to 256 KiB and must be self-contained vector artwork:
 referenced/embedded images and filter graphs fall back to built-in art rather
 than bypassing the decode-memory limits. Paths, gradients, clipping, and masks
 remain supported. Discovery retains up to 512 files per namespace within a
-shared 1 MiB index budget. Invalid or over-budget files use built-in art.
+shared index budget of 1536 files and 1.5 MiB. Invalid or over-budget files
+are skipped: the next choice is used, and built-in art after that.
 
 ## Header logo
 

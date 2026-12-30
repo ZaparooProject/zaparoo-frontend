@@ -19,10 +19,15 @@
 #                                  scripts/toolchain/VERSION, or build it locally
 #                                  when it cannot be pulled
 #
-# Container builds use their own target directory (rust/target/docker) and
-# cargo cache (rust/target/docker-cargo), so they never invalidate a host
-# `just build`. The image is linux/amd64; on Apple Silicon, Docker Desktop
-# runs it under emulation (enable Rosetta in its settings for speed).
+# Container builds use their own target directory (rust/target/docker), so they
+# never invalidate a host `just build`. Never share that directory between
+# worktrees: each one is mounted at /src, so cargo cannot tell their crates
+# apart and may reuse another branch's build. Downloaded crates are safe to
+# share and live in one cargo home under ~/.cache/zaparoo-frontend; CI keeps it
+# in rust/target/docker-cargo, where actions/cache picks it up.
+#
+# The image is linux/amd64; on Apple Silicon, Docker Desktop runs it under
+# emulation (enable Rosetta in its settings for speed).
 set -euo pipefail
 
 # Already inside the toolchain container: run the command as is.
@@ -85,16 +90,27 @@ case "$here/" in
     *) error "run this from inside the repository ($repo_root)" ;;
 esac
 
-mkdir -p "$repo_root/rust/target/docker" "$repo_root/rust/target/docker-cargo"
+if [[ -n "${CI:-}" ]]; then
+    cargo_home="$repo_root/rust/target/docker-cargo"
+else
+    cargo_home="${XDG_CACHE_HOME:-$HOME/.cache}/zaparoo-frontend/cargo"
+fi
+mkdir -p "$repo_root/rust/target/docker" "$cargo_home"
+
+# lint and test build the frontend crate in many configurations, and each would
+# keep gigabytes of incremental state per worktree. CARGO_INCREMENTAL=1 turns
+# it back on.
+export CARGO_INCREMENTAL="${CARGO_INCREMENTAL:-0}"
 
 args=(
     run --rm --init
     --platform "$platform"
     --user "$(id -u):$(id -g)"
     --volume "$repo_root:/src"
+    --volume "$cargo_home:/cargo"
     --workdir "$workdir"
     --env HOME=/tmp
-    --env CARGO_HOME=/src/rust/target/docker-cargo
+    --env CARGO_HOME=/cargo
     --env CARGO_TARGET_DIR=/src/rust/target/docker
     # sccache lives on the host, not in the image.
     --env RUSTC_WRAPPER=

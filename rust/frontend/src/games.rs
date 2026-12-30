@@ -13,13 +13,14 @@
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
+use crate::stand_in::Filled;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use tokio::runtime::Handle;
 use zaparoo_app::layouts::{self, Body, ThemeId, View};
 use zaparoo_app::list_groups::{self as groups, Group, GroupKey, ListGrouping};
 use zaparoo_app::media_list::{
     self as rules, CoverSettle, CoverSettleStep, CoverState, DetailStep, EntryType, FocusedDetail,
-    LinearMove, SelectionPersist, State,
+    LinearMove, SelectionPersist, StandIn, State,
 };
 use zaparoo_app::options_menu as menu;
 use zaparoo_app::paged_grid::{self, Grid, Insets, PageDirection};
@@ -52,9 +53,7 @@ use crate::sounds::paging;
 use crate::{App, GamesInput, GamesView, GridCell};
 
 const HIDDEN_TAG: &str = "user:hidden";
-const FILE_GLYPH: &str = "icons/File";
 const FOLDER_GLYPH: &str = "icons/Folder";
-const DECK_GLYPH: &str = "icons/BookMarked";
 const ARCADE_SYSTEM_ID: &str = "Arcade";
 /// What a positional list may hold in rows before it drops the furthest.
 const ROW_BUDGET_BYTES: usize = 4 * 1024 * 1024;
@@ -3892,11 +3891,12 @@ pub(crate) fn text_cell(row: &GameRow) -> GridCell {
 /// flat lists' system label, and the cover slot under its `MediaKey`.
 fn cell_for(
     ctx: &Ctx,
-    model: &GamesModel,
+    shared: &Shared,
     logos: crate::systems::LogoPrefs,
     row: &GameRow,
     tier: CoverSize,
 ) -> GridCell {
+    let model = &shared.games;
     let mut cell = text_cell(row);
     if labelled_mode(model.mode) {
         cell.top_label = SharedString::from(top_label(row));
@@ -3926,31 +3926,63 @@ fn cell_for(
             }
         }
         CoverState::Absent if row.deck_entry.is_some() => {
-            cell.glyph_key = SharedString::from(DECK_GLYPH);
-        }
-        CoverState::Absent if row.deck_item.is_some() && row.system_id.is_empty() => {
-            // A card or a script: no system to show the logo of.
-            cell.glyph_key = SharedString::from(FILE_GLYPH);
+            cell.glyph_key = SharedString::from(zaparoo_app::hub::DECK_GLYPH);
         }
         CoverState::Absent => {
-            // The flat lists fall back to the system logo, a friendlier
-            // "no cover" cue than the file chip; Games keeps the chip.
-            let bounds = zaparoo_app::logo_cache::Bounds::new(tier.tier, tier.tier);
-            let logo = (model.mode != GamesMode::Browse && !key.system.is_empty())
-                .then(|| logos.key(ctx, &key.system, bounds))
-                .flatten()
-                .and_then(|key| ctx.logos.get(&key));
-            if let Some(pair) = logo {
-                (cell.cover, cell.cover_focus) = pair.images();
-                cell.has_cover = true;
-                cell.has_cover_focus = true;
-            } else {
-                cell.glyph_key = SharedString::from(FILE_GLYPH);
+            // The flat lists fall back to the system logo, which says
+            // whose game it is; Games has one system to show.
+            let shown = without_art(shared, row, &key.system, tier, || {
+                let bounds = zaparoo_app::logo_cache::Bounds::new(tier.tier, tier.tier);
+                let key = logos.key(ctx, &key.system, bounds)?;
+                match ctx.logos.get(&key) {
+                    Some(pair) => Some(Filled::Logo(pair)),
+                    None if ctx.logos.is_negative(&key) => None,
+                    None => Some(Filled::Pending),
+                }
+            });
+            match shown {
+                Filled::Image(image) => {
+                    cell.cover = image;
+                    cell.has_cover = true;
+                }
+                Filled::Logo(pair) => {
+                    (cell.cover, cell.cover_focus) = pair.images();
+                    cell.has_cover = true;
+                    cell.has_cover_focus = true;
+                }
+                Filled::Icon(icon) => {
+                    cell.glyph_key = icon.glyph().into();
+                    cell.stand_in = true;
+                }
+                Filled::Pending => {}
             }
         }
         CoverState::Pending => {}
     }
     cell
+}
+
+/// What a row Core has no art for shows. A deck's card is always a card; its
+/// script is a game when it names one.
+fn without_art<L>(
+    shared: &Shared,
+    row: &GameRow,
+    system: &str,
+    size: CoverSize,
+    logo: impl Fn() -> Option<Filled<L>>,
+) -> Filled<L> {
+    use zaparoo_core::collections::DeckItemKind;
+    match row.deck_item.as_ref().map(|item| item.kind) {
+        Some(DeckItemKind::Card) => return Filled::Icon(StandIn::Card),
+        Some(DeckItemKind::Script) if row.system_id.is_empty() => {
+            return Filled::Icon(StandIn::Script);
+        }
+        Some(DeckItemKind::Script) | None => {}
+    }
+    let edge =
+        zaparoo_app::customization::artwork_size(size.fit.width as f32, size.fit.height as f32);
+    let mixed = shared.games.mode != GamesMode::Browse && !system.is_empty();
+    crate::stand_in::resolve(shared, system, edge, mixed, logo)
 }
 
 /// The art slot's stand-in colour while a row's cover loads.
@@ -4010,17 +4042,18 @@ fn cover_waiting(ctx: &Ctx, model: &GamesModel, row: &GameRow, tier: CoverSize) 
 
 fn page_cells(
     ctx: &Ctx,
-    model: &GamesModel,
+    shared: &Shared,
     logos: crate::systems::LogoPrefs,
     page: usize,
     tier: CoverSize,
 ) -> Vec<GridCell> {
+    let model = &shared.games;
     let page_size = model.grid.page_size();
     model
         .rows
         .iter_from(page * page_size)
         .take(page_size)
-        .map(|row| cell_for(ctx, model, logos, row, tier))
+        .map(|row| cell_for(ctx, shared, logos, row, tier))
         .collect()
 }
 
@@ -4518,7 +4551,7 @@ pub fn render(ctx: &Ctx, app: &App) {
     if strip_sliding {
         crate::view_model::publish_cells(
             &view.get_next_cells(),
-            page_cells(ctx, model, logos, page, tier),
+            page_cells(ctx, &shared, logos, page, tier),
             |rows| view.set_next_cells(rows),
         );
     } else if list {
@@ -4526,7 +4559,7 @@ pub fn render(ctx: &Ctx, app: &App) {
     } else {
         let landed = crate::view_model::publish_cells(
             &view.get_cells(),
-            page_cells(ctx, model, logos, page, tier),
+            page_cells(ctx, &shared, logos, page, tier),
             |rows| view.set_cells(rows),
         );
         let grid = crate::cover_fade::Grid {
@@ -4642,7 +4675,7 @@ pub fn render(ctx: &Ctx, app: &App) {
             wanted_detail_covers(ctx, model, detail_tier)
         };
         request_covers(ctx, model, wanted, covers_held);
-        refresh_detail_cover(ctx, app, model);
+        refresh_detail_cover(ctx, app, &shared);
         (model.grid.current_index(), 1, detail_tier)
     } else {
         request_covers(
@@ -4759,7 +4792,37 @@ fn detail_rows_for(
     out
 }
 
-fn refresh_detail_cover(ctx: &Ctx, app: &App, model: &GamesModel) {
+/// The pane's slot for a row Core has no art for. The pane names the system
+/// beside it, so no logo is in the running.
+fn show_detail_without_art(app: &App, shared: &Shared, row: &GameRow, system: &str) {
+    let view = app.global::<GamesView>();
+    let icon = if row.deck_entry.is_some() {
+        zaparoo_app::hub::DECK_GLYPH
+    } else {
+        match without_art(shared, row, system, CoverSize::detail(app), || {
+            None::<Filled<()>>
+        }) {
+            Filled::Image(image) => {
+                view.set_detail_cover(image);
+                view.set_detail_has_cover(true);
+                view.set_detail_cover_absent(false);
+                return;
+            }
+            Filled::Logo(()) | Filled::Pending => {
+                view.set_detail_has_cover(false);
+                view.set_detail_cover_absent(false);
+                return;
+            }
+            Filled::Icon(icon) => icon.glyph(),
+        }
+    };
+    view.set_detail_stand_in(icon.into());
+    view.set_detail_has_cover(false);
+    view.set_detail_cover_absent(true);
+}
+
+fn refresh_detail_cover(ctx: &Ctx, app: &App, shared: &Shared) {
+    let model = &shared.games;
     let view = app.global::<GamesView>();
     let Some(row) = model.current() else {
         view.set_detail_title(SharedString::default());
@@ -4793,18 +4856,24 @@ fn refresh_detail_cover(ctx: &Ctx, app: &App, model: &GamesModel) {
     view.set_detail_has_placeholder(placeholder.is_some());
     view.set_detail_path(SharedString::from(row.path.as_str()));
     if !row.wants_cover() || key.system.is_empty() {
-        view.set_detail_has_cover(false);
-        view.set_detail_cover_absent(!row.is_dir());
+        if row.is_dir() {
+            view.set_detail_has_cover(false);
+            view.set_detail_cover_absent(false);
+        } else {
+            show_detail_without_art(app, shared, row, &key.system);
+        }
         return;
     }
     if let Some(image) = ctx.media.get(&key) {
         view.set_detail_cover(slint::Image::from_rgba8(image.buffer));
         view.set_detail_has_cover(true);
         view.set_detail_cover_absent(false);
+    } else if !folder && ctx.media.is_negative(&key) {
+        show_detail_without_art(app, shared, row, &key.system);
     } else {
-        view.set_detail_has_cover(false);
         // A folder without art of its own keeps its plain pane.
-        view.set_detail_cover_absent(!folder && ctx.media.is_negative(&key));
+        view.set_detail_has_cover(false);
+        view.set_detail_cover_absent(false);
         // render owns the cancellable detail demand, including its lookahead.
         // Do not enqueue here: that would keep obsolete selections alive.
     }
@@ -5037,7 +5106,7 @@ fn schedule_detail(ctx: &Ctx, app: &App, force: bool) {
                     })
                     .unwrap_or_default();
                 view.set_detail_rows(ModelRc::new(VecModel::from(rows)));
-                refresh_detail_cover(ctx, app, model);
+                refresh_detail_cover(ctx, app, &shared);
             }
             DetailStep::Arm => {
                 view.set_detail_loading(true);
@@ -5199,7 +5268,7 @@ fn prefetch_details(ctx: &Ctx, app: &App, rows: Vec<(GameRow, String, String)>) 
                     app.global::<GamesView>()
                         .set_detail_rows(ModelRc::new(VecModel::from(rows)));
                     if model.list_images {
-                        refresh_detail_cover(&ctx, &app, model);
+                        refresh_detail_cover(&ctx, &app, &shared);
                     }
                 }
             });

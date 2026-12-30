@@ -53,6 +53,40 @@ const SOURCES: &[(&str, &str)] = &[
         "categories/Other",
         include_str!("../../../resources/images/categories/Other.svg"),
     ),
+    (
+        "categories/Software",
+        include_str!("../../../resources/images/categories/Software.svg"),
+    ),
+    // What stands in for a missing picture (`media_list::StandIn`). A
+    // tile's gamepad is the controller card's, with larger pixel art.
+    (
+        "icons/Game",
+        include_str!("../../../resources/images/icons/Gamepad.svg"),
+    ),
+    (
+        "icons/Script",
+        include_str!("../../../resources/images/icons/Script.svg"),
+    ),
+    (
+        "icons/Card",
+        include_str!("../../../resources/images/icons/Card.svg"),
+    ),
+    (
+        "icons/Document",
+        include_str!("../../../resources/images/icons/Document.svg"),
+    ),
+    (
+        "icons/ImageOff",
+        include_str!("../../../resources/images/icons/ImageOff.svg"),
+    ),
+    (
+        "icons/Shapes",
+        include_str!("../../../resources/images/icons/Shapes.svg"),
+    ),
+    (
+        "icons/Deck",
+        include_str!("../../../resources/images/icons/Deck.svg"),
+    ),
     // General UI glyphs.
     (
         "icons/Appearance",
@@ -121,10 +155,6 @@ const SOURCES: &[(&str, &str)] = &[
     (
         "icons/Language",
         include_str!("../../../resources/images/icons/Language.svg"),
-    ),
-    (
-        "icons/BookMarked",
-        include_str!("../../../resources/images/icons/BookMarked.svg"),
     ),
     (
         "icons/Lock",
@@ -620,6 +650,38 @@ const ALIASES: &[(&str, &str)] = &[
 /// clear, `#` is the ink (the heart's fill), `+` is the heart's keyline.
 /// See `resources/images/pixel/README.txt`.
 const PIXEL_ART: &[(&str, &str)] = &[
+    (
+        "categories/Media",
+        include_str!("../../../resources/images/pixel/categories/Media.txt"),
+    ),
+    (
+        "categories/Software",
+        include_str!("../../../resources/images/pixel/categories/Software.txt"),
+    ),
+    (
+        "icons/Game",
+        include_str!("../../../resources/images/pixel/icons/Game.txt"),
+    ),
+    (
+        "icons/Script",
+        include_str!("../../../resources/images/pixel/icons/Script.txt"),
+    ),
+    (
+        "icons/Card",
+        include_str!("../../../resources/images/pixel/icons/Card.txt"),
+    ),
+    (
+        "icons/Document",
+        include_str!("../../../resources/images/pixel/icons/Document.txt"),
+    ),
+    (
+        "icons/ImageOff",
+        include_str!("../../../resources/images/pixel/icons/ImageOff.txt"),
+    ),
+    (
+        "icons/File",
+        include_str!("../../../resources/images/pixel/icons/File.txt"),
+    ),
     (
         "icons/Folder",
         include_str!("../../../resources/images/pixel/icons/Folder.txt"),
@@ -1257,6 +1319,28 @@ mod tests {
             .filter(|(_, p)| p.a > 0)
             .map(|(i, p)| (i % width, i / width, *p))
             .collect()
+    }
+
+    #[test]
+    fn every_stand_in_and_category_has_a_glyph() {
+        use zaparoo_app::media_list::StandIn;
+        for stand_in in StandIn::ALL {
+            let key = stand_in.glyph();
+            assert!(has_glyph(key), "{key}");
+            assert!(
+                PIXEL_ART.iter().any(|(k, _)| *k == key),
+                "{key} is drawn small on a CRT"
+            );
+        }
+        for category in [
+            "Arcade", "Computer", "Console", "Handheld", "Media", "Other", "Software", "Racing",
+        ] {
+            assert!(
+                has_glyph(&zaparoo_app::hub::category_cover_key(category)),
+                "{category}"
+            );
+        }
+        assert!(has_glyph(zaparoo_app::hub::DECK_GLYPH));
     }
 
     #[test]

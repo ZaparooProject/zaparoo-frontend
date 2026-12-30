@@ -257,8 +257,10 @@ update rules, in short:
   `scripts/toolchain/VERSION` bump), and the Slint exceptions in
   `rust/deny.toml`; then regenerate `just notices`.
 - `RUSTC_WRAPPER` is sccache for host builds (set by the justfile). The
-  toolchain container clears it and keeps its own target directory
-  (`rust/target/docker/`) and cargo cache (`rust/target/docker-cargo/`).
+  toolchain container clears it, keeps its own target directory
+  (`rust/target/docker/`), and builds without incremental state
+  (`CARGO_INCREMENTAL=1` turns it back on). Worktrees share downloaded crates
+  through `~/.cache/zaparoo-frontend/cargo`, never a target directory.
 
 ## Project Map
 
@@ -288,6 +290,7 @@ update rules, in short:
 | `rust/frontend/src/{input,actions,gamepad,keyboard}.rs` | Key path: duplicate guard, swaps, hold-repeat, the text field owner; keyboard bindings; desktop gamepads; the on-screen keyboard's shared state and buttons |
 | `rust/frontend/src/sounds.rs`, `sounds/`, `mister/audio.rs` | Menu sounds: the sound thread and the user's files; `triggers.rs` compares focus around each press (a new screen or overlay adds its focus there); cpal and MiSTer outputs. See `docs/architecture.md` → "Menu sounds" |
 | `rust/frontend/src/{media_cache,hub_covers,customization}.rs` | Bounded in-memory cover cache, cold-boot cover manifest, user overrides |
+| `rust/frontend/src/stand_in.rs` | What an item without art shows: the user's `custom/covers/` image, the system logo or a stand-in icon (rules in `zaparoo_app::media_list`) |
 | `rust/frontend/src/background.rs` | The screen background: the user's image or the focused game's art, prepared off the event loop (rules in `zaparoo_app::background`) and published through the `Backdrop` global and to the presenters' page slides |
 | `rust/frontend/src/hub_refresh.rs` | Refreshes pinned Hub tiles' stored identifiers from Core after a catalog load or rescan |
 | `rust/frontend/src/{theme,sizing,glyphs,system_logos,fonts}.rs` | Palette push, scene sizing adapter, embedded art and fonts |

@@ -121,6 +121,7 @@ mod settings;
 mod similar;
 mod sizing;
 mod sounds;
+mod stand_in;
 mod state_types;
 mod status;
 mod steam;
@@ -1331,6 +1332,9 @@ fn scan_customization(ctx: &Arc<Ctx>, app: &App) {
         let _ = weak.upgrade_in_event_loop(move |app| {
             hub::rebuild(&ctx, &app);
             systems::render(&ctx, &app);
+            // The tiles without art, which `covers/` can fill.
+            system_logos::refresh(&ctx, &app);
+            core_ui::refresh_cover(&ctx, &app);
         });
     });
 }

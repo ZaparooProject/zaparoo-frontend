@@ -123,9 +123,8 @@ just toolchain-build   # build the image locally and use it (USE_LOCAL_TOOLCHAIN
 just toolchain-shell   # a shell inside the image at the current directory
 ```
 
-Container builds keep their own target directory (`rust/target/docker`) and
-cargo cache (`rust/target/docker-cargo`), so switching between `just build` and
-`just lint` never invalidates either build.
+Container builds keep their own target directory (`rust/target/docker`), so
+switching between `just build` and `just lint` never invalidates either build.
 
 To change the image, edit `Dockerfile.toolchain` **and** bump
 `scripts/toolchain/VERSION` in the same PR. CI's first job
@@ -361,9 +360,18 @@ bump can add or remove one. Regenerate `just notices` afterward.
 For host builds the justfile exports `RUSTC_WRAPPER` as sccache when it is on
 `PATH`, which shares compiled crates across clean builds. The toolchain
 container clears it and relies on its own target directory
-(`rust/target/docker`) instead. CI caches that directory and the container's
-cargo cache per job with `actions/cache`, keyed on the toolchain version and
-`rust/Cargo.lock`.
+(`rust/target/docker`) instead. It builds without incremental state, which
+would otherwise take tens of gigabytes per worktree; set `CARGO_INCREMENTAL=1`
+to turn it back on for a run.
+
+Every worktree downloads crates into one shared cargo home,
+`~/.cache/zaparoo-frontend/cargo` (under `XDG_CACHE_HOME` when set). Do not
+share a target directory between worktrees: the container mounts each of them at
+`/src`, so cargo can reuse another branch's build without noticing.
+
+CI keeps the cargo home in `rust/target/docker-cargo` and caches it and the
+target directory per job with `actions/cache`, keyed on the toolchain version
+and `rust/Cargo.lock`.
 
 ## Deploy to MiSTer
 
