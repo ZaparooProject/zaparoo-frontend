@@ -89,7 +89,8 @@ beside a list, on a game pinned to the Hub and in Core's pickers. Lists that
 mix systems (Favorites, Recently played, search results and so on) show the
 system's logo in their grids for a game without art. A system's own file
 replaces that logo; `default` is used there only for a system without a logo.
-Scripts, cards, decks, files and the Resume tile keep their icons.
+Scripts that name no game, cards, decks, files and the Resume tile keep their
+icons.
 
 Any Hub tile (a built-in one, a specific system, a folder, a saved search,
 or arbitrary ZapScript; see `[[hub.items]]` in `frontend.toml`) can set its
@@ -254,9 +255,9 @@ the theme's terms; otherwise expect your PNG/JPG to appear unchanged.
 ### Loading and memory limits
 
 Artwork discovery, file reads, decoding, and resizing run in the background.
-Built-in art remains visible until an override is ready, except that a game
-without art stays blank until its `covers/` picture is. Original files are
-never changed; prepared images keep their colors and aspect ratio.
+Built-in art remains visible until an override is ready. A game without art is
+the exception: while its `covers/` picture is being prepared the slot is blank.
+Original files are never changed; prepared images keep their colors and aspect ratio.
 
 Preparation is serial, with at most 32 queued requests and a 16 MiB in-memory
 LRU cache, shared with the file browser's image previews and the icons named
@@ -265,8 +266,8 @@ and the decoder's 32 MiB allocation budget. Output follows the displayed size,
 capped at 1024 pixels per edge. Small bitmaps are not enlarged during preparation.
 
 SVG files are limited to 256 KiB and must be self-contained vector artwork:
-referenced/embedded images and filter graphs fall back to built-in art rather
-than bypassing the decode-memory limits. Paths, gradients, clipping, and masks
+files with referenced/embedded images or filter graphs are skipped rather than
+bypassing the decode-memory limits. Paths, gradients, clipping, and masks
 remain supported. Discovery retains up to 512 files per namespace within a
 shared index budget of 1536 files and 1.5 MiB. Invalid or over-budget files
 are skipped: the next choice is used, and built-in art after that.

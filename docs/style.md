@@ -558,19 +558,19 @@ played stay one row per file: they hold the files the user chose.
 ### Items without a picture, a small faint icon
 
 Where a picture is missing, `StandIn` (`ui/tiles.slint`) draws an icon for
-what the item is, at a third of the art box (never under its 17 px pixel art
-on CRT) in `Theme.stand-in-ink`, the logo ink drawn back toward the card so it
-is faint on light schemes too. A library without artwork is a page of these,
-so they have to stay quiet: the same icon at full size in the logo ink turned
-such a grid into a wall of outlines. The selected tile's icon takes the focus
-ink, and the details pane's keeps the faint one.
+what the item is, at a third of the art box (on CRT at least 17 px, the widest
+of the pixel art) in `Theme.stand-in-ink`, the logo ink drawn back toward the
+card so it is faint on light schemes too. A library without artwork is a page
+of these, so they have to stay quiet: the same icon at full size in the logo
+ink turned such a grid into a wall of outlines. The selected tile's icon takes
+the focus ink, and the details pane's keeps the faint one.
 
 | Item | Icon |
 |---|---|
 | Game | `icons/Game` |
 | Item of a Media system | `categories/Media` |
 | Item of a Software system | `categories/Software` |
-| Script, card in a deck | `icons/Script`, `icons/Card` |
+| Script in a deck that names no game, card in a deck | `icons/Script`, `icons/Card` |
 | File, image that cannot be read | `icons/Document`, `icons/ImageOff` |
 | Anything else | `icons/File` |
 
