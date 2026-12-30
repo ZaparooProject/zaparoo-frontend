@@ -825,6 +825,11 @@ pub struct SettingsState {
     /// `"right"` (default) or `"left"`. A TATE list ignores it.
     #[serde(default = "default_detail_pane_side")]
     pub detail_pane_side: String,
+    /// How big the Hub's tiles are, and so how many a page holds:
+    /// `"small"`, `"medium"` (default) or `"large"`
+    /// (`zaparoo_app::sizing::HubTileSize`).
+    #[serde(default = "default_hub_tile_size")]
+    pub hub_tile_size: String,
     /// When true, flips which physical button accepts vs cancels at the
     /// key->action dispatch seam (see the frontend's `input.rs`),
     /// compensating for a misconfigured OK/Cancel swap in `Main_MiSTer`'s own
@@ -920,6 +925,7 @@ impl Default for SettingsState {
             show_tags: default_show_tags(),
             list_left_right: default_list_left_right(),
             detail_pane_side: default_detail_pane_side(),
+            hub_tile_size: default_hub_tile_size(),
             swap_confirm_cancel: false,
             swap_options_view: false,
             region: default_region(),
@@ -1031,6 +1037,10 @@ fn default_list_left_right() -> String {
 
 fn default_detail_pane_side() -> String {
     "right".into()
+}
+
+fn default_hub_tile_size() -> String {
+    "medium".into()
 }
 
 fn default_show_help_bar() -> bool {
@@ -1599,6 +1609,7 @@ mod tests {
                 show_tags: false,
                 list_left_right: "image".into(),
                 detail_pane_side: "left".into(),
+                hub_tile_size: "small".into(),
                 swap_confirm_cancel: true,
                 swap_options_view: true,
                 region: "us".into(),
@@ -1980,6 +1991,7 @@ resolution = "1920x1080"
         assert!(state.settings.show_tags);
         assert_eq!(state.settings.list_left_right, "page");
         assert_eq!(state.settings.detail_pane_side, "right");
+        assert_eq!(state.settings.hub_tile_size, "medium");
         assert!(state.settings.music_visualizer);
         assert_eq!(state.settings.music_visualizer_style, "bars");
     }

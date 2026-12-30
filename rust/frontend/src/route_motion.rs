@@ -170,6 +170,7 @@ impl Drop for TestStateDir {
     reason = "a probe that cannot build its own window has nothing to assert"
 )]
 fn boot() -> (App, Rc<MinimalSoftwareWindow>) {
+    crate::clear_host_locale();
     // nextest runs each platform-owning UI test in its own process. Never let
     // router persistence in these fixtures overwrite the user's frontend state.
     thread_local! {
@@ -346,6 +347,7 @@ fn system_logo_tile_feedback_preserves_images_and_settles() {
 )]
 fn offline_ctx() -> (tokio::runtime::Runtime, crate::router::Ctx) {
     use std::sync::{Arc, Mutex};
+    crate::clear_host_locale();
     // Never drive this current-thread runtime: no network tasks or writes run.
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
@@ -12500,6 +12502,93 @@ fn back_over_a_pairing_or_online_panel_is_never_held_to_the_hub() {
         open(panel, false);
         pass(&ctx, 100);
     }
+}
+
+#[test]
+fn the_hub_tile_size_repages_the_same_tiles_and_leaves_settings_alone() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_pages(&ctx, &app);
+    let resize = |w: f32, h: f32| {
+        let sizing = app.global::<Sizing>();
+        sizing.set_screen_width(w);
+        sizing.set_screen_height(h);
+        crate::sizing::apply_scene(&app, crate::router::output_scene(&app));
+        crate::router::relayout(&ctx, &app);
+    };
+    resize(1280.0, 720.0);
+    let focused = {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let hub = &mut shared.hub;
+        // A removed tile leaves the gap a user could have made.
+        assert!(hub.layout.remove_visible_item(3));
+        // The last tile, on a page of its own at every size.
+        let focused = hub
+            .entries
+            .iter()
+            .rposition(|entry| !entry.is_empty())
+            .unwrap_or_default();
+        assert!(focused >= 7 * 3, "past the first medium page");
+        hub.grid.set_current_index_immediate(focused);
+        focused
+    };
+    crate::hub::rebuild(&ctx, &app);
+    crate::settings::open_page(&ctx, &app, SettingsPage::Root);
+    let hub = || {
+        let shared = crate::router::lock(&ctx.shared);
+        let hub = &shared.hub;
+        (
+            (hub.grid.columns(), hub.grid.rows()),
+            hub.grid.current_index(),
+            hub.entries[hub.grid.current_index()].id.clone(),
+            hub.layout.items.clone(),
+        )
+    };
+    let settings_tile = || {
+        let view = app.global::<crate::SettingsView>();
+        (
+            view.get_cell_width(),
+            view.get_cell_height(),
+            view.get_block_offset_x(),
+        )
+    };
+    let value = || {
+        crate::settings::open_page(&ctx, &app, SettingsPage::Appearance);
+        let value = settings_row(&app, "hubTileSize").value;
+        crate::settings::open_page(&ctx, &app, SettingsPage::Root);
+        value
+    };
+    let before = hub();
+    let tile = settings_tile();
+    assert_eq!(before.0, (7, 3));
+    assert_eq!(before.1, focused);
+    assert_eq!(value(), "medium");
+    for (size, shape) in [
+        ("small", (9, 4)),
+        ("large", (5, 2)),
+        ("medium", (7, 3)),
+        ("large", (5, 2)),
+    ] {
+        crate::settings::picker_selected(&ctx, &app, "hubTileSize", size);
+        let now = hub();
+        assert_eq!(now.0, shape, "{size}");
+        assert_eq!((now.1, &now.2), (before.1, &before.2), "{size} moved focus");
+        assert_eq!(now.3, before.3, "{size} rewrote the layout");
+        assert_eq!(settings_tile(), tile, "{size} resized Settings");
+        assert_eq!(value(), size);
+        let view = app.global::<HubView>();
+        assert_eq!(view.get_page() as usize, focused / (shape.0 * shape.1));
+    }
+    // A low scene has no large: it lays out medium and says so, and the
+    // choice is still there for the next screen.
+    resize(640.0, 480.0);
+    assert_eq!(hub().0, (4, 2));
+    assert_eq!(value(), "medium");
+    assert!(!crate::settings::inputs(&ctx).large_hub_tiles);
+    resize(1280.0, 720.0);
+    assert_eq!(hub().0, (5, 2));
+    assert_eq!(value(), "large");
 }
 
 #[test]

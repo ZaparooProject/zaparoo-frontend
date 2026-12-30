@@ -292,6 +292,9 @@ pub struct Inputs {
     /// The header logo setting is a custom image: the row that picks the
     /// image shows then.
     pub header_logo_custom: bool,
+    /// The scene has a Large Hub tile size
+    /// (`sizing::Inputs::offers_large_hub_tiles`).
+    pub large_hub_tiles: bool,
     /// `retroachievements.cfg` holds a username and password.
     pub ra_logged_in: bool,
     /// `MiSTer_RA`, a `RetroAchievements` core, and the MiSTer.ini section
@@ -824,6 +827,7 @@ fn appearance_rows(inputs: &Inputs) -> Vec<Row> {
         rows.push(field("headerLogoImage"));
     }
     rows.extend([
+        field("hubTileSize"),
         field("showMenuRow"),
         field("showHelpBar"),
         field("reduceMotion"),
@@ -992,6 +996,8 @@ pub const LIST_LEFT_RIGHT: &[&str] = &["page", "image"];
 /// The detailed list's detail pane side; tokens read by
 /// `media_list::PaneSide::from_token`.
 pub const DETAIL_PANE_SIDES: &[&str] = &["right", "left"];
+/// The Hub's tile sizes; tokens read by `sizing::HubTileSize::from_token`.
+pub const HUB_TILE_SIZES: &[&str] = &["small", "medium", "large"];
 pub const SYSTEM_LOGO_STYLES: &[&str] = &["tinted", "color"];
 pub const COLOR_INTENSITIES: &[&str] = &["subtle", "vivid"];
 pub const BUTTON_LAYOUTS: &[&str] = &[
@@ -1061,6 +1067,11 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "screensaverGames" => crate::screensaver::GAMES,
         "screensaverArtwork" => crate::screensaver::ARTWORKS,
         id if crate::readers::options(id).is_some() => crate::readers::options(id)?,
+        "hubTileSize" => {
+            let mut values = HUB_TILE_SIZES.to_vec();
+            values.retain(|value| inputs.large_hub_tiles || *value != "large");
+            return Some(values);
+        }
         "screensaverTimeout" => {
             let mut values = SCREENSAVER_TIMEOUTS.to_vec();
             // A debug build can watch the screensaver arm immediately.
@@ -2454,7 +2465,8 @@ mod tests {
         let plain = ids(&Inputs::default());
         let at = plain.iter().position(|id| *id == "headerLogo").unwrap();
         assert_eq!(plain[at - 1], "systemLogoStyle");
-        assert_eq!(plain[at + 1], "showMenuRow");
+        assert_eq!(plain[at + 1], "hubTileSize");
+        assert_eq!(plain[at + 2], "showMenuRow");
         let motion = plain.iter().position(|id| *id == "reduceMotion").unwrap();
         assert_eq!(plain[motion + 1], "screensaver");
         let sounding = ids(&Inputs {
@@ -2476,6 +2488,20 @@ mod tests {
             options("headerLogo", &Inputs::default()).unwrap(),
             crate::branding::HEADER_LOGOS
         );
+    }
+
+    #[test]
+    fn large_hub_tiles_are_offered_only_where_the_scene_has_them() {
+        assert_eq!(control("hubTileSize"), Control::Picker);
+        assert_eq!(
+            options("hubTileSize", &Inputs::default()).unwrap(),
+            ["small", "medium"]
+        );
+        let large = Inputs {
+            large_hub_tiles: true,
+            ..Inputs::default()
+        };
+        assert_eq!(options("hubTileSize", &large).unwrap(), HUB_TILE_SIZES);
     }
 
     #[test]

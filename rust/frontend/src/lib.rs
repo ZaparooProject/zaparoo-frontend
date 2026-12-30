@@ -276,6 +276,16 @@ fn system_locale() -> String {
         .unwrap_or_default()
 }
 
+/// Run a test in the source language whatever the host's locale is: `auto`
+/// settings, the region they imply and Slint's own choice of translation all
+/// read these. Call it before building an `App` or reading a setting.
+#[cfg(test)]
+pub(crate) fn clear_host_locale() {
+    for key in ["LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"] {
+        std::env::remove_var(key);
+    }
+}
+
 /// Ask patched `Main_MiSTer` to re-read the CRT state file, reconfigure
 /// fb geometry, and respawn us. Exit 42 is its reserved reload code.
 pub(crate) fn request_main_reload() {
@@ -367,6 +377,10 @@ fn migrate_screensaver(s: &mut persist::SettingsState) -> bool {
 
 /// Merge frontend.toml's durable settings over the tmpfs state snapshot;
 /// the config file wins at startup.
+#[allow(
+    clippy::too_many_lines,
+    reason = "one line or more per mirrored setting"
+)]
 fn merge_config_settings(
     persisted: &mut persist::PersistedState,
     config: &zaparoo_core::config::Config,
@@ -454,6 +468,9 @@ fn merge_config_settings(
     }
     if let Some(v) = &c.detail_pane_side {
         s.detail_pane_side.clone_from(v);
+    }
+    if let Some(v) = &c.hub_tile_size {
+        s.hub_tile_size.clone_from(v);
     }
     if let Some(v) = &c.region {
         s.region.clone_from(v);
@@ -649,6 +666,10 @@ fn seed_display_globals(
         .set_menu_row_enabled(persisted.settings.show_menu_row);
     app.global::<Sizing>()
         .set_help_bar_enabled(persisted.settings.show_help_bar);
+    app.global::<Sizing>()
+        .set_hub_tile_size(state_types::hub_tile_size(
+            &persisted.settings.hub_tile_size,
+        ));
     let embedded = cfg!(feature = "mister");
     let motion = app.global::<Motion>();
     motion.set_enabled(display::motion_enabled(
@@ -3038,6 +3059,7 @@ mod tests {
             show_tags: false,
             list_left_right: "image".to_string(),
             detail_pane_side: "left".to_string(),
+            hub_tile_size: "small".to_string(),
             swap_confirm_cancel: true,
             swap_options_view: true,
             region: "jp".to_string(),

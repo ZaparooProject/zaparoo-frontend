@@ -9,6 +9,8 @@
 // All geometry snaps to integer pixels; fractional geometry is a bug
 // at every resolution.
 
+import { HubTileSize } from "state_types.slint";
+
 export global Theme {
     pure callback preview-color(string, int) -> color;
     in-out property <bool> crt: false;
@@ -372,6 +374,8 @@ export global Sizing {
     // height in the view.
     in-out property <length> help-glyph-size: 29px;
     in-out property <int> visible-covers: 5;
+    // The setting (Settings > Appearance), an input to the scene.
+    in-out property <HubTileSize> hub-tile-size: HubTileSize.medium;
     // Hub page geometry (Settings previews reuse it).
     in-out property <int> hub-grid-columns: 5;
     in-out property <int> hub-grid-rows: 2;

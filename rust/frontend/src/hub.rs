@@ -84,6 +84,8 @@ pub struct HubModel {
     /// would write this session's layout over the file the user has to fix.
     pub read_only: bool,
     pub grid: Grid,
+    /// The scene has a Large tile size, which Settings offers then.
+    pub large_tiles: bool,
     pub entries: Vec<Entry>,
     /// Focus paints once the user has driven it or the restore has run.
     pub focus_armed: bool,
@@ -119,6 +121,7 @@ impl HubModel {
             layout_path,
             read_only: false,
             grid: Grid::new(5, 2),
+            large_tiles: false,
             entries: Vec::new(),
             layout_dirty: false,
             page: crate::page_motion::PageMotion::default(),
@@ -587,8 +590,8 @@ fn cover_outstanding(ctx: &Ctx, entry: &Entry, cell: &GridCell) -> Option<bool> 
 }
 
 /// The Hub's geometry for the current scene, with the model's own grid
-/// shape kept in step. The shape is the fixed per-tier table (7x3, or
-/// 4x2 on the low tiers), so a viewport change can move it: navigation
+/// shape kept in step. The shape is a fixed table per tier and Hub tile
+/// size, so a viewport change or the setting can move it: navigation
 /// and paging read the model's grid, which has to agree with the rows
 /// the view draws or Down lands on the wrong tile.
 fn geometry_for(ctx: &Ctx, app: &App) -> rules::Geometry {
@@ -608,6 +611,7 @@ fn geometry_for(ctx: &Ctx, app: &App) -> rules::Geometry {
     ctx.media
         .set_hub_fit(zaparoo_app::covers::Fit::new(art_width, art_height));
     let mut shared = lock(&ctx.shared);
+    shared.hub.large_tiles = inputs.offers_large_hub_tiles();
     let columns = usize::try_from(geometry.columns).unwrap_or(1);
     let rows = usize::try_from(geometry.rows).unwrap_or(1);
     if shared.hub.grid.columns() != columns || shared.hub.grid.rows() != rows {

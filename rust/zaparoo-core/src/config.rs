@@ -232,6 +232,7 @@ pub struct SettingsConfig {
     pub show_tags: Option<bool>,
     pub list_left_right: Option<String>,
     pub detail_pane_side: Option<String>,
+    pub hub_tile_size: Option<String>,
     pub swap_confirm_cancel: Option<bool>,
     pub swap_options_view: Option<bool>,
     /// Retired from Hub use (the Hub grid is a persisted `[[hub.items]]`
@@ -298,6 +299,7 @@ pub struct SettingsMirror<'a> {
     pub show_tags: bool,
     pub list_left_right: &'a str,
     pub detail_pane_side: &'a str,
+    pub hub_tile_size: &'a str,
     pub swap_confirm_cancel: bool,
     pub swap_options_view: bool,
     pub region: &'a str,
@@ -508,6 +510,7 @@ struct RawSettings {
     show_tags: Option<bool>,
     list_left_right: Option<String>,
     detail_pane_side: Option<String>,
+    hub_tile_size: Option<String>,
     swap_confirm_cancel: Option<bool>,
     swap_options_view: Option<bool>,
     #[serde(default)]
@@ -711,6 +714,7 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         show_tags: raw.show_tags,
         list_left_right: trim_opt(raw.list_left_right),
         detail_pane_side: trim_opt(raw.detail_pane_side),
+        hub_tile_size: trim_opt(raw.hub_tile_size),
         swap_confirm_cancel: raw.swap_confirm_cancel,
         swap_options_view: raw.swap_options_view,
         hidden_categories: normalize_string_list(raw.hidden_categories),
@@ -1000,6 +1004,7 @@ pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(
     set_bool(settings, "show_tags", mirror.show_tags);
     set_str(settings, "list_left_right", mirror.list_left_right.trim());
     set_str(settings, "detail_pane_side", mirror.detail_pane_side.trim());
+    set_str(settings, "hub_tile_size", mirror.hub_tile_size.trim());
     set_bool(settings, "swap_confirm_cancel", mirror.swap_confirm_cancel);
     set_bool(settings, "swap_options_view", mirror.swap_options_view);
     set_str(settings, "region", mirror.region.trim());
@@ -1330,6 +1335,7 @@ mod tests {
             show_tags: true,
             list_left_right: "page",
             detail_pane_side: "right",
+            hub_tile_size: "medium",
             swap_confirm_cancel: false,
             swap_options_view: false,
             region: "auto",
@@ -1986,6 +1992,7 @@ mod tests {
             show_tags: false,
             list_left_right: "image",
             detail_pane_side: "left",
+            hub_tile_size: "small",
             swap_confirm_cancel: true,
             swap_options_view: true,
             region: "us",
@@ -2045,6 +2052,7 @@ mod tests {
         assert_eq!(cfg.settings.show_tags, Some(false));
         assert_eq!(cfg.settings.list_left_right.as_deref(), Some("image"));
         assert_eq!(cfg.settings.detail_pane_side.as_deref(), Some("left"));
+        assert_eq!(cfg.settings.hub_tile_size.as_deref(), Some("small"));
         assert_eq!(cfg.settings.swap_confirm_cancel, Some(true));
         assert_eq!(cfg.settings.swap_options_view, Some(true));
         assert_eq!(cfg.settings.region.as_deref(), Some("us"));
@@ -2103,6 +2111,7 @@ mod tests {
                 show_tags: true,
                 list_left_right: "page",
                 detail_pane_side: "right",
+                hub_tile_size: "medium",
                 swap_confirm_cancel: false,
                 swap_options_view: false,
                 region: "auto",
@@ -2182,6 +2191,7 @@ mod tests {
             show_tags: true,
             list_left_right: "page",
             detail_pane_side: "right",
+            hub_tile_size: "medium",
             swap_confirm_cancel: false,
             swap_options_view: false,
             region: "auto",

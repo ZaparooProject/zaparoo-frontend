@@ -160,6 +160,7 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
     };
     {
         let shared = lock(&ctx.shared);
+        inputs.large_hub_tiles = shared.hub.large_tiles;
         shared.controllers.fill_inputs(&mut inputs);
         crate::core_settings::fill_inputs(&shared, &mut inputs);
     }
@@ -189,6 +190,11 @@ fn current_value(ctx: &Ctx, id: &str) -> String {
         "mediaImageType" => s.media_image_type.clone(),
         "listLeftRight" => s.list_left_right.clone(),
         "detailPaneSide" => s.detail_pane_side.clone(),
+        // What the Hub lays out, not a large this scene does not offer.
+        "hubTileSize" => zaparoo_app::sizing::HubTileSize::from_token(&s.hub_tile_size)
+            .offered(shared.hub.large_tiles)
+            .token()
+            .to_string(),
         "gameBackground" => s.game_background.clone(),
         "backgroundListStyle" => s.background_list_style.clone(),
         "backgroundBlur" => s.background_blur.to_string(),
@@ -658,8 +664,9 @@ fn rows(ctx: &Ctx, app: &App, page: crate::SettingsPage) -> Vec<SettingsRow> {
 /// The root category grid's band and cell fit, on the shared grid
 /// geometry: the Hub's own insets and gaps, its band from the status
 /// strip to a bottom margin that clears the active label, and cells
-/// capped at the Hub's resolved tile size so both grids read as the same
-/// object.
+/// capped at the Hub's medium tile size so both grids read as the same
+/// object. The Hub tile size setting is the Hub's alone and does not move
+/// the cap.
 fn root_geometry(ctx: &Ctx, app: &App) -> (i32, i32, i32, i32, Insets, paged_grid::Fit) {
     root_geometry_for(
         &crate::router::output_scene(app).inputs(),
@@ -673,7 +680,10 @@ fn root_geometry_for(
     rotated: bool,
     count: usize,
 ) -> (i32, i32, i32, i32, Insets, paged_grid::Fit) {
-    let derived = zaparoo_app::sizing::derive(inputs);
+    let derived = zaparoo_app::sizing::derive(&zaparoo_app::sizing::Inputs {
+        hub_tile_size: zaparoo_app::sizing::HubTileSize::Medium,
+        ..*inputs
+    });
     let profile = layouts::profile(ThemeId::current(inputs), View::GamesGrid, inputs);
     let compact = derived.tier == zaparoo_app::sizing::Tier::T240;
     let top_margin = inputs.pct_h(if compact { 1.0 } else { 2.0 });
@@ -707,7 +717,7 @@ fn root_geometry_for(
         false,
         &insets,
     );
-    // The Hub's tile size is the ceiling, per axis, and the block
+    // The Hub's medium tile size is the ceiling, per axis, and the block
     // re-centers on what the capped cells actually occupy.
     fit.cell_width = fit.cell_width.min(derived.hub_tile_width);
     fit.cell_height = fit.cell_height.min(derived.hub_tile_height);
@@ -1760,6 +1770,7 @@ pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
             "mediaImageType" => s.media_image_type = value.to_string(),
             "listLeftRight" => s.list_left_right = value.to_string(),
             "detailPaneSide" => s.detail_pane_side = value.to_string(),
+            "hubTileSize" => s.hub_tile_size = value.to_string(),
             "language" => {
                 s.language = value.to_string();
                 crate::apply_language(value);
@@ -1849,6 +1860,14 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
             reseat_to(ctx, app, id);
         }
         "listLeftRight" => crate::games::reproject(ctx, app),
+        "hubTileSize" => {
+            // Same push as the Menu row: the page shape is in the sizing
+            // table.
+            app.global::<crate::Sizing>()
+                .set_hub_tile_size(crate::state_types::hub_tile_size(value));
+            crate::sizing::apply_scene(app, crate::router::output_scene(app));
+            crate::router::relayout(ctx, app);
+        }
         "detailPaneSide" => {
             app.global::<crate::Shell>()
                 .set_detail_pane_side(crate::state_types::pane_side(value));
@@ -1920,6 +1939,7 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
         show_tags: s.show_tags,
         list_left_right: &s.list_left_right,
         detail_pane_side: &s.detail_pane_side,
+        hub_tile_size: &s.hub_tile_size,
         swap_confirm_cancel: s.swap_confirm_cancel,
         swap_options_view: s.swap_options_view,
         region: &s.region,

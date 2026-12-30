@@ -1073,6 +1073,14 @@ pub struct Geometry {
 }
 
 pub fn geometry(inputs: &Inputs, d: &Derived) -> Geometry {
+    geometry_of_shape(inputs, d, d.hub_grid_columns, d.hub_grid_rows)
+}
+
+/// The same composition for a page shape that is not the scene's own: a
+/// dual-head CRT shows the HDMI head's page.
+pub fn geometry_of_shape(inputs: &Inputs, d: &Derived, columns: i32, rows: i32) -> Geometry {
+    let columns = columns.max(1);
+    let rows = rows.max(1);
     let compact = d.tier == Tier::T240;
     let insets = Insets {
         left: d.hub_grid_side_inset,
@@ -1089,18 +1097,16 @@ pub fn geometry(inputs: &Inputs, d: &Derived) -> Geometry {
     // no row: at 240p, or with the setting off.
     let row = d.menu_row_block;
     let mut fit = paged_grid::fit(
-        d.hub_grid_columns,
-        d.hub_grid_rows,
+        columns,
+        rows,
         width,
         height,
         Some(d.hub_grid_height_budget),
         !compact,
         &insets,
     );
-    let grid_height = insets.top
-        + insets.bottom
-        + d.hub_grid_rows * fit.cell_height
-        + (d.hub_grid_rows - 1) * insets.row_gap;
+    let grid_height =
+        insets.top + insets.bottom + rows * fit.cell_height + (rows - 1) * insets.row_gap;
     // The grid item is sized to exactly its own content plus insets, so its
     // vertical centering has no slack to hand out: the rows start at the top
     // of the grid and the band's leftover room is spent on `vertical_gap`
@@ -1123,8 +1129,8 @@ pub fn geometry(inputs: &Inputs, d: &Derived) -> Geometry {
     let footer_y = height - d.help_bar_height - d.hub_active_label_height;
     Geometry {
         compact_footer: compact,
-        columns: d.hub_grid_columns,
-        rows: d.hub_grid_rows,
+        columns,
+        rows,
         insets,
         fit,
         grid_y,

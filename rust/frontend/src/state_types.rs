@@ -1,8 +1,8 @@
 //! Explicit text boundaries for UI enums. Disk/API vocabulary stays unchanged.
 
 use crate::{
-    ErrorKind, OnlineLinkPhase, Orientation, PairPhase, PaneSide, Screen, SettingsPage,
-    VideoStandard,
+    ErrorKind, HubTileSize, OnlineLinkPhase, Orientation, PairPhase, PaneSide, Screen,
+    SettingsPage, VideoStandard,
 };
 
 /// The detail pane side setting's token as the view's enum; anything
@@ -11,6 +11,27 @@ pub fn pane_side(token: &str) -> PaneSide {
     match zaparoo_app::media_list::PaneSide::from_token(token) {
         zaparoo_app::media_list::PaneSide::Right => PaneSide::Right,
         zaparoo_app::media_list::PaneSide::Left => PaneSide::Left,
+    }
+}
+
+/// The Hub tile size setting's token as the view's enum; anything unknown
+/// reads as medium (`sizing::HubTileSize::from_token`).
+pub fn hub_tile_size(token: &str) -> HubTileSize {
+    use zaparoo_app::sizing::HubTileSize as Rules;
+    match Rules::from_token(token) {
+        Rules::Small => HubTileSize::Small,
+        Rules::Medium => HubTileSize::Medium,
+        Rules::Large => HubTileSize::Large,
+    }
+}
+
+/// The view's Hub tile size as the sizing rules' own.
+pub fn hub_tile_size_rule(size: HubTileSize) -> zaparoo_app::sizing::HubTileSize {
+    use zaparoo_app::sizing::HubTileSize as Rules;
+    match size {
+        HubTileSize::Small => Rules::Small,
+        HubTileSize::Medium => Rules::Medium,
+        HubTileSize::Large => Rules::Large,
     }
 }
 

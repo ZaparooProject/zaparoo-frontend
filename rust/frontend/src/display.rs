@@ -125,6 +125,7 @@ mod tests {
         assert!(
             slint::platform::set_platform(Box::new(crate::route_motion::ProbePlatform)).is_ok()
         );
+        crate::clear_host_locale();
         let app = crate::App::new()?;
         register_labels(&app);
         let labels = app.global::<crate::SettingsLabels>();
@@ -163,6 +164,7 @@ mod tests {
         assert!(
             slint::platform::set_platform(Box::new(crate::route_motion::ProbePlatform)).is_ok()
         );
+        crate::clear_host_locale();
         let app = crate::App::new()?;
         let mut state = zaparoo_core::persist::PersistedState::default();
         for (width, height, crt, body, title) in [

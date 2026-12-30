@@ -2214,7 +2214,7 @@ of `pct-h(3)` from the default profile in `zaparoo_app::layouts`, pushed as
 `Tile`'s `pad` (`Sizing.pct-h(2)` on three sides in non-caption mode) insets
 art on every `Tile` caller by default, generic to the component, not
 specific to any one screen. Hub tiles and Settings' own root category grid
-(which caps its cells at the Hub's tile size, `hub_tile_width` and
+(which caps its cells at the Hub's medium tile size, `hub_tile_width` and
 `hub_tile_height`, so its tiles read as the same physical object as the
 Hub's, see above) are both full-bleed icon/cover tiles with no caption band
 competing for space, so round 8 gave them an opt-in `compact-padding` property
@@ -2233,7 +2233,30 @@ viewport fitting, so a window resize cannot scramble a hand-arranged layout.
 The Handheld profile deliberately widens the high-resolution Hub shape to
 6×3. It reflows the same persisted linear slot order without resetting it;
 switching profiles changes pagination, not ownership or ordering. Low-resolution
-tiers already use the compact 4×2 shape and remain unchanged. A separate lever,
+tiers already use the compact 4×2 shape and remain unchanged.
+
+Settings > Appearance > Hub tile size picks between three such tables
+(`hub_tile_size` in `[settings]` in `frontend.toml`, `medium` by default,
+`zaparoo_app::sizing::HubTileSize`). Each size is a page shape, never a tile
+dimension:
+
+| Scene | Small | Medium | Large |
+|---|---|---|---|
+| 540p and up | 9×4 | 7×3 | 5×2 |
+| Handheld, above 480p | 9×4 | 6×3 | 5×2 |
+| 1280×960 | 6×4 | 5×3 | 4×2 |
+| 480p | 6×3 | 4×2 | none |
+| 240p | 5×3 | 4×2 | none |
+
+Rotated scenes transpose the shape. The two low tiers have no Large: their
+medium page is two rows bounded by height, so only a single row would make a
+tile bigger. The picker leaves it out there, and a saved Large lays out and
+reads as Medium. A change re-pages the same linear slot order, gaps included,
+and keeps the focus on its tile. Settings' category grid stays capped at the
+medium tile whatever the Hub uses. A dual-head CRT keeps showing the HDMI
+head's page shape.
+
+A separate lever,
 `image-fit: cover` for game covers, remains set aside: it enlarges art
 but crops the top and bottom, where title art often sits.
 
