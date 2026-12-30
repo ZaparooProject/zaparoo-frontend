@@ -174,6 +174,7 @@ export global Labels {
         if (key == "setting:pageOnline") { return @tr("Online"); }
         if (key == "setting:pageRetroAchievements") { return @tr("RetroAchievements"); }
         if (key == "setting:pageSupportAbout") { return @tr("System"); }
+        if (key == "setting:pageDeviceSetup") { return @tr("Set up Zaparoo"); }
         return name;
     }
     // Counts arrive already grouped by Rust (`zaparoo_app::format`)
@@ -308,6 +309,22 @@ export global Labels {
     public pure function menu(key: string, name: string) -> string {
         // A picker's mark on the choice that is the default.
         if (key == "setting:default") { return @tr("Default"); }
+        // Where covers come from, and what to do about the ones not found.
+        if (key == "title:covers_source") { return @tr("Where should covers come from?"); }
+        if (key == "title:covers_complete") { return @tr("Every game has a cover"); }
+        if (key == "title:covers_for") { return @tr("Covers for {}", name); }
+        if (key == "title:covers") { return @tr("Covers"); }
+        if (key == "covers:get") { return @tr("Get covers from {}", name); }
+        if (key == "covers:stop") { return @tr("Stop downloading covers"); }
+        if (key == "covers:options") { return @tr("More options"); }
+        if (key == "covers:signed_in") { return @tr("Signed in"); }
+        if (key == "covers:more") { return @tr("More sources"); }
+        if (key == "covers:none") { return @tr("Don't download covers"); }
+        if (key == "covers:try") { return @tr("Try {}", name); }
+        if (key == "covers:again") { return @tr("Look again with {}", name); }
+        if (key == "covers:other") { return @tr("Use something else"); }
+        if (key == "covers:free") { return @tr("No account"); }
+        if (key == "covers:account") { return @tr("Free account"); }
         // A mapping's options.
         if (key == "mapping:enable") { return @tr("Turn on"); }
         if (key == "mapping:disable") { return @tr("Turn off"); }
@@ -498,6 +515,13 @@ export global Labels {
         return "";
     }
 
+
+    // What a tile's badge counts, said beside the focused tile's name.
+    public pure function badge(count: int) -> string {
+        if (count == 0) { return ""; }
+        if (count < 0) { return @tr("Something needs attention"); }
+        return @tr("{n} thing needs attention" | "{n} things need attention" % count);
+    }
     public pure function hub-reason(reason: DisabledReason) -> string {
         if (reason == DisabledReason.no-recent-games) { return @tr("No recent games"); }
         if (reason == DisabledReason.no-internet) { return @tr("No internet connection"); }
@@ -818,7 +842,7 @@ export global DialogLabels {
         }
         if (reason == "storage_unavailable") { return @tr("The storage holding this media isn't available."); }
         if (reason == "media_unavailable") { return @tr("This media could not be resolved or opened."); }
-        if (reason == "media_access_revoked") { return @tr("Access to this media's folder was revoked. Re-grant it in Settings > Library."); }
+        if (reason == "media_access_revoked") { return @tr("Access to this media's folder was revoked. Re-grant it in Settings > Set up Zaparoo."); }
         if (reason == "host_unavailable") { return @tr("The launcher service isn't responding."); }
         if (reason == "host_foreground_required") { return @tr("Return to Zaparoo before launching this."); }
         if (reason == "cancelled") { return @tr("The launch was cancelled before it started."); }

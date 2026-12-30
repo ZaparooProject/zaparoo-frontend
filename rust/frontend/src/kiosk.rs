@@ -106,7 +106,7 @@ pub(crate) fn retain(kiosk: Kiosk, entries: &mut Vec<crate::MenuEntry>) {
 /// The area a screen belongs to, where the lock can close it.
 fn screen_area(screen: Screen) -> Option<Area> {
     Some(match screen {
-        Screen::Settings => Area::Settings,
+        Screen::Settings | Screen::FirstStart => Area::Settings,
         Screen::About => Area::About,
         Screen::Credits => Area::Credits,
         Screen::Rename => Area::Rename,
@@ -199,8 +199,9 @@ fn changed(ctx: &Ctx, app: &App, before: Kiosk) {
     if kiosk.locked() && !before.locked() {
         enforce(ctx, app);
     }
-    // A folder changed while locked still has its games to look for.
-    crate::device_setup::scan_if_owed(ctx, app);
+    // A folder changed while locked still has its games to look for, and
+    // their covers.
+    crate::device_setup::ask_if_owed(ctx, app);
 }
 
 /// The device is locked: close what was open over the screen, and leave

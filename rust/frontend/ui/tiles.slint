@@ -37,6 +37,9 @@ export struct GridCell {
     // The one collection a tile carries; the rest live on the focused
     // item's info line.
     favorite: bool,
+    // New things waiting for the user in the place the tile opens: 0 for
+    // none, -1 for some with no number to give.
+    badge: int,
     hidden: bool,
     disabled: bool,
     // Dim suffix after the caption: the item's tags.
@@ -269,6 +272,48 @@ export component PressableSurface inherits Rectangle {
 // or disabled tile mutes its front edge and keeps its art at the resting
 // tint, and a hidden one veils its art. Held tiles remain visible
 // throughout a Move session.
+// Something new waits for the user in the place a tile opens: a dot, or how
+// many things. See docs/style.md -> "Notification badge". On the CRT it is
+// always the dot: a count there would be a few pixels tall, and the focused
+// tile's caption says it in words.
+export component NotificationBadge inherits Rectangle {
+    in property <int> count: -1;
+    // A curve this small turns to grey mush on the CRT's pixels, so there
+    // it is a square of whole ones.
+    property <bool> coarse: Sizing.crt || Sizing.tier-240;
+    property <bool> dot: root.count < 0 || root.coarse;
+    // Cut out of what is under it, so it reads against the tile, the
+    // focus ring and the page alike.
+    property <length> gap: root.coarse ? 1px : Sizing.stroke(Sizing.pct-h(0.35) / 1px);
+    property <length> side: root.coarse ? 6px : Sizing.even(root.dot ? Sizing.pct-h(2.2) : Sizing.pct-h(3.9));
+    property <length> body-width: root.dot ? root.side
+        : Math.max(root.side, Math.ceil(label.preferred-width / 1px) * 1px + Sizing.snap(root.side * 0.62));
+
+    width: root.body-width + 2 * root.gap;
+    height: root.side + 2 * root.gap;
+    border-radius: root.coarse ? 0px : root.height / 2;
+    background: Theme.bg-deep;
+
+    Rectangle {
+        x: root.gap;
+        y: root.gap;
+        width: root.body-width;
+        height: root.side;
+        border-radius: root.coarse ? 0px : self.height / 2;
+        background: Theme.marker;
+
+        label := Text {
+            visible: !root.dot;
+            x: Sizing.snap((parent.width - self.width) / 2);
+            y: Sizing.snap((parent.height - self.height) / 2);
+            text: root.count > 9 ? @tr("{}+", 9) : root.count;
+            color: Theme.on-marker;
+            font-size: Sizing.font-size(2.8);
+            font-weight: FontWeight.bold;
+        }
+    }
+}
+
 export component Tile inherits Rectangle {
     in property <GridCell> cell;
     in property <bool> selected: false;
@@ -515,7 +560,6 @@ export component Tile inherits Rectangle {
             image-fit: contain;
             image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
         }
-
         if root.show-caption: MarqueeCaption {
             x: root.pad;
             y: parent.face-height - root.caption-height;
@@ -763,6 +807,30 @@ export component PagedGridView inherits Rectangle {
 
     // One retained held tile retargets from its current position on repeated
     // moves. Cross-page changes snap through focus-scope, like the cursor.
+    // Over the ring, which would otherwise cut through the selected
+    // tile's badge. It keeps its size as the tile grows and moves with the
+    // tile's corner. Put away while a tile is being moved: the tiles trade
+    // places under it.
+    for cell[i] in root.cells: Rectangle {
+        property <bool> chosen: root.has-selection && i == root.selected-local;
+        x: 0px;
+        y: 0px;
+        width: 0px;
+        height: 0px;
+        if cell.badge != 0 && !cell.is-empty && root.held-local < 0: NotificationBadge {
+            count: cell.badge;
+            x: Sizing.snap(root.left-inset + root.block-offset-x
+                + Math.mod(i, root.columns) * (root.cell-width + root.column-gap) + root.cell-width
+                + (parent.chosen ? root.cell-width * (root.zoom - 100%) / 2 : 0px)
+                - self.width * 0.7);
+            y: Sizing.snap(root.top-inset + root.block-offset-y
+                + Math.floor(i / root.columns) * (root.cell-height + root.row-gap)
+                - (parent.chosen ? root.cell-height * (root.zoom - 100%) / 2 : 0px)
+                + (parent.chosen ? root.press-y : 0px)
+                - self.height * 0.3);
+        }
+    }
+
     held-cursor := FocusCursor {
         motion: Motion.enabled && root.focus-motion;
         stroke: 0px;

@@ -167,6 +167,7 @@ fields!(SystemInfo {
     release_date,
     manufacturer,
     media_count,
+    cover_count,
     zap_script
 });
 fields!(CatalogData {

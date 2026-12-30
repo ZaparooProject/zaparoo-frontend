@@ -148,6 +148,10 @@ pub const PAGES: &[Page] = &[
         id: SYSTEM_PAGE,
         glyph: "icons/Settings",
     },
+    Page {
+        id: DEVICE_SETUP_PAGE,
+        glyph: "icons/Setup",
+    },
 ];
 
 /// The readers Core scans tokens with, and what a scan does.
@@ -168,8 +172,7 @@ pub const LANGUAGE_PAGE: &str = "pageLanguage";
 /// languages for a game with several versions.
 pub const GAME_VERSIONS_PAGE: &str = "pageGameVersions";
 
-/// Setting up a device whose host owns its folders and apps; Library's
-/// first row. See `crate::device_setup`.
+/// Setting up a device whose host owns its folders and apps: a root tile. See `crate::device_setup`.
 pub const DEVICE_SETUP_PAGE: &str = "pageDeviceSetup";
 /// The folders given to the host, opened from the setup page.
 pub const SETUP_FOLDERS_PAGE: &str = "pageSetupFolders";
@@ -194,10 +197,15 @@ pub const BROWSING_PAGE: &str = "pageBrowsing";
 pub const RETRO_ACHIEVEMENTS_PAGE: &str = "pageRetroAchievements";
 
 /// The root tiles this machine shows, in `PAGES` order.
-pub fn root_pages(retro_achievements: bool) -> impl Iterator<Item = &'static Page> {
-    PAGES
-        .iter()
-        .filter(move |p| retro_achievements || p.id != RETRO_ACHIEVEMENTS_PAGE)
+pub fn root_pages(
+    retro_achievements: bool,
+    device_setup: bool,
+) -> impl Iterator<Item = &'static Page> {
+    PAGES.iter().filter(move |p| match p.id {
+        RETRO_ACHIEVEMENTS_PAGE => retro_achievements,
+        DEVICE_SETUP_PAGE => device_setup,
+        _ => true,
+    })
 }
 
 /// The music player's old root tile. It is a Hub action now; a tile pinned
@@ -228,6 +236,8 @@ pub struct Inputs {
     pub setup_folders: usize,
     pub setup_apps: usize,
     pub setup_missing: usize,
+    /// The setup rows with something wrong, which lead the page.
+    pub setup_leading: crate::device_setup::Leading,
     /// An embedding host can grant access through its own folder chooser.
     pub can_pick_folder: bool,
     /// An embedding host can scan a folder for installed launchers.
@@ -332,6 +342,8 @@ pub struct Inputs {
 }
 
 const TOGGLES: &[&str] = &[
+    "setupPlaytime",
+    "setupHome",
     "mouseEnabled",
     "showHidden",
     "showOriginalFilenames",
@@ -364,6 +376,7 @@ const TOGGLES: &[&str] = &[
 ];
 
 const NAVIGATES: &[&str] = &[
+    "setupArt",
     "aboutLicense",
     "credits",
     "documentation",
@@ -398,10 +411,6 @@ const NAVIGATES: &[&str] = &[
 ];
 
 const ACTIONS: &[&str] = &[
-    "setupArt",
-    "setupPlaytime",
-    "setupHome",
-    "setupDone",
     "detectLaunchers",
     "addGameFolder",
     "updateMediaDb",
@@ -476,21 +485,22 @@ fn field(id: &'static str) -> Row {
 }
 
 /// The setup page: folders, then what plays the games, then the extras a
-/// device works without, and the way out.
+/// device works without. A row with something wrong goes ahead of the rest.
 fn device_setup_rows(inputs: &Inputs) -> Vec<Row> {
+    let lead = inputs.setup_leading;
     let mut rows = vec![
-        field(SETUP_FOLDERS_PAGE),
-        field(SETUP_EMULATORS_PAGE),
-        field("setupArt"),
+        (lead.folder, field(SETUP_FOLDERS_PAGE)),
+        (lead.emulator, field(SETUP_EMULATORS_PAGE)),
+        (lead.art, field("setupArt")),
     ];
     if inputs.can_request_playtime_access {
-        rows.push(field("setupPlaytime"));
+        rows.push((lead.playtime, field("setupPlaytime")));
     }
     if inputs.can_request_home {
-        rows.push(field("setupHome"));
+        rows.push((false, field("setupHome")));
     }
-    rows.push(field("setupDone"));
-    rows
+    rows.sort_by_key(|(wrong, _)| !wrong);
+    rows.into_iter().map(|(_, row)| row).collect()
 }
 
 fn setup_folder_rows(inputs: &Inputs) -> Vec<Row> {
@@ -519,12 +529,9 @@ fn setup_emulator_rows(inputs: &Inputs) -> Vec<Row> {
 /// preferences. The launcher rows close the page.
 fn library_rows(inputs: &Inputs) -> Vec<Row> {
     let mut rows = Vec::new();
-    // One page holds everything a host with folders to give needs setting
-    // up, so its rows are not listed here as well.
+    // The setup page of a host with folders to give holds these two.
     let setup = inputs.can_pick_folder;
-    if setup {
-        rows.push(field(DEVICE_SETUP_PAGE));
-    } else if inputs.can_request_playtime_access {
+    if inputs.can_request_playtime_access && !setup {
         rows.push(field("playtimeAccess"));
     }
     rows.extend([
@@ -840,7 +847,7 @@ fn appearance_rows(inputs: &Inputs) -> Vec<Row> {
 /// The rows of one page; the empty page id is the root category grid.
 pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
     match page {
-        "" => root_pages(inputs.retro_achievements)
+        "" => root_pages(inputs.retro_achievements, inputs.can_pick_folder)
             .map(|p| field(p.id))
             .collect(),
         "pageAppearance" => appearance_rows(inputs),
@@ -1090,15 +1097,6 @@ pub fn action_busy(id: &str, index_busy: bool, scrape_busy: bool) -> bool {
     match id {
         "updateMediaDb" => index_busy,
         "runScraper" => scrape_busy,
-        _ => false,
-    }
-}
-
-/// The other media job is running, so this row cannot start its own.
-pub fn action_disabled(id: &str, index_busy: bool, scrape_busy: bool) -> bool {
-    match id {
-        "updateMediaDb" => scrape_busy,
-        "runScraper" => index_busy,
         _ => false,
     }
 }
@@ -1873,19 +1871,17 @@ mod tests {
     }
 
     #[test]
-    fn the_setup_page_requires_host_capability_and_leads_library() {
+    fn the_setup_page_is_a_root_tile_of_a_host_with_folders() {
         let mut inputs = Inputs::default();
-        assert!(!page_rows("pageLibraryData", &inputs)
-            .iter()
-            .any(|row| row.id() == DEVICE_SETUP_PAGE));
+        let on = |page: &str, inputs: &Inputs| {
+            page_rows(page, inputs)
+                .iter()
+                .any(|row| row.id() == DEVICE_SETUP_PAGE)
+        };
+        assert!(!on("", &inputs));
         inputs.can_pick_folder = true;
-        assert_eq!(
-            page_rows("pageLibraryData", &inputs)[0],
-            Row::Field {
-                id: DEVICE_SETUP_PAGE,
-                control: Control::Navigate
-            }
-        );
+        assert!(on("", &inputs));
+        assert!(!on("pageLibraryData", &inputs));
         assert_eq!(control("addGameFolder"), Control::Action);
     }
 
@@ -1922,12 +1918,7 @@ mod tests {
         };
         assert_eq!(
             ids(DEVICE_SETUP_PAGE, &inputs),
-            [
-                SETUP_FOLDERS_PAGE,
-                SETUP_EMULATORS_PAGE,
-                "setupArt",
-                "setupDone"
-            ]
+            [SETUP_FOLDERS_PAGE, SETUP_EMULATORS_PAGE, "setupArt"]
         );
         assert_eq!(ids(SETUP_FOLDERS_PAGE, &inputs), ["addGameFolder"]);
         assert_eq!(ids(SETUP_EMULATORS_PAGE, &inputs), ["noEmulators"]);
@@ -1944,8 +1935,20 @@ mod tests {
                 SETUP_EMULATORS_PAGE,
                 "setupArt",
                 "setupPlaytime",
-                "setupHome",
-                "setupDone"
+                "setupHome"
+            ]
+        );
+        // What needs fixing is what the page is opened for.
+        inputs.setup_leading.playtime = true;
+        inputs.setup_leading.emulator = true;
+        assert_eq!(
+            ids(DEVICE_SETUP_PAGE, &inputs),
+            [
+                SETUP_EMULATORS_PAGE,
+                "setupPlaytime",
+                SETUP_FOLDERS_PAGE,
+                "setupArt",
+                "setupHome"
             ]
         );
         assert_eq!(
@@ -2114,7 +2117,6 @@ mod tests {
         assert_eq!(
             hosted,
             [
-                DEVICE_SETUP_PAGE,
                 "maintenance",
                 "updateMediaDb",
                 "runScraper",
@@ -2303,7 +2305,6 @@ mod tests {
         // Pairing has nothing to do with a media job, so neither job can
         // gate it and it is never the busy one.
         assert!(!action_busy("pairDevice", true, true));
-        assert!(!action_disabled("pairDevice", true, true));
         assert_eq!(action_label_key("pairDevice", false), "pair");
     }
 
@@ -2620,9 +2621,6 @@ mod tests {
         assert_eq!(action_label_key("aboutLicense", false), "open");
         assert!(action_busy("updateMediaDb", true, false));
         assert!(!action_busy("updateMediaDb", false, true));
-        assert!(action_disabled("updateMediaDb", false, true));
-        assert!(action_disabled("runScraper", true, false));
-        assert!(!action_disabled("uploadLog", true, true));
     }
 
     #[test]

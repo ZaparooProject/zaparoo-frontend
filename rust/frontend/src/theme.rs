@@ -55,6 +55,7 @@ pub fn apply_palette(app: &App, scheme: &str, intensity: &str) -> Palette {
     theme.set_logo_focus_shadow(color(p.logo_focus_shadow));
     theme.set_marker(color(p.marker));
     theme.set_marker_outline(color(p.marker_outline));
+    theme.set_on_marker(color(p.on_marker));
     theme.set_error(color(p.error));
     theme.set_qr_light(color(p.qr_light));
     theme.set_qr_dark(color(p.qr_dark));

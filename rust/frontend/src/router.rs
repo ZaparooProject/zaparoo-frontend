@@ -73,6 +73,8 @@ pub struct Shared {
     pub core_ui: crate::core_ui::Model,
     /// The media-job setup panel's form state.
     pub setup: crate::media_setup::SetupModel,
+    pub covers: crate::cover_sources::Model,
+    pub first_start: crate::first_start::Model,
     /// The log uploader's own panel state.
     pub log_upload: crate::log_upload::LogUploadModel,
     /// The "Pair a device" panel: its phase, the PIN on screen and what
@@ -319,6 +321,8 @@ pub enum ListContext {
         system: String,
         relative: String,
     },
+    /// The covers panel, on one of its pages.
+    Covers(crate::cover_sources::Page),
 }
 
 #[derive(Debug, Clone)]
@@ -383,6 +387,8 @@ impl Shared {
             game_info: crate::game_info::GameInfoModel::default(),
             core_ui: crate::core_ui::Model::default(),
             setup: crate::media_setup::SetupModel::new(),
+            covers: crate::cover_sources::Model::default(),
+            first_start: crate::first_start::Model::default(),
             log_upload: crate::log_upload::LogUploadModel::new(),
             pairing: zaparoo_app::pairing::Session::default(),
             online: crate::online::Model::default(),
@@ -662,11 +668,7 @@ pub(crate) fn open_first_run(ctx: &Ctx, app: &App) {
         }
         if app.global::<crate::Shell>().get_active_screen() == crate::Screen::Hub {
             lock(&ctx.shared).first_run_shown = true;
-            crate::settings::enter_page_from_hub(ctx, app, crate::SettingsPage::DeviceSetup);
-            // The user did not go there: a start before it is done begins at
-            // the Hub again, and opens the page again.
-            lock(&ctx.shared).persist.active_screen = crate::Screen::Hub.token().to_string();
-            save_persist(&ctx.shared);
+            crate::first_start::open(ctx, app);
         }
         return;
     }
@@ -1332,7 +1334,11 @@ pub(crate) fn go_home(ctx: &Ctx, app: &App) {
         crate::navigation::cancel(ctx, app);
     }
     crate::games::flush_persist(ctx);
-    lock(&ctx.shared).persist.active_screen = crate::Screen::Hub.token().to_string();
+    {
+        let mut shared = lock(&ctx.shared);
+        shared.persist.active_screen = crate::Screen::Hub.token().to_string();
+        shared.first_start.away = false;
+    }
     save_persist(&ctx.shared);
     return_to_hub(ctx, app);
 }
@@ -1814,6 +1820,7 @@ fn screen_action(ctx: &Ctx, app: &App, action: &str) {
         crate::Screen::About => about_action(ctx, app, action),
         crate::Screen::Credits => crate::credits::handle_action(ctx, app, action),
         crate::Screen::GamePicker => crate::game_picker::handle_action(ctx, app, action),
+        crate::Screen::FirstStart => crate::first_start::handle_action(ctx, app, action),
         crate::Screen::ProfilePicker => crate::profile_picker::handle_action(ctx, app, action),
         crate::Screen::Update => crate::update::handle_action(ctx, app, action),
         crate::Screen::None => {}
@@ -2054,10 +2061,10 @@ fn crt_calibration_action(ctx: &Ctx, app: &App, action: &str) {
     crate::set_live_crt_offsets(h, v);
 }
 
-/// The metadata setup panel opened on a scope a menu picked: the same
-/// panel Settings opens, with the Systems row preset and still editable.
-pub(crate) fn open_scrape_setup(ctx: &Ctx, app: &App, scope: zaparoo_app::media_setup::Scope) {
-    crate::media_setup::open(ctx, app, zaparoo_app::media_setup::Kind::Scrape, scope);
+/// The covers panel opened on a scope a menu picked. The form behind its
+/// last row keeps the scope, still editable.
+pub(crate) fn open_covers(ctx: &Ctx, app: &App, scope: zaparoo_app::media_setup::Scope) {
+    crate::cover_sources::open(ctx, app, scope);
 }
 
 /// Shared Ready-side fill for the games-style grid: store the rows,
@@ -2239,6 +2246,7 @@ fn list_accept(ctx: &Ctx, app: &App, context: ListContext, id: &str) {
         ListContext::Artwork { system, relative } => {
             crate::artwork::picked(ctx, app, &system, &relative, id);
         }
+        ListContext::Covers(_) => crate::cover_sources::accept(ctx, app, id),
         ListContext::MusicMenu
         | ListContext::MusicMore
         | ListContext::MusicVolume
@@ -2316,6 +2324,7 @@ fn list_action(ctx: &Ctx, app: &App, action: &str) {
                     | ListContext::FilterCategories
                     | ListContext::FilterValues(_) => true,
                     ListContext::ViewMenu => id == "filter",
+                    ListContext::Covers(_) => crate::cover_sources::turns_page(&id),
                     ListContext::MusicMenu | ListContext::MusicMore => {
                         crate::music::menu_stays_open(&id)
                     }
@@ -2345,6 +2354,10 @@ fn list_action(ctx: &Ctx, app: &App, action: &str) {
                 ListContext::FilterCategories | ListContext::FilterValues(_)
             ) {
                 crate::browse_filter::back(ctx, app, &context, action == actions::PAGE_MENU);
+            } else if matches!(context, ListContext::Covers(page)
+                if action == actions::CANCEL && crate::cover_sources::back(ctx, app, page))
+            {
+                // The panel turned back a page.
             } else {
                 app.global::<crate::Overlays>().set_list_open(false);
                 if action == actions::CANCEL {
@@ -2776,7 +2789,7 @@ pub(crate) fn index_category(ctx: &Ctx, app: &App, category: &str) {
 
 pub(crate) fn scrape_category(ctx: &Ctx, app: &App, category: &str) {
     if !indexable_system_ids(ctx, category).is_empty() {
-        open_scrape_setup(
+        open_covers(
             ctx,
             app,
             zaparoo_app::media_setup::Scope::Category(category.to_string()),
@@ -2839,6 +2852,7 @@ pub(crate) fn present_list(
     let overlays = app.global::<crate::Overlays>();
     overlays.set_list_setting_id(SharedString::default());
     overlays.set_list_title(SharedString::from(title));
+    overlays.set_list_arg(SharedString::default());
     overlays.set_list_form(false);
     overlays.set_list_entries(ModelRc::new(VecModel::from(entries)));
     overlays.set_list_index(0);
@@ -4033,7 +4047,12 @@ pub(crate) fn start_index(ctx: &Ctx, app: &App, systems: Option<Vec<String>>) {
     // it answers, this is the only sign the request went anywhere.
     let wait = crate::cue::begin(ctx, app, crate::AppCue::Starting, "", "");
     ctx.handle.spawn(async move {
-        let result = client.media_generate(MediaIndexParams { systems }).await;
+        let result = client
+            .media_generate(MediaIndexParams {
+                systems,
+                queue: true,
+            })
+            .await;
         let _ = weak.upgrade_in_event_loop(move |app| {
             crate::cue::end(&ctx2, &app, wait);
             if let Err(e) = result {
@@ -4276,6 +4295,7 @@ mod tests {
             release_date: None,
             manufacturer: None,
             media_count: None,
+            cover_count: None,
             zap_script: String::new(),
         }
     }

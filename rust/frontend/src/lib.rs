@@ -25,6 +25,7 @@ mod controllers;
 mod core_settings;
 mod core_ui;
 mod cover_fade;
+mod cover_sources;
 mod credits;
 mod cue;
 #[cfg(not(feature = "hosted"))]
@@ -45,6 +46,7 @@ mod dual_head;
 )]
 mod fake_core;
 mod file_browser;
+mod first_start;
 mod folder_motion;
 mod folder_picker;
 mod fonts;
@@ -1198,6 +1200,7 @@ fn run_application(
     search::bind(&ctx, &app);
     rename::bind(&ctx, &app);
     ra_login::bind(&ctx, &app);
+    first_start::bind(&ctx, &app);
     pin::bind(&ctx, &app);
     file_browser::bind(&ctx, &app);
     credits::bind(&ctx, &app);
@@ -1360,6 +1363,7 @@ fn bind_media_status(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
     ctx.handle.clone().spawn(async move {
         let mut prev = rx.borrow().clone();
         let mut art_run = zaparoo_core::store::MediaArtRun::new(&prev);
+        let mut arriving = zaparoo_core::store::Paced::default();
         while rx.changed().await.is_ok() {
             let curr = rx.borrow_and_update().clone();
             // A rescan finished: an open list's positions have changed.
@@ -1375,9 +1379,19 @@ fn bind_media_status(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
             // changed art, ask Core for each one again as it is shown.
             let finished = zaparoo_core::store::is_media_db_completion_edge(&prev, &curr);
             let art_changed = art_run.step(&prev, &curr);
+            // Covers show as they come in, not only once the last one has.
+            let more_art = arriving.step(
+                curr.scraping && !curr.scrape_queued,
+                curr.scrape_current_step
+                    .wrapping_mul(1 << 20)
+                    .wrapping_add(curr.scrape_processed),
+                std::time::Instant::now(),
+            );
             prev = curr;
             if art_changed {
                 ctx.media.clear();
+            } else if more_art {
+                ctx.media.forget_missing();
             }
             // A scrape or a reindex can change any game's metadata too.
             if art_changed || finished {
@@ -1389,6 +1403,13 @@ fn bind_media_status(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
                 device_setup::media_changed(&ctx, &app);
                 settings::refresh(&ctx, &app);
                 router::refresh_startup_notices(&ctx, &app);
+                if more_art || art_changed {
+                    games::expect_covers(&ctx);
+                }
+                if more_art && !finished {
+                    hub::rebuild_keeping_focus(&ctx, &app);
+                    games::render(&ctx, &app);
+                }
                 if finished {
                     hub::rebuild(&ctx, &app);
                     hub_refresh::schedule(&ctx, &app);
@@ -2402,6 +2423,7 @@ fn apply_catalog(ctx: &Arc<Ctx>, app: &App, status: &ResourceStatus<CatalogData>
             };
 
             hub::on_catalog_ready(ctx, app);
+            device_setup::take_stock(ctx, app, false);
             // The arcade systems are known now: the vertical counts can
             // start, and a list filled before they were decides again.
             tate::sync(ctx, app);
@@ -2576,7 +2598,10 @@ fn bind_launchers(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
                 lock(&shared).launchers.clone_from(&data.launchers);
                 // What is installed decides rows on the RetroAchievements page.
                 let ctx = ctx2.clone();
-                let _ = weak.upgrade_in_event_loop(move |app| settings::refresh(&ctx, &app));
+                let _ = weak.upgrade_in_event_loop(move |app| {
+                    device_setup::take_stock(&ctx, &app, false);
+                    settings::refresh(&ctx, &app);
+                });
             }
             if rx.changed().await.is_err() {
                 return;

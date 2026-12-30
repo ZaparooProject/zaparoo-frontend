@@ -24,6 +24,35 @@ use crate::{App, RaLoginInput, RaLoginStatus, RaLoginStep, RaLoginView};
 #[cfg(not(feature = "hosted"))]
 const LOGIN_URL: &str = "https://retroachievements.org/dorequest.php";
 
+/// Whose login the screen is for.
+#[derive(Debug, Clone, Default, PartialEq)]
+enum Service {
+    /// Checked here, kept in `retroachievements.cfg`.
+    #[default]
+    RetroAchievements,
+    /// A source of covers, by Core's name for its login: Core checks it and
+    /// keeps it. Back goes to `from`, the screen it was asked for on.
+    Source {
+        provider: &'static str,
+        from: crate::Screen,
+    },
+}
+
+impl Service {
+    fn name(&self) -> &'static str {
+        match self {
+            Self::RetroAchievements => "RetroAchievements",
+            Self::Source { provider, .. } if *provider == "steamgriddb" => "SteamGridDB",
+            Self::Source { .. } => "ScreenScraper",
+        }
+    }
+
+    /// `SteamGridDB` has one key in place of a name and a password.
+    fn key_only(&self) -> bool {
+        matches!(self, Self::Source { provider, .. } if *provider == "steamgriddb")
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 enum Step {
     #[default]
@@ -32,6 +61,7 @@ enum Step {
 }
 
 pub struct Model {
+    service: Service,
     step: Step,
     username: Keyboard,
     password: Keyboard,
@@ -44,6 +74,7 @@ pub struct Model {
 impl Default for Model {
     fn default() -> Self {
         Self {
+            service: Service::default(),
             step: Step::Username,
             username: Keyboard::new(Layers::Full, FIELD_MAX_CHARS),
             password: Keyboard::masked(Layers::Full, FIELD_MAX_CHARS),
@@ -118,6 +149,8 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
         Step::Username => RaLoginStep::Username,
         Step::Password => RaLoginStep::Password,
     });
+    view.set_service(model.service.name().into());
+    view.set_key_only(model.service.key_only());
     view.set_status(model.status);
     view.set_can_submit(model.can_submit());
 }
@@ -137,16 +170,53 @@ pub(crate) fn open(ctx: &Ctx, app: &App) {
     crate::router::transition_to_screen(app, crate::Screen::RaLogin, 1);
 }
 
-/// Back to Settings on the row that fits: Log out after a login, Log in
-/// otherwise. The password goes with the screen.
+/// Sign in to a source of covers, over the screen that asked. On success
+/// `crate::cover_sources` goes on with it.
+pub(crate) fn open_source(ctx: &Ctx, app: &App, source: &str) {
+    let Some(provider) = zaparoo_app::cover_sources::provider(source) else {
+        return;
+    };
+    {
+        let mut shared = lock(&ctx.shared);
+        let service = Service::Source {
+            provider,
+            from: app.global::<crate::Shell>().get_active_screen(),
+        };
+        shared.ra_login = Model {
+            step: if service.key_only() {
+                Step::Password
+            } else {
+                Step::Username
+            },
+            ticket: shared.ra_login.ticket.wrapping_add(1),
+            service,
+            ..Model::default()
+        };
+    }
+    render(ctx, app);
+    crate::router::transition_to_screen(app, crate::Screen::RaLogin, 1);
+}
+
+/// Back to where the login was asked for. For `RetroAchievements` that is
+/// Settings, on the row that fits: Log out after a login, Log in otherwise.
+/// The password goes with the screen.
 fn leave(ctx: &Ctx, app: &App) {
     let row = {
         let mut shared = lock(&ctx.shared);
         let ticket = shared.ra_login.ticket.wrapping_add(1);
-        shared.ra_login = Model {
-            ticket,
-            ..Model::default()
-        };
+        let left = std::mem::replace(
+            &mut shared.ra_login,
+            Model {
+                ticket,
+                ..Model::default()
+            },
+        );
+        if let Service::Source { from, .. } = left.service {
+            drop(shared);
+            crate::router::transition_to_screen(app, from, -1);
+            crate::settings::refresh(ctx, app);
+            return;
+        }
         if shared.ra.cfg.logged_in() {
             "raLogOut"
         } else {
@@ -183,13 +253,22 @@ fn submit(ctx: &Ctx, app: &App) {
     }
 }
 
+/// The keyboard's submit key, for tests that type a login.
+#[cfg(all(test, feature = "mister"))]
+pub(crate) fn submit_for_test(ctx: &Ctx, app: &App) {
+    submit(ctx, app);
+}
+
 fn verify(ctx: &Ctx, app: &App) {
-    let (username, password, ticket) = {
+    let (service, username, password, ticket) = {
         let mut shared = lock(&ctx.shared);
         let model = &mut shared.ra_login;
         let username = model.username.text().to_string();
         let password = model.password.text().to_string();
-        if !rules::value_supported(&username) || !rules::value_supported(&password) {
+        // What RetroAchievements' own file can hold; Core has no such limit.
+        if model.service == Service::RetroAchievements
+            && (!rules::value_supported(&username) || !rules::value_supported(&password))
+        {
             model.status = RaLoginStatus::Unsupported;
             drop(shared);
             render(ctx, app);
@@ -197,11 +276,23 @@ fn verify(ctx: &Ctx, app: &App) {
         }
         model.status = RaLoginStatus::Verifying;
         model.ticket = model.ticket.wrapping_add(1);
-        (username, password, model.ticket)
+        (model.service.clone(), username, password, model.ticket)
     };
     render(ctx, app);
     let ctx2 = ctx.clone();
     let weak = app.as_weak();
+    if let Service::Source { provider, .. } = service {
+        let client = ctx.store.client();
+        ctx.handle.spawn(async move {
+            let result = client
+                .settings_auth_login(provider, &username, &password)
+                .await;
+            let _ = weak.upgrade_in_event_loop(move |app| {
+                source_answered(&ctx2, &app, ticket, result.err());
+            });
+        });
+        return;
+    }
     let form = rules::login_form(&username, &password);
     ctx.handle.spawn(async move {
         let outcome = tokio::task::spawn_blocking(move || check(&form))
@@ -300,6 +391,34 @@ fn answered(ctx: &Ctx, app: &App, ticket: u64, outcome: LoginOutcome, password: 
     render(ctx, app);
 }
 
+/// Core's answer to a source's login. It keeps a good one, so there is
+/// nothing to save here.
+fn source_answered(
+    ctx: &Ctx,
+    app: &App,
+    ticket: u64,
+    error: Option<zaparoo_core::client::ClientError>,
+) {
+    if !current(ctx, ticket)
+        || app.global::<crate::Shell>().get_active_screen() != crate::Screen::RaLogin
+    {
+        return;
+    }
+    let Some(error) = error else {
+        leave(ctx, app);
+        crate::cover_sources::signed_in(ctx, app);
+        return;
+    };
+    tracing::warn!("source login failed: {}", error.message);
+    lock(&ctx.shared).ra_login.status = match error.category.as_deref() {
+        Some("invalid_params") => RaLoginStatus::WrongCredentials,
+        Some("busy") => RaLoginStatus::Busy,
+        Some("unsupported" | "forbidden") => RaLoginStatus::Refused,
+        _ => RaLoginStatus::Unreachable,
+    };
+    render(ctx, app);
+}
+
 fn back(ctx: &Ctx, app: &App) {
     let step = {
         let mut shared = lock(&ctx.shared);
@@ -308,6 +427,9 @@ fn back(ctx: &Ctx, app: &App) {
             model.ticket = model.ticket.wrapping_add(1);
             model.status = RaLoginStatus::Idle;
             None
+        } else if model.service.key_only() {
+            // The key is the only step.
+            Some(Step::Username)
         } else {
             Some(model.step)
         }

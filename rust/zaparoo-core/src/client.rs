@@ -1589,12 +1589,63 @@ impl Client {
         Ok(())
     }
 
-    /// Cancels an in-flight `media.scrape`. As with the indexer, Core
-    /// returns an error when no scraper is running.
+    /// Cancels an in-flight `media.scrape` and what waits behind it. As
+    /// with the indexer, Core returns an error when no scraper is running.
     pub async fn media_scrape_cancel(&self) -> Result<(), ClientError> {
         #[derive(Serialize)]
         struct P {}
         self.call("media.scrape.cancel", &P {}).await?;
+        Ok(())
+    }
+
+    /// Cancels one scraper's running and waiting runs and leaves the rest.
+    /// An older Core cancels everything.
+    pub async fn media_scrape_cancel_one(&self, scraper_id: &str) -> Result<(), ClientError> {
+        #[derive(Serialize)]
+        #[serde(rename_all = "camelCase")]
+        struct P<'a> {
+            scraper_id: &'a str,
+        }
+        self.call("media.scrape.cancel", &P { scraper_id }).await?;
+        Ok(())
+    }
+
+    /// Whether Core holds a login for a scraper that needs an account.
+    pub async fn settings_auth_provider(
+        &self,
+        provider: &str,
+    ) -> Result<AuthStatusResult, ClientError> {
+        #[derive(Serialize)]
+        struct P<'a> {
+            provider: &'a str,
+        }
+        let val = self.call("settings.auth.status", &P { provider }).await?;
+        serde_json::from_value(val).map_err(|e| ClientError::plain(e.to_string()))
+    }
+
+    /// Check a login with its service and have Core keep it. Core saves
+    /// nothing the service refuses.
+    pub async fn settings_auth_login(
+        &self,
+        provider: &str,
+        username: &str,
+        password: &str,
+    ) -> Result<(), ClientError> {
+        #[derive(Serialize)]
+        struct P<'a> {
+            provider: &'a str,
+            username: &'a str,
+            password: &'a str,
+        }
+        self.call(
+            "settings.auth.login",
+            &P {
+                provider,
+                username,
+                password,
+            },
+        )
+        .await?;
         Ok(())
     }
 

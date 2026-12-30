@@ -25,6 +25,7 @@ pub mod clock;
 pub mod controllers;
 pub mod core_ui;
 pub mod cover_landing;
+pub mod cover_sources;
 pub mod covers;
 pub mod credits;
 pub mod customization;

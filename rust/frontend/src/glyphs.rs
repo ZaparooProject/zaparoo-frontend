@@ -239,6 +239,10 @@ const SOURCES: &[(&str, &str)] = &[
         include_str!("../../../resources/images/icons/Settings.svg"),
     ),
     (
+        "icons/Setup",
+        include_str!("../../../resources/images/icons/Setup.svg"),
+    ),
+    (
         "icons/Users",
         include_str!("../../../resources/images/icons/Users.svg"),
     ),
@@ -616,6 +620,22 @@ const ALIASES: &[(&str, &str)] = &[
 /// clear, `#` is the ink (the heart's fill), `+` is the heart's keyline.
 /// See `resources/images/pixel/README.txt`.
 const PIXEL_ART: &[(&str, &str)] = &[
+    (
+        "icons/Folder",
+        include_str!("../../../resources/images/pixel/icons/Folder.txt"),
+    ),
+    (
+        "icons/Warning",
+        include_str!("../../../resources/images/pixel/icons/Warning.txt"),
+    ),
+    (
+        "library/house",
+        include_str!("../../../resources/images/pixel/library/house.txt"),
+    ),
+    (
+        "library/image",
+        include_str!("../../../resources/images/pixel/library/image.txt"),
+    ),
     (
         "status/BatteryEmpty",
         include_str!("../../../resources/images/pixel/status/BatteryEmpty.txt"),
@@ -1045,9 +1065,6 @@ pub fn render(key: &str, px: u32, tint: slint::Color, pixel_grid: bool) -> Optio
     let key = resolve(key);
     let tint_key = u32::from_be_bytes([tint.alpha(), tint.red(), tint.green(), tint.blue()]);
     let cache_key = (key.to_string(), px, tint_key, pixel_grid);
-    if let Some(name) = key.strip_prefix(zaparoo_app::icon_library::GLYPH_PREFIX) {
-        return render_library(cache_key, name, tint);
-    }
     let cached = CACHE.with(|c| c.borrow().get(&cache_key).cloned());
     if let Some(image) = cached {
         return Some(image);
@@ -1058,6 +1075,11 @@ pub fn render(key: &str, px: u32, tint: slint::Color, pixel_grid: bool) -> Optio
     } else {
         None
     };
+    if pixel_art.is_none() {
+        if let Some(name) = key.strip_prefix(zaparoo_app::icon_library::GLYPH_PREFIX) {
+            return render_library(cache_key, name, tint);
+        }
+    }
     let image = if let Some(image) = pixel_art {
         image
     } else {
@@ -1240,7 +1262,13 @@ mod tests {
     #[test]
     fn pixel_art_only_overrides_real_glyphs_and_uses_known_cells() {
         for (key, art) in PIXEL_ART {
-            assert!(has_glyph(key), "{key} has art but no vector glyph");
+            let library = key
+                .strip_prefix(zaparoo_app::icon_library::GLYPH_PREFIX)
+                .is_some_and(|name| library_source(name).is_some());
+            assert!(
+                has_glyph(key) || library,
+                "{key} has art but no vector glyph"
+            );
             assert!(
                 art.bytes().all(|b| matches!(b, b'.' | b'#' | b'+' | b'\n')),
                 "{key} uses an unknown cell"

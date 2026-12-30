@@ -412,6 +412,12 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         fixture_search(&app, screen);
     } else if screen.contains("rename") {
         fixture_rename(&app, screen.contains("caps"));
+    } else if screen.contains("first-start-login") {
+        fixture_ra_login(&app, false);
+        app.global::<generated::RaLoginView>()
+            .set_service("ScreenScraper".into());
+    } else if screen.contains("first-start") {
+        fixture_first_start(&app, screen);
     } else if screen.contains("ra-login") {
         fixture_ra_login(&app, screen.contains("error"));
     } else if screen.contains("file-browser") {
@@ -3016,8 +3022,10 @@ fn fixture_screen(screen: &str) -> Screen {
         Screen::Music
     } else if screen.contains("rename") {
         Screen::Rename
-    } else if screen.contains("ra-login") {
+    } else if screen.contains("ra-login") || screen.contains("first-start-login") {
         Screen::RaLogin
+    } else if screen.contains("first-start") {
+        Screen::FirstStart
     } else if screen.contains("file-browser") {
         Screen::FileBrowser
     } else if screen.contains("search-results") {
@@ -3890,6 +3898,139 @@ fn fixture_controllers(app: &App, inputs: &zaparoo_app::sizing::Inputs, none_con
     view.set_slots(slint::ModelRc::new(slint::VecModel::from(slots)));
 }
 
+/// The first start: "first-start" is its welcome, "-ready" the page after a
+/// folder is chosen, "-choices" the same with everything turned on, two
+/// folders and an app to finish, "-sources" the list of cover sources.
+#[allow(clippy::too_many_lines, reason = "one page, one fixture")]
+fn fixture_first_start(app: &App, screen: &str) {
+    use generated::{FirstStartJob, FirstStartPage, SetupTone as Tone};
+    let view = app.global::<generated::FirstStartView>();
+    if screen.ends_with("first-start") {
+        view.set_page(FirstStartPage::Welcome);
+        view.set_index(0);
+        return;
+    }
+    let on = screen.ends_with("choices");
+    let row = |id: &str, glyph: &str, control: ControlKind, tone: Tone, name: &str| {
+        generated::SettingsRow {
+            kind: RowKind::Field,
+            id: id.into(),
+            control,
+            enabled: true,
+            glyph: glyph.into(),
+            tone,
+            value_name: name.into(),
+            checked: on,
+            item: 26,
+            ..Default::default()
+        }
+    };
+    let folders = if on { "ROMs, SD card games" } else { "ROMs" };
+    let mut rows = vec![
+        row(
+            "startAddFolder",
+            "icons/Folder",
+            ControlKind::Navigate,
+            Tone::Optional,
+            folders,
+        ),
+        row(
+            "startCovers",
+            "library/image",
+            ControlKind::Navigate,
+            Tone::Optional,
+            "Libretro",
+        ),
+        row(
+            "startPlaytime",
+            "icons/Clock",
+            ControlKind::Toggle,
+            Tone::Optional,
+            "",
+        ),
+        row(
+            "startHome",
+            "library/house",
+            ControlKind::Toggle,
+            Tone::Optional,
+            "",
+        ),
+    ];
+    if on {
+        rows.insert(
+            0,
+            row(
+                "startApp",
+                "icons/Gamepad",
+                ControlKind::Navigate,
+                Tone::Attention,
+                "RetroArch",
+            ),
+        );
+    }
+    let focus = if screen.ends_with("row") {
+        2
+    } else {
+        rows.len()
+    };
+    view.set_page(FirstStartPage::Ready);
+    view.set_index(i32::try_from(focus).unwrap_or(0));
+    view.set_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+    view.set_job(if on {
+        FirstStartJob::Covers
+    } else {
+        FirstStartJob::Games
+    });
+    view.set_games("1,284".into());
+    view.set_games_number(1284);
+    view.set_step(5);
+    view.set_total(12);
+    if screen.ends_with("sources") {
+        fixture_covers_list(
+            app,
+            "title:covers_source",
+            &[
+                ("", "Libretro", "covers:free", generated::MenuRole::Chosen),
+                (
+                    "",
+                    "ScreenScraper",
+                    "covers:account",
+                    generated::MenuRole::Option,
+                ),
+                (
+                    "",
+                    "SteamGridDB",
+                    "covers:account",
+                    generated::MenuRole::Option,
+                ),
+                ("covers:more", "", "", generated::MenuRole::Submenu),
+                ("covers:none", "", "", generated::MenuRole::Action),
+            ],
+        );
+    }
+}
+
+fn fixture_covers_list(app: &App, title: &str, rows: &[(&str, &str, &str, generated::MenuRole)]) {
+    let ov = app.global::<generated::Overlays>();
+    let rows: Vec<MenuEntry> = rows
+        .iter()
+        .map(|(key, name, detail, role)| MenuEntry {
+            role: *role,
+            detail_key: (*detail).into(),
+            id: (*name).into(),
+            label: (*name).into(),
+            label_key: (*key).into(),
+            enabled: true,
+            reason_key: "".into(),
+            detail: "".into(),
+        })
+        .collect();
+    ov.set_list_title(title.into());
+    ov.set_list_entries(slint::ModelRc::new(slint::VecModel::from(rows)));
+    ov.set_list_index(0);
+    ov.set_list_open(true);
+}
+
 /// The setup page's rows and its two lists, in the state `screen` names.
 fn fixture_device_setup(out: &mut generated::SettingsRow, id: &str, index: usize, screen: &str) {
     use generated::SetupTone as Tone;
@@ -3899,21 +4040,17 @@ fn fixture_device_setup(out: &mut generated::SettingsRow, id: &str, index: usize
     let (glyph, tone, value, name) = match id {
         "pageSetupFolders" if new => ("icons/Folder", Tone::Todo, "none", ""),
         "pageSetupFolders" if busy => ("icons/Folder", Tone::Busy, "scanning", ""),
-        "pageSetupFolders" if fix => ("icons/Folder", Tone::Attention, "unreadable", "ROMs"),
         "pageSetupFolders" => ("icons/Folder", Tone::Ready, "one", "ROMs"),
-        "pageSetupEmulators" if fix => ("icons/Gamepad", Tone::Attention, "finish", "RetroArch"),
+        "pageSetupEmulators" if fix => ("icons/Gamepad", Tone::Attention, "missingMany", ""),
         "pageSetupEmulators" => ("icons/Gamepad", Tone::Ready, "found", ""),
         "setupArt" if new || busy => ("library/image", Tone::Waiting, "waiting", ""),
-        "setupArt" if fix => ("library/image", Tone::Attention, "failed", ""),
         "setupArt" => ("library/image", Tone::Ready, "done", ""),
         "setupPlaytime" if new || busy => ("icons/Clock", Tone::Optional, "off", ""),
-        "setupPlaytime" if fix => ("icons/Clock", Tone::Attention, "lost", ""),
         "setupPlaytime" => ("icons/Clock", Tone::Ready, "on", ""),
         "setupHome" => ("library/house", Tone::Optional, "off", ""),
-        "setupDone" => ("", Tone::None, if new { "skip" } else { "done" }, ""),
         "setupFolder" => {
-            out.title = ["ROMs", "Arcade"][index].into();
-            if index == 0 {
+            out.title = ["SD card games", "ROMs"][index].into();
+            if index == 1 {
                 ("icons/Folder", Tone::Ready, "ready", "")
             } else {
                 ("icons/Folder", Tone::Attention, "closed", "")
@@ -3940,13 +4077,16 @@ fn fixture_device_setup(out: &mut generated::SettingsRow, id: &str, index: usize
     out.glyph = glyph.into();
     out.tone = tone;
     out.value = value.into();
+    if matches!(id, "setupPlaytime" | "setupHome") {
+        out.checked = value == "on";
+    }
     out.value_name = name.into();
     match id {
         "pageSetupFolders" => {
             out.status_count = "3,392".into();
             out.number = 3392;
         }
-        "pageSetupEmulators" => out.item = 5,
+        "pageSetupEmulators" => out.item = if fix { 2 } else { 5 },
         "setupArt" => {
             out.status_count = "2,910".into();
             out.number = 2910;
@@ -4299,6 +4439,10 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         setup_folders: 2,
         setup_apps: 3,
         setup_missing: 2,
+        setup_leading: zaparoo_app::device_setup::Leading {
+            emulator: screen.ends_with("page-device-fix"),
+            ..Default::default()
+        },
         can_link_online: online,
         online_linked: online && !unlinked,
         online_auto_backup: online,
@@ -4553,6 +4697,26 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     let Body::Grid { grid, footer } = profile.body else {
         return;
     };
+    if screen.ends_with("page-device-covers") {
+        let overlays = app.global::<generated::Overlays>();
+        overlays.set_list_arg("550".into());
+        overlays.set_list_number(550);
+        fixture_covers_list(
+            app,
+            "title:covers_missing",
+            &[
+                (
+                    "covers:try",
+                    "ScreenScraper",
+                    "covers:account",
+                    generated::MenuRole::Submenu,
+                ),
+                ("covers:again", "Libretro", "", generated::MenuRole::Option),
+                ("covers:other", "", "", generated::MenuRole::Submenu),
+                ("covers:options", "", "", generated::MenuRole::Submenu),
+            ],
+        );
+    }
     let viewport = geometry.rows_viewport;
     view.set_card_y(geometry.card_y as f32);
     view.set_card_height(geometry.card_height as f32);
@@ -4709,8 +4873,10 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         row_gap: grid.row_gap,
     };
     // The CRT fixtures stand in for a MiSTer, which has the
-    // RetroAchievements tile.
-    let pages: Vec<&rules::Page> = rules::root_pages(crt).collect();
+    // RetroAchievements tile. "settings-device-tile": a host with folders to
+    // give, its tile focused with two things new on the page.
+    let setup_tile = screen.ends_with("settings-device-tile");
+    let pages: Vec<&rules::Page> = rules::root_pages(crt, setup_tile).collect();
     let (columns, grid_rows) = rules::root_grid_shape(pages.len(), inputs.swap_percentage_axes);
     let columns = i32::try_from(columns).unwrap_or(3);
     let grid_rows = i32::try_from(grid_rows).unwrap_or(2);
@@ -4728,9 +4894,17 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         .map(|p| GridCell {
             label_key: p.id.into(),
             glyph_key: p.glyph.into(),
+            badge: if p.id == rules::DEVICE_SETUP_PAGE {
+                2
+            } else {
+                0
+            },
             ..Default::default()
         })
         .collect();
+    if setup_tile {
+        view.set_index(i32::try_from(cells.len()).unwrap_or(1) - 1);
+    }
     view.set_cells(slint::ModelRc::new(slint::VecModel::from(cells)));
     view.set_columns(columns);
     view.set_rows_count(grid_rows);

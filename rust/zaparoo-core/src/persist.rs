@@ -67,8 +67,16 @@ pub struct DeviceSetupState {
     /// The user changed the game folders and the index run for it has not
     /// started yet.
     pub folder_scan_owed: bool,
-    /// Games with box art, after the last run of the page's own source.
+    /// Games with a cover, as Core last counted them.
     pub box_art_games: u32,
+    /// Where covers for new games come from (`cover_sources`): a source's
+    /// id, "off", or empty on a device that was never asked.
+    pub covers: String,
+    /// Games came in that covers have yet to be fetched for.
+    pub covers_owed: bool,
+    /// The problems the user has seen on the page, which its tile no longer
+    /// counts.
+    pub seen: Vec<String>,
 }
 
 /// The Settings page a kill returns to and the row it had focus on, by
@@ -1288,8 +1296,11 @@ mod tests {
         // The setup page's own notes, only written on a host with folders
         // to give, whose storage keeps them.
         "device_setup.box_art_games",
+        "device_setup.covers",
+        "device_setup.covers_owed",
         "device_setup.folder_scan_owed",
         "device_setup.playtime_was_on",
+        "device_setup.seen",
         "favorite_groups.list_top",
         "favorite_groups.selected_group",
         "favorite_systems.list_top",
@@ -1442,6 +1453,9 @@ mod tests {
                 playtime_was_on: true,
                 folder_scan_owed: true,
                 box_art_games: 12,
+                covers: "libretro-thumbnails".into(),
+                covers_owed: true,
+                seen: vec!["folder:ROMs".into()],
             },
             active_screen: "games".into(),
             hub: HubState {

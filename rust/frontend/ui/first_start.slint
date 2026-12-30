@@ -1,0 +1,303 @@
+// Zaparoo Frontend
+// Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+//
+// The first start of a host that has to be shown where the games are: a
+// welcome that asks for the folder, then a page that is ready to leave from
+// its first frame, with the few choices worth making now. Everything else
+// about setup lives on the Settings page (`pageDeviceSetup`). Pure view.
+//
+// On the 240p tier the rows drop their second line, and the one line under
+// the button explains whichever row has the focus instead.
+
+import { Theme, Sizing, Layout, GlassCard, Backdrop } from "theme.slint";
+import { Brand, GlyphSource, ProgressTrack } from "chrome.slint";
+import { PressableSurface } from "tiles.slint";
+import { SelectionCursor, SelectionClip } from "focus.slint";
+import { SettingsRow, SettingsRowView, SettingsLabels } from "settings.slint";
+import { FirstStartPage, FirstStartJob, ActionStatus } from "state_types.slint";
+
+export global FirstStartView {
+    in-out property <FirstStartPage> page: FirstStartPage.welcome;
+    in-out property <[SettingsRow]> rows;
+    // The focused row; one past the last is the button. On the welcome, the
+    // focused button.
+    in-out property <int> index: 0;
+    in-out property <int> pressed: -1;
+    // What the folder picker last came back with, when it was no folder.
+    in-out property <ActionStatus> problem: ActionStatus.none;
+    in-out property <FirstStartJob> job: FirstStartJob.none;
+    in-out property <string> games;
+    in-out property <int> games-number;
+    in-out property <int> step;
+    in-out property <int> total;
+}
+
+export global FirstStartInput {
+    callback hovered(int);
+    callback clicked(int);
+}
+
+component CommitButton inherits PressableSurface {
+    in property <string> text;
+    in property <int> slot;
+    in property <length> size: Sizing.font-body;
+    out property <length> natural-width: Math.ceil(measure.preferred-width / 1px) * 1px + Sizing.pct-w(8);
+    focused: FirstStartView.index == root.slot;
+    pressed: FirstStartView.pressed == root.slot;
+    measure := Text { visible: false; text: root.text; font-size: root.size; }
+    Text {
+        x: Sizing.snap((parent.width - self.width) / 2);
+        y: Sizing.snap((root.face-height - self.height) / 2);
+        max-width: parent.width - Sizing.pct-w(1);
+        overflow: elide;
+        text: root.text;
+        color: root.focused ? Theme.text-primary : Theme.text-label;
+        font-size: root.size;
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        changed has-hover => { if (self.has-hover) { FirstStartInput.hovered(root.slot); } }
+        clicked => { FirstStartInput.clicked(root.slot); }
+    }
+}
+
+// A text that hugs its own width, so it can be centered on a whole pixel.
+component CenteredLine inherits Text {
+    in property <length> area;
+    in property <length> room;
+    x: Sizing.snap((root.area - self.width) / 2);
+    width: Math.min(Math.ceil(self.preferred-width / 1px) * 1px, root.room);
+    overflow: elide;
+}
+
+// What to choose, as a picture: a folder that holds one for each system.
+component FolderPicture inherits Rectangle {
+    property <length> pad: Sizing.tier-240 ? Sizing.pct-h(2.5) : Sizing.pct-h(3);
+    property <length> glyph: GlyphSource.side(Sizing.pct-h(3.4));
+    property <length> line: Sizing.tier-240 ? Sizing.pct-h(5) : Sizing.pct-h(4.8);
+    property <length> gap: Sizing.pct-w(1.2);
+    background: Theme.surface-card;
+    border-radius: Sizing.radius-md;
+    border-width: Sizing.card-border-width;
+    border-color: Theme.border-mid;
+    height: 4 * root.line + 2 * root.pad;
+    for name[i] in ["ROMs", "gb", "psx", "snes"]: Rectangle {
+        x: root.pad + (i == 0 ? 0px : root.glyph + root.gap);
+        y: root.pad + i * root.line;
+        width: parent.width - self.x - root.pad;
+        height: root.line;
+        Image {
+            x: 0;
+            y: Sizing.snap((parent.height - self.height) / 2);
+            width: root.glyph;
+            height: self.width;
+            source: GlyphSource.glyph("icons/Folder", Math.max(1px, self.width), i == 0 ? Theme.text-primary : Theme.text-label);
+        }
+        Text {
+            x: root.glyph + root.gap;
+            y: Sizing.snap((parent.height - self.height) / 2);
+            text: name;
+            color: i == 0 ? Theme.text-primary : Theme.text-label;
+            font-size: Sizing.font-body;
+        }
+        if i == 0: Text {
+            x: parent.width - self.width;
+            y: Sizing.snap((parent.height - self.height) / 2);
+            text: @tr("Choose this one");
+            color: Theme.text-label;
+            font-size: Sizing.font-body;
+        }
+    }
+}
+
+component WelcomePage inherits Rectangle {
+    property <length> gap: Sizing.pct-h(4);
+    property <length> room: root.width - 2 * Sizing.pct-w(6);
+    property <length> button-h: Sizing.tier-240 ? Sizing.pct-h(8) : Sizing.pct-h(7);
+    property <length> button-w: Math.max(choose.natural-width, skip.natural-width);
+    property <length> stack: logo.height + root.gap + title.height + Sizing.pct-h(1.5) + body.height
+        + root.gap + picture.height + root.gap + root.button-h;
+    property <length> top: Sizing.snap(Math.max(0px, (root.height - root.stack) / 2));
+
+    logo := Image {
+        width: Sizing.snap(Sizing.tier-240 ? Sizing.pct-w(42) : Math.min(Sizing.pct-w(36), Sizing.pct-h(56)));
+        height: Sizing.snap(self.width / Brand.aspect);
+        x: Sizing.snap((parent.width - self.width) / 2);
+        y: root.top;
+        source: Brand.logo(false, self.width);
+        image-fit: contain;
+    }
+    title := CenteredLine {
+        y: logo.y + logo.height + root.gap;
+        area: root.width;
+        room: root.room;
+        text: @tr("Let's find your games");
+        color: Theme.text-primary;
+        font-size: Sizing.font-hero;
+    }
+    body-measure := Text { visible: false; text: body.text; font-size: Sizing.font-body; }
+    body := Text {
+        x: Sizing.snap((parent.width - self.width) / 2);
+        y: title.y + title.height + Sizing.pct-h(1.5);
+        width: Math.min(Math.ceil(body-measure.preferred-width / 1px) * 1px, root.room);
+        wrap: word-wrap;
+        horizontal-alignment: center;
+        text: FirstStartView.problem != ActionStatus.none
+            ? SettingsLabels.action-status(FirstStartView.problem, "")
+            : @tr("Choose the folder that holds your system folders.");
+        color: Theme.text-label;
+        font-size: Sizing.font-body;
+    }
+    picture := FolderPicture {
+        x: Sizing.snap((parent.width - self.width) / 2);
+        y: body.y + body.height + root.gap;
+        width: Sizing.tier-240 ? Sizing.pct-w(64) : Math.min(Sizing.pct-w(40), Sizing.pct-h(60));
+    }
+    choose := CommitButton {
+        slot: 0;
+        text: @tr("Choose folder");
+        x: Sizing.snap((parent.width - 2 * root.button-w - Sizing.pct-w(2)) / 2);
+        y: picture.y + picture.height + root.gap;
+        width: root.button-w;
+        height: root.button-h;
+    }
+    skip := CommitButton {
+        slot: 1;
+        text: @tr("Skip for now");
+        x: choose.x + root.button-w + Sizing.pct-w(2);
+        y: choose.y;
+        width: root.button-w;
+        height: root.button-h;
+    }
+}
+
+component ReadyPage inherits Rectangle {
+    property <bool> on-button: FirstStartView.index >= FirstStartView.rows.length;
+    property <length> gap: Sizing.tier-240 ? Sizing.pct-h(3) : Sizing.pct-h(3.4);
+    property <length> card-w: Math.min(root.width - 2 * Sizing.pct-w(3), Sizing.tier-240 ? root.width : Sizing.pct-w(70));
+    property <length> card-x: Sizing.snap((root.width - root.card-w) / 2);
+    property <length> pad: Sizing.surface-pad;
+    property <length> row-h: Sizing.tier-240 ? Sizing.pct-h(7.5) : Sizing.pct-h(9);
+    property <length> button-h: Sizing.tier-240 ? Sizing.pct-h(9) : Sizing.pct-h(8.5);
+    property <length> stack: title.height + root.gap + status.height + Sizing.pct-h(2) + card.height
+        + root.gap + root.button-h + Sizing.pct-h(2) + hint.height;
+    property <length> top: Sizing.snap(Math.max(0px, (root.height - root.stack) / 2));
+
+    title := CenteredLine {
+        y: root.top;
+        area: root.width;
+        room: root.card-w;
+        text: @tr("You're ready to play");
+        color: Theme.text-primary;
+        font-size: Sizing.font-hero;
+    }
+    // One line for the work going on behind the page, with the header's own
+    // segmented track.
+    status := Rectangle {
+        x: root.card-x;
+        y: title.y + title.height + root.gap;
+        width: root.card-w;
+        height: Math.ceil(status-text.preferred-height / 1px) * 1px;
+        status-text := Text {
+            x: track.visible ? root.pad : Sizing.snap((parent.width - self.width) / 2);
+            width: Math.min(Math.ceil(self.preferred-width / 1px) * 1px,
+                parent.width - 2 * root.pad - (track.visible ? track.width + Sizing.pct-w(2) : 0px));
+            overflow: elide;
+            text: FirstStartView.job == FirstStartJob.games
+                ? @tr("{0} game so far" | "{0} games so far" % FirstStartView.games-number, FirstStartView.games)
+                : FirstStartView.job == FirstStartJob.covers ? @tr("Downloading covers")
+                : @tr("{0} game" | "{0} games" % FirstStartView.games-number, FirstStartView.games);
+            color: Theme.text-label;
+            font-size: Sizing.font-body;
+        }
+        track := ProgressTrack {
+            visible: FirstStartView.job != FirstStartJob.none;
+            x: parent.width - self.width - root.pad;
+            y: Sizing.snap((parent.height - self.height) / 2);
+            active: self.visible;
+            total-known: FirstStartView.total > 0;
+            current-step: FirstStartView.step;
+            total-steps: FirstStartView.total;
+        }
+    }
+
+    GlassCard { x: card.x; y: card.y; width: card.width; height: card.height; radius: Sizing.radius-md; }
+    card := Rectangle {
+        x: root.card-x;
+        y: status.y + status.height + Sizing.pct-h(2);
+        width: root.card-w;
+        height: FirstStartView.rows.length * root.row-h + 2 * root.pad;
+        background: Backdrop.glass ? transparent : Theme.surface-card;
+        border-radius: Sizing.radius-md;
+        border-width: Sizing.card-border-width;
+        border-color: Theme.border-mid;
+        band := Rectangle {
+            x: root.pad;
+            y: root.pad;
+            width: parent.width - 2 * root.pad;
+            height: parent.height - 2 * root.pad;
+            sel := SelectionCursor {
+                radius: Layout.row-radius;
+                press-held: FirstStartView.pressed == FirstStartView.index;
+                target: { x: 0px, y: FirstStartView.index * root.row-h, w: band.width, h: root.row-h,
+                    column: 0, row: FirstStartView.index, scope: "first-start", valid: !root.on-button };
+            }
+            for row[i] in FirstStartView.rows: Rectangle {
+                x: 0;
+                y: i * root.row-h;
+                height: root.row-h;
+                property <bool> lit: !root.on-button && sel.fill-bottom > self.y && sel.fill-top < self.y + self.height;
+                SettingsRowView { entry: row; one-line: Sizing.tier-240; }
+                if lit: SelectionClip {
+                    radius: Layout.row-radius;
+                    row-top: parent.y; row-height: parent.height;
+                    fill-top: sel.fill-top; fill-bottom: sel.fill-bottom;
+                    fill: sel.fill;
+                    SettingsRowView { entry: row; focused: true; flashing: sel.flashing; one-line: Sizing.tier-240; }
+                }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    changed has-hover => { if (self.has-hover) { FirstStartInput.hovered(i); } }
+                    clicked => { FirstStartInput.clicked(i); }
+                }
+            }
+        }
+    }
+    play := CommitButton {
+        slot: FirstStartView.rows.length;
+        size: Sizing.font-title;
+        text: @tr("Start playing");
+        x: Sizing.snap((parent.width - self.width) / 2);
+        y: card.y + card.height + root.gap;
+        width: Math.max(self.natural-width, Sizing.tier-240 ? Sizing.pct-w(50) : Sizing.pct-w(32));
+        height: root.button-h;
+    }
+    hint := CenteredLine {
+        y: play.y + play.height + Sizing.pct-h(2);
+        area: root.width;
+        room: root.card-w;
+        text: Sizing.tier-240 && !root.on-button && FirstStartView.index >= 0
+            ? SettingsLabels.setup-text(FirstStartView.rows[FirstStartView.index])
+            : FirstStartView.job == FirstStartJob.none ? "" : @tr("Games and covers appear as they're found.");
+        color: Theme.text-label;
+        font-size: Sizing.font-body;
+    }
+}
+
+export component FirstStartScreen inherits Rectangle {
+    // The welcome is the whole page, logo and all; the ready page sits under
+    // the header.
+    if FirstStartView.page == FirstStartPage.welcome: WelcomePage {
+        x: 0;
+        y: Sizing.header-top-margin;
+        width: parent.width;
+        height: parent.height - self.y - Sizing.help-bar-height;
+    }
+    if FirstStartView.page == FirstStartPage.ready: ReadyPage {
+        x: 0;
+        y: Sizing.header-bottom;
+        width: parent.width;
+        height: parent.height - self.y - Sizing.help-bar-height;
+    }
+}

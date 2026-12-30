@@ -707,7 +707,10 @@ fn page_cells(
         .iter()
         .skip(hub.grid.current_page() * page_size)
         .take(page_size)
-        .map(|entry| cell_for(ctx, entry, logo_style, bounds, art_size))
+        .map(|entry| GridCell {
+            badge: badge_of(ctx, entry),
+            ..cell_for(ctx, entry, logo_style, bounds, art_size)
+        })
         .collect()
 }
 
@@ -822,6 +825,15 @@ pub fn render(ctx: &Ctx, app: &App) {
     let kiosk_off = crate::kiosk::of(&shared.kiosk).lock == zaparoo_app::kiosk::Lock::Off;
     view.set_catalog_empty(kiosk_off && shared.all_categories.is_empty());
     publish_label(&view, hub.current());
+    view.set_label_badge(hub.current().map_or(0, |entry| badge_of(ctx, entry)));
+}
+
+/// What waits in the place a tile opens: Settings holds what its pages do.
+fn badge_of(ctx: &Ctx, entry: &Entry) -> i32 {
+    match entry.label_key.as_str() {
+        "action:settings" | "setting:pageDeviceSetup" => crate::device_setup::badge(ctx),
+        _ => 0,
+    }
 }
 
 /// The focused tile's caption under the grid, and whether it has Options.
@@ -2010,7 +2022,7 @@ pub(crate) fn open_add_picker(ctx: &Ctx, app: &App) {
             .collect();
         // Every Settings root tile not already pinned.
         available.extend(
-            crate::settings::root_pages()
+            crate::settings::root_pages(ctx)
                 .into_iter()
                 .filter(|page| hub.layout.setting_position(page.id).is_none())
                 .map(|page| ("setting".to_string(), page.id.to_string())),

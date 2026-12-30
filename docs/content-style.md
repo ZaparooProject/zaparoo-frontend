@@ -256,8 +256,9 @@ The setup page (**Set up Zaparoo**) speaks to someone who has not met these
 terms yet, so it has two of its own. **Emulator** is the app a user installs
 from elsewhere, and only that: one app holds several launchers, and what
 starts a game is still a launcher everywhere else. RetroArch's **core** keeps
-RetroArch's name for it there, lower case. **Box art** is what its row
-downloads; the job is Update metadata at every other entry point.
+RetroArch's name for it there, lower case. **Covers** is what its row and
+the panel behind Update metadata fetch, by the name of the source they come
+from.
 
 ## Length budget
 

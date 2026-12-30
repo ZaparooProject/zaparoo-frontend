@@ -96,6 +96,7 @@ pub fn same_cell(left: &crate::GridCell, right: &crate::GridCell) -> bool {
         && left.hidden == right.hidden
         && left.disabled == right.disabled
         && left.favorite == right.favorite
+        && left.badge == right.badge
         && left.tags == right.tags
         && left.top_label == right.top_label
         && left.wordmark == right.wordmark

@@ -244,8 +244,8 @@ renders: `glyphs.rs` maps its fill and keyline to `marker` and
 
 Where the bitmap face is in use (`Sizing.pixel-grid`: CRT, and MiSTer outputs
 under 400 px tall) the small glyphs come from hand-drawn pixel art instead
-(`resources/images/pixel/`): the status icons, the list and tile heart,
-Filter, the scroll and chevron arrows, and the keyboard's Search, Check and
+(`resources/images/pixel/`): the status icons, the setup rows' icons and
+warning mark, the list and tile heart, Filter, the scroll and chevron arrows, and the keyboard's Search, Check and
 Shift glyphs. A vector icon squeezed into 6-9 px turns to grey blur, and
 these are drawn on their own few-pixel grid. `glyph()` passes the pixel-grid
 flag to Rust with every request, and Rust blits the art at the largest whole
@@ -499,6 +499,33 @@ they're stuck on. Reusing an existing screen surface for the reason (rather
 than adding a new overlay) avoids both: it's read, not scanned for, and nothing
 new is drawn on top of the artwork.
 
+### Notification badge
+
+`NotificationBadge` (`tiles.slint`), through `GridCell.badge`, says that
+something new waits for the user in the place a tile opens. It is not a
+state of the item, which is what the rule above keeps off tiles.
+
+- **Only on a tile that opens a place**: a Settings page, or a Hub tile for
+  one. Never on a game, a folder of games or a system, where it would sit on
+  artwork and compete with the heart.
+- **Something new**, since the user last looked. Opening the place clears
+  it, whether or not what is wrong was fixed; the place itself still says
+  so. A problem that went away and came back is new again. A badge that
+  never clears is one nobody reads.
+- **A dot (`-1`) or a count.** A count is of things to do in that place,
+  one per row there, and reads "9+" past nine.
+- **It passes up**: a tile that opens Settings carries what Settings' own
+  tiles do.
+- **In words when focused**: the caption under the grid adds `Labels.badge`
+  after the name, so the badge is never the only cue.
+- **Drawn half off the top right corner**, over the focus ring, with a gap
+  of `bg-deep` cut around it. Inside the tile it covers the glyph. The top
+  left belongs to the heart.
+- `marker` fill with `on-marker` text (4.5:1 on every preset). Never
+  `accent`, which means focus.
+- **On the CRT, always the dot**, as a square of six whole pixels. A count
+  at 240p is a few pixels tall, and the caption gives it.
+
 ### Folder rows, the icon until artwork arrives, a disc token on disc sets
 
 A folder draws the folder icon. When Core reports artwork for it, the art
@@ -656,7 +683,6 @@ Where this applies today:
 |---|---|---|
 | Hub tile (Resume, Update, a category) | no history, no internet, not confirmed by Core | active label suffix |
 | Online toggles, Schedule, Manage backups | no linked account (`needs_online_link`) | Settings hint line |
-| Update media database / Update metadata | the other job is running | Settings hint line |
 | Cloud backup snapshot | made by a newer Zaparoo | the row's detail column |
 
 A launcher picker row that is not ready is not disabled: it stays
@@ -1460,6 +1486,7 @@ into sRGB if needed", see "OKLCh derivation ladder" above.
 | `logo-shadow` / `logo-secondary` / `logo-primary` | `oklch(max(0.26, aL−0.28), 0, ah)` / `oklch(max(0.10, aL−0.16), 0, ah)` / `oklch(min(0.74, aL), 0, ah)` | Resting tinted-artwork ramp |
 | `logo-focus-shadow` / `logo-focus-secondary` / `logo-focus-primary` | `oklch(max(0.32, aL−0.22), aC, ah)` / `accent` / `oklch(min(0.90, aL+0.16), aC×0.72, ah)` | Focused tinted-artwork ramp |
 | `marker` | Fixed ~29° OKLCh hue (rotated ±90° away from `accent`'s hue if within 40°), L fitted for ≥3:1 vs. `surface-card` | Favorite heart, Hidden badge |
+| `on-marker` | Built like `on-accent`, against `marker` (≥4.5:1) | A badge's count |
 | `marker-outline` | `mix(luma(marker) > 0.5 ? dark_pole : light_pole, marker, 0.12)` | Favorite-heart / marker keyline |
 | `error` | `#ff4f91` dark / `#c2185b` light | Failure text |
 
@@ -1907,6 +1934,17 @@ it does in Settings (`SelectionCursor` with each row drawn again inside a
 Manual buttons each their own fill. Back from details opened from Similar
 games returns to that page on the same row. Opening the panel, or coming back to it, scrolls
 straight to the focused row; only the user's moves glide.
+
+### First start
+
+`first_start.slint` is the one screen outside the list-in-a-card pattern: its
+way on is a raised button below the card (`PressableSurface`, title size) and
+has the focus from the first frame, since nothing on the page has to be done
+first. The card's rows are `SettingsRowView`s: what is wrong first, then
+choices, with a switch where Android turns the thing on or off. The job line
+over the card uses the header's `ProgressTrack`, and the header leaves its own
+out there. On the 240p tier the rows keep only their name and control, and the
+line under the button explains the focused one.
 
 ### Back to Options
 

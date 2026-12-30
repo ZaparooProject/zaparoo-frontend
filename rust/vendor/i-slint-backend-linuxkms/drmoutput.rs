@@ -72,6 +72,46 @@ fn render_size((width, height): (u32, u32), limit: Option<u32>) -> (u32, u32) {
     }
 }
 
+/// Zaparoo: open the display device, waiting while another process, such as a game, drives the
+/// display. The first to open it becomes its master. The kernel never lets an unprivileged process
+/// take over on a file it opened while another was master, so each try opens the device again.
+fn open_when_free(
+    device_opener: &DeviceOpener,
+    device: &std::path::Path,
+) -> Result<SharedFd, PlatformError> {
+    let mut waited = false;
+    loop {
+        let drm_device = SharedFd(device_opener(device)?);
+        match drm_device.acquire_master_lock() {
+            Err(e) if display_is_taken(&e) && has_outputs(&drm_device) => {
+                if !waited {
+                    eprintln!("Another process has the display; waiting for it");
+                    waited = true;
+                }
+            }
+            // Any other error comes up again, with more to say, when the outputs are read or a
+            // mode is set.
+            _ => return Ok(drm_device),
+        }
+        drop(drm_device);
+        std::thread::sleep(std::time::Duration::from_millis(250));
+    }
+}
+
+/// Zaparoo: whether the device can show a picture at all. A render node cannot, and refuses a master
+/// with the same error as a display that is taken.
+fn has_outputs(drm_device: &SharedFd) -> bool {
+    drm_device.resource_handles().is_ok_and(|resources| !resources.connectors().is_empty())
+}
+
+/// Zaparoo: whether becoming master failed because another process is it.
+fn display_is_taken(error: &std::io::Error) -> bool {
+    matches!(
+        error.kind(),
+        std::io::ErrorKind::PermissionDenied | std::io::ErrorKind::ResourceBusy
+    )
+}
+
 pub struct DrmOutput {
     pub drm_device: SharedFd,
     pub connector: drm::control::connector::Info,
@@ -103,7 +143,7 @@ impl DrmOutput {
         device_opener: &DeviceOpener,
         device: &std::path::Path,
     ) -> Result<Self, PlatformError> {
-        let drm_device = SharedFd(device_opener(device)?);
+        let drm_device = open_when_free(device_opener, device)?;
 
         let resources = drm_device
             .resource_handles()
