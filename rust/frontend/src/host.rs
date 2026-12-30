@@ -16,6 +16,7 @@ pub use zaparoo_core::platform_paths::HostPaths;
 pub use zaparoo_core::transport::Transport;
 
 pub use crate::log_upload::{LogUploader, UploadRequest};
+pub use crate::sounds::SoundPlayer;
 
 use crate::router::Ctx;
 use crate::App;
@@ -27,6 +28,9 @@ pub struct Options {
     pub core_transport: Option<Transport>,
     /// Posts the support bundle; `None` hides Settings > Upload log file.
     pub log_upload: Option<LogUploader>,
+    /// Plays the menu sounds; `None` hides Settings > Appearance > Menu
+    /// sounds.
+    pub sounds: Option<SoundPlayer>,
     /// This start is a fresh one (the device just powered on, not a
     /// relaunch of the frontend): Settings > Profiles > Choose profile at
     /// startup may open on the profile picker.

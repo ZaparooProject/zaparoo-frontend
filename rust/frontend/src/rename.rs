@@ -386,6 +386,7 @@ fn create_deck(ctx: &Ctx, app: &App, new_deck: &NewDeck, name: String) {
             .map(|game| DeckItemInput::game(&game.system, &game.path))
             .collect(),
     };
+    let adding = game.is_some();
     let store = ctx.store.clone();
     let ctx2 = ctx.clone();
     let weak = app.as_weak();
@@ -397,6 +398,8 @@ fn create_deck(ctx: &Ctx, app: &App, new_deck: &NewDeck, name: String) {
             if let Err(e) = result {
                 tracing::warn!("deck create failed for {name}: {}", e.message);
                 crate::router::report_action_error(&ctx2, &app, "deck_create", &name);
+            } else if adding {
+                ctx2.sounds.play(zaparoo_app::sounds::Sound::Success);
             }
         });
     });

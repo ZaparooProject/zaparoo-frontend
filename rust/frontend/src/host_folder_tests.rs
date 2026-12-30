@@ -116,6 +116,7 @@ fn rig() -> Rig {
         crt_enabled: false,
         is_mister: false,
         log_uploader: None,
+        sounds: crate::sounds::Sounds::none(),
         framebuffer_size: (320, 180),
     });
     crate::bind_media_status(&ctx, &app, &ctx.store.clone());

@@ -288,6 +288,9 @@ fn toggle(
                     return;
                 }
             };
+            if adding {
+                ctx2.sounds.play(zaparoo_app::sounds::Sound::Success);
+            }
             if current {
                 // The updated deck names the game's real item ids, so the
                 // row is right even when the refresh below fails.

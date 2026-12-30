@@ -276,6 +276,9 @@ pub struct Inputs {
     /// Something can post the log bundle: curl when standalone, or the
     /// embedding host's own uploader.
     pub log_upload: bool,
+    /// Something can play the menu sounds: always when standalone, and with
+    /// an embedding host only when it offers to.
+    pub menu_sounds: bool,
     /// Core has a global launcher preference to edit (v2.21.0 and later).
     pub launcher_preference: bool,
     /// The frontend runs on a `MiSTer` and can set up `MiSTer_RA` there.
@@ -828,6 +831,11 @@ fn appearance_rows(inputs: &Inputs) -> Vec<Row> {
         field("showMenuRow"),
         field("showHelpBar"),
         field("reduceMotion"),
+    ]);
+    if inputs.menu_sounds {
+        rows.push(field("menuSounds"));
+    }
+    rows.extend([
         field("screensaver"),
         Row::Header("background"),
         field("backgroundSource"),
@@ -1039,6 +1047,7 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "detailPaneSide" => DETAIL_PANE_SIDES,
         "systemLogoStyle" => SYSTEM_LOGO_STYLES,
         "colorIntensity" => COLOR_INTENSITIES,
+        "menuSounds" => crate::sounds::LEVELS,
         "buttonLayout" => BUTTON_LAYOUTS,
         "mediaImageType" => MEDIA_IMAGE_TYPES,
         "crtVideoStandard" => CRT_VIDEO_STANDARDS,
@@ -2460,6 +2469,13 @@ mod tests {
         assert_eq!(plain[at + 2], "showMenuRow");
         let motion = plain.iter().position(|id| *id == "reduceMotion").unwrap();
         assert_eq!(plain[motion + 1], "screensaver");
+        let sounding = ids(&Inputs {
+            menu_sounds: true,
+            ..Inputs::default()
+        });
+        assert_eq!(sounding[motion + 1], "menuSounds");
+        assert_eq!(sounding[motion + 2], "screensaver");
+        assert_eq!(control("menuSounds"), Control::Picker);
         assert!(!plain.contains(&"headerLogoImage"));
         let custom = ids(&Inputs {
             header_logo_custom: true,

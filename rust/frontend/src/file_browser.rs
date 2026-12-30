@@ -34,6 +34,7 @@ use crate::customization::Art;
 use crate::media_cache::{MediaCache, MediaKey};
 use crate::page_motion::PageMotion;
 use crate::router::{lock, Ctx, Shared};
+use crate::sounds::paging;
 use crate::{App, ContentState, FileBrowserInput, FileBrowserView, GridCell};
 
 /// What a pick is for. A new caller adds a variant here, not a browser.
@@ -2375,8 +2376,8 @@ pub fn bind(ctx: &Ctx, app: &App) {
             handle_action(&ctx, &app, action);
         }
     };
-    input.on_wheel(page(ctx.clone(), app.as_weak()));
-    input.on_page_requested(page(ctx.clone(), app.as_weak()));
+    input.on_wheel(paging(ctx, app, page(ctx.clone(), app.as_weak())));
+    input.on_page_requested(paging(ctx, app, page(ctx.clone(), app.as_weak())));
 }
 
 #[cfg(test)]

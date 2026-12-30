@@ -667,7 +667,9 @@ fn hold_back(ctx: &Ctx, app: &App, key: &str) {
                 crate::router::handle_action(&ctx, &app, actions::CANCEL);
                 return;
             }
-            crate::router::go_home(&ctx, &app);
+            crate::sounds::during(&ctx, &app, Some(zaparoo_app::sounds::Press::Back), || {
+                crate::router::go_home(&ctx, &app);
+            });
         },
     );
 }
@@ -738,6 +740,17 @@ pub(crate) fn dispatching_repeat(ctx: &Ctx) -> bool {
 pub(crate) fn repeat_held_ms(ctx: &Ctx) -> u64 {
     let shared = lock(&ctx.shared);
     if shared.input.dispatching_repeat {
+        shared.input.hold.held_ms(shared.input.now_ms())
+    } else {
+        0
+    }
+}
+
+/// The same, over a menu too: `repeat_held_ms` leaves those out, since a
+/// menu never scrolls fast.
+pub(crate) fn any_repeat_held_ms(ctx: &Ctx) -> u64 {
+    let shared = lock(&ctx.shared);
+    if shared.input.dispatching_repeat || shared.input.dispatching_modal_repeat {
         shared.input.hold.held_ms(shared.input.now_ms())
     } else {
         0

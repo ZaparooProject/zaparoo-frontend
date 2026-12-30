@@ -59,6 +59,10 @@ pub struct Config {
     /// priority over the bundled `Names_MiSTer` localized data and the Core
     /// catalog name. Empty when the table is absent.
     pub system_names: HashMap<String, String>,
+    /// The user's own menu sounds, from the `[custom.sounds]` table: a sound's
+    /// key to a file name, a full path or `none`. What each value means is
+    /// `zaparoo_app::sounds::Source`'s to say.
+    pub sounds: HashMap<String, String>,
     /// Preferred artwork per system or folder, from the `[artwork]` table:
     /// a system id, or a system id, a slash and Core's launcher-relative
     /// folder path, mapped to an image type. Values that are not strings
@@ -197,6 +201,7 @@ pub struct SettingsConfig {
     pub button_layout: Option<String>,
     pub mouse_enabled: Option<bool>,
     pub reduce_motion: Option<bool>,
+    pub menu_sounds: Option<String>,
     pub choose_profile_at_startup: Option<bool>,
     pub show_menu_row: Option<bool>,
     pub show_help_bar: Option<bool>,
@@ -270,6 +275,7 @@ pub struct SettingsMirror<'a> {
     pub button_layout: &'a str,
     pub mouse_enabled: bool,
     pub reduce_motion: bool,
+    pub menu_sounds: &'a str,
     pub choose_profile_at_startup: bool,
     pub show_menu_row: bool,
     pub show_help_bar: bool,
@@ -335,6 +341,7 @@ impl Default for Config {
             notice: NoticeConfig::default(),
             custom_dir: None,
             system_names: HashMap::new(),
+            sounds: HashMap::new(),
             artwork: HashMap::new(),
             themes: Vec::new(),
             theme_skips: Vec::new(),
@@ -471,6 +478,7 @@ struct RawSettings {
     button_layout: Option<String>,
     mouse_enabled: Option<bool>,
     reduce_motion: Option<bool>,
+    menu_sounds: Option<String>,
     choose_profile_at_startup: Option<bool>,
     show_menu_row: Option<bool>,
     show_help_bar: Option<bool>,
@@ -527,6 +535,17 @@ struct RawCustom {
     dir: Option<String>,
     #[serde(default)]
     system_names: HashMap<String, String>,
+    #[serde(default)]
+    sounds: HashMap<String, String>,
+}
+
+/// A table's entries with both sides trimmed, without the blank ones.
+fn trimmed(table: HashMap<String, String>) -> HashMap<String, String> {
+    table
+        .into_iter()
+        .map(|(k, v)| (k.trim().to_string(), v.trim().to_string()))
+        .filter(|(k, v)| !k.is_empty() && !v.is_empty())
+        .collect()
 }
 
 /// Parse everything the frontend reads from the file, so one fault covers
@@ -614,15 +633,9 @@ pub fn load_config(path: &Path) -> Config {
         .dir
         .map(|value| value.trim().to_string())
         .filter(|s| !s.is_empty());
-    // Trim keys and values; drop entries that are empty on either side so a
-    // stray `"" = "x"` line can't shadow a real system or render blank.
-    cfg.system_names = raw
-        .custom
-        .system_names
-        .into_iter()
-        .map(|(k, v)| (k.trim().to_string(), v.trim().to_string()))
-        .filter(|(k, v)| !k.is_empty() && !v.is_empty())
-        .collect();
+    // A stray `"" = "x"` line must not shadow a real system or render blank.
+    cfg.system_names = trimmed(raw.custom.system_names);
+    cfg.sounds = trimmed(raw.custom.sounds);
     cfg.artwork = raw
         .artwork
         .into_iter()
@@ -668,6 +681,7 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         button_layout: trim_opt(raw.button_layout),
         mouse_enabled: raw.mouse_enabled,
         reduce_motion: raw.reduce_motion,
+        menu_sounds: trim_opt(raw.menu_sounds),
         choose_profile_at_startup: raw.choose_profile_at_startup,
         show_menu_row: raw.show_menu_row,
         show_help_bar: raw.show_help_bar,
@@ -963,6 +977,7 @@ pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(
     set_str(settings, "button_layout", mirror.button_layout.trim());
     set_bool(settings, "mouse_enabled", mirror.mouse_enabled);
     set_bool(settings, "reduce_motion", mirror.reduce_motion);
+    set_str(settings, "menu_sounds", mirror.menu_sounds.trim());
     set_bool(
         settings,
         "choose_profile_at_startup",
@@ -1296,6 +1311,7 @@ mod tests {
             button_layout: "a",
             mouse_enabled: true,
             reduce_motion: false,
+            menu_sounds: "quiet",
             choose_profile_at_startup: false,
             show_menu_row: true,
             show_help_bar: true,
@@ -1501,6 +1517,20 @@ mod tests {
         assert!(text.contains("# mine"));
         assert!(!text.contains("NES"));
         save_artwork_choice(&path, "GB", None).expect("clear absent");
+    }
+
+    #[test]
+    fn sounds_table_sits_beside_the_other_custom_keys() {
+        let f = write_tmp(
+            "[custom]\ndir = \"/mnt/art\"\n\n[custom.system_names]\nSNES = \"Super Nintendo\"\n\n\
+             [custom.sounds]\nmove = \" tick.wav \"\nback = \"none\"\nerror = \"\"\n",
+        );
+        let cfg = load_config(f.path());
+        assert_eq!(cfg.custom_dir.as_deref(), Some("/mnt/art"));
+        assert_eq!(cfg.system_names.len(), 1);
+        assert_eq!(cfg.sounds.len(), 2, "a blank value is no value");
+        assert_eq!(cfg.sounds.get("move").map(String::as_str), Some("tick.wav"));
+        assert_eq!(cfg.sounds.get("back").map(String::as_str), Some("none"));
     }
 
     #[test]
@@ -1938,6 +1968,7 @@ mod tests {
             button_layout: "b",
             mouse_enabled: false,
             reduce_motion: true,
+            menu_sounds: "quiet",
             choose_profile_at_startup: false,
             show_menu_row: false,
             show_help_bar: false,
@@ -2009,6 +2040,7 @@ mod tests {
             Some("/media/fat/logo.png")
         );
         assert_eq!(cfg.settings.reduce_motion, Some(true));
+        assert_eq!(cfg.settings.menu_sounds.as_deref(), Some("quiet"));
         assert_eq!(cfg.settings.screensaver_timeout.as_deref(), Some("300"));
         assert_eq!(cfg.settings.screensaver_style.as_deref(), Some("pipes"));
         assert_eq!(cfg.settings.screensaver_bouncing.as_deref(), Some("clock"));
@@ -2055,6 +2087,7 @@ mod tests {
                 button_layout: "a",
                 mouse_enabled: true,
                 reduce_motion: false,
+                menu_sounds: "quiet",
                 choose_profile_at_startup: false,
                 show_menu_row: true,
                 show_help_bar: true,
@@ -2134,6 +2167,7 @@ mod tests {
             button_layout: "c",
             mouse_enabled: false,
             reduce_motion: false,
+            menu_sounds: "quiet",
             choose_profile_at_startup: false,
             show_menu_row: true,
             show_help_bar: true,

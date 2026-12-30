@@ -51,6 +51,7 @@ desktop = [
     # set its properties on (src/gamescope.rs).
     "slint/raw-window-handle-06",
     "gamepad",
+    "native-audio",
     "dep:raw-window-handle",
 ]
 # Appliance build for Linux boards with a GPU and no desktop (Zaparoo OS):
@@ -64,6 +65,7 @@ kms = [
     "slint/backend-linuxkms-libinput",
     "slint/renderer-femtovg",
     "gamepad",
+    "native-audio",
     "dep:i-slint-backend-linuxkms",
     # For `fontconfig-dlopen`: every face ships in the binary, so the image
     # does not have to carry libfontconfig.
@@ -71,6 +73,9 @@ kms = [
 ]
 # The gilrs pad reader, for builds where no other process reports pads.
 gamepad = ["dep:gilrs"]
+# The computer's own audio output, for the menu sounds. The MiSTer build
+# writes to its audio queue instead, and a host plays them itself.
+native-audio = ["dep:cpal"]
 # The MiSTer build uses Slint's `std` software renderer so text goes
 # through the runtime font stack (fontique + swash + parley): that is
 # the path with OpenType shaping and bidi, which the Arabic, Hebrew,
@@ -139,6 +144,9 @@ libc = { version = "0.2", optional = true }
 # Already in the kms graph through `slint`; named here for the display handover.
 i-slint-backend-linuxkms = { version = "=1.18.0", optional = true, default-features = false }
 gilrs = { version = "0.11", optional = true }
+# Menu sounds on desktop and kms builds. ALSA only: it reaches every sound
+# server on Linux, and libasound is there wherever sound is.
+cpal = { version = "0.18.2", optional = true }
 # Same version Slint 1.18 and winit resolve; adds no crate to the lock.
 raw-window-handle = { version = "0.6", optional = true }
 # Same version Slint 1.18 resolves; only here to turn on `fontconfig-dlopen`

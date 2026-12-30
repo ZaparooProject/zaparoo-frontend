@@ -15,6 +15,7 @@ use zaparoo_app::layouts::{self, ThemeId, View};
 use zaparoo_app::paged_grid::{self, Insets};
 use zaparoo_app::screensaver::{self, Artwork, Bouncing, Games, Style};
 use zaparoo_app::settings::{self as rules, Control, Row};
+use zaparoo_app::sounds::Level;
 use zaparoo_core::input_actions::actions;
 use zaparoo_core::persist;
 
@@ -154,6 +155,7 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
         rotated,
         debug_build: cfg!(debug_assertions),
         log_upload: ctx.log_uploader.is_some(),
+        menu_sounds: ctx.sounds.available(),
         ..rules::Inputs::default()
     };
     {
@@ -184,6 +186,7 @@ fn current_value(ctx: &Ctx, id: &str) -> String {
         "systemLogoStyle" => s.system_logo_style.clone(),
         "colorScheme" => s.color_scheme.clone(),
         "colorIntensity" => s.color_intensity.clone(),
+        "menuSounds" => Level::parse(&s.menu_sounds).token().to_string(),
         "mediaImageType" => s.media_image_type.clone(),
         "listLeftRight" => s.list_left_right.clone(),
         "detailPaneSide" => s.detail_pane_side.clone(),
@@ -1763,6 +1766,7 @@ pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
             "systemLogoStyle" => s.system_logo_style = value.to_string(),
             "colorScheme" => s.color_scheme = value.to_string(),
             "colorIntensity" => s.color_intensity = value.to_string(),
+            "menuSounds" => s.menu_sounds = value.to_string(),
             "mediaImageType" => s.media_image_type = value.to_string(),
             "listLeftRight" => s.list_left_right = value.to_string(),
             "detailPaneSide" => s.detail_pane_side = value.to_string(),
@@ -1844,6 +1848,8 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
             crate::router::reproject_hub(ctx, app);
             crate::games::reproject(ctx, app);
         }
+        // Heard at once, so the level can be judged without leaving.
+        "menuSounds" => ctx.sounds.set_level(Level::parse(value)),
         "screensaverTimeout" => crate::router::reset_idle(ctx, app),
         // The Bouncing, Games and Artwork rows come and go with the style,
         // and Games with what bounces.
@@ -1909,6 +1915,7 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
         button_layout: &s.button_layout,
         mouse_enabled: s.mouse_enabled,
         reduce_motion: s.reduce_motion,
+        menu_sounds: &s.menu_sounds,
         choose_profile_at_startup: s.choose_profile_at_startup,
         show_menu_row: s.show_menu_row,
         show_help_bar: s.show_help_bar,

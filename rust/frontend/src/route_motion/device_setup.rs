@@ -28,7 +28,11 @@ impl Platform for LoopPlatform {
 }
 
 /// Real time and the stepped clock together, until `done` or `ms` is over.
-fn pump(window: &Rc<MinimalSoftwareWindow>, ms: u64, mut done: impl FnMut() -> bool) -> bool {
+pub(super) fn pump(
+    window: &Rc<MinimalSoftwareWindow>,
+    ms: u64,
+    mut done: impl FnMut() -> bool,
+) -> bool {
     let end = std::time::Instant::now() + Duration::from_millis(ms);
     loop {
         run_events();
@@ -43,16 +47,16 @@ fn pump(window: &Rc<MinimalSoftwareWindow>, ms: u64, mut done: impl FnMut() -> b
     }
 }
 
-struct Rig {
-    app: App,
-    window: Rc<MinimalSoftwareWindow>,
-    ctx: crate::router::Ctx,
+pub(super) struct Rig {
+    pub(super) app: App,
+    pub(super) window: Rc<MinimalSoftwareWindow>,
+    pub(super) ctx: crate::router::Ctx,
     _runtimes: (tokio::runtime::Runtime, tokio::runtime::Runtime),
 }
 
 /// The app with a folder-owning host, bound to Core at `port` as it is at
 /// a real start.
-fn rig(port: u16, folders: Vec<zaparoo_app::device_setup::Folder>) -> Rig {
+pub(super) fn rig(port: u16, folders: Vec<zaparoo_app::device_setup::Folder>) -> Rig {
     rig_after(port, folders, |_| {})
 }
 
@@ -121,7 +125,7 @@ impl Rig {
     }
 }
 
-fn listener() -> (TcpListener, u16) {
+pub(super) fn listener() -> (TcpListener, u16) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     (listener, port)

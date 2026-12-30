@@ -4531,6 +4531,7 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         ra_logged_in: ra && !ra_setup,
         ra_installed: ra && !ra_setup,
         ra_conflict: ra && !ra_setup,
+        menu_sounds: true,
         background_active: appearance,
         background_custom: appearance,
         controllers_listed: controls || controllers_page,

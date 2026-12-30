@@ -138,6 +138,7 @@ pub fn bind(ctx: &Arc<Ctx>, app: &App) {
     let _ = SESSION.set(UpdateSession::new(ctx.handle.clone(), sink));
 
     let weak = app.as_weak();
+    let tap_ctx = ctx.clone();
     view.on_tap_button(move |index| {
         let Some(app) = weak.upgrade() else {
             return;
@@ -156,18 +157,31 @@ pub fn bind(ctx: &Arc<Ctx>, app: &App) {
         let Some(target) = crate::press_feedback::current(&app) else {
             return;
         };
+        tap_ctx.sounds.play(zaparoo_app::sounds::Sound::Select);
         crate::press_feedback::dispatch(&app, &target, move |_| {
             if let (Some(session), Ok(index)) = (SESSION.get(), usize::try_from(index)) {
                 session.input(api::Input::TapButton(index));
             }
         });
     });
-    view.on_tap_row(|index| {
+    let expect = {
+        let ctx = ctx.clone();
+        let weak = app.as_weak();
+        move || {
+            if let Some(app) = weak.upgrade() {
+                crate::sounds::expect(&ctx, &app, zaparoo_app::sounds::Press::Move);
+            }
+        }
+    };
+    let tapped = expect.clone();
+    view.on_tap_row(move |index| {
+        tapped();
         if let (Some(session), Ok(index)) = (SESSION.get(), usize::try_from(index)) {
             session.input(api::Input::TapRow(index));
         }
     });
-    view.on_tap_filter(|filter| {
+    view.on_tap_filter(move |filter| {
+        expect();
         if let Some(session) = SESSION.get() {
             session.input(api::Input::TapFilter(filter.into()));
         }
@@ -233,6 +247,7 @@ fn apply(ctx: &Arc<Ctx>, app: &App, event: api::Event) {
         api::Event::Rows(delta) => apply_rows(&delta),
         api::Event::Effect(effect) => run_effect(ctx, app, effect),
     }
+    crate::sounds::settle(ctx, app);
 }
 
 fn apply_rows(delta: &api::RowsDelta) {
