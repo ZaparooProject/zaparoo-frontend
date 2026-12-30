@@ -259,14 +259,20 @@ art there too.
 The header shows each controller's battery as a gamepad with its charge
 inside (`status/ControllerEmpty`, `Low`, `Half`, `Full`, on the same steps
 as the header's own battery glyph), before the battery reading, in Core's
-order, four at most (`zaparoo_app::controllers::header_pads`). A wired pad,
+order, four at most (`zaparoo_app::controllers::header_pads`), where a pad
+running low is never the one left out. A wired pad,
 or one whose charge Core cannot read, gets none. A charging pad has the
 charging bolt tucked against it, and a pad that is low or empty with
 nothing charging it is drawn in the error color. No percentage goes with
 them; the percentages live on the Controllers page's cards. The compact
-header (240p and the CRT profile) has no room for that row: it shows one
-`status/ControllerLow` glyph, only while some controller is running flat,
-as a warning rather than a reading.
+header (240p and the CRT profile) has no room for both sets, so the
+controller glyphs take turns with the status icons, a hard cut every
+`Motion.header-cycle-ms`, while some controller has a battery to show.
+The icons keep the wider set's room throughout, so the title, the profile
+and the clock never move. Its status icons also hold one
+`status/ControllerLow` glyph while some controller is running flat, so
+the warning shows on both turns. Under Reduce motion the status icons
+stay.
 
 The Controllers page (`ui/controllers.slint`) is laid out to stay still.
 Every figure comes from `zaparoo_app::controllers::page_layout` and is

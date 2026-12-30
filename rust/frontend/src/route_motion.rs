@@ -16638,4 +16638,147 @@ fn a_lock_under_a_core_question_closes_the_panel_after_it() {
     assert!(!overlays.get_online_open());
 }
 
+/// Where two frames differ, as `(left, top, right, bottom)`, inclusive.
+fn changed_box(
+    before: &[Rgb565Pixel],
+    after: &[Rgb565Pixel],
+) -> Option<(usize, usize, usize, usize)> {
+    before
+        .iter()
+        .zip(after)
+        .enumerate()
+        .filter(|(_, (old, new))| old != new)
+        .map(|(i, _)| (i % W as usize, i / W as usize))
+        .fold(None, |found, (x, y)| {
+            let (left, top, right, bottom) = found.unwrap_or((x, y, x, y));
+            Some((left.min(x), top.min(y), right.max(x), bottom.max(y)))
+        })
+}
+
+/// Draw what is due and nothing more, and say what was repainted, as
+/// `(left, top, right, bottom)`, inclusive. Needs a reused buffer.
+fn repainted_box(window: &Rc<MinimalSoftwareWindow>) -> Option<(usize, usize, usize, usize)> {
+    PIXELS.with(|pixels| {
+        let mut buf = pixels.borrow_mut();
+        let mut region = None;
+        window.draw_if_needed(|renderer| {
+            region = Some(renderer.render(&mut buf, W as usize));
+        });
+        region.map(|region| {
+            let origin = region.bounding_box_origin();
+            let size = region.bounding_box_size();
+            let (left, top) = (origin.x.max(0) as usize, origin.y.max(0) as usize);
+            (
+                left,
+                top,
+                left + (size.width as usize).max(1) - 1,
+                top + (size.height as usize).max(1) - 1,
+            )
+        })
+    })
+}
+
+/// The compact header takes turns between its status icons and the
+/// controller batteries, inside the icons' own room: the title, the profile
+/// and the clock around them never move.
+#[test]
+fn the_compact_header_alternates_status_icons_and_controller_batteries() {
+    REUSE_BUFFER.with(|mode| mode.set(true));
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    app.global::<crate::GlyphSource>()
+        .on_raster(|key, px, tint, pixel_grid| {
+            crate::glyphs::render(key.as_str(), px.round().max(0.0) as u32, tint, pixel_grid)
+                .unwrap_or_default()
+        });
+    app.global::<crate::Theme>().set_crt(true);
+    app.global::<Sizing>().set_crt(true);
+    crate::sizing::apply_scene(
+        &app,
+        crate::sizing::Scene::of(&app, f64::from(W), f64::from(H), true),
+    );
+    let pads = |count: usize| {
+        ModelRc::new(VecModel::from(vec![
+            crate::HeaderPad {
+                fill: crate::PadFill::Full,
+                charging: false,
+                low: false,
+                marks_before: 0,
+            };
+            count
+        ]))
+    };
+    let shell = app.global::<Shell>();
+    shell.set_active_screen(Screen::Recents);
+    shell.set_header_clock(true);
+    shell.set_clock_text("10:32".into());
+    shell.set_profile_name("Sam".into());
+    shell.set_status_icons_enabled(true);
+    shell.set_status_keys(ModelRc::new(VecModel::from(vec![
+        "WiFi".into(),
+        "Bluetooth".into(),
+    ])));
+
+    // No controller with a battery: nothing to take turns with.
+    settle(&window);
+    let idle = pixels(&window);
+    advance(3100);
+    assert!(!shell.get_header_pads_shown());
+    assert_eq!(changed_box(&idle, &pixels(&window)), None);
+
+    shell.set_controller_batteries(pads(4));
+    settle(&window);
+    assert!(!shell.get_header_pads_shown(), "the status icons go first");
+    let status = pixels(&window);
+    advance(3000);
+    assert!(shell.get_header_pads_shown());
+    let repainted = repainted_box(&window);
+    let batteries = pixels(&window);
+    // The clock is five 6 px characters, in from the edge by the CRT's 6 px
+    // safe area and the header's 2 px margin; four controllers take a 16 px
+    // glyph and a 3 px gap each.
+    let clock_left = W as usize - 6 - 2 - 5 * 6;
+    let icons_left = clock_left - 4 * (16 + 3);
+    // The 8 px status row starts at 22, and that glyph's square is centered
+    // on it.
+    let icons_bottom = 22 + 8 + (16 - 8) / 2;
+    let whole = (0, 0, W as usize, H as usize);
+    for (what, (left, _, right, bottom)) in [
+        ("changes", changed_box(&status, &batteries).unwrap_or(whole)),
+        ("is repainted", repainted.unwrap_or(whole)),
+    ] {
+        assert!(right < clock_left, "the clock {what}: {right}");
+        assert!(left >= icons_left, "left of the icons {what}: {left}");
+        assert!(bottom < icons_bottom, "below the icons {what}: {bottom}");
+    }
+    advance(3000);
+    assert!(!shell.get_header_pads_shown());
+    assert_eq!(changed_box(&status, &pixels(&window)), None);
+
+    // Held while nobody can see it, and off under Reduce motion.
+    shell.set_saver_armed(true);
+    settle(&window);
+    advance(3100);
+    assert!(!shell.get_header_pads_shown());
+    shell.set_saver_armed(false);
+    settle(&window);
+    advance(3000);
+    assert!(shell.get_header_pads_shown());
+    shell.set_reduce_motion(true);
+    settle(&window);
+    advance(3100);
+    assert!(!shell.get_header_pads_shown());
+    assert_eq!(changed_box(&idle, &pixels(&window)), None);
+    shell.set_reduce_motion(false);
+    settle(&window);
+    advance(3000);
+    assert!(shell.get_header_pads_shown());
+
+    // The last controller goes away on its turn.
+    shell.set_controller_batteries(pads(0));
+    settle(&window);
+    assert!(!shell.get_header_pads_shown());
+    assert_eq!(changed_box(&idle, &pixels(&window)), None);
+}
+
 mod device_setup;
