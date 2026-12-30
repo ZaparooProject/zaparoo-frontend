@@ -156,6 +156,14 @@ impl HubItem {
         }
     }
 
+    /// An empty cell.
+    fn blank() -> Self {
+        Self {
+            kind_raw: HubItemKind::Blank.as_str().to_string(),
+            ..Self::default()
+        }
+    }
+
     fn action(id: &str) -> Self {
         Self {
             kind_raw: HubItemKind::Action.as_str().to_string(),
@@ -334,43 +342,46 @@ impl HubLayout {
             .collect()
     }
 
-    /// Board-model move: swap the `from`-th visible item with whatever
-    /// occupies the `to`-th visible position — a tile, or a `blank`. Always
-    /// exactly two cells change; nothing else in the layout ever shifts, so
-    /// a gap the user deliberately left stays exactly where they left it.
-    /// `to` past the current visible end pads with fresh `blank` entries
-    /// until it exists (pushing onto a brand-new page mid-move), so the
-    /// only rejected input is an out-of-range `from` or `from == to`.
-    pub fn place_visible_item(&mut self, from: usize, to: usize) -> bool {
-        let indices = self.visible_indices();
+    /// Move the `from`-th visible item to the `to`-th visible position. A
+    /// tile already there makes room: it and the tiles after it shift one
+    /// cell toward `from`, up to the first `blank`. That gap absorbs the
+    /// shift, so nothing past it moves; with no gap on the way, the cell
+    /// `from` vacated is the one that fills. Landing on a `blank` shifts
+    /// nothing. `to` past the current visible end pads with fresh `blank`
+    /// entries until it exists (carrying a tile onto a brand-new page), so
+    /// the only rejected input is an out-of-range `from` or `from == to`.
+    pub fn insert_visible_item(&mut self, from: usize, to: usize) -> bool {
+        let mut indices = self.visible_indices();
         if from >= indices.len() || from == to {
             return false;
         }
-        while self.visible_indices().len() <= to {
-            self.items.push(HubItem {
-                kind_raw: HubItemKind::Blank.as_str().to_string(),
-                ..HubItem::default()
-            });
+        while indices.len() <= to {
+            indices.push(self.items.len());
+            self.items.push(HubItem::blank());
         }
-        let indices = self.visible_indices();
-        self.items.swap(indices[from], indices[to]);
-        true
+        let mut carried = std::mem::replace(&mut self.items[indices[from]], HubItem::blank());
+        let mut cell = to;
+        loop {
+            std::mem::swap(&mut carried, &mut self.items[indices[cell]]);
+            // Ends at `from` at the latest, which is a blank by now.
+            if cell == from || carried.kind() == HubItemKind::Blank {
+                return true;
+            }
+            cell = if to > from { cell - 1 } else { cell + 1 };
+        }
     }
 
     /// Origin-anchored placement for a Move session. Rebuilds `self` from
-    /// `base` — the layout exactly as it stood when the move was armed —
-    /// then places the item at `base`'s `origin`-th visible position onto
-    /// the `to`-th visible position. Unlike `place_visible_item`, repeated
-    /// calls with the same `base`/`origin` and a changing `to` are NOT
-    /// chained: every call starts over from `base`, so at most one other
-    /// tile is ever displaced from where `base` had it — the one currently
-    /// occupying `to` — and any tile a previous call displaced snaps back
-    /// home. This is what makes a Move session read as "carrying one tile
-    /// around a static board" instead of dragging a trail of swaps behind
-    /// it. `origin == to` is a legal no-op that still returns `true` — a
-    /// held tile landing back on its own cell is a full restore, not a
-    /// rejected move (contrast `place_visible_item`, which rejects
-    /// `from == to`). Only an out-of-range `origin` (against `base`) fails.
+    /// `base` (the layout exactly as it stood when the move was armed),
+    /// then inserts the item at `base`'s `origin`-th visible position at
+    /// the `to`-th. Calls with the same `base`/`origin` and a changing `to`
+    /// are NOT chained: every call starts over from `base`, so the result
+    /// depends only on where the held tile is now, never on the path it
+    /// took, and a gap it was carried across is not used up on the way.
+    /// `origin == to` is a legal no-op that still returns `true`: a held
+    /// tile landing back on its own cell is a full restore, not a rejected
+    /// move (contrast `insert_visible_item`, which rejects `from == to`).
+    /// Only an out-of-range `origin` (against `base`) fails.
     pub fn reseat_held_item(&mut self, base: &Self, origin: usize, to: usize) -> bool {
         if origin >= base.visible_indices().len() {
             return false;
@@ -379,7 +390,7 @@ impl HubLayout {
         if origin == to {
             return true;
         }
-        self.place_visible_item(origin, to)
+        self.insert_visible_item(origin, to)
     }
 
     /// Drop trailing `blank` entries — ones after the last non-blank item.
@@ -407,10 +418,7 @@ impl HubLayout {
         let Some(&real) = indices.get(index) else {
             return false;
         };
-        self.items[real] = HubItem {
-            kind_raw: HubItemKind::Blank.as_str().to_string(),
-            ..HubItem::default()
-        };
+        self.items[real] = HubItem::blank();
         self.trim_trailing_blanks();
         true
     }
@@ -484,10 +492,7 @@ impl HubLayout {
     pub fn add_item(&mut self, kind: &str, id: &str, target: usize) -> bool {
         let is_blank_entry = kind == "blank";
         let entry = if is_blank_entry {
-            HubItem {
-                kind_raw: HubItemKind::Blank.as_str().to_string(),
-                ..HubItem::default()
-            }
+            HubItem::blank()
         } else {
             let key = format!("{kind}:{id}");
             let offered = kind == "action" && OFFERED_ACTIONS.contains(&id);
@@ -1388,37 +1393,107 @@ type = "blank"
         assert!(!layout.items.iter().any(|i| i.id == "Arcade"));
     }
 
-    #[test]
-    fn place_visible_item_swaps_the_two_cells_only() {
-        let mut layout = HubLayout::default();
-        layout.reconcile(&["A".to_string(), "B".to_string(), "C".to_string()], &[]);
-        // resume, A, B, C, favorites, recents, update, settings
-        assert!(layout.place_visible_item(1, 3));
-        let ids: Vec<&str> = layout.items.iter().map(|i| i.id.as_str()).collect();
-        // A and C trade places; nothing else moves.
-        assert_eq!(
-            ids,
-            vec![
-                "resume",
-                "C",
-                "B",
-                "A",
-                "favorites",
-                "liked",
-                "playlater",
-                "decks",
-                "recents",
-                "topplayed",
-                "recommended",
-                "search",
-                "update",
-                "settings"
-            ]
-        );
+    /// One action tile per letter; `_` is a blank.
+    fn board(cells: &str) -> HubLayout {
+        HubLayout {
+            items: cells
+                .chars()
+                .map(|cell| match cell {
+                    '_' => HubItem::blank(),
+                    id => HubItem::action(&id.to_string()),
+                })
+                .collect(),
+            ..HubLayout::default()
+        }
+    }
+
+    fn cells(layout: &HubLayout) -> String {
+        layout
+            .items
+            .iter()
+            .map(|item| match item.kind() {
+                HubItemKind::Blank => "_",
+                _ => item.id.as_str(),
+            })
+            .collect()
     }
 
     #[test]
-    fn place_visible_item_onto_an_interior_blank_replaces_only_that_blank() {
+    fn insert_visible_item_shifts_the_tiles_it_passes() {
+        for (from, to, expected) in [
+            (4, 1, "AEBCDF"),
+            (1, 4, "ACDEBF"),
+            (5, 0, "FABCDE"),
+            (0, 5, "BCDEFA"),
+            (2, 3, "ABDCEF"),
+        ] {
+            let mut layout = board("ABCDEF");
+            assert!(layout.insert_visible_item(from, to));
+            assert_eq!(cells(&layout), expected, "{from} to {to}");
+        }
+    }
+
+    #[test]
+    fn insert_visible_item_stops_shifting_at_the_first_gap() {
+        for (before, from, to, expected) in [
+            ("ABC_DEF", 6, 1, "AFBCDE_"),
+            ("ABC_DEF", 0, 5, "_BCDEAF"),
+            // Of two gaps only the one nearest the target is used.
+            ("AB_C_DE", 6, 0, "EABC_D_"),
+            ("AB_C_DE", 0, 6, "_B_CDEA"),
+        ] {
+            let mut layout = board(before);
+            assert!(layout.insert_visible_item(from, to));
+            assert_eq!(cells(&layout), expected, "{before}: {from} to {to}");
+        }
+    }
+
+    #[test]
+    fn insert_visible_item_onto_a_gap_or_past_the_end_shifts_nothing() {
+        for (from, to, expected) in [
+            (0, 3, "_BCAD"),
+            (4, 3, "ABCD_"),
+            (0, 5, "_BC_DA"),
+            (1, 7, "A_C_D__B"),
+        ] {
+            let mut layout = board("ABC_D");
+            assert!(layout.insert_visible_item(from, to));
+            assert_eq!(cells(&layout), expected, "{from} to {to}");
+        }
+    }
+
+    #[test]
+    fn insert_visible_item_leaves_unrenderable_entries_in_place() {
+        let mut layout = board("ABCD");
+        layout.items.insert(
+            2,
+            HubItem {
+                kind_raw: "from_a_newer_build".to_string(),
+                id: "x".to_string(),
+                ..HubItem::default()
+            },
+        );
+        assert!(layout.insert_visible_item(3, 0));
+        assert_eq!(cells(&layout), "DAxBC");
+    }
+
+    #[test]
+    fn reseat_held_item_depends_only_on_where_the_tile_is_now() {
+        let base = board("ABC_DEF");
+        let mut layout = base.clone();
+        for to in [5, 4, 3, 2, 1, 8, 0, 1] {
+            assert!(layout.reseat_held_item(&base, 6, to));
+            let mut direct = base.clone();
+            assert!(direct.insert_visible_item(6, to));
+            assert_eq!(cells(&layout), cells(&direct), "stepped to {to}");
+        }
+        assert_eq!(cells(&layout), "AFBCDE_");
+        assert!(layout.reseat_held_item(&base, 6, 6));
+        assert_eq!(layout, base);
+    }
+
+    #[test]
+    fn insert_visible_item_onto_an_interior_blank_replaces_only_that_blank() {
         let mut layout = HubLayout::default();
         layout.items.push(HubItem::action("resume"));
         layout.items.push(HubItem {
@@ -1435,7 +1510,7 @@ type = "blank"
         });
         layout.items.push(HubItem::action("settings"));
         // resume, blank, blank, blank, settings
-        assert!(layout.place_visible_item(4, 2));
+        assert!(layout.insert_visible_item(4, 2));
         let ids: Vec<&str> = layout.items.iter().map(|i| i.id.as_str()).collect();
         let kinds: Vec<HubItemKind> = layout.items.iter().map(HubItem::kind).collect();
         assert_eq!(ids, vec!["resume", "", "settings", "", ""]);
@@ -1453,7 +1528,7 @@ type = "blank"
     }
 
     #[test]
-    fn place_visible_item_off_a_slot_leaves_a_blank_behind() {
+    fn insert_visible_item_off_a_slot_leaves_a_blank_behind() {
         let mut layout = HubLayout::default();
         layout.reconcile(&["A".to_string(), "B".to_string()], &[]);
         layout.items.push(HubItem {
@@ -1462,7 +1537,7 @@ type = "blank"
         });
         // resume, A, B, favorites, liked, playlater, decks, recents,
         // topplayed, recommended, search, update, settings, blank
-        assert!(layout.place_visible_item(1, 13));
+        assert!(layout.insert_visible_item(1, 13));
         assert_eq!(
             layout.items[1].kind(),
             HubItemKind::Blank,
@@ -1472,23 +1547,23 @@ type = "blank"
     }
 
     #[test]
-    fn place_visible_item_past_the_end_pads_with_blanks() {
+    fn insert_visible_item_past_the_end_pads_with_blanks() {
         let mut layout = HubLayout::default();
         layout.reconcile(&["A".to_string()], &[]);
         let count_before = layout.items.len();
-        assert!(layout.place_visible_item(0, count_before + 2));
+        assert!(layout.insert_visible_item(0, count_before + 2));
         assert_eq!(layout.items.len(), count_before + 3);
         assert_eq!(layout.items[count_before + 2].id, "resume");
         assert_eq!(layout.items[0].kind(), HubItemKind::Blank);
     }
 
     #[test]
-    fn place_visible_item_no_ops_on_out_of_range_from_or_identical_indices() {
+    fn insert_visible_item_no_ops_on_out_of_range_from_or_identical_indices() {
         let mut layout = HubLayout::default();
         layout.reconcile(&["A".to_string()], &[]);
         let before = layout.items.clone();
-        assert!(!layout.place_visible_item(0, 0));
-        assert!(!layout.place_visible_item(999, 0));
+        assert!(!layout.insert_visible_item(0, 0));
+        assert!(!layout.insert_visible_item(999, 0));
         assert_eq!(layout.items, before);
     }
 
@@ -1515,62 +1590,6 @@ type = "blank"
     }
 
     #[test]
-    fn reseat_held_item_displaces_only_the_tile_currently_under_the_press() {
-        let mut base = HubLayout::default();
-        base.reconcile(&["A".to_string(), "B".to_string(), "C".to_string()], &[]);
-        // resume, A, B, C, favorites, recents, update, settings
-        let mut layout = base.clone();
-        assert!(layout.reseat_held_item(&base, 1, 2));
-        let ids: Vec<&str> = layout.items.iter().map(|i| i.id.as_str()).collect();
-        assert_eq!(
-            ids,
-            vec![
-                "resume",
-                "B",
-                "A",
-                "C",
-                "favorites",
-                "liked",
-                "playlater",
-                "decks",
-                "recents",
-                "topplayed",
-                "recommended",
-                "search",
-                "update",
-                "settings"
-            ],
-            "one step: A and B trade places"
-        );
-
-        // A second press further along must NOT chain off the first
-        // press's result -- B must snap back home and only C, the tile now
-        // under the press, gets displaced.
-        assert!(layout.reseat_held_item(&base, 1, 3));
-        let ids: Vec<&str> = layout.items.iter().map(|i| i.id.as_str()).collect();
-        assert_eq!(
-            ids,
-            vec![
-                "resume",
-                "C",
-                "B",
-                "A",
-                "favorites",
-                "liked",
-                "playlater",
-                "decks",
-                "recents",
-                "topplayed",
-                "recommended",
-                "search",
-                "update",
-                "settings"
-            ],
-            "B must return home; only C (currently under the press) is displaced"
-        );
-    }
-
-    #[test]
     fn reseat_held_item_onto_its_own_origin_is_a_full_restore() {
         let mut base = HubLayout::default();
         base.reconcile(&["A".to_string(), "B".to_string()], &[]);
@@ -1582,7 +1601,7 @@ type = "blank"
         );
         assert!(
             layout.reseat_held_item(&base, 1, 1),
-            "landing back on the origin must succeed, unlike place_visible_item's from == to rejection"
+            "landing back on the origin must succeed, unlike insert_visible_item's from == to rejection"
         );
         assert_eq!(layout.items, base.items, "must reproduce base exactly");
     }
@@ -1607,29 +1626,6 @@ type = "blank"
             layout.items.len(),
             base_len,
             "padding must not accumulate across presses"
-        );
-    }
-
-    #[test]
-    fn reseat_held_item_leaves_interior_blanks_the_user_left_untouched() {
-        let mut base = HubLayout::default();
-        base.items.push(HubItem::action("resume"));
-        base.items.push(HubItem {
-            kind_raw: "blank".to_string(),
-            ..HubItem::default()
-        });
-        base.items.push(HubItem::action("settings"));
-        // resume, blank, settings -- moving "resume" across the interior
-        // blank onto "settings" must not disturb the blank.
-        let mut layout = base.clone();
-        assert!(layout.reseat_held_item(&base, 0, 2));
-        let ids: Vec<&str> = layout.items.iter().map(|i| i.id.as_str()).collect();
-        let kinds: Vec<HubItemKind> = layout.items.iter().map(HubItem::kind).collect();
-        assert_eq!(ids, vec!["settings", "", "resume"]);
-        assert_eq!(
-            kinds,
-            vec![HubItemKind::Action, HubItemKind::Blank, HubItemKind::Action,],
-            "the interior blank must stay in place, untouched; only resume/settings trade"
         );
     }
 
@@ -2228,10 +2224,9 @@ type = "blank"
     }
 
     #[test]
-    fn move_add_remove_never_shift_a_tile_that_was_not_touched() {
-        // The board-model invariant: no cell you didn't explicitly target
-        // ever changes position, whether that's from a move, a removal, or
-        // an add landing elsewhere.
+    fn add_and_remove_never_shift_a_tile_that_was_not_touched() {
+        // The board-model invariant: only a Move shifts other tiles. A
+        // removal or an add changes the one cell it targets.
         let mut layout = HubLayout::default();
         layout.reconcile(
             &[
@@ -2249,20 +2244,6 @@ type = "blank"
                 .map(|(i, item)| (i, format!("{}:{}", item.kind_raw, item.id)))
                 .collect()
         };
-
-        // Move: swap indices 2 and 6. Every other index must be identical.
-        let before = snapshot(&layout);
-        assert!(layout.place_visible_item(2, 6));
-        let after = snapshot(&layout);
-        for (i, key) in &before {
-            if *i == 2 || *i == 6 {
-                continue;
-            }
-            assert_eq!(
-                after[*i].1, *key,
-                "index {i} moved from a swap it wasn't part of"
-            );
-        }
 
         // Remove: only index 1 changes.
         let before = snapshot(&layout);
