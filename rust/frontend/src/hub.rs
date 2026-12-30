@@ -1383,6 +1383,9 @@ fn same_item(a: &Entry, b: &Entry) -> bool {
         && a.path == b.path
         && a.script == b.script
         && a.system == b.system
+        && a.query == b.query
+        && a.systems == b.systems
+        && a.tags == b.tags
 }
 
 fn move_step(ctx: &Ctx, app: &App, d_col: i32, d_row: i32, page_delta: i32, animate: bool) {

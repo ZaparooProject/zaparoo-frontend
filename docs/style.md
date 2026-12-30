@@ -2390,11 +2390,19 @@ algorithm behind d-pad navigation on Android TV). The one place a blank IS
 still a legitimate destination is a Move session (Hub Options → Move), which
 needs to target one, or the reserve page `begin_move` in
 `rust/frontend/src/hub.rs` pads in, to place a held tile there; Move disarms
-`skip_empty_cells` for exactly that reason, and the held tile swaps into the
+`skip_empty_cells` for exactly that reason, and the held tile takes the
 cell within the same synchronous call, so no frame ever actually paints an
 empty cell under the cursor either way. A held tile wraps at the grid's
 edges exactly as the cursor does, so Up from the first page carries it onto
 the reserve page.
+
+A held tile inserts, it does not swap. Landing on a tile shifts that tile and
+the ones after it one cell toward where the held tile came from, in reading
+order across rows and pages. The first empty cell on the way absorbs the
+shift, so nothing past it moves and pages arranged around gaps stay as they
+were. Landing on an empty cell shifts nothing. The cell the held tile left
+stays empty unless the shift reaches it; a gap never closes by itself. The
+rule is `HubLayout::insert_visible_item`.
 
 This wasn't always the rule. An earlier version let the cursor rest on a gap
 and drew an accent ring around it so it still read as "here." It didn't work:
