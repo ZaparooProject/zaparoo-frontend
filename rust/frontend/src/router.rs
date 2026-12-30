@@ -2027,8 +2027,8 @@ fn crt_calibration_action(ctx: &Ctx, app: &App, action: &str) {
             overlays.set_crt_size_mode(!size_mode);
             return;
         }
-        // Width stretch: left widens (negative steps), right narrows,
-        // matching the picture edge the arrow pushes.
+        // Width stretch: left narrows (negative steps), right widens,
+        // matching the way the arrow moves the picture's right edge.
         actions::LEFT if size_mode => w -= 1,
         actions::RIGHT if size_mode => w += 1,
         actions::UP | actions::DOWN if size_mode => return,
