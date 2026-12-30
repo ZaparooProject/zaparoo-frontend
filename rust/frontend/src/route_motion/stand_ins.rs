@@ -125,8 +125,9 @@ fn a_decks_cards_and_scripts_have_their_own_icons() {
         ]
     }))
     .expect("deck");
-    // A card stays a card whatever it launches.
-    seed_cover("snes", 64, Art::Ready(picture(16)));
+    // Only the script that names a game waits for the user's image. A card
+    // stays a card whatever it launches.
+    seed_cover("default", 64, Art::Pending);
     grid(&ctx, &app, GamesMode::Deck, crate::decks::rows(&deck));
     assert_eq!(
         icons(&app)[..4],
@@ -134,7 +135,7 @@ fn a_decks_cards_and_scripts_have_their_own_icons() {
             ("icons/Card".to_string(), true),
             ("icons/Script".to_string(), true),
             ("icons/Card".to_string(), true),
-            ("icons/Game".to_string(), true)
+            (String::new(), false)
         ]
     );
 }

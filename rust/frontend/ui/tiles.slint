@@ -67,8 +67,8 @@ export struct GridCell {
     now-playing: bool,
 }
 
-// The icon where an item has no picture of its own: a third of the art
-// box, in a quiet ink, so a page of them stays calm. `area-*` is the art
+// The icon where an item has no picture of its own: by default a third of
+// the art box, in a quiet ink, so a page of them stays calm. `area-*` is the art
 // box, `settled-*` its size at rest while the tile animates.
 export component StandIn inherits Image {
     in property <string> key;
