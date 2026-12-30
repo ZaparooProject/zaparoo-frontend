@@ -4825,7 +4825,7 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         // two pads as the cards: a charging DualSense and a flat 8BitDo.
         let shell = app.global::<Shell>();
         shell.set_controller_battery_low(true);
-        shell.set_controller_batteries(slint::ModelRc::new(slint::VecModel::from(vec![
+        let mut pads = vec![
             generated::HeaderPad {
                 fill: generated::PadFill::Full,
                 charging: true,
@@ -4838,7 +4838,21 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
                 low: true,
                 marks_before: 1,
             },
-        ])));
+        ];
+        // "settings-page-controllers-pads": the compact header's other
+        // turn, with as many controllers as it shows.
+        if screen.ends_with("controllers-pads") {
+            for fill in [generated::PadFill::Half, generated::PadFill::Low] {
+                pads.push(generated::HeaderPad {
+                    fill,
+                    charging: false,
+                    low: false,
+                    marks_before: 1,
+                });
+            }
+            shell.set_header_pads_shown(true);
+        }
+        shell.set_controller_batteries(slint::ModelRc::new(slint::VecModel::from(pads)));
     }
     // Same scroll the driver applies, from the same rule, so the fixture
     // cannot quietly frame the band differently from the app.

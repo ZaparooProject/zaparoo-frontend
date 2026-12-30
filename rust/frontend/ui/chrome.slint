@@ -352,14 +352,21 @@ export component HeaderBar inherits Rectangle {
     in property <bool> status-icons-enabled: false;
     // Background music is playing: a music note leads the status icons.
     in property <bool> music-playing: false;
-    // A controller is running flat. The compact header (240p and the CRT
-    // profile) has room for one glyph, a warning before the battery that
-    // never carries a percentage.
+    // A controller is running flat: the compact header (240p and the CRT
+    // profile) keeps one warning glyph among its status icons, before the
+    // battery, that never carries a percentage.
     in property <bool> controller-battery-low: false;
     // Off where the screen reports the running task itself.
     in property <bool> show-status: true;
-    // Every other header shows a glyph per controller battery instead.
+    // A glyph per controller battery. Every other header has them in its
+    // row; the compact header alternates them with the status icons.
     in property <[HeaderPad]> controller-batteries: [];
+    in property <bool> reduce-motion: false;
+    // Nobody can see the header, so the compact header's swap holds still.
+    in property <bool> cycle-paused: false;
+    // The compact header's turn: the controller batteries, or the status
+    // icons.
+    in-out property <bool> pads-shown: false;
     in property <bool> has-battery: false;
     in property <int> battery-percent: 0;
     // Core's active profile: its name leads the HUD, or a profile glyph
@@ -429,31 +436,53 @@ export component HeaderBar inherits Rectangle {
     property <length> hud-spacing: Sizing.pct-w(1);
     property <int> music-slot: root.status-icons-enabled && root.music-playing ? 1 : 0;
     property <bool> compact-pads: Theme.crt || Sizing.tier-240;
+    // Reduce motion itself, not `Motion.enabled`: the CRT head copies that
+    // one from an HDMI head that may be off for its resolution alone.
+    property <bool> pads-cycle: root.status-icons-enabled && root.compact-pads
+        && root.controller-batteries.length > 0 && !root.reduce-motion;
+    property <bool> pads-turn: root.pads-cycle && root.pads-shown;
     property <int> controller-slot: root.status-icons-enabled && root.compact-pads && root.controller-battery-low ? 1 : 0;
-    property <int> pad-slots: root.status-icons-enabled && !root.compact-pads ? root.controller-batteries.length : 0;
+    property <int> pad-slots: root.status-icons-enabled && (!root.compact-pads || root.pads-cycle) ? root.controller-batteries.length : 0;
+    // The pads that share the row with the status icons, rather than
+    // taking turns with them.
+    property <int> row-pad-slots: root.compact-pads ? 0 : root.pad-slots;
     // A charging mark tucks against its pad: the bolt's own margin
     // overlaps the glyph's, so it adds only part of a slot.
-    property <length> mark-width: root.icon-size * 0.6;
+    property <length> mark-width: Sizing.snap(root.icon-size * 0.6);
     // A controller glyph on the pixel grid is a gamepad beside its battery,
     // 13 px of art, so its slot is two icons wide there.
     property <length> pad-width: Sizing.pixel-grid ? root.icon-size * 2 : root.icon-size;
-    property <length> pad-extra: (root.controller-slot + root.pad-slots) * (root.pad-width - root.icon-size);
     property <int> mark-count: root.pad-slots > 0
         ? root.controller-batteries[root.pad-slots - 1].marks-before
             + (root.controller-batteries[root.pad-slots - 1].charging ? 1 : 0)
         : 0;
+    property <length> pads-width: root.pad-slots * (root.pad-width + root.hud-spacing) + root.mark-count * root.mark-width;
     property <length> pads-before-x: (root.status-keys.length + root.music-slot) * (root.icon-size + root.hud-spacing);
-    property <int> icon-count: (root.status-icons-enabled ? root.status-keys.length : 0) + (root.battery-visible ? 1 : 0) + root.music-slot + root.controller-slot + root.pad-slots;
+    property <length> battery-x: root.pads-before-x + root.controller-slot * (root.pad-width + root.hud-spacing)
+        + (root.row-pad-slots > 0 ? root.pads-width : 0px);
     property <length> battery-label-width: root.battery-label-visible ? Math.ceil(battery-measure.preferred-width / 1px) * 1px : 0px;
     property <length> clock-width: Math.ceil(clock-measure.preferred-width / 1px) * 1px;
     property <bool> clock-visible: root.clock-text != "";
-    property <length> hud-width: root.icon-count * (root.icon-size + root.hud-spacing)
-        + root.mark-count * root.mark-width
-        + root.pad-extra
-        + (root.battery-label-visible ? root.battery-label-width + root.hud-spacing : 0px)
+    property <length> status-width: !root.status-icons-enabled ? 0px
+        : root.battery-x
+            + (root.battery-visible ? root.icon-size + root.hud-spacing : 0px)
+            + (root.battery-label-visible ? root.battery-label-width + root.hud-spacing : 0px);
+    // Icons that take turns keep the wider set's room, so what stands
+    // beside them (the title, the profile, the clock) never moves.
+    property <length> icons-width: root.pads-cycle ? Math.max(root.status-width, root.pads-width) : root.status-width;
+    property <length> hud-width: root.icons-width
         + (root.clock-visible ? root.clock-width : 0px);
     property <length> hud-x: root.width - Sizing.header-side-margin - root.hud-width;
     property <length> hud-y: Layout.hud-bottom-aligned ? root.height - Sizing.header-row-height : 0px;
+
+    // A hard cut every few seconds, in the icons' own area.
+    Timer {
+        interval: Motion.header-cycle-ms;
+        running: root.pads-cycle && !root.cycle-paused;
+        triggered => { root.pads-shown = !root.pads-shown; }
+    }
+    // The next controller to connect starts from the status icons.
+    changed pads-cycle => { if (!root.pads-cycle) { root.pads-shown = false; } }
 
     property <bool> profile-visible: root.status-icons-enabled && root.profile-name != "";
     property <bool> profile-compact: root.compact-pads || Sizing.pixel-grid;
@@ -565,10 +594,10 @@ export component HeaderBar inherits Rectangle {
     // and an ascent/descent-based correction shifted it almost 4 px the
     // wrong way and was reverted. Re-measure the rendered ink before
     // adding one.
-    if root.status-icons-enabled: Rectangle {
-        x: root.hud-x;
+    if root.status-icons-enabled && !root.pads-turn: Rectangle {
+        x: root.hud-x + root.icons-width - root.status-width;
         y: root.hud-y;
-        width: root.hud-width;
+        width: root.status-width;
         height: Sizing.header-row-height;
         if root.music-slot > 0: Image {
             x: 0;
@@ -588,15 +617,39 @@ export component HeaderBar inherits Rectangle {
             image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
         }
         if root.controller-slot > 0: Image {
-            x: (root.status-keys.length + root.music-slot) * (root.icon-size + root.hud-spacing);
+            x: root.pads-before-x;
             y: Sizing.snap((parent.height - self.height) / 2);
             width: root.pad-width;
             height: root.pad-width;
             source: GlyphSource.glyph("status/ControllerLow", root.pad-width, Theme.text-primary);
             image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
         }
-        for pad[i] in root.pad-slots > 0 ? root.controller-batteries : []: Rectangle {
-            x: root.pads-before-x + i * (root.pad-width + root.hud-spacing) + pad.marks-before * root.mark-width;
+        if root.battery-visible: Image {
+            x: root.battery-x;
+            y: Sizing.snap((parent.height - self.height) / 2);
+            width: root.icon-size;
+            height: root.icon-size;
+            source: GlyphSource.glyph(root.battery-icon, root.icon-size, Theme.text-primary);
+            image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+        }
+        if root.battery-label-visible: Text {
+            x: root.battery-x + root.icon-size + root.hud-spacing;
+            y: Sizing.snap((parent.height - self.preferred-height) / 2);
+            width: root.battery-label-width;
+            text: @tr("{}%", root.battery-percent);
+            color: Theme.text-primary;
+            font-size: Sizing.font-caption;
+        }
+    }
+    // The controller batteries: after the status icons, or in their place
+    // on the compact header's turn, against the clock either way.
+    if root.pads-turn || root.row-pad-slots > 0: Rectangle {
+        x: root.hud-x + (root.pads-turn ? root.icons-width - root.pads-width : root.pads-before-x);
+        y: root.hud-y;
+        width: root.pads-width;
+        height: Sizing.header-row-height;
+        for pad[i] in root.controller-batteries: Rectangle {
+            x: i * (root.pad-width + root.hud-spacing) + pad.marks-before * root.mark-width;
             width: root.pad-width + (pad.charging ? root.mark-width : 0px);
             property <color> tint: pad.low ? Theme.error : Theme.text-primary;
             Image {
@@ -620,22 +673,6 @@ export component HeaderBar inherits Rectangle {
                 source: GlyphSource.glyph("icons/Charging", root.icon-size, Theme.text-primary);
                 image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
             }
-        }
-        if root.battery-visible: Image {
-            x: root.pads-before-x + (root.controller-slot + root.pad-slots) * (root.icon-size + root.hud-spacing) + root.mark-count * root.mark-width + root.pad-extra;
-            y: Sizing.snap((parent.height - self.height) / 2);
-            width: root.icon-size;
-            height: root.icon-size;
-            source: GlyphSource.glyph(root.battery-icon, root.icon-size, Theme.text-primary);
-            image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
-        }
-        if root.battery-label-visible: Text {
-            x: root.icon-count * (root.icon-size + root.hud-spacing) + root.mark-count * root.mark-width + root.pad-extra;
-            y: Sizing.snap((parent.height - self.preferred-height) / 2);
-            width: root.battery-label-width;
-            text: @tr("{}%", root.battery-percent);
-            color: Theme.text-primary;
-            font-size: Sizing.font-caption;
         }
     }
     if root.clock-visible: Text {

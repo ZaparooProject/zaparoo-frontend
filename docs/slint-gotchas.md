@@ -272,7 +272,7 @@ waiting for the cue.
 `ProgressTrack` in `ui/chrome.slint` (the header status line's segmented
 progress bar) blinks the cell at the fill's leading edge, or the marching cell
 when the total is unknown, for as long as a background task runs. It is the
-only cue in the app that repeats:
+only cue in the app that repeats this fast:
 
 - Header chrome only, never painted over a grid or list.
 - The dirty region is one small cell.
@@ -284,6 +284,14 @@ only cue in the app that repeats:
 The "persistent motion" ban is about scale and location, not repetition. One
 small cell blinking in otherwise static header chrome was never the expensive
 case. See `docs/style.md` → "Header status line".
+
+The compact header's swap between its status icons and the controller
+batteries (`HeaderBar`, 240p and CRT) keeps to the same limits: a hard cut
+over about 100x8 px of header chrome every `Motion.header-cycle-ms`, only
+while a controller has a battery to show, and never under Reduce motion, the
+screensaver or a hidden header. It reads `Shell.reduce-motion` rather than
+`Motion.enabled`, which the CRT head copies from an HDMI head that turns
+motion off at 1080p.
 
 The music player's progress row is a `ProgressTrack` across its card with
 the blink held off (`paused`): it reports a place in a song rather than
@@ -418,6 +426,7 @@ expensive for the A9.
 | `press-ms` | 34 ms | Press downstroke and row inverse blink |
 | `settle-ms` | 110 ms | Release leg, toggle knob |
 | `pulse-ms` | 250 ms | ProgressTrack blink on/off time |
+| `header-cycle-ms` | 3000 ms | Compact header's turn between status icons and controller batteries |
 | `scroll-ms` | 120 ms | A list or menu scrolling to follow one press |
 | `page-ms` | 200 ms | Page slides, paged text bodies |
 | `zoom-ms` | 110 ms | Focus zoom, where a transform draws it |

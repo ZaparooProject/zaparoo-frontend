@@ -208,12 +208,15 @@ export global Shell {
     // Core's background slot is playing music (the header's music note).
     in-out property <bool> music-playing: false;
     // A controller Core lists is running flat and nothing is charging it
-    // (`zaparoo_app::controllers::any_low`): the compact header's one
+    // (`zaparoo_app::controllers::any_low`): the compact header's
     // warning glyph.
     in-out property <bool> controller-battery-low: false;
-    // Every other header shows each controller's battery
-    // (`zaparoo_app::controllers::header_pads`).
+    // Each controller's battery (`zaparoo_app::controllers::header_pads`):
+    // beside the status icons, or in turn with them on the compact header.
     in-out property <[HeaderPad]> controller-batteries: [];
+    // The compact header's turn is the controller batteries. Each output
+    // keeps its own turn; Rust never writes it.
+    in-out property <bool> header-pads-shown: false;
     in-out property <bool> has-battery: false;
     in-out property <int> battery-percent: 0;
     // Core's active profile name; empty for the shared profile.
@@ -5161,6 +5164,9 @@ export component App inherits Window {
         music-playing: Shell.music-playing;
         controller-battery-low: Shell.controller-battery-low;
         controller-batteries: Shell.controller-batteries;
+        reduce-motion: Shell.reduce-motion;
+        cycle-paused: !self.visible || Shell.saver-armed;
+        pads-shown <=> Shell.header-pads-shown;
         has-battery: Shell.has-battery;
         battery-percent: Shell.battery-percent;
         profile-name: Shell.profile-name;
