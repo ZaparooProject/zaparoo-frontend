@@ -16655,11 +16655,35 @@ fn changed_box(
         })
 }
 
+/// Draw what is due and nothing more, and say what was repainted, as
+/// `(left, top, right, bottom)`, inclusive. Needs a reused buffer.
+fn repainted_box(window: &Rc<MinimalSoftwareWindow>) -> Option<(usize, usize, usize, usize)> {
+    PIXELS.with(|pixels| {
+        let mut buf = pixels.borrow_mut();
+        let mut region = None;
+        window.draw_if_needed(|renderer| {
+            region = Some(renderer.render(&mut buf, W as usize));
+        });
+        region.map(|region| {
+            let origin = region.bounding_box_origin();
+            let size = region.bounding_box_size();
+            let (left, top) = (origin.x.max(0) as usize, origin.y.max(0) as usize);
+            (
+                left,
+                top,
+                left + (size.width as usize).max(1) - 1,
+                top + (size.height as usize).max(1) - 1,
+            )
+        })
+    })
+}
+
 /// The compact header takes turns between its status icons and the
 /// controller batteries, inside the icons' own room: the title, the profile
 /// and the clock around them never move.
 #[test]
 fn the_compact_header_alternates_status_icons_and_controller_batteries() {
+    REUSE_BUFFER.with(|mode| mode.set(true));
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, window) = boot();
     app.global::<crate::GlyphSource>()
@@ -16708,19 +16732,25 @@ fn the_compact_header_alternates_status_icons_and_controller_batteries() {
     let status = pixels(&window);
     advance(3000);
     assert!(shell.get_header_pads_shown());
+    let repainted = repainted_box(&window);
     let batteries = pixels(&window);
     // The clock is five 6 px characters, in from the edge by the CRT's 6 px
     // safe area and the header's 2 px margin; four controllers take a 16 px
     // glyph and a 3 px gap each.
     let clock_left = W as usize - 6 - 2 - 5 * 6;
-    let (left, _, right, bottom) =
-        changed_box(&status, &batteries).unwrap_or((0, 0, W as usize, H as usize));
-    assert!(right < clock_left, "the clock stands still: {right}");
-    assert!(
-        left >= clock_left - 4 * (16 + 3),
-        "nothing beside the icons moves: {left}"
-    );
-    assert!(bottom < 32, "only the header changes: {bottom}");
+    let icons_left = clock_left - 4 * (16 + 3);
+    // The 8 px status row starts at 22, and that glyph's square is centered
+    // on it.
+    let icons_bottom = 22 + 8 + (16 - 8) / 2;
+    let whole = (0, 0, W as usize, H as usize);
+    for (what, (left, _, right, bottom)) in [
+        ("changes", changed_box(&status, &batteries).unwrap_or(whole)),
+        ("is repainted", repainted.unwrap_or(whole)),
+    ] {
+        assert!(right < clock_left, "the clock {what}: {right}");
+        assert!(left >= icons_left, "left of the icons {what}: {left}");
+        assert!(bottom < icons_bottom, "below the icons {what}: {bottom}");
+    }
     advance(3000);
     assert!(!shell.get_header_pads_shown());
     assert_eq!(changed_box(&status, &pixels(&window)), None);

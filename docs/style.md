@@ -259,7 +259,8 @@ art there too.
 The header shows each controller's battery as a gamepad with its charge
 inside (`status/ControllerEmpty`, `Low`, `Half`, `Full`, on the same steps
 as the header's own battery glyph), before the battery reading, in Core's
-order, four at most (`zaparoo_app::controllers::header_pads`). A wired pad,
+order, four at most (`zaparoo_app::controllers::header_pads`), where a pad
+running low is never the one left out. A wired pad,
 or one whose charge Core cannot read, gets none. A charging pad has the
 charging bolt tucked against it, and a pad that is low or empty with
 nothing charging it is drawn in the error color. No percentage goes with

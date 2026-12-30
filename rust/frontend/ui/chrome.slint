@@ -594,84 +594,90 @@ export component HeaderBar inherits Rectangle {
     // and an ascent/descent-based correction shifted it almost 4 px the
     // wrong way and was reverted. Re-measure the rendered ink before
     // adding one.
-    if root.status-icons-enabled && !root.pads-turn: Rectangle {
-        x: root.hud-x + root.icons-width - root.status-width;
+    // One item for both sets: Slint repaints every sibling after one that
+    // goes away, so a swap beside the clock and the title would redraw them.
+    Rectangle {
+        x: root.hud-x;
         y: root.hud-y;
-        width: root.status-width;
+        width: root.icons-width;
         height: Sizing.header-row-height;
-        if root.music-slot > 0: Image {
-            x: 0;
-            y: Sizing.snap((parent.height - self.height) / 2);
-            width: root.icon-size;
-            height: root.icon-size;
-            source: GlyphSource.glyph("status/Music", root.icon-size, Theme.text-primary);
-            image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
-        }
-        for key[i] in root.status-keys: Image {
-            x: (i + root.music-slot) * (root.icon-size + root.hud-spacing);
-            y: Sizing.snap((parent.height - self.height) / 2);
-            width: root.icon-size;
-            height: root.icon-size;
-            source: GlyphSource.glyph("status/" + key, root.icon-size,
-                key == "WiFi" && root.wifi-pending ? Theme.text-label : Theme.text-primary);
-            image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
-        }
-        if root.controller-slot > 0: Image {
-            x: root.pads-before-x;
-            y: Sizing.snap((parent.height - self.height) / 2);
-            width: root.pad-width;
-            height: root.pad-width;
-            source: GlyphSource.glyph("status/ControllerLow", root.pad-width, Theme.text-primary);
-            image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
-        }
-        if root.battery-visible: Image {
-            x: root.battery-x;
-            y: Sizing.snap((parent.height - self.height) / 2);
-            width: root.icon-size;
-            height: root.icon-size;
-            source: GlyphSource.glyph(root.battery-icon, root.icon-size, Theme.text-primary);
-            image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
-        }
-        if root.battery-label-visible: Text {
-            x: root.battery-x + root.icon-size + root.hud-spacing;
-            y: Sizing.snap((parent.height - self.preferred-height) / 2);
-            width: root.battery-label-width;
-            text: @tr("{}%", root.battery-percent);
-            color: Theme.text-primary;
-            font-size: Sizing.font-caption;
-        }
-    }
-    // The controller batteries: after the status icons, or in their place
-    // on the compact header's turn, against the clock either way.
-    if root.pads-turn || root.row-pad-slots > 0: Rectangle {
-        x: root.hud-x + (root.pads-turn ? root.icons-width - root.pads-width : root.pads-before-x);
-        y: root.hud-y;
-        width: root.pads-width;
-        height: Sizing.header-row-height;
-        for pad[i] in root.controller-batteries: Rectangle {
-            x: i * (root.pad-width + root.hud-spacing) + pad.marks-before * root.mark-width;
-            width: root.pad-width + (pad.charging ? root.mark-width : 0px);
-            property <color> tint: pad.low ? Theme.error : Theme.text-primary;
-            Image {
+        if root.status-icons-enabled && !root.pads-turn: Rectangle {
+            x: parent.width - self.width;
+            width: root.status-width;
+            height: Sizing.header-row-height;
+            if root.music-slot > 0: Image {
                 x: 0;
-                y: Sizing.snap((parent.height - self.height) / 2);
-                width: root.pad-width;
-                height: root.pad-width;
-                source: GlyphSource.glyph(
-                    pad.fill == PadFill.full ? "status/ControllerFull"
-                        : pad.fill == PadFill.half ? "status/ControllerHalf"
-                        : pad.fill == PadFill.low ? "status/ControllerLow"
-                        : "status/ControllerEmpty",
-                    root.pad-width, parent.tint);
-                image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
-            }
-            if pad.charging: Image {
-                x: root.pad-width - root.icon-size * 0.2;
                 y: Sizing.snap((parent.height - self.height) / 2);
                 width: root.icon-size;
                 height: root.icon-size;
-                source: GlyphSource.glyph("icons/Charging", root.icon-size, Theme.text-primary);
+                source: GlyphSource.glyph("status/Music", root.icon-size, Theme.text-primary);
                 image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+            }
+            for key[i] in root.status-keys: Image {
+                x: (i + root.music-slot) * (root.icon-size + root.hud-spacing);
+                y: Sizing.snap((parent.height - self.height) / 2);
+                width: root.icon-size;
+                height: root.icon-size;
+                source: GlyphSource.glyph("status/" + key, root.icon-size,
+                    key == "WiFi" && root.wifi-pending ? Theme.text-label : Theme.text-primary);
+                image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+            }
+            if root.controller-slot > 0: Image {
+                x: root.pads-before-x;
+                y: Sizing.snap((parent.height - self.height) / 2);
+                width: root.pad-width;
+                height: root.pad-width;
+                source: GlyphSource.glyph("status/ControllerLow", root.pad-width, Theme.text-primary);
+                image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+            }
+            if root.battery-visible: Image {
+                x: root.battery-x;
+                y: Sizing.snap((parent.height - self.height) / 2);
+                width: root.icon-size;
+                height: root.icon-size;
+                source: GlyphSource.glyph(root.battery-icon, root.icon-size, Theme.text-primary);
+                image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+            }
+            if root.battery-label-visible: Text {
+                x: root.battery-x + root.icon-size + root.hud-spacing;
+                y: Sizing.snap((parent.height - self.preferred-height) / 2);
+                width: root.battery-label-width;
+                text: @tr("{}%", root.battery-percent);
+                color: Theme.text-primary;
+                font-size: Sizing.font-caption;
+            }
+        }
+        // The controller batteries: after the status icons, or in their place
+        // on the compact header's turn, against the clock either way.
+        if root.pads-turn || root.row-pad-slots > 0: Rectangle {
+            x: root.pads-turn ? parent.width - self.width : root.pads-before-x;
+            width: root.pads-width;
+            height: Sizing.header-row-height;
+            for pad[i] in root.controller-batteries: Rectangle {
+                x: i * (root.pad-width + root.hud-spacing) + pad.marks-before * root.mark-width;
+                width: root.pad-width + (pad.charging ? root.mark-width : 0px);
+                property <color> tint: pad.low ? Theme.error : Theme.text-primary;
+                Image {
+                    x: 0;
+                    y: Sizing.snap((parent.height - self.height) / 2);
+                    width: root.pad-width;
+                    height: root.pad-width;
+                    source: GlyphSource.glyph(
+                        pad.fill == PadFill.full ? "status/ControllerFull"
+                            : pad.fill == PadFill.half ? "status/ControllerHalf"
+                            : pad.fill == PadFill.low ? "status/ControllerLow"
+                            : "status/ControllerEmpty",
+                        root.pad-width, parent.tint);
+                    image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+                }
+                if pad.charging: Image {
+                    x: root.pad-width - root.icon-size * 0.2;
+                    y: Sizing.snap((parent.height - self.height) / 2);
+                    width: root.icon-size;
+                    height: root.icon-size;
+                    source: GlyphSource.glyph("icons/Charging", root.icon-size, Theme.text-primary);
+                    image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+                }
             }
         }
     }

@@ -287,11 +287,14 @@ case. See `docs/style.md` → "Header status line".
 
 The compact header's swap between its status icons and the controller
 batteries (`HeaderBar`, 240p and CRT) keeps to the same limits: a hard cut
-over about 100x8 px of header chrome every `Motion.header-cycle-ms`, only
+over about 100x16 px of header chrome every `Motion.header-cycle-ms`, only
 while a controller has a battery to show, and never under Reduce motion, the
 screensaver or a hidden header. It reads `Shell.reduce-motion` rather than
 `Motion.enabled`, which the CRT head copies from an HDMI head that turns
-motion off at 1080p.
+motion off at 1080p. Both sets sit in one container of their own: when an
+`if` element goes away, Slint repaints every sibling after it, so a swap
+placed directly in the header would redraw the clock, the title and the
+status line too.
 
 The music player's progress row is a `ProgressTrack` across its card with
 the blink held off (`paused`): it reports a place in a song rather than

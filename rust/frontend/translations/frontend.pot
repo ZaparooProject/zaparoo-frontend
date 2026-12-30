@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: frontend VERSION\n"
-"POT-Creation-Date: 2026-12-30 02:57+0000\n"
+"POT-Creation-Date: 2026-12-30 03:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -122,9 +122,9 @@ msgstr ""
 
 #: rust/frontend/ui/app.slint:1742 rust/frontend/ui/chrome.slint:191
 #: rust/frontend/ui/app.slint:1742 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:582
-#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:582 rust/frontend/ui/chrome.slint:946
-#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:582 rust/frontend/ui/chrome.slint:946 rust/frontend/ui/settings.slint:121
-#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:582 rust/frontend/ui/chrome.slint:946 rust/frontend/ui/settings.slint:121 rust/frontend/ui/settings.slint:1044
+#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:582 rust/frontend/ui/chrome.slint:952
+#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:582 rust/frontend/ui/chrome.slint:952 rust/frontend/ui/settings.slint:121
+#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:582 rust/frontend/ui/chrome.slint:952 rust/frontend/ui/settings.slint:121 rust/frontend/ui/settings.slint:1044
 msgid "{}%"
 msgstr ""
 
@@ -551,10 +551,10 @@ msgstr ""
 
 #: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384
 #: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176
-#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1492
-#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1492 rust/frontend/ui/labels.slint:80
-#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1492 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:352
-#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1492 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:352 rust/frontend/ui/labels.slint:358
+#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1498
+#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1498 rust/frontend/ui/labels.slint:80
+#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1498 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:352
+#: rust/frontend/ui/app.slint:2916 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1498 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:352 rust/frontend/ui/labels.slint:358
 msgid "Loading…"
 msgstr ""
 
@@ -1149,9 +1149,9 @@ msgstr ""
 msgid "Hid"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:632 rust/frontend/ui/chrome.slint:948
-#: rust/frontend/ui/browse_list.slint:632 rust/frontend/ui/chrome.slint:948 rust/frontend/ui/game_info.slint:361
-#: rust/frontend/ui/browse_list.slint:632 rust/frontend/ui/chrome.slint:948 rust/frontend/ui/game_info.slint:361
+#: rust/frontend/ui/browse_list.slint:632 rust/frontend/ui/chrome.slint:954
+#: rust/frontend/ui/browse_list.slint:632 rust/frontend/ui/chrome.slint:954 rust/frontend/ui/game_info.slint:361
+#: rust/frontend/ui/browse_list.slint:632 rust/frontend/ui/chrome.slint:954 rust/frontend/ui/game_info.slint:361
 msgid "{}/{}"
 msgstr ""
 
@@ -1285,27 +1285,27 @@ msgstr ""
 msgid "Could not switch save files"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:951
+#: rust/frontend/ui/chrome.slint:957
 msgid "{}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1044
+#: rust/frontend/ui/chrome.slint:1050
 msgid "Page {} / {}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1045
+#: rust/frontend/ui/chrome.slint:1051
 msgid "Page {}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1489 rust/frontend/ui/music.slint:589
+#: rust/frontend/ui/chrome.slint:1495 rust/frontend/ui/music.slint:589
 msgid "Nothing here"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1491
+#: rust/frontend/ui/chrome.slint:1497
 msgid "Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1503
+#: rust/frontend/ui/chrome.slint:1509
 msgid "Failed to load"
 msgstr ""
 
