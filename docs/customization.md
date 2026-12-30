@@ -448,8 +448,8 @@ back = "none"                        # no sound for this one
 | `error`      | an action fails                                             |
 
 A sound you leave out keeps the built-in one. Files are 16-bit WAV, mono or
-stereo, up to 2 seconds long; any sample rate works, and 48 kHz is played as
-it is. A file that cannot be used is noted in the log and the built-in sound
+stereo, up to 2 seconds long, at a sample rate from 8 to 192 kHz; 48 kHz is
+played as it is. A file that cannot be used is noted in the log and the built-in sound
 plays instead. The table and its files are read once at startup.
 
 ## System display names

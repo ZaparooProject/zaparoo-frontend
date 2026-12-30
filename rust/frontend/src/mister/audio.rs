@@ -294,13 +294,61 @@ fn find() -> Result<Option<u32>, String> {
             [only] => {
                 confirmed += 1;
                 if confirmed == CONFIRMED {
-                    return Ok(Some(only));
+                    return Ok(is_ring(only)?.then_some(only));
                 }
             }
             _ => {}
         }
     }
     Ok(None)
+}
+
+/// How much has to be written for `is_ring` to judge by.
+const WRITTEN: u32 = 64 * BYTES_PER_MS;
+
+/// Whether the block at `address` is the ring, by reading all of it before
+/// and after something is written. Memory that is merely busy can change on
+/// cue, but not in that stretch alone.
+fn is_ring(address: u32) -> Result<bool, String> {
+    let read = || -> Result<Vec<u32>, String> {
+        let block = Block::map(address, false).map_err(|e| format!("/dev/mem: {e}"))?;
+        Ok((0..RING / FRAME).map(|i| block.read(i * FRAME)).collect())
+    };
+    let from = position()?.write;
+    let before = read()?;
+    let asked = Instant::now();
+    while distance(from, position()?.write) < WRITTEN {
+        if asked.elapsed() > Duration::from_secs(2) {
+            return Ok(false);
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let after = read()?;
+    Ok(changed_only_within(
+        &before,
+        &after,
+        from,
+        position()?.write,
+    ))
+}
+
+/// Whether what changed between two readings of a block all lies where the
+/// write position went, and fills a fair share of it. Silence written over
+/// silence changes nothing, and so proves nothing.
+fn changed_only_within(before: &[u32], after: &[u32], from: u32, to: u32) -> bool {
+    let written = distance(from, to);
+    let mut changed = 0;
+    for (at, _) in (0..RING)
+        .step_by(FRAME as usize)
+        .zip(before.iter().zip(after))
+        .filter(|(_, (before, after))| before != after)
+    {
+        if distance(from, at) >= written {
+            return false;
+        }
+        changed += FRAME;
+    }
+    changed > 0 && changed >= written / 4
 }
 
 /// Where the ring is, as far as it is known.
@@ -386,11 +434,14 @@ impl Ring {
 enum Way {
     /// Not playing.
     Idle,
-    /// Ours alone, with the next write at this position.
-    Direct { write: u32 },
+    /// Ours alone, with the next write at this position, as of the last run.
+    Direct { write: u32, at: Instant },
     /// Someone else's, mixed into up to this position.
     Mixing { cursor: Option<u32> },
 }
+
+/// How long after the last run what is queued can still be ours.
+const OURS_FOR: Duration = Duration::from_millis(100);
 
 /// The `MiSTer`'s output.
 pub(crate) struct Queue {
@@ -424,8 +475,9 @@ impl Queue {
 
     fn next_way(&self, now: Position) -> Result<Way, String> {
         Ok(match self.way {
-            // Nobody else has written since: still ours.
-            Way::Direct { write } if write == now.write => self.way,
+            // Nobody else has written since: still ours. Long after that it
+            // has run dry, and starts over.
+            Way::Direct { write, at } if write == now.write && at.elapsed() < OURS_FOR => self.way,
             Way::Mixing { .. } if now.queued() > EMPTY => self.way,
             _ if Self::busy(now)? => Way::Mixing { cursor: None },
             _ => {
@@ -434,6 +486,7 @@ impl Queue {
                 append(&[[0; 2]; 2])?;
                 Way::Direct {
                     write: position()?.write,
+                    at: Instant::now(),
                 }
             }
         })
@@ -452,6 +505,7 @@ impl Queue {
         }
         self.way = Way::Direct {
             write: (now.write + len) % RING,
+            at: Instant::now(),
         };
         Ok(())
     }
@@ -499,7 +553,11 @@ impl crate::sounds::Output for Queue {
 
     fn run(&mut self) -> Result<Option<Duration>, String> {
         if self.mixer.is_idle() {
-            self.way = Way::Idle;
+            // The end of a sound is still queued. The next one joins it
+            // rather than taking it for someone else's.
+            if !matches!(self.way, Way::Direct { .. }) {
+                self.way = Way::Idle;
+            }
             self.waiting = None;
             return Ok(None);
         }
@@ -537,6 +595,40 @@ mod tests {
         for bad in ["", "rptr:", "rptr: 10, wp", "rptr: 1, wptr: 524288, len: 0"] {
             assert_eq!(Position::parse(bad), None, "{bad:?}");
         }
+    }
+
+    #[test]
+    fn only_the_ring_changes_just_where_it_was_written() {
+        let words = (RING / FRAME) as usize;
+        let before = vec![0; words];
+        // Written across the end of the ring, with a quiet spot in it.
+        let (from, to) = (RING - 40 * FRAME, 60 * FRAME);
+        let mut ring = before.clone();
+        ring[words - 40..].fill(7);
+        ring[..50].fill(7);
+        assert!(changed_only_within(&before, &ring, from, to));
+        // Busy memory changes elsewhere too.
+        let mut busy = ring.clone();
+        busy[words / 2] = 7;
+        assert!(!changed_only_within(&before, &busy, from, to));
+        // One stray word, or none at all, is no music.
+        let mut stray = before.clone();
+        stray[10] = 7;
+        assert!(!changed_only_within(&before, &stray, from, to));
+        assert!(!changed_only_within(&before, &before, from, to));
+    }
+
+    #[test]
+    fn a_sound_joins_the_end_of_the_last_one() {
+        let mut queue = Queue::new();
+        queue.way = Way::Direct {
+            write: 100 * MS,
+            at: Instant::now(),
+        };
+        assert_eq!(crate::sounds::Output::run(&mut queue), Ok(None));
+        let tail = at(90 * MS, 100 * MS);
+        assert_eq!(queue.next_way(tail), Ok(queue.way));
+        assert!(matches!(queue.way, Way::Direct { .. }));
     }
 
     #[test]

@@ -343,7 +343,12 @@ fn work(rx: &mpsc::Receiver<Message>, level: Level, files: &Files, output: &mut 
                         result = result.and(output.start(frames.clone()));
                     }
                 }
-                Message::Level(level) => ready = at_level(&sounds, level),
+                Message::Level(level) => {
+                    ready = at_level(&sounds, level);
+                    if level == Level::Off {
+                        output.stop();
+                    }
+                }
                 Message::Joining => output.joining(),
                 Message::Stop => output.stop(),
             }
@@ -489,6 +494,8 @@ mod tests {
         assert_eq!(rx.recv_timeout(Duration::from_secs(5)), Ok("joining"));
         // Not while they are off: nothing will have to join it.
         sounds.set_level(Level::Off);
+        // Off cuts short what is playing.
+        assert_eq!(rx.recv_timeout(Duration::from_secs(5)), Ok("stop"));
         sounds.music_playing();
         assert!(rx.recv_timeout(Duration::from_millis(200)).is_err());
     }

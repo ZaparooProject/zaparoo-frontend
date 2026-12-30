@@ -213,7 +213,8 @@ queue empty, sounds are written to it in small pieces. With Core's music in
 it, they are added to the samples already queued, 15 ms ahead of the play
 position, through `/dev/mem`. The driver does not say where the queue is, so
 `mister/audio.rs` finds it by reading alone: it is the one block of memory
-that changes exactly where the write position passes, three times running.
+that changes exactly where the write position passes, three times running,
+and, read in full, nowhere else.
 The search starts when Core says its music is playing, and takes a second or
 two. Until the queue has been found, nothing is written through `/dev/mem` and sounds
 stay silent while music plays.

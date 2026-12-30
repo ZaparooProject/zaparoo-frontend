@@ -393,7 +393,7 @@ pub(crate) fn clicked(ctx: &Ctx, app: &App, index: usize) {
     let bar = app.global::<PageBar>();
     bar.set_index(i32::try_from(index).unwrap_or(0));
     bar.set_focused(true);
-    activate(ctx, app, index);
+    crate::sounds::accepting(ctx, app, || activate(ctx, app, index));
 }
 
 fn activate(ctx: &Ctx, app: &App, index: usize) {
@@ -504,9 +504,7 @@ pub(crate) fn bind(ctx: &std::sync::Arc<Ctx>, app: &App) {
             };
             crate::router::reset_idle(&ctx, &app);
             if let Ok(index) = usize::try_from(index) {
-                crate::sounds::accepting(&ctx, &app, || {
-                    clicked(&ctx, &app, index);
-                });
+                clicked(&ctx, &app, index);
             }
         });
 }

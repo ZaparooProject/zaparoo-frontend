@@ -714,6 +714,11 @@ pub(crate) fn type_char(ctx: &Ctx, app: &App, c: char) {
     }
 }
 
+/// Core is checking the PIN that was typed, and the pad takes no keys.
+pub(crate) fn checking() -> bool {
+    with(|m| m.checking)
+}
+
 fn press(ctx: &Ctx, app: &App, key: rules::Key) {
     let outcome = with(|m| {
         if m.checking {
@@ -819,7 +824,9 @@ pub(crate) fn bind(ctx: &Arc<Ctx>, app: &App) {
         let Some(app) = weak.upgrade() else { return };
         let index = usize::try_from(index).unwrap_or(0);
         with(|m| m.focus = index.min(rules::KEYS.len() - 1));
-        c.sounds.play(zaparoo_app::sounds::Sound::Select);
+        if !checking() {
+            c.sounds.play(zaparoo_app::sounds::Sound::Select);
+        }
         press(&c, &app, rules::key_at(index));
     });
     let c = ctx.clone();

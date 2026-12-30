@@ -176,16 +176,13 @@ fn a_toggle_sounds_like_where_it_lands_from_any_button() {
     assert_eq!(press(&ctx, &app, "right"), [Sound::SwitchOn]);
     // Core's own settings change on screen at once too.
     online_settings(&ctx, &app, true);
-    for id in ["onlineAllFeatures", "remoteControlEnabled"] {
-        let rows = app.global::<crate::SettingsView>().get_rows();
-        if rows.iter().any(|row| row.id == id) {
-            focus_settings_row(&app, id);
-            let sounds = press(&ctx, &app, "accept");
-            assert!(
-                matches!(sounds[..], [Sound::SwitchOn | Sound::SwitchOff]),
-                "{id}: {sounds:?}"
-            );
-        }
+    for id in ["onlineAllFeatures", "onlineRemoteControl"] {
+        focus_settings_row(&app, id);
+        let sounds = press(&ctx, &app, "accept");
+        assert!(
+            matches!(sounds[..], [Sound::SwitchOn | Sound::SwitchOff]),
+            "{id}: {sounds:?}"
+        );
     }
     // A music menu toggle is a row in a list, and answers the same way.
     crate::music::enter(&ctx, &app);
@@ -286,6 +283,120 @@ fn waking_the_screen_and_a_running_game_are_silent() {
         .grid
         .set_current_index_immediate(0);
     assert_eq!(press(&ctx, &app, "right"), [Sound::Move]);
+}
+
+#[test]
+fn a_system_checked_in_the_setup_panel_sounds_like_a_toggle() {
+    use zaparoo_app::media_setup::{Kind, Scope};
+    let (app, window, _runtime, ctx) = quiet_room();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = navigation_catalog();
+        shared.categories = vec!["Console".into()];
+    }
+    crate::media_setup::open(&ctx, &app, Kind::Index, Scope::All);
+    settle(&window);
+    assert_eq!(press(&ctx, &app, "accept"), [Sound::Select]);
+    let view = app.global::<crate::SetupModalView>();
+    assert!(view.get_picker_page());
+    let on_a_system = || {
+        let slot = view.get_picker_top() + view.get_picker_sel() - view.get_picker_first();
+        view.get_picker_rows()
+            .row_data(usize::try_from(slot).unwrap_or(0))
+            .is_some_and(|row| row.kind == crate::ScopeKind::System)
+    };
+    for _ in 0..8 {
+        if on_a_system() {
+            break;
+        }
+        press(&ctx, &app, "down");
+    }
+    assert!(on_a_system());
+    assert_eq!(press(&ctx, &app, "accept"), [Sound::SwitchOn]);
+    assert_eq!(press(&ctx, &app, "accept"), [Sound::SwitchOff]);
+}
+
+#[test]
+fn a_clicked_chip_sounds_when_all_it_does_is_send_a_command() {
+    let (app, window, _runtime, ctx) = quiet_room();
+    crate::music::enter(&ctx, &app);
+    crate::music::media_changed(&ctx, &app, music_state(true));
+    settle(&window);
+    let stop = crate::page_bar::chip_ids(&app)
+        .iter()
+        .position(|id| id == "music_stop");
+    assert!(stop.is_some());
+    ctx.sounds.heard();
+    crate::page_bar::clicked(&ctx, &app, stop.unwrap_or(0));
+    assert_eq!(ctx.sounds.heard(), [Sound::Select]);
+}
+
+#[test]
+fn the_pin_pad_is_silent_while_a_pin_is_checked() {
+    let (app, window, _runtime, ctx) = quiet_room();
+    let ctx = std::sync::Arc::new(ctx);
+    app.global::<Shell>().set_active_screen(Screen::Settings);
+    crate::pin::bind(&ctx, &app);
+    crate::pin::set_pin(&ctx, &app, &pin_profile());
+    settle(&window);
+    let view = app.global::<crate::PinView>();
+    let click = |key: zaparoo_app::pin::Key| {
+        let index = zaparoo_app::pin::KEYS.iter().position(|k| *k == key);
+        view.invoke_pointer_key(index.and_then(|i| i32::try_from(i).ok()).unwrap_or(0));
+        ctx.sounds.heard()
+    };
+    for digit in 1..=4 {
+        assert_eq!(click(zaparoo_app::pin::Key::Digit(digit)), [Sound::Select]);
+    }
+    if !crate::pin::checking() {
+        assert_eq!(click(zaparoo_app::pin::Key::Ok), [Sound::Select]);
+    }
+    assert!(crate::pin::checking());
+    assert_eq!(click(zaparoo_app::pin::Key::Digit(5)), []);
+    assert_eq!(press(&ctx, &app, "accept"), []);
+}
+
+#[test]
+fn a_restore_that_times_out_is_silent() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window, _runtime, ctx) = cold_start("games");
+    let ctx = std::sync::Arc::new(crate::router::Ctx {
+        sounds: Sounds::recorded(Level::Normal),
+        ..crate::router::Ctx::clone(&ctx)
+    });
+    crate::restore_screens(&ctx, &app);
+    advance(crate::router::RESTORE_TIMEOUT.as_millis() as u64 + 1);
+    assert!(!app.global::<Shell>().get_boot_curtain());
+    assert!(app.global::<crate::Overlays>().get_dialog_open());
+    assert_eq!(ctx.sounds.heard(), []);
+    // What fails from here on is the user's own doing.
+    crate::router::handle_action(&ctx, &app, "accept");
+    advance(zaparoo_app::input::PRESS_FEEDBACK_MS);
+    ctx.sounds.heard();
+    crate::router::report_action_error(&ctx, &app, "setting", "");
+    assert_eq!(ctx.sounds.heard(), [Sound::Error]);
+}
+
+#[test]
+fn the_updaters_late_answer_to_a_held_direction_is_silent() {
+    let (app, window, _runtime, ctx) = quiet_room();
+    let ctx = std::sync::Arc::new(ctx);
+    crate::input::bind(&ctx, &app, std::collections::HashMap::new());
+    app.global::<Shell>().set_active_screen(Screen::Update);
+    settle(&window);
+    let view = app.global::<crate::UpdateView>();
+    let answer = || {
+        view.set_focused_row(view.get_focused_row() + 1);
+        crate::sounds::settle(&ctx, &app);
+        ctx.sounds.heard()
+    };
+    key_down(&app, slint::platform::Key::DownArrow);
+    assert_eq!(answer(), [Sound::Move]);
+    for _ in 0..1000 / TICK_MS {
+        pass(&ctx, TICK_MS);
+    }
+    assert_eq!(answer(), []);
+    key_up(&app, slint::platform::Key::DownArrow);
 }
 
 #[test]

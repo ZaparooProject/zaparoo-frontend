@@ -44,12 +44,20 @@ struct Moment {
     left: i32,
 }
 
+/// A press whose result is still to come.
+struct Expected {
+    press: Press,
+    before: Moment,
+    held_ms: u64,
+    asked: Instant,
+}
+
 thread_local! {
     /// Something played since the press in hand began, so its own default
     /// sound stays out of the way.
     static SPOKE: Cell<bool> = const { Cell::new(false) };
     /// A press whose result comes back on a later turn of the event loop.
-    static EXPECTED: RefCell<Option<(Press, Moment, Instant)>> = const { RefCell::new(None) };
+    static EXPECTED: RefCell<Option<Expected>> = const { RefCell::new(None) };
 }
 
 pub(super) fn spoke() {
@@ -145,7 +153,7 @@ pub(crate) fn during(ctx: &Ctx, app: &App, press: Option<Press>, act: impl FnOnc
         ctx.sounds.play(sound);
     } else if app.global::<Shell>().get_active_screen() == Screen::Update {
         // The updater answers a press with an event of its own.
-        expect_from(press, before);
+        expect_from(press, before, held_ms);
     }
 }
 
@@ -175,26 +183,33 @@ pub(crate) fn paging(ctx: &Ctx, app: &App, turn: impl Fn(i32)) -> impl Fn(i32) {
 /// event loop; `settle` hears what it did.
 pub(crate) fn expect(ctx: &Ctx, app: &App, press: Press) {
     if ctx.sounds.audible() && !unseen(app) {
-        expect_from(press, moment(ctx, app));
+        expect_from(press, moment(ctx, app), 0);
     }
 }
 
-fn expect_from(press: Press, before: Moment) {
-    EXPECTED.with(|slot| *slot.borrow_mut() = Some((press, before, Instant::now())));
+fn expect_from(press: Press, before: Moment, held_ms: u64) {
+    let expected = Expected {
+        press,
+        before,
+        held_ms,
+        asked: Instant::now(),
+    };
+    EXPECTED.with(|slot| *slot.borrow_mut() = Some(expected));
 }
 
 /// Something may have answered the press `expect` was told of.
 pub(crate) fn settle(ctx: &Ctx, app: &App) {
-    let Some((press, before, asked)) = EXPECTED.with(|slot| slot.borrow_mut().take()) else {
+    let Some(expected) = EXPECTED.with(|slot| slot.borrow_mut().take()) else {
         return;
     };
-    if asked.elapsed() > Duration::from_millis(rules::LATE_MS) {
+    if expected.asked.elapsed() > Duration::from_millis(rules::LATE_MS) {
         return;
     }
     let after = moment(ctx, app);
-    match sound_of(app, press, &before, &after, 0) {
+    let (before, held_ms) = (&expected.before, expected.held_ms);
+    match sound_of(app, expected.press, before, &after, held_ms) {
         Some(sound) => ctx.sounds.play(sound),
-        None => EXPECTED.with(|slot| *slot.borrow_mut() = Some((press, before, asked))),
+        None => EXPECTED.with(|slot| *slot.borrow_mut() = Some(expected)),
     }
 }
 
@@ -354,10 +369,18 @@ fn overlay_focus(app: &App) -> Option<Focus> {
     let setup = app.global::<crate::SetupModalView>();
     if setup.get_open() {
         return Some(if setup.get_picker_page() {
-            at(
-                format!("setup:{:?}", setup.get_picker_title()),
-                setup.get_picker_top() + setup.get_picker_sel(),
-            )
+            let index = setup.get_picker_top() + setup.get_picker_sel();
+            // The rows are a window onto the list. Only a system has a
+            // check box; the rest are picked.
+            let row = usize::try_from(index - setup.get_picker_first())
+                .ok()
+                .and_then(|slot| setup.get_picker_rows().row_data(slot));
+            Focus {
+                switch: row
+                    .filter(|row| row.kind == crate::ScopeKind::System)
+                    .map(|row| row.checked),
+                ..at(format!("setup:{:?}", setup.get_picker_title()), index)
+            }
         } else {
             Focus {
                 switch: switch_at(&setup.get_rows(), setup.get_index()),
