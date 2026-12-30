@@ -357,8 +357,8 @@ export component HeaderBar inherits Rectangle {
     in property <bool> status-icons-enabled: false;
     // Background music is playing: a music note leads the status icons.
     in property <bool> music-playing: false;
-    // The playing track's name, shown only where the status line has a row
-    // of its own at the top (the CRT profile).
+    // The playing track's name, shown only on a CRT output. A 240p HDMI
+    // output shares the layout, but has no setting to turn the name off.
     in property <string> music-track: "";
     // A controller is running flat: the compact header (240p and the CRT
     // profile) keeps one warning glyph among its status icons, before the
@@ -750,7 +750,7 @@ export component HeaderBar inherits Rectangle {
         width: root.show-status ? Math.max(0px, parent.width - Sizing.header-side-margin - self.left) : 0px;
         clip: !root.show-status;
         app-text: root.app-text;
-        track-name: Layout.status-pill-pinned-top ? root.music-track : "";
+        track-name: Sizing.crt ? root.music-track : "";
     }
 }
 

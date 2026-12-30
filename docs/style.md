@@ -1410,8 +1410,8 @@ not the line has anything to show, matching every other fixed-slot
 discipline in this file; the line itself still collapses to zero height
 when idle.
 
-On the CRT profile, where the line has the header's top row to itself, an
-idle line names the playing track (`StatusLine`'s `track-name`, from
+On a CRT output (`Sizing.crt`, not the 240p layout an HDMI output can share),
+an idle line names the playing track (`StatusLine`'s `track-name`, from
 `Shell.music-track`). It is the last thing the line says: any status or cue
 takes the row at once and the name returns after it. It is `text-label`, not
 `text-primary`, so it never reads as a status. It has the same room as one
