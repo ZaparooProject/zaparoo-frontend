@@ -80,6 +80,8 @@ rust/frontend/  [frontend library and binary; Slint UI]
   ├── src/media_cache.rs : bounded in-memory cover cache (LRU, bytes cap)
   ├── src/hub_covers.rs  : cold-boot cover path manifest: Hub tiles and the
   │                        browse page a game was launched from (MiSTer only)
+  ├── src/power.rs       : the Hub menu's Restart, Shut down and Sleep, which
+  │                        Core does to its device (`device.power.*`)
   ├── src/hub_refresh.rs : keeps pinned Hub games and folders on Core's current rows
   ├── src/customization.rs : user overrides from the customization folder
   ├── src/{theme,sizing,glyphs,system_logos,fonts}.rs
@@ -125,6 +127,8 @@ rust/zaparoo-app/  [toolkit-free product rules]
                                     address tails, card slots, the
                                     pairing session and the Controllers
                                     page layout
+  power                           : which power actions the Hub menu
+                                    offers, and which ask first
   screensaver                     : style and Bouncing tokens, Random,
                                     the hide-logo switch, and every style's
                                     seeded simulation (bounce, spin, logo
@@ -150,7 +154,8 @@ rust/zaparoo-core/  [Core client and shared state]
                         visualizer is on screen, renewed per connection),
                         and the device (controllers and Bluetooth, from
                         `device.status`, `device.changed` and
-                        `device.bluetooth.*`)
+                        `device.bluetooth.*`, read again on
+                        `kiosk.state`)
   device.rs           : `device.*` wire types
   endpoints/          : CatalogEndpoint, MediaSearchEndpoint, RunMutation
   systems_catalog.rs  : CatalogData payload + by-category filter

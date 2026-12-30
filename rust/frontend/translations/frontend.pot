@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: frontend VERSION\n"
-"POT-Creation-Date: 2026-12-30 22:36+0000\n"
+"POT-Creation-Date: 2026-12-30 23:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -273,12 +273,12 @@ msgstr ""
 msgid "Or press Accept to open it on this device."
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2478 rust/frontend/ui/labels.slint:806
+#: rust/frontend/ui/app.slint:2478 rust/frontend/ui/labels.slint:807
 msgid ""
 "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2481 rust/frontend/ui/labels.slint:805
+#: rust/frontend/ui/app.slint:2481 rust/frontend/ui/labels.slint:806
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr ""
 
@@ -3171,180 +3171,180 @@ msgstr ""
 msgid "Could not restart this device. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:797
+#: rust/frontend/ui/labels.slint:798
 msgid "Could not forget this controller. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:798
+#: rust/frontend/ui/labels.slint:799
 msgid "Could not search for controllers. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:800
+#: rust/frontend/ui/labels.slint:801
 msgid ""
 "Core could not reach or update your Zaparoo Online account. Check the "
 "network connection and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:804
+#: rust/frontend/ui/labels.slint:805
 msgid "A backup was uploaded recently. Wait a few minutes, then try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:807
+#: rust/frontend/ui/labels.slint:808
 msgid "Your cloud backup storage is full."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:808
+#: rust/frontend/ui/labels.slint:809
 msgid ""
 "Zaparoo is busy with another backup or request. Wait for it to finish, then "
 "try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:809
+#: rust/frontend/ui/labels.slint:810
 msgid "Stop the game that is running, then try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:810
+#: rust/frontend/ui/labels.slint:811
 msgid "Restart Zaparoo to finish the previous restore, then try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:811
+#: rust/frontend/ui/labels.slint:812
 msgid "This backup was made by a newer Zaparoo. Update Zaparoo, then try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:812
+#: rust/frontend/ui/labels.slint:813
 msgid "Free some storage space on this device, then try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:813
+#: rust/frontend/ui/labels.slint:814
 msgid ""
 "Could not finish the cloud backup. Check the network connection and try "
 "again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:815
+#: rust/frontend/ui/labels.slint:816
 msgid "Could not delete this backup. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:817
+#: rust/frontend/ui/labels.slint:818
 msgid ""
 "{} could not be read, so defaults are in use and changes will not be saved. "
 "Fix or remove the file, then restart."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:818
+#: rust/frontend/ui/labels.slint:819
 msgid "Could not remove this folder. Try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:820
+#: rust/frontend/ui/labels.slint:821
 msgid "Could not open a web browser. The page is {}"
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:821
+#: rust/frontend/ui/labels.slint:822
 msgid "The action could not be completed. Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:833
+#: rust/frontend/ui/labels.slint:834
 msgid "This launcher isn't installed."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:834
+#: rust/frontend/ui/labels.slint:835
 msgid "{} isn't installed."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:837
+#: rust/frontend/ui/labels.slint:838
 msgid "This launcher is installed, but its entry point is missing or disabled."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:838
+#: rust/frontend/ui/labels.slint:839
 msgid "{} is installed, but its entry point is missing or disabled."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:841
+#: rust/frontend/ui/labels.slint:842
 msgid "This launcher's plugin for this system isn't installed."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:842
+#: rust/frontend/ui/labels.slint:843
 msgid "{}'s plugin for this system isn't installed."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:843
+#: rust/frontend/ui/labels.slint:844
 msgid "{}'s {} plugin isn't installed."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:846
+#: rust/frontend/ui/labels.slint:847
 msgid ""
 "This build of the launcher can't be used for this media. A different build "
 "is needed."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:847
+#: rust/frontend/ui/labels.slint:848
 msgid ""
 "This build of {} can't be used for this media. A different build is needed."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:850
+#: rust/frontend/ui/labels.slint:851
 msgid "This launcher can't play this media."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:851
+#: rust/frontend/ui/labels.slint:852
 msgid "{} can't play this media."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:854
+#: rust/frontend/ui/labels.slint:855
 msgid "This launcher doesn't support the requested launch options."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:855
+#: rust/frontend/ui/labels.slint:856
 msgid "{} doesn't support the requested launch options."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:858
+#: rust/frontend/ui/labels.slint:859
 msgid "This launcher doesn't have the storage permission it needs."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:859
+#: rust/frontend/ui/labels.slint:860
 msgid "{} doesn't have the storage permission it needs."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:862
+#: rust/frontend/ui/labels.slint:863
 msgid "This launcher can't read media from where it's stored."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:863
+#: rust/frontend/ui/labels.slint:864
 msgid "{} can't read media from where it's stored."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:865
+#: rust/frontend/ui/labels.slint:866
 msgid "The storage holding this media isn't available."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:866
+#: rust/frontend/ui/labels.slint:867
 msgid "This media could not be resolved or opened."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:867
+#: rust/frontend/ui/labels.slint:868
 msgid ""
 "Access to this media's folder was revoked. Re-grant it in Settings > Set up "
 "Zaparoo."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:868
+#: rust/frontend/ui/labels.slint:869
 msgid "The launcher service isn't responding."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:869
+#: rust/frontend/ui/labels.slint:870
 msgid "Return to Zaparoo before launching this."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:870
+#: rust/frontend/ui/labels.slint:871
 msgid "The launch was cancelled before it started."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:871
+#: rust/frontend/ui/labels.slint:872
 msgid "The launch was sent, but its outcome could not be confirmed."
 msgstr ""
 
-#: rust/frontend/ui/labels.slint:872
+#: rust/frontend/ui/labels.slint:873
 msgid "The system refused the launch request."
 msgstr ""
 

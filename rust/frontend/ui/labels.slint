@@ -786,13 +786,14 @@ export global DialogLabels {
             return @tr("Could not control the music. Check Zaparoo Core and try again.");
         }
         if (kind == ErrorKind.pairing) { return @tr("Core would not start a pairing. It may already have as many paired devices as it allows, or it may be running on another device."); }
-        // `context` is what was asked: a search, or forgetting a device.
+        // `context` is the action, or "busy" when a backup or restore runs.
         if (kind == ErrorKind.power) {
             if (context == "busy") { return @tr("A backup or restore is running. Try again when it finishes."); }
             if (context == "shut_down") { return @tr("Could not shut down this device. Check Zaparoo Core and try again."); }
             if (context == "sleep") { return @tr("Could not put this device to sleep. Check Zaparoo Core and try again."); }
             return @tr("Could not restart this device. Check Zaparoo Core and try again.");
         }
+        // `context` is what was asked: a search, or forgetting a device.
         if (kind == ErrorKind.bluetooth) {
             if (context == "forget") { return @tr("Could not forget this controller. Check Zaparoo Core and try again."); }
             return @tr("Could not search for controllers. Check Zaparoo Core and try again.");
