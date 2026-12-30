@@ -1659,7 +1659,9 @@ centered rows and the bar grows to two glyphs plus a `pct-h(1)` row gap. The bar
 input and re-solves the sizing table and every screen, so the grid or card
 above gives up exactly the second row and gets it back when the entries fit
 again. The wrap is decided from the entries' width alone, never from the
-bar's height, so growing the bar cannot change the answer.
+bar's height, so growing the bar cannot change the answer. Only the bar's
+change handler (`sizing::bind_help_bar_rows`) writes that input: a read taken
+at startup, before the window has a size, can leave the bar stuck at two rows.
 
 The bar can be hidden: Settings > Appearance > Show button hints
 (`show_help_bar` in the persisted settings and `[settings]` in

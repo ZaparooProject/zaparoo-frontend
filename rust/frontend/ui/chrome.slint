@@ -1237,7 +1237,8 @@ component HelpEntryView inherits HorizontalLayout {
 // The bar is one row tall until the entries wrap: Rust reads
 // `wrap-entries` and re-solves `Sizing.help-bar-height` for two rows. The
 // wrap decision is the entries' width against the safe width and nothing
-// else, so the height it changes can never flip it back.
+// else, so the height it changes can never flip it back. A window with no
+// size yet has no safe width and never counts as wrapping.
 export component HelpBar inherits Rectangle {
     in property <[HelpEntry]> entries: [];
     in property <length> bleed: 0px;
@@ -1250,7 +1251,7 @@ export component HelpBar inherits Rectangle {
     property <length> entry-gap: Sizing.pct-w(2);
     property <int> split-index: Math.ceil(root.entries.length / 2);
     property <length> safe-width: Math.max(0px, root.width - 2 * root.side-margin);
-    out property <bool> wrap-entries: Sizing.tier-240 && measure.preferred-width > root.safe-width;
+    out property <bool> wrap-entries: Sizing.tier-240 && root.safe-width > 0px && measure.preferred-width > root.safe-width;
 
     Rectangle {
         x: -root.bleed;

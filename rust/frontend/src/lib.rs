@@ -1109,21 +1109,12 @@ fn run_application(
     }
     // A 240p help bar is one row until its entries wrap. The bar measures
     // that itself; the sizing table and every screen's geometry follow it
-    // here, through the same push a resize uses. Read once now for the
-    // state the globals were seeded with, before any screen is built.
-    if sizing::sync_help_bar_rows(&app) {
-        sizing::apply_scene(&app, router::output_scene(&app));
-    }
+    // here, through the same push a resize uses.
     {
-        let weak = app.as_weak();
         let ctx = ctx.clone();
-        app.on_help_wrap_changed(move || {
-            if let Some(app) = weak.upgrade() {
-                if sizing::sync_help_bar_rows(&app) {
-                    sizing::apply_scene(&app, router::output_scene(&app));
-                    router::relayout(&ctx, &app);
-                }
-            }
+        sizing::bind_help_bar_rows(&app, move |app| {
+            sizing::apply_scene(app, router::output_scene(app));
+            router::relayout(&ctx, app);
         });
     }
 
@@ -1146,23 +1137,14 @@ fn run_application(
         });
         // The CRT head measures its own help bar; its screens are re-fit
         // from its `Sizing` table on the next mirror tick.
-        let resolve_help_rows = |mirror: &App| {
-            if sizing::sync_help_bar_rows(mirror) {
-                let table = mirror.global::<Sizing>();
-                apply_grid_shapes(
-                    mirror,
-                    f64::from(table.get_screen_width()),
-                    f64::from(table.get_screen_height()),
-                    true,
-                );
-            }
-        };
-        resolve_help_rows(mirror);
-        let weak = mirror.as_weak();
-        mirror.on_help_wrap_changed(move || {
-            if let Some(mirror) = weak.upgrade() {
-                resolve_help_rows(&mirror);
-            }
+        sizing::bind_help_bar_rows(mirror, |mirror| {
+            let table = mirror.global::<Sizing>();
+            apply_grid_shapes(
+                mirror,
+                f64::from(table.get_screen_width()),
+                f64::from(table.get_screen_height()),
+                true,
+            );
         });
     }
 

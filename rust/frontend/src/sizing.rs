@@ -81,7 +81,7 @@ impl Scene {
 
 /// Copy the help bar's wrap measurement into the `Sizing` input the scene
 /// reads. Returns whether it changed, so the caller re-solves only then.
-pub fn sync_help_bar_rows(app: &App) -> bool {
+fn sync_help_bar_rows(app: &App) -> bool {
     let wraps = app.get_help_entries_wrap();
     let sizing = app.global::<SizingGlobal>();
     if sizing.get_help_bar_two_rows() == wraps {
@@ -89,6 +89,24 @@ pub fn sync_help_bar_rows(app: &App) -> bool {
     }
     sizing.set_help_bar_two_rows(wraps);
     true
+}
+
+/// Follow the help bar's wrap measurement: on every change, copy it into the
+/// `Sizing` input and let `resolve` push the scene again.
+///
+/// This handler is the flag's only writer. Slint reports a change against
+/// the value it last saw, so a read taken anywhere else (at startup the
+/// window has no size and the bar still holds the hints it was created
+/// with) can set the flag without a later change to clear it.
+pub fn bind_help_bar_rows(app: &App, resolve: impl Fn(&App) + 'static) {
+    let weak = app.as_weak();
+    app.on_help_wrap_changed(move || {
+        if let Some(app) = weak.upgrade() {
+            if sync_help_bar_rows(&app) {
+                resolve(&app);
+            }
+        }
+    });
 }
 
 /// Push everything the scene decides: the derived `Sizing` table, the

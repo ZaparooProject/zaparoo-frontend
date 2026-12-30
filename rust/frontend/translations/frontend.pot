@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: frontend VERSION\n"
-"POT-Creation-Date: 2026-12-29 05:55+0000\n"
+"POT-Creation-Date: 2026-12-30 01:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -551,10 +551,10 @@ msgstr ""
 
 #: rust/frontend/ui/app.slint:2913 rust/frontend/ui/browse_list.slint:384
 #: rust/frontend/ui/app.slint:2913 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176
-#: rust/frontend/ui/app.slint:2913 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1454
-#: rust/frontend/ui/app.slint:2913 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1454 rust/frontend/ui/labels.slint:80
-#: rust/frontend/ui/app.slint:2913 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1454 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:352
-#: rust/frontend/ui/app.slint:2913 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1454 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:352 rust/frontend/ui/labels.slint:358
+#: rust/frontend/ui/app.slint:2913 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1455
+#: rust/frontend/ui/app.slint:2913 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1455 rust/frontend/ui/labels.slint:80
+#: rust/frontend/ui/app.slint:2913 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1455 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:352
+#: rust/frontend/ui/app.slint:2913 rust/frontend/ui/browse_list.slint:384 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1455 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:352 rust/frontend/ui/labels.slint:358
 msgid "Loading…"
 msgstr ""
 
@@ -1297,15 +1297,15 @@ msgstr ""
 msgid "Page {}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1451 rust/frontend/ui/music.slint:589
+#: rust/frontend/ui/chrome.slint:1452 rust/frontend/ui/music.slint:589
 msgid "Nothing here"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1453
+#: rust/frontend/ui/chrome.slint:1454
 msgid "Check Zaparoo Core and try again."
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1465
+#: rust/frontend/ui/chrome.slint:1466
 msgid "Failed to load"
 msgstr ""
 
