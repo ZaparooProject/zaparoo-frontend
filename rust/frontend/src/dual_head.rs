@@ -674,16 +674,11 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         );
         let inputs = scene.inputs();
         let derived = zaparoo_app::sizing::derive(&inputs);
-        let mut g = zaparoo_app::hub::geometry(&inputs, &derived);
-        let insets = g.insets;
-        g.fit = zaparoo_app::paged_grid::fit(
+        let g = zaparoo_app::hub::geometry_of_shape(
+            &inputs,
+            &derived,
             source.get_columns(),
             source.get_rows(),
-            inputs.screen_width as i32,
-            inputs.screen_height as i32,
-            Some(derived.hub_grid_height_budget),
-            !g.compact_footer,
-            &insets,
         );
         target.set_cell_width(g.fit.cell_width as f32);
         target.set_cell_height(g.fit.cell_height as f32);
@@ -1597,7 +1592,7 @@ mod tests {
     }
 
     #[test]
-    fn a_small_tile_hub_page_fits_the_crt() -> Result<(), slint::PlatformError> {
+    fn every_hub_page_shape_fits_the_crt() -> Result<(), slint::PlatformError> {
         assert!(slint::platform::set_platform(Box::new(TestPlatform)).is_ok());
         let primary = App::new()?;
         let crt = App::new()?;
@@ -1605,21 +1600,29 @@ mod tests {
         crt.global::<crate::Sizing>().set_screen_height(216.0);
         crate::sizing::apply_scene(&crt, crate::sizing::Scene::of(&crt, 320.0, 216.0, true));
         let source = primary.global::<HubView>();
-        source.set_columns(9);
-        source.set_rows(4);
-        sync_with_state(&primary, &crt, &mut SyncState::default());
         let target = crt.global::<HubView>();
-        assert_eq!((target.get_columns(), target.get_rows()), (9, 4));
         let sizing = crt.global::<crate::Sizing>();
-        let width = 2.0 * sizing.get_hub_grid_side_inset()
-            + 9.0 * target.get_cell_width()
-            + 8.0 * sizing.get_hub_grid_column_gap();
-        let height = sizing.get_hub_grid_top_inset()
-            + 4.0 * target.get_cell_height()
-            + 3.0 * sizing.get_hub_grid_row_gap();
-        assert!(target.get_cell_width() >= 24.0 && width <= 320.0);
-        assert!(target.get_cell_height() >= 24.0);
-        assert!(target.get_grid_y() + height <= target.get_label_y());
+        // The HDMI head's small, medium and large pages.
+        for (columns, rows) in [(9, 4), (7, 3), (5, 2)] {
+            source.set_columns(columns);
+            source.set_rows(rows);
+            sync_with_state(&primary, &crt, &mut SyncState::default());
+            let at = format!("{columns}x{rows}");
+            assert_eq!((target.get_columns(), target.get_rows()), (columns, rows));
+            assert!(target.get_cell_width() >= 24.0, "{at}");
+            assert!(target.get_cell_height() >= 24.0, "{at}");
+            let right = sizing.get_hub_grid_side_inset()
+                + target.get_block_offset_x()
+                + columns as f32 * target.get_cell_width()
+                + (columns - 1) as f32 * sizing.get_hub_grid_column_gap();
+            assert!(right <= 320.0, "{at} runs off the side");
+            let bottom = target.get_grid_y()
+                + sizing.get_hub_grid_top_inset()
+                + target.get_block_offset_y()
+                + rows as f32 * target.get_cell_height()
+                + (rows - 1) as f32 * sizing.get_hub_grid_row_gap();
+            assert!(bottom <= target.get_label_y(), "{at} runs into the caption");
+        }
         Ok(())
     }
 
