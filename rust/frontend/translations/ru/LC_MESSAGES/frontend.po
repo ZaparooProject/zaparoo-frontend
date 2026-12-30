@@ -137,9 +137,9 @@ msgstr "{}%"
 #: rust/frontend/ui/app.slint:1850
 msgid "{n}s left"
 msgid_plural "{n}s left"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Осталось {n} с"
+msgstr[1] "Осталось {n} с"
+msgstr[2] "Осталось {n} с"
 
 #: rust/frontend/ui/app.slint:1946 rust/frontend/ui/labels.slint:407
 msgid "Go to…"
@@ -523,11 +523,11 @@ msgstr "Отсканируйте код в приложении Zaparoo, что�
 
 #: rust/frontend/ui/app.slint:2911
 msgid "Downloading"
-msgstr ""
+msgstr "Загрузка"
 
 #: rust/frontend/ui/app.slint:2912
 msgid "Extracting"
-msgstr ""
+msgstr "Распаковка"
 
 #: rust/frontend/ui/app.slint:2913 rust/frontend/ui/browse_list.slint:384
 #: rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1454
@@ -539,7 +539,7 @@ msgstr "Загрузка…"
 #. The widest amount the row holds, so both sides keep one width.
 #: rust/frontend/ui/app.slint:2914 rust/frontend/ui/app.slint:2915
 msgid "{} MB"
-msgstr ""
+msgstr "{} МБ"
 
 #: rust/frontend/ui/app.slint:3318 rust/frontend/ui/app.slint:3861
 #: rust/frontend/ui/labels.slint:157
@@ -1372,7 +1372,7 @@ msgstr "Миниатюра"
 
 #: rust/frontend/ui/labels.slint:28 rust/frontend/ui/settings.slint:1200
 msgid "Box art"
-msgstr "Обложка коробки"
+msgstr "Обл. коробки"
 
 #: rust/frontend/ui/labels.slint:29
 msgid "3D box art"
@@ -3834,11 +3834,11 @@ msgstr "Прыгающий"
 
 #: rust/frontend/ui/settings.slint:288
 msgid "Games"
-msgstr ""
+msgstr "Игры"
 
 #: rust/frontend/ui/settings.slint:289
 msgid "Artwork"
-msgstr ""
+msgstr "Изображения"
 
 #: rust/frontend/ui/settings.slint:290
 msgid "Background image"
@@ -3986,7 +3986,7 @@ msgstr "Влево/вправо в списках"
 
 #: rust/frontend/ui/settings.slint:339
 msgid "Detail pane side"
-msgstr ""
+msgstr "Сторона панели"
 
 #: rust/frontend/ui/settings.slint:342 rust/frontend/ui/settings.slint:346
 #: rust/frontend/ui/settings.slint:373
@@ -4431,11 +4431,11 @@ msgstr "Выбирает объект, который отскакивает о�
 
 #: rust/frontend/ui/settings.slint:505
 msgid "Picks which games the screensaver shows art from."
-msgstr ""
+msgstr "Выбирает, изображения каких игр показывает заставка."
 
 #: rust/frontend/ui/settings.slint:506
 msgid "Picks which pictures the slideshow shows."
-msgstr ""
+msgstr "Выбирает изображения для слайд-шоу."
 
 #: rust/frontend/ui/settings.slint:507
 msgid "Shows an image, or a random one from a folder, behind screens."
@@ -4567,7 +4567,7 @@ msgstr "Перелистывает страницы или меняет карт
 
 #: rust/frontend/ui/settings.slint:539
 msgid "Shows the artwork and details on this side of the detailed list."
-msgstr ""
+msgstr "Где показывать изображения и сведения."
 
 #: rust/frontend/ui/settings.slint:540
 msgid "Sets the launchers and groups tried first on every system."
@@ -5890,11 +5890,11 @@ msgstr "Стена обложек"
 
 #: rust/frontend/ui/settings.slint:1172
 msgid "Artwork slideshow"
-msgstr ""
+msgstr "Слайд-шоу"
 
 #: rust/frontend/ui/settings.slint:1173
 msgid "Game names"
-msgstr ""
+msgstr "Названия игр"
 
 #: rust/frontend/ui/settings.slint:1174
 msgid "Paddle clock"
@@ -5938,7 +5938,7 @@ msgstr "Часы"
 
 #: rust/frontend/ui/settings.slint:1188
 msgid "Game cover"
-msgstr ""
+msgstr "Обложка игры"
 
 #: rust/frontend/ui/settings.slint:1189
 msgid "Logo"
@@ -5946,27 +5946,27 @@ msgstr "Логотип"
 
 #: rust/frontend/ui/settings.slint:1193
 msgid "Played games"
-msgstr ""
+msgstr "Запускавшиеся игры"
 
 #: rust/frontend/ui/settings.slint:1194
 msgid "Whole library"
-msgstr ""
+msgstr "Вся библиотека"
 
 #: rust/frontend/ui/settings.slint:1198
 msgid "Screenshots"
-msgstr ""
+msgstr "Скриншоты"
 
 #: rust/frontend/ui/settings.slint:1199
 msgid "Title screens"
-msgstr ""
+msgstr "Титул. экраны"
 
 #: rust/frontend/ui/settings.slint:1202
 msgid "Marquees"
-msgstr ""
+msgstr "Вывески"
 
 #: rust/frontend/ui/settings.slint:1203
 msgid "Mixed"
-msgstr ""
+msgstr "Смешанный"
 
 #: rust/frontend/ui/settings.slint:1334
 msgid "Finish setting up {}"
