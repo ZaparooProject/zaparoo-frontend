@@ -27,10 +27,6 @@ ignore  = [
     "RUSTSEC-2026-0441", # pin-utils
     # chrono, through `i-slint-core` (all versions affected, no upgrade).
     "RUSTSEC-2026-0543", # chrono
-    # zbus, through Slint's winit backend and accesskit (Linux desktop only;
-    # fixed in 6.9.0, which Slint 1.18 cannot use). An unknown message header
-    # field can disconnect the app from D-Bus. Remove once Slint moves to it.
-    "RUSTSEC-2026-0724", # zbus
 ]
 
 [licenses]
@@ -76,11 +72,7 @@ allow-wildcard-paths = true  # Workspace path deps have no version pin; this is 
 # Known transitive duplicates we can't resolve without forking upstream go
 # in `skip`, version-pinned so a future additional duplicate trips the
 # check rather than being silently swallowed.
-skip = [
-    # hayro 0.9 (game manuals) uses fearless_simd 1.x itself while its
-    # vello_cpu 0.3 renderer still pins 0.7; both are inside hayro's tree.
-    { crate = "fearless_simd@0.7.0", reason = "hayro's vello_cpu 0.3 pins it" },
-]
+skip = []
 
 # The Slint dependency tree carries its own duplicate versions (bitflags,
 # hashbrown, rustix, skrifa/read-fonts, tiny-skia, ...). They are internal to
