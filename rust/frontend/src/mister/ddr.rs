@@ -174,13 +174,20 @@ pub fn pack_word1(h_offset: i32, v_offset: i32, mode: u32) -> u32 {
 /// `[15:8]` v size (reserved, always 0 since the blank-line vertical
 /// shrink was dropped), `[7:0]` analog `h_size` as signed int8
 /// (core-clamped to -8..+2; 0 = retimer bypass). Same ownership and
-/// cadence as word1's offsets: this writer owns the word while it runs
-/// and re-asserts it every frame (see `publish`), so it survives Main's
-/// DDR blank without Main restoring it. Main's OSD row edits the saved
-/// value then respawns the frontend.
+/// cadence as word1's offsets: this writer restores either word on the
+/// next frame after Main's DDR blank (see `publish`), without Main having
+/// to. Main's OSD page previews a value by writing the word itself, then
+/// saves it and respawns the frontend.
 pub fn pack_word2(h_size: i32) -> u32 {
     let h = (h_size as i8) as u8;
     (0x5A52_u32 << 16) | u32::from(h)
+}
+
+/// Whether word1 and word2 were wiped: Main blanks the DDR window on the CRT
+/// handoff. Any value under the right magic is left alone, because Main's OSD
+/// Position page moves the picture under a running frontend by writing it.
+const fn control_words_wiped(word1: u32, word2: u32) -> bool {
+    !matches!(word1 >> 16, 0x5A50 | 0x5A51) || word2 >> 16 != 0x5A52
 }
 
 fn mode_for_geometry(width: u32, height: u32) -> Option<NativeVideoMode> {
@@ -426,6 +433,15 @@ impl DdrPresenter {
         unsafe {
             self.control.add(offset).cast::<u32>().write_volatile(value);
         }
+    }
+
+    #[allow(
+        clippy::cast_ptr_alignment,
+        reason = "base is a page-aligned mmap and the control word offsets are 4-byte aligned"
+    )]
+    fn read_word(&self, offset: usize) -> u32 {
+        // SAFETY: as `write_word`; volatile because Main writes these too.
+        unsafe { self.control.add(offset).cast::<u32>().read_volatile() }
     }
 
     /// A slot's first pixel. Both mappings put slot 0 at `pixels`.
@@ -696,13 +712,13 @@ impl DdrPresenter {
             );
         }
 
-        // Re-assert the control words every frame, ahead of word0, so
-        // word1 (timing/mode) and word2 (H size) self-heal on the next
-        // frame after any external wipe of the DDR window (Main blanks it
-        // on the CRT handoff). The reader latches all three with word0 at
-        // vblank, and the writes are idempotent when nothing changed.
-        self.write_word(WORD1_OFFSET, self.word1);
-        self.write_word(WORD2_OFFSET, self.word2);
+        // Ahead of word0, so word1 (timing/mode) and word2 (H size) come
+        // back on the next frame after a wipe. The reader latches all three
+        // with word0 at vblank.
+        if control_words_wiped(self.read_word(WORD1_OFFSET), self.read_word(WORD2_OFFSET)) {
+            self.write_word(WORD1_OFFSET, self.word1);
+            self.write_word(WORD2_OFFSET, self.word2);
+        }
 
         // The fence orders the pixel stores ahead of the word0
         // publish, mirroring the C++ writer's seq_cst fence.
@@ -882,6 +898,16 @@ mod tests {
             blue,
             alpha: 255,
         }
+    }
+
+    #[test]
+    fn control_words_come_back_after_a_wipe_but_not_over_an_osd_preview() {
+        assert!(control_words_wiped(0, 0));
+        assert!(control_words_wiped(pack_word1(3, -2, 0), 0));
+        assert!(control_words_wiped(0, pack_word2(-4)));
+        assert!(!control_words_wiped(pack_word1(3, -2, 0), pack_word2(-4)));
+        // Main packs word1 with the older magic.
+        assert!(!control_words_wiped(0x5A50_0000, pack_word2(2)));
     }
 
     #[test]

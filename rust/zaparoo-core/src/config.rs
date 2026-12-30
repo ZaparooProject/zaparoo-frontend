@@ -1119,8 +1119,8 @@ pub const CRT_H_OFFSET_MAX: i32 = 8;
 pub const CRT_V_OFFSET_MIN: i32 = -8;
 pub const CRT_V_OFFSET_MAX: i32 = 2;
 /// Analog H size (word2 width stretch) range honored by the Menu fork
-/// core: steps of 1/64 pixel period, negative widens toward -8, +2 is
-/// the porch-limited narrow end. Shared with Main's OSD row.
+/// core: steps of 1/64 pixel period, negative narrows toward -8, +2 is
+/// the porch-limited wide end. Shared with Main's OSD row.
 pub const CRT_H_SIZE_MIN: i32 = -8;
 pub const CRT_H_SIZE_MAX: i32 = 2;
 
