@@ -5339,19 +5339,15 @@ fn a_240p_help_bar_grows_only_while_its_entries_wrap() {
     crate::fonts::register_embedded_fonts();
     let flips = Rc::new(Cell::new(0));
     {
-        let weak = app.as_weak();
         let flips = flips.clone();
-        app.on_help_wrap_changed(move || {
-            let Some(app) = weak.upgrade() else { return };
-            if crate::sizing::sync_help_bar_rows(&app) {
-                flips.set(flips.get() + 1);
-                let sizing = app.global::<Sizing>();
-                let (w, h) = (sizing.get_screen_width(), sizing.get_screen_height());
-                crate::sizing::apply_scene(
-                    &app,
-                    crate::sizing::Scene::of(&app, f64::from(w), f64::from(h), false),
-                );
-            }
+        crate::sizing::bind_help_bar_rows(&app, move |app| {
+            flips.set(flips.get() + 1);
+            let sizing = app.global::<Sizing>();
+            let (w, h) = (sizing.get_screen_width(), sizing.get_screen_height());
+            crate::sizing::apply_scene(
+                app,
+                crate::sizing::Scene::of(app, f64::from(w), f64::from(h), false),
+            );
         });
     }
     // Draw until the bar's measurement and the table it feeds stop moving.
@@ -5397,6 +5393,61 @@ fn a_240p_help_bar_grows_only_while_its_entries_wrap() {
     assert!(!sizing.get_help_bar_two_rows());
     assert_eq!(sizing.get_help_bar_height().round() as i32, 20);
     assert_eq!(flips.get(), 2);
+}
+
+/// `MiSTer`'s startup order: the scene is pushed and the window shown before
+/// the frame loop gives the window a size. A start with saved state does all
+/// of that behind the boot curtain, where the bar has no entries.
+#[test]
+#[allow(clippy::expect_used, reason = "scratch window fixture")]
+fn a_240p_help_bar_starts_at_one_row_when_the_window_is_sized_late() {
+    const HEIGHT: u32 = 240;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    for curtain in [true, false] {
+        let app = App::new().expect("the app builds under the probe platform");
+        let window = WINDOW
+            .with(|slot| slot.borrow().clone())
+            .expect("the platform handed out a window");
+        crate::fonts::register_embedded_fonts();
+        let sizing = app.global::<Sizing>();
+        let push_scene = |app: &App| {
+            let sizing = app.global::<Sizing>();
+            let (w, h) = (sizing.get_screen_width(), sizing.get_screen_height());
+            crate::sizing::apply_scene(
+                app,
+                crate::sizing::Scene::of(app, f64::from(w), f64::from(h), false),
+            );
+        };
+        sizing.set_screen_width(1000.0);
+        sizing.set_screen_height(HEIGHT as f32);
+        push_scene(&app);
+        app.global::<Shell>().set_boot_curtain(curtain);
+        crate::sizing::bind_help_bar_rows(&app, push_scene);
+        app.show().expect("the window shows");
+
+        let lay_out = |width: u32| {
+            window.set_size(slint::PhysicalSize::new(width, HEIGHT));
+            let mut pixels = vec![Rgb565Pixel(0); (width * HEIGHT) as usize];
+            for _ in 0..SETTLE_TICKS {
+                advance(TICK_MS);
+                window.request_redraw();
+                window.draw_if_needed(|renderer| {
+                    renderer.render(&mut pixels, width as usize);
+                });
+            }
+        };
+        lay_out(1000);
+        app.global::<Shell>().set_boot_curtain(false);
+        lay_out(1000);
+        assert!(!app.get_help_entries_wrap(), "curtain {curtain}");
+        assert!(!sizing.get_help_bar_two_rows(), "curtain {curtain}");
+        assert_eq!(sizing.get_help_bar_height().round() as i32, 20);
+
+        // Entries that really wrap still take the second row.
+        lay_out(60);
+        assert!(sizing.get_help_bar_two_rows(), "curtain {curtain}");
+        assert_eq!(sizing.get_help_bar_height().round() as i32, 38);
+    }
 }
 
 #[test]
