@@ -581,7 +581,7 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
   admin's temporary unlock, ending at `unlockUntil`) and `off` close nothing.
 - **Closed while locked.** Settings, About, Credits, Rename, the file
   browser, Update, the RetroAchievements login and the Game picker; Quit,
-  Hub layout edits (Add item, Move, Remove, Change icon, Add to Hub), deck
+  the device's power (Restart, Shut down, Sleep), Hub layout edits (Add item, Move, Remove, Change icon, Add to Hub), deck
   edits, card writing, the collection flags and the music settings rows.
   Every list a menu shows goes through `kiosk::retain`, and every entry
   point checks the lock as well, so a stale binding or hotkey cannot reach
@@ -592,6 +592,9 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
   Under the boot curtain it waits for the restore to finish. A cold-start
   restore of a closed screen lands on the Hub, and the saved screen keeps
   its value for a start on an unlocked device.
+- **Capabilities.** While locked, Core answers `notPermitted` for every
+  action in `device.status`, so `DeviceResource` reads it again on each
+  `kiosk.state`. Controller pairing and the Hub's power rows depend on it.
 - **Unlock.** With `deviceUnlock` on, the Hub's More holds only "Unlock…",
   which opens the PIN panel for an admin (`pin::unlock_device`, then
   `kiosk.unlock`). Without it, More is hidden. While unlocked, "Lock now"

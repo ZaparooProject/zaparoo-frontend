@@ -1149,6 +1149,15 @@ impl Client {
         deserialize_timed("device.status", val)
     }
 
+    /// Change the device's power state: `method` is one of the
+    /// `device::ACTION_POWER_*` methods. Core answers once it has accepted,
+    /// before the device goes down, and refuses with `busy` while a backup
+    /// or restore runs.
+    pub async fn device_power(&self, method: &'static str) -> Result<(), ClientError> {
+        self.call(method, &serde_json::json!({})).await?;
+        Ok(())
+    }
+
     /// Paired Bluetooth devices and those the last scan found
     /// (`device.bluetooth.devices`).
     pub async fn bluetooth_devices(&self) -> Result<BluetoothState, ClientError> {

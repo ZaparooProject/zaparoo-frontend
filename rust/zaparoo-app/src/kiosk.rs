@@ -16,6 +16,7 @@
 use std::time::Duration;
 
 use crate::page_bar::{Chip, Surface};
+use crate::power::PowerAction;
 
 /// Core's `state`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -148,9 +149,13 @@ const LOCKED_ROWS: [&str; 33] = [
 ];
 
 /// Rows only a locked device hides that are not on any Options menu: the
-/// Hub's way out, deck creation, and the music settings Core keeps.
-const LOCKED_PAGE_ROWS: [&str; 6] = [
+/// Hub's way out, the device's power, deck creation, and the music
+/// settings Core keeps.
+const LOCKED_PAGE_ROWS: [&str; 9] = [
     "hub_settings",
+    "hub_restart",
+    "hub_shut_down",
+    "hub_sleep",
     "hub_quit",
     "new_deck",
     "music_autoplay",
@@ -180,24 +185,30 @@ pub const LOCK_ROW: &str = "kiosk_lock";
 
 /// The rows behind a screen's More chip under `kiosk`. Locked, the Hub's
 /// More holds only Unlock, and only where an admin may unlock here.
-/// Unlocked, Lock now leads it.
-pub fn more_rows(kiosk: Kiosk, surface: Surface) -> Vec<&'static str> {
-    let rows = crate::page_bar::more_rows(surface);
+/// Unlocked, Lock now leads it. The Hub's also holds the `power` actions
+/// Core offers, above Quit.
+pub fn more_rows(kiosk: Kiosk, surface: Surface, power: &[PowerAction]) -> Vec<&'static str> {
+    let mut rows = crate::page_bar::more_rows(surface).to_vec();
     if surface == Surface::Hub {
-        match kiosk.lock {
-            Lock::Locked => return unlock_row(kiosk),
-            Lock::Unlocked => {
-                return std::iter::once(LOCK_ROW)
-                    .chain(rows.iter().copied())
-                    .collect()
-            }
-            Lock::Off => {}
+        if kiosk.locked() {
+            return unlock_row(kiosk);
+        }
+        add_power_rows(&mut rows, power);
+        if kiosk.unlocked() {
+            rows.insert(0, LOCK_ROW);
         }
     }
-    rows.iter()
-        .copied()
-        .filter(|id| allows_row(kiosk, id))
-        .collect()
+    rows.retain(|id| allows_row(kiosk, id));
+    rows
+}
+
+/// Put the power actions above Quit, the last way out.
+fn add_power_rows(rows: &mut Vec<&'static str>, power: &[PowerAction]) {
+    let at = rows
+        .iter()
+        .position(|&id| id == "hub_quit")
+        .unwrap_or(rows.len());
+    rows.splice(at..at, power.iter().map(|action| action.row_id()));
 }
 
 fn unlock_row(kiosk: Kiosk) -> Vec<&'static str> {
@@ -210,7 +221,7 @@ fn unlock_row(kiosk: Kiosk) -> Vec<&'static str> {
 
 /// The Hub's Menu list, where the chip row is not on screen: the chips'
 /// actions, then More's rows.
-pub fn hub_page_menu(kiosk: Kiosk) -> Vec<&'static str> {
+pub fn hub_page_menu(kiosk: Kiosk, power: &[PowerAction]) -> Vec<&'static str> {
     let mut rows = Vec::new();
     if kiosk.unlocked() {
         rows.push(LOCK_ROW);
@@ -221,6 +232,7 @@ pub fn hub_page_menu(kiosk: Kiosk) -> Vec<&'static str> {
         return rows;
     }
     rows.extend(["hub_add", "hub_reset", "hub_settings", "hub_quit"]);
+    add_power_rows(&mut rows, power);
     rows
 }
 
@@ -351,47 +363,85 @@ mod tests {
 
     #[test]
     fn locked_hub_more_is_unlock_alone() {
-        assert_eq!(more_rows(LOCKED, Surface::Hub), [UNLOCK_ROW]);
+        assert_eq!(more_rows(LOCKED, Surface::Hub, &[]), [UNLOCK_ROW]);
         let fixed = Kiosk {
             device_unlock: false,
             ..LOCKED
         };
-        assert!(more_rows(fixed, Surface::Hub).is_empty());
+        assert!(more_rows(fixed, Surface::Hub, &[]).is_empty());
     }
 
     #[test]
     fn unlocked_hub_more_leads_with_lock_now() {
         assert_eq!(
-            more_rows(UNLOCKED, Surface::Hub),
+            more_rows(UNLOCKED, Surface::Hub, &[]),
             [LOCK_ROW, "hub_reset", "hub_settings", "hub_quit"]
         );
         assert_eq!(
-            more_rows(OFF, Surface::Hub),
+            more_rows(OFF, Surface::Hub, &[]),
             ["hub_reset", "hub_settings", "hub_quit"]
         );
     }
 
     #[test]
-    fn locked_deck_and_music_more_lose_their_edits() {
-        assert!(more_rows(LOCKED, Surface::Deck).is_empty());
+    fn power_sits_above_quit_and_goes_with_the_lock() {
+        let all = &PowerAction::ALL;
         assert_eq!(
-            more_rows(LOCKED, Surface::MusicPlayer),
+            more_rows(OFF, Surface::Hub, all),
+            [
+                "hub_reset",
+                "hub_settings",
+                "hub_restart",
+                "hub_shut_down",
+                "hub_sleep",
+                "hub_quit"
+            ]
+        );
+        assert_eq!(
+            more_rows(UNLOCKED, Surface::Hub, &[PowerAction::Restart]),
+            [
+                LOCK_ROW,
+                "hub_reset",
+                "hub_settings",
+                "hub_restart",
+                "hub_quit"
+            ]
+        );
+        assert_eq!(
+            hub_page_menu(OFF, all)[4..],
+            ["hub_restart", "hub_shut_down", "hub_sleep", "hub_quit"]
+        );
+        assert_eq!(more_rows(LOCKED, Surface::Hub, all), [UNLOCK_ROW]);
+        assert_eq!(hub_page_menu(LOCKED, all), ["hub_search", UNLOCK_ROW]);
+        for action in PowerAction::ALL {
+            assert!(!allows_row(LOCKED, action.row_id()));
+            assert!(allows_row(UNLOCKED, action.row_id()));
+        }
+        // Only the Hub holds them.
+        assert_eq!(more_rows(OFF, Surface::Favorites, all), ["back_to_hub"]);
+    }
+
+    #[test]
+    fn locked_deck_and_music_more_lose_their_edits() {
+        assert!(more_rows(LOCKED, Surface::Deck, &[]).is_empty());
+        assert_eq!(
+            more_rows(LOCKED, Surface::MusicPlayer, &[]),
             ["music_visualizer", "music_visualizer_style"]
         );
-        assert_eq!(more_rows(LOCKED, Surface::Favorites), ["back_to_hub"]);
-        assert_eq!(more_rows(UNLOCKED, Surface::Deck).len(), 5);
+        assert_eq!(more_rows(LOCKED, Surface::Favorites, &[]), ["back_to_hub"]);
+        assert_eq!(more_rows(UNLOCKED, Surface::Deck, &[]).len(), 5);
     }
 
     #[test]
     fn hub_page_menu_follows_the_lock() {
-        assert_eq!(hub_page_menu(LOCKED), ["hub_search", UNLOCK_ROW]);
+        assert_eq!(hub_page_menu(LOCKED, &[]), ["hub_search", UNLOCK_ROW]);
         let fixed = Kiosk {
             device_unlock: false,
             ..LOCKED
         };
-        assert_eq!(hub_page_menu(fixed), ["hub_search"]);
+        assert_eq!(hub_page_menu(fixed, &[]), ["hub_search"]);
         assert_eq!(
-            hub_page_menu(UNLOCKED),
+            hub_page_menu(UNLOCKED, &[]),
             [
                 LOCK_ROW,
                 "hub_search",
@@ -401,7 +451,7 @@ mod tests {
                 "hub_quit"
             ]
         );
-        assert_eq!(hub_page_menu(OFF)[0], "hub_search");
+        assert_eq!(hub_page_menu(OFF, &[])[0], "hub_search");
     }
 
     #[test]

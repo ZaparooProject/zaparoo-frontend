@@ -1119,6 +1119,42 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         ov.set_list_index(i32::try_from(index).unwrap_or(0));
         ov.set_list_open(true);
     }
+    // "hub-more" renders the Hub's More list with every row it can hold;
+    // "crt-hub-more" the Menu list 240p has in place of the chip row.
+    if screen.ends_with("hub-more") {
+        let ov = app.global::<generated::Overlays>();
+        let kiosk = zaparoo_app::kiosk::Kiosk::default();
+        let power = &zaparoo_app::power::PowerAction::ALL;
+        let (title, ids) = if screen.starts_with("crt-") {
+            (
+                "title:menu",
+                zaparoo_app::kiosk::hub_page_menu(kiosk, power),
+            )
+        } else {
+            let hub = zaparoo_app::page_bar::Surface::Hub;
+            (
+                "title:more",
+                zaparoo_app::kiosk::more_rows(kiosk, hub, power),
+            )
+        };
+        ov.set_list_title(title.into());
+        let rows: Vec<MenuEntry> = ids
+            .into_iter()
+            .map(|id| MenuEntry {
+                role: generated::MenuRole::default(),
+                detail_key: slint::SharedString::default(),
+                id: id.into(),
+                label: "".into(),
+                label_key: id.into(),
+                enabled: true,
+                reason_key: "".into(),
+                detail: "".into(),
+            })
+            .collect();
+        ov.set_list_entries(slint::ModelRc::new(slint::VecModel::from(rows)));
+        ov.set_list_index(2);
+        ov.set_list_open(true);
+    }
     if screen.ends_with("launcher-saving") {
         let ov = app.global::<generated::Overlays>();
         ov.set_list_title("title:change_launcher".into());
@@ -1442,6 +1478,9 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
                 overlays.set_dialog_arg("Sonic the Hedgehog".into());
                 overlays.set_dialog_repair_reason("denied".into());
                 overlays.set_dialog_repair_launcher("Sam".into());
+            } else if screen.ends_with("power-alert") {
+                overlays.set_dialog_error(ErrorKind::Power);
+                overlays.set_dialog_arg("busy".into());
             } else {
                 overlays.set_dialog_error(ErrorKind::Launch);
                 overlays.set_dialog_arg("Sonic the Hedgehog".into());
@@ -1451,7 +1490,11 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             ])));
             overlays.set_dialog_focus(0);
         } else {
-            overlays.set_dialog_kind(DialogKind::QuitConfirm);
+            overlays.set_dialog_kind(if screen.ends_with("restart-dialog") {
+                DialogKind::RestartDevice
+            } else {
+                DialogKind::QuitConfirm
+            });
             overlays.set_dialog_buttons(slint::ModelRc::new(slint::VecModel::from(vec![
                 DialogButton::No,
                 DialogButton::Yes,

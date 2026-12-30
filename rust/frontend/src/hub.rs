@@ -2004,8 +2004,11 @@ pub(crate) fn change_focused_icon(ctx: &Ctx, app: &App) {
 
 /// The Menu list, where the chip row is not on screen.
 fn open_page_menu(ctx: &Ctx, app: &App) {
-    let kiosk = crate::kiosk::now(&lock(&ctx.shared));
-    let rows = zaparoo_app::kiosk::hub_page_menu(kiosk)
+    let (kiosk, power) = {
+        let shared = lock(&ctx.shared);
+        (crate::kiosk::now(&shared), crate::power::offered(&shared))
+    };
+    let rows = zaparoo_app::kiosk::hub_page_menu(kiosk, &power)
         .into_iter()
         .map(crate::router::menu_row)
         .collect();
@@ -2035,7 +2038,11 @@ pub fn page_menu_accept(ctx: &Ctx, app: &App, id: &str) {
         }
         "hub_settings" => crate::settings::enter(ctx, app, EntryMode::Fresh),
         "hub_quit" => crate::router::open_quit_confirm(app),
-        _ => {}
+        _ => {
+            if let Some(action) = zaparoo_app::power::PowerAction::from_row(id) {
+                crate::power::chosen(ctx, app, action);
+            }
+        }
     }
 }
 

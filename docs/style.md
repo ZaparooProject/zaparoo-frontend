@@ -1240,7 +1240,7 @@ once, through the same relayout a scene change runs.
 
 | Screen | Chips | More |
 |---|---|---|
-| Hub | Search, Add item | Reset layout, Settings, Quit |
+| Hub | Search, Add item | Reset layout, Settings, Restart, Shut down, Sleep, Quit (the power rows only where Core offers them) |
 | Games | Go to, Tags [value], Search here | |
 | Systems | Search here | |
 | Favorites | Sort [value], Group by [value], Random game, Search here | Back to Hub |

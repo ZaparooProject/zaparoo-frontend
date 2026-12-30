@@ -184,7 +184,7 @@ export enum PaneSide { right, left }
 // `zaparoo_app::sizing::hub_grid_shape`.
 export enum HubTileSize { small, medium, large }
 export enum VideoStandard { ntsc, pal }
-export enum DialogKind { none, quit-confirm, quit-blocked, restart-setting, notice, core-version, first-run, action-error, unlink-online, restore-online-backup, delete-local-backup, update-stop, ra-log-out, delete-deck, forget-controller, core-confirm, logo-support, revoke-device, delete-profile, delete-mapping, blank-token, setup-folder, setup-playtime, setup-manage-folder, setup-get-app, setup-add-core }
+export enum DialogKind { none, quit-confirm, quit-blocked, restart-setting, notice, core-version, first-run, action-error, unlink-online, restore-online-backup, delete-local-backup, update-stop, ra-log-out, delete-deck, forget-controller, core-confirm, logo-support, revoke-device, delete-profile, delete-mapping, blank-token, setup-folder, setup-playtime, setup-manage-folder, setup-get-app, setup-add-core, restart-device, shut-down-device }
 export enum DialogButton { ok, yes, no, retry, cancel, i-understand, start-media-update, link-account, write-game, choose-game, choose-folder, choose-again, remove, open-settings, not-now, open-page }
 export enum PinPage { entry, admins }
 // The token write panel's buttons (`zaparoo_app::token_batch::Button`).
@@ -193,7 +193,7 @@ export enum PinError { none, incorrect, not-admin, failed }
 // Core's kiosk lock, as the header shows it: nothing, a padlock, or an
 // open padlock and the time an admin's unlock has left.
 export enum KioskLock { off, locked, unlocked }
-export enum ErrorKind { generic, launch, launch-repair, favorite, collection, deck-list, deck-update, deck-create, media-visibility, media-busy, add-to-hub, save-to-hub, media-index, media-scrape, media-scrapers, media-cancel, launcher, launcher-save, disc-list, version-list, similar-list, qr-code, card-write, setting, pairing, online, backup, local-backup, config-file, image-picker, music, bluetooth, mapping, playtime-extend, kiosk-refused, open-page, folder-remove }
+export enum ErrorKind { generic, launch, launch-repair, favorite, collection, deck-list, deck-update, deck-create, media-visibility, media-busy, add-to-hub, save-to-hub, media-index, media-scrape, media-scrapers, media-cancel, launcher, launcher-save, disc-list, version-list, similar-list, qr-code, card-write, setting, pairing, online, backup, local-backup, config-file, image-picker, music, bluetooth, mapping, playtime-extend, kiosk-refused, open-page, folder-remove, power }
 
 // Text adapters are for vocabulary/resource keys and focus identity only,
 // never routing. Runtime decisions use the enums themselves.

@@ -324,8 +324,9 @@ enum Refresh {
     /// The Bluetooth device list: an adapter appeared that this Core can
     /// pair with, and no list is held yet.
     Devices,
-    /// All of `device.status`: the adapter came, went or switched, and
-    /// what Core offers for it (its capabilities) is not in the push.
+    /// All of `device.status`: the adapter came, went or switched, or the
+    /// kiosk lock changed, and what Core offers now (its capabilities) is
+    /// not in the push.
     Status,
 }
 
@@ -361,6 +362,9 @@ fn fold_notification(
             }
             Refresh::Nothing
         }
+        // Core permits nothing on a locked device, so what it last said
+        // of its actions is wrong once the lock closes or opens.
+        "kiosk.state" => Refresh::Status,
         _ => Refresh::Nothing,
     }
 }
@@ -512,6 +516,68 @@ mod tests {
             Refresh::Status,
             "its actions are only in device.status"
         );
+    }
+
+    /// Connected while the kiosk lock is on, everything reads not
+    /// permitted; the unlock has to bring the new answer in.
+    #[tokio::test]
+    async fn an_unlock_reads_what_core_offers_again() {
+        use futures_util::{SinkExt as _, StreamExt as _};
+        use tokio_tungstenite::tungstenite::Message;
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let endpoint = format!("ws://{}/api/v0.1", listener.local_addr().unwrap());
+        let (unlock, mut unlocked) = tokio::sync::oneshot::channel::<()>();
+        tokio::spawn(async move {
+            let (stream, _) = listener.accept().await.unwrap();
+            let mut socket = tokio_tungstenite::accept_async(stream).await.unwrap();
+            let mut answer = "notPermitted";
+            loop {
+                tokio::select! {
+                    Ok(()) = &mut unlocked, if answer == "notPermitted" => {
+                        answer = "supported";
+                        let push = json!({"jsonrpc": "2.0", "method": "kiosk.state",
+                            "params": {"state": "unlocked"}});
+                        socket.send(Message::text(push.to_string())).await.unwrap();
+                    }
+                    next = socket.next() => {
+                        let Some(Ok(next)) = next else { return };
+                        let Message::Text(text) = next else { continue };
+                        let request: Value = serde_json::from_str(&text).unwrap();
+                        let result = if request["method"] == "device.status" {
+                            json!({"capabilities": {"actions": {
+                                "device.power.reboot": answer,
+                                "device.bluetooth.pair": answer,
+                            }}})
+                        } else {
+                            Value::Null
+                        };
+                        let reply = json!({"jsonrpc": "2.0", "id": request["id"], "result": result});
+                        socket.send(Message::text(reply.to_string())).await.unwrap();
+                    }
+                }
+            }
+        });
+        let runtime = Handle::current();
+        let client = Client::new(endpoint, &runtime);
+        let mut state = DeviceResource::new(&client, &runtime).subscribe();
+        let both = |want: &'static str| {
+            move |s: &DeviceState| {
+                ["device.power.reboot", "device.bluetooth.pair"]
+                    .iter()
+                    .all(|a| s.capabilities.action(a) == Some(want))
+            }
+        };
+        let limit = std::time::Duration::from_secs(5);
+        tokio::time::timeout(limit, state.wait_for(both("notPermitted")))
+            .await
+            .unwrap()
+            .unwrap();
+        unlock.send(()).unwrap();
+        tokio::time::timeout(limit, state.wait_for(both("supported")))
+            .await
+            .unwrap()
+            .unwrap();
     }
 
     #[test]
