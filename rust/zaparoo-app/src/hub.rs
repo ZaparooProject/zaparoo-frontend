@@ -12,7 +12,7 @@
 // Toolkit-free and Core-free: the caller hands in the visible layout
 // items, the live state, and a resolver for system names and art.
 
-use crate::paged_grid::{self, Fit, Grid, Insets};
+use crate::paged_grid::{self, Fit, Insets};
 use crate::sizing::{Derived, Inputs, Tier};
 
 /// The built-in action ids in their seed order (`hub_layout.rs`).
@@ -181,6 +181,9 @@ pub struct Live<'a> {
     /// This build carries the Update screen.
     pub update_enabled: bool,
     pub internet_available: bool,
+    /// Core's kiosk lock: a locked device drops the tiles that lead out of
+    /// what it allows (`crate::kiosk`).
+    pub kiosk: crate::kiosk::Kiosk,
 }
 
 /// What the caller knows about a pinned deck.
@@ -222,9 +225,21 @@ fn hub_cover_key(resolver: &dyn Resolver, id: &str, fallback: &str) -> String {
         .unwrap_or_else(|| fallback.to_string())
 }
 
-/// The art for a tile's own `icon`: an absolute image path is read as
-/// given, anything else is matched in the custom `hub` folder.
+/// The art for a tile's own `icon`: a built-in icon or system logo, an
+/// absolute image path read as given, or else a file matched in the custom
+/// `hub` folder. A built-in icon no longer in the set falls back to the
+/// tile's own glyph.
 fn icon_cover_key(resolver: &dyn Resolver, icon: &str, fallback: &str) -> String {
+    use crate::icon_library::{self, Choice};
+    if let Some(choice) = icon_library::parse_value(icon) {
+        return match choice {
+            Choice::Icon(name) if icon_library::folder_of(name).is_some() => {
+                icon_library::glyph_key(name)
+            }
+            Choice::System(stem) if !stem.is_empty() => format!("systems/{stem}"),
+            Choice::Icon(_) | Choice::System(_) => fallback.to_string(),
+        };
+    }
     if crate::customization::is_absolute_icon(icon) {
         format!("{}{icon}", crate::customization::PATH_ICON_PREFIX)
     } else {
@@ -292,6 +307,9 @@ fn list_icon(id: &str) -> &'static str {
 }
 
 fn resolve_action(live: &Live, resolver: &dyn Resolver, id: &str) -> Option<Entry> {
+    if !crate::kiosk::shows_action(live.kiosk, id) {
+        return None;
+    }
     match id {
         "resume" => {
             let name = if live.resume_enabled {
@@ -405,10 +423,15 @@ fn resolve_system(resolver: &dyn Resolver, item: &LayoutItem) -> Option<Entry> {
     })
 }
 
-/// The path's final segment, the way a folder row is named.
+/// The path's final segment, the way a folder row is named: decoded when it
+/// is a virtual path's percent-escaped segment.
 pub fn folder_name_for_path(path: &str) -> String {
     let trimmed = path.trim_end_matches('/');
-    trimmed.rsplit('/').next().unwrap_or(trimmed).to_string()
+    let segment = trimmed.rsplit('/').next().unwrap_or(trimmed);
+    if trimmed.contains("://") {
+        return crate::media_list::percent_decoded(segment);
+    }
+    segment.to_string()
 }
 
 fn resolve_folder(resolver: &dyn Resolver, item: &LayoutItem) -> Option<Entry> {
@@ -691,7 +714,9 @@ fn resolve_item(
         "zapscript" => resolve_zapscript(resolver, item),
         "search" => resolve_search(resolver, item),
         "collection" => resolve_collection(resolver, item),
-        "setting" => resolve_setting(resolver, item),
+        "setting" if crate::kiosk::shows_setting_tile(live.kiosk) => {
+            resolve_setting(resolver, item)
+        }
         _ => None,
     }?;
     entry.hub_index = hub_index;
@@ -949,36 +974,9 @@ pub fn real_index_for_flat(entries: &[Entry], flat: usize, item_count: usize) ->
     Some(item_count + (flat - first_pad))
 }
 
-/// A held tile must never wrap around the grid's edges.
-pub fn would_wrap_vertically(grid: &Grid, d_row: i32) -> bool {
-    match d_row.signum() {
-        1 => {
-            grid.current_row() == grid.rows() - 1
-                && grid.current_page() == grid.total_page_count() - 1
-        }
-        -1 => grid.current_row() == 0 && grid.current_page() == 0,
-        _ => false,
-    }
-}
-
-pub fn would_wrap_column(grid: &Grid, d_col: i32) -> bool {
-    match d_col.signum() {
-        1 => grid.current_column() == grid.columns() - 1,
-        -1 => grid.current_column() == 0,
-        _ => false,
-    }
-}
-
-pub fn would_wrap_page(grid: &Grid, delta: i32) -> bool {
-    match delta.signum() {
-        -1 => grid.current_page() == 0,
-        1 => grid.current_page() == grid.total_page_count() - 1,
-        _ => false,
-    }
-}
-
 /// Page floor for a Move session: the current real content's pages plus
-/// one reserve page.
+/// one reserve page. It is the last page, so a held tile wrapping up from
+/// the first page lands on it.
 pub fn move_armed_total_pages(item_count: usize, page_size: usize) -> usize {
     item_count.div_ceil(page_size.max(1)).max(1) + 1
 }
@@ -1128,6 +1126,7 @@ pub fn geometry(inputs: &Inputs, d: &Derived) -> Geometry {
 )]
 mod tests {
     use super::*;
+    use crate::paged_grid::Grid;
 
     struct Names;
     impl Resolver for Names {
@@ -1233,6 +1232,7 @@ mod tests {
             resume_known_unavailable: false,
             update_enabled: true,
             internet_available: false,
+            kiosk: crate::kiosk::Kiosk::default(),
         }
     }
 
@@ -1281,6 +1281,35 @@ mod tests {
         assert_eq!(out[5].hub_index, 6);
         assert!(out[6].is_empty() && out[6].hub_index == -1);
         assert!(out[7].is_empty());
+    }
+
+    #[test]
+    fn a_locked_hub_drops_the_tiles_that_lead_out() {
+        use crate::kiosk::{Kiosk, Lock};
+        let items = vec![
+            item("action", "settings"),
+            item("action", "update"),
+            item("action", "switchprofile"),
+            item("setting", crate::settings::LANGUAGE_PAGE),
+            item("action", "favorites"),
+        ];
+        let mut l = live(&[]);
+        l.internet_available = true;
+        l.kiosk = Kiosk {
+            lock: Lock::Locked,
+            ..Kiosk::default()
+        };
+        let ids = |l: &Live| -> Vec<String> {
+            entries(&items, false, l, &Names, 0, 0)
+                .into_iter()
+                .map(|e| e.id)
+                .collect()
+        };
+        assert_eq!(ids(&l), ["favorites"]);
+        l.kiosk.profile_switching = true;
+        assert_eq!(ids(&l), ["switchprofile", "favorites"]);
+        l.kiosk.lock = Lock::Unlocked;
+        assert_eq!(ids(&l).len(), 5);
     }
 
     #[test]
@@ -1479,17 +1508,33 @@ mod tests {
     }
 
     #[test]
-    fn move_wrap_guards_read_the_grid_edges() {
+    fn a_held_tile_wraps_onto_and_off_the_reserve_page() {
+        // 5 tiles on a 4x2 grid: one content page plus the reserve page,
+        // padded to full pages, with blanks reachable as in a Move session.
+        let pages = move_armed_total_pages(5, 8);
+        assert_eq!(pages, 2);
         let mut g = Grid::new(4, 2);
-        g.set_item_count(16);
-        assert!(would_wrap_vertically(&g, -1));
-        assert!(!would_wrap_vertically(&g, 1));
-        assert!(would_wrap_column(&g, -1));
-        assert!(would_wrap_page(&g, -1));
-        g.set_current_index_immediate(15);
-        assert!(would_wrap_vertically(&g, 1));
-        assert!(would_wrap_column(&g, 1));
-        assert!(would_wrap_page(&g, 1));
+        g.set_item_count(pages * 8);
+        g.skip_empty_cells = false;
+
+        assert!(g.move_selection(0, -1), "Up from the first row wraps");
+        assert_eq!(
+            g.current_index(),
+            12,
+            "reserve page, bottom row, same column"
+        );
+        assert!(g.move_selection(0, 1), "Down from the last row wraps");
+        assert_eq!(g.current_index(), 0);
+
+        assert!(g.page_by(-1), "Previous page from the first page wraps");
+        assert_eq!(g.current_page(), 1);
+        assert!(g.page_by(1), "Next page from the last page wraps");
+        assert_eq!(g.current_page(), 0);
+
+        assert!(g.move_selection(-1, 0), "Left wraps within the row");
+        assert_eq!(g.current_index(), 3);
+        assert!(g.move_selection(1, 0), "Right wraps within the row");
+        assert_eq!(g.current_index(), 0);
     }
 
     #[test]
@@ -1610,6 +1655,10 @@ mod tests {
             "Homebrew"
         );
         assert_eq!(folder_name_for_path("Homebrew"), "Homebrew");
+        assert_eq!(
+            folder_name_for_path("source://abc/Music/Toby%20Fox/"),
+            "Toby Fox"
+        );
     }
 
     #[test]
@@ -1634,6 +1683,7 @@ mod tests {
                 resume_known_unavailable: false,
                 update_enabled: false,
                 internet_available: true,
+                ..Live::default()
             };
             let entry = resolve_category(&live, &resolver, layout_id);
             assert!(
@@ -1651,6 +1701,7 @@ mod tests {
             resume_known_unavailable: false,
             update_enabled: false,
             internet_available: true,
+            ..Live::default()
         };
         assert!(resolve_category(&live, &resolver, "Arcade").disabled);
     }
@@ -1909,6 +1960,18 @@ mod tests {
                 icon: "/art/rpg.png".into(),
                 ..search("final", &[], &[])
             },
+            LayoutItem {
+                icon: "icon:trophy".into(),
+                ..item("action", "favorites")
+            },
+            LayoutItem {
+                icon: "system:SNES.jp".into(),
+                ..item("category", "Arcade")
+            },
+            LayoutItem {
+                icon: "icon:gone-from-the-set".into(),
+                ..item("category", "Arcade")
+            },
         ];
         let out = entries(&items, false, &live(&[]), &Custom, 8, 0);
         assert_eq!(out[0].custom_name, "Coin-op");
@@ -1930,6 +1993,12 @@ mod tests {
         assert_eq!(out[3].custom_name, "Continue");
         assert_eq!(out[3].label_key, "action:resume");
         assert_eq!(out[4].cover_key, "custom-path:/art/rpg.png");
+        assert_eq!(out[5].cover_key, "library/trophy");
+        assert_eq!(out[6].cover_key, "systems/SNES.jp");
+        assert_eq!(
+            out[7].cover_key, "custom:Arcade",
+            "an icon gone from the set shows what the tile would without it"
+        );
     }
 
     #[test]

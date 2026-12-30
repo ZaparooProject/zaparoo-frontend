@@ -12,6 +12,7 @@
 // (`config_keys`), which survives a power cycle on `MiSTer`.
 
 use slint::ComponentHandle;
+use zaparoo_app::list_groups::ListGrouping;
 use zaparoo_app::user_flags::Flag;
 use zaparoo_app::user_lists::{self as rules, ListSort};
 use zaparoo_core::collections::UserList;
@@ -109,24 +110,28 @@ pub(crate) fn set_sort(shared: &mut Shared, flag: Flag, sort: ListSort) -> bool 
     true
 }
 
-/// Whether a list opens on the systems that hold it.
-pub(crate) fn grouped(shared: &Shared, flag: Flag) -> bool {
+/// How a list is grouped: the plain list, the systems that hold it, or
+/// its groups by a tag.
+pub(crate) fn grouping(shared: &Shared, flag: Flag) -> ListGrouping {
     state(&shared.persist, flag).map_or_else(
-        || rules::grouped(&shared.persist.settings.favorites_grouping),
-        |list| rules::grouped(&list.grouping),
+        || rules::grouping(&shared.persist.settings.favorites_grouping),
+        |list| rules::grouping(&list.grouping),
     )
 }
 
-/// Keep a list's new grouping; true when it changed.
-pub(crate) fn set_grouped(shared: &mut Shared, flag: Flag, on: bool) -> bool {
-    if grouped(shared, flag) == on {
+/// Keep a list's new grouping; true when it changed. A new grouping
+/// forgets the group the list was left on, which named a group of the old
+/// one.
+pub(crate) fn set_grouping(shared: &mut Shared, flag: Flag, grouping: ListGrouping) -> bool {
+    if self::grouping(shared, flag) == grouping {
         return false;
     }
-    let value = if on { rules::GROUP_SYSTEM } else { "none" };
+    let value = grouping.token();
     match state_mut(&mut shared.persist, flag) {
         Some(list) => value.clone_into(&mut list.grouping),
         None => value.clone_into(&mut shared.persist.settings.favorites_grouping),
     }
+    reset_groups(&mut shared.persist, flag);
     true
 }
 
@@ -201,6 +206,39 @@ pub(crate) fn reset_systems(persist: &mut PersistedState, flag: Flag) {
     set_systems_top(persist, flag, None);
 }
 
+/// The group focused on a list's groups screen, which is also the group
+/// its games were entered for, and that screen's list top.
+pub(crate) fn groups_focus(persist: &PersistedState, flag: Flag) -> (String, Option<usize>) {
+    state(persist, flag).map_or_else(
+        || {
+            (
+                persist.favorite_groups.selected_group.clone(),
+                persist.favorite_groups.list_top,
+            )
+        },
+        |list| (list.group.clone(), list.groups_list_top),
+    )
+}
+
+pub(crate) fn set_groups_key(persist: &mut PersistedState, flag: Flag, key: String) {
+    match state_mut(persist, flag) {
+        Some(list) => list.group = key,
+        None => persist.favorite_groups.selected_group = key,
+    }
+}
+
+pub(crate) fn set_groups_top(persist: &mut PersistedState, flag: Flag, top: Option<usize>) {
+    match state_mut(persist, flag) {
+        Some(list) => list.groups_list_top = top,
+        None => persist.favorite_groups.list_top = top,
+    }
+}
+
+pub(crate) fn reset_groups(persist: &mut PersistedState, flag: Flag) {
+    set_groups_key(persist, flag, String::new());
+    set_groups_top(persist, flag, None);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -223,5 +261,17 @@ mod tests {
         reset_games(&mut persist, Flag::Like);
         assert_eq!(games_focus(&persist, Flag::Like), (String::new(), None));
         assert_eq!(persist.lists.disliked, UserListState::default());
+        set_groups_key(&mut persist, Flag::Favorite, "publisher:capcom".into());
+        set_groups_top(&mut persist, Flag::Dislike, Some(3));
+        assert_eq!(persist.favorite_groups.selected_group, "publisher:capcom");
+        assert_eq!(
+            groups_focus(&persist, Flag::Dislike),
+            (String::new(), Some(3))
+        );
+        reset_groups(&mut persist, Flag::Favorite);
+        assert_eq!(
+            groups_focus(&persist, Flag::Favorite),
+            (String::new(), None)
+        );
     }
 }

@@ -233,19 +233,57 @@ crate still owns all UI, navigation and input semantics.
   surface), and a frame-time summary when a held scroll ends. Without hooks
   every mark is a no-op.
 - `Input::configure_folder_picker` and `configure_launcher_scan` register
-  optional host actions. Each adds a row to Settings > Library ("Add game
-  folder", "Detect launchers") that is absent until configured. The host
-  reports progress with `folder_picker_status` and `launcher_scan_status`:
-  ordered snapshots of a state and a count, where a stale revision is
+  optional host actions, absent until configured. A launcher scan alone
+  adds "Detect launchers" to Settings > Library; a folder picker adds the
+  setup page below, which holds both. The host reports progress with
+  `folder_picker_status` and `launcher_scan_status`: ordered snapshots of a state and a count, where a stale revision is
   ignored and no path or platform handle crosses the seam. A drop in saved
   folders shows as revoked access until access returns or the user acts. A
   finished launcher scan makes the frontend ask Core to refresh its
   launcher list. `request_folder_picker` and `request_launcher_scan` trigger
   the same guarded request as the rows. Configuration and status live with
   the window, so a host configures them again for every new window.
+- A host with a folder picker gets **Set up Zaparoo**, a tile of its own in
+  Settings, for the folders, emulators, covers, playtime access and home
+  screen of a device whose platform grants each one. What is wrong leads
+  the page, in the order it had when it opened, and the tile's badge
+  counts what is newly wrong there until then. A start with no folder and
+  no games from one opens on the first start instead of the index prompt
+  (`first_start.rs`, `Screen.first-start`): a welcome that asks for the
+  folder, then a page to leave from at once with the same choices as rows.
+  It waits until the host has said through `folder_list` what it holds, and
+  the Hub stays the saved screen under it. `folder_list`
+  gives each folder's name, whether it opens right now (a card may be out)
+  and a number of the host's choosing; `configure_folder_removal` gets that
+  number back. A saved or removed folder asks Core for one index run by
+  itself, once Core is reachable and the device unlocked, and, unless covers
+  are off, for the covers of what it brings. Both are asked for with `queue`,
+  so Core runs them in that order behind whatever it is doing; that they are
+  owed is saved, so a restart does not forget them. A folder chosen again takes the
+  old one's place. `configure_home_screen` and
+  `home_screen_status` offer the platform's home app role the same way as
+  playtime access. Emulators come from Core's launcher list: one with a
+  `downloadUrl` is an app the user installs, and a system with games and
+  nothing available to play them is offered the closest one, unless that one
+  is there and only has to be set up. The rules are
+  `zaparoo_app::device_setup`; `device_setup.rs` fills the rows.
+- Update metadata, on Settings > Library, in the system, category and game
+  menus and on the setup page's Covers row, opens the covers panel
+  (`cover_sources.rs`, rules in `zaparoo_app::cover_sources`): the likely
+  source first, other sources a page further, and `media_setup`'s form with
+  every choice behind "More options". A source that needs an account signs
+  in on the way, on the RetroAchievements login screen (`ra_login.rs`), with
+  Core checking and keeping the login.
+- Games and covers show while Core is still working. The store refetches its
+  lists during an index, and the frontend asks again for covers it was told
+  a game does not have during a metadata run, both paced by
+  `zaparoo_core::store::Paced`: two seconds in, then half as often each time.
 - `Input::configure_image_picker` registers the host's own image picker
-  for Change tile icon… on a Hub tile; without one, a hosted build does not
-  offer that row. The host answers with `image_picker_result`: an ordered
+  for Change tile icon… on a Hub tile, which opens the same file browser
+  on every build: a hosted one lists the built-in icons and system logos
+  and no disk, and a registered picker adds a Device images row to its
+  Places that runs it. A pick through it leaves the browser for the Hub.
+  The host answers with `image_picker_result`: an ordered
   revision and `Picked(path)`, `Cancelled`, `Denied` or `Failed`, where a
   stale revision or an answer with no request open is ignored. Unlike the
   Hub's Browse…, a path crosses this seam: it must be absolute and readable
@@ -255,9 +293,14 @@ crate still owns all UI, navigation and input semantics.
   `image_picker_pending` is a diagnostic.
 - `Input::configure_playtime_access` offers a handoff to the system
   setting that lets the host measure foreground playtime exactly; it adds
-  "Verify playtime…" to Settings > Library. `playtime_access_status`
+  "Verify playtime…" to Settings > Library, or Playtime to the setup page.
+  `playtime_access_status`
   reports whether it is granted, which the row shows. Granting stays the
   user's action in system settings.
+- `Input::system_bar_shown` tells the frontend the host's own status bar
+  is drawn over the top of the window, as when an edge swipe reveals a
+  hidden system bar. The header fades out of its way while it is shown,
+  and fades back when the host reports it hidden.
 - `Input::navigation_events`, `indexed_system_count`, `core_connected`,
   `folder_picker_pending`, `folder_permission_count` and
   `folder_permission_revoked` are read-only diagnostics for host tests; they
@@ -480,6 +523,84 @@ loader or notice shows, picker focus, a download's stage and amounts) are in
   so a late state still listing it does not reopen it. When Core no longer
   lists the event on screen (another client answered, it timed out, it was
   replaced), the surface closes without an answer.
+
+### Kiosk lock
+
+Core enforces the kiosk lock: while `kiosk` reports `locked`, the frontend's
+connection may call only a fixed list of methods. The frontend follows the
+lock so it never offers what Core would refuse or what leads out of
+Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
+`rust/frontend/src/kiosk.rs`.
+
+- **State.** The lock is Core's, never persisted. The frontend asks for
+  `kiosk` on every connect and follows `kiosk.state`; a notification newer
+  than the reply wins. `locked` closes everything below, `unlocked` (an
+  admin's temporary unlock, ending at `unlockUntil`) and `off` close nothing.
+- **Closed while locked.** Settings, About, Credits, Rename, the file
+  browser, Update, the RetroAchievements login and the Game picker; Quit,
+  Hub layout edits (Add item, Move, Remove, Change icon, Add to Hub), deck
+  edits, card writing, the collection flags and the music settings rows.
+  Every list a menu shows goes through `kiosk::retain`, and every entry
+  point checks the lock as well, so a stale binding or hotkey cannot reach
+  one. Switch profile opens the profile picker in place of Settings, and
+  only while Core lets the profile change.
+- **Locking.** A change to `locked` closes whatever was open over the
+  screen and routes a screen the lock closes to the Hub (`kiosk::enforce`).
+  Under the boot curtain it waits for the restore to finish. A cold-start
+  restore of a closed screen lands on the Hub, and the saved screen keeps
+  its value for a start on an unlocked device.
+- **Unlock.** With `deviceUnlock` on, the Hub's More holds only "Unlock…",
+  which opens the PIN panel for an admin (`pin::unlock_device`, then
+  `kiosk.unlock`). Without it, More is hidden. While unlocked, "Lock now"
+  leads More and sends `kiosk.lock`. The panel lists the layers Core
+  reports unsealed (`seal.unsealed`).
+- **Header.** A padlock after the profile name while locked; while
+  unlocked, an open padlock and the minutes left, counted down like the
+  playtime readout. At 240p only the padlock shows.
+- **Refused launches.** `kiosk.launch.refused` opens one action-error alert
+  (`ErrorKind::KioskRefused`), never while dormant. The failed `run` that
+  follows a refusal from this frontend (category `blocked`) is the same
+  refusal and opens nothing more.
+- **Idle reset.** `media.stopped` with reason `idle` (Core's idle reset)
+  routes to the Hub, so the next player starts there. On MiSTer the
+  running core has replaced the frontend by then, so a start also compares
+  `lastIdleReset` in Core's first `kiosk` answer with when `state.toml`
+  was last saved (`persist::saved_at`, read before anything saves): a
+  newer reset lands the start on the Hub and saves `hub`.
+- **Seal.** On MiSTer the frontend writes `zaparoo_frontend_kiosk on` to
+  `/dev/MiSTer_cmd` once at startup. Main reports it in
+  `/tmp/zaparoo/frontend_status.json` until this process exits, so Core
+  can count the frontend's layer as sealed.
+
+### TATE vertical filter
+
+While the screen is rotated (`orientation` `cw` or `ccw`) and Settings >
+Display > Vertical games only is on (`[settings] vertical_games_only` in
+`frontend.toml`, default on), lists of arcade systems ask Core for vertical
+games only: the request gains `~search:tate:cw ~search:tate:ccw`, which Core
+ORs within the `search` type and ANDs with the browse filter. The rules are
+in `zaparoo_app::tate`, the adapter in `rust/frontend/src/tate.rs`.
+
+- **Scope.** The filter applies only when every system a request covers is
+  in the Arcade category: a system's Games browse, Favorites, Liked and Play
+  later scoped to one arcade system, and a search scoped to arcade systems.
+  A list that mixes systems (Recently played, Top played, Recommended,
+  Decks, an all-systems list or search) stays unfiltered, since one request
+  cannot say "non-arcade, or arcade and vertical".
+- **One decision per fill.** The games driver decides once when a fill
+  starts (`GamesModel.vertical`), and every later page, positional fetch
+  and letter index of that fill reads the same answer through
+  `games::browse_tags`, so a list never mixes filtered and unfiltered pages.
+- **Visible.** The filter line counts Vertical as its first value
+  ("Vertical", "Vertical +1"), in the header strip, the CRT footer and the
+  Search screen's tags field. An arcade system with no vertical games (a
+  library Core has not scraped) shows an empty list with its own reason,
+  `EmptyReason::NoVertical`; there is no fallback to the unfiltered list.
+- **Counts.** While the filter is on, `tate::sync` watches a tagged
+  `systems` request (`SystemsTaggedEndpoint`) for each arcade system's
+  vertical count, used by the Systems screen and Search's system picker;
+  Favorite systems asks with its list tag alongside. Turning the setting or
+  the orientation reloads the lists on screen and behind Settings.
 
 ## Runtime vs Platform
 

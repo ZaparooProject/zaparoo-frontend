@@ -2,7 +2,8 @@
 # Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 #
-# The frontend binary. Desktop builds use Slint's winit backend; the
+# The frontend binary. Desktop builds use Slint's winit backend; the kms
+# build draws straight to the display with Slint's LinuxKMS backend; the
 # MiSTer build uses a custom `slint::platform` with the software renderer
 # and its own presenters.
 
@@ -34,7 +35,8 @@ required-features = ["snapshot"]
 [features]
 # Desktop dev build: winit backend, windowed. MiSTer build: custom
 # slint::platform with the software renderer and its own presenters
-# (fb0, DDR, vblank latch). Exactly one of the two must be enabled.
+# (fb0, DDR, vblank latch). Exactly one of desktop, kms, mister,
+# and hosted must be enabled.
 default = ["desktop"]
 # Hosts supply their own Slint backend, paths, logging, and platform lifecycle.
 hosted = ["slint/std", "dep:i-slint-core"]
@@ -48,9 +50,27 @@ desktop = [
     # The X11 window id, so the gamescope focus claim has something to
     # set its properties on (src/gamescope.rs).
     "slint/raw-window-handle-06",
-    "dep:gilrs",
+    "gamepad",
     "dep:raw-window-handle",
 ]
+# Appliance build for Linux boards with a GPU and no desktop (Zaparoo OS):
+# Slint's LinuxKMS backend takes the display through DRM/GBM and reads
+# keyboards through libinput. No libseat: the backend aborts when its seat
+# is switched away, so the OS grants the device nodes by group instead.
+kms = [
+    "standalone",
+    "slint/std",
+    "slint/backend-linuxkms",
+    "slint/backend-linuxkms-libinput",
+    "slint/renderer-femtovg",
+    "gamepad",
+    "dep:i-slint-backend-linuxkms",
+    # For `fontconfig-dlopen`: every face ships in the binary, so the image
+    # does not have to carry libfontconfig.
+    "dep:fontique",
+]
+# The gilrs pad reader, for builds where no other process reports pads.
+gamepad = ["dep:gilrs"]
 # The MiSTer build uses Slint's `std` software renderer so text goes
 # through the runtime font stack (fontique + swash + parley): that is
 # the path with OpenType shaping and bidi, which the Arabic, Hebrew,
@@ -82,7 +102,9 @@ zaparoo-update = { path = "../zaparoo-update" }
 zaparoo-update-api = { path = "../zaparoo-update-api" }
 # `unstable-fontique-011` exposes the shared font collection so the embedded
 # script faces can be registered for fallback (src/fonts.rs).
-slint = { version = "=1.18.0", default-features = false, features = ["compat-1-2", "unstable-fontique-011"] }
+# `compat-1-18` rather than `compat-1-2`: the older name also turns libseat
+# on in the LinuxKMS backend.
+slint = { version = "=1.18.0", default-features = false, features = ["compat-1-18", "unstable-fontique-011"] }
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "time"] }
 tracing.workspace = true
 tracing-subscriber.workspace = true
@@ -114,6 +136,8 @@ i-slint-core = { version = "=1.18.0", optional = true, default-features = false,
 # `slint::platform::software_renderer`.
 i-slint-renderer-software = { version = "=1.18.0", optional = true, default-features = false, features = ["experimental"] }
 libc = { version = "0.2", optional = true }
+# Already in the kms graph through `slint`; named here for the display handover.
+i-slint-backend-linuxkms = { version = "=1.18.0", optional = true, default-features = false }
 gilrs = { version = "0.11", optional = true }
 # Same version Slint 1.18 and winit resolve; adds no crate to the lock.
 raw-window-handle = { version = "0.6", optional = true }
@@ -131,6 +155,11 @@ serde_json.workspace = true
 # The Hub cold-boot cover manifest is the one sanctioned disk cache; it
 # is a small TOML path list (see src/hub_covers.rs).
 toml.workspace = true
+
+[dev-dependencies]
+# The Core the setup page and folder picker tests talk to.
+futures-util.workspace = true
+tokio-tungstenite.workspace = true
 
 [build-dependencies]
 slint-build = "=1.18.0"

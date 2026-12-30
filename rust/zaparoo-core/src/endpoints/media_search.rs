@@ -61,6 +61,7 @@ impl SearchArgs {
             // list each game once, and the count is of games, not files.
             group_by: Some(GROUP_BY_TITLE.to_string()),
             title_id: None,
+            untagged: Vec::new(),
         }
     }
 }

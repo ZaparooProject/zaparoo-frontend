@@ -148,6 +148,10 @@ pub const PAGES: &[Page] = &[
         id: SYSTEM_PAGE,
         glyph: "icons/Settings",
     },
+    Page {
+        id: DEVICE_SETUP_PAGE,
+        glyph: "icons/Setup",
+    },
 ];
 
 /// The readers Core scans tokens with, and what a scan does.
@@ -168,6 +172,14 @@ pub const LANGUAGE_PAGE: &str = "pageLanguage";
 /// languages for a game with several versions.
 pub const GAME_VERSIONS_PAGE: &str = "pageGameVersions";
 
+/// Setting up a device whose host owns its folders and apps: a root tile. See `crate::device_setup`.
+pub const DEVICE_SETUP_PAGE: &str = "pageDeviceSetup";
+/// The folders given to the host, opened from the setup page.
+pub const SETUP_FOLDERS_PAGE: &str = "pageSetupFolders";
+/// The emulators found, and the systems without one, opened from the
+/// setup page.
+pub const SETUP_EMULATORS_PAGE: &str = "pageSetupEmulators";
+
 /// The devices paired with Core, a page of System.
 pub const PAIRED_DEVICES_PAGE: &str = "pagePairedDevices";
 
@@ -185,10 +197,15 @@ pub const BROWSING_PAGE: &str = "pageBrowsing";
 pub const RETRO_ACHIEVEMENTS_PAGE: &str = "pageRetroAchievements";
 
 /// The root tiles this machine shows, in `PAGES` order.
-pub fn root_pages(retro_achievements: bool) -> impl Iterator<Item = &'static Page> {
-    PAGES
-        .iter()
-        .filter(move |p| retro_achievements || p.id != RETRO_ACHIEVEMENTS_PAGE)
+pub fn root_pages(
+    retro_achievements: bool,
+    device_setup: bool,
+) -> impl Iterator<Item = &'static Page> {
+    PAGES.iter().filter(move |p| match p.id {
+        RETRO_ACHIEVEMENTS_PAGE => retro_achievements,
+        DEVICE_SETUP_PAGE => device_setup,
+        _ => true,
+    })
 }
 
 /// The music player's old root tile. It is a Hub action now; a tile pinned
@@ -212,6 +229,15 @@ pub fn page_glyph(id: &str) -> Option<&'static str> {
     reason = "independent runtime capabilities"
 )]
 pub struct Inputs {
+    /// The host can ask to be the device's home app.
+    pub can_request_home: bool,
+    /// Folders given to the host, emulators found, and systems with games
+    /// and no emulator: the setup pages' lists.
+    pub setup_folders: usize,
+    pub setup_apps: usize,
+    pub setup_missing: usize,
+    /// The setup rows with something wrong, which lead the page.
+    pub setup_leading: crate::device_setup::Leading,
     /// An embedding host can grant access through its own folder chooser.
     pub can_pick_folder: bool,
     /// An embedding host can scan a folder for installed launchers.
@@ -243,6 +269,8 @@ pub struct Inputs {
     pub is_mister: bool,
     /// The frontend is already running the native CRT path.
     pub crt_enabled: bool,
+    /// The interface is rotated (TATE): the vertical games row shows.
+    pub rotated: bool,
     /// A debug build offers the one-second screensaver for testing.
     pub debug_build: bool,
     /// Something can post the log bundle: curl when standalone, or the
@@ -314,10 +342,13 @@ pub struct Inputs {
 }
 
 const TOGGLES: &[&str] = &[
+    "setupPlaytime",
+    "setupHome",
     "mouseEnabled",
     "showHidden",
     "showOriginalFilenames",
     "showTags",
+    "verticalGamesOnly",
     "misterNames",
     "debugLogging",
     "reduceMotion",
@@ -345,6 +376,7 @@ const TOGGLES: &[&str] = &[
 ];
 
 const NAVIGATES: &[&str] = &[
+    "setupArt",
     "aboutLicense",
     "credits",
     "documentation",
@@ -371,6 +403,9 @@ const NAVIGATES: &[&str] = &[
     GAME_VERSIONS_PAGE,
     PAIRED_DEVICES_PAGE,
     PLAYTIME_LIMITS_PAGE,
+    DEVICE_SETUP_PAGE,
+    SETUP_FOLDERS_PAGE,
+    SETUP_EMULATORS_PAGE,
     "profileName",
     "profilePin",
 ];
@@ -414,6 +449,7 @@ const INFOS: &[&str] = &[
     "raAccount",
     "noPairedDevices",
     "noProfiles",
+    "noEmulators",
 ];
 
 /// Rows that report something to act on elsewhere; see `Control::Notice`.
@@ -448,15 +484,54 @@ fn field(id: &'static str) -> Row {
     }
 }
 
+/// The setup page: folders, then what plays the games, then the extras a
+/// device works without. A row with something wrong goes ahead of the rest.
+fn device_setup_rows(inputs: &Inputs) -> Vec<Row> {
+    let lead = inputs.setup_leading;
+    let mut rows = vec![
+        (lead.folder, field(SETUP_FOLDERS_PAGE)),
+        (lead.emulator, field(SETUP_EMULATORS_PAGE)),
+        (lead.art, field("setupArt")),
+    ];
+    if inputs.can_request_playtime_access {
+        rows.push((lead.playtime, field("setupPlaytime")));
+    }
+    if inputs.can_request_home {
+        rows.push((false, field("setupHome")));
+    }
+    rows.sort_by_key(|(wrong, _)| !wrong);
+    rows.into_iter().map(|(_, row)| row).collect()
+}
+
+fn setup_folder_rows(inputs: &Inputs) -> Vec<Row> {
+    items("setupFolder", inputs.setup_folders, Control::Navigate)
+        .chain([field("addGameFolder")])
+        .collect()
+}
+
+/// Systems left without an emulator lead: they are what the page is
+/// opened for.
+fn setup_emulator_rows(inputs: &Inputs) -> Vec<Row> {
+    let mut rows: Vec<Row> =
+        items("setupMissing", inputs.setup_missing, Control::Navigate).collect();
+    rows.extend(items("setupApp", inputs.setup_apps, Control::Device));
+    if rows.is_empty() {
+        rows.push(field("noEmulators"));
+    }
+    if inputs.can_scan_launchers {
+        rows.push(field("detectLaunchers"));
+    }
+    rows
+}
+
 /// Library: getting games in and keeping the media database current.
 /// Maintenance leads: these are rows a user comes here to do, not one-time
 /// preferences. The launcher rows close the page.
 fn library_rows(inputs: &Inputs) -> Vec<Row> {
     let mut rows = Vec::new();
-    if inputs.can_pick_folder {
-        rows.push(field("addGameFolder"));
-    }
-    if inputs.can_request_playtime_access {
+    // The setup page of a host with folders to give holds these two.
+    let setup = inputs.can_pick_folder;
+    if inputs.can_request_playtime_access && !setup {
         rows.push(field("playtimeAccess"));
     }
     rows.extend([
@@ -468,9 +543,10 @@ fn library_rows(inputs: &Inputs) -> Vec<Row> {
     if inputs.core_settings {
         rows.extend([Row::Header("preferences"), field(GAME_VERSIONS_PAGE)]);
     }
-    if inputs.can_scan_launchers || inputs.launcher_preference {
+    let scan = inputs.can_scan_launchers && !setup;
+    if scan || inputs.launcher_preference {
         rows.push(Row::Header("launchers"));
-        if inputs.can_scan_launchers {
+        if scan {
             rows.push(field("detectLaunchers"));
         }
         if inputs.launcher_preference {
@@ -771,7 +847,7 @@ fn appearance_rows(inputs: &Inputs) -> Vec<Row> {
 /// The rows of one page; the empty page id is the root category grid.
 pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
     match page {
-        "" => root_pages(inputs.retro_achievements)
+        "" => root_pages(inputs.retro_achievements, inputs.can_pick_folder)
             .map(|p| field(p.id))
             .collect(),
         "pageAppearance" => appearance_rows(inputs),
@@ -784,6 +860,10 @@ pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
             }
             rows.push(field("interfaceProfile"));
             rows.push(field("orientation"));
+            // It filters only while the interface is rotated.
+            if inputs.rotated {
+                rows.push(field("verticalGamesOnly"));
+            }
             if inputs.is_mister {
                 // The toggle is always offered so an HDMI user can switch
                 // in; the standard and the calibration pattern only mean
@@ -800,6 +880,9 @@ pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
         LANGUAGE_PAGE => language_rows(inputs),
         GAME_VERSIONS_PAGE => game_version_rows(inputs),
         PAIRED_DEVICES_PAGE => paired_device_rows(inputs),
+        DEVICE_SETUP_PAGE => device_setup_rows(inputs),
+        SETUP_FOLDERS_PAGE => setup_folder_rows(inputs),
+        SETUP_EMULATORS_PAGE => setup_emulator_rows(inputs),
         PROFILES_PAGE => profiles_rows(inputs),
         PROFILE_EDIT_PAGE => profile_edit_rows(inputs),
         PLAYTIME_LIMITS_PAGE => playtime_limit_rows(inputs),
@@ -875,6 +958,9 @@ pub fn opens_page(id: &str) -> Option<&'static str> {
         GAME_VERSIONS_PAGE,
         PAIRED_DEVICES_PAGE,
         PLAYTIME_LIMITS_PAGE,
+        DEVICE_SETUP_PAGE,
+        SETUP_FOLDERS_PAGE,
+        SETUP_EMULATORS_PAGE,
     ];
     PAGES
         .iter()
@@ -1011,15 +1097,6 @@ pub fn action_busy(id: &str, index_busy: bool, scrape_busy: bool) -> bool {
     match id {
         "updateMediaDb" => index_busy,
         "runScraper" => scrape_busy,
-        _ => false,
-    }
-}
-
-/// The other media job is running, so this row cannot start its own.
-pub fn action_disabled(id: &str, index_busy: bool, scrape_busy: bool) -> bool {
-    match id {
-        "updateMediaDb" => scrape_busy,
-        "runScraper" => index_busy,
         _ => false,
     }
 }
@@ -1164,6 +1241,9 @@ pub fn gated_row(id: &str) -> bool {
         id,
         "updateMediaDb"
             | "runScraper"
+            | "setupArt"
+            | "setupFolder"
+            | "addGameFolder"
             | "launcherPreference"
             | "raLogIn"
             | "pairDevice"
@@ -1408,6 +1488,20 @@ pub struct PageGeometry {
     /// A group heading's own short row.
     pub header_height: i32,
 }
+
+impl PageGeometry {
+    /// A setup row's height: its two lines with air around them, less of it
+    /// when that is what lets the whole setup page, way out included, show
+    /// without scrolling.
+    pub fn setup_row_height(&self) -> i32 {
+        let full = self.row_height + self.action_band_height;
+        let shared = (self.rows_viewport - self.row_height) / SETUP_ROWS;
+        shared.clamp(self.row_height + self.action_band_height / 3, full)
+    }
+}
+
+/// The setup page's two-line rows, on a host that offers all of them.
+const SETUP_ROWS: i32 = 5;
 
 pub fn page_geometry(inputs: &crate::sizing::Inputs) -> PageGeometry {
     use crate::layouts::{self, ThemeId, View};
@@ -1777,20 +1871,94 @@ mod tests {
     }
 
     #[test]
-    fn folder_action_requires_host_capability_and_leads_library() {
+    fn the_setup_page_is_a_root_tile_of_a_host_with_folders() {
         let mut inputs = Inputs::default();
-        assert!(!page_rows("pageLibraryData", &inputs)
-            .iter()
-            .any(|row| row.id() == "addGameFolder"));
+        let on = |page: &str, inputs: &Inputs| {
+            page_rows(page, inputs)
+                .iter()
+                .any(|row| row.id() == DEVICE_SETUP_PAGE)
+        };
+        assert!(!on("", &inputs));
         inputs.can_pick_folder = true;
-        assert_eq!(
-            page_rows("pageLibraryData", &inputs)[0],
-            Row::Field {
-                id: "addGameFolder",
-                control: Control::Action
-            }
-        );
+        assert!(on("", &inputs));
+        assert!(!on("pageLibraryData", &inputs));
         assert_eq!(control("addGameFolder"), Control::Action);
+    }
+
+    #[test]
+    fn the_setup_page_fits_its_card() {
+        for (width, height) in [
+            (1280.0, 960.0),
+            (1280.0, 720.0),
+            (1920.0, 1080.0),
+            (960.0, 540.0),
+        ] {
+            let geometry = page_geometry(&crate::sizing::Inputs {
+                screen_width: width,
+                screen_height: height,
+                ..crate::sizing::Inputs::default()
+            });
+            let rows = SETUP_ROWS * geometry.setup_row_height() + geometry.row_height;
+            assert!(
+                rows <= geometry.rows_viewport,
+                "{width}x{height}: {rows} in {}",
+                geometry.rows_viewport
+            );
+        }
+    }
+
+    #[test]
+    fn setup_pages_list_what_the_host_offers_and_holds() {
+        let ids = |page: &str, inputs: &Inputs| -> Vec<&'static str> {
+            page_rows(page, inputs).iter().map(|r| r.id()).collect()
+        };
+        let mut inputs = Inputs {
+            can_pick_folder: true,
+            ..Inputs::default()
+        };
+        assert_eq!(
+            ids(DEVICE_SETUP_PAGE, &inputs),
+            [SETUP_FOLDERS_PAGE, SETUP_EMULATORS_PAGE, "setupArt"]
+        );
+        assert_eq!(ids(SETUP_FOLDERS_PAGE, &inputs), ["addGameFolder"]);
+        assert_eq!(ids(SETUP_EMULATORS_PAGE, &inputs), ["noEmulators"]);
+        inputs.can_request_playtime_access = true;
+        inputs.can_request_home = true;
+        inputs.can_scan_launchers = true;
+        inputs.setup_folders = 2;
+        inputs.setup_apps = 1;
+        inputs.setup_missing = 1;
+        assert_eq!(
+            ids(DEVICE_SETUP_PAGE, &inputs),
+            [
+                SETUP_FOLDERS_PAGE,
+                SETUP_EMULATORS_PAGE,
+                "setupArt",
+                "setupPlaytime",
+                "setupHome"
+            ]
+        );
+        // What needs fixing is what the page is opened for.
+        inputs.setup_leading.playtime = true;
+        inputs.setup_leading.emulator = true;
+        assert_eq!(
+            ids(DEVICE_SETUP_PAGE, &inputs),
+            [
+                SETUP_EMULATORS_PAGE,
+                "setupPlaytime",
+                SETUP_FOLDERS_PAGE,
+                "setupArt",
+                "setupHome"
+            ]
+        );
+        assert_eq!(
+            ids(SETUP_FOLDERS_PAGE, &inputs),
+            ["setupFolder", "setupFolder", "addGameFolder"]
+        );
+        assert_eq!(
+            ids(SETUP_EMULATORS_PAGE, &inputs),
+            ["setupMissing", "setupApp", "detectLaunchers"]
+        );
     }
 
     #[test]
@@ -1883,6 +2051,19 @@ mod tests {
         let ids: Vec<&str> = desktop.iter().map(|r| r.id()).collect();
         assert_eq!(ids, vec!["interfaceProfile", "orientation"]);
 
+        let rotated = Inputs {
+            rotated: true,
+            ..Inputs::default()
+        };
+        let ids: Vec<&str> = page_rows("pageDisplayInterface", &rotated)
+            .iter()
+            .map(|r| r.id())
+            .collect();
+        assert_eq!(
+            ids,
+            vec!["interfaceProfile", "orientation", "verticalGamesOnly"]
+        );
+
         let hdmi: Vec<&str> = page_rows("pageDisplayInterface", &mister(false))
             .iter()
             .map(|r| r.id())
@@ -1936,13 +2117,10 @@ mod tests {
         assert_eq!(
             hosted,
             [
-                "addGameFolder",
-                "playtimeAccess",
                 "maintenance",
                 "updateMediaDb",
                 "runScraper",
                 "launchers",
-                "detectLaunchers",
                 "launcherPreference",
             ]
         );
@@ -2127,7 +2305,6 @@ mod tests {
         // Pairing has nothing to do with a media job, so neither job can
         // gate it and it is never the busy one.
         assert!(!action_busy("pairDevice", true, true));
-        assert!(!action_disabled("pairDevice", true, true));
         assert_eq!(action_label_key("pairDevice", false), "pair");
     }
 
@@ -2444,9 +2621,6 @@ mod tests {
         assert_eq!(action_label_key("aboutLicense", false), "open");
         assert!(action_busy("updateMediaDb", true, false));
         assert!(!action_busy("updateMediaDb", false, true));
-        assert!(action_disabled("updateMediaDb", false, true));
-        assert!(action_disabled("runScraper", true, false));
-        assert!(!action_disabled("uploadLog", true, true));
     }
 
     #[test]
@@ -2680,6 +2854,9 @@ mod profile_rules_tests {
         }
         for row in [
             "updateMediaDb",
+            "setupArt",
+            "setupFolder",
+            "addGameFolder",
             "pairDevice",
             "encryption",
             "newProfile",

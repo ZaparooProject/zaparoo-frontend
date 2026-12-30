@@ -1493,6 +1493,28 @@ type = "blank"
     }
 
     #[test]
+    fn reseat_held_item_wraps_past_the_end_and_back_without_leftovers() {
+        let mut base = HubLayout::default();
+        base.reconcile(&["A".to_string()], &[]);
+        let len = base.items.len();
+        let mut layout = base.clone();
+
+        // Wrapping up from the first page lands the held tile on the
+        // reserve page, past the layout's end.
+        let far = len + 9;
+        assert!(layout.reseat_held_item(&base, 0, far));
+        assert_eq!(layout.items.len(), far + 1);
+        assert_eq!(layout.items[far].id, "resume");
+        assert_eq!(layout.items[0].kind(), HubItemKind::Blank);
+
+        // Wrapping back down restores the board; Accept's trim then
+        // leaves nothing of the trip behind.
+        assert!(layout.reseat_held_item(&base, 0, 0));
+        layout.trim_trailing_blanks();
+        assert_eq!(layout, base);
+    }
+
+    #[test]
     fn reseat_held_item_displaces_only_the_tile_currently_under_the_press() {
         let mut base = HubLayout::default();
         base.reconcile(&["A".to_string(), "B".to_string(), "C".to_string()], &[]);

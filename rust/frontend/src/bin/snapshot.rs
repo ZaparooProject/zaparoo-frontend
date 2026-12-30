@@ -46,9 +46,9 @@ mod generated {
 }
 use generated::{
     ActionStatus, AppCue, ControlKind, DeviceValue, DialogButton, DialogKind, DisabledReason,
-    ErrorKind, GamesMode, HeaderLogo, LogPhase, OnlineLinkPhase, Orientation, PairFailure,
-    PairPhase, PaneSide, RowKind, ScopeKind, Screen, SettingsPage, SetupKind, SetupPicker,
-    StatusKind, SystemsMode, VideoStandard,
+    EmptyReason, ErrorKind, GamesMode, HeaderLogo, LogPhase, OnlineLinkPhase, Orientation,
+    PairFailure, PairPhase, PaneSide, RowKind, ScopeKind, Screen, SettingsPage, SetupKind,
+    SetupPicker, StatusKind, SystemsMode, VideoStandard,
 };
 use generated::{
     App, Backdrop, Brand, GlyphSource, GridCell, LetterBucket, MenuEntry, Sizing, Theme,
@@ -284,6 +284,36 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         shell.set_playtime_hours(1);
         shell.set_playtime_minutes(5);
     }
+    // "hub-kiosk-locked": the padlock after the profile name;
+    // "hub-kiosk-unlocked": the open padlock and the unlock's time left;
+    // "hub-kiosk-unlock": the PIN panel unlocking a device that is not
+    // sealed.
+    if screen.contains("hub-kiosk") {
+        shell.set_profile_name("Sam".into());
+        shell.set_playtime_hours(1);
+        shell.set_playtime_minutes(5);
+        if screen.ends_with("kiosk-unlocked") {
+            shell.set_kiosk_lock(generated::KioskLock::Unlocked);
+            shell.set_kiosk_hours(0);
+            shell.set_kiosk_minutes(4);
+        } else {
+            shell.set_kiosk_lock(generated::KioskLock::Locked);
+        }
+        if screen.ends_with("kiosk-unlock") {
+            let pin = app.global::<generated::PinView>();
+            pin.set_page(generated::PinPage::Entry);
+            pin.set_digits(2);
+            pin.set_focus(4);
+            pin.set_unlocking(true);
+            pin.set_device(true);
+            pin.set_unsealed(slint::ModelRc::new(slint::VecModel::from(vec![
+                slint::SharedString::from("main_controls"),
+                slint::SharedString::from("frontend"),
+            ])));
+            pin.set_name("Callan".into());
+            pin.set_open(true);
+        }
+    }
     // Background music plays on the Hub and the music screens, so the
     // header's music note renders there.
     shell.set_music_playing(screen.contains("music") || screen.contains("hub"));
@@ -293,14 +323,21 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     // shortcut and one folder shortcut the user added.
     // "hub-deck" focuses the pinned deck.
     let hub_selected = if screen.ends_with("hub-deck") {
-        fixture_hub_items()
+        fixture_hub_items(false)
             .iter()
             .position(|item| item.kind == "collection")
             .unwrap_or(1)
     } else {
         1
     };
-    fixture_hub(&app, scene_w, scene_h, crt, hub_selected);
+    fixture_hub(
+        &app,
+        scene_w,
+        scene_h,
+        crt,
+        hub_selected,
+        screen.ends_with("hub-icons"),
+    );
     // Games fixtures so the grid, top strip, and page counter render.
     // `*-i18n` screens swap the fixture titles for one string per script
     // the catalogs ship, so shaping (Arabic, Devanagari), bidi (Hebrew,
@@ -322,6 +359,10 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     ];
     let games_mode = if screen.contains("search-results") {
         GamesMode::Search
+    } else if fixture_screen(screen) == Screen::ListGroups {
+        GamesMode::ListGroups
+    } else if fixture_screen(screen) == Screen::TopPlayedGroups {
+        GamesMode::TopPlayedGroups
     } else if fixture_screen(screen) == Screen::Decks {
         GamesMode::Decks
     } else if fixture_screen(screen) == Screen::TopPlayed {
@@ -360,6 +401,10 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     if games_mode == GamesMode::Deck {
         app.global::<GamesView>().set_title("Couch co-op".into());
     }
+    // A group's games: the list's title names the group.
+    if screen.contains("favorites-group") {
+        app.global::<GamesView>().set_title("Capcom".into());
+    }
     if screen.contains("search-results") {
         app.global::<GamesView>()
             .set_title("\u{201c}mario\u{201d} \u{b7} Super Nintendo".into());
@@ -367,6 +412,12 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         fixture_search(&app, screen);
     } else if screen.contains("rename") {
         fixture_rename(&app, screen.contains("caps"));
+    } else if screen.contains("first-start-login") {
+        fixture_ra_login(&app, false);
+        app.global::<generated::RaLoginView>()
+            .set_service("ScreenScraper".into());
+    } else if screen.contains("first-start") {
+        fixture_first_start(&app, screen);
     } else if screen.contains("ra-login") {
         fixture_ra_login(&app, screen.contains("error"));
     } else if screen.contains("file-browser") {
@@ -385,10 +436,29 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     {
         let view = app.global::<GamesView>();
         view.set_filter_text("Platformer +1".into());
+        view.set_filter_values(2);
         if screen.ends_with("empty") {
             view.set_count(0);
             view.set_total_files(0);
             view.set_cells(slint::ModelRc::default());
+            view.set_empty_reason(EmptyReason::NoMatch);
+        }
+    }
+    // The TATE filter on an arcade system: Vertical alone, Vertical with
+    // one browse filter value behind it, and the empty list it leaves on
+    // a library without orientation tags.
+    if screen.contains("games-vertical") || screen.contains("games-list-vertical") {
+        let view = app.global::<GamesView>();
+        view.set_filter_vertical(true);
+        if screen.contains("vertical-filter") {
+            view.set_filter_text("Shooter".into());
+            view.set_filter_values(1);
+        }
+        if screen.contains("vertical-empty") {
+            view.set_count(0);
+            view.set_total_files(0);
+            view.set_cells(slint::ModelRc::default());
+            view.set_empty_reason(EmptyReason::NoVertical);
         }
     }
     if screen.ends_with("filter-picker")
@@ -528,7 +598,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
                 .then_some(Tile::Resume),
             ..GameInput::default()
         })
-        .with_tile_edits(true);
+        .with_tile_edits();
         // An item of an editable deck: the game's rows, with its place in
         // the deck leading the Manage page.
         let game = if screen.contains("deck-item") {
@@ -1351,6 +1421,12 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             } else if screen.ends_with("mapping-alert") {
                 overlays.set_dialog_error(ErrorKind::Mapping);
                 overlays.set_dialog_arg("delete".into());
+            } else if screen.ends_with("kiosk-alert") {
+                // A launch the kiosk lock refused for the active profile.
+                overlays.set_dialog_error(ErrorKind::KioskRefused);
+                overlays.set_dialog_arg("Sonic the Hedgehog".into());
+                overlays.set_dialog_repair_reason("denied".into());
+                overlays.set_dialog_repair_launcher("Sam".into());
             } else {
                 overlays.set_dialog_error(ErrorKind::Launch);
                 overlays.set_dialog_arg("Sonic the Hedgehog".into());
@@ -1367,6 +1443,52 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             ])));
             overlays.set_dialog_focus(0);
         }
+        overlays.set_dialog_open(true);
+    }
+    // The setup page's dialogs: what to choose, what to do with a folder,
+    // what Usage Access is, and where an emulator comes from.
+    let setup = if screen.ends_with("page-device-explain") {
+        Some((
+            DialogKind::SetupFolder,
+            "",
+            "",
+            vec![DialogButton::ChooseFolder, DialogButton::Cancel],
+        ))
+    } else if screen.ends_with("page-device-manage") {
+        Some((
+            DialogKind::SetupManageFolder,
+            "ROMs",
+            "",
+            vec![
+                DialogButton::ChooseAgain,
+                DialogButton::Remove,
+                DialogButton::Cancel,
+            ],
+        ))
+    } else if screen.ends_with("page-device-playtime") {
+        Some((
+            DialogKind::SetupPlaytime,
+            "",
+            "",
+            vec![DialogButton::OpenSettings, DialogButton::NotNow],
+        ))
+    } else if screen.ends_with("page-device-get") {
+        Some((
+            DialogKind::SetupGetApp,
+            "Nintendo GameCube",
+            "Dolphin",
+            vec![DialogButton::OpenPage, DialogButton::NotNow],
+        ))
+    } else {
+        None
+    };
+    if let Some((kind, detail, arg, buttons)) = setup {
+        let overlays = app.global::<generated::Overlays>();
+        overlays.set_dialog_kind(kind);
+        overlays.set_dialog_detail(detail.into());
+        overlays.set_dialog_arg(arg.into());
+        overlays.set_dialog_buttons(slint::ModelRc::new(slint::VecModel::from(buttons)));
+        overlays.set_dialog_focus(0);
         overlays.set_dialog_open(true);
     }
     // The confirmations Settings asks before removing something of Core's.
@@ -1596,7 +1718,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             renderer.render(first.as_mut_slice(), width as usize);
         });
         assert!(drew, "first frame had nothing to draw");
-        fixture_hub(&app, scene_w, scene_h, crt, 0);
+        fixture_hub(&app, scene_w, scene_h, crt, 0, false);
         let mut probe = vec![PremultipliedRgbaColor::default(); width as usize * height as usize];
         let dirty_model = window.draw_if_needed(|r| {
             r.render(probe.as_mut_slice(), width as usize);
@@ -1682,7 +1804,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         let _ = window.draw_if_needed(|r| {
             r.render(probe.as_mut_slice(), width as usize);
         });
-        fixture_hub(&app, scene_w, scene_h, crt, 0);
+        fixture_hub(&app, scene_w, scene_h, crt, 0, false);
         println!("late-set applied; drawing final frame");
     }
     if background && rotation == RenderingRotation::NoRotation {
@@ -2226,15 +2348,26 @@ fn fixture_rename(app: &App, caps: bool) {
 }
 
 /// The file browser: a folder of images as previews, the same folder as a
-/// list, or Places.
+/// list, or Places; for Change tile icon…, Places under the built-in set,
+/// a folder of Icons, or the System logos page.
 #[allow(
     clippy::too_many_lines,
     reason = "one fixture projects the same folder into grid and list layouts"
 )]
 fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &str) {
+    use zaparoo_app::icon_library;
     use zaparoo_app::layouts::{self, Body, ThemeId, View};
     let view = app.global::<FileBrowserView>();
-    let places = screen.contains("places");
+    let labels = app.global::<generated::Labels>();
+    // Change tile icon…: the built-in Icons and System logos ahead of the
+    // disk Places, a folder of Icons, and the System logos page.
+    let library = screen.contains("library");
+    let places = screen.contains("places") || library;
+    let icons = screen.ends_with("icons");
+    let logos = screen.ends_with("logos");
+    let place_label = |key: &str| labels.invoke_place(key.into(), "".into()).to_string();
+    let (icons_label, logos_label) = (place_label("icons"), place_label("logos"));
+    let play = &icon_library::folders()[0];
     // The Hub's Browse… picker: Core's folders, then its launchable files,
     // under the row that picks the folder on screen.
     let pick = screen.contains("folders");
@@ -2253,14 +2386,36 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
             ("menu", ""),
             ("Super Metroid", ""),
         ]
-    } else if places {
+    } else if icons {
+        play.icons.iter().map(|_| ("", "")).collect()
+    } else if logos {
         vec![
-            ("Custom folder", "/media/fat/zaparoo/custom"),
-            ("SD card", "/media/fat"),
-            ("USB 0", "/media/usb0"),
-            ("Network", "/media/network"),
-            ("Root", "/"),
+            ("Arcade", "Arcade"),
+            ("Atari 2600", "Atari2600"),
+            ("Game Boy", "Gameboy"),
+            ("Game Boy Advance", "GBA"),
+            ("Genesis", "Genesis"),
+            ("Master System", "MasterSystem"),
+            ("Neo Geo", "NeoGeo"),
+            ("NES", "NES"),
+            ("Nintendo 64", "Nintendo64"),
+            ("PC Engine", "TurboGrafx16"),
+            ("PlayStation", "PSX"),
+            ("Super Nintendo", "SNES"),
         ]
+    } else if places {
+        let library_rows = [(icons_label.as_str(), ""), (logos_label.as_str(), "")];
+        library_rows
+            .into_iter()
+            .filter(|_| library)
+            .chain([
+                ("Custom folder", "/media/fat/zaparoo/custom"),
+                ("SD card", "/media/fat"),
+                ("USB 0", "/media/usb0"),
+                ("Network", "/media/network"),
+                ("Root", "/"),
+            ])
+            .collect()
     } else {
         vec![
             ("Consoles", ""),
@@ -2272,7 +2427,9 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
             ("settings.webp", ""),
         ]
     };
-    let folders = if places {
+    let folders = if icons || logos {
+        0
+    } else if places {
         names.len()
     } else if pick {
         5
@@ -2294,7 +2451,25 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
         tags: if list { path.into() } else { "".into() },
         ..Default::default()
     };
-    let cells: Vec<GridCell> = names.iter().enumerate().map(|(i, n)| cell(i, *n)).collect();
+    let mut cells: Vec<GridCell> = names.iter().enumerate().map(|(i, n)| cell(i, *n)).collect();
+    for (i, cell) in cells.iter_mut().enumerate() {
+        if icons {
+            cell.glyph_key = icon_library::glyph_key(play.icons[i]).into();
+        } else if logos {
+            let logo = slint::Image::load_from_path(std::path::Path::new(&format!(
+                "{}/assets/systems-color/{}.png",
+                env!("CARGO_MANIFEST_DIR"),
+                names[i].1
+            )))
+            .expect("fixture system logo");
+            cell.glyph_key = "".into();
+            cell.cover = logo.clone();
+            cell.cover_focus = logo;
+            cell.has_cover = true;
+            cell.has_cover_focus = true;
+            cell.cover_exact = true;
+        }
+    }
     view.set_mode(if list {
         FileBrowserMode::Plain
     } else {
@@ -2302,17 +2477,21 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
     });
     view.set_places(places);
     view.set_title(
-        if places {
-            ""
+        if icons {
+            labels.invoke_icon_folder(play.id.into()).to_string()
+        } else if logos {
+            logos_label.clone()
+        } else if places {
+            String::new()
         } else if pick {
-            "fat"
+            "fat".into()
         } else {
-            "hub"
+            "hub".into()
         }
         .into(),
     );
     view.set_focus_ready(true);
-    let selected = if places || pick { 0 } else { 2 };
+    let selected = if places || pick || icons { 0 } else { 2 };
     view.set_focused_opens(selected < folders && !pick);
     view.set_focused_picks(selected >= folders || pick);
     view.set_has_menu(!pick);
@@ -2831,6 +3010,10 @@ fn fixture_screen(screen: &str) -> Screen {
         Screen::Deck
     } else if screen.contains("top-played-systems") {
         Screen::TopPlayedSystems
+    } else if screen.contains("top-played-groups") {
+        Screen::TopPlayedGroups
+    } else if screen.contains("favorite-groups") {
+        Screen::ListGroups
     } else if screen.contains("top-played") {
         Screen::TopPlayed
     } else if screen.contains("recommended") {
@@ -2839,8 +3022,10 @@ fn fixture_screen(screen: &str) -> Screen {
         Screen::Music
     } else if screen.contains("rename") {
         Screen::Rename
-    } else if screen.contains("ra-login") {
+    } else if screen.contains("ra-login") || screen.contains("first-start-login") {
         Screen::RaLogin
+    } else if screen.contains("first-start") {
+        Screen::FirstStart
     } else if screen.contains("file-browser") {
         Screen::FileBrowser
     } else if screen.contains("search-results") {
@@ -3470,12 +3655,18 @@ fn fixture_manual_pdf() -> Vec<u8> {
 }
 
 /// The Hub fixture's tiles: Resume, the five categories, the built-in
-/// actions and a pinned folder.
-fn fixture_hub_items() -> Vec<zaparoo_app::hub::LayoutItem> {
+/// actions and a pinned folder. `icons` ("hub-icons") gives Recents and
+/// Top played built-in icons from Change tile icon….
+fn fixture_hub_items(icons: bool) -> Vec<zaparoo_app::hub::LayoutItem> {
     use zaparoo_app::hub::LayoutItem;
     let item = |kind: &str, id: &str| LayoutItem {
         kind: kind.into(),
         id: id.into(),
+        icon: match (icons, id) {
+            (true, "recents") => "icon:rocket".into(),
+            (true, "topplayed") => "icon:crown".into(),
+            _ => String::new(),
+        },
         ..LayoutItem::default()
     };
     vec![
@@ -3506,7 +3697,7 @@ fn fixture_hub_items() -> Vec<zaparoo_app::hub::LayoutItem> {
     ]
 }
 
-fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize) {
+fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize, icons: bool) {
     use zaparoo_app::hub::{self, Live, Resolver};
     struct Names;
     impl Resolver for Names {
@@ -3526,7 +3717,7 @@ fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize
             }
         }
     }
-    let items = fixture_hub_items();
+    let items = fixture_hub_items(icons);
     let confirmed: Vec<String> = ["Arcade", "Console", "Computer", "Handheld", "Other"]
         .iter()
         .map(|c| (*c).to_string())
@@ -3540,6 +3731,7 @@ fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize
         resume_known_unavailable: false,
         update_enabled: false,
         internet_available: true,
+        kiosk: zaparoo_app::kiosk::Kiosk::default(),
     };
     let inputs = sizing::Scene::of(app, scene_w, scene_h, crt).inputs();
     let derived = zaparoo_app::sizing::derive(&inputs);
@@ -3704,6 +3896,208 @@ fn fixture_controllers(app: &App, inputs: &zaparoo_app::sizing::Inputs, none_con
     view.set_connected(if none_connected { 0 } else { 2 });
     view.set_overflow(0);
     view.set_slots(slint::ModelRc::new(slint::VecModel::from(slots)));
+}
+
+/// The first start: "first-start" is its welcome, "-ready" the page after a
+/// folder is chosen, "-choices" the same with everything turned on, two
+/// folders and an app to finish, "-sources" the list of cover sources.
+#[allow(clippy::too_many_lines, reason = "one page, one fixture")]
+fn fixture_first_start(app: &App, screen: &str) {
+    use generated::{FirstStartJob, FirstStartPage, SetupTone as Tone};
+    let view = app.global::<generated::FirstStartView>();
+    if screen.ends_with("first-start") {
+        view.set_page(FirstStartPage::Welcome);
+        view.set_index(0);
+        return;
+    }
+    let on = screen.ends_with("choices");
+    let row = |id: &str, glyph: &str, control: ControlKind, tone: Tone, name: &str| {
+        generated::SettingsRow {
+            kind: RowKind::Field,
+            id: id.into(),
+            control,
+            enabled: true,
+            glyph: glyph.into(),
+            tone,
+            value_name: name.into(),
+            checked: on,
+            item: 26,
+            ..Default::default()
+        }
+    };
+    let folders = if on { "ROMs, SD card games" } else { "ROMs" };
+    let mut rows = vec![
+        row(
+            "startAddFolder",
+            "icons/Folder",
+            ControlKind::Navigate,
+            Tone::Optional,
+            folders,
+        ),
+        row(
+            "startCovers",
+            "library/image",
+            ControlKind::Navigate,
+            Tone::Optional,
+            "Libretro",
+        ),
+        row(
+            "startPlaytime",
+            "icons/Clock",
+            ControlKind::Toggle,
+            Tone::Optional,
+            "",
+        ),
+        row(
+            "startHome",
+            "library/house",
+            ControlKind::Toggle,
+            Tone::Optional,
+            "",
+        ),
+    ];
+    if on {
+        rows.insert(
+            0,
+            row(
+                "startApp",
+                "icons/Gamepad",
+                ControlKind::Navigate,
+                Tone::Attention,
+                "RetroArch",
+            ),
+        );
+    }
+    let focus = if screen.ends_with("row") {
+        2
+    } else {
+        rows.len()
+    };
+    view.set_page(FirstStartPage::Ready);
+    view.set_index(i32::try_from(focus).unwrap_or(0));
+    view.set_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+    view.set_job(if on {
+        FirstStartJob::Covers
+    } else {
+        FirstStartJob::Games
+    });
+    view.set_games("1,284".into());
+    view.set_games_number(1284);
+    view.set_step(5);
+    view.set_total(12);
+    if screen.ends_with("sources") {
+        fixture_covers_list(
+            app,
+            "title:covers_source",
+            &[
+                ("", "Libretro", "covers:free", generated::MenuRole::Chosen),
+                (
+                    "",
+                    "ScreenScraper",
+                    "covers:account",
+                    generated::MenuRole::Option,
+                ),
+                (
+                    "",
+                    "SteamGridDB",
+                    "covers:account",
+                    generated::MenuRole::Option,
+                ),
+                ("covers:more", "", "", generated::MenuRole::Submenu),
+                ("covers:none", "", "", generated::MenuRole::Action),
+            ],
+        );
+    }
+}
+
+fn fixture_covers_list(app: &App, title: &str, rows: &[(&str, &str, &str, generated::MenuRole)]) {
+    let ov = app.global::<generated::Overlays>();
+    let rows: Vec<MenuEntry> = rows
+        .iter()
+        .map(|(key, name, detail, role)| MenuEntry {
+            role: *role,
+            detail_key: (*detail).into(),
+            id: (*name).into(),
+            label: (*name).into(),
+            label_key: (*key).into(),
+            enabled: true,
+            reason_key: "".into(),
+            detail: "".into(),
+        })
+        .collect();
+    ov.set_list_title(title.into());
+    ov.set_list_entries(slint::ModelRc::new(slint::VecModel::from(rows)));
+    ov.set_list_index(0);
+    ov.set_list_open(true);
+}
+
+/// The setup page's rows and its two lists, in the state `screen` names.
+fn fixture_device_setup(out: &mut generated::SettingsRow, id: &str, index: usize, screen: &str) {
+    use generated::SetupTone as Tone;
+    let new = screen.ends_with("device-new") || screen.ends_with("device-explain");
+    let busy = screen.ends_with("device-busy");
+    let fix = screen.ends_with("device-fix");
+    let (glyph, tone, value, name) = match id {
+        "pageSetupFolders" if new => ("icons/Folder", Tone::Todo, "none", ""),
+        "pageSetupFolders" if busy => ("icons/Folder", Tone::Busy, "scanning", ""),
+        "pageSetupFolders" => ("icons/Folder", Tone::Ready, "one", "ROMs"),
+        "pageSetupEmulators" if fix => ("icons/Gamepad", Tone::Attention, "missingMany", ""),
+        "pageSetupEmulators" => ("icons/Gamepad", Tone::Ready, "found", ""),
+        "setupArt" if new || busy => ("library/image", Tone::Waiting, "waiting", ""),
+        "setupArt" => ("library/image", Tone::Ready, "done", ""),
+        "setupPlaytime" if new || busy => ("icons/Clock", Tone::Optional, "off", ""),
+        "setupPlaytime" => ("icons/Clock", Tone::Ready, "on", ""),
+        "setupHome" => ("library/house", Tone::Optional, "off", ""),
+        "setupFolder" => {
+            out.title = ["SD card games", "ROMs"][index].into();
+            if index == 1 {
+                ("icons/Folder", Tone::Ready, "ready", "")
+            } else {
+                ("icons/Folder", Tone::Attention, "closed", "")
+            }
+        }
+        "setupMissing" => {
+            out.title = ["Nintendo GameCube", "Sega Dreamcast"][index].into();
+            out.status_count = ["14", "9"][index].into();
+            out.number = [14, 9][index];
+            let (value, app) = [("install", "Dolphin"), ("core", "RetroArch")][index];
+            ("library/circle-question-mark", Tone::Attention, value, app)
+        }
+        "setupApp" => {
+            out.title = ["DuckStation", "PPSSPP", "RetroArch"][index].into();
+            out.text = ["PlayStation", "PlayStation Portable", ""][index].into();
+            if index == 2 {
+                ("icons/Gamepad", Tone::Attention, "scan", "")
+            } else {
+                ("icons/Gamepad", Tone::Ready, "ready", "")
+            }
+        }
+        _ => return,
+    };
+    out.glyph = glyph.into();
+    out.tone = tone;
+    out.value = value.into();
+    if matches!(id, "setupPlaytime" | "setupHome") {
+        out.checked = value == "on";
+    }
+    out.value_name = name.into();
+    match id {
+        "pageSetupFolders" => {
+            out.status_count = "3,392".into();
+            out.number = 3392;
+        }
+        "pageSetupEmulators" => out.item = if fix { 2 } else { 5 },
+        "setupArt" => {
+            out.status_count = "2,910".into();
+            out.number = 2910;
+            out.enabled = tone != Tone::Waiting;
+        }
+        _ => {}
+    }
+    if tone == Tone::Busy {
+        out.cells = 100;
+        out.lit = 42;
+    }
 }
 
 /// One of Core's list rows, filled the way `core_settings::fill_item`
@@ -3928,6 +4322,15 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     let inspector_page = screen.contains("settings-page-inspector");
     let inspector_none = screen.contains("inspector-none");
     let inspector_scanned = screen.contains("inspector-scanned");
+    // "…-device-new", "-busy", "-ready", "-fix": the setup page of a host
+    // that owns its folders, before, during and after setup and with every
+    // row wrong; "-folders" and "-emulators" its lists; the rest its
+    // dialogs, over the page.
+    let device_page = screen.contains("settings-page-device");
+    let device_folders =
+        screen.ends_with("page-device-folders") || screen.ends_with("page-device-manage");
+    let device_emulators =
+        screen.ends_with("page-device-emulators") || screen.ends_with("page-device-get");
     let core_page = readers_page
         || types_page
         || add_page
@@ -3969,7 +4372,13 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     let inputs = sizing::Scene::of(app, scene_w, scene_h, crt).inputs();
     let derived = zaparoo_app::sizing::derive(&inputs);
     let view = app.global::<generated::SettingsView>();
-    let page_id = if online {
+    let page_id = if device_folders {
+        SettingsPage::SetupFolders
+    } else if device_emulators {
+        SettingsPage::SetupEmulators
+    } else if device_page {
+        SettingsPage::DeviceSetup
+    } else if online {
         SettingsPage::Online
     } else if appearance {
         SettingsPage::Appearance
@@ -4023,9 +4432,17 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         crt_enabled: crt,
         debug_build: false,
         log_upload: system_page,
-        can_pick_folder: false,
-        can_scan_launchers: false,
-        can_request_playtime_access: playtime,
+        can_pick_folder: device_page,
+        can_scan_launchers: device_page,
+        can_request_playtime_access: playtime || device_page,
+        can_request_home: device_page,
+        setup_folders: 2,
+        setup_apps: 3,
+        setup_missing: 2,
+        setup_leading: zaparoo_app::device_setup::Leading {
+            emulator: screen.ends_with("page-device-fix"),
+            ..Default::default()
+        },
         can_link_online: online,
         online_linked: online && !unlinked,
         online_auto_backup: online,
@@ -4118,7 +4535,9 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
                 Row::Item { id, index, control } => {
                     out.control = control.into();
                     out.item = i32::try_from(index).unwrap_or(0);
-                    if fixture_core_item(
+                    if device_page {
+                        fixture_device_setup(&mut out, id, index, screen);
+                    } else if fixture_core_item(
                         &mut out, id, index, &readers, &drivers, &mappings, &profiles, regions,
                         langs,
                     ) {
@@ -4134,7 +4553,11 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
                         out.name_tail = tail.into();
                         out.device = value;
                     }
-                    geometry.row_height
+                    if device_page {
+                        geometry.setup_row_height()
+                    } else {
+                        geometry.row_height
+                    }
                 }
                 Row::Field { id, control } => {
                     out.control = control.into();
@@ -4253,7 +4676,12 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
                             out.value = if unlinked { "off" } else { "mixed" }.into();
                         }
                     }
-                    if out.status_key == ActionStatus::None {
+                    if device_page {
+                        fixture_device_setup(&mut out, id, 0, screen);
+                    }
+                    if out.tone != generated::SetupTone::None {
+                        geometry.setup_row_height()
+                    } else if out.status_key == ActionStatus::None {
                         geometry.row_height
                     } else {
                         geometry.row_height + geometry.action_band_height
@@ -4269,6 +4697,26 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     let Body::Grid { grid, footer } = profile.body else {
         return;
     };
+    if screen.ends_with("page-device-covers") {
+        let overlays = app.global::<generated::Overlays>();
+        overlays.set_list_arg("550".into());
+        overlays.set_list_number(550);
+        fixture_covers_list(
+            app,
+            "title:covers_missing",
+            &[
+                (
+                    "covers:try",
+                    "ScreenScraper",
+                    "covers:account",
+                    generated::MenuRole::Submenu,
+                ),
+                ("covers:again", "Libretro", "", generated::MenuRole::Option),
+                ("covers:other", "", "", generated::MenuRole::Submenu),
+                ("covers:options", "", "", generated::MenuRole::Submenu),
+            ],
+        );
+    }
     let viewport = geometry.rows_viewport;
     view.set_card_y(geometry.card_y as f32);
     view.set_card_height(geometry.card_height as f32);
@@ -4350,6 +4798,8 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
             .position(|row| row.id == focus)
             .and_then(|i| i32::try_from(i).ok())
             .unwrap_or(0)
+    } else if device_page {
+        0
     } else if paired_page || page {
         2
     } else {
@@ -4423,8 +4873,10 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         row_gap: grid.row_gap,
     };
     // The CRT fixtures stand in for a MiSTer, which has the
-    // RetroAchievements tile.
-    let pages: Vec<&rules::Page> = rules::root_pages(crt).collect();
+    // RetroAchievements tile. "settings-device-tile": a host with folders to
+    // give, its tile focused with two things new on the page.
+    let setup_tile = screen.ends_with("settings-device-tile");
+    let pages: Vec<&rules::Page> = rules::root_pages(crt, setup_tile).collect();
     let (columns, grid_rows) = rules::root_grid_shape(pages.len(), inputs.swap_percentage_axes);
     let columns = i32::try_from(columns).unwrap_or(3);
     let grid_rows = i32::try_from(grid_rows).unwrap_or(2);
@@ -4442,9 +4894,17 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         .map(|p| GridCell {
             label_key: p.id.into(),
             glyph_key: p.glyph.into(),
+            badge: if p.id == rules::DEVICE_SETUP_PAGE {
+                2
+            } else {
+                0
+            },
             ..Default::default()
         })
         .collect();
+    if setup_tile {
+        view.set_index(i32::try_from(cells.len()).unwrap_or(1) - 1);
+    }
     view.set_cells(slint::ModelRc::new(slint::VecModel::from(cells)));
     view.set_columns(columns);
     view.set_rows_count(grid_rows);
@@ -4492,6 +4952,19 @@ fn fixture_chips(app: &App, mode: GamesMode) {
             "favorites_grouping",
             "favorites_grouping",
             "group:none",
+        )],
+        GamesMode::ListGroups => vec![
+            chip(
+                "favorites_grouping",
+                "favorites_grouping",
+                "group:publisher",
+            ),
+            chip("search_here", "search_here", ""),
+        ],
+        GamesMode::TopPlayedGroups => vec![chip(
+            "favorites_grouping",
+            "favorites_grouping",
+            "group:publisher",
         )],
         GamesMode::Recents | GamesMode::Recommended => Vec::new(),
     };
@@ -4552,6 +5025,10 @@ fn fixture_games(
     };
     let t240 = derived.tier == zaparoo_app::sizing::Tier::T240;
     let flat = mode != GamesMode::Browse;
+    // A list's groups: folders with a game count, under the same active
+    // label footer as Games.
+    let groups = matches!(mode, GamesMode::ListGroups | GamesMode::TopPlayedGroups);
+    let flat_footer = flat && !groups;
     let screen_h = inputs.screen_height as i32;
     fixture_chips(app, mode);
     let grid_y = derived.header_bottom
@@ -4562,20 +5039,20 @@ fn fixture_games(
         } else {
             derived.menu_row_block
         };
-    let label_height = if flat {
+    let label_height = if flat_footer {
         inputs.pct_h(7.0)
     } else {
         footer.active_label_height
     };
     let bottom = if t240 {
         derived.help_bar_height + label_height
-    } else if flat {
+    } else if flat_footer {
         zaparoo_app::sizing::less_hidden_bar(&inputs, &derived, inputs.pct_h(15.0))
     } else {
         footer.grid_bottom_margin
     };
     let grid_height = (screen_h - grid_y - bottom).max(0);
-    let label_y = if flat {
+    let label_y = if flat_footer {
         grid_y + grid_height
     } else {
         screen_h
@@ -4608,10 +5085,19 @@ fn fixture_games(
     let decks = mode == GamesMode::Decks;
     // On a deck, every third item is a card: no system, so no name band.
     let card = |i: usize| mode == GamesMode::Deck && i % 3 == 1;
-    let labelled = flat && !decks;
-    let cells: Vec<GridCell> = (1..=page_size)
+    let labelled = flat && !decks && !groups;
+    let group_name = |i: usize| GROUPS[(i - 1) % GROUPS.len()].0;
+    let group_count = |i: usize| GROUPS[(i - 1) % GROUPS.len()].1;
+    let shown = if groups {
+        GROUPS.len().min(page_size)
+    } else {
+        page_size
+    };
+    let cells: Vec<GridCell> = (1..=shown)
         .map(|i| GridCell {
-            name: if decks {
+            name: if groups {
+                group_name(i).into()
+            } else if decks {
                 DECKS[(i - 1) % DECKS.len()].into()
             } else if card(i) {
                 format!("Card {i}").into()
@@ -4622,7 +5108,7 @@ fn fixture_games(
             } else {
                 format!("Example Game Title {i}").into()
             },
-            glyph_key: if i == 1 && !flat {
+            glyph_key: if groups || (i == 1 && !flat) {
                 "icons/Folder".into()
             } else if decks && i % 2 == 0 {
                 "icons/BookMarked".into()
@@ -4636,10 +5122,12 @@ fn fixture_games(
             } else {
                 "".into()
             },
-            favorite: !decks && !card(i) && (flat || i != 1) && markers(i).0,
+            favorite: !decks && !groups && !card(i) && (flat || i != 1) && markers(i).0,
             // A hidden game, dimmed rather than worded.
-            hidden: !decks && !card(i) && i == 6,
-            tags: if i == 3 && !decks {
+            hidden: !decks && !groups && !card(i) && i == 6,
+            tags: if groups {
+                group_count(i).to_string().into()
+            } else if i == 3 && !decks {
                 "USA Rev A".into()
             } else if i == 1 && !flat {
                 "42".into()
@@ -4649,7 +5137,7 @@ fn fixture_games(
             // Covers still loading: Core's average colour stands in, and a
             // cover Core has not sized yet keeps the plain plate.
             placeholder: snapshot_cover_color(i),
-            has_placeholder: (flat || i != 1) && i % 4 != 0,
+            has_placeholder: !groups && (flat || i != 1) && i % 4 != 0,
             ..Default::default()
         })
         .collect();
@@ -4683,25 +5171,34 @@ fn fixture_games(
         0,
         !matches!(mode, GamesMode::Recents | GamesMode::Recommended),
     );
-    let list_rows: Vec<GridCell> = (1..=list_visible)
+    let list_shown = if groups {
+        GROUPS.len().min(list_visible)
+    } else {
+        list_visible
+    };
+    let list_rows: Vec<GridCell> = (1..=list_shown)
         .map(|i| GridCell {
-            name: if i == 1 && !flat {
+            name: if groups {
+                group_name(i).into()
+            } else if i == 1 && !flat {
                 "Homebrew".into()
             } else {
                 format!("Example Game Title {i}").into()
             },
-            glyph_key: if i == 1 && !flat {
+            glyph_key: if groups || (i == 1 && !flat) {
                 "icons/Folder".into()
             } else {
                 "".into()
             },
-            tags: if i == 1 && !flat {
+            tags: if groups {
+                group_count(i).to_string().into()
+            } else if i == 1 && !flat {
                 "42".into()
             } else {
                 "".into()
             },
-            opens: i == 1 && !flat,
-            favorite: (flat || i != 1) && markers(i).0,
+            opens: groups || (i == 1 && !flat),
+            favorite: !groups && (flat || i != 1) && markers(i).0,
             ..Default::default()
         })
         .collect();
@@ -4711,46 +5208,65 @@ fn fixture_games(
     view.set_list_view_top(0);
     view.set_list_visible(i32::try_from(list_visible).unwrap_or(10));
     view.set_list_row_height(list_row_height);
-    let paging = zaparoo_app::media_list::list_paging(2, 48, Some(48), !flat, list_visible, true);
+    let total = if groups { GROUPS.len() } else { 48 };
+    let paging =
+        zaparoo_app::media_list::list_paging(2, total, Some(total), !flat, list_visible, !groups);
     view.set_current_index(2);
     view.set_list_page(paging.current_page as i32);
     view.set_list_total_pages(paging.total_pages as i32);
     view.set_has_items_above(paging.has_items_above);
     view.set_has_items_below(paging.has_items_below);
-    view.set_detail_title("Example Game Title 3".into());
-    view.set_detail_placeholder(snapshot_cover_color(3));
-    view.set_detail_has_placeholder(true);
-    view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(vec![
-        generated::DetailRow {
-            key: "system".into(),
-            value: "Atari Lynx".into(),
-        },
-        generated::DetailRow {
-            key: "region".into(),
-            value: "USA".into(),
-        },
-        generated::DetailRow {
-            key: "players".into(),
-            value: "2".into(),
-        },
-    ])));
+    // A group row is no game, so the app leaves the detail pane empty.
+    if !groups {
+        view.set_detail_title("Example Game Title 3".into());
+        view.set_detail_placeholder(snapshot_cover_color(3));
+        view.set_detail_has_placeholder(true);
+        view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(vec![
+            generated::DetailRow {
+                key: "system".into(),
+                value: "Atari Lynx".into(),
+            },
+            generated::DetailRow {
+                key: "region".into(),
+                value: "USA".into(),
+            },
+            generated::DetailRow {
+                key: "players".into(),
+                value: "2".into(),
+            },
+        ])));
+    }
     view.set_mode(mode);
-    view.set_title("Atari Lynx".into());
+    // The lists compose their own title; only a group's games add to it.
+    view.set_title(
+        if matches!(
+            mode,
+            GamesMode::Favorites
+                | GamesMode::TopPlayed
+                | GamesMode::ListGroups
+                | GamesMode::TopPlayedGroups
+        ) {
+            ""
+        } else {
+            "Atari Lynx"
+        }
+        .into(),
+    );
     view.set_cells(slint::ModelRc::new(slint::VecModel::from(cells)));
-    view.set_count(48);
-    view.set_total_items(48);
+    view.set_count(i32::try_from(total).unwrap_or(0));
+    view.set_total_items(i32::try_from(total).unwrap_or(0));
     view.set_total_files(if flat { 0 } else { 47 });
     view.set_total_known(!flat);
-    view.set_has_more(true);
+    view.set_has_more(!groups);
     view.set_page(0);
-    view.set_total_pages(4);
-    view.set_has_pages_below(true);
+    view.set_total_pages(if groups { 1 } else { 4 });
+    view.set_has_pages_below(!groups);
     view.set_selected_local(i32::try_from(selected).unwrap_or(0));
     // The focused item's info line, as `games::info_line` would publish
     // it. Versions come from Core's title grouping; the fixture shows a
     // count on every game so the stack icon is in the snapshots.
     let focus_i = selected + 1;
-    let game = !decks && !card(focus_i) && (flat || focus_i != 1);
+    let game = !decks && !groups && !card(focus_i) && (flat || focus_i != 1);
     let (favorite, liked, disliked, play_later) = if game {
         markers(focus_i)
     } else {
@@ -4765,10 +5281,14 @@ fn fixture_games(
         versions: if game { 3 } else { 0 },
         hidden: label.hidden,
         item_count: -1,
+        game_count: -1,
         tags: label.tags.clone(),
         ..Default::default()
     };
-    if decks {
+    if groups {
+        info.game_count = i32::try_from(group_count(focus_i)).unwrap_or(0);
+        info.tags = "".into();
+    } else if decks {
         // A saved copy of someone else's deck: the owner and the lock.
         info.item_count = 12;
         info.owner = "wizzo".into();
@@ -4802,6 +5322,18 @@ fn fixture_games(
     clippy::too_many_lines,
     reason = "one fixture projects the same systems into grid and list layouts"
 )]
+/// The groups fixture's publishers and their game counts, in the order
+/// the screen sorts them: names, then Unknown last.
+const GROUPS: [(&str, u32); 7] = [
+    ("Capcom", 14),
+    ("Hudson Soft", 6),
+    ("Konami", 11),
+    ("Namco", 8),
+    ("Nintendo", 23),
+    ("Sega", 17),
+    ("Unknown", 4),
+];
+
 /// The Decks fixture's deck names.
 const DECKS: [&str; 6] = [
     "Couch co-op",
@@ -5014,6 +5546,12 @@ mod fixture_tests {
             ("top-played", Screen::TopPlayed),
             ("crt-top-played-list", Screen::TopPlayed),
             ("top-played-systems", Screen::TopPlayedSystems),
+            ("top-played-groups", Screen::TopPlayedGroups),
+            ("crt-top-played-groups", Screen::TopPlayedGroups),
+            ("favorite-groups", Screen::ListGroups),
+            ("favorite-groups-list", Screen::ListGroups),
+            ("crt-favorite-groups", Screen::ListGroups),
+            ("favorites-group", Screen::Favorites),
             ("recommended", Screen::Recommended),
             ("crt-recommended-list", Screen::Recommended),
             ("games-markers", Screen::Games),

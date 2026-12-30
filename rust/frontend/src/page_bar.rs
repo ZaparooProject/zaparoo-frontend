@@ -56,6 +56,8 @@ fn surface_of(screen: Screen) -> Surface {
         Screen::Deck => Surface::Deck,
         Screen::TopPlayed => Surface::TopPlayed,
         Screen::TopPlayedSystems => Surface::TopPlayedSystems,
+        Screen::ListGroups => Surface::ListGroups,
+        Screen::TopPlayedGroups => Surface::TopPlayedGroups,
         Screen::Music => MUSIC_SURFACE.with(Cell::get),
         _ => Surface::Other,
     }
@@ -70,6 +72,8 @@ pub(crate) fn games_surface(mode: GamesMode) -> Surface {
         GamesMode::Deck => Surface::Deck,
         GamesMode::Decks => Surface::Decks,
         GamesMode::TopPlayed => Surface::TopPlayed,
+        GamesMode::ListGroups => Surface::ListGroups,
+        GamesMode::TopPlayedGroups => Surface::TopPlayedGroups,
         GamesMode::Recents | GamesMode::Recommended => Surface::Other,
     }
 }
@@ -126,7 +130,9 @@ fn active_chips(app: &App) -> ModelRc<crate::MenuEntry> {
         | Surface::SearchResults
         | Surface::Deck
         | Surface::Decks
-        | Surface::TopPlayed => bar.get_games_chips(),
+        | Surface::TopPlayed
+        | Surface::ListGroups
+        | Surface::TopPlayedGroups => bar.get_games_chips(),
         Surface::MusicPlayer | Surface::MusicLibrary => bar.get_music_chips(),
         Surface::Other => ModelRc::default(),
     }
@@ -140,20 +146,12 @@ pub(crate) fn favorites_sort_label(shared: &Shared) -> &'static str {
 
 /// Top played's grouping, for its chip and Menu row.
 pub(crate) fn top_played_grouping_label(shared: &Shared) -> &'static str {
-    if zaparoo_app::top_played::grouped(&shared.persist.top_played.grouping) {
-        "group:system"
-    } else {
-        "group:none"
-    }
+    zaparoo_app::top_played::grouping(&shared.persist.top_played.grouping).label_key()
 }
 
 /// The same for the list's grouping.
 pub(crate) fn favorites_grouping_label(shared: &Shared) -> &'static str {
-    if crate::user_lists::grouped(shared, crate::user_lists::active(shared)) {
-        "group:system"
-    } else {
-        "group:none"
-    }
+    crate::user_lists::grouping(shared, crate::user_lists::active(shared)).label_key()
 }
 
 /// One chip, worded through `Labels.menu` with its current value. Go to
@@ -170,7 +168,10 @@ fn entry(chip: Chip, surface: Surface, shared: &Shared) -> crate::MenuEntry {
         Chip::GroupBy => menu_row_keyed(
             chip.id(),
             "favorites_grouping",
-            if matches!(surface, Surface::TopPlayed | Surface::TopPlayedSystems) {
+            if matches!(
+                surface,
+                Surface::TopPlayed | Surface::TopPlayedSystems | Surface::TopPlayedGroups
+            ) {
                 top_played_grouping_label(shared)
             } else {
                 favorites_grouping_label(shared)
@@ -205,10 +206,45 @@ fn entry(chip: Chip, surface: Surface, shared: &Shared) -> crate::MenuEntry {
 }
 
 fn entries(surface: Surface, shared: &Shared) -> Vec<crate::MenuEntry> {
+    let kiosk = crate::kiosk::now(shared);
     rules::chips(surface)
         .iter()
+        .filter(|&&chip| shows_chip(kiosk, surface, chip))
+        // A group ZapScript cannot name has no random game to launch.
+        .filter(|&&chip| match chip {
+            Chip::RandomFavorite => crate::router::random_list_text(shared).is_some(),
+            // Unknown's games cannot be searched for.
+            Chip::SearchHere => crate::search::group_searchable(shared),
+            _ => true,
+        })
         .map(|&chip| entry(chip, surface, shared))
         .collect()
+}
+
+/// Whether the kiosk lock keeps a chip on the row. More goes once the lock
+/// has hidden every row behind it.
+fn shows_chip(kiosk: zaparoo_app::kiosk::Kiosk, surface: Surface, chip: Chip) -> bool {
+    if chip == Chip::More {
+        return !kiosk.locked()
+            || rules::more_rows(surface).is_empty()
+            || !zaparoo_app::kiosk::more_rows(kiosk, surface).is_empty();
+    }
+    zaparoo_app::kiosk::allows_chip(kiosk, chip)
+}
+
+/// Republish the chips of the screen on show: the kiosk lock changed
+/// which of them it keeps.
+pub(crate) fn republish(ctx: &Ctx, app: &App) {
+    let screen = app.global::<Shell>().get_active_screen();
+    let shared = lock(&ctx.shared);
+    match screen {
+        Screen::Hub => publish_hub(app, &shared),
+        Screen::Systems | Screen::FavoriteSystems | Screen::TopPlayedSystems => {
+            publish_systems(app, &shared, shared.systems_model.mode);
+        }
+        Screen::Music => publish_music(app, &shared, MUSIC_SURFACE.with(Cell::get)),
+        _ => publish_games(app, &shared, shared.games.mode),
+    }
 }
 
 /// Replace a chip list only when it changed, so a move that leaves the
@@ -375,7 +411,10 @@ fn activate(ctx: &Ctx, app: &App, index: usize) {
         "edit_search" => crate::search::edit(ctx, app),
         "favorites_sort" => crate::router::open_favorites_sort_menu(ctx, app),
         "favorites_grouping"
-            if matches!(surface, Surface::TopPlayed | Surface::TopPlayedSystems) =>
+            if matches!(
+                surface,
+                Surface::TopPlayed | Surface::TopPlayedSystems | Surface::TopPlayedGroups
+            ) =>
         {
             crate::router::open_top_played_grouping_menu(ctx, app);
         }
@@ -420,9 +459,10 @@ fn open_more(ctx: &Ctx, app: &App, surface: Surface) {
         Surface::Favorites => ListContext::FavoritesPageMenu,
         _ => return,
     };
-    let rows = rules::more_rows(surface)
-        .iter()
-        .map(|id| menu_row(id))
+    let kiosk = crate::kiosk::now(&lock(&ctx.shared));
+    let rows = zaparoo_app::kiosk::more_rows(kiosk, surface)
+        .into_iter()
+        .map(menu_row)
         .collect();
     crate::router::present_list(ctx, app, context, "title:more", rows);
 }

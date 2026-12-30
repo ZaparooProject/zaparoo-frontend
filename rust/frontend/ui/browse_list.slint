@@ -703,7 +703,7 @@ export component BrowseDetailPane inherits Rectangle {
                     label-gap: root.label-gap;
                     label: root.row-label("collections");
                     InfoFacts {
-                        info: { favorite: root.info.favorite, liked: root.info.liked, disliked: root.info.disliked, play-later: root.info.play-later, item-count: -1 };
+                        info: { favorite: root.info.favorite, liked: root.info.liked, disliked: root.info.disliked, play-later: root.info.play-later, item-count: -1, game-count: -1 };
                         icon-size: root.fact-icon;
                         font-size: Sizing.font-small;
                     }
@@ -715,7 +715,7 @@ export component BrowseDetailPane inherits Rectangle {
                     label-gap: root.label-gap;
                     label: root.row-label("versions");
                     InfoFacts {
-                        info: { versions: root.info.versions, item-count: -1 };
+                        info: { versions: root.info.versions, item-count: -1, game-count: -1 };
                         icon-size: root.fact-icon;
                         font-size: Sizing.font-small;
                     }
@@ -727,7 +727,7 @@ export component BrowseDetailPane inherits Rectangle {
                     label-gap: root.label-gap;
                     label: root.row-label("play_time");
                     InfoFacts {
-                        info: { has-play-time: true, hours: root.info.hours, minutes: root.info.minutes, item-count: -1 };
+                        info: { has-play-time: true, hours: root.info.hours, minutes: root.info.minutes, item-count: -1, game-count: -1 };
                         icon-size: root.fact-icon;
                         font-size: Sizing.font-small;
                     }
@@ -739,7 +739,7 @@ export component BrowseDetailPane inherits Rectangle {
                     label-gap: root.label-gap;
                     label: root.row-label("owner");
                     InfoFacts {
-                        info: { owner: root.info.owner, locked: root.info.locked, item-count: -1 };
+                        info: { owner: root.info.owner, locked: root.info.locked, item-count: -1, game-count: -1 };
                         icon-size: root.fact-icon;
                         font-size: Sizing.font-small;
                     }
@@ -751,7 +751,7 @@ export component BrowseDetailPane inherits Rectangle {
                     label-gap: root.label-gap;
                     label: root.row-label("hidden");
                     InfoFacts {
-                        info: { hidden: true, item-count: -1 };
+                        info: { hidden: true, item-count: -1, game-count: -1 };
                         icon-size: root.fact-icon;
                         font-size: Sizing.font-small;
                     }

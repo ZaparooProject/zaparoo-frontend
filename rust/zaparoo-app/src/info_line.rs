@@ -49,6 +49,8 @@ pub struct InfoLine {
     pub hidden: bool,
     /// A deck's item count, shown dim where a game's tags go.
     pub item_count: Option<u32>,
+    /// A group's game count, shown dim where a game's tags go.
+    pub game_count: Option<u32>,
     /// Why a recommended game is there, shown dim where its tags go.
     pub pick: Option<Pick>,
     pub tags: String,
@@ -85,7 +87,10 @@ impl InfoLine {
             Field::Owner => !self.owner.is_empty() || self.locked,
             Field::Hidden => self.hidden,
             Field::Tags => {
-                !self.tags.is_empty() || self.item_count.is_some() || self.pick.is_some()
+                !self.tags.is_empty()
+                    || self.item_count.is_some()
+                    || self.game_count.is_some()
+                    || self.pick.is_some()
             }
         }
     }
@@ -135,6 +140,7 @@ mod tests {
             locked: true,
             hidden: true,
             item_count: None,
+            game_count: None,
             pick: None,
             tags: "USA".into(),
         };
@@ -157,6 +163,7 @@ mod tests {
             name: "Club night".into(),
             locked: true,
             item_count: Some(4),
+            game_count: None,
             ..InfoLine::default()
         };
         assert_eq!(line.fields(), [Field::Name, Field::Owner, Field::Tags]);

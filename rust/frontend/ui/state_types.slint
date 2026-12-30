@@ -1,8 +1,11 @@
 // Closed UI discriminants shared with the generated Rust API.
-export enum Screen { hub, systems, favorite-systems, games, favorites, recents, search, search-results, settings, about, credits, update, rename, ra-login, file-browser, decks, deck, top-played, top-played-systems, music, game-picker, recommended, profile-picker, none }
+export enum Screen { hub, systems, favorite-systems, games, favorites, recents, search, search-results, settings, about, credits, update, rename, ra-login, file-browser, decks, deck, top-played, top-played-systems, list-groups, top-played-groups, music, game-picker, recommended, profile-picker, first-start, none }
+// The first start's two pages, and the work its second one reports.
+export enum FirstStartPage { welcome, ready }
+export enum FirstStartJob { none, games, covers }
 // Why a game is on the Recommended screen (`media.recommended` signals).
 export enum PickSignal { none, played, favorite, liked, deck, play-later }
-export enum GamesMode { browse, favorites, recents, search, deck, decks, top-played, recommended }
+export enum GamesMode { browse, favorites, recents, search, deck, decks, top-played, recommended, list-groups, top-played-groups }
 export enum SystemsMode { category, favorites, top-played }
 // What a games-screen footer notes after the focused name.
 // What a menu row is: something to pick, a section's name (never focused),
@@ -54,11 +57,18 @@ export enum SearchScope { none, folder, system, category, list }
 // `screensaver` is the page Appearance's Screensaver row opens. None of
 // those three is a root tile. The pages from `reader-detail` on open from
 // the Readers page and its rows.
-export enum SettingsPage { root, appearance, library, online, display, controls, language, about, controllers, paired-controllers, browsing, retro-achievements, screensaver, readers, reader-detail, add-reader, add-reader-port, add-reader-options, reader-types, launch-guard, mappings, token-inspector, profiles, profile-edit, playtime-limits, game-versions, paired-devices, ignored-systems }
+export enum SettingsPage { root, appearance, library, online, display, controls, language, about, controllers, paired-controllers, browsing, retro-achievements, screensaver, readers, reader-detail, add-reader, add-reader-port, add-reader-options, reader-types, launch-guard, mappings, token-inspector, profiles, profile-edit, playtime-limits, game-versions, paired-devices, ignored-systems, device-setup, setup-folders, setup-emulators }
+// How a setup row stands (`zaparoo_app::device_setup::Tone`); `none` is
+// every other Settings row.
+export enum SetupTone { none, todo, optional, ready, busy, attention, waiting }
 // What the token inspector shows (`zaparoo_app::readers::Inspector`): no
 // reader to read with, a reader waiting for a token, or a token read.
 export enum InspectorState { no-reader, waiting, scanned }
 export enum ContentState { ready, loading, empty, error }
+// Why a system's browse list is empty (`zaparoo_app::tate::Empty`): the
+// system has no games, the browse filter matched none, or the TATE
+// vertical filter left none.
+export enum EmptyReason { none-in-system, no-match, no-vertical }
 // What Core's current UI event puts on screen (`ui` / `ui.changed`). A
 // confirmation uses the decision dialog, a loader and a notice the header
 // line; only a picker has a surface of its own.
@@ -139,7 +149,7 @@ export enum BackupActivity { idle, running, paused, slowed }
 // The RetroAchievements login screen: which field is up, and what the last
 // login attempt came to.
 export enum RaLoginStep { username, password }
-export enum RaLoginStatus { idle, verifying, wrong-credentials, refused, unreachable, save-failed, unsupported }
+export enum RaLoginStatus { idle, verifying, wrong-credentials, refused, unreachable, busy, save-failed, unsupported }
 // The launcher preference modal's pages, and what each of its rows is.
 export enum LauncherPrefsPage { list, entry, add }
 export enum LauncherPrefsRowKind { launcher, group, add, move, remove }
@@ -171,13 +181,16 @@ export enum Orientation { horizontal, cw, ccw }
 // TATE list keeps its pane below the rows whatever this says.
 export enum PaneSide { right, left }
 export enum VideoStandard { ntsc, pal }
-export enum DialogKind { none, quit-confirm, quit-blocked, restart-setting, notice, core-version, first-run, action-error, unlink-online, restore-online-backup, delete-local-backup, update-stop, ra-log-out, delete-deck, forget-controller, core-confirm, logo-support, revoke-device, delete-profile, delete-mapping, blank-token }
-export enum DialogButton { ok, yes, no, retry, cancel, i-understand, start-media-update, link-account, write-game, choose-game }
+export enum DialogKind { none, quit-confirm, quit-blocked, restart-setting, notice, core-version, first-run, action-error, unlink-online, restore-online-backup, delete-local-backup, update-stop, ra-log-out, delete-deck, forget-controller, core-confirm, logo-support, revoke-device, delete-profile, delete-mapping, blank-token, setup-folder, setup-playtime, setup-manage-folder, setup-get-app, setup-add-core }
+export enum DialogButton { ok, yes, no, retry, cancel, i-understand, start-media-update, link-account, write-game, choose-game, choose-folder, choose-again, remove, open-settings, not-now, open-page }
 export enum PinPage { entry, admins }
 // The token write panel's buttons (`zaparoo_app::token_batch::Button`).
 export enum CardWriteButton { retry, skip, cancel }
 export enum PinError { none, incorrect, not-admin, failed }
-export enum ErrorKind { generic, launch, launch-repair, favorite, collection, deck-list, deck-update, deck-create, media-visibility, media-busy, add-to-hub, save-to-hub, media-index, media-scrape, media-scrapers, media-cancel, launcher, launcher-save, disc-list, version-list, similar-list, qr-code, card-write, setting, pairing, online, backup, local-backup, config-file, image-picker, music, bluetooth, mapping, playtime-extend }
+// Core's kiosk lock, as the header shows it: nothing, a padlock, or an
+// open padlock and the time an admin's unlock has left.
+export enum KioskLock { off, locked, unlocked }
+export enum ErrorKind { generic, launch, launch-repair, favorite, collection, deck-list, deck-update, deck-create, media-visibility, media-busy, add-to-hub, save-to-hub, media-index, media-scrape, media-scrapers, media-cancel, launcher, launcher-save, disc-list, version-list, similar-list, qr-code, card-write, setting, pairing, online, backup, local-backup, config-file, image-picker, music, bluetooth, mapping, playtime-extend, kiosk-refused, open-page, folder-remove }
 
 // Text adapters are for vocabulary/resource keys and focus identity only,
 // never routing. Runtime decisions use the enums themselves.
@@ -210,6 +223,9 @@ export global StateTokens {
         if (page == SettingsPage.game-versions) { return "pageGameVersions"; }
         if (page == SettingsPage.paired-devices) { return "pagePairedDevices"; }
         if (page == SettingsPage.ignored-systems) { return "pageIgnoredSystems"; }
+        if (page == SettingsPage.device-setup) { return "pageDeviceSetup"; }
+        if (page == SettingsPage.setup-folders) { return "pageSetupFolders"; }
+        if (page == SettingsPage.setup-emulators) { return "pageSetupEmulators"; }
         return "";
     }
     public pure function games(mode: GamesMode) -> string {
@@ -220,6 +236,8 @@ export global StateTokens {
         if (mode == GamesMode.decks) { return "decks"; }
         if (mode == GamesMode.top-played) { return "top-played"; }
         if (mode == GamesMode.recommended) { return "recommended"; }
+        if (mode == GamesMode.list-groups) { return "list-groups"; }
+        if (mode == GamesMode.top-played-groups) { return "top-played-groups"; }
         return "games";
     }
     public pure function systems(mode: SystemsMode) -> string {

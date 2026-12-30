@@ -181,6 +181,7 @@ pub(crate) fn read_config_source(path: &Path) -> Result<Option<ConfigSource>, Co
 pub struct SettingsConfig {
     pub interface_profile: Option<String>,
     pub orientation: Option<String>,
+    pub vertical_games_only: Option<bool>,
     pub clock_format: Option<String>,
     // Round 10: split into per-screen fields below.
     // `settings_config_from_raw` already folds the legacy `browse_layout`
@@ -257,6 +258,7 @@ pub struct SettingsMirror<'a> {
     pub language: &'a str,
     pub interface_profile: &'a str,
     pub orientation: &'a str,
+    pub vertical_games_only: bool,
     pub clock_format: &'a str,
     pub systems_browse_layout: &'a str,
     pub games_browse_layout: &'a str,
@@ -450,6 +452,7 @@ struct RawInput {
 struct RawSettings {
     interface_profile: Option<String>,
     orientation: Option<String>,
+    vertical_games_only: Option<bool>,
     clock_format: Option<String>,
     // Round 10: pre-round-10 config files only have this key. Kept for
     // parse compatibility; `settings_config_from_raw` folds it into both
@@ -644,6 +647,7 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
     SettingsConfig {
         interface_profile: trim_opt(raw.interface_profile),
         orientation: trim_opt(raw.orientation),
+        vertical_games_only: raw.vertical_games_only,
         clock_format: trim_opt(raw.clock_format),
         // Round 10: prefer the new per-screen key; fall back to the
         // legacy single key for an existing user's config file. Same
@@ -927,6 +931,7 @@ pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(
         mirror.interface_profile.trim(),
     );
     set_str(settings, "orientation", mirror.orientation.trim());
+    set_bool(settings, "vertical_games_only", mirror.vertical_games_only);
     set_str(settings, "clock_format", mirror.clock_format.trim());
     // Round 10: retire the legacy single key the same way
     // `favorites_grouped` was retired below, in favor of the two
@@ -1275,6 +1280,7 @@ mod tests {
             language: "en",
             interface_profile: "device",
             orientation: "horizontal",
+            vertical_games_only: true,
             clock_format: "auto",
             systems_browse_layout: "grid",
             games_browse_layout: "grid",
@@ -1385,6 +1391,7 @@ mod tests {
         assert!(!cfg.debug_logging);
         assert_eq!(cfg.language, "");
         assert_eq!(cfg.settings.orientation, None);
+        assert_eq!(cfg.settings.vertical_games_only, None);
         assert_eq!(cfg.settings.clock_format, None);
         assert_eq!(cfg.settings.systems_browse_layout, None);
         assert_eq!(cfg.settings.games_browse_layout, None);
@@ -1914,6 +1921,7 @@ mod tests {
             language: "it_IT",
             interface_profile: "handheld",
             orientation: "cw",
+            vertical_games_only: false,
             clock_format: "24h",
             systems_browse_layout: "list",
             games_browse_layout: "grid",
@@ -1970,6 +1978,7 @@ mod tests {
         assert!(cfg.video_explicit);
         assert_eq!(cfg.settings.interface_profile.as_deref(), Some("handheld"));
         assert_eq!(cfg.settings.orientation.as_deref(), Some("cw"));
+        assert_eq!(cfg.settings.vertical_games_only, Some(false));
         assert_eq!(cfg.settings.clock_format.as_deref(), Some("24h"));
         assert_eq!(cfg.settings.systems_browse_layout.as_deref(), Some("list"));
         assert_eq!(cfg.settings.games_browse_layout.as_deref(), Some("grid"));
@@ -2027,6 +2036,7 @@ mod tests {
                 language: "en",
                 interface_profile: "device",
                 orientation: "horizontal",
+                vertical_games_only: true,
                 clock_format: "auto",
                 systems_browse_layout: "grid",
                 games_browse_layout: "grid",
@@ -2079,6 +2089,7 @@ mod tests {
         assert_eq!(cfg.video_width, 1280);
         assert_eq!(cfg.video_height, 720);
         assert_eq!(cfg.settings.orientation.as_deref(), Some("horizontal"));
+        assert_eq!(cfg.settings.vertical_games_only, Some(true));
         assert_eq!(cfg.settings.clock_format.as_deref(), Some("auto"));
         assert_eq!(cfg.settings.systems_browse_layout.as_deref(), Some("grid"));
         assert_eq!(cfg.settings.games_browse_layout.as_deref(), Some("grid"));
@@ -2103,6 +2114,7 @@ mod tests {
             language: "",
             interface_profile: "standard",
             orientation: "ccw",
+            vertical_games_only: true,
             clock_format: "12h",
             systems_browse_layout: "list",
             games_browse_layout: "list",

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="lucide lucide-party-popper" width="72" height="72" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" version="1.1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <path d="M10 2.015a3 3 0 0 1 .836 3.216" stroke="#fff"/>
+ <path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" stroke="#fff"/>
+ <path d="M15 2h.01" stroke="#fff"/>
+ <path d="M21 16h.01" stroke="#fff"/>
+ <path d="M22 11.764a3 3 0 0 0-4.246.247" stroke="#fff"/>
+ <path d="M22 7h.01" stroke="#fff"/>
+ <path d="M3.828 15.828 8.13 20.13" stroke="#fff"/>
+ <path d="m5.46 11.462 7.001 7" stroke="#fff"/>
+ <path d="M6 3h.01" stroke="#fff"/>
+ <path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" stroke="#fff"/>
+</svg>

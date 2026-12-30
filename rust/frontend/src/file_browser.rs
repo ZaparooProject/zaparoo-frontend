@@ -19,6 +19,7 @@
 
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use zaparoo_app::file_browser::{self as rules, EntryKind, Mode, Place, PlaceKind, Platform, Up};
+use zaparoo_app::icon_library;
 use zaparoo_app::media_list::{self as list_rules, SelectionPersist};
 use zaparoo_app::paged_grid::Grid;
 use zaparoo_core::files_types::{
@@ -76,6 +77,70 @@ enum RowKind {
     File,
     /// The cap left this many entries out.
     More(usize),
+    /// A folder of the built-in icons, by its id.
+    IconFolder(&'static str),
+    /// A built-in icon, by name.
+    Icon(&'static str),
+    /// An embedded system logo, by its stem.
+    Logo(String),
+    /// The embedding host's own image picker.
+    HostPicker,
+}
+
+/// What Change icon… lists besides the disk: the built-in icons and system
+/// logos, and an embedding host's own picker. Empty for every other
+/// purpose, which reads the disk alone.
+#[derive(Debug, Clone, Default)]
+struct Library {
+    /// The built-in set is listed, first among Places.
+    on: bool,
+    /// The host picker's row follows the built-in Places.
+    host_picker: bool,
+    /// A hosted build reads no disk for a tile icon: the host picker is its
+    /// way to a file.
+    no_disk: bool,
+    /// System logos as `(stem, caption)`, in browse order.
+    logos: std::sync::Arc<[(String, String)]>,
+}
+
+impl Library {
+    /// Change icon…'s set, captioned with the system names on screen
+    /// elsewhere.
+    fn hub_icon(ctx: &Ctx, shared: &Shared) -> Self {
+        let logos = crate::system_logos::EMBEDDED_LOGOS
+            .iter()
+            .map(|(stem, _)| *stem)
+            .filter(|stem| icon_library::offers_logo(stem))
+            .map(|stem| {
+                let id = zaparoo_app::systems::logo_system_id(stem);
+                (stem.to_string(), crate::systems::display_name(shared, id))
+            })
+            .collect();
+        Self {
+            on: true,
+            host_picker: ctx.images.available(),
+            no_disk: cfg!(feature = "hosted"),
+            logos: icon_library::sorted_logos(logos).into(),
+        }
+    }
+
+    /// Whether `dir` is a folder this browser can list: a built-in one
+    /// when the set is on, else a folder on a disk it reads.
+    fn lists(&self, dir: &str) -> bool {
+        if icon_library::is_virtual(dir) {
+            self.on && icon_library::is_folder(dir)
+        } else {
+            !self.no_disk && is_dir(dir)
+        }
+    }
+}
+
+/// What a read off the event loop needs.
+struct Env {
+    platform: Platform,
+    custom_dir: String,
+    mode: Mode,
+    library: Library,
 }
 
 #[derive(Debug, Clone)]
@@ -106,6 +171,7 @@ pub struct Model {
     /// `Mode::CoreImages`: Core's `files.browse` roots as `(id, name)`,
     /// which turn a folder or file on screen back into what Core is asked.
     core_roots: Vec<(String, String)>,
+    library: Library,
     rows: Vec<Row>,
     grid: Grid,
     list_top: usize,
@@ -131,6 +197,7 @@ impl Default for Model {
             places: Vec::new(),
             dir: None,
             core_roots: Vec::new(),
+            library: Library::default(),
             rows: Vec::new(),
             grid: Grid::new(1, 1),
             list_top: 0,
@@ -275,20 +342,129 @@ fn place_rows(places: &[Place]) -> Vec<Row> {
         .collect()
 }
 
+/// Places with the host picker's row after the built-in ones.
+fn library_place_rows(places: &[Place], library: &Library) -> Vec<Row> {
+    let mut rows = place_rows(places);
+    if library.host_picker {
+        let at = rows
+            .iter()
+            .take_while(|row| {
+                matches!(
+                    row.kind,
+                    RowKind::Place(PlaceKind::Icons | PlaceKind::SystemLogos)
+                )
+            })
+            .count();
+        rows.insert(
+            at,
+            Row {
+                kind: RowKind::HostPicker,
+                name: String::new(),
+                path: String::new(),
+                script: String::new(),
+            },
+        );
+    }
+    rows
+}
+
+/// One of the built-in folders, read from the binary: Icons' folders, a
+/// folder's icons in the set's order, or the system logos by caption.
+fn library_folder(places: Vec<Place>, dir: String, library: &Library) -> Landing {
+    let row = |kind: RowKind, name: String, path: String| Row {
+        kind,
+        name,
+        path,
+        script: String::new(),
+    };
+    let mut letters = rules::Letters::default();
+    let rows: Vec<Row> = if dir == icon_library::ICONS_ROOT {
+        icon_library::folders()
+            .iter()
+            .map(|folder| {
+                row(
+                    RowKind::IconFolder(folder.id),
+                    String::new(),
+                    icon_library::folder_dir(folder.id),
+                )
+            })
+            .collect()
+    } else if dir == icon_library::LOGOS_ROOT {
+        let entries: Vec<rules::Entry> = library
+            .logos
+            .iter()
+            .map(|(_, caption)| rules::Entry {
+                kind: EntryKind::File,
+                name: caption.clone(),
+            })
+            .collect();
+        letters = rules::letters(&entries);
+        library
+            .logos
+            .iter()
+            .map(|(stem, caption)| {
+                row(
+                    RowKind::Logo(stem.clone()),
+                    caption.clone(),
+                    icon_library::logo_path(stem),
+                )
+            })
+            .collect()
+    } else if let Some(folder) = icon_library::folder_id(&dir)
+        .and_then(|id| icon_library::folders().iter().find(|f| f.id == id))
+    {
+        folder
+            .icons
+            .iter()
+            .map(|name| {
+                row(
+                    RowKind::Icon(name),
+                    String::new(),
+                    icon_library::icon_path(folder.id, name),
+                )
+            })
+            .collect()
+    } else {
+        return error_landing(places, Some(dir));
+    };
+    let fill = if rows.is_empty() {
+        Fill::Empty
+    } else {
+        Fill::Ready
+    };
+    Landing {
+        core_roots: Vec::new(),
+        places,
+        dir: Some(dir),
+        rows,
+        letters,
+        fill,
+    }
+}
+
 /// Read a folder, or Places for `None`, off the event loop. Places are
 /// re-read every time: a drive can come and go while the browser is open.
-fn read(platform: Platform, custom_dir: &str, dir: Option<String>, mode: Mode) -> Landing {
-    let places = read_places(platform, custom_dir);
+fn read(env: &Env, dir: Option<String>) -> Landing {
+    let library = &env.library;
+    let mut places = if library.on {
+        rules::library_places()
+    } else {
+        Vec::new()
+    };
+    if !library.no_disk {
+        places.extend(read_places(env.platform, &env.custom_dir));
+    }
     match dir {
         None => Landing {
             core_roots: Vec::new(),
-            rows: place_rows(&places),
+            rows: library_place_rows(&places, library),
             places,
             dir: None,
             letters: rules::Letters::default(),
             fill: Fill::Ready,
         },
-        Some(dir) => match read_folder(&dir, mode) {
+        Some(dir) if icon_library::is_virtual(&dir) => library_folder(places, dir, library),
+        Some(dir) => match read_folder(&dir, env.mode) {
             Ok((rows, letters, fill)) => Landing {
                 core_roots: Vec::new(),
                 places,
@@ -674,20 +850,18 @@ fn begin(ctx: &Ctx, app: &App) -> (u64, Mode) {
 
 /// Run `read` off the event loop and show what it finds. The folder on
 /// screen stays, and takes nothing but Back, until the new one is ready.
-fn start(
-    ctx: &Ctx,
-    app: &App,
-    read: impl FnOnce(Platform, String, Mode) -> (Landing, Seat) + Send + 'static,
-) {
+fn start(ctx: &Ctx, app: &App, read: impl FnOnce(&Env) -> (Landing, Seat) + Send + 'static) {
     let (ticket, mode) = begin(ctx, app);
-    let platform = platform(ctx);
-    let custom_dir = crate::customization::root().to_string_lossy().into_owned();
+    let env = Env {
+        platform: platform(ctx),
+        custom_dir: crate::customization::root().to_string_lossy().into_owned(),
+        mode,
+        library: lock(&ctx.shared).file_browser.library.clone(),
+    };
     let weak = app.as_weak();
     let ctx2 = ctx.clone();
     let task = ctx.handle.spawn(async move {
-        let landing = tokio::task::spawn_blocking(move || read(platform, custom_dir, mode))
-            .await
-            .ok();
+        let landing = tokio::task::spawn_blocking(move || read(&env)).await.ok();
         let _ = weak.upgrade_in_event_loop(move |app| {
             if let Some((landing, seat)) = landing {
                 land(&ctx2, &app, ticket, landing, &seat);
@@ -727,9 +901,7 @@ fn fill(ctx: &Ctx, app: &App, dir: Option<String>, seat: Seat) {
         start_core(ctx, app, target, seat);
         return;
     }
-    start(ctx, app, move |platform, custom_dir, mode| {
-        (read(platform, &custom_dir, dir, mode), seat)
-    });
+    start(ctx, app, move |env| (read(env, dir), seat));
 }
 
 fn land(ctx: &Ctx, app: &App, ticket: u64, landing: Landing, seat: &Seat) {
@@ -778,9 +950,11 @@ pub(crate) fn open_hub_icon(ctx: &Ctx, app: &App, target: HubTarget, icon: &str)
     let icon = icon.to_string();
     {
         let mut shared = lock(&ctx.shared);
+        let library = Library::hub_icon(ctx, &shared);
         shared.file_browser = Model {
             purpose: Some(Purpose::HubIcon(target.clone())),
             mode: Mode::Images,
+            library,
             ticket: shared.file_browser.ticket,
             ..Model::default()
         };
@@ -795,9 +969,10 @@ pub(crate) fn open_hub_icon(ctx: &Ctx, app: &App, target: HubTarget, icon: &str)
     }
     // Where it starts is decided off the event loop too: the icon's folder
     // may be on a drive that is slow to answer.
-    start(ctx, app, move |platform, custom_dir, mode| {
-        let dir = rules::start_dir(&icon, &custom_dir, &is_dir);
-        (read(platform, &custom_dir, dir, mode), Seat::Path(icon))
+    start(ctx, app, move |env| {
+        let dir = rules::start_dir(&icon, &env.custom_dir, &|dir| env.library.lists(dir));
+        let seat = icon_library::browse_target(&icon).map_or(icon, |(_, path)| path);
+        (read(env, dir), Seat::Path(seat))
     });
 }
 
@@ -843,11 +1018,11 @@ pub(crate) fn open_background(ctx: &Ctx, app: &App) {
         };
         shared.persist.settings.background_image.clone()
     };
-    start(ctx, app, move |platform, custom_dir, mode| {
-        let dir = crate::background::picker_start(&current, Some(custom_dir.clone().into()))
+    start(ctx, app, move |env| {
+        let dir = crate::background::picker_start(&current, Some(env.custom_dir.clone().into()))
             .map(|dir| dir.to_string_lossy().into_owned())
             .filter(|dir| is_dir(dir));
-        (read(platform, &custom_dir, dir, mode), Seat::Path(current))
+        (read(env, dir), Seat::Path(current))
     });
 }
 
@@ -869,11 +1044,11 @@ pub(crate) fn open_header_logo(ctx: &Ctx, app: &App) {
         };
         shared.persist.settings.header_logo_image.clone()
     };
-    start(ctx, app, move |platform, custom_dir, mode| {
-        let dir = crate::background::picker_start(&current, Some(custom_dir.clone().into()))
+    start(ctx, app, move |env| {
+        let dir = crate::background::picker_start(&current, Some(env.custom_dir.clone().into()))
             .map(|dir| dir.to_string_lossy().into_owned())
             .filter(|dir| is_dir(dir));
-        (read(platform, &custom_dir, dir, mode), Seat::Path(current))
+        (read(env, dir), Seat::Path(current))
     });
 }
 
@@ -932,9 +1107,15 @@ pub(crate) fn restore(ctx: &Ctx, app: &App) {
     let dir = (!saved.dir.is_empty()).then_some(saved.dir.clone());
     {
         let mut shared = lock(&ctx.shared);
+        let library = if matches!(purpose, Purpose::HubIcon(_)) {
+            Library::hub_icon(ctx, &shared)
+        } else {
+            Library::default()
+        };
         shared.file_browser = Model {
             purpose: Some(purpose),
             mode,
+            library,
             ticket: shared.file_browser.ticket,
             ..Model::default()
         };
@@ -948,9 +1129,9 @@ pub(crate) fn restore(ctx: &Ctx, app: &App) {
         start_core(ctx, app, target, seat);
         return;
     }
-    start(ctx, app, move |platform, custom_dir, mode| {
-        let dir = dir.filter(|dir| is_dir(dir));
-        (read(platform, &custom_dir, dir, mode), seat)
+    start(ctx, app, move |env| {
+        let dir = dir.filter(|dir| env.library.lists(dir));
+        (read(env, dir), seat)
     });
 }
 
@@ -1082,7 +1263,14 @@ fn row_name(app: &App, row: &Row, mode: Mode) -> String {
             PlaceKind::Home => place("home", ""),
             PlaceKind::Drive(name) => name.clone(),
             PlaceKind::Root => place("root", ""),
+            PlaceKind::Icons => place("icons", ""),
+            PlaceKind::SystemLogos => place("logos", ""),
         },
+        RowKind::HostPicker => place("device", ""),
+        RowKind::IconFolder(id) => labels
+            .invoke_icon_folder(SharedString::from(*id))
+            .to_string(),
+        RowKind::Icon(_) => String::new(),
         RowKind::More(n) => labels
             .invoke_more_not_shown(i32::try_from(*n).unwrap_or(i32::MAX))
             .to_string(),
@@ -1096,7 +1284,7 @@ fn row_name(app: &App, row: &Row, mode: Mode) -> String {
                 SharedString::new(),
             )
             .to_string(),
-        RowKind::Folder | RowKind::File => row.name.clone(),
+        RowKind::Folder | RowKind::File | RowKind::Logo(_) => row.name.clone(),
     }
 }
 
@@ -1113,11 +1301,68 @@ fn core_image_key(roots: &[(String, String)], path: &str, art_size: u32) -> Opti
     ))
 }
 
-/// What a grid cell needs from the cover cache: Core's images in
-/// `Mode::CoreImages`, by their root.
+/// The title of the folder on screen: a built-in folder by its name, any
+/// other by its own.
+fn dir_title(app: &App, dir: &str) -> String {
+    let labels = app.global::<crate::Labels>();
+    let place = |key: &str| {
+        labels
+            .invoke_place(SharedString::from(key), SharedString::new())
+            .to_string()
+    };
+    if dir == icon_library::ICONS_ROOT {
+        place("icons")
+    } else if dir == icon_library::LOGOS_ROOT {
+        place("logos")
+    } else if let Some(id) = icon_library::folder_id(dir) {
+        labels
+            .invoke_icon_folder(SharedString::from(id))
+            .to_string()
+    } else {
+        rules::base_name(dir).to_string()
+    }
+}
+
+/// What a System logos tile's art is prepared to, in the user's logo
+/// style, through the bounded logo cache the Hub paints from.
+struct LogoArt<'a> {
+    cache: &'a crate::system_logos::Logos,
+    color: bool,
+    bounds: zaparoo_app::logo_cache::Bounds,
+}
+
+impl LogoArt<'_> {
+    fn key(&self, stem: &str) -> Option<crate::system_logos::Key> {
+        let id = zaparoo_app::systems::logo_system_id(stem);
+        self.cache.key(id, stem, self.color, self.bounds)
+    }
+}
+
+/// What a browser tile gives its art: the games grid's tile, with its
+/// caption below.
+const TILE_ART: zaparoo_app::sizing::TileArt = zaparoo_app::sizing::TileArt {
+    compact_padding: false,
+    caption: true,
+};
+
+/// The bounds a logo tile's art is prepared to, as the Hub's: the whole
+/// pixels of the art box where logos are painted one pixel for one, else
+/// the cell the renderer fits it in.
+fn logo_bounds(app: &App, geometry: &crate::games::Geometry) -> zaparoo_app::logo_cache::Bounds {
+    let (width, height) = (geometry.fit.cell_width, geometry.fit.cell_height);
+    if crate::system_logos::exact_art(app) {
+        crate::system_logos::tile_bounds(app, width, height, 1.0, TILE_ART)
+    } else {
+        zaparoo_app::logo_cache::Bounds::new(width.max(1) as u32, height.max(1) as u32)
+    }
+}
+
+/// What a grid cell needs from the caches: Core's images in
+/// `Mode::CoreImages`, by their root, and the system logos.
 struct Previews<'a> {
     media: &'a MediaCache,
     roots: &'a [(String, String)],
+    logos: Option<LogoArt<'a>>,
 }
 
 fn cell_for(app: &App, row: &Row, mode: Mode, art_size: u32, previews: &Previews<'_>) -> GridCell {
@@ -1135,7 +1380,9 @@ fn cell_for(app: &App, row: &Row, mode: Mode, art_size: u32, previews: &Previews
                 cell.tags = SharedString::from(row.path.as_str());
             }
         }
-        RowKind::PickFolder => cell.glyph_key = "icons/Folder".into(),
+        RowKind::PickFolder | RowKind::IconFolder(_) | RowKind::HostPicker => {
+            cell.glyph_key = "icons/Folder".into();
+        }
         RowKind::Folder => {
             cell.glyph_key = "icons/Folder".into();
             if mode.is_list() {
@@ -1172,9 +1419,46 @@ fn cell_for(app: &App, row: &Row, mode: Mode, art_size: u32, previews: &Previews
             }
         }
         RowKind::File => cell.glyph_key = "icons/File".into(),
+        RowKind::Icon(name) => cell.glyph_key = icon_library::glyph_key(name).into(),
+        RowKind::Logo(ref stem) => {
+            // Built in, so it cuts in as the Hub's logos do. A logo that
+            // cannot be drawn leaves its caption alone.
+            let pair = previews
+                .logos
+                .as_ref()
+                .and_then(|art| art.key(stem))
+                .and_then(|key| previews.logos.as_ref()?.cache.get(&key));
+            if let Some(pair) = pair {
+                (cell.cover, cell.cover_focus) = pair.images();
+                cell.has_cover = true;
+                cell.has_cover_focus = true;
+                cell.cover_exact = true;
+            }
+        }
         RowKind::More(_) => {}
     }
     cell
+}
+
+/// Ask the logo cache for the System logos page on screen, and the pages
+/// either side of it.
+fn request_logos(model: &Model, art: &LogoArt<'_>, page: usize) {
+    if model.dir.as_deref() != Some(icon_library::LOGOS_ROOT) {
+        return;
+    }
+    let size = model.grid.page_size();
+    let start = page * size;
+    let key = |row: &Row| match &row.kind {
+        RowKind::Logo(stem) => art.key(stem),
+        _ => None,
+    };
+    let visible = model.rows.iter().skip(start).take(size).filter_map(key);
+    let neighbors = [start.saturating_add(size), start.saturating_sub(size)]
+        .into_iter()
+        .filter(|first| *first != start)
+        .flat_map(|first| model.rows.iter().skip(first).take(size))
+        .filter_map(key);
+    art.cache.request_window(visible, neighbors);
 }
 
 fn page_cells(
@@ -1240,7 +1524,8 @@ fn request_core_images(media: &MediaCache, model: &Model, page: usize, art_size:
     }
 }
 
-fn publish_grid(app: &App, view: &FileBrowserView<'_>, model: &Model, media: &MediaCache) {
+fn publish_grid(ctx: &Ctx, app: &App, view: &FileBrowserView<'_>, model: &Model, logo_color: bool) {
+    let media = &ctx.media;
     let current = model.grid.current_index();
     let focused = model.rows.get(current);
     let geometry = grid_geometry(app);
@@ -1253,8 +1538,16 @@ fn publish_grid(app: &App, view: &FileBrowserView<'_>, model: &Model, media: &Me
     let previews = Previews {
         media,
         roots: &model.core_roots,
+        logos: Some(LogoArt {
+            cache: &ctx.logos,
+            color: logo_color,
+            bounds: logo_bounds(app, &geometry),
+        }),
     };
     request_core_images(media, model, page, art_size);
+    if let Some(art) = &previews.logos {
+        request_logos(model, art, page);
+    }
     let strip_sliding = model.page.sliding && !view.get_cached_transition();
     if strip_sliding {
         crate::view_model::publish_cells(
@@ -1321,7 +1614,7 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
         model
             .dir
             .as_deref()
-            .map(rules::base_name)
+            .map(|dir| dir_title(app, dir))
             .unwrap_or_default(),
     ));
     view.set_state(match model.fill {
@@ -1335,11 +1628,11 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
     let focused = model.rows.get(current);
     view.set_focused_opens(matches!(
         focused.map(|row| &row.kind),
-        Some(RowKind::Place(_) | RowKind::Folder)
+        Some(RowKind::Place(_) | RowKind::Folder | RowKind::IconFolder(_) | RowKind::HostPicker)
     ));
     view.set_focused_picks(matches!(
         focused.map(|row| &row.kind),
-        Some(RowKind::File | RowKind::PickFolder)
+        Some(RowKind::File | RowKind::PickFolder | RowKind::Icon(_) | RowKind::Logo(_))
     ));
     view.set_has_menu(matches!(
         model.purpose,
@@ -1352,7 +1645,8 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
     publish_rail(&view, model);
 
     if !model.mode.is_list() {
-        publish_grid(app, &view, model, &ctx.media);
+        let logo_color = shared_ref.persist.settings.system_logo_style == "color";
+        publish_grid(ctx, app, &view, model, logo_color);
         return;
     }
     let visible = list_visible_rows;
@@ -1379,6 +1673,7 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
             let previews = Previews {
                 media: &ctx.media,
                 roots: &model.core_roots,
+                logos: None,
             };
             cell_for(app, row, Mode::Plain, 0, &previews)
         },
@@ -1397,6 +1692,19 @@ pub(crate) fn covers_landed(ctx: &Ctx, app: &App, keys: &[MediaKey]) {
         let shared = lock(&ctx.shared);
         let model = &shared.file_browser;
         model.mode == Mode::CoreImages && keys.iter().any(MediaKey::is_files_image)
+    };
+    if relevant {
+        render(ctx, app);
+    }
+}
+
+/// System logos landed in their cache: repaint System logos unless its page
+/// is turning.
+pub(crate) fn logos_landed(ctx: &Ctx, app: &App) {
+    let relevant = {
+        let shared = lock(&ctx.shared);
+        let model = &shared.file_browser;
+        !model.page.sliding && model.dir.as_deref() == Some(icon_library::LOGOS_ROOT)
     };
     if relevant {
         render(ctx, app);
@@ -1620,6 +1928,23 @@ fn leave(ctx: &Ctx, app: &App) {
     }
 }
 
+/// The host's own picker set the icon of the tile the browser is open for:
+/// leave for the Hub as a pick in the browser does. False when the browser
+/// is not on screen for that tile.
+#[cfg(feature = "hosted")]
+pub(crate) fn host_picked(ctx: &Ctx, app: &App, target: &HubTarget) -> bool {
+    let open = app.global::<crate::Shell>().get_active_screen() == crate::Screen::FileBrowser
+        && matches!(
+            &lock(&ctx.shared).file_browser.purpose,
+            Some(Purpose::HubIcon(open)) if open == target
+        );
+    if open {
+        crate::router::forget_menu_return(ctx);
+        leave(ctx, app);
+    }
+    open
+}
+
 /// The deck cover a picked image sets: its root's id and its path under
 /// it, as `files.browse` named them. `None` for a path under no root.
 fn browse_cover(
@@ -1638,7 +1963,12 @@ fn pick(ctx: &Ctx, app: &App, row: &Row) {
     let path = row.path.as_str();
     let purpose = lock(&ctx.shared).file_browser.purpose.clone();
     match purpose {
-        Some(Purpose::HubIcon(target)) => crate::hub::set_tile_icon(ctx, app, &target, path),
+        Some(Purpose::HubIcon(target)) => {
+            // A built-in icon or logo is stored as its `icon:` or `system:`
+            // value, never as the browser's path to it.
+            let icon = icon_library::value_for_path(path).unwrap_or_else(|| path.to_string());
+            crate::hub::set_tile_icon(ctx, app, &target, &icon);
+        }
         Some(Purpose::HubFolder(target)) => {
             // The Hub takes the new tile and arms it for Move once it is
             // back on screen; leaving first keeps that order.
@@ -1756,8 +2086,18 @@ fn accept(ctx: &Ctx, app: &App) {
         );
     }
     match row.kind {
-        RowKind::Place(_) | RowKind::Folder => fill(ctx, app, Some(row.path), Seat::First),
-        RowKind::File | RowKind::PickFolder => pick(ctx, app, &row),
+        RowKind::Place(_) | RowKind::Folder | RowKind::IconFolder(_) => {
+            fill(ctx, app, Some(row.path), Seat::First);
+        }
+        RowKind::File | RowKind::PickFolder | RowKind::Icon(_) | RowKind::Logo(_) => {
+            pick(ctx, app, &row);
+        }
+        RowKind::HostPicker => {
+            let purpose = lock(&ctx.shared).file_browser.purpose.clone();
+            if let Some(Purpose::HubIcon(target)) = purpose {
+                crate::image_picker::request(ctx, app, target);
+            }
+        }
         RowKind::More(_) => {}
     }
 }
@@ -1929,12 +2269,17 @@ pub(crate) fn land_core_images_now(
 /// `dir` now and land it as the pending fill would.
 #[cfg(all(test, feature = "mister"))]
 pub(crate) fn land_now(ctx: &Ctx, app: &App, dir: Option<&str>, select: &str) {
-    let (ticket, mode) = {
+    let (ticket, env) = {
         let shared = lock(&ctx.shared);
-        (shared.file_browser.ticket, shared.file_browser.mode)
+        let env = Env {
+            platform: platform(ctx),
+            custom_dir: crate::customization::root().to_string_lossy().into_owned(),
+            mode: shared.file_browser.mode,
+            library: shared.file_browser.library.clone(),
+        };
+        (shared.file_browser.ticket, env)
     };
-    let custom_dir = crate::customization::root().to_string_lossy().into_owned();
-    let landing = read(platform(ctx), &custom_dir, dir.map(str::to_string), mode);
+    let landing = read(&env, dir.map(str::to_string));
     land(ctx, app, ticket, landing, &Seat::Path(select.to_string()));
 }
 
@@ -2034,6 +2379,69 @@ pub fn bind(ctx: &Ctx, app: &App) {
 )]
 mod tests {
     use super::*;
+
+    fn library(host_picker: bool) -> Library {
+        Library {
+            on: true,
+            host_picker,
+            no_disk: true,
+            logos: vec![
+                ("ThreeDO".to_string(), "3DO".to_string()),
+                ("SNES".to_string(), "Super Nintendo".to_string()),
+            ]
+            .into(),
+        }
+    }
+
+    #[test]
+    fn change_icon_lists_the_built_in_set_ahead_of_the_host_picker() {
+        let places = rules::library_places();
+        let kinds: Vec<RowKind> = library_place_rows(&places, &library(true))
+            .into_iter()
+            .map(|row| row.kind)
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                RowKind::Place(PlaceKind::Icons),
+                RowKind::Place(PlaceKind::SystemLogos),
+                RowKind::HostPicker
+            ]
+        );
+        assert_eq!(library_place_rows(&places, &library(false)).len(), 2);
+    }
+
+    #[test]
+    fn built_in_folders_list_without_the_disk() {
+        let lib = library(false);
+        let icons = library_folder(Vec::new(), "icons:".into(), &lib);
+        assert_eq!(icons.rows.len(), icon_library::folders().len());
+        assert_eq!(icons.rows[0].kind, RowKind::IconFolder("play"));
+        assert_eq!(icons.rows[0].path, "icons:/play");
+
+        let play = library_folder(Vec::new(), "icons:/play".into(), &lib);
+        assert_eq!(play.fill, Fill::Ready);
+        assert_eq!(play.rows[0].kind, RowKind::Icon("gamepad"));
+        assert_eq!(
+            icon_library::value_for_path(&play.rows[0].path).as_deref(),
+            Some("icon:gamepad")
+        );
+
+        let logos = library_folder(Vec::new(), "logos:".into(), &lib);
+        assert_eq!(logos.rows[1].kind, RowKind::Logo("SNES".into()));
+        assert_eq!(logos.rows[1].name, "Super Nintendo");
+        assert_eq!(logos.letters.labels, ["0-9", "S"]);
+        assert_eq!(
+            icon_library::value_for_path(&logos.rows[1].path).as_deref(),
+            Some("system:SNES")
+        );
+
+        let gone = library_folder(Vec::new(), "icons:/gone".into(), &lib);
+        assert_eq!(gone.fill, Fill::Error);
+        assert!(lib.lists("icons:/play") && !lib.lists("icons:/gone"));
+        assert!(!lib.lists("/"), "a hosted icon browse reads no disk");
+        assert!(!Library::default().lists("icons:"));
+    }
 
     /// A scratch folder for one test, removed on the way out.
     struct Scratch(std::path::PathBuf);

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="lucide lucide-face-grinning" width="72" height="72" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" version="1.1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <path d="M15 10V9" stroke="#fff"/>
+ <path d="M7.084 14.302a5.12 5.12 0 0 0 9.833 0 .24.24 0 0 0-.235-.302H7.32a.24.24 0 0 0-.235.302" stroke="#fff"/>
+ <path d="M9 10V9" stroke="#fff"/>
+ <circle cx="12" cy="12" r="10" stroke="#fff"/>
+</svg>

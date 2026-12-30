@@ -13,6 +13,10 @@ import { KeyKind, RaLoginStep, RaLoginStatus } from "state_types.slint";
 import { KeyCell, OnScreenKeyboard, TextField } from "keyboard.slint";
 
 export global RaLoginView {
+    // Whose login this is.
+    in-out property <string> service: "RetroAchievements";
+    // It takes one key in place of a username and a password.
+    in-out property <bool> key-only: false;
     // The field around the cursor: the text before it, the character it
     // sits on (empty at the end), and the rest.
     in-out property <string> before;
@@ -32,9 +36,12 @@ export global RaLoginView {
     in-out property <KeyKind> key-kind: KeyKind.char;
 
     public pure function status-text() -> string {
-        if (RaLoginView.status == RaLoginStatus.wrong-credentials) { return @tr("Wrong username or password."); }
-        if (RaLoginView.status == RaLoginStatus.refused) { return @tr("RetroAchievements refused this login."); }
-        if (RaLoginView.status == RaLoginStatus.unreachable) { return @tr("Could not reach RetroAchievements. Check the network connection."); }
+        if (RaLoginView.status == RaLoginStatus.wrong-credentials) {
+            return RaLoginView.key-only ? @tr("That key didn't work.") : @tr("Wrong username or password.");
+        }
+        if (RaLoginView.status == RaLoginStatus.refused) { return @tr("{} refused this login.", RaLoginView.service); }
+        if (RaLoginView.status == RaLoginStatus.unreachable) { return @tr("Could not reach {}. Check the network connection.", RaLoginView.service); }
+        if (RaLoginView.status == RaLoginStatus.busy) { return @tr("{} is busy. Try again soon.", RaLoginView.service); }
         if (RaLoginView.status == RaLoginStatus.save-failed) { return @tr("Could not save the login."); }
         if (RaLoginView.status == RaLoginStatus.unsupported) { return @tr("This login can't be used on MiSTer."); }
         return "";
@@ -67,7 +74,7 @@ export component RaLoginScreen inherits Rectangle {
         y: Sizing.header-bottom + Layout.top-margin;
         height: Layout.strip-height;
         slot-margin: Layout.slot-margin;
-        title: @tr("RetroAchievements");
+        title: RaLoginView.service;
         show-page-counter: false;
         visible: Layout.top-strip-visible;
     }
@@ -77,7 +84,8 @@ export component RaLoginScreen inherits Rectangle {
         y: root.top;
         width: root.keys-w;
         height: root.field-h;
-        label: RaLoginView.step == RaLoginStep.password ? @tr("Password") : @tr("Username");
+        label: RaLoginView.key-only ? @tr("API key")
+            : RaLoginView.step == RaLoginStep.password ? @tr("Password") : @tr("Username");
         before: RaLoginView.before;
         at: RaLoginView.at;
         after: RaLoginView.after;

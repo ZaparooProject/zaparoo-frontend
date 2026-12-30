@@ -72,8 +72,14 @@ hub/settings.svg
 
 Any Hub tile (a built-in one, a specific system, a folder, a saved search,
 or arbitrary ZapScript; see `[[hub.items]]` in `frontend.toml`) can set its
-own `icon`, which takes one of two forms:
+own `icon`, which takes one of four forms:
 
+- A built-in icon, `icon = "icon:trophy"`, by its Lucide name from the
+  set in `rust/zaparoo-app/src/data/icon_library.txt`. A name that is no
+  longer in the set shows the tile's own icon.
+- A system logo, `icon = "system:SNES"`, by the file name of any bundled
+  logo, a regional one included (`system:SNES.jp`). It is drawn in the
+  logo style chosen in Settings, as a system tile's is.
 - A name, `icon = "name"`, matched against `hub/name.png` (or any of the
   extensions above) in this folder, the same way a built-in tile's id is.
 - An absolute path, `icon = "/media/usb0/art/zelda.png"`, which is read from
@@ -168,15 +174,20 @@ Remove from Hub). Both write the tile's `[[hub.items]]` entry for you.
   A script tile has no name of its own to go back to, so it cannot be
   saved empty.
 - **Change tile icon…** opens the file browser on the folder of the tile's
-  current icon, or `custom/hub/` the first time. It lists folders and
-  images as previews. Picking an image saves its absolute path as `icon`.
-  Back goes up a folder and, from the top of a drive, to Places (the
-  custom folder, the SD card, USB drives and network shares on MiSTer;
-  Home and removable drives on a desktop). The Menu button has **Use
-  default icon**, which removes `icon` from the file.
+  current icon, or `custom/hub/` the first time. Its Places start with
+  **Icons**, the built-in set in eight folders, and **System logos**,
+  every bundled logo under its system's name; picking one saves it as
+  `icon:<name>` or `system:<logo>`. The rest of Places is the disk: it
+  lists folders and images as previews, and picking an image saves its
+  absolute path as `icon`. Back goes up a folder and, from the top of a
+  drive or a built-in folder, to Places (the custom folder, the SD card,
+  USB drives and network shares on MiSTer; Home and removable drives on a
+  desktop). The Menu button has **Use default icon**, which removes
+  `icon` from the file.
 
-An embedding host that runs its own image picker shows that instead of the
-file browser. A host without one does not offer Change tile icon….
+An embedding host reads no disk for an icon: its Places are Icons and
+System logos, and, when it runs its own image picker, a **Device images**
+row that opens it.
 
 #### Saved searches
 

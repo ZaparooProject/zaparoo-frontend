@@ -6,12 +6,35 @@
 // start with: an admin with PIN 1234 and a member without one; nobody is
 // active. A switch card for verify-by-scan is the admin's. The kiosk lock
 // is off; `MOCK_CORE_KIOSK=locked` (or `locked-fixed`, with profile
-// switching off) reports it locked.
+// switching off) starts it locked. `kiosk.unlock` with the admin's PIN
+// opens it for five minutes, `kiosk.lock` closes it again, and both push
+// `kiosk.state`. While it is locked, `run` of `**mock.kiosk.refused`
+// (or `**mock.kiosk.download`) is refused the way Core refuses a launch.
 
 use serde_json::{json, Value};
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::{Duration, SystemTime};
 
 use crate::media_state::Notifier;
+use crate::ui_events::rfc3339;
+
+/// How long `kiosk.unlock` opens the lock, as `unlockDuration` says.
+const UNLOCK_DURATION: Duration = Duration::from_mins(5);
+/// Core's message for a launch the lock refuses; its category is `blocked`.
+const LAUNCH_BLOCKED: &str = "launch blocked: the device is locked";
+
+/// Core's `error.data.category` for a refusal the profiles side words.
+pub fn error_category(message: &str) -> Option<&'static str> {
+    (message == LAUNCH_BLOCKED).then_some("blocked")
+}
+
+/// The kiosk lock as the mock holds it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kiosk {
+    Off,
+    Locked { switching: bool },
+    Unlocked { switching: bool, until: SystemTime },
+}
 
 struct Profile {
     id: String,
@@ -34,6 +57,7 @@ struct State {
     extension: u32,
     /// The session limit is waived for the rest of the day.
     waived: bool,
+    kiosk: Kiosk,
 }
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
@@ -45,16 +69,31 @@ fn with<T>(f: impl FnOnce(&mut State) -> T) -> T {
     f(state)
 }
 
-/// `kiosk`: off unless `MOCK_CORE_KIOSK` says it is locked.
-fn kiosk_json() -> Value {
+/// The lock `MOCK_CORE_KIOSK` starts with.
+fn kiosk_seed() -> Kiosk {
+    match std::env::var("MOCK_CORE_KIOSK").as_deref() {
+        Ok("locked") => Kiosk::Locked { switching: true },
+        Ok("locked-fixed") => Kiosk::Locked { switching: false },
+        _ => Kiosk::Off,
+    }
+}
+
+/// `kiosk`, also the payload of `kiosk.state`. A temporary unlock past
+/// its end reads as locked again.
+fn kiosk_json(s: &mut State) -> Value {
+    if let Kiosk::Unlocked { switching, until } = s.kiosk {
+        if SystemTime::now() >= until {
+            s.kiosk = Kiosk::Locked { switching };
+        }
+    }
     let seal = json!({"sealed": false, "unsealed": ["hostMenus"]});
-    let switching = match std::env::var("MOCK_CORE_KIOSK").as_deref() {
-        Ok("locked") => true,
-        Ok("locked-fixed") => false,
-        _ => return json!({"state": "off", "seal": seal}),
+    let (state, switching, until) = match s.kiosk {
+        Kiosk::Off => return json!({"state": "off", "seal": seal}),
+        Kiosk::Locked { switching } => ("locked", switching, None),
+        Kiosk::Unlocked { switching, until } => ("unlocked", switching, Some(until)),
     };
-    json!({
-        "state": "locked",
+    let mut out = json!({
+        "state": state,
         "settings": {
             "preset": if switching { "family" } else { "public" },
             "deviceUnlock": true,
@@ -64,10 +103,81 @@ fn kiosk_json() -> Value {
             "downloads": "none",
             "idleReset": !switching,
             "idleTimeout": 600,
-            "unlockDuration": 300
+            "unlockDuration": UNLOCK_DURATION.as_secs()
         },
         "seal": seal
-    })
+    });
+    if let Some(until) = until {
+        out["unlockUntil"] = json!(rfc3339(until));
+    }
+    out
+}
+
+/// `kiosk.unlock`: an admin's PIN opens the lock for `UNLOCK_DURATION`.
+fn kiosk_unlock(params: &Value, notifier: &Notifier) -> Result<Value, String> {
+    let state = with(|s| {
+        let switching = match s.kiosk {
+            Kiosk::Off => return Err("kiosk mode is off".to_string()),
+            Kiosk::Locked { switching } | Kiosk::Unlocked { switching, .. } => switching,
+        };
+        let id = str_param(params, "profileId").ok_or("profileId is required")?;
+        let p = s
+            .profiles
+            .iter()
+            .find(|p| p.id == id && p.role == "admin")
+            .ok_or("not an admin profile")?;
+        if p.pin.is_none() {
+            return Err("profile has no PIN".to_string());
+        }
+        check_pin(p, str_param(params, "pin"))?;
+        s.kiosk = Kiosk::Unlocked {
+            switching,
+            until: SystemTime::now() + UNLOCK_DURATION,
+        };
+        Ok(kiosk_json(s))
+    })?;
+    notifier.send("kiosk.state", &state);
+    Ok(state)
+}
+
+/// `kiosk.lock`: ends a temporary unlock early.
+fn kiosk_lock(notifier: &Notifier) -> Value {
+    let state = with(|s| {
+        if let Kiosk::Unlocked { switching, .. } = s.kiosk {
+            s.kiosk = Kiosk::Locked { switching };
+        }
+        kiosk_json(s)
+    });
+    notifier.send("kiosk.state", &state);
+    state
+}
+
+/// `run` of a mock refusal script while the lock is closed: Core announces
+/// `kiosk.launch.refused`, then fails the call as `blocked`. None for any
+/// other script, or while the lock is open.
+pub fn run_script(text: &str, notifier: &Notifier) -> Option<Result<Value, String>> {
+    let reason = match text.trim() {
+        "**mock.kiosk.refused" => "denied",
+        "**mock.kiosk.download" => "download",
+        _ => return None,
+    };
+    let (locked, profile_id) = with(|s| {
+        let locked = kiosk_json(s)["state"] == "locked";
+        (locked, s.active.clone().unwrap_or_default())
+    });
+    if !locked {
+        return None;
+    }
+    notifier.send(
+        "kiosk.launch.refused",
+        &json!({
+            "systemId": "SNES",
+            "path": "/media/fat/games/SNES/Super Metroid.sfc",
+            "profileId": profile_id,
+            "reason": reason,
+        }),
+    );
+    Some(Err(LAUNCH_BLOCKED.to_string()))
 }
 
 fn seed() -> State {
@@ -103,6 +213,7 @@ fn seed() -> State {
         limits: json!({"enabled": false, "daily": "3h", "session": "1h", "sessionReset": "20m", "warnings": ["5m", "1m"]}),
         extension: 0,
         waived: false,
+        kiosk: kiosk_seed(),
     }
 }
 
@@ -115,7 +226,9 @@ pub fn route(method: &str, params: &Value, notifier: &Notifier) -> Option<Result
         "profiles.switch" => Some(switch(params, notifier)),
         "profiles.verify" => Some(verify(params)),
         "profiles.verify.cancel" => Some(Ok(Value::Null)),
-        "kiosk" => Some(Ok(kiosk_json())),
+        "kiosk" => Some(Ok(with(kiosk_json))),
+        "kiosk.unlock" => Some(kiosk_unlock(params, notifier)),
+        "kiosk.lock" => Some(Ok(kiosk_lock(notifier))),
         "profiles.new" => Some(new(params)),
         "profiles.update" => Some(update(params)),
         "profiles.delete" => Some(delete(params, notifier)),
@@ -398,5 +511,36 @@ mod tests {
         assert_eq!(ok.ok().map(|v| v["role"].clone()), Some(json!("admin")));
         let scan = verify(&json!({"scan": true}));
         assert_eq!(scan.ok().map(|v| v["profileId"].clone()), Some(json!("1")));
+    }
+
+    #[test]
+    fn kiosk_unlock_needs_an_admin_pin_and_lock_closes_it() {
+        let (notifier, mut rx) = Notifier::channel();
+        with(|s| s.kiosk = Kiosk::Locked { switching: true });
+        assert!(kiosk_unlock(&json!({"profileId": "1", "pin": "0000"}), &notifier).is_err());
+        assert!(kiosk_unlock(&json!({"profileId": "2", "pin": ""}), &notifier).is_err());
+        let open = kiosk_unlock(&json!({"profileId": "1", "pin": "1234"}), &notifier);
+        let open = open.unwrap_or_default();
+        assert_eq!(open["state"], "unlocked");
+        assert!(open["unlockUntil"].is_string());
+        let pushed = rx.try_recv().unwrap_or_default();
+        assert_eq!(pushed["method"], "kiosk.state");
+        assert_eq!(pushed["params"]["state"], "unlocked");
+
+        assert!(run_script("**mock.kiosk.refused", &notifier).is_none());
+        let closed = kiosk_lock(&notifier);
+        assert_eq!(closed["state"], "locked");
+        assert_eq!(
+            rx.try_recv().unwrap_or_default()["params"]["state"],
+            "locked"
+        );
+
+        let refused = run_script("**mock.kiosk.refused", &notifier);
+        assert_eq!(refused, Some(Err(LAUNCH_BLOCKED.to_string())));
+        assert_eq!(error_category(LAUNCH_BLOCKED), Some("blocked"));
+        let event = rx.try_recv().unwrap_or_default();
+        assert_eq!(event["method"], "kiosk.launch.refused");
+        assert_eq!(event["params"]["reason"], "denied");
+        with(|s| s.kiosk = Kiosk::Off);
     }
 }

@@ -38,6 +38,10 @@ export global SearchView {
     in-out property <string> scope-name;
     // The chosen filter as one line ("Platformer +1"); empty for none.
     in-out property <string> filter-text;
+    // The TATE vertical filter narrows the search; it leads the filter line.
+    in-out property <bool> filter-vertical;
+    // How many chosen values `filter-text` stands for.
+    in-out property <int> filter-values;
     in-out property <[KeyCell]> keys;
     in-out property <int> key-rows: 4;
     in-out property <int> key-index: 0;
@@ -240,7 +244,8 @@ export component SearchScreen inherits Rectangle {
         width: root.keys-w - system-field.width - root.field-gap;
         height: root.row-h;
         label: @tr("Tags");
-        value: SearchView.filter-text == "" ? @tr("Any") : SearchView.filter-text;
+        value: SearchView.filter-text == "" && !SearchView.filter-vertical ? @tr("Any")
+            : Labels.filter-line(SearchView.filter-vertical, SearchView.filter-values, SearchView.filter-text);
         focused: SearchView.zone == SearchZone.filter;
         TouchArea {
             mouse-cursor: pointer;

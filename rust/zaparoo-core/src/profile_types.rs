@@ -73,6 +73,17 @@ pub struct KioskState {
     /// Present whenever kiosk mode is on.
     #[serde(default)]
     pub settings: Option<KioskSettings>,
+    /// When a temporary unlock ends (RFC 3339). Present only while
+    /// unlocked.
+    #[serde(default)]
+    pub unlock_until: Option<String>,
+    /// When Core's idle reset last stopped media since Core started
+    /// (RFC 3339).
+    #[serde(default)]
+    pub last_idle_reset: Option<String>,
+    /// Whether every layer that could lead out of Zaparoo is closed.
+    #[serde(default)]
+    pub seal: Option<KioskSeal>,
 }
 
 impl KioskState {
@@ -94,6 +105,39 @@ impl KioskState {
 pub struct KioskSettings {
     #[serde(default)]
     pub profile_switching: bool,
+    /// An admin may unlock on the device with their PIN.
+    #[serde(default)]
+    pub device_unlock: bool,
+    /// Seconds a temporary unlock lasts.
+    #[serde(default)]
+    pub unlock_duration: Option<u64>,
+}
+
+/// The kiosk seal: `unsealed` names each layer still open (`hostMenus`,
+/// `mainLock`, `mainControls`, `frontend`, `idleReset`, or a newer one).
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct KioskSeal {
+    #[serde(default)]
+    pub sealed: bool,
+    #[serde(default)]
+    pub unsealed: Vec<String>,
+}
+
+/// `kiosk.launch.refused`: the lock refused a launch.
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct KioskLaunchRefused {
+    #[serde(default)]
+    pub system_id: String,
+    #[serde(default)]
+    pub path: String,
+    /// Empty for the shared profile.
+    #[serde(default)]
+    pub profile_id: String,
+    /// `hidden`, `denied`, `notAllowed` or `download`.
+    #[serde(default)]
+    pub reason: String,
 }
 
 /// `profiles.data`: how swapping a profile's data went.
@@ -311,14 +355,34 @@ mod tests {
     fn kiosk_reads_lock_and_switching() -> Result<(), serde_json::Error> {
         let k: KioskState = serde_json::from_value(json!({
             "state": "locked",
-            "settings": {"preset": "family", "profileSwitching": true},
-            "seal": {"sealed": false, "unsealed": []}
+            "settings": {"preset": "family", "profileSwitching": true, "deviceUnlock": true},
+            "seal": {"sealed": false, "unsealed": ["frontend", "mainControls"]}
         }))?;
         assert!(k.is_locked());
         assert!(k.profile_switching());
+        assert!(k.settings.as_ref().is_some_and(|s| s.device_unlock));
+        assert_eq!(
+            k.seal.as_ref().map(|s| s.unsealed.clone()),
+            Some(vec!["frontend".to_owned(), "mainControls".to_owned()])
+        );
+        let open: KioskState = serde_json::from_value(json!({
+            "state": "unlocked",
+            "unlockUntil": "2026-12-15T10:00:00Z",
+            "lastIdleReset": "2026-12-15T09:30:00Z"
+        }))?;
+        assert_eq!(open.unlock_until.as_deref(), Some("2026-12-15T10:00:00Z"));
+        assert_eq!(
+            open.last_idle_reset.as_deref(),
+            Some("2026-12-15T09:30:00Z")
+        );
+        let refused: KioskLaunchRefused = serde_json::from_value(json!({
+            "systemId": "Genesis", "path": "/g/Sonic.md", "profileId": "", "reason": "notAllowed"
+        }))?;
+        assert_eq!(refused.reason, "notAllowed");
         let off: KioskState = serde_json::from_value(json!({"state": "off", "seal": {}}))?;
         assert!(!off.is_locked());
         assert!(!off.profile_switching());
+        assert!(off.last_idle_reset.is_none());
         Ok(())
     }
 

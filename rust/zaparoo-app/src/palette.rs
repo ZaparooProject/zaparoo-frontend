@@ -439,6 +439,8 @@ pub struct Palette {
     pub logo_focus_shadow: Rgb16,
     pub marker: Rgb16,
     pub marker_outline: Rgb16,
+    /// Text on a marker-colored fill (`NotificationBadge`).
+    pub on_marker: Rgb16,
     /// Semantic constant, one per light/dark direction.
     pub error: Rgb16,
     pub qr_light: Rgb16,
@@ -941,6 +943,7 @@ pub fn palette(id: &str, intensity_name: &str) -> Palette {
         logo_focus_secondary: accent,
         logo_focus_primary: gamut_fit(focus_primary_l, accent_lch.c * 0.72, accent_lch.h),
         marker,
+        on_marker: on_accent_for(marker, primary, text),
         marker_outline: mix(
             if luma(marker) > 0.5 {
                 dark_pole
@@ -961,6 +964,20 @@ mod tests {
     use super::{contrast_ratio, ids, palette, spent_from, SPENT_CONTRAST};
 
     const INTENSITIES: [&str; 2] = ["subtle", "vivid"];
+
+    #[test]
+    fn a_badge_count_is_readable_on_every_preset() {
+        for id in ids() {
+            for intensity in INTENSITIES {
+                let p = palette(id, intensity);
+                let text = contrast_ratio(p.on_marker, p.marker);
+                assert!(text >= 4.5, "{id}/{intensity}: count is {text:.2}:1");
+                // The badge sits half off its tile.
+                let ground = contrast_ratio(p.marker, p.bg_deep);
+                assert!(ground >= 3.0, "{id}/{intensity}: badge is {ground:.2}:1");
+            }
+        }
+    }
 
     #[test]
     fn a_spent_cue_is_readable_as_a_state_on_every_preset() {

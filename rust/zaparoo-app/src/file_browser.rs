@@ -7,7 +7,7 @@
 //! where Back goes. Paths are plain `/`-separated strings; the adapter
 //! reads the disk, or asks Core for the folder mode, and hands the names in.
 
-use crate::customization;
+use crate::{customization, icon_library};
 
 /// The most entries one folder lists. A larger folder ends in a row saying
 /// how many were left out, so a huge directory cannot exhaust memory.
@@ -192,6 +192,10 @@ pub enum PlaceKind {
     /// A removable drive by its volume name.
     Drive(String),
     Root,
+    /// The built-in icons, by folder (`icon_library`).
+    Icons,
+    /// The embedded system logos.
+    SystemLogos,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -254,6 +258,20 @@ pub fn places(
     out
 }
 
+/// The built-in set's Places, which Change icon… lists before the disk's.
+pub fn library_places() -> Vec<Place> {
+    vec![
+        Place {
+            kind: PlaceKind::Icons,
+            path: icon_library::ICONS_ROOT.to_string(),
+        },
+        Place {
+            kind: PlaceKind::SystemLogos,
+            path: icon_library::LOGOS_ROOT.to_string(),
+        },
+    ]
+}
+
 /// The Place for one of Core's browse roots, worded as the disk Places
 /// word the same folder: the `MiSTer` SD card, a USB drive by its number,
 /// the network share. Any other root is a drive by Core's name for it.
@@ -274,14 +292,17 @@ pub fn core_place(path: &str, name: &str) -> Place {
     Place { kind, path }
 }
 
-/// Where a browse starts: the folder of the current icon when it is a
-/// path, else the custom `hub` folder, else the custom folder. `None`
-/// starts on Places.
+/// Where a browse starts: the built-in folder of a built-in icon or logo,
+/// the folder of the current icon when it is a path, else the custom `hub`
+/// folder, else the custom folder. `None` starts on Places.
 pub fn start_dir(
     current_icon: &str,
     custom_dir: &str,
     is_dir: &dyn Fn(&str) -> bool,
 ) -> Option<String> {
+    if let Some((dir, _)) = icon_library::browse_target(current_icon) {
+        return Some(dir);
+    }
     let mut candidates = Vec::new();
     if customization::is_absolute_icon(current_icon) {
         candidates.push(parent_dir(current_icon));
@@ -348,6 +369,14 @@ pub enum Up {
 
 pub fn up(dir: &str, place_root: &str) -> Up {
     let dir = trim_dir(dir);
+    if icon_library::is_virtual(&dir) {
+        // An icon folder climbs to Icons; Icons and System logos are Places.
+        return if icon_library::folder_id(&dir).is_some() {
+            Up::Folder(icon_library::ICONS_ROOT.to_string())
+        } else {
+            Up::Places
+        };
+    }
     if dir == trim_dir(place_root) || dir == "/" || !dir.starts_with('/') {
         return Up::Places;
     }
@@ -559,6 +588,35 @@ mod tests {
         let no_hub = |p: &str| p == "/c";
         assert_eq!(start_dir("", "/c", &no_hub).as_deref(), Some("/c"));
         assert_eq!(start_dir("/gone/a.png", "/c", &|_| false), None);
+    }
+
+    #[test]
+    fn a_built_in_icon_starts_in_its_folder_and_climbs_to_places() {
+        let none = |_: &str| false;
+        assert_eq!(
+            start_dir("icon:trophy", "/c", &none).as_deref(),
+            Some("icons:/play")
+        );
+        assert_eq!(
+            start_dir("system:SNES", "/c", &none).as_deref(),
+            Some("logos:")
+        );
+        assert_eq!(start_dir("icon:gone", "/c", &none), None);
+        let mut places = library_places();
+        places.push(Place {
+            kind: PlaceKind::Root,
+            path: "/".into(),
+        });
+        let place = place_for(&places, "icons:/play").expect("place");
+        assert_eq!(place.kind, PlaceKind::Icons);
+        assert_eq!(up("icons:/play", &place.path), Up::Folder("icons:".into()));
+        assert_eq!(up("icons:", "icons:"), Up::Places);
+        let place = place_for(&places, "logos:").expect("place");
+        assert_eq!(place.kind, PlaceKind::SystemLogos);
+        assert_eq!(up("logos:", &place.path), Up::Places);
+        assert_eq!(base_name("icons:/play/gamepad"), "gamepad");
+        assert_eq!(join("icons:/play", "gamepad"), "icons:/play/gamepad");
+        assert_eq!(join("logos:", "SNES.jp"), "logos:/SNES.jp");
     }
 
     #[test]

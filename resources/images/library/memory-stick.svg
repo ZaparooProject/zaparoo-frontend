@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="lucide lucide-memory-stick" width="72" height="72" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" version="1.1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <path d="M12 12v-2" stroke="#fff"/>
+ <path d="M12 18v-2" stroke="#fff"/>
+ <path d="M16 12v-2" stroke="#fff"/>
+ <path d="M16 18v-2" stroke="#fff"/>
+ <path d="M2 11h1.5" stroke="#fff"/>
+ <path d="M20 18v-2" stroke="#fff"/>
+ <path d="M20.5 11H22" stroke="#fff"/>
+ <path d="M4 18v-2" stroke="#fff"/>
+ <path d="M8 12v-2" stroke="#fff"/>
+ <path d="M8 18v-2" stroke="#fff"/>
+ <rect x="2" y="6" width="20" height="10" rx="2" stroke="#fff"/>
+</svg>

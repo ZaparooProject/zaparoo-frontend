@@ -61,8 +61,12 @@ fn ra_state(shared: &crate::router::Shared) -> (bool, Vec<String>) {
 }
 
 /// The root tiles this machine shows.
-pub(crate) fn root_pages() -> Vec<&'static rules::Page> {
-    rules::root_pages(crate::retro_achievements::available()).collect()
+pub(crate) fn root_pages(ctx: &Ctx) -> Vec<&'static rules::Page> {
+    rules::root_pages(
+        crate::retro_achievements::available(),
+        ctx.folders.available(),
+    )
+    .collect()
 }
 
 /// What the registry needs to know about this machine.
@@ -112,6 +116,8 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
             },
         )
     };
+    let rotated = crate::games::rotated(&lock(&ctx.shared));
+    let (setup_folders, setup_apps, setup_missing) = crate::device_setup::list_sizes(ctx);
     let mut inputs = rules::Inputs {
         background_active,
         background_custom,
@@ -125,8 +131,17 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
         ra_installed,
         ra_conflict,
         can_pick_folder: ctx.folders.available(),
-        can_scan_launchers: ctx.launcher_scan.available(),
+        // Beside the setup page's list of emulators, a scan with nothing to
+        // look in is not worth a row.
+        can_scan_launchers: ctx.launcher_scan.available()
+            && !(ctx.folders.available()
+                && ctx.launcher_scan.status().0 == crate::ActionStatus::LauncherUnavailable),
         can_request_playtime_access: ctx.playtime_access.available(),
+        can_request_home: ctx.home_screen.available(),
+        setup_folders,
+        setup_apps,
+        setup_missing,
+        setup_leading: crate::device_setup::leading(ctx),
         can_link_online,
         online_linked,
         online_auto_backup: online_backup.online_auto_backup,
@@ -136,6 +151,7 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
         online_backup_last_attempt: online_backup.online_backup_last_attempt,
         is_mister: ctx.is_mister,
         crt_enabled: ctx.crt_enabled,
+        rotated,
         debug_build: cfg!(debug_assertions),
         log_upload: ctx.log_uploader.is_some(),
         ..rules::Inputs::default()
@@ -261,6 +277,7 @@ fn checked(ctx: &Ctx, id: &str) -> bool {
         "showHidden" => shared.show_hidden,
         "showOriginalFilenames" => s.show_original_filenames,
         "showTags" => s.show_tags,
+        "verticalGamesOnly" => s.vertical_games_only,
         "misterNames" => s.mister_names,
         "reduceMotion" => s.reduce_motion,
         "chooseProfileAtStartup" => s.choose_profile_at_startup,
@@ -537,7 +554,11 @@ fn rows(ctx: &Ctx, app: &App, page: crate::SettingsPage) -> Vec<SettingsRow> {
                         shared.controllers.fill_row(row, &mut out);
                         crate::core_settings::fill_item(&shared, row, &mut out);
                     }
-                    m.row_height
+                    if crate::device_setup::fill(ctx, row.id(), row.item(), &mut out) {
+                        m.setup_row_height()
+                    } else {
+                        m.row_height
+                    }
                 }
                 Row::Field { id, control } => {
                     out.control = control.into();
@@ -555,7 +576,6 @@ fn rows(ctx: &Ctx, app: &App, page: crate::SettingsPage) -> Vec<SettingsRow> {
                         Control::Action => {
                             let busy = rules::action_busy(id, index_busy, ms.scraping);
                             out.busy = busy;
-                            out.enabled = !rules::action_disabled(id, index_busy, ms.scraping);
                             out.value = SharedString::from(rules::action_label_key(id, busy));
                             let (status, count) = action_status(&ms, id);
                             out.status_key = status;
@@ -563,7 +583,16 @@ fn rows(ctx: &Ctx, app: &App, page: crate::SettingsPage) -> Vec<SettingsRow> {
                                 zaparoo_app::format::count(i64::from(count), &language).into();
                             if id == "addGameFolder" {
                                 let (status, saved, pending) = ctx.folders.status();
-                                out.status_key = status;
+                                // The folders themselves are listed above
+                                // the row; it only speaks up otherwise.
+                                out.status_key = match status {
+                                    crate::ActionStatus::FoldersReady
+                                    | crate::ActionStatus::FolderSaved
+                                    | crate::ActionStatus::FolderCancelled => {
+                                        crate::ActionStatus::None
+                                    }
+                                    other => other,
+                                };
                                 out.status_count =
                                     zaparoo_app::format::count(i64::from(saved), &language).into();
                                 out.busy = pending;
@@ -606,7 +635,10 @@ fn rows(ctx: &Ctx, app: &App, page: crate::SettingsPage) -> Vec<SettingsRow> {
                     // A row that needs Zaparoo Pro or Warp stays usable:
                     // it carries the Pro badge, and Accept explains.
                     out.premium = branding_locked(ctx, id);
-                    if out.status_key == crate::ActionStatus::None {
+                    crate::device_setup::fill(ctx, id, None, &mut out);
+                    if out.tone != crate::SetupTone::None {
+                        m.setup_row_height()
+                    } else if out.status_key == crate::ActionStatus::None {
                         m.row_height
                     } else {
                         m.row_height + m.action_band_height
@@ -629,12 +661,14 @@ fn root_geometry(ctx: &Ctx, app: &App) -> (i32, i32, i32, i32, Insets, paged_gri
     root_geometry_for(
         &crate::router::output_scene(app).inputs(),
         lock(&ctx.shared).persist.settings.orientation != "horizontal",
+        root_pages(ctx).len(),
     )
 }
 
 fn root_geometry_for(
     inputs: &zaparoo_app::sizing::Inputs,
     rotated: bool,
+    count: usize,
 ) -> (i32, i32, i32, i32, Insets, paged_grid::Fit) {
     let derived = zaparoo_app::sizing::derive(inputs);
     let profile = layouts::profile(ThemeId::current(inputs), View::GamesGrid, inputs);
@@ -658,7 +692,6 @@ fn root_geometry_for(
         column_gap: derived.hub_grid_column_gap,
         row_gap: derived.hub_grid_row_gap,
     };
-    let count = root_pages().len();
     let (columns, grid_rows) = rules::root_grid_shape(count, rotated);
     let columns = i32::try_from(columns).unwrap_or(3);
     let grid_rows = i32::try_from(grid_rows).unwrap_or(2);
@@ -744,11 +777,16 @@ pub fn render(ctx: &Ctx, app: &App) {
     view.set_scroll(scroll);
 
     if page == crate::SettingsPage::Root {
-        let cells: Vec<GridCell> = root_pages()
+        let cells: Vec<GridCell> = root_pages(ctx)
             .into_iter()
             .map(|p| GridCell {
                 label_key: SharedString::from(p.id),
                 glyph_key: SharedString::from(p.glyph),
+                badge: if p.id == rules::DEVICE_SETUP_PAGE {
+                    crate::device_setup::badge(ctx)
+                } else {
+                    0
+                },
                 ..Default::default()
             })
             .collect();
@@ -767,6 +805,7 @@ pub fn render(ctx: &Ctx, app: &App) {
 
 /// Re-push the open page after something it shows changed.
 pub fn refresh(ctx: &Ctx, app: &App) {
+    crate::first_start::refresh(ctx, app);
     if app.global::<crate::Shell>().get_active_screen() != crate::Screen::Settings {
         return;
     }
@@ -783,6 +822,7 @@ pub fn open_page(ctx: &Ctx, app: &App, page: crate::SettingsPage) {
     // Core's pages ask for what they show every time they open, so a
     // return from another screen never shows a stale answer.
     crate::core_settings::on_open(ctx, app, page);
+    crate::device_setup::opened(ctx, app, page);
     view.set_page(page);
     let seat = rules::first_navigable(&rules::page_rows(page.token(), &inputs(ctx)));
     view.set_index(i32::try_from(seat).unwrap_or(0));
@@ -844,7 +884,7 @@ pub(crate) fn navigate_page(ctx: &Ctx, app: &App, page: crate::SettingsPage) {
     crate::router::transition_settings_page(app, direction, move |app| {
         open_page(&ctx, app, page);
         if page == crate::SettingsPage::Root {
-            let index = root_pages()
+            let index = root_pages(&ctx)
                 .iter()
                 .position(|page| page.id == from.token())
                 .unwrap_or(0);
@@ -857,6 +897,9 @@ pub(crate) fn navigate_page(ctx: &Ctx, app: &App, page: crate::SettingsPage) {
 /// A Settings page pinned to the Hub: straight to the page, and Back
 /// returns to the Hub rather than to the root grid.
 pub(crate) fn enter_page_from_hub(ctx: &Ctx, app: &App, page: crate::SettingsPage) {
+    if !crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Settings) {
+        return;
+    }
     if rules::gated_page(page.token())
         && !crate::core_settings::admitted(ctx, app, move |ctx, app| {
             enter_page_from_hub(ctx, app, page);
@@ -869,6 +912,7 @@ pub(crate) fn enter_page_from_hub(ctx: &Ctx, app: &App, page: crate::SettingsPag
         shared.persist.active_screen = "settings".to_string();
         shared.settings_from_hub = Some(page);
         shared.settings_focus = None;
+        shared.first_start.away = false;
     }
     crate::router::save_persist(&ctx.shared);
     if page == crate::SettingsPage::Online {
@@ -883,6 +927,9 @@ pub(crate) fn enter_page_from_hub(ctx: &Ctx, app: &App, page: crate::SettingsPag
 }
 
 pub fn enter(ctx: &Ctx, app: &App, entry: EntryMode) {
+    if !crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Settings) {
+        return;
+    }
     let focus = {
         let mut shared = lock(&ctx.shared);
         shared.persist.active_screen = "settings".to_string();
@@ -1257,6 +1304,9 @@ fn back(ctx: &Ctx, app: &App, page: crate::SettingsPage) {
                 lock(&ctx.shared).persist.active_screen = "hub".to_string();
                 crate::router::save_persist(&ctx.shared);
                 leave_settings(ctx);
+                if crate::first_start::returned(ctx, app) {
+                    return;
+                }
                 crate::router::return_to_hub(ctx, app);
             } else {
                 navigate_page(ctx, app, crate::SettingsPage::Root);
@@ -1335,13 +1385,7 @@ fn open_tile_options(ctx: &Ctx, app: &App, id: &str) {
 /// shows as unavailable.
 fn blocked(ctx: &Ctx, id: &str) -> bool {
     let online_linked = lock(&ctx.shared).online.linked;
-    if waits(id, &inputs(ctx), online_linked)
-        || crate::core_settings::refused(&lock(&ctx.shared), id)
-    {
-        return true;
-    }
-    let ms = crate::router::media_state(ctx);
-    rules::action_disabled(id, ms.indexing || ms.optimizing, ms.scraping)
+    waits(id, &inputs(ctx), online_linked) || crate::core_settings::refused(&lock(&ctx.shared), id)
 }
 
 #[allow(
@@ -1361,6 +1405,11 @@ fn accept(ctx: &Ctx, app: &App, id: &str, control: Control) {
     }
     // A row that opens a page of its own (Language and region under
     // System, the Readers pages).
+    // With no folder to list, the page of folders has only one thing to do.
+    if id == rules::SETUP_FOLDERS_PAGE && ctx.folders.known_empty() {
+        accept(ctx, app, "addGameFolder", Control::Action);
+        return;
+    }
     if control == Control::Navigate {
         let page = crate::SettingsPage::try_from(id).ok().or_else(|| {
             zaparoo_app::readers::opens(id)
@@ -1392,7 +1441,8 @@ fn accept(ctx: &Ctx, app: &App, id: &str, control: Control) {
             "pairDevice" => {
                 crate::pairing::open(ctx, app);
             }
-            "addGameFolder" => crate::folder_picker::request(ctx, app),
+            "addGameFolder" => crate::device_setup::explain_folder(app),
+            "setupArt" => crate::device_setup::accept(ctx, app, id),
             "detectLaunchers" => crate::launcher_scan::request(ctx, app),
             "playtimeAccess" => crate::playtime_access::request(ctx, app),
             "onlineLinkAccount" | "onlineUnlinkAccount" => {
@@ -1450,12 +1500,7 @@ fn accept(ctx: &Ctx, app: &App, id: &str, control: Control) {
                         });
                     });
                 } else {
-                    crate::media_setup::open(
-                        ctx,
-                        app,
-                        zaparoo_app::media_setup::Kind::Scrape,
-                        zaparoo_app::media_setup::Scope::All,
-                    );
+                    crate::cover_sources::open(ctx, app, zaparoo_app::media_setup::Scope::All);
                 }
             }
             _ => {
@@ -1472,6 +1517,21 @@ fn flip(value: &mut bool) -> bool {
 }
 
 /// Flip a toggle and apply it. The CRT switch restarts instead.
+/// The Reduce motion toggle: the shell's flag, the
+/// background crossfade and the motion switch for the current output.
+fn apply_reduce_motion(ctx: &Ctx, app: &App, value: bool) {
+    app.global::<crate::Shell>().set_reduce_motion(value);
+    crate::background::set_crossfade(crate::display::background_crossfade(ctx.is_mister, value));
+    let scene = crate::router::output_scene(app);
+    app.global::<crate::Motion>()
+        .set_enabled(crate::display::motion_enabled(
+            value,
+            ctx.is_mister,
+            scene.crt,
+            scene.inputs().resolution_height().max(0) as u32,
+        ));
+}
+
 fn toggle(ctx: &Ctx, app: &App, id: &str) {
     if id == "crtEnabled" {
         crate::router::stage_restart(ctx, app, PendingRestart::CrtEnabled(!ctx.crt_enabled));
@@ -1495,6 +1555,11 @@ fn toggle(ctx: &Ctx, app: &App, id: &str) {
         crate::retro_achievements::toggle_option(ctx, app, id);
         return;
     }
+    // The device's own switches: its settings turn them, and it says so after.
+    if matches!(id, "setupPlaytime" | "setupHome") {
+        crate::device_setup::accept(ctx, app, id);
+        return;
+    }
     if crate::core_settings::toggle(ctx, app, id) {
         return;
     }
@@ -1513,6 +1578,7 @@ fn toggle(ctx: &Ctx, app: &App, id: &str) {
             match id {
                 "showOriginalFilenames" => flip(&mut s.show_original_filenames),
                 "showTags" => flip(&mut s.show_tags),
+                "verticalGamesOnly" => flip(&mut s.vertical_games_only),
                 "misterNames" => flip(&mut s.mister_names),
                 "reduceMotion" => flip(&mut s.reduce_motion),
                 "chooseProfileAtStartup" => flip(&mut s.choose_profile_at_startup),
@@ -1539,6 +1605,7 @@ fn toggle(ctx: &Ctx, app: &App, id: &str) {
             crate::games::refresh_visibility(ctx, app);
         }
         "showOriginalFilenames" | "showTags" => crate::games::reproject(ctx, app),
+        "verticalGamesOnly" => crate::tate::changed(ctx, app),
         "misterNames" => {
             if value {
                 crate::systems::load_mister_names(&mut lock(&ctx.shared));
@@ -1546,21 +1613,7 @@ fn toggle(ctx: &Ctx, app: &App, id: &str) {
             crate::systems::reproject(ctx, app);
             crate::router::reproject_hub(ctx, app);
         }
-        "reduceMotion" => {
-            app.global::<crate::Shell>().set_reduce_motion(value);
-            crate::background::set_crossfade(crate::display::background_crossfade(
-                ctx.is_mister,
-                value,
-            ));
-            let scene = crate::router::output_scene(app);
-            app.global::<crate::Motion>()
-                .set_enabled(crate::display::motion_enabled(
-                    value,
-                    ctx.is_mister,
-                    scene.crt,
-                    scene.inputs().resolution_height().max(0) as u32,
-                ));
-        }
+        "reduceMotion" => apply_reduce_motion(ctx, app, value),
         "mouseEnabled" => app.global::<crate::Shell>().set_mouse_enabled(value),
         "showMenuRow" => {
             // The row's band is in the sizing table and every screen's
@@ -1741,6 +1794,7 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
             app.global::<crate::Sizing>()
                 .set_swap_axes(orientation != crate::Orientation::Horizontal);
             crate::set_live_orientation(app, orientation, ctx.framebuffer_size);
+            crate::tate::changed(ctx, app);
         }
         "interfaceProfile" => {
             crate::apply_interface_profile(app, value);
@@ -1824,6 +1878,7 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
         resolution: &s.resolution,
         language: &s.language,
         orientation: &s.orientation,
+        vertical_games_only: s.vertical_games_only,
         clock_format: &s.clock_format,
         interface_profile: &s.interface_profile,
         systems_browse_layout: &s.systems_browse_layout,
@@ -1903,6 +1958,8 @@ pub(crate) fn mirror_geometry(primary: &App, crt: &App) {
     let (columns, rows, y, height, _, fit) = root_geometry_for(
         &inputs,
         crt.global::<crate::Shell>().get_orientation() != crate::Orientation::Horizontal,
+        // Only an embedded build has a host with folders to give.
+        rules::root_pages(crate::retro_achievements::available(), false).count(),
     );
     target.set_columns(columns);
     target.set_rows_count(rows);

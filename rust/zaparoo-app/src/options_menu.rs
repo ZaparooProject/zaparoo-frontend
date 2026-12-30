@@ -16,9 +16,7 @@ use crate::user_flags::Flags;
 /// What an Options row opens in the menu's place, for Back to return from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Opens {
-    /// The Update metadata setup panel.
-    Setup,
-    /// The launcher picker.
+    /// A picker: the launchers, the artwork, or where covers come from.
     Picker,
     QrCode,
     /// Waiting for a token to write.
@@ -135,8 +133,9 @@ impl Menu {
     /// what it opened (Start, Save, a pick) goes to the screen instead.
     pub fn opens(id: &str) -> Option<Opens> {
         Some(match id {
-            "scrape_game" | "scrape_system" | "scrape_category" => Opens::Setup,
-            "change_launcher" | "artwork" => Opens::Picker,
+            "scrape_game" | "scrape_system" | "scrape_category" | "change_launcher" | "artwork" => {
+                Opens::Picker
+            }
             "qr_code" => Opens::QrCode,
             "write_card" => Opens::TokenWrite,
             "more_info" => Opens::Details,
@@ -158,6 +157,9 @@ impl Menu {
             "hub_rename"
                 | "hub_icon"
                 | "change_launcher"
+                | "scrape_game"
+                | "scrape_system"
+                | "scrape_category"
                 | "more_info"
                 | "deck_rename"
                 | "deck_cover_choose"
@@ -170,11 +172,11 @@ impl Menu {
     /// rows on Options otherwise. A menu with no layout rows is not a
     /// tile's.
     #[must_use]
-    pub fn with_tile_edits(mut self, can_change_icon: bool) -> Self {
-        let mut edits = vec![keyed("hub_rename", "hub_rename:tile")];
-        if can_change_icon {
-            edits.push(keyed("hub_icon", "hub_icon:tile"));
-        }
+    pub fn with_tile_edits(mut self) -> Self {
+        let edits = vec![
+            keyed("hub_rename", "hub_rename:tile"),
+            keyed("hub_icon", "hub_icon:tile"),
+        ];
         if !self.tile.is_empty() {
             self.tile.splice(0..0, edits);
             return self;
@@ -206,6 +208,23 @@ impl Menu {
         } else {
             self.root.extend(rows);
         }
+        self
+    }
+
+    /// The menu a locked device offers (`crate::kiosk`): no collections
+    /// strip, and none of the rows that write a card, edit the Hub or a
+    /// deck, or manage the item, which takes every page with them.
+    #[must_use]
+    pub fn locked(mut self, kiosk: crate::kiosk::Kiosk) -> Self {
+        if !kiosk.locked() {
+            return self;
+        }
+        self.strip = None;
+        let keep = |row: &Row| crate::kiosk::allows_row(kiosk, row.id);
+        self.root.retain(keep);
+        self.write.retain(keep);
+        self.manage.retain(keep);
+        self.tile.retain(keep);
         self
     }
 
@@ -651,7 +670,7 @@ mod deck_tests {
             tile: true,
             ..DeckInput::default()
         })
-        .with_tile_edits(true);
+        .with_tile_edits();
         assert_eq!(
             ids(&menu.root),
             ["play_deck", "write_token", "edit_tile", "manage_deck"]
@@ -925,7 +944,7 @@ mod tests {
             tile: Some(Tile::Resume),
             ..regular()
         })
-        .with_tile_edits(true);
+        .with_tile_edits();
         assert_eq!(
             keys(&menu.root),
             [
@@ -1097,10 +1116,11 @@ mod tests {
             ..SystemInput::default()
         });
         assert_eq!(
-            keys(&pinned.with_tile_edits(false).root),
+            keys(&pinned.with_tile_edits().root),
             [
                 "write_token",
                 "hub_rename:tile",
+                "hub_icon:tile",
                 "hub_move:tile",
                 "hub:remove",
                 "hide:system"
@@ -1116,7 +1136,7 @@ mod tests {
             is_hidden: true,
             ..SystemInput::default()
         })
-        .with_tile_edits(true);
+        .with_tile_edits();
         assert_eq!(
             keys(&menu.root),
             [
@@ -1187,7 +1207,7 @@ mod tests {
     #[test]
     fn a_tile_names_and_draws_itself_ahead_of_its_layout_rows() {
         assert_eq!(
-            keys(&built_in().with_tile_edits(true).root),
+            keys(&built_in().with_tile_edits().root),
             [
                 "hub_rename:tile",
                 "hub_icon:tile",
@@ -1196,16 +1216,17 @@ mod tests {
             ]
         );
         assert_eq!(
-            keys(&category(true).with_tile_edits(false).root),
+            keys(&category(true).with_tile_edits().root),
             [
                 "hub_rename:tile",
+                "hub_icon:tile",
                 "hub_move:tile",
                 "hub:remove",
                 "manage_category"
             ]
         );
         assert_eq!(
-            keys(&shortcut(true, false).with_tile_edits(true).root),
+            keys(&shortcut(true, false).with_tile_edits().root),
             [
                 "write_token",
                 "hub_rename:tile",
@@ -1219,7 +1240,7 @@ mod tests {
             tile: Some(Tile::Pinned),
             ..regular()
         })
-        .with_tile_edits(true);
+        .with_tile_edits();
         assert!(!ids(&pinned.root).contains(&"hub_rename"));
         assert!(!ids(&pinned.manage).contains(&"hub_rename"));
         assert_eq!(
@@ -1228,14 +1249,14 @@ mod tests {
         );
         // A menu with no layout rows gains nothing.
         assert_eq!(
-            folder(Folder::Directory, false, false, false).with_tile_edits(true),
+            folder(Folder::Directory, false, false, false).with_tile_edits(),
             folder(Folder::Directory, false, false, false)
         );
     }
 
     #[test]
     fn rows_that_open_a_surface_say_which() {
-        assert_eq!(Menu::opens("scrape_system"), Some(Opens::Setup));
+        assert_eq!(Menu::opens("scrape_system"), Some(Opens::Picker));
         assert_eq!(Menu::opens("change_launcher"), Some(Opens::Picker));
         assert_eq!(Menu::opens("artwork"), Some(Opens::Picker));
         assert_eq!(Menu::opens("qr_code"), Some(Opens::QrCode));
@@ -1278,5 +1299,34 @@ mod tests {
             };
             assert_eq!(menu.page_for(page.menu_id()), Some(page));
         }
+    }
+    #[test]
+    fn a_locked_menu_keeps_only_what_a_locked_device_allows() {
+        use crate::kiosk::{Kiosk, Lock};
+        let locked = Kiosk {
+            lock: Lock::Locked,
+            ..Kiosk::default()
+        };
+        let menu = game(&GameInput {
+            flags: Some(Flags::default()),
+            details_unknown: false,
+            can_add_to_deck: true,
+            has_payload: true,
+            has_nfc: true,
+            has_launchers: true,
+            has_system: true,
+            pinnable: true,
+            hideable: true,
+            tile: Some(Tile::Pinned),
+            ..GameInput::default()
+        })
+        .with_tile_edits();
+        let open = menu.clone().locked(Kiosk::default());
+        assert_eq!(open, menu);
+        let shut = menu.locked(locked);
+        assert_eq!(shut.strip, None);
+        assert_eq!(ids(&shut.root), ["more_info"]);
+        assert!(shut.write.is_empty() && shut.manage.is_empty() && shut.tile.is_empty());
+        assert!(built_in().with_tile_edits().locked(locked).is_empty());
     }
 }

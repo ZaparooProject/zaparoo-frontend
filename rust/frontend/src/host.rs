@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use slint::ComponentHandle;
+pub use zaparoo_app::device_setup::Folder as HostFolder;
 pub use zaparoo_app::folder_picker::State as FolderPickerState;
 pub use zaparoo_app::image_picker::State as ImagePickerState;
 pub use zaparoo_app::launcher_scan::State as LauncherScanState;
@@ -188,6 +189,10 @@ impl Input {
         let ctx = self.ctx.clone();
         self.app.upgrade_in_event_loop(move |app| {
             ctx.playtime_access.set_granted(granted);
+            if granted {
+                crate::device_setup::remember_playtime(&ctx, true);
+            }
+            crate::device_setup::take_stock(&ctx, &app, false);
             crate::settings::refresh(&ctx, &app);
         })
     }
@@ -248,9 +253,61 @@ impl Input {
     ) -> Result<(), slint::EventLoopError> {
         let ctx = self.ctx.clone();
         self.app.upgrade_in_event_loop(move |app| {
-            if ctx.folders.update(revision, state, saved) {
-                crate::settings::refresh(&ctx, &app);
-            }
+            let Some(reported) = ctx.folders.update(revision, state, saved) else {
+                return;
+            };
+            crate::device_setup::folder_reported(&ctx, &app, reported);
+            crate::device_setup::take_stock(&ctx, &app, false);
+            crate::settings::refresh(&ctx, &app);
+        })
+    }
+
+    /// The folders the user gave the host, by name, and whether each can be
+    /// opened right now. After a change, sent before the
+    /// `folder_picker_status` that reports it. `id` is any number the host can find the folder by
+    /// again; neither a path nor a platform handle crosses here.
+    pub fn folder_list(&self, folders: Vec<HostFolder>) -> Result<(), slint::EventLoopError> {
+        let ctx = self.ctx.clone();
+        self.app.upgrade_in_event_loop(move |app| {
+            ctx.folders.set_folders(folders);
+            crate::device_setup::take_stock(&ctx, &app, false);
+            crate::settings::refresh(&ctx, &app);
+            crate::router::refresh_startup_notices(&ctx, &app);
+        })
+    }
+
+    /// Offer to give a folder back. The callback gets the `id` from
+    /// `folder_list` and answers whether the folder is gone; the host then
+    /// sends the new list.
+    pub fn configure_folder_removal(
+        &self,
+        remove: Arc<dyn Fn(u32) -> bool + Send + Sync>,
+    ) -> Result<(), slint::EventLoopError> {
+        let ctx = self.ctx.clone();
+        self.app.upgrade_in_event_loop(move |app| {
+            ctx.folders.configure_remove(remove);
+            crate::settings::refresh(&ctx, &app);
+        })
+    }
+
+    /// Offer to make the host the device's home app. The platform asks the
+    /// user; `home_screen_status` reports what holds afterwards.
+    pub fn configure_home_screen(
+        &self,
+        request: Arc<dyn Fn() -> bool + Send + Sync>,
+    ) -> Result<(), slint::EventLoopError> {
+        let ctx = self.ctx.clone();
+        self.app.upgrade_in_event_loop(move |app| {
+            ctx.home_screen.configure(request);
+            crate::settings::refresh(&ctx, &app);
+        })
+    }
+
+    pub fn home_screen_status(&self, held: bool) -> Result<(), slint::EventLoopError> {
+        let ctx = self.ctx.clone();
+        self.app.upgrade_in_event_loop(move |app| {
+            ctx.home_screen.set_held(held);
+            crate::settings::refresh(&ctx, &app);
         })
     }
 
@@ -331,6 +388,15 @@ impl Input {
             } else {
                 crate::input::gamepad_released(&ctx, &app, &key);
             }
+        })
+    }
+
+    /// The host's own status bar is shown over the top of the window (an
+    /// edge swipe revealing a hidden system bar, say). The header fades out
+    /// of its way while it is shown, and returns when it hides.
+    pub fn system_bar_shown(&self, shown: bool) -> Result<(), slint::EventLoopError> {
+        self.app.upgrade_in_event_loop(move |app| {
+            app.global::<crate::Shell>().set_system_bar_shown(shown);
         })
     }
 
@@ -509,3 +575,7 @@ mod tests {
         assert!(!take_trimmed(), "nothing was dropped without a cache");
     }
 }
+
+#[cfg(test)]
+#[path = "host_folder_tests.rs"]
+mod folder_tests;

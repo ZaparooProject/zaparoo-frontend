@@ -36,7 +36,11 @@ pub fn blank_read(params: &serde_json::Value) -> Option<String> {
 /// owns the screen, and an open modal keeps it: the header line still says
 /// the token is blank.
 pub fn offer(ctx: &Ctx, app: &App, reader_id: String) {
-    if *ctx.dormant.borrow() || crate::steam_host::hosting() {
+    // A locked device writes no cards.
+    if *ctx.dormant.borrow()
+        || crate::steam_host::hosting()
+        || !crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::TokenWrite)
+    {
         return;
     }
     // The token is a press: it wakes a screensaver like one.

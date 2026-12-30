@@ -114,8 +114,8 @@ pub(crate) fn retry(ctx: &Ctx, app: &App, payload: &str) {
 }
 
 /// Have Core re-check installed launchers, then replace the local snapshot.
-/// Runs when a host launcher scan reports a result.
-#[cfg(feature = "hosted")]
+/// Runs when a host launcher scan reports a result, and when the setup
+/// page opens.
 pub(crate) fn refresh(ctx: &Ctx, app: &App) {
     let client = ctx.store.client();
     let ctx2 = ctx.clone();
@@ -129,6 +129,7 @@ pub(crate) fn refresh(ctx: &Ctx, app: &App) {
         };
         let _ = weak.upgrade_in_event_loop(move |app| {
             lock(&ctx2.shared).launchers = result.launchers;
+            crate::device_setup::take_stock(&ctx2, &app, false);
             crate::settings::refresh(&ctx2, &app);
         });
     });

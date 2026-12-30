@@ -9,6 +9,7 @@
 pub mod catalog;
 pub mod decks;
 pub mod launchers;
+pub mod list_groups;
 pub mod media_browse;
 pub mod media_history;
 pub mod media_history_top;
@@ -20,4 +21,5 @@ pub mod readers_write;
 mod retained;
 pub mod run;
 pub mod system_launcher_default;
+pub mod systems_tagged;
 pub mod systems_user_list;

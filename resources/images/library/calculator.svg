@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="lucide lucide-calculator" width="72" height="72" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" version="1.1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <rect width="16" height="20" x="4" y="2" rx="2" stroke="#fff"/>
+ <line x1="8" x2="16" y1="6" y2="6" stroke="#fff"/>
+ <line x1="16" x2="16" y1="14" y2="18" stroke="#fff"/>
+ <path d="M16 10h.01" stroke="#fff"/>
+ <path d="M12 10h.01" stroke="#fff"/>
+ <path d="M8 10h.01" stroke="#fff"/>
+ <path d="M12 14h.01" stroke="#fff"/>
+ <path d="M8 14h.01" stroke="#fff"/>
+ <path d="M12 18h.01" stroke="#fff"/>
+ <path d="M8 18h.01" stroke="#fff"/>
+</svg>

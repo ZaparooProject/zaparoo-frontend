@@ -20,6 +20,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 use tokio::runtime::Handle;
 use zaparoo_app::action_error;
+use zaparoo_app::list_groups::ListGrouping;
 use zaparoo_app::options_menu::Menu as OptionsMenu;
 use zaparoo_app::user_flags::{Flag, Flags};
 use zaparoo_core::endpoints::run::RunMutation;
@@ -58,6 +59,8 @@ pub struct Shared {
     pub favorites_sort: String,
     /// Full sorted systems list from the catalog.
     pub systems: Vec<SystemInfo>,
+    /// The TATE vertical filter's per-system counts.
+    pub tate: crate::tate::TateState,
     /// `MiSTer`'s `names.txt`, read once when Use names.txt is first on;
     /// `None` until then, empty when the file is missing or unreadable.
     pub mister_names: Option<std::collections::HashMap<String, String>>,
@@ -70,6 +73,8 @@ pub struct Shared {
     pub core_ui: crate::core_ui::Model,
     /// The media-job setup panel's form state.
     pub setup: crate::media_setup::SetupModel,
+    pub covers: crate::cover_sources::Model,
+    pub first_start: crate::first_start::Model,
     /// The log uploader's own panel state.
     pub log_upload: crate::log_upload::LogUploadModel,
     /// The "Pair a device" panel: its phase, the PIN on screen and what
@@ -316,6 +321,8 @@ pub enum ListContext {
         system: String,
         relative: String,
     },
+    /// The covers panel, on one of its pages.
+    Covers(crate::cover_sources::Page),
 }
 
 #[derive(Debug, Clone)]
@@ -324,6 +331,8 @@ pub struct Ctx {
     pub images: crate::image_picker::Model,
     pub launcher_scan: crate::launcher_scan::Model,
     pub playtime_access: crate::playtime_access::Model,
+    pub home_screen: crate::home_screen::Model,
+    pub device_setup: crate::device_setup::Model,
     pub open_url: crate::open_url::Model,
     pub store: Arc<Store>,
     pub handle: Handle,
@@ -371,12 +380,15 @@ impl Shared {
             hidden_system_ids,
             show_hidden,
             systems: Vec::new(),
+            tate: crate::tate::TateState::default(),
             mister_names: None,
             systems_model: crate::systems::SystemsModel::new(),
             games: crate::games::GamesModel::new(),
             game_info: crate::game_info::GameInfoModel::default(),
             core_ui: crate::core_ui::Model::default(),
             setup: crate::media_setup::SetupModel::new(),
+            covers: crate::cover_sources::Model::default(),
+            first_start: crate::first_start::Model::default(),
             log_upload: crate::log_upload::LogUploadModel::new(),
             pairing: zaparoo_app::pairing::Session::default(),
             online: crate::online::Model::default(),
@@ -516,10 +528,11 @@ fn save_hidden_prefs(ctx: &Ctx, app: &App, categories: &[String], system_ids: &[
 // ---------- Startup decision dialogs ----------
 
 /// Dev builds and unparseable versions fail open: only a parsed semver
-/// below the floor triggers the warning. 2.24.0 is the first Core that
-/// browses its own image folders for a deck's cover (`files.browse`,
-/// `files.image` and the `browse` cover).
-const MIN_CORE_VERSION: &str = "2.24.0";
+/// below the floor triggers the warning. 2.26.0 is the first Core that
+/// counts a list's tags (`media.tags` scoped by `tags`, with `types`,
+/// `rollup` and `untagged`) and finds games missing a tag type
+/// (`untagged` on `media.search`), which Group by needs.
+const MIN_CORE_VERSION: &str = "2.26.0";
 
 pub(crate) fn version_supported(raw: &str) -> bool {
     let v = raw.trim();
@@ -572,11 +585,11 @@ mod version_gate_tests {
 
     #[test]
     fn semver_floor_enforced() {
-        assert!(version_supported("2.24.0"));
-        assert!(version_supported("2.24.0-beta.1"));
+        assert!(version_supported("2.26.0"));
+        assert!(version_supported("2.26.0-beta.1"));
         assert!(version_supported("3.0.1"));
-        assert!(!version_supported("2.23.1"));
-        assert!(!version_supported("2.23.0-beta.1"));
+        assert!(!version_supported("2.25.0"));
+        assert!(!version_supported("2.25.0-beta.1"));
         assert!(!version_supported("1.0.0"));
     }
 }
@@ -628,6 +641,44 @@ pub(crate) fn open_quit_confirm(app: &App) {
         "",
         "",
         &[DialogButton::No, DialogButton::Yes],
+        0,
+    );
+}
+
+/// A start with no games: the prompt to index, or, on a host that has folders
+/// to give and gave none, the page that sets the device up.
+pub(crate) fn open_first_run(ctx: &Ctx, app: &App) {
+    // Which of the two waits on the host's own answer.
+    if ctx.folders.available() && !ctx.folders.known() {
+        return;
+    }
+    // A start restored onto the page is already where it should be, and
+    // folders with a scan owed are indexed without asking.
+    if crate::device_setup::on_screen(app)
+        || (crate::device_setup::scan_owed(ctx) && !ctx.folders.known_empty())
+    {
+        lock(&ctx.shared).first_run_shown = true;
+        return;
+    }
+    if crate::device_setup::opens_first(ctx) {
+        // Never under a menu; closing one asks again.
+        if crate::input::modal_open(app) {
+            crate::device_setup::ask_again(ctx, app);
+            return;
+        }
+        if app.global::<crate::Shell>().get_active_screen() == crate::Screen::Hub {
+            lock(&ctx.shared).first_run_shown = true;
+            crate::first_start::open(ctx, app);
+        }
+        return;
+    }
+    lock(&ctx.shared).first_run_shown = true;
+    open_dialog(
+        app,
+        DialogKind::FirstRun,
+        "",
+        "",
+        &[DialogButton::StartMediaUpdate],
         0,
     );
 }
@@ -702,19 +753,21 @@ pub fn maybe_open_startup_notices(ctx: &Ctx, app: &App) {
     // setup gate, including after MiSTer's wrapper relaunches the frontend.
     let media = media_state(ctx);
     let busy = media.indexing || media.optimizing || media.scraping;
-    if busy {
+    if busy && !crate::device_setup::may_open_first(ctx) {
         lock(&ctx.shared).first_run_shown = true;
     }
-    if zaparoo_app::media_setup::needs_first_run(indexed, first_run_shown, media.seeded, busy) {
-        lock(&ctx.shared).first_run_shown = true;
-        open_dialog(
-            app,
-            DialogKind::FirstRun,
-            "",
-            "",
-            &[DialogButton::StartMediaUpdate],
-            0,
-        );
+    // Installed apps are indexed without a folder and leave a device with
+    // none just as much in need of setting up.
+    let indexed = if crate::device_setup::opens_first(ctx) {
+        0
+    } else {
+        indexed
+    };
+    // A locked device cannot index: the setup waits for an unlocked start.
+    if zaparoo_app::media_setup::needs_first_run(indexed, first_run_shown, media.seeded, busy)
+        && crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Index)
+    {
+        open_first_run(ctx, app);
     }
 }
 
@@ -831,7 +884,11 @@ fn dialog_accept(ctx: &Ctx, app: &App, kind: DialogKind, focus: usize) {
         DialogKind::FirstRun => {
             close_dialog(app);
             let media = media_state(ctx);
-            if !media.indexing && !media.optimizing && !media.scraping {
+            if !media.indexing
+                && !media.optimizing
+                && !media.scraping
+                && crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Index)
+            {
                 start_index(ctx, app, None);
             }
         }
@@ -891,6 +948,19 @@ fn dialog_accept(ctx: &Ctx, app: &App, kind: DialogKind, focus: usize) {
         DialogKind::ForgetController => {
             close_dialog(app);
             crate::controllers::forget_answered(ctx, app, confirmed);
+        }
+        DialogKind::SetupFolder
+        | DialogKind::SetupPlaytime
+        | DialogKind::SetupManageFolder
+        | DialogKind::SetupGetApp
+        | DialogKind::SetupAddCore => {
+            let button = app
+                .global::<crate::Overlays>()
+                .get_dialog_buttons()
+                .row_data(focus)
+                .unwrap_or(DialogButton::Cancel);
+            close_dialog(app);
+            crate::device_setup::answered(ctx, app, kind, button);
         }
         DialogKind::RevokeDevice | DialogKind::DeleteProfile | DialogKind::DeleteMapping => {
             close_dialog(app);
@@ -956,9 +1026,12 @@ fn dialog_cancel(ctx: &Ctx, app: &App, kind: DialogKind) {
 pub fn refresh_startup_notices(ctx: &Ctx, app: &App) {
     let media = media_state(ctx);
     let busy = media.indexing || media.optimizing || media.scraping;
+    // A run says the prompt to index is not needed. It does not give a
+    // device without a folder one.
+    let running = busy && !crate::device_setup::may_open_first(ctx);
     let indexed = {
         let mut shared = lock(&ctx.shared);
-        if busy {
+        if running {
             shared.first_run_shown = true;
         }
         zaparoo_core::systems_catalog::indexed_count(&shared.systems)
@@ -970,11 +1043,23 @@ pub fn refresh_startup_notices(ctx: &Ctx, app: &App) {
     maybe_open_startup_notices(ctx, app);
 }
 
+/// The device locked under the setup prompt, which Cancel never closes:
+/// it goes, and comes back on a start the lock lets index.
+pub(crate) fn retire_first_run(ctx: &Ctx, app: &App) {
+    let overlays = app.global::<crate::Overlays>();
+    if overlays.get_dialog_open() && overlays.get_dialog_kind() == DialogKind::FirstRun {
+        lock(&ctx.shared).first_run_shown = false;
+        close_dialog(app);
+        dialog_surface_freed(ctx, app);
+    }
+}
+
 /// A host showing this window again counts as activity even without a key press.
 /// Disarm a saver that may have started while the app was in the background.
 #[cfg(any(feature = "hosted", all(test, feature = "mister")))]
 pub(crate) fn on_app_activated(ctx: &Ctx, app: &App) {
     crate::screensaver::disarm(app);
+    crate::device_setup::activated(ctx, app);
     reset_idle(ctx, app);
     #[cfg(feature = "hosted")]
     if crate::host::take_trimmed() {
@@ -1249,7 +1334,11 @@ pub(crate) fn go_home(ctx: &Ctx, app: &App) {
         crate::navigation::cancel(ctx, app);
     }
     crate::games::flush_persist(ctx);
-    lock(&ctx.shared).persist.active_screen = crate::Screen::Hub.token().to_string();
+    {
+        let mut shared = lock(&ctx.shared);
+        shared.persist.active_screen = crate::Screen::Hub.token().to_string();
+        shared.first_start.away = false;
+    }
     save_persist(&ctx.shared);
     return_to_hub(ctx, app);
 }
@@ -1488,6 +1577,8 @@ fn dispatch_with_focus(ctx: &Ctx, app: &App, action: &str) {
             | crate::Screen::Decks
             | crate::Screen::TopPlayed
             | crate::Screen::Recommended
+            | crate::Screen::ListGroups
+            | crate::Screen::TopPlayedGroups
             | crate::Screen::Games
             | crate::Screen::Favorites
             | crate::Screen::Recents
@@ -1527,7 +1618,9 @@ fn list_layout_active(app: &App) -> bool {
         | crate::Screen::Deck
         | crate::Screen::Decks
         | crate::Screen::TopPlayed
-        | crate::Screen::Recommended => shell.get_browse_list_layout(),
+        | crate::Screen::Recommended
+        | crate::Screen::ListGroups
+        | crate::Screen::TopPlayedGroups => shell.get_browse_list_layout(),
         _ => false,
     }
 }
@@ -1544,6 +1637,27 @@ fn dispatch_action(ctx: &Ctx, app: &App, action: &str) {
         return;
     }
     reset_idle(ctx, app);
+    route_action(ctx, app, action);
+}
+
+/// Close whatever is over the screen, one Back at a time, as a press
+/// would: the kiosk lock just closed what they lead to. Core's own
+/// questions stay for their answer, and the screensaver stays up.
+pub(crate) fn dismiss_overlays(ctx: &Ctx, app: &App) {
+    // Bounded: a surface that ignores Back must not spin the loop.
+    for _ in 0..16 {
+        if !crate::input::back_owned(app)
+            || crate::core_ui::owns_input(app)
+            || crate::core_ui::asking(app)
+        {
+            return;
+        }
+        route_action(ctx, app, actions::CANCEL);
+    }
+}
+
+/// An action past the screensaver, to the surface that owns it.
+fn route_action(ctx: &Ctx, app: &App, action: &str) {
     // CRT calibration owns the full physical framebuffer and routes
     // arrows directly to live DDR trims above every regular modal.
     if app.global::<crate::Overlays>().get_crt_calibration_open() {
@@ -1563,9 +1677,9 @@ fn dispatch_action(ctx: &Ctx, app: &App, action: &str) {
         crate::core_ui::handle_action(ctx, app, action);
         return;
     }
-    // Cold-launch curtain swallows input except Cancel, which still
-    // quits from the (hidden) hub root so a frontend that can't reach
-    // Core is never a trap on desktop.
+    // Cold-launch curtain swallows input except Cancel. Before the
+    // catalog is in, Cancel reaches the hidden Hub, where it does
+    // nothing; only the Quit confirm leaves the frontend.
     if app.global::<crate::Shell>().get_boot_curtain() {
         if action != actions::CANCEL {
             return;
@@ -1692,7 +1806,9 @@ fn screen_action(ctx: &Ctx, app: &App, action: &str) {
         | crate::Screen::Deck
         | crate::Screen::Decks
         | crate::Screen::TopPlayed
-        | crate::Screen::Recommended => {
+        | crate::Screen::Recommended
+        | crate::Screen::ListGroups
+        | crate::Screen::TopPlayedGroups => {
             crate::games::handle_action(ctx, app, action);
         }
         crate::Screen::Search => crate::search::handle_action(ctx, app, action),
@@ -1704,6 +1820,7 @@ fn screen_action(ctx: &Ctx, app: &App, action: &str) {
         crate::Screen::About => about_action(ctx, app, action),
         crate::Screen::Credits => crate::credits::handle_action(ctx, app, action),
         crate::Screen::GamePicker => crate::game_picker::handle_action(ctx, app, action),
+        crate::Screen::FirstStart => crate::first_start::handle_action(ctx, app, action),
         crate::Screen::ProfilePicker => crate::profile_picker::handle_action(ctx, app, action),
         crate::Screen::Update => crate::update::handle_action(ctx, app, action),
         crate::Screen::None => {}
@@ -1729,6 +1846,9 @@ pub(crate) fn media_state(ctx: &Ctx) -> zaparoo_core::store::MediaStatusState {
 /// About screen: enter from Settings, Back returns there. The screen
 /// token persists so a kill on the About page restores to it.
 pub fn enter_about(ctx: &Ctx, app: &App, entry: EntryMode) {
+    if !crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::About) {
+        return;
+    }
     let position = {
         let mut shared = lock(&ctx.shared);
         shared.persist.active_screen = "about".to_string();
@@ -1941,10 +2061,10 @@ fn crt_calibration_action(ctx: &Ctx, app: &App, action: &str) {
     crate::set_live_crt_offsets(h, v);
 }
 
-/// The metadata setup panel opened on a scope a menu picked: the same
-/// panel Settings opens, with the Systems row preset and still editable.
-pub(crate) fn open_scrape_setup(ctx: &Ctx, app: &App, scope: zaparoo_app::media_setup::Scope) {
-    crate::media_setup::open(ctx, app, zaparoo_app::media_setup::Kind::Scrape, scope);
+/// The covers panel opened on a scope a menu picked. The form behind its
+/// last row keeps the scope, still editable.
+pub(crate) fn open_covers(ctx: &Ctx, app: &App, scope: zaparoo_app::media_setup::Scope) {
+    crate::cover_sources::open(ctx, app, scope);
 }
 
 /// Shared Ready-side fill for the games-style grid: store the rows,
@@ -2071,6 +2191,9 @@ fn list_roles(app: &App) -> Vec<zaparoo_app::form_list::Role> {
 
 /// A Menu list pick, by the list it was made on.
 fn list_accept(ctx: &Ctx, app: &App, context: ListContext, id: &str) {
+    if !zaparoo_app::kiosk::allows_row(crate::kiosk::now(&lock(&ctx.shared)), id) {
+        return;
+    }
     match context {
         ListContext::ViewMenu => match id {
             "jump_letter" => open_go_to(ctx, app),
@@ -2123,6 +2246,7 @@ fn list_accept(ctx: &Ctx, app: &App, context: ListContext, id: &str) {
         ListContext::Artwork { system, relative } => {
             crate::artwork::picked(ctx, app, &system, &relative, id);
         }
+        ListContext::Covers(_) => crate::cover_sources::accept(ctx, app, id),
         ListContext::MusicMenu
         | ListContext::MusicMore
         | ListContext::MusicVolume
@@ -2200,6 +2324,7 @@ fn list_action(ctx: &Ctx, app: &App, action: &str) {
                     | ListContext::FilterCategories
                     | ListContext::FilterValues(_) => true,
                     ListContext::ViewMenu => id == "filter",
+                    ListContext::Covers(_) => crate::cover_sources::turns_page(&id),
                     ListContext::MusicMenu | ListContext::MusicMore => {
                         crate::music::menu_stays_open(&id)
                     }
@@ -2229,6 +2354,10 @@ fn list_action(ctx: &Ctx, app: &App, action: &str) {
                 ListContext::FilterCategories | ListContext::FilterValues(_)
             ) {
                 crate::browse_filter::back(ctx, app, &context, action == actions::PAGE_MENU);
+            } else if matches!(context, ListContext::Covers(page)
+                if action == actions::CANCEL && crate::cover_sources::back(ctx, app, page))
+            {
+                // The panel turned back a page.
             } else {
                 app.global::<crate::Overlays>().set_list_open(false);
                 if action == actions::CANCEL {
@@ -2259,7 +2388,7 @@ pub(crate) fn fetch_letter_index(ctx: &Ctx, app: &App) {
             guard.games.system_id.clone(),
             guard.letter_seq,
             crate::games::include_hidden(&guard),
-            crate::browse_filter::active_tags(&guard),
+            crate::games::browse_tags(&guard),
         )
     };
     app.global::<crate::Overlays>()
@@ -2660,7 +2789,7 @@ pub(crate) fn index_category(ctx: &Ctx, app: &App, category: &str) {
 
 pub(crate) fn scrape_category(ctx: &Ctx, app: &App, category: &str) {
     if !indexable_system_ids(ctx, category).is_empty() {
-        open_scrape_setup(
+        open_covers(
             ctx,
             app,
             zaparoo_app::media_setup::Scope::Category(category.to_string()),
@@ -2712,12 +2841,18 @@ pub(crate) fn present_list(
     app: &App,
     context: ListContext,
     title: &str,
-    entries: Vec<crate::MenuEntry>,
+    mut entries: Vec<crate::MenuEntry>,
 ) {
-    lock(&ctx.shared).list_context = context;
+    {
+        let mut shared = lock(&ctx.shared);
+        shared.list_context = context;
+        // Every menu list drops the rows the lock hides.
+        crate::kiosk::retain(crate::kiosk::now(&shared), &mut entries);
+    }
     let overlays = app.global::<crate::Overlays>();
     overlays.set_list_setting_id(SharedString::default());
     overlays.set_list_title(SharedString::from(title));
+    overlays.set_list_arg(SharedString::default());
     overlays.set_list_form(false);
     overlays.set_list_entries(ModelRc::new(VecModel::from(entries)));
     overlays.set_list_index(0);
@@ -2801,13 +2936,24 @@ pub(crate) fn open_favorites_page_menu(ctx: &Ctx, app: &App) {
             crate::page_bar::favorites_grouping_label(&shared),
         )
     };
-    let entries = vec![
+    let (random, searchable) = {
+        let shared = lock(&ctx.shared);
+        (
+            random_list_text(&shared).is_some(),
+            crate::search::group_searchable(&shared),
+        )
+    };
+    let mut entries = vec![
         menu_row_keyed("favorites_sort", "favorites_sort", sort),
         menu_row_keyed("favorites_grouping", "favorites_grouping", grouping),
-        menu_row("launch_random_favorite"),
-        menu_row("search_here"),
-        menu_row("back_to_hub"),
     ];
+    if random {
+        entries.push(menu_row("launch_random_favorite"));
+    }
+    if searchable {
+        entries.push(menu_row("search_here"));
+    }
+    entries.push(menu_row("back_to_hub"));
     present_list(
         ctx,
         app,
@@ -2860,19 +3006,10 @@ pub(crate) fn favorites_page_menu_accept(ctx: &Ctx, app: &App, id: &str) {
         "favorites_sort" => open_favorites_sort_menu(ctx, app),
         "favorites_grouping" => open_favorites_grouping_menu(ctx, app),
         "launch_random_favorite" => {
-            let (list, scope) = {
-                let shared = lock(&ctx.shared);
-                (
-                    crate::user_lists::active(&shared),
-                    shared.games.list_system.clone(),
-                )
-            };
-            launch(
-                ctx,
-                app,
-                zaparoo_app::user_lists::random_launch_text(list, &scope),
-                "",
-            );
+            let text = random_list_text(&lock(&ctx.shared));
+            if let Some(text) = text {
+                launch(ctx, app, text, "");
+            }
         }
         "search_here" => crate::search::enter_scoped(ctx, app),
         "back_to_hub" => go_home(ctx, app),
@@ -2880,14 +3017,47 @@ pub(crate) fn favorites_page_menu_accept(ctx: &Ctx, app: &App, id: &str) {
     }
 }
 
+/// The `ZapScript` that launches a random game from the list on screen:
+/// from the system or group it is scoped to, or from all of it. `None`
+/// for a group `ZapScript` cannot name (Unknown, or a value with a comma).
+pub(crate) fn random_list_text(shared: &Shared) -> Option<String> {
+    let list = crate::user_lists::active(shared);
+    match &shared.games.list_group {
+        Some(group) => zaparoo_app::list_groups::random_launch_text(list.tag(), group),
+        None => Some(zaparoo_app::user_lists::random_launch_text(
+            list,
+            &shared.games.list_system,
+        )),
+    }
+}
+
 /// A built-in list from the Hub or a restore: the systems that hold its
-/// games when it is grouped by system, otherwise the list itself.
+/// games when it is grouped by system, otherwise the list itself (its
+/// groups, when it is grouped by a tag).
 pub(crate) fn enter_list(ctx: &Ctx, app: &App, list: Flag, entry: EntryMode) {
-    if crate::user_lists::grouped(&lock(&ctx.shared), list) {
+    if crate::user_lists::grouping(&lock(&ctx.shared), list) == ListGrouping::System {
         crate::systems::enter_list(ctx, app, list, entry);
     } else {
         crate::games::enter_list(ctx, app, list, entry);
     }
+}
+
+/// A Group by page's rows, the current choice marked and focused.
+fn present_grouping(ctx: &Ctx, app: &App, context: ListContext, current: ListGrouping) {
+    let index = ListGrouping::ALL
+        .iter()
+        .position(|grouping| *grouping == current)
+        .unwrap_or(0);
+    let entries = mark_chosen(
+        ListGrouping::ALL
+            .iter()
+            .map(|grouping| menu_row_keyed(grouping.token(), grouping.label_key(), ""))
+            .collect(),
+        index,
+    );
+    present_list(ctx, app, context, "title:group_by", entries);
+    app.global::<crate::Overlays>()
+        .set_list_index(i32::try_from(index).unwrap_or(0));
 }
 
 /// Top played's Menu list (where the chip row is not on screen): its
@@ -2910,103 +3080,83 @@ pub(crate) fn open_top_played_page_menu(ctx: &Ctx, app: &App) {
 
 /// Top played's grouping page.
 pub(crate) fn open_top_played_grouping_menu(ctx: &Ctx, app: &App) {
-    let grouped = zaparoo_app::top_played::grouped(&lock(&ctx.shared).persist.top_played.grouping);
-    let entries = mark_chosen(
-        vec![
-            menu_row_keyed("none", "group:none", ""),
-            menu_row_keyed("system", "group:system", ""),
-        ],
-        usize::from(grouped),
-    );
-    present_list(
-        ctx,
-        app,
-        ListContext::TopPlayedGrouping,
-        "title:group_by",
-        entries,
-    );
-    app.global::<crate::Overlays>()
-        .set_list_index(i32::from(grouped));
+    let current = zaparoo_app::top_played::grouping(&lock(&ctx.shared).persist.top_played.grouping);
+    present_grouping(ctx, app, ListContext::TopPlayedGrouping, current);
 }
 
 /// Switching Top played's grouping re-enters it at the new level.
 fn top_played_grouping_picked(ctx: &Ctx, app: &App, id: &str) {
-    if !matches!(id, "none" | "system") {
+    let Some(grouping) = ListGrouping::ALL
+        .into_iter()
+        .find(|grouping| grouping.token() == id)
+    else {
         return;
-    }
-    let value = if id == "system" {
-        zaparoo_app::user_lists::GROUP_SYSTEM
-    } else {
-        "none"
     };
+    let value = grouping.token();
     let unchanged = {
-        let mut shared = lock(&ctx.shared);
-        let unchanged = shared.persist.top_played.grouping == value;
-        value.clone_into(&mut shared.persist.top_played.grouping);
-        unchanged
+        let shared = lock(&ctx.shared);
+        zaparoo_app::top_played::grouping(&shared.persist.top_played.grouping) == grouping
     };
+    if !unchanged {
+        // Staged before the change, so Cancel puts the old grouping back.
+        crate::navigation::stage(ctx, app);
+        let mut shared = lock(&ctx.shared);
+        let top = &mut shared.persist.top_played;
+        value.clone_into(&mut top.grouping);
+        // A group of another grouping means nothing in this one.
+        top.group.clear();
+        top.groups_list_top = None;
+    }
     // Saved even when unchanged, so picking it again retries a failed
     // write; an identical file is left alone.
     save_list_view(ctx, app, "top_played_grouping", value);
     if unchanged {
         return;
     }
-    if id == "system" {
-        crate::systems::enter_top_played(ctx, app, EntryMode::Restore);
-    } else {
-        crate::games::enter_top_played(ctx, app, EntryMode::Restore);
+    match grouping {
+        ListGrouping::System => crate::systems::enter_top_played(ctx, app, EntryMode::Restore),
+        ListGrouping::None => crate::games::enter_top_played(ctx, app, EntryMode::Restore),
+        _ => crate::games::enter_top_played_groups(ctx, app, EntryMode::Restore),
     }
 }
 
-/// The grouping page, reachable from either of a list's screens.
+/// The grouping page, reachable from any of a list's screens.
 pub(crate) fn open_favorites_grouping_menu(ctx: &Ctx, app: &App) {
-    let grouped = {
+    let current = {
         let shared = lock(&ctx.shared);
-        crate::user_lists::grouped(&shared, crate::user_lists::active(&shared))
+        crate::user_lists::grouping(&shared, crate::user_lists::active(&shared))
     };
-    let entries = mark_chosen(
-        vec![
-            menu_row_keyed("none", "group:none", ""),
-            menu_row_keyed("system", "group:system", ""),
-        ],
-        usize::from(grouped),
-    );
-    present_list(
-        ctx,
-        app,
-        ListContext::FavoritesGrouping,
-        "title:group_by",
-        entries,
-    );
-    app.global::<crate::Overlays>()
-        .set_list_index(i32::from(grouped));
+    present_grouping(ctx, app, ListContext::FavoritesGrouping, current);
 }
 
 /// Switching the grouping re-enters the list at the new level.
 fn favorites_grouping_picked(ctx: &Ctx, app: &App, id: &str) {
-    if !matches!(id, "none" | "system") {
+    let Some(grouping) = ListGrouping::ALL
+        .into_iter()
+        .find(|grouping| grouping.token() == id)
+    else {
+        return;
+    };
+    let (list, unchanged) = {
+        let shared = lock(&ctx.shared);
+        let list = crate::user_lists::active(&shared);
+        (list, crate::user_lists::grouping(&shared, list) == grouping)
+    };
+    if !unchanged {
+        // Staged before the change, so Cancel puts the old grouping back.
+        crate::navigation::stage(ctx, app);
+        crate::user_lists::set_grouping(&mut lock(&ctx.shared), list, grouping);
+    }
+    // Saved even when unchanged, so picking it again retries a failed
+    // write.
+    save_list_grouping(ctx, app, list);
+    if unchanged {
         return;
     }
-    let list = {
-        let mut shared = lock(&ctx.shared);
-        let list = crate::user_lists::active(&shared);
-        if !crate::user_lists::set_grouped(&mut shared, list, id == "system") {
-            drop(shared);
-            // Picking it again retries a failed write.
-            save_stored_view(ctx, app, list);
-            return;
-        }
-        list
-    };
-    if list == Flag::Favorite {
-        crate::settings::save(ctx, app);
-    } else {
-        save_stored_view(ctx, app, list);
-    }
-    if id == "system" {
-        crate::systems::enter_list(ctx, app, list, EntryMode::Restore);
-    } else {
-        crate::games::enter_list(ctx, app, list, EntryMode::Restore);
+    match grouping {
+        ListGrouping::System => crate::systems::enter_list(ctx, app, list, EntryMode::Restore),
+        ListGrouping::None => crate::games::enter_list(ctx, app, list, EntryMode::Restore),
+        _ => crate::games::enter_list_groups(ctx, app, list, EntryMode::Restore),
     }
 }
 
@@ -3066,6 +3216,46 @@ fn favorites_sort_picked(ctx: &Ctx, app: &App, id: &str) {
 /// Write a list's order and grouping to `frontend.toml`, where they
 /// survive a power cycle on `MiSTer` (its state file is in `/tmp`).
 /// Nothing for Favorites, whose keys are saved by their own paths.
+/// Write a list's grouping to the config: Favorites' with the settings,
+/// the other lists' with their view.
+fn save_list_grouping(ctx: &Ctx, app: &App, list: Flag) {
+    if list == Flag::Favorite {
+        crate::settings::save(ctx, app);
+    } else {
+        save_stored_view(ctx, app, list);
+    }
+}
+
+/// After Cancel put the source's state back, write again each list view
+/// the cancelled route had already saved, so the config keeps what the
+/// screen shows.
+pub(crate) fn restore_list_views(ctx: &Ctx, app: &App, discarded: &PersistedState) {
+    let (top, lists) = {
+        let shared = lock(&ctx.shared);
+        let persist = &shared.persist;
+        let top = (persist.top_played.grouping != discarded.top_played.grouping)
+            .then(|| persist.top_played.grouping.clone());
+        let lists: Vec<Flag> = [Flag::Favorite, Flag::Like, Flag::Dislike, Flag::PlayLater]
+            .into_iter()
+            .filter(|&list| {
+                if list == Flag::Favorite {
+                    persist.settings.favorites_grouping != discarded.settings.favorites_grouping
+                } else {
+                    crate::user_lists::stored_view(persist, list)
+                        != crate::user_lists::stored_view(discarded, list)
+                }
+            })
+            .collect();
+        (top, lists)
+    };
+    if let Some(top) = top {
+        save_list_view(ctx, app, "top_played_grouping", &top);
+    }
+    for list in lists {
+        save_list_grouping(ctx, app, list);
+    }
+}
+
 fn save_stored_view(ctx: &Ctx, app: &App, list: Flag) {
     let Some((sort_key, grouping_key)) = crate::user_lists::config_keys(list) else {
         return;
@@ -3143,7 +3333,7 @@ fn show_action_error(app: &App, entry: &action_error::Entry) {
     // `launch_repair`'s own fallback message for this one; its reason and
     // display names ride separately so `DialogLabels` can pick per-reason
     // wording instead of decoding JSON itself.
-    let arg = if error == ErrorKind::LaunchRepair {
+    let arg = if matches!(error, ErrorKind::LaunchRepair | ErrorKind::KioskRefused) {
         let [reason, launcher, plugin, message] =
             RepairContext::decode(&entry.context).unwrap_or_default();
         let overlays = app.global::<crate::Overlays>();
@@ -3200,6 +3390,8 @@ fn present_context_menu(
     target: usize,
     menu: OptionsMenu,
 ) {
+    // A locked device offers no edits: Core would refuse them.
+    let menu = menu.locked(crate::kiosk::now(&lock(&ctx.shared)));
     if menu.is_empty() {
         return;
     }
@@ -3771,6 +3963,10 @@ fn context_action(ctx: &Ctx, app: &App, action: &str) {
 
 fn context_accept(ctx: &Ctx, app: &App, id: &str) {
     use crate::context_page::Page;
+    // A row the lock hides does nothing, should a stale list still hold it.
+    if !zaparoo_app::kiosk::allows_row(crate::kiosk::now(&lock(&ctx.shared)), id) {
+        return;
+    }
     remember_menu_return(ctx, app, id);
     let (owner, showing, opens) = {
         let shared = lock(&ctx.shared);
@@ -3851,7 +4047,12 @@ pub(crate) fn start_index(ctx: &Ctx, app: &App, systems: Option<Vec<String>>) {
     // it answers, this is the only sign the request went anywhere.
     let wait = crate::cue::begin(ctx, app, crate::AppCue::Starting, "", "");
     ctx.handle.spawn(async move {
-        let result = client.media_generate(MediaIndexParams { systems }).await;
+        let result = client
+            .media_generate(MediaIndexParams {
+                systems,
+                queue: true,
+            })
+            .await;
         let _ = weak.upgrade_in_event_loop(move |app| {
             crate::cue::end(&ctx2, &app, wait);
             if let Err(e) = result {
@@ -3902,6 +4103,7 @@ pub(crate) fn launch_first(ctx: &Ctx, app: &App, candidates: Vec<String>, name: 
         candidates
     };
     crate::perf::mark("launch-press", "");
+    crate::kiosk::launch_started(name);
     crate::hub_covers::record_browse_page(ctx);
     // The tile the user pressed stays pressed until Core answers, so the
     // feedback is where the eye already is. The header line is the second,
@@ -3979,9 +4181,16 @@ pub(crate) fn finish_launch(
     name: &str,
 ) {
     crate::press_feedback::release(app, hold);
+    crate::kiosk::launch_ended();
     match outcome {
         LaunchOutcome::Ok => {}
         LaunchOutcome::Failed => report_action_error(ctx, app, "launch", name),
+        // On a locked device Core words a refusal itself.
+        LaunchOutcome::Blocked => {
+            if !crate::kiosk::launch_blocked(ctx, app, Some("blocked"), name) {
+                report_action_error(ctx, app, "launch", name);
+            }
+        }
         LaunchOutcome::Repair(context) => {
             report_action_error(ctx, app, "launch_repair", &context.encode());
         }
@@ -3993,11 +4202,16 @@ pub(crate) fn finish_launch(
 pub(crate) enum LaunchOutcome {
     Ok,
     Failed,
+    /// Core would not run it (`blocked`): the kiosk lock, among others.
+    Blocked,
     Repair(RepairContext),
 }
 
 impl LaunchOutcome {
     fn from_error(e: &zaparoo_core::client::ClientError) -> Self {
+        if e.category.as_deref() == Some("blocked") {
+            return Self::Blocked;
+        }
         if !e.is_launch_repair() {
             return Self::Failed;
         }
@@ -4044,7 +4258,18 @@ impl RepairContext {
         }
     }
 
-    fn encode(&self) -> String {
+    /// A kiosk refusal rides the same four fields: the refusal (`content`
+    /// or `download`), the profile's name, nothing, and the game's name.
+    pub(crate) fn refusal(reason: &str, profile: &str, game: &str) -> Self {
+        Self {
+            reason: reason.to_string(),
+            launcher: profile.to_string(),
+            plugin: String::new(),
+            message: game.to_string(),
+        }
+    }
+
+    pub(crate) fn encode(&self) -> String {
         serde_json::to_string(&[&self.reason, &self.launcher, &self.plugin, &self.message])
             .unwrap_or_default()
     }
@@ -4070,6 +4295,7 @@ mod tests {
             release_date: None,
             manufacturer: None,
             media_count: None,
+            cover_count: None,
             zap_script: String::new(),
         }
     }

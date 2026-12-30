@@ -8,8 +8,8 @@
 // logic; forward orchestration lives in the router.
 
 import { Theme, Backdrop, GlassCard, Sizing, Motion, Layout } from "theme.slint";
-import { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide } from "state_types.slint";
-export { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide }
+import { FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, EmptyReason, KioskLock } from "state_types.slint";
+export { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, EmptyReason, KioskLock }
 import { FastScrollRail, GlyphSource, Brand, Buttons, HelpEntry, Status, HeaderBar, StatusLine, ProgressTrack, WaitCue, TopStatusStrip, FooterIndicator, ActiveLabel, HelpBar, SectionHeader, Divider, CheckBox, ScrollCue, ModalShell, QrPlate, StateCue } from "chrome.slint";
 import { GridCell, MarqueeCaption, PressableSurface, Tile, PagedGridView, PageStrip } from "tiles.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip, FocusCursor } from "focus.slint";
@@ -33,6 +33,8 @@ import { SearchView, SearchInput, SearchPaneRow, SearchScreen } from "search.sli
 export { KeyCell, SearchView, SearchInput, SearchPaneRow }
 import { RenameView, RenameInput, RenameScreen } from "rename.slint";
 export { RenameView, RenameInput }
+import { FirstStartView, FirstStartInput, FirstStartScreen } from "first_start.slint";
+export { FirstStartView, FirstStartInput }
 import { RaLoginView, RaLoginInput, RaLoginScreen } from "ra_login.slint";
 export { RaLoginView, RaLoginInput }
 import { FileBrowserView, FileBrowserInput, FileBrowserScreen } from "file_browser.slint";
@@ -188,6 +190,10 @@ export global Shell {
     // The header shows the clock (the Clock setting is not `Off`). The
     // screensaver's clock styles read `clock-text` either way.
     in-out property <bool> header-clock: true;
+    // The host's own status bar is drawn over the header (a hosted
+    // window's system bar shown by a swipe); the header fades out of its
+    // way. Set only through `host::Input`.
+    in-out property <bool> system-bar-shown: false;
     // Widest reading for the clock format, so its slot never reflows.
     in-out property <string> clock-sample: "23:59";
     // Header HUD status icon keys in display order (NFC / WiFi /
@@ -216,6 +222,11 @@ export global Shell {
     // minutes -1 hides it.
     in-out property <int> playtime-hours: 0;
     in-out property <int> playtime-minutes: -1;
+    // Core's kiosk lock (`crate::kiosk`); while an admin's unlock lasts,
+    // the time it has left (minutes -1 hides the reading).
+    in-out property <KioskLock> kiosk-lock: KioskLock.off;
+    in-out property <int> kiosk-hours: 0;
+    in-out property <int> kiosk-minutes: -1;
     // Cold-launch curtain. `boot-curtain` is true from the first frame
     // until the restored screen is complete, so a start shows the
     // curtain and then that screen, never a parent or a half-filled
@@ -280,7 +291,8 @@ export global PageBar {
         }
         if (Shell.active-screen == Screen.games || Shell.active-screen == Screen.favorites
             || Shell.active-screen == Screen.search-results || Shell.active-screen == Screen.deck
-            || Shell.active-screen == Screen.decks || Shell.active-screen == Screen.top-played) {
+            || Shell.active-screen == Screen.decks || Shell.active-screen == Screen.top-played
+            || Shell.active-screen == Screen.list-groups || Shell.active-screen == Screen.top-played-groups) {
             return self.games-chips.length;
         }
         if (Shell.active-screen == Screen.music) {
@@ -328,6 +340,8 @@ export global HubView {
     // The user's own name for a built-in tile; empty for none.
     in-out property <string> label-custom: "";
     in-out property <DisabledReason> label-reason: DisabledReason.none;
+    // The focused tile's `GridCell.badge`, for the caption to say in words.
+    in-out property <int> label-badge: 0;
     in-out property <bool> label-visible: true;
     in-out property <bool> focused-is-category: false;
     // Focus paints only once the restore or the first input has seated it.
@@ -571,10 +585,13 @@ export global GamesView {
         : (self.mode == GamesMode.deck ? Screen.deck
         : (self.mode == GamesMode.decks ? Screen.decks
         : (self.mode == GamesMode.top-played ? Screen.top-played
-        : (self.mode == GamesMode.recommended ? Screen.recommended : Screen.games))))));
+        : (self.mode == GamesMode.recommended ? Screen.recommended
+        : (self.mode == GamesMode.list-groups ? Screen.list-groups
+        : (self.mode == GamesMode.top-played-groups ? Screen.top-played-groups : Screen.games))))))));
     // Games: the system's display name, or the folder's own name below
-    // the system root; the Deck screen: the deck's name. The flat lists
-    // compose their titles in the view.
+    // the system root; the Deck screen: the deck's name; a list's games
+    // in one group: the group's name. The flat lists compose their titles
+    // in the view.
     in-out property <string> title: "";
     // The Deck screen: an item is picked up by Move.
     in-out property <bool> moving: false;
@@ -586,6 +603,11 @@ export global GamesView {
     in-out property <string> search-category: "";
     in-out property <string> title-head: "";
     in-out property <string> title-tail: "";
+
+    // A list's title, then the group its games are scoped to.
+    public pure function list-title(list: string) -> string {
+        return self.title == "" ? list : @tr("{} · {}", list, self.title);
+    }
 
     // The title as shown. Empty when a search has nothing to name.
     public pure function display-title() -> string {
@@ -614,6 +636,13 @@ export global GamesView {
     in-out property <int> total-files: 0;
     // The active browse filter as one line ("Platformer +1"); empty without one.
     in-out property <string> filter-text: "";
+    // The TATE vertical filter narrows the list; it leads the filter line.
+    in-out property <bool> filter-vertical: false;
+    // How many browse filter values `filter-text` stands for: the "+N"
+    // behind Vertical.
+    in-out property <int> filter-values: 0;
+    // Why a browse list is empty.
+    in-out property <EmptyReason> empty-reason: EmptyReason.none-in-system;
     in-out property <bool> has-more: false;
     // A page fetch the user is waiting on (a wrap, jump or list tail).
     in-out property <bool> focus-ready: false;
@@ -637,7 +666,7 @@ export global GamesView {
     in-out property <bool> has-pages-below: false;
     // The focused item's info line: the grid's footer, the detail pane's
     // fact rows and a text list's focused row all show it.
-    in-out property <InfoLineData> info: { item-count: -1 };
+    in-out property <InfoLineData> info: { item-count: -1, game-count: -1 };
     in-out property <int> activate-pulse: 0;
     in-out property <int> release-pulse: 0;
     // Folder changes reuse the mounted strip horizontally; page changes move vertically.
@@ -741,6 +770,10 @@ export global Overlays {
     in-out property <bool> context-anchor-zoomed: false;
     in-out property <bool> list-open: false;
     in-out property <string> list-title: "";
+    // The name or count the title carries.
+    in-out property <string> list-arg: "";
+    // The same count as a number, for a title with a plural.
+    in-out property <int> list-number;
     in-out property <bool> launcher-saving: false;
     in-out property <bool> launcher-saving-visible: false;
     // Non-empty while the picker is choosing a settings value: its rows
@@ -975,6 +1008,9 @@ component SettingsScreen inherits Rectangle {
         height: Sizing.tier-240 ? Sizing.hub-active-label-height : Sizing.pct-h(7);
         text: (root.index >= 0 && root.index < SettingsView.cells.length)
             ? SettingsLabels.label(SettingsView.cells[root.index].label-key)
+            : "";
+        tags: (root.index >= 0 && root.index < SettingsView.cells.length)
+            ? Labels.badge(SettingsView.cells[root.index].badge)
             : "";
     }
 
@@ -1377,7 +1413,9 @@ component HubScreen inherits Rectangle {
         height: HubView.label-height;
         side-inset: indicator.width + Sizing.hub-grid-side-inset;
         text: Labels.hub-tile(HubView.label-key, HubView.label-name, HubView.label-custom);
-        tags: Labels.hub-reason(HubView.label-reason);
+        tags: HubView.label-reason != DisabledReason.none
+            ? Labels.hub-reason(HubView.label-reason)
+            : Labels.badge(HubView.label-badge);
         visible: !root.gated && HubView.label-visible && !PageBar.focused;
     }
 
@@ -3275,9 +3313,11 @@ component GamesScreen inherits Rectangle {
     property <bool> list-only: Shell.browse-list-only;
     property <bool> tate-list: self.list-layout && Shell.orientation != Orientation.horizontal;
     property <bool> is-games: GamesView.mode == GamesMode.browse;
-    property <string> title: GamesView.mode == GamesMode.favorites ? Labels.list-title(Shell.active-list)
+    property <string> title: GamesView.mode == GamesMode.favorites || GamesView.mode == GamesMode.list-groups
+        ? GamesView.list-title(Labels.list-title(Shell.active-list))
         : GamesView.mode == GamesMode.decks ? @tr("Decks")
-        : GamesView.mode == GamesMode.top-played ? @tr("Top played")
+        : GamesView.mode == GamesMode.top-played || GamesView.mode == GamesMode.top-played-groups
+        ? GamesView.list-title(@tr("Top played"))
         : GamesView.mode == GamesMode.recommended ? @tr("Recommended")
         : (GamesView.mode == GamesMode.deck ? GamesView.title
         : (GamesView.mode == GamesMode.recents ? @tr("Recently played")
@@ -3293,14 +3333,20 @@ component GamesScreen inherits Rectangle {
     property <string> count-text: GamesView.mode == GamesMode.decks
         ? (GamesView.count <= 0 ? ""
             : (Sizing.tier-240 ? Labels.count(GamesView.count) : @tr("{n} deck" | "{n} decks" % GamesView.count)))
+        : GamesView.mode == GamesMode.list-groups || GamesView.mode == GamesMode.top-played-groups
+        ? (GamesView.count <= 0 ? ""
+            : (Sizing.tier-240 ? Labels.count(GamesView.count) : @tr("{n} group" | "{n} groups" % GamesView.count)))
         : (!root.is-games || GamesView.total-files <= 0 ? ""
         : (Sizing.tier-240 ? Labels.count(GamesView.total-files) : @tr("{} games", Labels.count(GamesView.total-files))));
-    // The browse filter's name, then the count where the grid shows one.
-    property <string> filter-and-count: GamesView.filter-text == "" ? root.count-text
-        : (root.count-text == "" ? GamesView.filter-text : @tr("{} · {}", GamesView.filter-text, root.count-text));
+    // The filter line: Vertical first while the TATE filter narrows the
+    // list, then the browse filter.
+    property <string> filter-line: Labels.filter-line(GamesView.filter-vertical, GamesView.filter-values, GamesView.filter-text);
+    // The filter's name, then the count where the grid shows one.
+    property <string> filter-and-count: root.filter-line == "" ? root.count-text
+        : (root.count-text == "" ? root.filter-line : @tr("{} · {}", root.filter-line, root.count-text));
     // The footer's left text, where the strip is hidden and the footer
     // keeps the count.
-    property <string> footer-left-text: root.list-layout ? GamesView.filter-text : root.filter-and-count;
+    property <string> footer-left-text: root.list-layout ? root.filter-line : root.filter-and-count;
 
     TopStatusStrip {
         x: 0;
@@ -3312,7 +3358,7 @@ component GamesScreen inherits Rectangle {
         total-pages: root.list-layout ? GamesView.list-total-pages : GamesView.total-pages;
         page-total-known: GamesView.total-known;
         total-text: root.count-text;
-        filter-text: root.is-games ? GamesView.filter-text : "";
+        filter-text: root.filter-line;
         show-page-counter: root.show-top-page-cue;
         page-indicator-mode: root.show-top-page-cue;
         item-position-mode: root.list-layout;
@@ -3488,7 +3534,11 @@ component GamesScreen inherits Rectangle {
     // which has no title strip, also keeps its count and cue here.
     // A page fetch the user is waiting on replaces the name.
     property <length> label-y: GamesView.label-y;
-    property <length> footer-left-inset: Math.min(Math.ceil(footer-count-measure.preferred-width / 1px) * 1px, root.width * 0.4) + Layout.bottom-status-left-margin;
+    // The left text's slot, then the same margin again as a gap, so the
+    // centered name never runs into it on a narrow (rotated CRT) footer.
+    property <length> footer-left-width: Math.min(Math.ceil(footer-count-measure.preferred-width / 1px) * 1px, root.width * 0.4);
+    property <length> footer-left-inset: root.footer-left-width + Layout.bottom-status-left-margin
+        + (root.footer-left-text == "" ? 0px : Layout.bottom-status-left-margin);
     property <length> footer-right-inset: footer-indicator.width + Layout.bottom-status-right-margin;
 
     footer-count-measure := Text {
@@ -3511,7 +3561,7 @@ component GamesScreen inherits Rectangle {
     if !Layout.top-strip-visible && root.page-cue-in-footer && root.footer-left-text != "": Text {
         x: Layout.bottom-status-left-margin;
         y: Sizing.snap(root.label-y + (GamesView.label-height - self.height) / 2) - Sizing.label-raise;
-        width: root.footer-left-inset - Layout.bottom-status-left-margin;
+        width: root.footer-left-width;
         height: Sizing.font-section;
         vertical-alignment: center;
         overflow: elide;
@@ -3567,17 +3617,21 @@ component GamesScreen inherits Rectangle {
         height: root.list-layout ? Math.max(0px, root.height - root.list-card-y - Layout.overlay-bottom-margin) : GamesView.grid-height;
         cue-center-y: root.height / 2 - self.y;
         state: GamesView.folder-slide ? ContentState.ready : root.state;
-        empty-text: GamesView.mode == GamesMode.favorites ? Labels.list-empty(Shell.active-list)
+        empty-text: GamesView.mode == GamesMode.favorites || GamesView.mode == GamesMode.list-groups
+            ? Labels.list-empty(Shell.active-list)
             : GamesView.mode == GamesMode.deck ? @tr("This deck is empty")
             : GamesView.mode == GamesMode.decks ? @tr("No decks yet")
             : GamesView.mode == GamesMode.recommended ? @tr("Nothing to recommend yet")
-            : (GamesView.mode == GamesMode.recents || GamesView.mode == GamesMode.top-played ? @tr("Nothing played yet")
+            : (GamesView.mode == GamesMode.recents || GamesView.mode == GamesMode.top-played
+                || GamesView.mode == GamesMode.top-played-groups ? @tr("Nothing played yet")
             : (GamesView.mode == GamesMode.search ? @tr("No matches")
-            : (GamesView.filter-text != "" ? @tr("No games match these tags") : @tr("No games in this system"))));
-        loading-text: GamesView.mode == GamesMode.favorites ? Labels.list-loading(Shell.active-list)
+            : Labels.games-empty(GamesView.empty-reason)));
+        loading-text: GamesView.mode == GamesMode.favorites || GamesView.mode == GamesMode.list-groups
+            ? Labels.list-loading(Shell.active-list)
             : GamesView.mode == GamesMode.deck ? @tr("Loading deck…")
             : GamesView.mode == GamesMode.decks ? @tr("Loading decks…")
-            : GamesView.mode == GamesMode.top-played ? @tr("Loading top played…")
+            : GamesView.mode == GamesMode.top-played || GamesView.mode == GamesMode.top-played-groups
+            ? @tr("Loading top played…")
             : GamesView.mode == GamesMode.recommended ? @tr("Loading recommended…")
             : (GamesView.mode == GamesMode.recents ? @tr("Loading recently played…")
             : (GamesView.mode == GamesMode.search ? @tr("Searching…") : @tr("Loading games…")));
@@ -3725,6 +3779,7 @@ component RouteScreen inherits Rectangle {
     if root.screen-token == Screen.credits: CreditsScreen {}
     if root.screen-token == Screen.game-picker: GamePickerScreen {}
     if root.screen-token == Screen.profile-picker: ProfilePickerScreen {}
+    if root.screen-token == Screen.first-start: FirstStartScreen {}
 
     if root.screen-token == Screen.update: UpdateScreen {}
 
@@ -3753,7 +3808,8 @@ component RouteScreen inherits Rectangle {
     if root.screen-token == Screen.games || root.screen-token == Screen.favorites
         || root.screen-token == Screen.recents || root.screen-token == Screen.search-results
         || root.screen-token == Screen.deck || root.screen-token == Screen.decks
-        || root.screen-token == Screen.top-played || root.screen-token == Screen.recommended: GamesScreen {
+        || root.screen-token == Screen.top-played || root.screen-token == Screen.recommended
+        || root.screen-token == Screen.list-groups || root.screen-token == Screen.top-played-groups: GamesScreen {
         gated: root.gated;
     }
 }
@@ -3798,11 +3854,15 @@ export component App inherits Window {
         if (Shell.active-screen == Screen.systems) { return Labels.hub("category:" + SystemsView.category, SystemsView.category); }
         if (Shell.active-screen == Screen.favorite-systems) { return Labels.list-title(Shell.active-list); }
         if (Shell.active-screen == Screen.games) { return GamesView.title; }
-        if (Shell.active-screen == Screen.favorites) { return Labels.list-title(Shell.active-list); }
+        if (Shell.active-screen == Screen.favorites || Shell.active-screen == Screen.list-groups) {
+            return GamesView.list-title(Labels.list-title(Shell.active-list));
+        }
         if (Shell.active-screen == Screen.recents) { return @tr("Recently played"); }
         if (Shell.active-screen == Screen.decks) { return @tr("Decks"); }
         if (Shell.active-screen == Screen.deck) { return GamesView.title; }
-        if (Shell.active-screen == Screen.top-played) { return @tr("Top played"); }
+        if (Shell.active-screen == Screen.top-played || Shell.active-screen == Screen.top-played-groups) {
+            return GamesView.list-title(@tr("Top played"));
+        }
         if (Shell.active-screen == Screen.recommended) { return @tr("Recommended"); }
         if (Shell.active-screen == Screen.top-played-systems) { return @tr("Top played"); }
         if (Shell.active-screen == Screen.search) { return SearchView.title(); }
@@ -3815,7 +3875,7 @@ export component App inherits Window {
                 : RenameView.purpose == RenamePurpose.reader-path ? @tr("File reader")
                 : @tr("Rename tile");
         }
-        if (Shell.active-screen == Screen.ra-login) { return @tr("RetroAchievements"); }
+        if (Shell.active-screen == Screen.ra-login) { return RaLoginView.service; }
         if (Shell.active-screen == Screen.file-browser) {
             return FileBrowserView.places ? @tr("Places") : FileBrowserView.title;
         }
@@ -4687,6 +4747,15 @@ export component App inherits Window {
                         { buttons: ["ButtonB"], label: @tr("Back") },
                     ];
                 }
+                // An emulator with a step left: Accept starts it.
+                if (SettingsView.rows[SettingsView.index].id == "setupApp"
+                    && SettingsView.rows[SettingsView.index].value == "scan") {
+                    return [
+                        { buttons: ["DpadUp", "DpadDown"], label: @tr("Move") },
+                        { buttons: ["ButtonA"], label: @tr("Select") },
+                        { buttons: ["ButtonB"], label: @tr("Back") },
+                    ];
+                }
                 // A profile: Accept switches to it, Options edits it.
                 if (SettingsView.rows[SettingsView.index].id == "profile"
                     && SettingsView.rows[SettingsView.index].value != "active") {
@@ -4776,6 +4845,12 @@ export component App inherits Window {
                 { buttons: ["DpadUp", "DpadDown"], label: @tr("Move") },
                 { buttons: ["ButtonA"], label: @tr("Open") },
                 { buttons: ["ButtonB"], label: @tr("Back") },
+            ];
+        }
+        if (Shell.active-screen == Screen.first-start && !Shell.transitioning) {
+            return [
+                { buttons: ["Dpad"], label: @tr("Move") },
+                { buttons: ["ButtonA"], label: @tr("Select") },
             ];
         }
         if (Shell.active-screen == Screen.profile-picker && !Shell.transitioning) {
@@ -5071,6 +5146,13 @@ export component App inherits Window {
     header := HeaderBar {
         x: 0;
         y: Sizing.header-top-margin;
+        // The first start reports its own progress, and its welcome is all
+        // logo already.
+        show-status: Shell.active-screen != Screen.first-start;
+        // A small band, so the fade stays cheap on every renderer.
+        opacity: Shell.system-bar-shown || (Shell.active-screen == Screen.first-start && FirstStartView.page == FirstStartPage.welcome) ? 0 : 1;
+        visible: self.opacity > 0;
+        animate opacity { duration: Motion.dur(Motion.settle-ms); easing: ease-out; }
         clock-text: Shell.header-clock ? Shell.clock-text : "";
         clock-sample: Shell.clock-sample;
         status-keys: Shell.status-keys;
@@ -5084,6 +5166,9 @@ export component App inherits Window {
         profile-name: Shell.profile-name;
         playtime-hours: Shell.playtime-hours;
         playtime-minutes: Shell.playtime-minutes;
+        kiosk-lock: Shell.kiosk-lock;
+        kiosk-hours: Shell.kiosk-hours;
+        kiosk-minutes: Shell.kiosk-minutes;
         browse-title: root.browse-header-title();
         // The curtain carries its own cue; a restore filling beneath it
         // does not add a second one here.
@@ -5166,7 +5251,9 @@ export component App inherits Window {
     }
 
     if Overlays.list-open: ListModal {
-        title-text: Labels.menu(Overlays.list-title, "");
+        title-text: Overlays.list-title == "title:covers_missing"
+            ? @tr("{0} game has no cover" | "{0} games have no cover" % Overlays.list-number, Overlays.list-arg)
+            : Labels.menu(Overlays.list-title, Overlays.list-arg);
         setting-id: Overlays.list-setting-id;
         entries: Overlays.list-entries;
         current-index: Overlays.list-index;

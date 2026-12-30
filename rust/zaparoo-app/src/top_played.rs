@@ -4,7 +4,7 @@
 
 //! Top played: the games Core ranks by total play time
 //! (`media.history.top`), with each game's time shown under the focused
-//! tile, and optionally grouped by system first.
+//! tile, and optionally grouped by system or by a tag first.
 
 /// A total play time as the footer shows it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,9 +60,9 @@ pub fn systems_by_rank<'a>(systems: impl IntoIterator<Item = &'a str>) -> Vec<(S
     out
 }
 
-/// The kept grouping value that opens Top played on its systems.
-pub fn grouped(kept: &str) -> bool {
-    crate::user_lists::grouped(kept)
+/// Top played's grouping from what was kept for it.
+pub fn grouping(kept: &str) -> crate::list_groups::ListGrouping {
+    crate::user_lists::grouping(kept)
 }
 
 #[cfg(test)]
@@ -95,6 +95,6 @@ mod tests {
                 ("Genesis".to_string(), 1)
             ]
         );
-        assert!(grouped("system") && !grouped(""));
+        assert_eq!(grouping("year"), crate::list_groups::ListGrouping::Year);
     }
 }

@@ -7,6 +7,7 @@
 //! visible pushes before dispatch, command ownership, and eventual quiescence.
 
 use crate::navigation::EntryMode;
+use zaparoo_app::list_groups::ListGrouping;
 use zaparoo_app::user_flags::Flag;
 
 use crate::{App, GridCell, HubView, Shell, Sizing, SystemsView};
@@ -357,6 +358,8 @@ fn offline_ctx() -> (tokio::runtime::Runtime, crate::router::Ctx) {
         images: crate::image_picker::Model::default(),
         launcher_scan: crate::launcher_scan::Model::default(),
         playtime_access: crate::playtime_access::Model::default(),
+        home_screen: crate::home_screen::Model::default(),
+        device_setup: crate::device_setup::Model::default(),
         open_url: crate::open_url::Model::default(),
         store: zaparoo_core::store::Store::new(client, handle.clone()),
         handle,
@@ -595,6 +598,8 @@ fn folder_setting_dispatches_host_once_until_completion() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, _window) = boot();
     let (_runtime, ctx) = offline_ctx();
+    // Adding a folder is gated; this offline test enters unlocked.
+    crate::router::lock(&ctx.shared).core.unlocked = true;
     let requests = Arc::new(AtomicUsize::new(0));
     let counter = requests.clone();
     ctx.folders.configure(Arc::new(move || {
@@ -602,9 +607,15 @@ fn folder_setting_dispatches_host_once_until_completion() {
         true
     }));
     app.global::<Shell>().set_active_screen(Screen::Settings);
-    crate::settings::open_page(&ctx, &app, SettingsPage::Library);
-    crate::settings::handle_action(&ctx, &app, "accept");
-    crate::settings::handle_action(&ctx, &app, "accept");
+    app.global::<crate::Motion>().set_enabled(false);
+    crate::settings::open_page(&ctx, &app, SettingsPage::SetupFolders);
+    // The row explains what to choose, and its answer asks the host.
+    let add = || {
+        crate::router::handle_action(&ctx, &app, "accept");
+        crate::router::handle_action(&ctx, &app, "accept");
+    };
+    add();
+    add();
     assert_eq!(requests.load(Ordering::SeqCst), 1);
     assert_eq!(
         ctx.folders.status(),
@@ -612,11 +623,13 @@ fn folder_setting_dispatches_host_once_until_completion() {
     );
     assert!(ctx
         .folders
-        .update(1, zaparoo_app::folder_picker::State::Cancelled, 2));
-    assert!(!ctx
+        .update(1, zaparoo_app::folder_picker::State::Cancelled, 2)
+        .is_some());
+    assert!(ctx
         .folders
-        .update(1, zaparoo_app::folder_picker::State::Failed, 0));
-    crate::settings::handle_action(&ctx, &app, "accept");
+        .update(1, zaparoo_app::folder_picker::State::Failed, 0)
+        .is_none());
+    add();
     assert_eq!(requests.load(Ordering::SeqCst), 2);
 }
 
@@ -1848,7 +1861,7 @@ fn every_screen_route_and_settings_category_commits_without_animation_delay() {
     shell.set_active_screen(Screen::Settings);
     crate::settings::open_page(&ctx, &app, SettingsPage::Root);
     let settings = app.global::<crate::SettingsView>();
-    for (index, page) in crate::settings::root_pages().into_iter().enumerate() {
+    for (index, page) in crate::settings::root_pages(&ctx).into_iter().enumerate() {
         settings.set_index(index as i32);
         settle(&window);
         // A gated page asks Core for its profiles first; this offline test
@@ -2625,10 +2638,12 @@ fn manage_and_write_to_token_are_pages_that_back_returns_from() {
     settle(&window);
     focus_context_row(&app, "scrape_game");
     crate::router::handle_action(&ctx, &app, "accept");
+    advance(zaparoo_app::input::PRESS_FEEDBACK_MS);
     settle(&window);
+    crate::cover_sources::landed_for_test(&ctx, &app, cover_sources_found());
     assert!(!overlays.get_context_open() && !crate::context_page::showing(&ctx));
     assert_eq!(overlays.get_context_page(), crate::ContextPage::Root);
-    assert!(app.global::<crate::SetupModalView>().get_open());
+    assert!(overlays.get_list_open());
 }
 
 #[test]
@@ -3367,6 +3382,9 @@ fn hidden_management_keeps_favorites_recents_and_recovery_selection() {
             GamesMode::Decks => &shared.persist.decks.selected_deck,
             GamesMode::Recommended => &shared.persist.recommended.selected_path,
             GamesMode::TopPlayed => &shared.persist.top_played.selected_path,
+            GamesMode::ListGroups | GamesMode::TopPlayedGroups => {
+                unreachable!("group rows are not games")
+            }
         };
         assert_eq!(selected, &target.path);
         let ticket = shared.games.ticket;
@@ -7154,7 +7172,7 @@ fn cold_and_cached_favorite_systems_restore_the_same_list_viewport() {
                     .list_top,
                 Some(6)
             );
-            crate::systems::apply_favorites(&ctx, &app, &result, 1, true);
+            crate::systems::apply_favorites(&ctx, &app, &result, None, 1, true);
         }
         assert!(!app.global::<Shell>().get_transitioning());
         assert_eq!(
@@ -7952,6 +7970,100 @@ fn navigation_catalog() -> Vec<zaparoo_core::media_types::SystemInfo> {
         .collect()
 }
 
+#[test]
+fn a_rotated_arcade_browse_asks_core_for_vertical_games_only() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let pair = ["~search:tate:cw", "~search:tate:ccw"];
+    let catalog = || {
+        let mut catalog = navigation_catalog();
+        catalog[3].category = "Arcade".into();
+        catalog[4].category = "Arcade".into();
+        catalog
+    };
+    // (system, orientation, setting on, filter expected)
+    for (index, orientation, on, expected) in [
+        (3, "cw", true, true),
+        (3, "ccw", true, true),
+        (8, "cw", true, false),
+        (3, "horizontal", true, false),
+        (3, "cw", false, false),
+    ] {
+        let (_runtime, ctx) = offline_ctx();
+        {
+            let mut shared = crate::router::lock(&ctx.shared);
+            shared.systems = catalog();
+            shared.persist.active_screen = "hub".into();
+            shared.persist.settings.orientation = orientation.into();
+            shared.persist.settings.vertical_games_only = on;
+        }
+        crate::games::enter_from_hub(&ctx, &app, &catalog()[index]);
+        let shared = crate::router::lock(&ctx.shared);
+        let case = format!("system {index} {orientation} setting {on}");
+        assert_eq!(shared.games.vertical, expected, "{case}");
+        let tags = crate::games::browse_tags(&shared);
+        assert_eq!(
+            pair.iter().all(|tag| tags.iter().any(|t| t == tag)),
+            expected,
+            "{case}: {tags:?}"
+        );
+        if !expected {
+            assert!(tags.iter().all(|t| !t.contains("tate")), "{case}: {tags:?}");
+        }
+    }
+
+    // A search narrows only when every system in its scope is arcade.
+    let (_runtime, ctx) = offline_ctx();
+    let mut shared = crate::router::lock(&ctx.shared);
+    shared.systems = catalog();
+    shared.persist.settings.orientation = "cw".into();
+    shared.persist.search.query = "pac".into();
+    for (systems, expected) in [
+        (vec!["System03", "System04"], true),
+        (vec!["System03", "System08"], false),
+        (vec![], false),
+    ] {
+        shared.persist.search.systems = systems.iter().map(|s| (*s).to_string()).collect();
+        let tags = crate::search::args(&shared).tags;
+        assert_eq!(
+            pair.iter().all(|tag| tags.iter().any(|t| t == tag)),
+            expected,
+            "{systems:?}: {tags:?}"
+        );
+    }
+}
+
+#[test]
+fn a_list_filled_before_the_catalog_decides_the_vertical_filter_again() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let mut catalog = navigation_catalog();
+    catalog[3].category = "Arcade".into();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.active_screen = "hub".into();
+        shared.persist.settings.orientation = "cw".into();
+    }
+    // The system is not in the catalog yet, so the fill cannot tell it is
+    // arcade.
+    crate::games::enter_from_hub(&ctx, &app, &catalog[3]);
+    assert!(!crate::router::lock(&ctx.shared).games.vertical);
+    let shell = app.global::<Shell>();
+    shell.set_active_screen(Screen::Games);
+    shell.set_transitioning(false);
+
+    crate::games::recheck_vertical(&ctx, &app);
+    assert!(!crate::router::lock(&ctx.shared).games.vertical);
+
+    crate::router::lock(&ctx.shared).systems = catalog;
+    crate::games::recheck_vertical(&ctx, &app);
+    let shared = crate::router::lock(&ctx.shared);
+    assert!(shared.games.vertical);
+    let tags = crate::games::browse_tags(&shared);
+    assert!(tags.iter().any(|t| t == "~search:tate:cw"), "{tags:?}");
+}
+
 fn navigation_rows() -> Vec<crate::games::GameRow> {
     game_rows("Game", 40)
         .into_iter()
@@ -8207,13 +8319,19 @@ fn each_list_keeps_its_own_place_order_and_grouping() {
     // Grouping one list by system leaves the others flat.
     {
         let mut shared = crate::router::lock(&ctx.shared);
-        assert!(crate::user_lists::set_grouped(
+        assert!(crate::user_lists::set_grouping(
             &mut shared,
             Flag::PlayLater,
-            true
+            ListGrouping::System
         ));
-        assert!(!crate::user_lists::grouped(&shared, Flag::Like));
-        assert!(!crate::user_lists::grouped(&shared, Flag::Favorite));
+        assert_eq!(
+            crate::user_lists::grouping(&shared, Flag::Like),
+            ListGrouping::None
+        );
+        assert_eq!(
+            crate::user_lists::grouping(&shared, Flag::Favorite),
+            ListGrouping::None
+        );
     }
     crate::router::enter_list(&ctx, &app, Flag::PlayLater, EntryMode::Fresh);
     assert_eq!(
@@ -8247,7 +8365,7 @@ fn favorite_systems_fresh_entry_resets_but_return_preserves_the_viewport() {
         shared.persist.favorite_systems.list_top = Some(6);
     }
     crate::systems::enter_list(&ctx, &app, Flag::Favorite, EntryMode::Fresh);
-    crate::systems::apply_favorites(&ctx, &app, &result, 1, true);
+    crate::systems::apply_favorites(&ctx, &app, &result, None, 1, true);
     settle(&window);
     let view = app.global::<SystemsView>();
     assert_eq!(view.get_current_index(), 0);
@@ -9153,6 +9271,41 @@ fn search_here_on_a_category_searches_its_systems_and_back_returns() {
 }
 
 #[test]
+fn search_here_is_not_offered_in_a_lists_unknown_group() {
+    use zaparoo_app::list_groups::{self as groups, GroupKey};
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let shell = app.global::<Shell>();
+    let overlays = app.global::<crate::Overlays>();
+    let menu_rows = || {
+        crate::router::open_favorites_page_menu(&ctx, &app);
+        let rows: Vec<String> = overlays
+            .get_list_entries()
+            .iter()
+            .map(|row| row.id.to_string())
+            .collect();
+        crate::router::handle_action(&ctx, &app, "cancel");
+        rows
+    };
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.games.mode = GamesMode::Favorites;
+        shared.games.list_group = Some(groups::stand_in(GroupKey::unknown("publisher")));
+        shared.persist.active_screen = "favorites".into();
+    }
+    shell.set_active_screen(Screen::Favorites);
+    assert!(!menu_rows().iter().any(|id| id == "search_here"));
+    crate::search::enter_scoped(&ctx, &app);
+    assert_eq!(shell.get_active_screen(), Screen::Favorites);
+
+    // A named group's games keep it.
+    crate::router::lock(&ctx.shared).games.list_group =
+        Some(groups::stand_in(GroupKey::value("publisher", "capcom")));
+    assert!(menu_rows().iter().any(|id| id == "search_here"));
+}
+
+#[test]
 fn search_here_on_favorites_keeps_the_favorite_tag_and_back_returns() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, _window) = boot();
@@ -9743,40 +9896,91 @@ fn hub_and_flat_list_logos_follow_the_logo_style_and_region_settings() {
 }
 
 #[test]
-fn update_metadata_opens_the_setup_panel_on_the_menus_scope() {
+fn update_metadata_offers_covers_for_the_menus_scope() {
     use zaparoo_app::media_setup::{Kind, Scope};
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
-    let (app, _window) = boot();
+    let (app, window) = boot();
     let (_runtime, ctx) = offline_ctx();
+    let overlays = app.global::<crate::Overlays>();
     {
         let mut shared = crate::router::lock(&ctx.shared);
         shared.systems = navigation_catalog();
         shared.categories = vec!["Console".into()];
     }
-    let opened = |ctx: &crate::router::Ctx| {
-        let shared = crate::router::lock(&ctx.shared);
-        (
-            shared.setup.open,
-            shared.setup.kind,
-            shared.setup.scope.clone(),
-            shared.setup.rescrape,
-        )
+    let rows = || -> Vec<String> {
+        overlays
+            .get_list_entries()
+            .iter()
+            .map(|row| row.id.to_string())
+            .collect()
     };
-    crate::router::open_scrape_setup(&ctx, &app, Scope::System("System08".into()));
+    let press = |action: &str| {
+        crate::router::handle_action(&ctx, &app, action);
+        advance(zaparoo_app::input::PRESS_FEEDBACK_MS);
+        settle(&window);
+    };
+    crate::router::open_covers(&ctx, &app, Scope::System("System08".into()));
+    crate::cover_sources::landed_for_test(&ctx, &app, cover_sources_found());
+    assert!(overlays.get_list_open());
+    assert_eq!(overlays.get_list_title(), "title:covers_for");
+    assert_eq!(rows(), ["get:libretro-thumbnails", "other", "more"]);
+
+    // The page of sources, and back.
+    overlays.set_list_index(1);
+    press("accept");
     assert_eq!(
-        opened(&ctx),
-        (true, Kind::Scrape, Scope::System("System08".into()), false)
+        rows(),
+        ["get:libretro-thumbnails", "get:screenscraper", "all"]
     );
-    crate::media_setup::close(&ctx, &app);
-    crate::router::scrape_category(&ctx, &app, "Console");
-    assert_eq!(
-        opened(&ctx),
-        (true, Kind::Scrape, Scope::Category("Console".into()), false)
+    overlays.set_list_index(2);
+    press("accept");
+    assert_eq!(rows().len(), 3, "with the one not suggested by name");
+    press("cancel");
+    press("cancel");
+    assert_eq!(rows(), ["get:libretro-thumbnails", "other", "more"]);
+
+    // The form with every choice keeps the scope, and Back returns.
+    overlays.set_list_index(2);
+    press("accept");
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        assert!(shared.setup.open);
+        assert_eq!(shared.setup.kind, Kind::Scrape);
+        assert_eq!(shared.setup.scope, Scope::System("System08".into()));
+    }
+    assert!(!overlays.get_list_open());
+    press("cancel");
+    assert!(!crate::router::lock(&ctx.shared).setup.open);
+    assert!(
+        overlays.get_list_open(),
+        "the panel is what is under the form"
     );
-    crate::media_setup::close(&ctx, &app);
+    press("cancel");
+    assert!(!overlays.get_list_open());
+
     // A category with nothing to scrape opens nothing.
+    let asked = crate::router::lock(&ctx.shared).covers.clone_seq();
     crate::router::scrape_category(&ctx, &app, "Empty");
-    assert!(!opened(&ctx).0);
+    assert_eq!(crate::router::lock(&ctx.shared).covers.clone_seq(), asked);
+}
+
+/// Two sources by name, one of them needing an account, and one more.
+fn cover_sources_found() -> crate::cover_sources::Found {
+    use zaparoo_app::cover_sources::{Account, Source};
+    let source = |id: &str, account| Source {
+        id: id.into(),
+        name: id.into(),
+        systems: Vec::new(),
+        account,
+    };
+    crate::cover_sources::Found {
+        sources: vec![
+            source("gamelist.xml", Account::NotNeeded),
+            source("libretro-thumbnails", Account::NotNeeded),
+            source("screenscraper", Account::Needed),
+        ],
+        missing: None,
+    }
 }
 
 #[test]
@@ -9786,7 +9990,7 @@ fn back_from_what_an_options_row_opened_returns_to_the_menu_on_its_row() {
     let (_runtime, ctx) = offline_ctx();
     seat_visibility_list(&ctx, &app, GamesMode::Browse);
     let overlays = app.global::<crate::Overlays>();
-    let setup_open = |ctx: &crate::router::Ctx| crate::router::lock(&ctx.shared).setup.open;
+    let covers_open = || overlays.get_list_open();
     let open_manage_row = |id: &str| {
         crate::router::handle_action(&ctx, &app, "context_menu");
         focus_context_row(&app, "manage_game");
@@ -9801,10 +10005,15 @@ fn back_from_what_an_options_row_opened_returns_to_the_menu_on_its_row() {
 
     // Update metadata, then Back: the Manage page again, on that row.
     open_manage_row("scrape_game");
-    assert!(setup_open(&ctx));
+    assert!(
+        overlays.get_context_open(),
+        "it stays until Core has said what there is"
+    );
+    crate::cover_sources::landed_for_test(&ctx, &app, cover_sources_found());
+    assert!(covers_open());
     assert!(!overlays.get_context_open());
     crate::router::handle_action(&ctx, &app, "cancel");
-    assert!(!setup_open(&ctx));
+    assert!(!covers_open());
     assert!(overlays.get_context_open(), "the menu comes back");
     assert_eq!(
         overlays.get_context_page(),
@@ -9821,9 +10030,10 @@ fn back_from_what_an_options_row_opened_returns_to_the_menu_on_its_row() {
 
     // Once it has finished, Back from anything later is the screen's own.
     open_manage_row("scrape_game");
+    crate::cover_sources::landed_for_test(&ctx, &app, cover_sources_found());
     crate::router::forget_menu_return(&ctx);
     crate::router::handle_action(&ctx, &app, "cancel");
-    assert!(!setup_open(&ctx));
+    assert!(!covers_open());
     assert!(
         !overlays.get_context_open(),
         "a finished action ends on the screen"
@@ -9854,7 +10064,7 @@ fn cold_favorite_systems_restore_commits_behind_the_curtain() {
     let result = zaparoo_core::media_types::SystemsResult {
         systems: navigation_catalog(),
     };
-    crate::systems::apply_favorites(&ctx, &app, &result, 1, true);
+    crate::systems::apply_favorites(&ctx, &app, &result, None, 1, true);
     let shell = app.global::<Shell>();
     assert_eq!(shell.get_active_screen(), Screen::FavoriteSystems);
     assert!(!shell.get_boot_curtain());
@@ -9879,7 +10089,12 @@ fn a_scoped_metadata_run_never_widens_and_needs_a_source_that_covers_it() {
         shared.systems = navigation_catalog();
         shared.categories = vec!["Console".into()];
     }
-    crate::router::open_scrape_setup(&ctx, &app, Scope::System("System08".into()));
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        Scope::System("System08".into()),
+    );
     {
         let mut shared = crate::router::lock(&ctx.shared);
         shared.setup.scrapers = vec![zaparoo_core::media_types::ScraperInfo {
@@ -9903,7 +10118,12 @@ fn a_scoped_metadata_run_never_widens_and_needs_a_source_that_covers_it() {
         shared.systems = navigation_catalog();
         shared.categories = vec!["Console".into()];
     }
-    crate::router::open_scrape_setup(&ctx, &app, Scope::Category("Console".into()));
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        Scope::Category("Console".into()),
+    );
     crate::router::lock(&ctx.shared).systems.clear();
     focus_start(&ctx);
     crate::media_setup::handle_action(&ctx, &app, "accept");
@@ -9933,7 +10153,12 @@ fn the_systems_page_checks_systems_and_back_keeps_them() {
 
     // The form's own system starts checked and leads the list: All
     // systems, the category, the Selected heading, then System 08.
-    crate::router::open_scrape_setup(&ctx, &app, Scope::System("System08".into()));
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        Scope::System("System08".into()),
+    );
     open_systems_page();
     assert_eq!(page(&ctx), Some(FormRow::Systems));
     assert_eq!(crate::router::lock(&ctx.shared).setup.picker_index, 3);
@@ -10007,7 +10232,12 @@ fn a_game_stays_on_offer_and_never_widens_to_its_system() {
     };
 
     // The game leads the Systems page, and the page opens on it.
-    crate::router::open_scrape_setup(&ctx, &app, game.clone());
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        game.clone(),
+    );
     open_systems_page();
     assert_eq!(crate::router::lock(&ctx.shared).setup.picker_index, 0);
     let first = app
@@ -10052,9 +10282,10 @@ fn a_game_is_not_sent_to_a_core_that_would_ignore_its_scope() {
         // Below the floor: it reads the request as every system.
         shared.core_version = "2.17.2".into();
     }
-    crate::router::open_scrape_setup(
+    crate::media_setup::open(
         &ctx,
         &app,
+        zaparoo_app::media_setup::Kind::Scrape,
         Scope::Game(GameTarget {
             media_id: Some(7),
             system: "System08".into(),
@@ -10555,13 +10786,23 @@ fn a_scraper_list_answer_reaches_only_the_form_that_asked() {
     let seq = |ctx: &crate::router::Ctx| crate::router::lock(&ctx.shared).setup.sources_seq;
     let listed = |ctx: &crate::router::Ctx| crate::router::lock(&ctx.shared).setup.scrapers.len();
 
-    crate::router::open_scrape_setup(&ctx, &app, Scope::All);
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        Scope::All,
+    );
     let first = seq(&ctx);
     crate::media_setup::close(&ctx, &app);
     crate::media_setup::scrapers_answered(&ctx, &app, first, answer());
     assert_eq!(listed(&ctx), 0, "a closed form takes no answer");
 
-    crate::router::open_scrape_setup(&ctx, &app, Scope::All);
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        Scope::All,
+    );
     let second = seq(&ctx);
     crate::media_setup::scrapers_answered(&ctx, &app, first, answer());
     assert_eq!(listed(&ctx), 0);
@@ -10582,7 +10823,12 @@ fn a_scraper_list_answer_reaches_only_the_form_that_asked() {
     advance(CUE_HOLD_MS);
     assert_eq!(listed(&ctx), 0);
 
-    crate::router::open_scrape_setup(&ctx, &app, Scope::All);
+    crate::media_setup::open(
+        &ctx,
+        &app,
+        zaparoo_app::media_setup::Kind::Scrape,
+        Scope::All,
+    );
     let third = seq(&ctx);
     crate::media_setup::scrapers_answered(&ctx, &app, third, answer());
     assert_eq!(listed(&ctx), 1);
@@ -12799,6 +13045,14 @@ fn group_by_keeps_its_list_up_until_the_other_screen_is_ready() {
     assert!(!shell.get_transitioning());
     assert!(!overlays.get_list_open());
     assert_eq!(shell.get_active_screen(), Screen::FavoriteSystems);
+    assert_eq!(
+        crate::router::lock(&ctx.shared)
+            .persist
+            .settings
+            .favorites_grouping,
+        "system",
+        "and the grouping the screen still shows"
+    );
 }
 
 #[test]
@@ -14169,9 +14423,8 @@ fn music_slot(slot: &str, playing: bool) -> zaparoo_core::store::SlotMedia {
 /// Music is not a Settings tile any more; the player opens from the Hub.
 #[test]
 fn settings_has_no_music_tile() {
-    assert!(!crate::settings::root_pages()
-        .iter()
-        .any(|page| page.id == zaparoo_app::settings::MUSIC_PAGE));
+    assert!(zaparoo_app::settings::root_pages(true, true)
+        .all(|page| page.id != zaparoo_app::settings::MUSIC_PAGE));
 }
 
 /// A pinned Hub tile opens the player, and Back goes to the Hub.
@@ -14681,7 +14934,7 @@ fn a_settings_tile_pins_to_the_hub_and_opens_its_page_from_there() {
     let (_runtime, ctx) = offline_ctx();
     app.global::<crate::Motion>().set_enabled(false);
     crate::settings::enter(&ctx, &app, EntryMode::Fresh);
-    let display = crate::settings::root_pages()
+    let display = crate::settings::root_pages(&ctx)
         .iter()
         .position(|page| page.id == "pageDisplayInterface")
         .expect("a Display tile");
@@ -15484,12 +15737,7 @@ fn the_shared_row_leaves_and_a_lock_hides_it_and_the_admins() {
     crate::pin::leave_answered_for_test(&ctx, &app, true);
     assert_eq!(shell.get_active_screen(), Screen::Hub);
 
-    let locked = zaparoo_core::profile_types::KioskState {
-        state: "locked".into(),
-        settings: Some(zaparoo_core::profile_types::KioskSettings {
-            profile_switching: true,
-        }),
-    };
+    let locked = kiosk_locked(true);
     let (app, _runtime, ctx, ticket) = picker_start("hub");
     crate::profile_picker::landed_for_test(&ctx, &app, ticket, picker_profiles(), None, locked);
     assert_eq!(picker_names(&app), ["KID", "SAM"]);
@@ -15517,12 +15765,7 @@ fn the_picker_is_skipped_without_a_choice() {
     assert_eq!(shell.get_active_screen(), Screen::Hub);
     assert!(!shell.get_boot_curtain());
 
-    let fixed = zaparoo_core::profile_types::KioskState {
-        state: "locked".into(),
-        settings: Some(zaparoo_core::profile_types::KioskSettings {
-            profile_switching: false,
-        }),
-    };
+    let fixed = kiosk_locked(false);
     let (app, _runtime, ctx, ticket) = picker_start("hub");
     crate::profile_picker::landed_for_test(&ctx, &app, ticket, picker_profiles(), None, fixed);
     let shell = app.global::<Shell>();
@@ -15582,7 +15825,12 @@ fn an_unreachable_core_shows_the_hub_and_never_the_picker_later() {
 fn kiosk_locked(profile_switching: bool) -> zaparoo_core::profile_types::KioskState {
     zaparoo_core::profile_types::KioskState {
         state: "locked".into(),
-        settings: Some(zaparoo_core::profile_types::KioskSettings { profile_switching }),
+        settings: Some(zaparoo_core::profile_types::KioskSettings {
+            profile_switching,
+            device_unlock: true,
+            unlock_duration: Some(300),
+        }),
+        ..Default::default()
     }
 }
 
@@ -15721,3 +15969,622 @@ fn a_saved_settings_comes_back_when_the_picker_is_dropped() {
     assert_eq!(shell.get_active_screen(), Screen::Settings);
     assert!(!shell.get_boot_curtain());
 }
+
+fn kiosk_unlocked() -> zaparoo_core::profile_types::KioskState {
+    zaparoo_core::profile_types::KioskState {
+        state: "unlocked".into(),
+        unlock_until: Some("2099-01-01T00:00:00Z".into()),
+        ..kiosk_locked(true)
+    }
+}
+
+/// Locking leaves a screen the lock closes for the Hub and keeps it shut;
+/// an unlock opens it again, and the header follows each step.
+#[test]
+fn locking_leaves_settings_for_the_hub_until_an_unlock() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let shell = app.global::<Shell>();
+    crate::settings::enter(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+    assert_eq!(shell.get_kiosk_lock(), crate::KioskLock::Off);
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert_eq!(shell.get_kiosk_lock(), crate::KioskLock::Locked);
+    crate::settings::enter(&ctx, &app, EntryMode::Fresh);
+    crate::router::enter_about(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+
+    crate::kiosk::store(&ctx, &app, kiosk_unlocked());
+    assert_eq!(shell.get_kiosk_lock(), crate::KioskLock::Unlocked);
+    assert_eq!(shell.get_kiosk_hours(), 0);
+    // Core's unlock duration caps a far-off end; the readout floors.
+    assert!(matches!(shell.get_kiosk_minutes(), 4 | 5));
+    crate::settings::enter(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+
+    // The relock closes it again.
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert_eq!(shell.get_kiosk_minutes(), -1);
+}
+
+/// A saved screen the lock closes is not restored: the curtain lifts on
+/// the Hub, and the saved screen waits for a start on an unlocked device.
+#[test]
+fn a_locked_restore_of_settings_lands_on_the_hub() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window, _runtime, ctx) = cold_start("settings");
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(true);
+    assert!(!crate::restore_core_independent(&ctx, &app));
+    crate::restore_screens(&ctx, &app);
+    // The Hub restore waits for its Resume tile as it always does.
+    advance(crate::router::RESTORE_TIMEOUT.as_millis() as u64 + 1);
+    settle(&window);
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert!(!shell.get_boot_curtain());
+}
+
+/// Cancel under the curtain abandons the restore; on a locked device it
+/// never reaches the Quit confirm, however often it is pressed.
+#[test]
+fn cancel_under_the_curtain_while_locked_never_asks_to_quit() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window, _runtime, ctx) = cold_start("games");
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(true);
+    crate::restore_screens(&ctx, &app);
+    assert!(app.global::<Shell>().get_boot_curtain());
+    let ov = app.global::<crate::Overlays>();
+    for _ in 0..3 {
+        crate::router::handle_action(&ctx, &app, "cancel");
+        advance(zaparoo_app::input::PRESS_FEEDBACK_MS + 10);
+        settle(&window);
+        assert!(!(ov.get_dialog_open() && ov.get_dialog_kind() == DialogKind::QuitConfirm));
+    }
+    assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Hub);
+}
+
+fn list_rows(app: &App) -> Vec<String> {
+    app.global::<crate::Overlays>()
+        .get_list_entries()
+        .iter()
+        .map(|row| row.id.to_string())
+        .collect()
+}
+
+/// The lock hides the Settings tile ahead of the focus: the focus stays
+/// on its tile, not on the one that moved into its cell, both ways.
+#[test]
+fn a_lock_keeps_the_hub_focus_on_its_tile() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let focused = || {
+        let shared = crate::router::lock(&ctx.shared);
+        let hub = &shared.hub;
+        hub.entries[hub.grid.current_index()].hub_index
+    };
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let items = &mut shared.hub.layout.items;
+        items.insert(1, hub_item("action", "settings"));
+    }
+    crate::hub::rebuild(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let hub = &mut shared.hub;
+        let flat = zaparoo_app::hub::flat_index_for_hub_index(&hub.entries, 2);
+        assert!(flat.is_some(), "the pinned game's tile");
+        hub.grid
+            .set_current_index_immediate(flat.unwrap_or_default());
+    }
+    settle(&window);
+    assert_eq!(focused(), 2);
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert_eq!(focused(), 2);
+    crate::kiosk::store(&ctx, &app, kiosk_unlocked());
+    settle(&window);
+    assert_eq!(focused(), 2);
+}
+
+/// A locked catalog is the profile's allowance: an empty one never sends
+/// the user to a Settings page the lock closes.
+#[test]
+fn a_locked_empty_catalog_shows_no_update_cue() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.all_categories.clear();
+        shared.hub.categories_loaded = true;
+    }
+    crate::hub::render(&ctx, &app);
+    settle(&window);
+    let view = app.global::<HubView>();
+    assert!(view.get_catalog_empty());
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert!(!view.get_catalog_empty());
+}
+
+/// Locked, the Hub's More holds only Unlock (none at all without device
+/// unlock); unlocked, Lock now leads the usual rows.
+#[test]
+fn the_locked_hubs_more_holds_only_unlock() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 1280.0, 720.0, false));
+    settle(&window);
+    let overlays = app.global::<crate::Overlays>();
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    assert_eq!(crate::page_bar::chip_ids(&app), ["hub_search", "more"]);
+    crate::router::handle_action(&ctx, &app, "page_menu");
+    crate::router::handle_action(&ctx, &app, "right");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(overlays.get_list_open());
+    assert_eq!(list_rows(&app), ["kiosk_unlock"]);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    crate::router::handle_action(&ctx, &app, "cancel");
+
+    let mut fixed = kiosk_locked(true);
+    if let Some(settings) = fixed.settings.as_mut() {
+        settings.device_unlock = false;
+    }
+    crate::kiosk::store(&ctx, &app, fixed);
+    assert_eq!(crate::page_bar::chip_ids(&app), ["hub_search"]);
+
+    crate::kiosk::store(&ctx, &app, kiosk_unlocked());
+    assert_eq!(
+        crate::page_bar::chip_ids(&app),
+        ["hub_search", "hub_add", "more"]
+    );
+    crate::router::handle_action(&ctx, &app, "page_menu");
+    crate::router::handle_action(&ctx, &app, "right");
+    crate::router::handle_action(&ctx, &app, "right");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(overlays.get_list_open());
+    assert_eq!(
+        list_rows(&app),
+        ["kiosk_lock", "hub_reset", "hub_settings", "hub_quit"]
+    );
+}
+
+/// Core's idle reset sends the next player back to the Hub.
+#[test]
+fn an_idle_reset_goes_back_to_the_hub() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let shell = app.global::<Shell>();
+    crate::router::enter_about(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::About);
+    crate::kiosk::idle_reset(&ctx, &app);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).persist.active_screen,
+        "hub"
+    );
+}
+
+/// A start after Core's idle reset stopped a game the frontend never saw
+/// stop (on `MiSTer` the running core had replaced it) goes to the Hub;
+/// a reset from before the last save, or a later answer, does not.
+#[test]
+fn a_start_after_a_missed_idle_reset_goes_to_the_hub() {
+    use std::time::{Duration, UNIX_EPOCH};
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let shell = app.global::<Shell>();
+    let reset_at = |at: &str| zaparoo_core::profile_types::KioskState {
+        last_idle_reset: Some(at.into()),
+        ..kiosk_unlocked()
+    };
+
+    crate::kiosk::arm_away_check(Some(UNIX_EPOCH + Duration::from_mins(50)));
+    crate::router::enter_about(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    crate::kiosk::store(&ctx, &app, reset_at("1970-01-01T00:33:20Z"));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::About);
+
+    crate::kiosk::arm_away_check(Some(UNIX_EPOCH + Duration::from_secs(1000)));
+    crate::kiosk::store(&ctx, &app, reset_at("1970-01-01T00:33:20Z"));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).persist.active_screen,
+        "hub"
+    );
+
+    crate::router::enter_about(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    crate::kiosk::store(&ctx, &app, reset_at("1970-01-01T00:33:20Z"));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::About);
+}
+
+/// A refused launch opens one alert, above a screensaver: the failed
+/// `run` that follows it is the same refusal, and so is one whose notice
+/// arrives a moment later.
+#[test]
+fn a_refused_launch_opens_one_alert() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(true);
+    let ov = app.global::<crate::Overlays>();
+    let refusal = zaparoo_core::profile_types::KioskLaunchRefused {
+        path: "/g/Genesis/Sonic.md".into(),
+        reason: "denied".into(),
+        ..Default::default()
+    };
+
+    // The card that asked woke a screensaver: the alert is not hidden.
+    let shell = app.global::<Shell>();
+    shell.set_saver_armed(true);
+    crate::kiosk::refused(&ctx, &app, &refusal);
+    assert!(!shell.get_saver_armed());
+    assert!(ov.get_dialog_open());
+    assert_eq!(ov.get_dialog_kind(), DialogKind::ActionError);
+    assert_eq!(ov.get_dialog_error(), ErrorKind::KioskRefused);
+    assert!(crate::kiosk::launch_blocked(
+        &ctx,
+        &app,
+        Some("blocked"),
+        "Sonic"
+    ));
+    advance(zaparoo_app::kiosk::REFUSAL_WAIT.as_millis() as u64 + 10);
+    assert_eq!(ov.get_dialog_error(), ErrorKind::KioskRefused);
+
+    // Any other failure is reported as it always was.
+    assert!(!crate::kiosk::launch_blocked(
+        &ctx,
+        &app,
+        Some("unavailable"),
+        "Sonic"
+    ));
+}
+
+/// A refused launch whose `run` answers long after the notice is still
+/// that one refusal: no generic alert follows it.
+#[test]
+fn a_slow_refused_run_opens_no_second_alert() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(true);
+    let ov = app.global::<crate::Overlays>();
+    crate::kiosk::launch_started("Sonic");
+    crate::kiosk::refused(
+        &ctx,
+        &app,
+        &zaparoo_core::profile_types::KioskLaunchRefused {
+            path: "/g/Genesis/Sonic.md".into(),
+            reason: "denied".into(),
+            ..Default::default()
+        },
+    );
+    advance(zaparoo_app::kiosk::REFUSAL_DEDUPE.as_millis() as u64 + 10);
+    crate::kiosk::launch_ended();
+    assert!(crate::kiosk::launch_blocked(
+        &ctx,
+        &app,
+        Some("blocked"),
+        "Sonic"
+    ));
+    advance(zaparoo_app::kiosk::REFUSAL_WAIT.as_millis() as u64 + 10);
+    assert_eq!(ov.get_dialog_error(), ErrorKind::KioskRefused);
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(!ov.get_dialog_open());
+}
+
+/// A refusal that never comes reports the failed launch, unless a game
+/// started meanwhile: the alert would wait unseen behind it.
+#[test]
+fn a_held_launch_error_stays_quiet_once_a_game_runs() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(true);
+    let ov = app.global::<crate::Overlays>();
+    assert!(crate::kiosk::launch_blocked(
+        &ctx,
+        &app,
+        Some("blocked"),
+        "Sonic"
+    ));
+    ctx.dormant.send_replace(true);
+    advance(zaparoo_app::kiosk::REFUSAL_WAIT.as_millis() as u64 + 10);
+    assert!(!ov.get_dialog_open());
+}
+
+/// The lock hides the focused last tile: the focus moves to the tile
+/// before it instead of resting on the padding left in its cell.
+#[test]
+fn a_lock_moves_the_focus_off_a_hidden_last_tile() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let last = {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let items = &mut shared.hub.layout.items;
+        items.push(hub_item("action", "settings"));
+        items.len() - 1
+    };
+    crate::hub::rebuild(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let hub = &mut shared.hub;
+        let hub_index = i32::try_from(last).unwrap_or_default();
+        let flat = zaparoo_app::hub::flat_index_for_hub_index(&hub.entries, hub_index);
+        assert!(flat.is_some(), "the Settings tile");
+        hub.grid
+            .set_current_index_immediate(flat.unwrap_or_default());
+    }
+    settle(&window);
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    let shared = crate::router::lock(&ctx.shared);
+    let hub = &shared.hub;
+    let focused = hub.entries.get(hub.grid.current_index());
+    assert!(focused.is_some_and(|entry| entry.hub_index >= 0));
+}
+
+/// A lock learned before the first catalog still closes Settings once
+/// the curtain is up: a catalog that never comes does not keep it open.
+#[test]
+fn a_lock_before_the_catalog_still_leaves_settings() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let shell = app.global::<Shell>();
+    crate::settings::enter(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+    shell.set_boot_complete(false);
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+}
+
+/// Core's idle reset during a start under the curtain is kept, and paid
+/// when the curtain lifts.
+#[test]
+fn an_idle_reset_under_the_curtain_goes_to_the_hub_after() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let shell = app.global::<Shell>();
+    crate::router::enter_about(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    shell.set_boot_curtain(true);
+    crate::kiosk::idle_reset(&ctx, &app);
+    assert_eq!(shell.get_active_screen(), Screen::About);
+    shell.set_boot_curtain(false);
+    crate::kiosk::enforce(&ctx, &app);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+}
+
+fn setup_folder(id: u32, name: &str) -> zaparoo_app::device_setup::Folder {
+    zaparoo_app::device_setup::Folder {
+        id,
+        name: name.into(),
+        readable: true,
+    }
+}
+
+/// Seat the cursor on a Settings row and accept it.
+fn accept_row(ctx: &crate::router::Ctx, app: &App, id: &str) {
+    let view = app.global::<crate::SettingsView>();
+    let index = view.get_rows().iter().position(|row| row.id == id);
+    assert!(index.is_some(), "no {id} row");
+    view.set_index(i32::try_from(index.unwrap_or_default()).unwrap_or_default());
+    // Entering Settings locks what only an admin may do; the caller is one.
+    crate::router::lock(&ctx.shared).core.unlocked = true;
+    crate::router::handle_action(ctx, app, "accept");
+}
+
+/// A host with folders to give opens a first start on the setup page, once
+/// it has said it holds none, and skipping it leaves for the Hub.
+#[test]
+fn a_device_without_folders_starts_on_the_setup_page() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    {
+        // Installed apps are indexed without a folder, and are not games.
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems.truncate(1);
+        for system in &mut shared.systems {
+            system.id = "Android".into();
+            system.media_count = Some(20);
+        }
+    }
+    let shell = app.global::<Shell>();
+    let overlays = app.global::<crate::Overlays>();
+    ctx.folders.configure(std::sync::Arc::new(|| true));
+    crate::router::open_first_run(&ctx, &app);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert!(!overlays.get_dialog_open(), "the host has not answered yet");
+    assert!(!crate::router::lock(&ctx.shared).first_run_shown);
+
+    ctx.folders.set_folders(vec![]);
+    crate::router::open_first_run(&ctx, &app);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::FirstStart);
+    assert!(!overlays.get_dialog_open());
+    assert!(crate::router::lock(&ctx.shared).first_run_shown);
+
+    // Skip for now.
+    crate::router::handle_action(&ctx, &app, "right");
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+}
+
+/// Everyone else keeps the prompt to index: no folders to give, or one
+/// already given.
+#[test]
+fn a_device_with_games_to_index_keeps_the_prompt() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    for picker in [false, true] {
+        let (app, window) = boot();
+        let (_runtime, ctx) = offline_ctx();
+        seed_hub_tiles(&ctx, &app);
+        if picker {
+            ctx.folders.configure(std::sync::Arc::new(|| true));
+            ctx.folders.set_folders(vec![setup_folder(1, "ROMs")]);
+        }
+        crate::router::open_first_run(&ctx, &app);
+        settle(&window);
+        let overlays = app.global::<crate::Overlays>();
+        assert!(overlays.get_dialog_open());
+        assert_eq!(overlays.get_dialog_kind(), DialogKind::FirstRun);
+        assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Hub);
+    }
+}
+
+/// A folder is explained before the system's picker opens, and one already
+/// given can be handed back by its own number.
+#[test]
+fn setup_folders_are_added_and_removed() {
+    use std::sync::atomic::{AtomicU32, Ordering};
+    use std::sync::Arc;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    seed_hub_tiles(&ctx, &app);
+    let (asked, gone) = (Arc::new(AtomicU32::new(0)), Arc::new(AtomicU32::new(0)));
+    let (asked2, gone2) = (asked.clone(), gone.clone());
+    ctx.folders.configure(Arc::new(move || {
+        asked2.fetch_add(1, Ordering::Relaxed);
+        true
+    }));
+    ctx.folders.configure_remove(Arc::new(move |id| {
+        gone2.store(id, Ordering::Relaxed);
+        true
+    }));
+    ctx.folders
+        .set_folders(vec![setup_folder(7, "ROMs"), setup_folder(9, "Arcade")]);
+    crate::settings::enter(&ctx, &app, EntryMode::Fresh);
+    crate::settings::open_page(&ctx, &app, SettingsPage::DeviceSetup);
+    settle(&window);
+    accept_row(&ctx, &app, "pageSetupFolders");
+    settle(&window);
+    let view = app.global::<crate::SettingsView>();
+    assert_eq!(view.get_page(), SettingsPage::SetupFolders);
+    let names = || -> Vec<String> {
+        view.get_rows()
+            .iter()
+            .filter(|row| row.id == "setupFolder")
+            .map(|row| row.title.to_string())
+            .collect()
+    };
+    assert_eq!(names(), ["ROMs", "Arcade"]);
+
+    // The first folder: Choose again, Remove, Cancel.
+    let overlays = app.global::<crate::Overlays>();
+    accept_row(&ctx, &app, "setupFolder");
+    assert_eq!(overlays.get_dialog_kind(), DialogKind::SetupManageFolder);
+    assert_eq!(overlays.get_dialog_detail(), "ROMs");
+    overlays.set_dialog_focus(1);
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert_eq!(gone.load(Ordering::Relaxed), 7);
+    assert_eq!(names(), ["Arcade"]);
+
+    accept_row(&ctx, &app, "addGameFolder");
+    assert_eq!(overlays.get_dialog_kind(), DialogKind::SetupFolder);
+    assert_eq!(asked.load(Ordering::Relaxed), 0, "explained first");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert_eq!(asked.load(Ordering::Relaxed), 1);
+
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(view.get_page(), SettingsPage::DeviceSetup);
+}
+
+/// Locking under the setup prompt, which Cancel never closes, retires it.
+#[test]
+fn a_lock_retires_the_setup_prompt() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    crate::router::lock(&ctx.shared).first_run_shown = true;
+    crate::router::open_dialog(
+        &app,
+        DialogKind::FirstRun,
+        "",
+        "",
+        &[DialogButton::StartMediaUpdate],
+        0,
+    );
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert!(!app.global::<crate::Overlays>().get_dialog_open());
+    assert!(!crate::router::lock(&ctx.shared).first_run_shown);
+}
+
+/// Locking under Core's question leaves the question up; what it covered
+/// closes once it is answered.
+#[test]
+fn a_lock_under_a_core_question_closes_the_panel_after_it() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    let overlays = app.global::<crate::Overlays>();
+    let _ticket = crate::online::open(&ctx, &app);
+    assert!(overlays.get_online_open());
+    let confirm = serde_json::json!([{
+        "id": "e2", "kind": "confirm", "title": "Change game?",
+        "message": "Launch Tetris?", "dismissible": true
+    }]);
+    crate::core_ui::apply_state(&ctx, &app, core_state(1, &confirm));
+    assert_eq!(overlays.get_dialog_kind(), DialogKind::CoreConfirm);
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert_eq!(overlays.get_dialog_kind(), DialogKind::CoreConfirm);
+    assert!(overlays.get_online_open());
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert!(!overlays.get_dialog_open());
+    assert!(!overlays.get_online_open());
+}
+
+mod device_setup;

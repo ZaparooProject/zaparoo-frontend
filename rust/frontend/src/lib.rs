@@ -25,6 +25,7 @@ mod controllers;
 mod core_settings;
 mod core_ui;
 mod cover_fade;
+mod cover_sources;
 mod credits;
 mod cue;
 #[cfg(not(feature = "hosted"))]
@@ -32,12 +33,20 @@ mod curl;
 mod customization;
 mod decks;
 mod device_hud;
+mod device_setup;
 mod discs;
 mod display;
 mod drs;
 #[cfg(feature = "mister")]
 mod dual_head;
+#[cfg(all(test, any(feature = "mister", feature = "hosted")))]
+#[cfg_attr(
+    not(feature = "mister"),
+    allow(dead_code, reason = "the host tests use only part of it")
+)]
+mod fake_core;
 mod file_browser;
+mod first_start;
 mod folder_motion;
 mod folder_picker;
 mod fonts;
@@ -50,6 +59,7 @@ mod gamepad;
 mod games;
 mod gamescope;
 mod glyphs;
+mod home_screen;
 #[cfg(feature = "hosted")]
 pub mod host;
 mod hub;
@@ -58,6 +68,9 @@ mod hub_refresh;
 mod image_picker;
 mod input;
 mod keyboard;
+mod kiosk;
+#[cfg(feature = "kms")]
+mod kms;
 mod latch_protocol;
 mod launcher_prefs;
 mod launcher_scan;
@@ -114,6 +127,7 @@ mod steam_host;
 mod system_logos;
 mod systems;
 mod tag_utils;
+mod tate;
 mod theme;
 mod title_versions;
 mod token_inspector;
@@ -123,11 +137,20 @@ mod view_model;
 
 #[cfg(any(
     all(feature = "desktop", feature = "mister"),
-    all(feature = "hosted", any(feature = "desktop", feature = "mister"))
+    all(feature = "kms", any(feature = "desktop", feature = "mister")),
+    all(
+        feature = "hosted",
+        any(feature = "desktop", feature = "kms", feature = "mister")
+    )
 ))]
-compile_error!("enable exactly one of desktop, mister, or hosted");
-#[cfg(not(any(feature = "desktop", feature = "mister", feature = "hosted")))]
-compile_error!("enable exactly one of desktop, mister, or hosted");
+compile_error!("enable exactly one of desktop, kms, mister, or hosted");
+#[cfg(not(any(
+    feature = "desktop",
+    feature = "kms",
+    feature = "mister",
+    feature = "hosted"
+)))]
+compile_error!("enable exactly one of desktop, kms, mister, or hosted");
 
 // The generated component code does not follow the workspace's
 // warn-level style lints; scope the allowances to the macro output.
@@ -382,6 +405,7 @@ fn merge_config_settings(
             "horizontal".to_string()
         };
     }
+    s.vertical_games_only = c.vertical_games_only.unwrap_or(s.vertical_games_only);
     if let Some(v) = &c.clock_format {
         s.clock_format.clone_from(v);
     }
@@ -527,7 +551,7 @@ pub(crate) fn apply_interface_profile(app: &App, setting: &str) {
 ///
 /// An explicit `SLINT_SCALE_FACTOR` still wins, so a high-density desktop
 /// display can ask for the old behavior for one run.
-#[cfg(feature = "desktop")]
+#[cfg(any(feature = "desktop", feature = "kms"))]
 fn pin_logical_pixels_to_physical() {
     const VAR: &str = "SLINT_SCALE_FACTOR";
     if std::env::var_os(VAR).is_none() {
@@ -553,6 +577,10 @@ fn fullscreen_requested(
 ) -> bool {
     if cfg!(feature = "mister") || crt {
         return false;
+    }
+    // The display itself is the only window there is.
+    if cfg!(feature = "kms") {
+        return true;
     }
     let configured = config_fullscreen.unwrap_or(default_on);
     (configured || args.iter().any(|a| a == "--fullscreen"))
@@ -693,7 +721,7 @@ fn run_application(
     #[cfg(feature = "hosted")] options: &host::Options,
     #[cfg(feature = "hosted")] ready: impl FnOnce(host::Input),
 ) -> Result<(), slint::PlatformError> {
-    #[cfg(feature = "desktop")]
+    #[cfg(any(feature = "desktop", feature = "kms"))]
     pin_logical_pixels_to_physical();
 
     let config = zaparoo_core::config::load_config(&platform_paths::config_file_path());
@@ -759,6 +787,7 @@ fn run_application(
 
     // Read before anything saves: a first start has no state to restore.
     let has_saved_state = persist::has_saved_state();
+    kiosk::arm_away_check(persist::saved_at());
     let mut persisted = persist::load();
     merge_config_settings(&mut persisted, &config);
     let screensaver_migrated = migrate_screensaver(&mut persisted.settings);
@@ -873,6 +902,13 @@ fn run_application(
         DESKTOP_WINDOW_SIZE
     };
     let app = App::new()?;
+    // The size drawn at is known as soon as the window exists and never changes
+    // after, so no `viewport-changed` follows to correct a guess.
+    #[cfg(feature = "kms")]
+    let ui_framebuffer_size = match app.window().size() {
+        size if size.width > 0 && size.height > 0 && !crt => (size.width, size.height),
+        _ => ui_framebuffer_size,
+    };
     #[cfg(feature = "hosted")]
     perf::attach(&app);
     if fullscreen {
@@ -982,6 +1018,8 @@ fn run_application(
         images: image_picker::Model::default(),
         launcher_scan: launcher_scan::Model::default(),
         playtime_access: playtime_access::Model::default(),
+        home_screen: home_screen::Model::default(),
+        device_setup: device_setup::Model::default(),
         open_url: open_url::Model::default(),
         store: store.clone(),
         handle: handle.clone(),
@@ -1162,6 +1200,7 @@ fn run_application(
     search::bind(&ctx, &app);
     rename::bind(&ctx, &app);
     ra_login::bind(&ctx, &app);
+    first_start::bind(&ctx, &app);
     pin::bind(&ctx, &app);
     file_browser::bind(&ctx, &app);
     credits::bind(&ctx, &app);
@@ -1192,6 +1231,8 @@ fn run_application(
             router::refresh_startup_notices(&ctx, app);
             // A Core event that arrived under the curtain shows now.
             core_ui::present(&ctx, app);
+            // A lock learned under the curtain closes what it restored.
+            kiosk::enforce(&ctx, app);
         });
     }
     bind_catalog(&ctx, &app, &store);
@@ -1203,6 +1244,10 @@ fn run_application(
     steam_host::start(&config.core_endpoint);
     bind_status_events(&ctx, &app, &client);
     bind_core_state(&ctx, &app, &client);
+    #[cfg(feature = "mister")]
+    if ctx.is_mister {
+        kiosk::announce_to_main(&ctx);
+    }
     bind_history_changes(&ctx, &app, &client);
     bind_collection_changes(&ctx, &app, &client);
     core_ui::bind(&ctx, &app, &client);
@@ -1261,7 +1306,9 @@ fn run_application(
 /// `MainLayout`'s `coreIndependentStartupVisible` path paints them.
 pub(crate) fn restore_core_independent(ctx: &Ctx, app: &App) -> bool {
     let target = lock(&ctx.shared).persist.active_screen.clone();
-    if !matches!(target.as_str(), "settings" | "about" | "credits") {
+    if !matches!(target.as_str(), "settings" | "about" | "credits")
+        || kiosk::closes_restore(ctx, &target)
+    {
         return false;
     }
     lock(&ctx.shared).restore_pending = false;
@@ -1309,11 +1356,14 @@ fn bind_media_status(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
     );
     status::enable_media_activity(&ctx.status, app, &ctx.handle);
     router::refresh_startup_notices(ctx, app);
+    // Core may have answered before this was bound.
+    device_setup::media_changed(ctx, app);
     let weak = app.as_weak();
     let ctx = ctx.clone();
     ctx.handle.clone().spawn(async move {
         let mut prev = rx.borrow().clone();
         let mut art_run = zaparoo_core::store::MediaArtRun::new(&prev);
+        let mut arriving = zaparoo_core::store::Paced::default();
         while rx.changed().await.is_ok() {
             let curr = rx.borrow_and_update().clone();
             // A rescan finished: an open list's positions have changed.
@@ -1329,9 +1379,19 @@ fn bind_media_status(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
             // changed art, ask Core for each one again as it is shown.
             let finished = zaparoo_core::store::is_media_db_completion_edge(&prev, &curr);
             let art_changed = art_run.step(&prev, &curr);
+            // Covers show as they come in, not only once the last one has.
+            let more_art = arriving.step(
+                curr.scraping && !curr.scrape_queued,
+                curr.scrape_current_step
+                    .wrapping_mul(1 << 20)
+                    .wrapping_add(curr.scrape_processed),
+                std::time::Instant::now(),
+            );
             prev = curr;
             if art_changed {
                 ctx.media.clear();
+            } else if more_art {
+                ctx.media.forget_missing();
             }
             // A scrape or a reindex can change any game's metadata too.
             if art_changed || finished {
@@ -1340,8 +1400,16 @@ fn bind_media_status(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
             let ctx = ctx.clone();
             let _ = weak.upgrade_in_event_loop(move |app| {
                 status::set_task(&ctx.status, &app, &ctx.handle, task);
+                device_setup::media_changed(&ctx, &app);
                 settings::refresh(&ctx, &app);
                 router::refresh_startup_notices(&ctx, &app);
+                if more_art || art_changed {
+                    games::expect_covers(&ctx);
+                }
+                if more_art && !finished {
+                    hub::rebuild_keeping_focus(&ctx, &app);
+                    games::render(&ctx, &app);
+                }
                 if finished {
                     hub::rebuild(&ctx, &app);
                     hub_refresh::schedule(&ctx, &app);
@@ -1474,6 +1542,8 @@ fn set_dormant(ctx: &Ctx, app: &App, dormant: bool) {
     shell.set_dormant(dormant);
     ctx.dormant.send_replace(dormant);
     ctx.logos.suspend(dormant);
+    #[cfg(feature = "kms")]
+    kms::follow_dormant(dormant);
     if dormant {
         hub::interrupt_page(ctx, app);
         input::stop_repeat(ctx);
@@ -1490,6 +1560,8 @@ fn set_dormant(ctx: &Ctx, app: &App, dormant: bool) {
         }
         tracing::info!("primary media active; frontend dormant");
     } else {
+        // The unlock's countdown stood still while a game ran.
+        kiosk::publish_header(ctx, app);
         let reduce_motion = lock(&ctx.shared).persist.settings.reduce_motion;
         app.global::<Motion>().set_enabled(display::motion_enabled(
             reduce_motion,
@@ -1592,6 +1664,7 @@ fn bind_core_state(ctx: &Arc<Ctx>, app: &App, client: &Arc<Client>) {
                 let _ = weak.upgrade_in_event_loop(move |app| {
                     router::refresh_active_profile(&ctx, &app);
                     router::refresh_readers(&ctx, &app);
+                    kiosk::refresh(&ctx, &app);
                 });
             }
             if connection.changed().await.is_err() {
@@ -1629,12 +1702,27 @@ fn bind_core_state(ctx: &Arc<Ctx>, app: &App, client: &Arc<Client>) {
                         continue;
                     };
                     let _ = weak.upgrade_in_event_loop(move |app| {
-                        {
-                            let mut shared = lock(&ctx.shared);
-                            shared.kiosk = state;
-                            shared.kiosk_seq = shared.kiosk_seq.wrapping_add(1);
-                        }
-                        profile_picker::kiosk_changed(&ctx, &app);
+                        kiosk::store(&ctx, &app, state);
+                    });
+                }
+                "kiosk.launch.refused" => {
+                    let Ok(refused) = serde_json::from_value::<
+                        zaparoo_core::profile_types::KioskLaunchRefused,
+                    >(notification.params) else {
+                        continue;
+                    };
+                    let _ = weak.upgrade_in_event_loop(move |app| {
+                        kiosk::refused(&ctx, &app, &refused);
+                    });
+                }
+                // Core's idle reset stopped the game: the next player
+                // starts from the Hub.
+                "media.stopped"
+                    if notification.params.get("reason").and_then(|v| v.as_str())
+                        == Some(zaparoo_app::kiosk::IDLE_STOP) =>
+                {
+                    let _ = weak.upgrade_in_event_loop(move |app| {
+                        kiosk::idle_reset(&ctx, &app);
                     });
                 }
                 "run.failed" => {
@@ -1690,9 +1778,11 @@ fn bind_collection_changes(ctx: &Arc<Ctx>, app: &App, client: &Arc<Client>) {
     use zaparoo_core::store::Tag;
 
     // The cached results that carry a game's collection tags.
-    const COLLECTION_KINDS: [&str; 5] = [
+    const COLLECTION_KINDS: [&str; 7] = [
         "MediaUserList",
+        "ListGroups",
         "SystemsUserList",
+        "SystemsTagged",
         "MediaSearch",
         "MediaBrowse",
         "Deck",
@@ -1790,10 +1880,10 @@ fn bind_controller_report(ctx: &Arc<Ctx>, app: &App) {
     // when the level is disabled, so calling `spawn` inside one left the
     // reader unstarted, and the frontend without a controller, on every
     // run that did not have debug logging turned on.
-    #[cfg(feature = "desktop")]
+    #[cfg(feature = "gamepad")]
     {
         let reader_started = gamepad::spawn(ctx, app, started);
-        tracing::debug!(started = reader_started, "desktop gamepad reader");
+        tracing::debug!(started = reader_started, "gamepad reader");
     }
     let mut rx = zaparoo_core::controller_report::subscribe();
     // Subscribe before reading the seed so concurrent producer updates stay
@@ -2333,6 +2423,11 @@ fn apply_catalog(ctx: &Arc<Ctx>, app: &App, status: &ResourceStatus<CatalogData>
             };
 
             hub::on_catalog_ready(ctx, app);
+            device_setup::take_stock(ctx, app, false);
+            // The arcade systems are known now: the vertical counts can
+            // start, and a list filled before they were decides again.
+            tate::sync(ctx, app);
+            games::recheck_vertical(ctx, app);
             // Core answers: a deck list asked for before it could has its
             // answer now, for the Hub's deck tiles.
             if lock(&ctx.shared).decks.list.is_none() {
@@ -2353,6 +2448,9 @@ fn apply_catalog(ctx: &Arc<Ctx>, app: &App, status: &ResourceStatus<CatalogData>
             // screens, or reassert the boot curtain.
             if first_catalog {
                 app.global::<Shell>().set_boot_complete(true);
+                // Settings, About or Credits came back before the catalog:
+                // a lock learned meanwhile closes them now.
+                kiosk::enforce(ctx, app);
                 router::reset_idle(ctx, app);
                 fetch_settings(ctx, app);
                 hub_refresh::schedule(ctx, app);
@@ -2443,6 +2541,8 @@ fn restores_screen(active_screen: &str) -> bool {
             | "deck"
             | "top-played"
             | "top-played-systems"
+            | "list-groups"
+            | "top-played-groups"
             | "recommended"
             | "search"
             | "search-results"
@@ -2460,8 +2560,8 @@ fn boot_curtain_for(active_screen: &str, has_saved_state: bool) -> bool {
     match active_screen {
         "settings" | "about" | "credits" => false,
         "systems" | "favorite-systems" | "games" | "favorites" | "recents" | "decks" | "deck"
-        | "top-played" | "top-played-systems" | "recommended" | "search" | "search-results"
-        | "rename" | "file-browser" | "music" => true,
+        | "top-played" | "top-played-systems" | "list-groups" | "top-played-groups"
+        | "recommended" | "search" | "search-results" | "rename" | "file-browser" | "music" => true,
         _ => has_saved_state,
     }
 }
@@ -2498,7 +2598,10 @@ fn bind_launchers(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
                 lock(&shared).launchers.clone_from(&data.launchers);
                 // What is installed decides rows on the RetroAchievements page.
                 let ctx = ctx2.clone();
-                let _ = weak.upgrade_in_event_loop(move |app| settings::refresh(&ctx, &app));
+                let _ = weak.upgrade_in_event_loop(move |app| {
+                    device_setup::take_stock(&ctx, &app, false);
+                    settings::refresh(&ctx, &app);
+                });
             }
             if rx.changed().await.is_err() {
                 return;
@@ -2549,6 +2652,16 @@ fn restore_collection(ctx: &Ctx, app: &App, target: &str) {
     match target {
         "decks" => decks::enter(ctx, app, EntryMode::Restore),
         "top-played" => games::enter_top_played(ctx, app, EntryMode::Restore),
+        // Grouped by a tag no longer (the config changed): the list.
+        "top-played-groups" => {
+            let grouping =
+                zaparoo_app::top_played::grouping(&lock(&ctx.shared).persist.top_played.grouping);
+            if grouping.by_tag() {
+                games::enter_top_played_groups(ctx, app, EntryMode::Restore);
+            } else {
+                games::enter_top_played(ctx, app, EntryMode::Restore);
+            }
+        }
         _ => systems::enter_top_played(ctx, app, EntryMode::Restore),
     }
 }
@@ -2559,6 +2672,22 @@ fn restore_settings(ctx: &Ctx, app: &App, target: &str) {
         "about" => router::enter_about(ctx, app, EntryMode::Restore),
         "credits" => credits::enter(ctx, app, EntryMode::Restore),
         _ => settings::enter(ctx, app, EntryMode::Restore),
+    }
+}
+
+/// A user list's games, systems or groups. Groups whose list is no longer
+/// grouped by a tag (the config changed) restore the list's own level.
+fn restore_list(ctx: &Ctx, app: &App, target: &str) {
+    let (list, by_tag) = {
+        let shared = lock(&ctx.shared);
+        let list = user_lists::active(&shared);
+        (list, user_lists::grouping(&shared, list).by_tag())
+    };
+    match target {
+        "favorites" => games::enter_list(ctx, app, list, EntryMode::Restore),
+        "favorite-systems" => systems::enter_list(ctx, app, list, EntryMode::Restore),
+        _ if by_tag => games::enter_list_groups(ctx, app, list, EntryMode::Restore),
+        _ => router::enter_list(ctx, app, list, EntryMode::Restore),
     }
 }
 
@@ -2574,17 +2703,15 @@ pub(crate) fn restore_target(ctx: &Ctx, app: &App) {
             shared.persist.games.entered_from_hub,
         )
     };
+    // A screen the lock closes is not restored: the Hub shows.
+    if kiosk::closes_restore(ctx, &target) {
+        return;
+    }
     // Favorites/Recents restore straight from the Hub - they don't
     // pass through a category.
     match target.as_str() {
-        "favorites" => {
-            let list = user_lists::active(&lock(&ctx.shared));
-            games::enter_list(ctx, app, list, EntryMode::Restore);
-            return;
-        }
-        "favorite-systems" => {
-            let list = user_lists::active(&lock(&ctx.shared));
-            systems::enter_list(ctx, app, list, EntryMode::Restore);
+        "favorites" | "favorite-systems" | "list-groups" => {
+            restore_list(ctx, app, &target);
             return;
         }
         "recents" => {
@@ -2595,7 +2722,7 @@ pub(crate) fn restore_target(ctx: &Ctx, app: &App) {
             games::enter_recommended(ctx, app, EntryMode::Restore);
             return;
         }
-        "decks" | "top-played" | "top-played-systems" => {
+        "decks" | "top-played" | "top-played-systems" | "top-played-groups" => {
             restore_collection(ctx, app, &target);
             return;
         }
@@ -2692,6 +2819,8 @@ mod tests {
             "deck",
             "top-played",
             "top-played-systems",
+            "list-groups",
+            "top-played-groups",
             "recommended",
             "search",
             "search-results",
@@ -2762,7 +2891,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(feature = "mister"))]
+    #[cfg(not(any(feature = "kms", feature = "mister")))]
     fn fullscreen_requested_reads_config_then_flags() {
         let none: Vec<String> = Vec::new();
         let on = vec!["--fullscreen".to_string()];
@@ -2780,7 +2909,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(feature = "mister"))]
+    #[cfg(not(any(feature = "kms", feature = "mister")))]
     fn a_handheld_runtime_is_fullscreen_until_the_config_says_otherwise() {
         let none: Vec<String> = Vec::new();
         let off = vec!["--windowed".to_string()];
@@ -2791,6 +2920,13 @@ mod tests {
         // An explicit false is not an absent key, so it still wins.
         assert!(!fullscreen_requested(Some(false), true, false, &none));
         assert!(!fullscreen_requested(None, true, false, &off));
+    }
+
+    #[test]
+    #[cfg(feature = "kms")]
+    fn the_kms_build_is_always_fullscreen() {
+        let off = vec!["--windowed".to_string()];
+        assert!(fullscreen_requested(Some(false), false, false, &off));
     }
 
     #[test]

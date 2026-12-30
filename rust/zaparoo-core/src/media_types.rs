@@ -39,6 +39,9 @@ pub struct SystemInfo {
     /// `systems` requests return only positive-count systems.
     #[serde(default)]
     pub media_count: Option<u32>,
+    /// How many of them have a cover, on a request that asked.
+    #[serde(default)]
+    pub cover_count: Option<u32>,
     /// `zaparoo://...` launch URI for launch-only "virtual" systems
     /// (Core's launchables). Empty for normal indexed systems. When
     /// present, the system must be launched by running this script
@@ -98,6 +101,10 @@ pub struct MediaSearchParams {
     /// counted them. Core ignores `query`, `systems` and `letter` here.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title_id: Option<i64>,
+    /// Limit results to media carrying no tag of each of these types, at
+    /// media or title level (a list's Unknown group). Combines with `tags`.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub untagged: Vec<String>,
 }
 
 /// Image types Core's `media.image` endpoint can actually serve.
@@ -132,18 +139,38 @@ pub struct TagInfo {
 }
 
 /// Parameters for `media.tags`: the tags available for filtering, scoped to
-/// the given systems (all systems when empty).
+/// the given systems (all systems when empty). With `tags` or `untagged`
+/// set, the tags of the media those filters match, each counted once per
+/// game.
 #[derive(Debug, Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MediaTagsParams {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub systems: Vec<String>,
+    /// The media to list the tags of, as a `media.search` tag filter.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    /// The media carrying no tag of each of these types.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub untagged: Vec<String>,
+    /// Only tags of these types, and for a scoped call, how many matched
+    /// media carry none of each (`MediaTagsResult::untagged`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub types: Vec<String>,
+    /// Count each value under its first segment (`action:platformer`
+    /// under `action`). Scoped calls only.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub rollup: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct MediaTagsResult {
     #[serde(default)]
     pub tags: Vec<TagInfo>,
+    /// On a scoped call naming `types`: per type, how many matched media
+    /// carry no tag of it.
+    #[serde(default)]
+    pub untagged: HashMap<String, i64>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -1298,6 +1325,10 @@ pub struct MediaTagsUpdateResult {
 pub struct MediaIndexParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub systems: Option<Vec<String>>,
+    /// Wait for the media job that is running instead of being refused. A
+    /// running metadata update steps aside. An older Core refuses as before.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub queue: bool,
 }
 
 /// One indexed item for `media.scrape` to run over instead of whole
@@ -1329,6 +1360,9 @@ pub struct MediaScrapeParams {
     pub scope: Option<MediaScrapeScope>,
     #[serde(default)]
     pub force: bool,
+    /// Wait for the media job that is running instead of being refused.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub queue: bool,
 }
 
 /// Snapshot of Core's media database build state. Mirrors the upstream
@@ -1365,6 +1399,9 @@ pub struct IndexingStatusResponse {
     pub optimizing: bool,
     #[serde(default)]
     pub paused: bool,
+    /// Another index waits to run after this one.
+    #[serde(default)]
+    pub queued: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -1429,6 +1466,14 @@ pub struct ScrapingStatusResponse {
     pub done: bool,
     #[serde(default)]
     pub paused: bool,
+    /// The scrape waits for its turn: it has not started, or it stepped
+    /// aside for an index. `scraping` is true too.
+    #[serde(default)]
+    pub queued: bool,
+    /// `unavailable` when the source could not be reached or had nothing to
+    /// give, as opposed to having nothing for these games.
+    #[serde(default)]
+    pub error_category: String,
 }
 
 /// Currently-active media as reported by `media`. Also accepts the
@@ -1843,6 +1888,18 @@ pub struct SettingsResult {
 pub struct AuthStatusResult {
     #[serde(default)]
     pub linked: bool,
+    /// Set when the request named `ScreenScraper`.
+    #[serde(default)]
+    pub screenscraper: Option<ScreenScraperStatus>,
+}
+
+/// What `settings.auth.status` says about `ScreenScraper` beside `linked`.
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ScreenScraperStatus {
+    /// This build of Core may use `ScreenScraper` at all.
+    #[serde(default)]
+    pub dev_credentials: bool,
 }
 
 /// `online.status`: whether this device is linked to an Online account and
@@ -2346,6 +2403,10 @@ pub struct LauncherInfo {
     /// `None` means the platform never checks (unknown, not "missing").
     #[serde(default)]
     pub detected: Option<bool>,
+    /// The official page to get the launcher's app from, for an app the
+    /// user installs themselves.
+    #[serde(default)]
+    pub download_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -2376,6 +2437,10 @@ pub struct SystemsParams {
     pub tags: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub all: Option<bool>,
+    /// Count each system's media with a cover too. Core reads the whole
+    /// library for it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub covers: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -2691,6 +2756,7 @@ mod tests {
             serde_json::to_value(SystemsParams {
                 tags: vec!["user:favorite".into()],
                 all: Some(true),
+                covers: false,
             })
             .expect("serialize"),
             serde_json::json!({"tags": ["user:favorite"], "all": true}),
@@ -2825,10 +2891,18 @@ mod tests {
             include_hidden: Some(true),
             group_by: Some("title".into()),
             title_id: Some(42),
+            untagged: vec!["genre".into()],
         };
         let json = serde_json::to_value(&params).expect("serialise");
         let object = json.as_object().expect("object");
         assert_eq!(object.get("query").and_then(|v| v.as_str()), Some("mario"));
+        assert_eq!(
+            object
+                .get("untagged")
+                .and_then(|v| v.as_array())
+                .map(Vec::len),
+            Some(1)
+        );
         assert_eq!(
             object
                 .get("includeHidden")
@@ -3971,6 +4045,7 @@ mod tests {
     fn media_index_params_serialises_systems_when_set() {
         let params = MediaIndexParams {
             systems: Some(vec!["SNES".into(), "NES".into()]),
+            queue: false,
         };
         let json = serde_json::to_value(&params).expect("serialise");
         let object = json.as_object().expect("object");
@@ -4040,6 +4115,7 @@ mod tests {
             systems: vec!["SNES".into()],
             scope: None,
             force: true,
+            queue: true,
         };
         let json = serde_json::to_value(&params).expect("serialise");
         let object = json.as_object().expect("object");

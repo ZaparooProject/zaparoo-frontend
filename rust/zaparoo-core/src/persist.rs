@@ -32,6 +32,8 @@ pub struct PersistedState {
     pub games: GamesState,
     pub favorites: FavoritesState,
     pub favorite_systems: FavoriteSystemsState,
+    /// Favorites grouped by a tag: the group focused on its groups screen.
+    pub favorite_groups: FavoriteGroupsState,
     /// The other built-in lists (Liked, Play later, Disliked), and which
     /// list the list screens show.
     pub lists: ListsState,
@@ -51,6 +53,30 @@ pub struct PersistedState {
     pub credits: CreditsState,
     /// The Readers, Profiles and System pages' focused row.
     pub settings_page: SettingsPageState,
+    /// What the setup page of a host with folders to give keeps for itself.
+    pub device_setup: DeviceSetupState,
+}
+
+/// Notes of the setup page's own, none of them a choice.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeviceSetupState {
+    /// The host had playtime access at some point, so losing it is worth
+    /// saying; turning the offer down clears it.
+    pub playtime_was_on: bool,
+    /// The user changed the game folders and the index run for it has not
+    /// started yet.
+    pub folder_scan_owed: bool,
+    /// Games with a cover, as Core last counted them.
+    pub box_art_games: u32,
+    /// Where covers for new games come from (`cover_sources`): a source's
+    /// id, "off", or empty on a device that was never asked.
+    pub covers: String,
+    /// Games came in that covers have yet to be fetched for.
+    pub covers_owed: bool,
+    /// The problems the user has seen on the page, which its tile no longer
+    /// counts.
+    pub seen: Vec<String>,
 }
 
 /// The Settings page a kill returns to and the row it had focus on, by
@@ -416,14 +442,21 @@ pub struct UserListState {
     /// survives a power cycle on `MiSTer`, and is never written here.
     #[serde(skip)]
     pub sort: String,
-    /// `system`, `none` or empty for none. Kept in `frontend.toml`
-    /// (`<list>_grouping`) like `sort`.
+    /// `system`, `publisher`, `developer`, `genre`, `year`, `none` or
+    /// empty for none. Kept in `frontend.toml` (`<list>_grouping`) like
+    /// `sort`.
     #[serde(skip)]
     pub grouping: String,
     /// The system focused on the list's systems screen, which is also the
     /// system a grouped list was entered for.
     pub system_id: String,
     pub systems_list_top: Option<usize>,
+    /// The group focused on the list's groups screen, which is also the
+    /// group a list grouped by a tag was entered for, as a
+    /// `zaparoo_app::list_groups::GroupKey` token (`publisher:capcom`,
+    /// `untagged:publisher`).
+    pub group: String,
+    pub groups_list_top: Option<usize>,
 }
 
 /// Searches kept for the Search screen's recent list.
@@ -620,6 +653,16 @@ impl RecentSearch {
     }
 }
 
+/// Favorites grouped by a tag: the group its groups screen has focus on,
+/// which is also the group the list was entered for (a
+/// `zaparoo_app::list_groups::GroupKey` token).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct FavoriteGroupsState {
+    pub selected_group: String,
+    pub list_top: Option<usize>,
+}
+
 /// Favorite-systems selection state. Mirrors `FavoritesState` but stays
 /// separate so the favorite-systems screen can resume independently.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -651,6 +694,10 @@ pub struct SettingsState {
     pub interface_profile: String,
     #[serde(default = "default_orientation")]
     pub orientation: String,
+    /// While the interface is rotated, arcade lists show only the games
+    /// Core tags as vertical.
+    #[serde(default = "default_vertical_games_only")]
+    pub vertical_games_only: bool,
     // Round 10: split into `systems_browse_layout`/`games_browse_layout`
     // below. Kept (not removed) purely so an existing user's pre-round-10
     // `state.toml` still deserializes and its value can seed both new
@@ -835,6 +882,7 @@ impl Default for SettingsState {
             clock_format: default_clock_format(),
             interface_profile: default_interface_profile(),
             orientation: default_orientation(),
+            vertical_games_only: default_vertical_games_only(),
             browse_layout: default_browse_layout(),
             systems_browse_layout: default_browse_layout(),
             games_browse_layout: default_browse_layout(),
@@ -908,6 +956,10 @@ fn default_clock_format() -> String {
 
 fn default_orientation() -> String {
     "horizontal".into()
+}
+
+fn default_vertical_games_only() -> bool {
+    true
 }
 
 fn default_browse_layout() -> String {
@@ -1017,6 +1069,13 @@ pub fn load() -> PersistedState {
 /// after a boot wherever the state file lives in a temporary directory.
 pub fn has_saved_state() -> bool {
     state_file_path().is_file()
+}
+
+/// When an earlier run last saved its state, if it did.
+pub fn saved_at() -> Option<std::time::SystemTime> {
+    std::fs::metadata(state_file_path())
+        .and_then(|meta| meta.modified())
+        .ok()
 }
 
 pub fn save(state: &PersistedState) {
@@ -1139,11 +1198,12 @@ mod tests {
     )]
 
     use super::{
-        load_from, save_to, CreditsState, DeckState, DecksState, FavoriteSystemsState,
-        FavoritesState, FileBrowserState, GamesState, HubState, HubTarget, ListsState, MusicState,
-        PersistedState, RecentSearch, RecentsState, RenameState, SearchState, SettingsPageState,
-        SettingsState, SystemFilter, SystemFocus, SystemsState, UserListState, MAX_RECENT_SEARCHES,
-        MAX_SYSTEM_FILTERS, MAX_SYSTEM_FOCUS, SEARCH_SCOPE_BROWSE, SEARCH_SCOPE_FAVORITES,
+        load_from, save_to, CreditsState, DeckState, DecksState, DeviceSetupState,
+        FavoriteGroupsState, FavoriteSystemsState, FavoritesState, FileBrowserState, GamesState,
+        HubState, HubTarget, ListsState, MusicState, PersistedState, RecentSearch, RecentsState,
+        RenameState, SearchState, SettingsPageState, SettingsState, SystemFilter, SystemFocus,
+        SystemsState, UserListState, MAX_RECENT_SEARCHES, MAX_SYSTEM_FILTERS, MAX_SYSTEM_FOCUS,
+        SEARCH_SCOPE_BROWSE, SEARCH_SCOPE_FAVORITES,
     };
     use std::thread;
 
@@ -1233,6 +1293,16 @@ mod tests {
         "deck.selected_item",
         "decks.list_top",
         "decks.selected_deck",
+        // The setup page's own notes, only written on a host with folders
+        // to give, whose storage keeps them.
+        "device_setup.box_art_games",
+        "device_setup.covers",
+        "device_setup.covers_owed",
+        "device_setup.folder_scan_owed",
+        "device_setup.playtime_was_on",
+        "device_setup.seen",
+        "favorite_groups.list_top",
+        "favorite_groups.selected_group",
         "favorite_systems.list_top",
         "favorite_systems.selected_path",
         "favorites.list_top",
@@ -1261,12 +1331,18 @@ mod tests {
         "hub.selected_item",
         "hub.selected_row",
         "lists.active",
+        "lists.disliked.group",
+        "lists.disliked.groups_list_top",
         "lists.disliked.selected_path",
         "lists.disliked.system_id",
+        "lists.liked.group",
+        "lists.liked.groups_list_top",
         "lists.liked.list_top",
         "lists.liked.selected_path",
         "lists.liked.system_id",
         "lists.liked.systems_list_top",
+        "lists.play_later.group",
+        "lists.play_later.groups_list_top",
         "lists.play_later.list_top",
         "lists.play_later.selected_path",
         "lists.play_later.system_id",
@@ -1308,6 +1384,8 @@ mod tests {
         "settings_page.row",
         "systems.list_top",
         "systems.system_id",
+        "top_played.group",
+        "top_played.groups_list_top",
         "top_played.list_top",
         "top_played.selected_path",
         "top_played.system_id",
@@ -1371,6 +1449,14 @@ mod tests {
     fn every_section() -> PersistedState {
         PersistedState {
             about_scroll_milli: 1234,
+            device_setup: DeviceSetupState {
+                playtime_was_on: true,
+                folder_scan_owed: true,
+                box_art_games: 12,
+                covers: "libretro-thumbnails".into(),
+                covers_owed: true,
+                seen: vec!["folder:ROMs".into()],
+            },
             active_screen: "games".into(),
             hub: HubState {
                 category: "Console".into(),
@@ -1415,6 +1501,10 @@ mod tests {
                 selected_path: "NES".into(),
                 list_top: Some(2),
             },
+            favorite_groups: FavoriteGroupsState {
+                selected_group: "publisher:capcom".into(),
+                list_top: Some(1),
+            },
             lists: ListsState {
                 active: "playlater".into(),
                 liked: UserListState {
@@ -1422,13 +1512,21 @@ mod tests {
                     list_top: Some(4),
                     system_id: "SNES".into(),
                     systems_list_top: Some(1),
+                    group: "genre:action".into(),
+                    groups_list_top: Some(2),
                     ..UserListState::default()
                 },
                 play_later: UserListState {
                     list_top: Some(7),
+                    group: "untagged:publisher".into(),
+                    groups_list_top: Some(3),
                     ..UserListState::default()
                 },
-                disliked: UserListState::default(),
+                disliked: UserListState {
+                    group: "year:1991".into(),
+                    groups_list_top: Some(0),
+                    ..UserListState::default()
+                },
             },
             search: SearchState {
                 query: "mario".into(),
@@ -1458,6 +1556,7 @@ mod tests {
                 clock_format: "24h".into(),
                 interface_profile: "handheld".into(),
                 orientation: "cw".into(),
+                vertical_games_only: false,
                 browse_layout: "list".into(),
                 systems_browse_layout: "list".into(),
                 games_browse_layout: "grid".into(),
@@ -1540,6 +1639,8 @@ mod tests {
                 list_top: Some(3),
                 system_id: "SNES".into(),
                 systems_list_top: Some(1),
+                group: "untagged:year".into(),
+                groups_list_top: Some(4),
                 ..UserListState::default()
             },
             recommended: RecentsState {
@@ -1768,8 +1869,10 @@ resolution = "1920x1080"
                                 system_focus: Vec::new(),
                                 filters: Vec::new(),
                             },
+                            device_setup: DeviceSetupState::default(),
                             favorites: FavoritesState::default(),
                             favorite_systems: FavoriteSystemsState::default(),
+                            favorite_groups: FavoriteGroupsState::default(),
                             lists: ListsState::default(),
                             recents: RecentsState::default(),
                             search: SearchState::default(),

@@ -10,6 +10,8 @@ use crate::media_types::{
 };
 use crate::systems_catalog::CatalogData;
 
+use super::list_groups::ListGroupsResult;
+
 pub(super) trait HeapBytes {
     fn heap_bytes(&self) -> usize;
 }
@@ -111,6 +113,11 @@ fields!(TagInfo {
     label,
     count
 });
+fields!(ListGroupsResult {
+    counted,
+    values,
+    unknown
+});
 fields!(Pagination {
     has_next_page,
     page_size,
@@ -160,6 +167,7 @@ fields!(SystemInfo {
     release_date,
     manufacturer,
     media_count,
+    cover_count,
     zap_script
 });
 fields!(CatalogData {
@@ -236,7 +244,8 @@ fields!(LauncherInfo {
     groups,
     available,
     availability_reason,
-    detected
+    detected,
+    download_url
 });
 fields!(LaunchersResult { launchers });
 

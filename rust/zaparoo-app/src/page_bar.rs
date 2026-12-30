@@ -31,6 +31,9 @@ pub enum Surface {
     /// The most played games, and their systems when grouped.
     TopPlayed,
     TopPlayedSystems,
+    /// A list's groups when it is grouped by a tag, and Top played's.
+    ListGroups,
+    TopPlayedGroups,
     /// The music player.
     MusicPlayer,
     /// The music library: a folder of Core's Audio index.
@@ -128,11 +131,13 @@ pub fn chips(surface: Surface) -> &'static [Chip] {
             Chip::SearchHere,
             Chip::More,
         ],
-        Surface::FavoriteSystems => &[Chip::GroupBy, Chip::SearchHere],
+        Surface::FavoriteSystems | Surface::ListGroups => &[Chip::GroupBy, Chip::SearchHere],
         Surface::SearchResults => &[Chip::EditSearch, Chip::AddToHub],
         Surface::Decks => &[Chip::NewDeck],
         Surface::Deck => &[Chip::PlayDeck, Chip::More],
-        Surface::TopPlayed | Surface::TopPlayedSystems => &[Chip::GroupBy],
+        Surface::TopPlayed | Surface::TopPlayedSystems | Surface::TopPlayedGroups => {
+            &[Chip::GroupBy]
+        }
         // The adapter drops the chips the slot cannot take right now: no
         // Playlist without one open, no Stop with nothing playing, no Play
         // all in a folder without tracks.
@@ -239,6 +244,8 @@ mod tests {
             Surface::Deck,
             Surface::TopPlayed,
             Surface::TopPlayedSystems,
+            Surface::ListGroups,
+            Surface::TopPlayedGroups,
             Surface::MusicPlayer,
             Surface::MusicLibrary,
         ] {
@@ -261,6 +268,8 @@ mod tests {
             Surface::Deck,
             Surface::TopPlayed,
             Surface::TopPlayedSystems,
+            Surface::ListGroups,
+            Surface::TopPlayedGroups,
             Surface::MusicPlayer,
             Surface::MusicLibrary,
         ] {

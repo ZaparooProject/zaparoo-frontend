@@ -39,9 +39,10 @@ tokens!(Screen {
     Search => "search", SearchResults => "search-results",
     Settings => "settings", About => "about", Credits => "credits", Update => "update", Rename => "rename",
     RaLogin => "ra-login", FileBrowser => "file-browser", Decks => "decks", Deck => "deck",
-    TopPlayed => "top-played", TopPlayedSystems => "top-played-systems", Music => "music",
+    TopPlayed => "top-played", TopPlayedSystems => "top-played-systems",
+    ListGroups => "list-groups", TopPlayedGroups => "top-played-groups", Music => "music",
     GamePicker => "game-picker", Recommended => "recommended",
-    ProfilePicker => "profile-picker", None => "",
+    ProfilePicker => "profile-picker", FirstStart => "first-start", None => "",
 });
 tokens!(SettingsPage {
     Root => "", Appearance => "pageAppearance", Library => "pageLibraryData",
@@ -57,6 +58,8 @@ tokens!(SettingsPage {
     Profiles => "pageProfiles", ProfileEdit => "pageProfileEdit",
     PlaytimeLimits => "pagePlaytimeLimits", GameVersions => "pageGameVersions",
     PairedDevices => "pagePairedDevices", IgnoredSystems => "pageIgnoredSystems",
+    DeviceSetup => "pageDeviceSetup", SetupFolders => "pageSetupFolders",
+    SetupEmulators => "pageSetupEmulators",
 });
 tokens!(Orientation { Horizontal => "horizontal", Cw => "cw", Ccw => "ccw" });
 tokens!(VideoStandard { Ntsc => "ntsc", Pal => "pal" });
@@ -73,7 +76,8 @@ tokens!(ErrorKind {
     Pairing => "pairing", Online => "online", Backup => "backup", LocalBackup => "local_backup",
     ConfigFile => "config_file",
     ImagePicker => "image_picker", Music => "music", Bluetooth => "bluetooth",
-    Mapping => "mapping", PlaytimeExtend => "playtime_extend",
+    Mapping => "mapping", PlaytimeExtend => "playtime_extend", KioskRefused => "kiosk_refused",
+    OpenPage => "open_page", FolderRemove => "folder_remove",
 });
 
 impl From<zaparoo_app::branding::HeaderLogo> for crate::HeaderLogo {
@@ -117,6 +121,16 @@ impl From<zaparoo_app::screensaver::Bouncing> for crate::SaverBouncing {
             Bouncing::Logo => Self::Logo,
             Bouncing::Clock => Self::Clock,
             Bouncing::RecentGame => Self::RecentGame,
+        }
+    }
+}
+
+impl From<zaparoo_app::tate::Empty> for crate::EmptyReason {
+    fn from(value: zaparoo_app::tate::Empty) -> Self {
+        match value {
+            zaparoo_app::tate::Empty::NoneInSystem => Self::NoneInSystem,
+            zaparoo_app::tate::Empty::NoMatch => Self::NoMatch,
+            zaparoo_app::tate::Empty::NoVertical => Self::NoVertical,
         }
     }
 }
@@ -323,10 +337,13 @@ mod tests {
             Screen::Deck,
             Screen::TopPlayed,
             Screen::TopPlayedSystems,
+            Screen::ListGroups,
+            Screen::TopPlayedGroups,
             Screen::Music,
             Screen::GamePicker,
             Screen::Recommended,
             Screen::ProfilePicker,
+            Screen::FirstStart,
             Screen::None,
         ] {
             assert_eq!(Screen::try_from(value.token()), Ok(value));
@@ -360,6 +377,9 @@ mod tests {
             SettingsPage::GameVersions,
             SettingsPage::PairedDevices,
             SettingsPage::IgnoredSystems,
+            SettingsPage::DeviceSetup,
+            SettingsPage::SetupFolders,
+            SettingsPage::SetupEmulators,
         ] {
             assert_eq!(SettingsPage::try_from(page.token()), Ok(page));
         }

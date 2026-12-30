@@ -76,6 +76,9 @@ fn credits(shared: &mut Shared) -> Option<Arc<Credits>> {
 /// Open Credits from its Settings row (`Fresh`, at the top of the list) or
 /// on a cold start (`Restore`, where the last run left it).
 pub(crate) fn enter(ctx: &Ctx, app: &App, entry: EntryMode) {
+    if !crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Credits) {
+        return;
+    }
     {
         let mut shared = lock(&ctx.shared);
         let Some(credits) = credits(&mut shared) else {

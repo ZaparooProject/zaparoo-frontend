@@ -249,6 +249,9 @@ pub fn file_stem_or_name(path: &str, name: &str, is_folder: bool) -> String {
         .rsplit(['/', '\\'])
         .next()
         .unwrap_or_default();
+    // A virtual path's segments are stored percent-escaped.
+    let decoded = path.contains("://").then(|| percent_decoded(file));
+    let file = decoded.as_deref().unwrap_or(file);
     let stem = if is_folder {
         file
     } else {
@@ -308,14 +311,49 @@ pub fn sibling_group_start<T>(
     start
 }
 
-/// The last path component.
+/// The last path component. A virtual path's segments are stored
+/// percent-escaped, so its component is decoded for display.
 pub fn folder_name_for_path(path: &str) -> String {
     let trimmed = path.trim_end_matches(['/', '\\']);
+    if trimmed.contains("://") {
+        let segment = trimmed.rsplit('/').next().unwrap_or_default();
+        return percent_decoded(segment);
+    }
     trimmed
         .rsplit(['/', '\\'])
         .next()
         .unwrap_or_default()
         .to_string()
+}
+
+/// `segment` with its `%XX` escapes decoded, or unchanged when it holds a
+/// malformed escape or does not decode to UTF-8.
+pub fn percent_decoded(segment: &str) -> String {
+    if !segment.contains('%') {
+        return segment.to_string();
+    }
+    let bytes = segment.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' {
+            let hex = bytes
+                .get(i + 1..i + 3)
+                // from_str_radix also takes a sign, which is not an escape.
+                .filter(|h| h.iter().all(u8::is_ascii_hexdigit))
+                .and_then(|h| std::str::from_utf8(h).ok())
+                .and_then(|h| u8::from_str_radix(h, 16).ok());
+            let Some(byte) = hex else {
+                return segment.to_string();
+            };
+            out.push(byte);
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).unwrap_or_else(|_| segment.to_string())
 }
 
 /// Inside a navigated folder once the stack holds more than the root.
@@ -1428,6 +1466,18 @@ mod tests {
             "Sonic"
         );
         assert_eq!(file_stem_or_name("", "Sonic", false), "Sonic");
+        assert_eq!(
+            file_stem_or_name("source://abc/NES/Super%20Mario%20%28USA%29.nes", "x", false),
+            "Super Mario (USA)"
+        );
+        assert_eq!(
+            file_stem_or_name("source://abc/Music/Toby%20Fox/", "x", true),
+            "Toby Fox"
+        );
+        assert_eq!(
+            file_stem_or_name("/g/100%25 Done.nes", "x", false),
+            "100%25 Done"
+        );
         assert_eq!(file_stem_or_name("", "Sonic", true), "Sonic");
         assert_eq!(
             file_stem_or_name("/g/.hidden", "Fallback", false),
@@ -1482,6 +1532,24 @@ mod tests {
             "RPGs"
         );
         assert_eq!(screen_title(2, "", "Master System"), "Master System");
+    }
+
+    #[test]
+    fn virtual_folder_names_are_percent_decoded() {
+        assert_eq!(
+            folder_name_for_path("source://abc/Music/Toby%20Fox/"),
+            "Toby Fox"
+        );
+        assert_eq!(
+            folder_name_for_path("source://abc/Music/UNDERTALE%20%282015%29"),
+            "UNDERTALE (2015)"
+        );
+        assert_eq!(folder_name_for_path("/games/100%25 Done"), "100%25 Done");
+        assert_eq!(percent_decoded("Caf%C3%A9"), "Café");
+        assert_eq!(percent_decoded("50%"), "50%");
+        assert_eq!(percent_decoded("bad%ZZ"), "bad%ZZ");
+        assert_eq!(percent_decoded("Folder%+A"), "Folder%+A");
+        assert_eq!(percent_decoded("%FF"), "%FF");
     }
 
     #[test]

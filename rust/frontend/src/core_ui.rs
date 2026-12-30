@@ -552,6 +552,8 @@ fn close_shown(ctx: &Ctx, app: &App) {
     if asked {
         crate::router::reset_idle(ctx, app);
     }
+    // The device locked while Core held the screen.
+    crate::kiosk::core_released(ctx, app);
 }
 
 /// Core is waiting on an answer from what is on screen: the screensaver

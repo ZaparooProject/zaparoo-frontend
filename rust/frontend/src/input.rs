@@ -303,7 +303,7 @@ pub(crate) fn text_owner(app: &App) -> Option<TextOwner> {
 /// Something over the screen takes Back the moment it goes down: every
 /// modal, and the pairing and Online panels, whose own Back handling
 /// cleans up. Wider than `modal_open`, which repeat handling also reads.
-fn back_owned(app: &App) -> bool {
+pub(crate) fn back_owned(app: &App) -> bool {
     let overlays = app.global::<crate::Overlays>();
     modal_open(app)
         || overlays.get_pair_open()
@@ -504,7 +504,7 @@ fn type_key(ctx: &Ctx, app: &App, owner: TextOwner, key: &str) -> bool {
 /// knowable: the help bar's glyphs and whether the swap settings apply
 /// both depend on which device is driving. `[input.keyboard]` does not
 /// enter into it -- that file remaps keyboard keys, not pad buttons.
-#[cfg(any(feature = "desktop", feature = "hosted"))]
+#[cfg(any(feature = "gamepad", feature = "hosted"))]
 pub fn gamepad_pressed(ctx: &Ctx, app: &App, action: &str, key: &str) {
     if !accept_press(ctx, app, key) {
         return;
@@ -514,7 +514,7 @@ pub fn gamepad_pressed(ctx: &Ctx, app: &App, action: &str, key: &str) {
 
 /// The pad button came up. Same retirement as a key release: only the
 /// hold that started the repeat cancels it.
-#[cfg(any(feature = "desktop", feature = "hosted"))]
+#[cfg(any(feature = "gamepad", feature = "hosted"))]
 pub fn gamepad_released(ctx: &Ctx, app: &App, key: &str) {
     key_released(ctx, app, key);
 }
@@ -841,6 +841,8 @@ fn push_rapid(ctx: &Ctx, app: &App, active: bool) {
             | crate::Screen::Decks
             | crate::Screen::TopPlayed
             | crate::Screen::Recommended
+            | crate::Screen::ListGroups
+            | crate::Screen::TopPlayedGroups
     );
     crate::games::set_rapid(ctx, app, active && on_list);
     let on_browser = app.global::<crate::Shell>().get_active_screen() == crate::Screen::FileBrowser;

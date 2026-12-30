@@ -105,6 +105,7 @@ _lint:
     bash scripts/check-translations.sh
     bash scripts/check-notices.sh
     python3 scripts/prepare-system-logos.py --check
+    python3 -I scripts/import-library-icons.py --check
 
 # Format the Rust workspace
 fmt:
@@ -141,6 +142,14 @@ aquarium-assets *args:
 # Regenerate the embedded system logo sets from resources/images
 logos *args:
     python3 scripts/prepare-system-logos.py {{args}}
+
+# Fetches the pinned lucide-static release and writes the Hub's built-in
+# icons, the names in rust/zaparoo-app/src/data/icon_library.txt, to
+# resources/images/library/ in the house glyph style. `--check` only
+# compares the folder with the manifest.
+# Fetch the built-in Hub tile icons named in the icon library manifest
+library-icons *args:
+    python3 -I scripts/import-library-icons.py {{args}}
 
 # --- MiSTer and portable builds ---
 

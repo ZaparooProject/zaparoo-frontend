@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="lucide lucide-anchor" width="72" height="72" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" version="1.1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <path d="M12 6v16" stroke="#fff"/>
+ <path d="m19 13 2-1a9 9 0 0 1-18 0l2 1" stroke="#fff"/>
+ <path d="M9 11h6" stroke="#fff"/>
+ <circle cx="12" cy="4" r="2" stroke="#fff"/>
+</svg>
