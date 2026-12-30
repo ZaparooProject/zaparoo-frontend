@@ -15,7 +15,7 @@
 use std::collections::BTreeMap;
 
 use zaparoo_app::layouts::{self, Body, ThemeId, View};
-use zaparoo_app::sizing::{Inputs, InterfaceProfile};
+use zaparoo_app::sizing::{HubTileSize, Inputs, InterfaceProfile};
 
 const FIXTURE: &str = include_str!("fixtures/layout_golden.txt");
 
@@ -74,6 +74,7 @@ fn parse(line: &str) -> Case {
             help_bar_two_rows: false,
             menu_row: true,
             help_bar: true,
+            hub_tile_size: HubTileSize::Medium,
         },
         tier: head["tier"].to_string(),
         current_theme: ThemeId::from_name(head["currentTheme"]).expect("currentTheme"),

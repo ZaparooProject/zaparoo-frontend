@@ -1597,6 +1597,33 @@ mod tests {
     }
 
     #[test]
+    fn a_small_tile_hub_page_fits_the_crt() -> Result<(), slint::PlatformError> {
+        assert!(slint::platform::set_platform(Box::new(TestPlatform)).is_ok());
+        let primary = App::new()?;
+        let crt = App::new()?;
+        crt.global::<crate::Sizing>().set_screen_width(320.0);
+        crt.global::<crate::Sizing>().set_screen_height(216.0);
+        crate::sizing::apply_scene(&crt, crate::sizing::Scene::of(&crt, 320.0, 216.0, true));
+        let source = primary.global::<HubView>();
+        source.set_columns(9);
+        source.set_rows(4);
+        sync_with_state(&primary, &crt, &mut SyncState::default());
+        let target = crt.global::<HubView>();
+        assert_eq!((target.get_columns(), target.get_rows()), (9, 4));
+        let sizing = crt.global::<crate::Sizing>();
+        let width = 2.0 * sizing.get_hub_grid_side_inset()
+            + 9.0 * target.get_cell_width()
+            + 8.0 * sizing.get_hub_grid_column_gap();
+        let height = sizing.get_hub_grid_top_inset()
+            + 4.0 * target.get_cell_height()
+            + 3.0 * sizing.get_hub_grid_row_gap();
+        assert!(target.get_cell_width() >= 24.0 && width <= 320.0);
+        assert!(target.get_cell_height() >= 24.0);
+        assert!(target.get_grid_y() + height <= target.get_label_y());
+        Ok(())
+    }
+
+    #[test]
     fn settings_routes_keep_outgoing_rows_and_fit_each_output() -> Result<(), slint::PlatformError>
     {
         assert!(slint::platform::set_platform(Box::new(TestPlatform)).is_ok());

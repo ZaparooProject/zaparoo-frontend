@@ -461,6 +461,9 @@ fn merge_config_settings(
     if let Some(v) = &c.detail_pane_side {
         s.detail_pane_side.clone_from(v);
     }
+    if let Some(v) = &c.hub_tile_size {
+        s.hub_tile_size.clone_from(v);
+    }
     if let Some(v) = &c.region {
         s.region.clone_from(v);
     }
@@ -655,6 +658,10 @@ fn seed_display_globals(
         .set_menu_row_enabled(persisted.settings.show_menu_row);
     app.global::<Sizing>()
         .set_help_bar_enabled(persisted.settings.show_help_bar);
+    app.global::<Sizing>()
+        .set_hub_tile_size(state_types::hub_tile_size(
+            &persisted.settings.hub_tile_size,
+        ));
     let embedded = cfg!(feature = "mister");
     let motion = app.global::<Motion>();
     motion.set_enabled(display::motion_enabled(
@@ -3034,6 +3041,7 @@ mod tests {
             show_tags: false,
             list_left_right: "image".to_string(),
             detail_pane_side: "left".to_string(),
+            hub_tile_size: "small".to_string(),
             swap_confirm_cancel: true,
             swap_options_view: true,
             region: "jp".to_string(),

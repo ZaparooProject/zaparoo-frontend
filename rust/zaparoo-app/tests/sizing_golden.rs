@@ -26,7 +26,7 @@ use std::collections::BTreeMap;
 use zaparoo_app::sizing::{
     declared_grid_shape, derive, detail_cover_source_size, games_grid_cover_box,
     games_grid_cover_source_size, games_grid_shape, max_expressible_cover_tier, snap_cover_tier,
-    snap_logo_width, systems_grid_shape, GridKind, Inputs, InterfaceProfile,
+    snap_logo_width, systems_grid_shape, GridKind, HubTileSize, Inputs, InterfaceProfile,
 };
 
 const GOLDEN: &str = include_str!("fixtures/sizing_golden.txt");
@@ -86,6 +86,7 @@ fn inputs_of(row: &BTreeMap<&str, &str>) -> Inputs {
         help_bar_two_rows: true,
         menu_row: true,
         help_bar: true,
+        hub_tile_size: HubTileSize::Medium,
     }
 }
 

@@ -275,6 +275,7 @@ export global SettingsLabels {
         if (id == "colorScheme") { return @tr("Color scheme"); }
         if (id == "colorIntensity") { return @tr("Color intensity"); }
         if (id == "systemLogoStyle") { return @tr("System logos"); }
+        if (id == "hubTileSize") { return @tr("Hub tile size"); }
         if (id == "showMenuRow") { return @tr("Show Menu row"); }
         if (id == "showHelpBar") { return @tr("Show button hints"); }
         if (id == "headerLogo") { return @tr("Top bar logo"); }
@@ -492,6 +493,7 @@ export global SettingsLabels {
         if (id == "colorScheme") { return @tr("Changes colors across screens, including text and highlights."); }
         if (id == "colorIntensity") { return @tr("Controls how strongly accent colors tint tiles and backgrounds."); }
         if (id == "systemLogoStyle") { return @tr("Shows system logos in original colors or tinted to match colors."); }
+        if (id == "hubTileSize") { return @tr("Sets how big Hub tiles are and how many fit on a page."); }
         if (id == "showMenuRow") { return @tr("Shows page actions as a row. Off, the Menu button lists them."); }
         if (id == "showHelpBar") { return @tr("Shows button hints along the bottom. Off, screens use the space."); }
         if (id == "headerLogo") { return @tr("Replaces or hides the Zaparoo logo in the top bar."); }
@@ -702,6 +704,11 @@ export global SettingsLabels {
         if (id == "listLeftRight") {
             if (value == "image") { return @tr("Change image"); }
             return @tr("Change page");
+        }
+        if (id == "hubTileSize") {
+            if (value == "small") { return @tr("Small"); }
+            if (value == "large") { return @tr("Large"); }
+            return @tr("Medium");
         }
         if (id == "detailPaneSide") {
             if (value == "left") { return @tr("Left"); }

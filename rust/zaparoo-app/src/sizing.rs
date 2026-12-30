@@ -141,6 +141,47 @@ impl InterfaceProfile {
     }
 }
 
+/// How big the Hub's tiles are (Settings > Appearance), and so how many a
+/// page holds. The choice is a page shape per tier (`hub_grid_shape`), never
+/// a tile dimension, so every size stays on whole pixels.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum HubTileSize {
+    Small,
+    #[default]
+    Medium,
+    Large,
+}
+
+impl HubTileSize {
+    /// The `hub_tile_size` setting; anything unknown reads as medium.
+    pub fn from_token(token: &str) -> Self {
+        match token {
+            "small" => Self::Small,
+            "large" => Self::Large,
+            _ => Self::Medium,
+        }
+    }
+
+    pub fn token(self) -> &'static str {
+        match self {
+            Self::Small => "small",
+            Self::Medium => "medium",
+            Self::Large => "large",
+        }
+    }
+
+    /// The size a scene lays out: medium in place of a large it does not
+    /// offer (`Inputs::offers_large_hub_tiles`).
+    #[must_use]
+    pub fn offered(self, large: bool) -> Self {
+        if self == Self::Large && !large {
+            Self::Medium
+        } else {
+            self
+        }
+    }
+}
+
 /// A bottom margin from the layout tables, which reserves the help bar's
 /// 6% of the height, less that share while the bar is hidden.
 pub fn less_hidden_bar(inputs: &Inputs, derived: &Derived, margin: i32) -> i32 {
@@ -178,6 +219,8 @@ pub struct Inputs {
     /// The help bar is shown (Settings > Appearance). Off, it takes no
     /// height and every screen spends the room on content.
     pub help_bar: bool,
+    /// The Hub tile size setting (Settings > Appearance).
+    pub hub_tile_size: HubTileSize,
 }
 
 impl Default for Inputs {
@@ -194,6 +237,7 @@ impl Default for Inputs {
             help_bar_two_rows: false,
             menu_row: true,
             help_bar: true,
+            hub_tile_size: HubTileSize::Medium,
         }
     }
 }
@@ -273,6 +317,13 @@ impl Inputs {
 
     pub fn handheld(&self) -> bool {
         self.interface_profile == InterfaceProfile::Handheld
+    }
+
+    /// Whether the scene has a Large Hub tile size. The low tiers' medium
+    /// page is already two rows bounded by their height, so nothing short of
+    /// a single row makes a tile bigger there.
+    pub fn offers_large_hub_tiles(&self) -> bool {
+        !matches!(self.tier(), Tier::T240 | Tier::T480)
     }
 
     /// Minimum 8 px to stay legible at 240p. The bitmap face only has two
@@ -501,20 +552,24 @@ pub fn systems_grid_shape(inputs: &Inputs, viewport_width: f64, viewport_height:
     })
 }
 
-/// Hub page shape. Deliberately a fixed per-tier table rather than the
-/// adaptive scorer Systems and Games use: a hand-arranged Hub layout must not
-/// reflow when the window or display changes, only when the discrete tier
-/// itself does. An adaptive fit would silently scramble hand-placed tiles on
-/// a display or CRT switch. Pagination is the intended overflow path.
+/// Hub page shape. Deliberately a fixed table per tier and tile size rather
+/// than the adaptive scorer Systems and Games use: a hand-arranged Hub layout
+/// must not reflow when the window or display changes, only when the discrete
+/// tier does or the user picks another size. An adaptive fit would silently
+/// scramble hand-placed tiles on a display or CRT switch. Pagination is the
+/// intended overflow path.
+///
+/// The size changes page density, not persisted order: the same linear Hub
+/// slots reflow into the new shape.
 pub fn hub_grid_shape(inputs: &Inputs) -> GridShape {
-    let tier = inputs.tier();
-    let compact = tier == Tier::T240 || tier == Tier::T480;
-    let base = if tier == Tier::T960 {
-        GridShape::new(5, 3)
-    } else if inputs.handheld() && !compact {
-        // Handheld changes page density, not persisted order: the same linear
-        // Hub slots reflow into fewer columns. The low tiers are already
-        // compact enough.
+    // Small, medium, large. The low tiers have no large of their own
+    // (`Inputs::offers_large_hub_tiles`) and lay it out as medium.
+    let [small, medium, large] = match inputs.tier() {
+        Tier::T240 => [(5, 3), (4, 2), (4, 2)],
+        Tier::T480 => [(6, 3), (4, 2), (4, 2)],
+        Tier::T960 => [(6, 4), (5, 3), (4, 2)],
+        // Handheld changes page density the same way. The low tiers above
+        // are already compact enough.
         //
         // Six, where the golden fixture says four. That four-column profile
         // was tuned on a small handheld panel; on a Steam Deck class screen
@@ -525,13 +580,15 @@ pub fn hub_grid_shape(inputs: &Inputs) -> GridShape {
         // instead and the tiles start shrinking. The golden fixture keeps
         // its four, and `tests/sizing_golden.rs` records the divergence
         // rather than papering over it.
-        GridShape::new(6, 3)
-    } else if compact {
-        GridShape::new(4, 2)
-    } else {
-        GridShape::new(7, 3)
+        _ if inputs.handheld() => [(9, 4), (6, 3), (5, 2)],
+        _ => [(9, 4), (7, 3), (5, 2)],
     };
-    base.oriented(inputs.swap_percentage_axes)
+    let (columns, rows) = match inputs.hub_tile_size {
+        HubTileSize::Small => small,
+        HubTileSize::Medium => medium,
+        HubTileSize::Large => large,
+    };
+    GridShape::new(columns, rows).oriented(inputs.swap_percentage_axes)
 }
 
 /// Cover decode tiers, mirroring Core's resize ladder. A cover's source size
@@ -1219,5 +1276,98 @@ mod tests {
             InterfaceProfile::resolve("device", false),
             InterfaceProfile::Standard
         );
+    }
+
+    /// Every scene the Hub has a page shape for, with its shape at each size
+    /// before the axes swap. No large shape means the scene offers none.
+    type HubScene = (f64, f64, bool, InterfaceProfile, [Option<(i32, i32)>; 3]);
+    const HUB_SCENES: [HubScene; 9] = {
+        const STANDARD: InterfaceProfile = InterfaceProfile::Standard;
+        const HANDHELD: InterfaceProfile = InterfaceProfile::Handheld;
+        const WIDE: [Option<(i32, i32)>; 3] = [Some((9, 4)), Some((7, 3)), Some((5, 2))];
+        const HAND: [Option<(i32, i32)>; 3] = [Some((9, 4)), Some((6, 3)), Some((5, 2))];
+        const T480: [Option<(i32, i32)>; 3] = [Some((6, 3)), Some((4, 2)), None];
+        const T240: [Option<(i32, i32)>; 3] = [Some((5, 3)), Some((4, 2)), None];
+        [
+            (1920.0, 1080.0, false, STANDARD, WIDE),
+            (1280.0, 720.0, false, STANDARD, WIDE),
+            (960.0, 540.0, false, STANDARD, WIDE),
+            (1280.0, 800.0, false, HANDHELD, HAND),
+            (
+                1280.0,
+                960.0,
+                false,
+                STANDARD,
+                [Some((6, 4)), Some((5, 3)), Some((4, 2))],
+            ),
+            (640.0, 480.0, false, STANDARD, T480),
+            (640.0, 480.0, false, HANDHELD, T480),
+            (320.0, 240.0, false, STANDARD, T240),
+            (320.0, 216.0, true, STANDARD, T240),
+        ]
+    };
+
+    #[test]
+    fn hub_tile_sizes_are_one_page_shape_per_tier() {
+        use super::HubTileSize;
+        for (w, h, crt, profile, shapes) in HUB_SCENES {
+            for swap in [false, true] {
+                let at = format!("{w}x{h} crt={crt} {profile:?} swap={swap}");
+                let scene = Inputs {
+                    screen_width: if swap { h } else { w },
+                    screen_height: if swap { w } else { h },
+                    crt_native_path: crt,
+                    bitmap_type: crt,
+                    swap_percentage_axes: swap,
+                    interface_profile: profile,
+                    ..Inputs::default()
+                };
+                assert_eq!(scene.offers_large_hub_tiles(), shapes[2].is_some(), "{at}");
+                let mut last_area = 0;
+                for (size, shape) in [HubTileSize::Small, HubTileSize::Medium, HubTileSize::Large]
+                    .into_iter()
+                    .zip(shapes)
+                {
+                    let d = derive(&Inputs {
+                        hub_tile_size: size,
+                        ..scene
+                    });
+                    let (columns, rows) = shape.or(shapes[1]).unwrap_or_default();
+                    let want = if swap {
+                        (rows, columns)
+                    } else {
+                        (columns, rows)
+                    };
+                    assert_eq!((d.hub_grid_columns, d.hub_grid_rows), want, "{size:?} {at}");
+                    let area = d.hub_tile_width * d.hub_tile_height;
+                    if shape.is_some() {
+                        assert!(area > last_area, "{size:?} is no bigger at {at}");
+                    }
+                    last_area = area;
+                    let used_width = 2 * d.hub_grid_side_inset
+                        + d.hub_grid_columns * d.hub_tile_width
+                        + (d.hub_grid_columns - 1) * d.hub_grid_column_gap;
+                    let used_height = d.hub_grid_top_inset
+                        + d.hub_grid_bottom_inset
+                        + d.hub_grid_rows * d.hub_tile_height
+                        + (d.hub_grid_rows - 1) * d.hub_grid_row_gap;
+                    assert!(f64::from(used_width) <= scene.screen_width, "{size:?} {at}");
+                    assert!(used_height <= d.hub_grid_height_budget, "{size:?} {at}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn an_unknown_hub_tile_size_reads_as_medium() {
+        use super::HubTileSize;
+        for size in [HubTileSize::Small, HubTileSize::Medium, HubTileSize::Large] {
+            assert_eq!(HubTileSize::from_token(size.token()), size);
+        }
+        assert_eq!(HubTileSize::from_token("huge"), HubTileSize::Medium);
+        assert_eq!(HubTileSize::from_token(""), HubTileSize::Medium);
+        assert_eq!(HubTileSize::Large.offered(false), HubTileSize::Medium);
+        assert_eq!(HubTileSize::Large.offered(true), HubTileSize::Large);
+        assert_eq!(HubTileSize::Small.offered(false), HubTileSize::Small);
     }
 }
