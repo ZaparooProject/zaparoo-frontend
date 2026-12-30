@@ -275,6 +275,16 @@ fn system_locale() -> String {
         .unwrap_or_default()
 }
 
+/// Run a test in the source language whatever the host's locale is: `auto`
+/// settings, the region they imply and Slint's own choice of translation all
+/// read these. Call it before building an `App` or reading a setting.
+#[cfg(test)]
+pub(crate) fn clear_host_locale() {
+    for key in ["LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"] {
+        std::env::remove_var(key);
+    }
+}
+
 /// Ask patched `Main_MiSTer` to re-read the CRT state file, reconfigure
 /// fb geometry, and respawn us. Exit 42 is its reserved reload code.
 pub(crate) fn request_main_reload() {

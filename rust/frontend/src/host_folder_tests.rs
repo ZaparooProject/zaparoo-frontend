@@ -87,6 +87,7 @@ fn rig() -> Rig {
     let handle = runtime.handle().clone();
     let core = FakeCore::start(listener);
     let client = zaparoo_core::client::Client::new(format!("ws://127.0.0.1:{port}"), &handle);
+    crate::clear_host_locale();
     let app = App::new().unwrap();
     let ctx = Arc::new(Ctx {
         folders: crate::folder_picker::Model::default(),

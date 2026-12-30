@@ -170,6 +170,7 @@ impl Drop for TestStateDir {
     reason = "a probe that cannot build its own window has nothing to assert"
 )]
 fn boot() -> (App, Rc<MinimalSoftwareWindow>) {
+    crate::clear_host_locale();
     // nextest runs each platform-owning UI test in its own process. Never let
     // router persistence in these fixtures overwrite the user's frontend state.
     thread_local! {
@@ -346,6 +347,7 @@ fn system_logo_tile_feedback_preserves_images_and_settles() {
 )]
 fn offline_ctx() -> (tokio::runtime::Runtime, crate::router::Ctx) {
     use std::sync::{Arc, Mutex};
+    crate::clear_host_locale();
     // Never drive this current-thread runtime: no network tasks or writes run.
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
