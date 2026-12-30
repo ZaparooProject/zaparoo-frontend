@@ -633,7 +633,7 @@ impl MediaCache {
     }
 
     #[cfg(test)]
-    fn insert_negative(&self, key: MediaKey) {
+    pub(crate) fn insert_negative(&self, key: MediaKey) {
         lock_inner(&self.inner).insert_negative(key);
     }
 }

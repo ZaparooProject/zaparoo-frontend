@@ -16782,3 +16782,4 @@ fn the_compact_header_alternates_status_icons_and_controller_batteries() {
 }
 
 mod device_setup;
+mod stand_ins;

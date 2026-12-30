@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 
 //! What the user may drop into the customization folder and how it is
-//! matched: the two artwork namespaces, the image types accepted, and
+//! matched: the artwork namespaces, the image types accepted, and
 //! the forgiving key both the scan and the lookup use. Plus the
 //! `[custom.system_names]` table's own normalization. Ported from
 //! `image_overrides.rs` and `system_name_overrides.rs`; the folder walk
@@ -18,8 +18,11 @@ pub const ALLOWED_EXTENSIONS: [&str; 6] = ["png", "jpg", "jpeg", "webp", "bmp", 
 
 /// Override namespaces, each a same-named subfolder of the root.
 /// `systems` is keyed by Zaparoo system id, `hub` by category or
-/// action id.
-pub const NAMESPACES: [&str; 2] = ["systems", "hub"];
+/// action id, `covers` by system id or [`DEFAULT_COVER`].
+pub const NAMESPACES: [&str; 3] = ["systems", "hub", "covers"];
+
+/// The `covers` file that stands in for any item without art.
+pub const DEFAULT_COVER: &str = "default";
 
 /// Preparation budgets, separate from the cover-art cache and screen geometry.
 pub const ART_CACHE_BYTES: usize = 16 * 1024 * 1024;
@@ -29,8 +32,9 @@ pub const ART_DECODE_BYTES: u64 = 32 * 1024 * 1024;
 pub const ART_SOURCE_EDGE: u32 = 8192;
 pub const ART_OUTPUT_EDGE: u32 = 1024;
 pub const ART_PENDING: usize = 32;
-pub const ART_INDEX_BYTES: usize = 1024 * 1024;
-pub const ART_INDEX_ENTRIES: usize = 1024;
+// Shared equally between the namespaces.
+pub const ART_INDEX_BYTES: usize = 1536 * 1024;
+pub const ART_INDEX_ENTRIES: usize = 1536;
 
 /// Keep decode keys stable within a display size. The upper bound is a memory
 /// safeguard, not a layout rule; callers supply the actual destination extent.
@@ -135,7 +139,7 @@ mod tests {
         assert!(is_allowed_extension("svg"));
         assert!(!is_allowed_extension("txt"));
         assert!(!is_allowed_extension(""));
-        assert_eq!(NAMESPACES, ["systems", "hub"]);
+        assert_eq!(NAMESPACES, ["systems", "hub", "covers"]);
     }
 
     #[test]

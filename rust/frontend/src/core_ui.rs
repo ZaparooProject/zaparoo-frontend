@@ -17,8 +17,10 @@
 
 use std::sync::Arc;
 
+use crate::stand_in::Filled;
 use slint::{ComponentHandle as _, Model as _, ModelRc, SharedString, VecModel};
 use zaparoo_app::covers::Fit;
+use zaparoo_app::media_list::StandIn;
 use zaparoo_app::status_line::CoreLine;
 use zaparoo_core::client::{Client, ConnectionState};
 use zaparoo_core::input_actions::actions;
@@ -732,13 +734,36 @@ fn show_cover(ctx: &Ctx, app: &App) {
         .choices
         .get(index)
         .is_none_or(|choice| choice.media.is_none());
-    view.set_cover_absent(no_media || key.as_ref().is_some_and(|key| ctx.media.is_negative(key)));
+    view.set_cover_absent(no_media);
+    view.set_stand_in(StandIn::Unknown.glyph().into());
     let Some(key) = key else { return };
     if let Some(decoded) = ctx.media.get(&key) {
         view.set_cover(slint::Image::from_rgba8(decoded.buffer.clone()));
         view.set_has_cover(true);
     } else if !ctx.media.is_negative(&key) {
         ctx.media.enqueue(key);
+    } else {
+        let size =
+            zaparoo_app::customization::artwork_size(key.fit.width as f32, key.fit.height as f32);
+        let shown = crate::stand_in::resolve_plain(&lock(&ctx.shared), &key.system, size);
+        match shown {
+            Filled::Image(image) => {
+                view.set_cover(image);
+                view.set_has_cover(true);
+            }
+            Filled::Icon(icon) => {
+                view.set_stand_in(icon.glyph().into());
+                view.set_cover_absent(true);
+            }
+            Filled::Logo(()) | Filled::Pending => {}
+        }
+    }
+}
+
+/// A `custom/covers/` image landed, which the panel may be waiting for.
+pub fn refresh_cover(ctx: &Ctx, app: &App) {
+    if lock(&ctx.shared).core_ui.cover.is_some() {
+        show_cover(ctx, app);
     }
 }
 
@@ -748,12 +773,8 @@ pub fn covers_landed(ctx: &Ctx, app: &App, keys: &[MediaKey]) {
     let Some(wanted) = wanted.filter(|wanted| keys.contains(wanted)) else {
         return;
     };
-    let view = app.global::<CoreUiView>();
-    if let Some(decoded) = ctx.media.get(&wanted) {
-        view.set_cover(slint::Image::from_rgba8(decoded.buffer.clone()));
-        view.set_has_cover(true);
-    } else if ctx.media.is_negative(&wanted) {
-        view.set_cover_absent(true);
+    if ctx.media.get(&wanted).is_some() || ctx.media.is_negative(&wanted) {
+        show_cover(ctx, app);
     }
 }
 

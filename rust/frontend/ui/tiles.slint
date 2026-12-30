@@ -34,6 +34,9 @@ export struct GridCell {
     cover-exact: bool,
     // The name doubles as a fitted wordmark when there is no art.
     wordmark: bool,
+    // The glyph stands in for a picture the item does not have: drawn
+    // small and faint (`StandIn`), not as the tile's own icon.
+    stand-in: bool,
     // The one collection a tile carries; the rest live on the focused
     // item's info line.
     favorite: bool,
@@ -62,6 +65,40 @@ export struct GridCell {
     fetched: bool,
     // The music player's current track: a play glyph closes the row.
     now-playing: bool,
+}
+
+// The icon where an item has no picture of its own: a third of the art
+// box, in a quiet ink, so a page of them stays calm. `area-*` is the art
+// box, `settled-*` its size at rest while the tile animates.
+export component StandIn inherits Image {
+    in property <string> key;
+    in property <length> area-x;
+    in property <length> area-y;
+    in property <length> area-w;
+    in property <length> area-h;
+    in property <length> settled-w: root.area-w;
+    in property <length> settled-h: root.area-h;
+    in property <color> ink: Theme.stand-in-ink;
+    // How much of the art box the icon takes.
+    in property <float> share: 1 / 3;
+
+    property <length> box: Math.max(0px, Math.min(root.settled-w, root.settled-h));
+    // The pixel art is up to 17 px across; a slot a hair under that would fall
+    // back to a blurred vector.
+    property <length> side: GlyphSource.side(Sizing.pixel-grid
+        ? Math.floor(Math.max(root.box * root.share, Math.min(17px, root.box)) / 1px) * 1px
+        : root.box * root.share);
+    // Exact-pixel contract, as for a tile's glyph: painted at the size it
+    // was rasterized at, from a whole pixel.
+    property <bool> exact: Motion.zoom-by-size || Sizing.pixel-grid;
+    property <length> left: root.area-x + (root.area-w - root.side) / 2;
+    property <length> top: root.area-y + (root.area-h - root.side) / 2;
+    x: root.exact ? Math.round(root.left / 1px) * 1px : root.left;
+    y: root.exact ? Math.round(root.top / 1px) * 1px : root.top;
+    width: root.side;
+    height: root.side;
+    source: GlyphSource.glyph(root.key, root.side, root.ink);
+    image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
 }
 
 // One-line caption with the focused-overflow marquee: fits -> static
@@ -426,7 +463,18 @@ export component Tile inherits Rectangle {
         property <length> settled-art-w: Math.max(0px, self.art-w + root.settled-width - root.width);
         property <length> settled-art-h: Math.max(0px, self.art-h + root.settled-height - root.height);
 
-        if root.cell.glyph-key != "": Image {
+        if root.cell.glyph-key != "" && root.cell.stand-in: StandIn {
+            key: root.cell.glyph-key;
+            area-x: root.pad;
+            area-y: parent.art-top;
+            area-w: parent.art-w;
+            area-h: parent.art-h;
+            settled-w: parent.settled-art-w;
+            settled-h: parent.settled-art-h;
+            ink: (!root.muted && root.focused-selection) ? Theme.logo-focus-primary : Theme.stand-in-ink;
+        }
+
+        if root.cell.glyph-key != "" && !root.cell.stand-in: Image {
             // The square raster is asked for at the whole pixels of the
             // settled art box and painted at the size it came back at.
             property <length> side: Math.min(parent.settled-art-w, parent.settled-art-h);
