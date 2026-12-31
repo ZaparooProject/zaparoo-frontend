@@ -2233,7 +2233,7 @@ fn all_bitmap_face(text: &str) -> bool {
     });
     let map = index.charmap(FACE).expect("the bitmap face has a charmap");
     text.chars()
-        .filter(|c| !c.is_whitespace())
+        .filter(|c| !c.is_ascii_whitespace())
         .all(|c| map.map(c).is_some_and(|glyph| glyph != 0))
 }
 
@@ -2254,6 +2254,7 @@ fn off_grid_text(app: &App) -> Vec<String> {
     use i_slint_core::item_rendering::HasFont;
     use i_slint_core::item_tree::ItemRc;
     use i_slint_core::items::{ComplexText, SimpleText, TextHorizontalAlignment};
+    use i_slint_core::textlayout::DEFAULT_FONT_SIZE;
     use i_slint_core::window::WindowInner;
 
     let root = ItemRc::new_root(WindowInner::from_pub(app.window()).component());
@@ -2273,8 +2274,8 @@ fn off_grid_text(app: &App) -> Vec<String> {
             });
         if let Some((text, align, font)) = text {
             if !text.trim().is_empty() && item.is_visible() && all_bitmap_face(&text) {
-                let size = font.pixel_size.map_or(8.0, |size| size.get());
-                if size != 8.0 && size != 16.0 {
+                let size = font.pixel_size.unwrap_or(DEFAULT_FONT_SIZE).get();
+                if ![32, 64].contains(&((size * 4.0).round() as i32)) {
                     found.push(format!(
                         "{text:?} is set at {size} px, not 8 or 16{}",
                         element_path(item)

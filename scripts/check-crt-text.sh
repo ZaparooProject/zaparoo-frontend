@@ -64,10 +64,10 @@ report="$(
 
 if [ -n "$report" ]; then
     sort <<< "$report"
-    echo "$(($(wc -l <<< "$report"))) CRT label(s) off the pixel grid" >&2
+    echo "$(($(wc -l <<< "$report"))) problem(s) with CRT labels: off the pixel grid, or not 8 or 16 px" >&2
     failed=1
 fi
 if [ "$failed" -ne 0 ]; then
     exit 1
 fi
-echo "CRT labels: all on the pixel grid"
+echo "CRT labels: all on the pixel grid, at 8 or 16 px"
