@@ -873,17 +873,14 @@ fn list_only_layout(shared: &Shared) -> bool {
     shared.persist.settings.systems_browse_layout == "list-only"
 }
 
-/// The list card's geometry from the systems list profile (the TATE
+/// The list card's geometry from the systems list profile (a TATE
 /// table on a rotated scene); the row count follows the row height.
 fn list_geometry(app: &App, shared: &Shared) -> list_rules::ListGeometry {
     let inputs = crate::router::output_scene(app).inputs();
     let derived = zaparoo_app::sizing::derive(&inputs);
     let rotated = matches!(shared.persist.settings.orientation.as_str(), "cw" | "ccw");
-    let view = if rotated {
-        View::SystemsListTate
-    } else {
-        View::SystemsList
-    };
+    let pane = pane(shared);
+    let view = list_rules::list_view(list_rules::ListFamily::Systems, rotated, pane);
     let profile = layouts::profile(ThemeId::current(&inputs), view, &inputs);
     let Body::List { list, .. } = profile.body else {
         unreachable!("the systems list views resolve to a list body");
@@ -904,20 +901,16 @@ fn list_geometry(app: &App, shared: &Shared) -> list_rules::ListGeometry {
             target_rows: 0,
             min_row_height: inputs.pct_h(3.0),
             default_row_height: inputs.pct_h(6.0),
-            detail_side: pane_side(shared),
+            pane,
         },
     )
 }
 
-/// The detail pane's side for the list geometry. The text-only list has no
-/// pane and fills the card, so its rows (and the context anchor built on
-/// `list_x`) start at the card's edge whatever the setting says.
-fn pane_side(shared: &Shared) -> list_rules::PaneSide {
-    if list_only_layout(shared) {
-        list_rules::PaneSide::Right
-    } else {
-        list_rules::PaneSide::from_token(&shared.persist.settings.detail_pane_side)
-    }
+/// The detail pane for the list geometry. The text-only list has none and
+/// fills the card, so its rows (and the context anchor built on `list_x`)
+/// start at the card's edge whatever the setting says.
+fn pane(shared: &Shared) -> Option<list_rules::PaneSide> {
+    (!list_only_layout(shared)).then(|| crate::games::detail_pane_side(&shared.persist.settings))
 }
 
 /// The list's own page size: the rows that fit the card.

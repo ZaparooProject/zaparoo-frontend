@@ -226,10 +226,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     shell.set_systems_list_layout(list);
     // `…-textlist` screens: the list with no detail pane.
     shell.set_browse_list_only(screen.contains("textlist"));
-    shell.set_detail_pane_side(match detail_side() {
-        zaparoo_app::media_list::PaneSide::Right => PaneSide::Right,
-        zaparoo_app::media_list::PaneSide::Left => PaneSide::Left,
-    });
+    shell.set_detail_pane_side(state_types::pane_side(detail_side(screen, tate)));
     shell.set_crt_enabled(crt);
     shell.set_is_mister(crt);
     let rotation = if ccw {
@@ -778,11 +775,11 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         if screen.contains("list") {
             if let Some(g) = list_geometry(
                 &app,
-                scene_w,
-                scene_h,
+                (scene_w, scene_h),
                 crt,
-                0,
+                games_list_target(&app, crt),
                 !matches!(games_mode, GamesMode::Recents | GamesMode::Recommended),
+                detail_pane(&app),
             ) {
                 let layout = app.global::<Layout>();
                 let row_h = g.row_height as f32;
@@ -2625,7 +2622,14 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
     view.set_has_menu(!pick);
     let inputs = sizing::Scene::of(app, scene_w, scene_h, crt).inputs();
     if list {
-        if let Some(geometry) = list_geometry(app, scene_w, scene_h, crt, 10, false) {
+        if let Some(geometry) = list_geometry(
+            app,
+            (scene_w, scene_h),
+            crt,
+            full_list_target(app, crt),
+            false,
+            None,
+        ) {
             view.set_list_x(geometry.card_x as f32);
             view.set_list_y(geometry.card_y as f32);
             view.set_list_width(geometry.card_width as f32);
@@ -2881,7 +2885,14 @@ fn fixture_credits(app: &App, scene_w: f64, scene_h: f64, crt: bool, reading: bo
     view.set_focus_ready(true);
     view.set_count(count as i32);
     view.set_current_index(selected as i32);
-    if let Some(geometry) = list_geometry(app, scene_w, scene_h, crt, 10, false) {
+    if let Some(geometry) = list_geometry(
+        app,
+        (scene_w, scene_h),
+        crt,
+        full_list_target(app, crt),
+        false,
+        None,
+    ) {
         view.set_list_x(geometry.card_x as f32);
         view.set_list_y(geometry.card_y as f32);
         view.set_list_width(geometry.card_width as f32);
@@ -3059,8 +3070,9 @@ fn fixture_add_item(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     view.set_detail_glyph(entry.glyph.as_str().into());
     view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(details)));
     let rotated = app.global::<Sizing>().get_swap_axes();
-    let target_rows = zaparoo_app::media_list::list_visible_rows(crt, rotated);
-    if let Some(geometry) = list_geometry(app, scene_w, scene_h, crt, target_rows, false) {
+    let pane = detail_pane(app);
+    let target_rows = zaparoo_app::media_list::list_visible_rows(crt, rotated, pane);
+    if let Some(geometry) = list_geometry(app, (scene_w, scene_h), crt, target_rows, false, pane) {
         view.set_list_x(geometry.card_x as f32);
         view.set_list_y(geometry.card_y as f32);
         view.set_list_width(geometry.card_width as f32);
@@ -3103,8 +3115,8 @@ fn fixture_game_picker(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen:
         &inputs,
         rotated,
         0,
-        zaparoo_app::media_list::list_visible_rows(crt, rotated),
-        zaparoo_app::media_list::PaneSide::Right,
+        zaparoo_app::media_list::list_visible_rows(crt, rotated, None),
+        None,
     );
     let view = app.global::<GamePickerView>();
     let search = screen.contains("search");
@@ -3219,8 +3231,8 @@ fn fixture_profile_picker(app: &App, scene_w: f64, scene_h: f64, crt: bool) {
         &inputs,
         rotated,
         0,
-        zaparoo_app::media_list::list_visible_rows(crt, rotated),
-        zaparoo_app::media_list::PaneSide::Right,
+        zaparoo_app::media_list::list_visible_rows(crt, rotated, None),
+        None,
     );
     let view = app.global::<ProfilePickerView>();
     view.set_card_x(g.card_x as f32);
@@ -4131,30 +4143,37 @@ fn list_metrics(
     target_rows: usize,
     menu_row: bool,
 ) -> (f32, usize) {
-    list_geometry(app, scene_w, scene_h, crt, target_rows, menu_row)
-        .map_or((0.0, 1), |g| (g.row_height as f32, g.visible_rows.max(1)))
+    list_geometry(
+        app,
+        (scene_w, scene_h),
+        crt,
+        target_rows,
+        menu_row,
+        detail_pane(app),
+    )
+    .map_or((0.0, 1), |g| (g.row_height as f32, g.visible_rows.max(1)))
 }
 
 /// The list card's geometry as the driver would solve it, or `None` on a
 /// profile whose body is not a list.
 fn list_geometry(
     app: &App,
-    scene_w: f64,
-    scene_h: f64,
+    (scene_w, scene_h): (f64, f64),
     crt: bool,
     target_rows: usize,
     menu_row: bool,
+    pane: Option<zaparoo_app::media_list::PaneSide>,
 ) -> Option<zaparoo_app::media_list::ListGeometry> {
-    use zaparoo_app::layouts::{self, Body, ThemeId, View};
+    use zaparoo_app::layouts::{self, Body, ThemeId};
+    use zaparoo_app::media_list::{list_view, ListFamily};
     let inputs = sizing::Scene::of(app, scene_w, scene_h, crt).inputs();
     let derived = zaparoo_app::sizing::derive(&inputs);
-    let systems = target_rows == 0;
-    let view = match (systems, inputs.swap_percentage_axes) {
-        (true, true) => View::SystemsListTate,
-        (true, false) => View::SystemsList,
-        (false, true) => View::GamesListTate,
-        (false, false) => View::GamesList,
+    let family = if target_rows == 0 {
+        ListFamily::Systems
+    } else {
+        ListFamily::Games
     };
+    let view = list_view(family, inputs.swap_percentage_axes, pane);
     let profile = layouts::profile(ThemeId::current(&inputs), view, &inputs);
     let Body::List { list, .. } = profile.body else {
         return None;
@@ -4174,17 +4193,43 @@ fn list_geometry(
             target_rows,
             min_row_height: inputs.pct_h(3.0),
             default_row_height: inputs.pct_h(6.0),
-            detail_side: detail_side(),
+            pane,
         },
     ))
 }
 
-/// `ZAPAROO_SNAPSHOT_DETAIL_SIDE=left` renders the detailed lists with
-/// the detail pane on the left.
-fn detail_side() -> zaparoo_app::media_list::PaneSide {
-    zaparoo_app::media_list::PaneSide::from_token(
-        &std::env::var("ZAPAROO_SNAPSHOT_DETAIL_SIDE").unwrap_or_default(),
-    )
+/// `…-pane-right` and `…-pane-left` in a screen's name put the detailed
+/// lists' detail pane there. Without either,
+/// `ZAPAROO_SNAPSHOT_DETAIL_SIDE` names the side for every screen, and the
+/// orientation's default stands when that is unset.
+fn detail_side(screen: &str, rotated: bool) -> zaparoo_app::media_list::PaneSide {
+    let token = if screen.contains("-pane-right") {
+        "right".to_string()
+    } else if screen.contains("-pane-left") {
+        "left".to_string()
+    } else {
+        std::env::var("ZAPAROO_SNAPSHOT_DETAIL_SIDE").unwrap_or_default()
+    };
+    zaparoo_app::media_list::PaneSide::resolve(rotated, &token, &token)
+}
+
+/// The detail pane the browse screens' lists have on this scene.
+fn detail_pane(app: &App) -> Option<zaparoo_app::media_list::PaneSide> {
+    let shell = app.global::<Shell>();
+    (!shell.get_browse_list_only())
+        .then(|| state_types::pane_side_rule(shell.get_detail_pane_side()))
+}
+
+/// The rows a list without a detail pane is fitted to.
+fn full_list_target(app: &App, crt: bool) -> usize {
+    let rotated = app.global::<Shell>().get_orientation() != Orientation::Horizontal;
+    zaparoo_app::media_list::list_visible_rows(crt, rotated, None)
+}
+
+/// The rows the driver fits a games list to.
+fn games_list_target(app: &App, crt: bool) -> usize {
+    let rotated = app.global::<Shell>().get_orientation() != Orientation::Horizontal;
+    zaparoo_app::media_list::list_visible_rows(crt, rotated, detail_pane(app))
 }
 
 /// The Controllers page's own view: its layout from the rule the driver
@@ -5489,7 +5534,7 @@ fn fixture_games(
         scene_w,
         scene_h,
         crt,
-        0,
+        games_list_target(app, crt),
         !matches!(mode, GamesMode::Recents | GamesMode::Recommended),
     );
     let list_shown = if groups {

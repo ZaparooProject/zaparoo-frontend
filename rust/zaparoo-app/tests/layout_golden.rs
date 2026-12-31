@@ -3,8 +3,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 
 //! Pins `zaparoo_app::layouts` to `tests/fixtures/layout_golden.txt` at
-//! every geometry the sizing fixture covers, for both themes and all six
-//! views.
+//! every geometry the sizing fixture covers, for both themes and the six
+//! views the retired Qt build had, and to
+//! `tests/fixtures/layout_tate_side_golden.txt` for the rotated lists with
+//! their pane beside the rows.
 
 #![allow(
     clippy::expect_used,
@@ -18,6 +20,7 @@ use zaparoo_app::layouts::{self, Body, ThemeId, View};
 use zaparoo_app::sizing::{HubTileSize, Inputs, InterfaceProfile};
 
 const FIXTURE: &str = include_str!("fixtures/layout_golden.txt");
+const TATE_SIDE_FIXTURE: &str = include_str!("fixtures/layout_tate_side_golden.txt");
 
 /// The container insets the current rules deliberately leave the golden
 /// fixture behind on. The retired Qt build derived a card's sides from the
@@ -83,7 +86,11 @@ fn parse(line: &str) -> Case {
 }
 
 fn cases() -> Vec<Case> {
-    FIXTURE
+    cases_in(FIXTURE)
+}
+
+fn cases_in(fixture: &str) -> Vec<Case> {
+    fixture
         .lines()
         .filter(|line| line.starts_with("GOLDEN "))
         .map(parse)
@@ -252,4 +259,64 @@ fn default_card_insets_are_square() {
     }
     // Four list views at every geometry the fixture covers.
     assert_eq!(checked, 48 * 4);
+}
+
+/// The side-by-side views at every rotated geometry of the fixture, under
+/// the theme that geometry resolves to.
+#[test]
+fn rotated_side_by_side_profiles_match_their_fixture() {
+    let cases = cases_in(TATE_SIDE_FIXTURE);
+    let rotated: Vec<Case> = self::cases()
+        .into_iter()
+        .filter(|c| c.inputs.swap_percentage_axes && c.theme == c.current_theme)
+        .collect();
+    for (view, stacked) in [
+        (View::SystemsListTateSide, View::SystemsListTate),
+        (View::GamesListTateSide, View::GamesListTate),
+    ] {
+        assert_eq!(
+            cases.iter().filter(|c| c.view == view).count(),
+            rotated.iter().filter(|c| c.view == stacked).count(),
+            "{view:?}"
+        );
+    }
+    for case in cases {
+        let profile = layouts::profile(case.theme, case.view, &case.inputs);
+        assert_eq!(ThemeId::current(&case.inputs), case.theme);
+        let actual: BTreeMap<String, String> = profile.flatten().into_iter().collect();
+        assert_eq!(
+            actual, case.expected,
+            "{:?} at {:?}",
+            case.view, case.inputs
+        );
+    }
+}
+
+/// Every list on a rotated screen draws from the one pushed profile, the
+/// ones without a detail pane included, so the card and its rows measure
+/// the same wherever the pane sits.
+#[test]
+fn a_rotated_card_and_its_rows_do_not_depend_on_the_pane() {
+    let mut checked = 0;
+    for case in cases() {
+        let side = match case.view {
+            View::SystemsListTate => View::SystemsListTateSide,
+            View::GamesListTate => View::GamesListTateSide,
+            _ => continue,
+        };
+        let card = |view| {
+            layouts::profile(case.theme, view, &case.inputs)
+                .flatten()
+                .into_iter()
+                .filter(|(key, _)| {
+                    !key.starts_with("detail.")
+                        && !["list.contentAxis", "list.listShare", "list.detailShare"]
+                            .contains(&key.as_str())
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(card(case.view), card(side), "{:?}", case.inputs);
+        checked += 1;
+    }
+    assert!(checked > 0);
 }

@@ -275,7 +275,8 @@ pub struct Inputs {
     pub is_mister: bool,
     /// The frontend is already running the native CRT path.
     pub crt_enabled: bool,
-    /// The interface is rotated (TATE): the vertical games row shows.
+    /// The interface is rotated (TATE): the vertical games row shows, and
+    /// the detail pane's side is the portrait one.
     pub rotated: bool,
     /// A debug build offers the one-second screensaver for testing.
     pub debug_build: bool,
@@ -571,12 +572,18 @@ fn library_rows(inputs: &Inputs) -> Vec<Row> {
 /// Browsing: how the browse screens lay out and label what they list.
 /// Layouts first, then what Left and Right do in the list a layout picks,
 /// the artwork, then what a list shows.
-fn browsing_rows() -> Vec<Row> {
+/// The detail pane's side is one row with a choice per orientation: the
+/// row on show is the one the screen is using.
+fn browsing_rows(inputs: &Inputs) -> Vec<Row> {
     vec![
         field("systemsLayout"),
         field("gamesLayout"),
         field("listLeftRight"),
-        field("detailPaneSide"),
+        field(if inputs.rotated {
+            "detailPaneSidePortrait"
+        } else {
+            "detailPaneSide"
+        }),
         field("mediaImageType"),
         field("showTags"),
         field("showOriginalFilenames"),
@@ -909,7 +916,7 @@ pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
         PAIRED_PAGE => paired_rows(inputs),
         SCREENSAVER_PAGE => screensaver_rows(inputs),
         "pageLibraryData" => library_rows(inputs),
-        BROWSING_PAGE => browsing_rows(),
+        BROWSING_PAGE => browsing_rows(inputs),
         RETRO_ACHIEVEMENTS_PAGE => retro_achievements_rows(inputs),
         // Account first: everything else on the page needs it. Status and
         // Warp only report (info rows, never focused); the one thing to do
@@ -1000,8 +1007,10 @@ pub const BROWSE_LAYOUTS: &[&str] = &["grid", "list", "list-only"];
 /// detail pane through the game's images.
 pub const LIST_LEFT_RIGHT: &[&str] = &["page", "image"];
 /// The detailed list's detail pane side; tokens read by
-/// `media_list::PaneSide::from_token`.
+/// `media_list::PaneSide::resolve`.
 pub const DETAIL_PANE_SIDES: &[&str] = &["right", "left"];
+/// The same on a rotated screen, where the pane can also sit below.
+pub const DETAIL_PANE_SIDES_PORTRAIT: &[&str] = &["below", "right", "left"];
 /// The Hub's tile sizes; tokens read by `sizing::HubTileSize::from_token`.
 pub const HUB_TILE_SIZES: &[&str] = &["small", "medium", "large"];
 pub const SYSTEM_LOGO_STYLES: &[&str] = &["tinted", "color"];
@@ -1051,6 +1060,7 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "systemsLayout" | "gamesLayout" => BROWSE_LAYOUTS,
         "listLeftRight" => LIST_LEFT_RIGHT,
         "detailPaneSide" => DETAIL_PANE_SIDES,
+        "detailPaneSidePortrait" => DETAIL_PANE_SIDES_PORTRAIT,
         "systemLogoStyle" => SYSTEM_LOGO_STYLES,
         "colorIntensity" => COLOR_INTENSITIES,
         "menuSounds" => crate::sounds::LEVELS,
@@ -2253,6 +2263,32 @@ mod tests {
                 "showHidden",
             ]
         );
+    }
+
+    /// One Detail pane side row, for the orientation in use: only portrait
+    /// offers the pane below the rows, and offers it first.
+    #[test]
+    fn the_detail_pane_side_row_follows_the_orientation() {
+        for (rotated, shown, sides) in [
+            (false, "detailPaneSide", vec!["right", "left"]),
+            (
+                true,
+                "detailPaneSidePortrait",
+                vec!["below", "right", "left"],
+            ),
+        ] {
+            let inputs = Inputs {
+                rotated,
+                ..Inputs::default()
+            };
+            let rows: Vec<&str> = page_rows(BROWSING_PAGE, &inputs)
+                .iter()
+                .map(|r| r.id())
+                .filter(|id| id.starts_with("detailPaneSide"))
+                .collect();
+            assert_eq!(rows, [shown]);
+            assert_eq!(options(shown, &inputs), Some(sides));
+        }
     }
 
     #[test]

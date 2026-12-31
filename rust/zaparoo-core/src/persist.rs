@@ -838,9 +838,14 @@ pub struct SettingsState {
     #[serde(default = "default_list_left_right")]
     pub list_left_right: String,
     /// Which side of the landscape detailed list the detail pane takes:
-    /// `"right"` (default) or `"left"`. A TATE list ignores it.
+    /// `"right"` (default) or `"left"`.
     #[serde(default = "default_detail_pane_side")]
     pub detail_pane_side: String,
+    /// Where a rotated screen's detailed list puts its detail pane:
+    /// `"below"` the rows (default), or beside them on the `"right"` or
+    /// `"left"`.
+    #[serde(default = "default_detail_pane_side_portrait")]
+    pub detail_pane_side_portrait: String,
     /// How big the Hub's tiles are, and so how many a page holds:
     /// `"small"`, `"medium"` (default) or `"large"`
     /// (`zaparoo_app::sizing::HubTileSize`).
@@ -945,6 +950,7 @@ impl Default for SettingsState {
             show_tags: default_show_tags(),
             list_left_right: default_list_left_right(),
             detail_pane_side: default_detail_pane_side(),
+            detail_pane_side_portrait: default_detail_pane_side_portrait(),
             hub_tile_size: default_hub_tile_size(),
             swap_confirm_cancel: false,
             swap_options_view: false,
@@ -1062,6 +1068,10 @@ fn default_list_left_right() -> String {
 
 fn default_detail_pane_side() -> String {
     "right".into()
+}
+
+fn default_detail_pane_side_portrait() -> String {
+    "below".into()
 }
 
 fn default_hub_tile_size() -> String {
@@ -1656,6 +1666,7 @@ mod tests {
                 show_tags: false,
                 list_left_right: "image".into(),
                 detail_pane_side: "left".into(),
+                detail_pane_side_portrait: "right".into(),
                 hub_tile_size: "small".into(),
                 swap_confirm_cancel: true,
                 swap_options_view: true,
@@ -2041,6 +2052,7 @@ resolution = "1920x1080"
         assert!(state.settings.show_tags);
         assert_eq!(state.settings.list_left_right, "page");
         assert_eq!(state.settings.detail_pane_side, "right");
+        assert_eq!(state.settings.detail_pane_side_portrait, "below");
         assert_eq!(state.settings.hub_tile_size, "medium");
         assert!(state.settings.music_visualizer);
         assert_eq!(state.settings.music_visualizer_style, "bars");

@@ -338,7 +338,7 @@ export global SettingsLabels {
         if (id == "showOriginalFilenames") { return @tr("Show original filenames"); }
         if (id == "showTags") { return @tr("Show tags"); }
         if (id == "listLeftRight") { return @tr("Left and Right in lists"); }
-        if (id == "detailPaneSide") { return @tr("Detail pane side"); }
+        if (id == "detailPaneSide" || id == "detailPaneSidePortrait") { return @tr("Detail pane side"); }
         if (id == "launcherPreference") { return @tr("Launcher preference"); }
         // RetroAchievements.
         if (id == "raAccount") { return @tr("Status"); }
@@ -541,6 +541,7 @@ export global SettingsLabels {
         if (id == "showTags") { return @tr("Shows region, revision, and disc tags after game names."); }
         if (id == "listLeftRight") { return @tr("Turns the page or changes the image in the detailed list."); }
         if (id == "detailPaneSide") { return @tr("Shows the artwork and details on this side of the detailed list."); }
+        if (id == "detailPaneSidePortrait") { return @tr("Places the artwork and details."); }
         if (id == "launcherPreference") { return @tr("Sets the launchers and groups tried first on every system."); }
         if (id == "raLogIn") { return @tr("Saves your RetroAchievements login on this MiSTer."); }
         if (id == "raLogOut") { return @tr("Removes your RetroAchievements login from this MiSTer."); }
@@ -712,8 +713,9 @@ export global SettingsLabels {
             if (value == "large") { return @tr("Large"); }
             return @tr("Medium");
         }
-        if (id == "detailPaneSide") {
+        if (id == "detailPaneSide" || id == "detailPaneSidePortrait") {
             if (value == "left") { return @tr("Left"); }
+            if (id == "detailPaneSidePortrait" && value != "right") { return @tr("Below"); }
             return @tr("Right");
         }
         if (id == "buttonLayout") {

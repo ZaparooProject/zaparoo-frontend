@@ -819,7 +819,8 @@ export component BrowseDetailPane inherits Rectangle {
 }
 
 // The card, split by the list profile's shares: rows left and detail
-// right, mirrored by `side`, or rows above detail in TATE whatever the side.
+// right, mirrored by `side`, or rows above detail where a rotated screen's
+// profile stacks them.
 export component BrowseListDetailView inherits Rectangle {
     in property <PaneSide> side: PaneSide.right;
     in property <[GridCell]> rows: [];

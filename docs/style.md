@@ -1777,9 +1777,10 @@ retired Qt build, which still had the split, so
 
 Two documented anisotropic exceptions, both commented in `layouts.rs`: the CRT
 list tables keep hand-calibrated pixel insets, because 240p is measured against a
-real analog frame rather than derived; and the TATE detail pane keeps
-`pct-w(3)` / `pct-h(1.2)`, because it is a short wide strip under the list where
-vertical padding costs a metadata row.
+real analog frame rather than derived; and the TATE detail pane below the list
+keeps `pct-w(3)` / `pct-h(1.2)`, because it is a short wide strip where vertical
+padding costs a metadata row. Beside the list it is a column, and takes the
+landscape pane's insets.
 
 Radius never doubles as padding.
 
@@ -2508,7 +2509,8 @@ Menu > Add item opens a checklist of everything the Hub can hold
 `zaparoo_app::hub_items`), whether or not it is on the Hub, so what the
 frontend can do is on show in one place. Features, Collections, Categories
 and More are `SectionHeader` groups of one browse list in the browse card,
-beside the detail pane on the side the user chose.
+beside the detail pane, or above it in portrait, as Detail pane side places
+it.
 
 - **A row ticks in place** (see "List panels"): the box is the feedback, and
   the tile is on or off the Hub at once. A tile taken off and put back in

@@ -177,9 +177,9 @@ export enum StatusKind {
     scan-blank, scan-failed, profile-data-failed,
 }
 export enum Orientation { horizontal, cw, ccw }
-// The detailed list's detail pane side (Settings > Browsing). A stacked
-// TATE list keeps its pane below the rows whatever this says.
-export enum PaneSide { right, left }
+// Where the detailed list's detail pane sits (Settings > Browsing). Only a
+// rotated screen offers `below`, the pane under the rows.
+export enum PaneSide { right, left, below }
 // A list row's check box, where it has one.
 export enum RowCheck { none, off, on }
 // The Hub's tile size (Settings > Appearance): a page shape per tier in

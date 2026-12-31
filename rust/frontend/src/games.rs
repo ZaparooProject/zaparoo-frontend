@@ -961,13 +961,27 @@ fn list_only_layout(shared: &Shared) -> bool {
 }
 
 pub(crate) fn rotated(shared: &Shared) -> bool {
-    matches!(shared.persist.settings.orientation.as_str(), "cw" | "ccw")
+    settings_rotated(&shared.persist.settings)
+}
+
+fn settings_rotated(settings: &zaparoo_core::persist::SettingsState) -> bool {
+    matches!(settings.orientation.as_str(), "cw" | "ccw")
+}
+
+/// Where the detailed list's detail pane sits on the screen as it is
+/// turned now: each orientation keeps its own choice.
+pub(crate) fn detail_pane_side(settings: &zaparoo_core::persist::SettingsState) -> rules::PaneSide {
+    rules::PaneSide::resolve(
+        settings_rotated(settings),
+        &settings.detail_pane_side,
+        &settings.detail_pane_side_portrait,
+    )
 }
 
 /// The row count the list's profile is fitted to where its row height
 /// follows the card.
 fn list_target_rows(ctx: &Ctx, shared: &Shared) -> usize {
-    rules::list_visible_rows(ctx.crt_enabled, rotated(shared))
+    rules::list_visible_rows(ctx.crt_enabled, rotated(shared), pane(shared))
 }
 
 /// The list's page size: the rows the painted card holds. One answer for
@@ -986,8 +1000,8 @@ fn page_size(ctx: &Ctx, app: &App, shared: &Shared) -> u32 {
     (view.get_columns().max(1) * view.get_rows().max(1)) as u32
 }
 
-/// The list card's geometry from the games list profile (the TATE table
-/// on a rotated scene), with the screen's target row count.
+/// The list card's geometry from the games list profile (a TATE table on
+/// a rotated scene), with the screen's target row count.
 fn list_geometry(ctx: &Ctx, app: &App, shared: &Shared) -> rules::ListGeometry {
     let inputs = crate::router::output_scene(app).inputs();
     let derived = zaparoo_app::sizing::derive(&inputs);
@@ -996,36 +1010,32 @@ fn list_geometry(ctx: &Ctx, app: &App, shared: &Shared) -> rules::ListGeometry {
         rotated(shared),
         crate::page_bar::games_row_block(shared.games.mode, &derived),
         list_target_rows(ctx, shared),
-        pane_side(shared),
+        pane(shared),
     )
 }
 
-/// The detail pane's side for the list geometry. The text-only list has no
-/// pane and fills the card, so its rows (and the context anchor built on
-/// `list_x`) start at the card's edge whatever the setting says.
-fn pane_side(shared: &Shared) -> rules::PaneSide {
-    if list_only_layout(shared) {
-        rules::PaneSide::Right
-    } else {
-        rules::PaneSide::from_token(&shared.persist.settings.detail_pane_side)
-    }
+/// The detail pane for the list geometry. The text-only list has none and
+/// fills the card, so its rows (and the context anchor built on `list_x`)
+/// start at the card's edge whatever the setting says.
+fn pane(shared: &Shared) -> Option<rules::PaneSide> {
+    (!list_only_layout(shared)).then(|| detail_pane_side(&shared.persist.settings))
 }
 
 /// The games list profile's card for `inputs`, below a Menu chip band of
-/// `row_block` (zero for a screen without chips). The file browser's list
-/// shares it, with the detail pane on its default side.
+/// `row_block` (zero for a screen without chips), for the screens whose
+/// lists have no detail pane: the file browser, the pickers and Credits.
 pub(crate) fn list_geometry_for(
     inputs: &zaparoo_app::sizing::Inputs,
+    crt: bool,
     rotated: bool,
     row_block: i32,
-    target_rows: usize,
 ) -> rules::ListGeometry {
     rules::scene_list_geometry(
         inputs,
         rotated,
         row_block,
-        target_rows,
-        rules::PaneSide::Right,
+        rules::list_visible_rows(crt, rotated, None),
+        None,
     )
 }
 
