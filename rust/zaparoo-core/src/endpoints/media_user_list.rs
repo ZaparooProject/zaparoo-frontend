@@ -93,8 +93,12 @@ impl Endpoint for MediaUserListEndpoint {
         })
     }
 
-    fn provides(_args: &Self::Args, _output: &Self::Output) -> Vec<Tag> {
-        vec![Tag::any(Self::NAME), Tag::MEDIA_DB]
+    fn provides(_args: &Self::Args, output: &Self::Output) -> Vec<Tag> {
+        let mut tags = vec![Tag::any(Self::NAME), Tag::MEDIA_DB];
+        if output.results.iter().any(|item| item.multi_disc) {
+            tags.push(Tag::DISC_SETS);
+        }
+        tags
     }
 }
 

@@ -311,14 +311,17 @@ fn toggle(
     });
 }
 
-/// The ids of a deck's items that are this game.
+/// The ids of a deck's items that are this game. A multi-disc game is named
+/// by its folder, and a deck holds one of its discs.
 fn game_item_ids(deck: &Deck, system: &str, path: &str) -> Vec<i64> {
     deck.items
         .iter()
         .filter(|item| {
-            item.media
-                .as_ref()
-                .is_some_and(|media| media.system == system && media.path == path)
+            item.media.as_ref().is_some_and(|media| {
+                media.system == system
+                    && (media.path == path
+                        || zaparoo_app::multi_disc::folder_of(&media.path) == Some(path))
+            })
         })
         .map(|item| item.id)
         .collect()
@@ -429,5 +432,13 @@ mod tests {
         };
         assert_eq!(game_item_ids(&deck, "SNES", "/a.sfc"), [4, 9]);
         assert!(game_item_ids(&deck, "SNES", "/b.sfc").is_empty());
+
+        // A multi-disc game is its folder; the deck holds one of its discs.
+        let deck = Deck {
+            items: vec![item(3, "PSX", "/g/Saga/Saga (Disc 1).chd")],
+            ..Deck::default()
+        };
+        assert_eq!(game_item_ids(&deck, "PSX", "/g/Saga"), [3]);
+        assert!(game_item_ids(&deck, "PSX", "/g").is_empty());
     }
 }

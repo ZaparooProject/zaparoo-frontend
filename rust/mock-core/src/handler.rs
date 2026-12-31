@@ -698,6 +698,74 @@ mod tests {
     }
 
     #[test]
+    fn a_multi_disc_game_shares_its_flags_and_is_one_favorite() {
+        let folder = "/mock/games/SNES/Disc Game";
+        let disc = |n: u8| format!("{folder}/Disc Game (Disc {n}).chd");
+        let call = |method: &str, params: Value| {
+            parse(&dispatch(
+                &serde_json::json!({"jsonrpc": "2.0", "id": "1", "method": method, "params": params})
+                    .to_string(),
+            ))["result"]
+                .clone()
+        };
+        let update = |path: &str, verb: &str, tag: &str| {
+            call(
+                "media.tags.update",
+                serde_json::json!({"system": "SNES", "path": path, verb: [tag]}),
+            )
+        };
+        let has = |row: &Value, tag: &str| {
+            row["tags"]
+                .as_array()
+                .is_some_and(|tags| tags.iter().any(|entry| entry["tag"] == tag))
+        };
+        let favorites = || {
+            let results = call(
+                "media.search",
+                serde_json::json!({"systems": ["SNES"], "tags": ["user:favorite"], "maxResults": 1000}),
+            );
+            results["results"]
+                .as_array()
+                .expect("array")
+                .iter()
+                .filter(|row| row["name"] == "Disc Game")
+                .cloned()
+                .collect::<Vec<_>>()
+        };
+
+        assert!(favorites().is_empty());
+        update(&disc(2), "add", "user:favorite");
+        let found = favorites();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0]["multiDisc"], true);
+        assert_eq!(found[0]["path"], disc(1));
+
+        for path in [folder.to_string(), disc(1), disc(2)] {
+            let meta = call(
+                "media.meta",
+                serde_json::json!({"system": "SNES", "path": path}),
+            );
+            assert!(has(&meta["media"], "favorite"), "{path}");
+        }
+        let history = call(
+            "media.history",
+            serde_json::json!({"systems": ["SNES"], "limit": 100, "distinctMedia": true}),
+        );
+        let played = history["entries"]
+            .as_array()
+            .expect("array")
+            .iter()
+            .find(|entry| entry["multiDisc"] == true)
+            .expect("a played disc")
+            .clone();
+        assert_eq!(played["mediaPath"], disc(2));
+        assert!(has(&played, "favorite"));
+
+        update(folder, "remove", "user:favorite");
+        assert!(favorites().is_empty());
+    }
+
+    #[test]
     fn a_hidden_folder_leaves_the_listing_until_hidden_entries_are_asked_for() {
         // GBA is this test's own system: the hidden set is process state.
         let browse = |extra: &str| {

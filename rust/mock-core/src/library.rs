@@ -6,7 +6,8 @@
 // keyed by the game's canonical path, each with the time it was set. Core
 // keeps these in its UserDB; the mock seeds a deterministic spread over the
 // fixture library and lets `media.tags.update` change it. `hidden` stays in
-// `fixtures` because it also applies to folders.
+// `fixtures` because it also applies to folders. A multi-disc game's discs and
+// their folder share one set of flags, kept under the folder's path.
 
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -154,28 +155,56 @@ fn with_store<R>(f: impl FnOnce(&mut FlagStore) -> R) -> R {
     }
 }
 
+/// The path a game's flags are kept under: the folder of a multi-disc game
+/// for any of its discs, otherwise the path itself.
+fn flag_key(path: &str) -> &str {
+    fixtures::disc_set_folder(path).unwrap_or(path)
+}
+
 /// The flags set on `path`, in `Flag::ALL` order.
 pub fn flags_for(path: &str) -> Vec<Flag> {
-    with_store(|store| store.set(path))
+    with_store(|store| store.set(flag_key(path)))
+}
+
+/// The folders of the multi-disc games that have a flag set, by path.
+pub(crate) fn flagged_disc_folders() -> Vec<String> {
+    let mut folders: Vec<String> = with_store(|store| {
+        store
+            .flags
+            .keys()
+            .filter(|path| fixtures::disc_set_folder(path) == Some(path.as_str()))
+            .cloned()
+            .collect()
+    });
+    folders.sort();
+    folders
 }
 
 /// When `flag` was set on `path`; None when it is not set or was set
 /// without a recorded time.
 pub fn set_time(path: &str, flag: Flag) -> Option<u64> {
-    with_store(|store| store.flags.get(path)?.get(&flag).copied().flatten())
+    with_store(|store| {
+        store
+            .flags
+            .get(flag_key(path))?
+            .get(&flag)
+            .copied()
+            .flatten()
+    })
 }
 
 fn user_tag(tag: &str) -> Value {
     json!({ "type": "user", "tag": tag })
 }
 
-/// The item's user utility tags: its flags, then hidden.
+/// The item's user utility tags: its flags, then hidden. A disc is hidden
+/// with the folder of its game too.
 pub fn utility_tags(path: &str) -> Vec<Value> {
     let mut tags: Vec<Value> = flags_for(path)
         .into_iter()
         .map(|flag| user_tag(flag.tag()))
         .collect();
-    if fixtures::is_hidden_itself(path) {
+    if fixtures::is_hidden_itself(path) || fixtures::is_hidden_itself(flag_key(path)) {
         tags.push(user_tag("hidden"));
     }
     tags
@@ -280,14 +309,21 @@ pub fn tags_update(params: &Value, notifier: &Notifier) -> Result<Value, String>
         (system.to_string(), path.to_string())
     };
 
-    let mut changed = with_store(|store| store.apply(&path, &changes));
+    let mut changed = with_store(|store| store.apply(flag_key(&path), &changes));
     if let Some(hide) = hidden {
         if fixtures::is_hidden_itself(&path) != hide {
             fixtures::set_hidden(&path, hide);
             changed = true;
         }
     }
-    let tags = utility_tags(&path);
+    // Hiding a folder says nothing about the flags of the game inside it.
+    let folder = fixtures::disc_set_folder(&path) == Some(path.as_str());
+    let tags = if folder && changes.is_empty() {
+        let hidden = fixtures::is_hidden_itself(&path);
+        hidden.then(|| user_tag("hidden")).into_iter().collect()
+    } else {
+        utility_tags(&path)
+    };
     if changed {
         notifier.send(
             "media.tags.changed",

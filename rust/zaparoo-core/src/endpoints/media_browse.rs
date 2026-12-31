@@ -126,8 +126,8 @@ impl Endpoint for MediaBrowseEndpoint {
 
     /// Titles, tags and cover flags change when an index or metadata
     /// import finishes, so the cached first page joins `Tag::MEDIA_DB`.
-    fn provides(args: &Self::Args, _output: &Self::Output) -> Vec<Tag> {
-        vec![
+    fn provides(args: &Self::Args, output: &Self::Output) -> Vec<Tag> {
+        let mut tags = vec![
             Tag::specific(
                 Self::NAME,
                 format!(
@@ -139,7 +139,11 @@ impl Endpoint for MediaBrowseEndpoint {
                 ),
             ),
             Tag::MEDIA_DB,
-        ]
+        ];
+        if output.entries.iter().any(|entry| entry.multi_disc) {
+            tags.push(Tag::DISC_SETS);
+        }
+        tags
     }
 }
 

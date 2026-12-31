@@ -35,14 +35,9 @@ pub enum Source {
 
 /// Where a game row's versions come from. `version_count` is the count
 /// Core sent with the row, the game included; `addressable` says the row
-/// names its media by id or by system and path. A multi-disc folder lists
-/// its discs instead.
-pub fn source(
-    title_id: Option<i64>,
-    version_count: Option<u32>,
-    addressable: bool,
-    multi_disc: bool,
-) -> Source {
+/// names its media by id or by system and path. A folder of discs counts as
+/// one version, so a multi-disc game lists its other versions like any game.
+pub fn source(title_id: Option<i64>, version_count: Option<u32>, addressable: bool) -> Source {
     if let (Some(title_id), Some(count)) = (title_id, version_count) {
         return if count > 1 {
             Source::Title(title_id)
@@ -50,7 +45,7 @@ pub fn source(
             Source::None
         };
     }
-    if !addressable || multi_disc {
+    if !addressable {
         return Source::None;
     }
     match version_count {
@@ -68,15 +63,14 @@ pub fn source(
 /// `counted_with_hidden` says the count already includes them (the page
 /// showed hidden entries, or Core answered an earlier ask). A grouped
 /// search result keeps the count its search made, and a row that cannot
-/// name its media, or a multi-disc folder, has no versions page to offer.
+/// name its media has no versions page to offer.
 pub fn ask_count(
     title_id: Option<i64>,
     version_count: Option<u32>,
     addressable: bool,
-    multi_disc: bool,
     counted_with_hidden: bool,
 ) -> bool {
-    if title_id.is_some() || !addressable || multi_disc {
+    if title_id.is_some() || !addressable {
         return false;
     }
     match version_count {
@@ -224,16 +218,15 @@ mod tests {
     #[test]
     fn a_single_version_counted_without_hidden_ones_is_asked_once() {
         // No count from Core: ask.
-        assert!(ask_count(None, None, true, false, false));
+        assert!(ask_count(None, None, true, false));
         // One version on a page without hidden entries: ask, with them.
-        assert!(ask_count(None, Some(1), true, false, false));
+        assert!(ask_count(None, Some(1), true, false));
         // Already counted with hidden versions: settled.
-        assert!(!ask_count(None, Some(1), true, false, true));
-        assert!(!ask_count(None, Some(3), true, false, false));
+        assert!(!ask_count(None, Some(1), true, true));
+        assert!(!ask_count(None, Some(3), true, false));
         // A search result keeps its search's count; no page without media.
-        assert!(!ask_count(Some(7), Some(1), true, false, false));
-        assert!(!ask_count(None, Some(1), false, false, false));
-        assert!(!ask_count(None, None, true, true, false));
+        assert!(!ask_count(Some(7), Some(1), true, false));
+        assert!(!ask_count(None, Some(1), false, false));
     }
 
     fn version<'a>(path: &'a str, tags: &'a str) -> Version<'a> {
@@ -254,21 +247,20 @@ mod tests {
 
     #[test]
     fn a_grouped_result_lists_its_title_and_other_rows_their_media() {
-        assert_eq!(source(Some(3), Some(2), true, false), Source::Title(3));
-        assert_eq!(source(Some(3), Some(1), true, false), Source::None);
-        assert_eq!(source(None, Some(2), true, false), Source::Media);
-        assert_eq!(source(None, Some(1), true, false), Source::None);
-        assert_eq!(source(None, Some(0), true, false), Source::None);
+        assert_eq!(source(Some(3), Some(2), true), Source::Title(3));
+        assert_eq!(source(Some(3), Some(1), true), Source::None);
+        assert_eq!(source(None, Some(2), true), Source::Media);
+        assert_eq!(source(None, Some(1), true), Source::None);
+        assert_eq!(source(None, Some(0), true), Source::None);
         // A flat search result names its title but carries no count.
-        assert_eq!(source(Some(3), None, true, false), Source::Unknown);
-        assert_eq!(source(None, None, true, false), Source::Unknown);
+        assert_eq!(source(Some(3), None, true), Source::Unknown);
+        assert_eq!(source(None, None, true), Source::Unknown);
     }
 
     #[test]
     fn a_row_core_cannot_look_up_has_no_versions() {
-        assert_eq!(source(None, None, false, false), Source::None);
-        assert_eq!(source(None, Some(4), false, false), Source::None);
-        assert_eq!(source(None, None, true, true), Source::None);
+        assert_eq!(source(None, None, false), Source::None);
+        assert_eq!(source(None, Some(4), false), Source::None);
     }
 
     #[test]

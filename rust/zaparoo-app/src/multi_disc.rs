@@ -9,6 +9,14 @@
 /// Browse cap for a game's disc folder.
 pub const MAX_DISCS: u32 = 100;
 
+/// The folder a disc of a multi-disc set is in, which stands for the game:
+/// the set's discs are always its direct contents. None for a path with no
+/// folder to name.
+pub fn folder_of(disc_path: &str) -> Option<&str> {
+    let (folder, _) = disc_path.rsplit_once('/')?;
+    (!folder.trim_end_matches('/').is_empty() && !folder.ends_with('/')).then_some(folder)
+}
+
 /// How one disc reads in the list of them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Label {
@@ -36,6 +44,21 @@ pub fn label<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_disc_leads_to_the_folder_that_stands_for_its_game() {
+        assert_eq!(
+            folder_of("/g/PSX/Saga/Saga (Disc 2).chd"),
+            Some("/g/PSX/Saga")
+        );
+        assert_eq!(
+            folder_of("source://romm/PSX/Saga/Saga%20(Disc%202).chd"),
+            Some("source://romm/PSX/Saga")
+        );
+        for path in ["", "Saga (Disc 2).chd", "/Saga.chd", "romm://Saga.chd"] {
+            assert_eq!(folder_of(path), None, "{path}");
+        }
+    }
 
     #[test]
     fn a_disc_is_named_by_its_number_and_otherwise_by_its_file() {

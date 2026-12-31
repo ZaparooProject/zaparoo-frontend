@@ -510,7 +510,15 @@ pub fn media_search_response(params: &Value) -> Result<Value, String> {
         .unwrap_or_default();
 
     let untagged = str_list(params, "untagged");
+    // Only a search for flagged games lists a multi-disc game as one result.
+    let flagged = title.is_none() && tags.iter().any(|tag| tag.starts_with("user:"));
+    let disc_sets = if flagged {
+        mock_disc_set_results(&systems)
+    } else {
+        Vec::new()
+    };
     let matching: Vec<Value> = games_for_systems(&systems)
+        .chain(disc_sets)
         .filter(|game| game_matches(game, &tags))
         .filter(|game| untagged.iter().all(|kind| !game_has_type(game, kind)))
         .filter(|game| {
@@ -746,6 +754,56 @@ fn disc_file(folder: &str, disc: u64) -> String {
     format!("{folder}/{DISC_FOLDER} (Disc {disc}).chd")
 }
 
+/// The folder of the multi-disc game `path` belongs to: `path` itself for the
+/// folder, its parent for one of the discs.
+pub(crate) fn disc_set_folder(path: &str) -> Option<&str> {
+    let (parent, name) = path.rsplit_once('/')?;
+    if name == DISC_FOLDER {
+        return Some(path);
+    }
+    let in_folder = parent.rsplit('/').next() == Some(DISC_FOLDER);
+    (in_folder && name.starts_with(&format!("{DISC_FOLDER} (Disc "))).then_some(parent)
+}
+
+/// A disc's tags: which disc it is, then the flags its whole game shares.
+fn disc_tags(path: &str, disc: u64) -> Vec<Value> {
+    let mut tags = vec![json!({ "type": "disc", "tag": disc.to_string() })];
+    tags.extend(
+        library::flags_for(path)
+            .into_iter()
+            .map(|flag| json!({ "type": "user", "tag": flag.tag() })),
+    );
+    tags
+}
+
+/// The multi-disc games a flagged search finds. Each is one result standing
+/// for the whole set, whose path is the disc it launches.
+fn mock_disc_set_results(systems: &[&str]) -> Vec<Value> {
+    library::flagged_disc_folders()
+        .into_iter()
+        .filter_map(|folder| {
+            let system = folder.rsplit('/').nth(1)?.to_string();
+            if !systems.is_empty() && !systems.contains(&system.as_str()) {
+                return None;
+            }
+            let mut tags = disc_tags(&folder, 1);
+            if hidden_itself(&folder) {
+                tags.push(hidden_tag());
+            }
+            Some(json!({
+                "name": DISC_FOLDER,
+                "path": disc_file(&folder, 1),
+                "system": {"id": &system, "name": system_display_for(&system)},
+                "zapScript": format!("@{system}/{DISC_FOLDER} (disc:1)"),
+                "relativePath": format!("{system}/{}", disc_file(DISC_FOLDER, 1)),
+                "tags": tags,
+                "hasCover": true,
+                "multiDisc": true,
+            }))
+        })
+        .collect()
+}
+
 /// A folder of one game's discs, collapsed to a single launchable entry
 /// as Core does: its launch fields are the first disc's, whose `disc` tag
 /// stays in `tags` and leaves `disambiguatingTags`.
@@ -759,7 +817,7 @@ fn mock_multi_disc_entry(system: &str, path: &str) -> Value {
         "systemIds": [system],
         "zapScript": format!("@{system}/{DISC_FOLDER} (disc:1)"),
         "relativePath": format!("{system}/{}", disc_file(DISC_FOLDER, 1)),
-        "tags": [{ "type": "disc", "tag": "1" }],
+        "tags": disc_tags(path, 1),
         "hasCover": true,
         "multiDisc": true,
     })
@@ -784,7 +842,7 @@ fn mock_disc_rows(path: &str, systems: &[&str]) -> Option<Vec<Value>> {
                     "systemId": system,
                     "zapScript": format!("@{system}/{DISC_FOLDER} (disc:{disc})"),
                     "relativePath": format!("{system}/{}", disc_file(DISC_FOLDER, disc)),
-                    "tags": [tag],
+                    "tags": disc_tags(path, disc),
                     "disambiguatingTags": [tag],
                     "hasCover": true,
                 })
@@ -1176,6 +1234,12 @@ pub fn media_meta_response(params: &Value) -> Value {
                 "availableImageTypes": []
             }
         });
+        if let Some(tags) = media["tags"].as_array_mut() {
+            tags.extend(library::utility_tags(&path));
+        }
+        if disc_set_folder(&path).is_some_and(|folder| folder != path) {
+            media["multiDisc"] = json!(true);
+        }
         if let Some(launcher_override) = launcher_override {
             media["launcherOverride"] = json!(launcher_override);
         }
@@ -1360,8 +1424,13 @@ pub fn media_history_response(params: &Value) -> Value {
     // newest game once so tests can prove `distinctMedia` changes semantics;
     // distinct history exposes one row per `(systemId, mediaPath)` before the
     // cursor is applied, matching Core's pagination contract.
+    // The oldest session is the second disc of a multi-disc game.
+    let played_disc = disc_file(DISC_FOLDER, 2);
+    let disc_session = (DISC_FOLDER, played_disc.as_str(), "SNES");
     let mut sessions: Vec<_> = ALL_GAMES
         .iter()
+        .copied()
+        .chain([disc_session])
         .filter(|(_, _, system)| systems.is_empty() || systems.contains(system))
         .collect();
     if !distinct_media {
@@ -1392,6 +1461,11 @@ pub fn media_history_response(params: &Value) -> Value {
                 "playTime": 1800,
             });
             with_cover_color(&mut entry, i);
+            if file == played_disc {
+                let path = format!("/mock/games/{system}/{file}");
+                entry["tags"] = json!(disc_tags(&path, 2));
+                entry["multiDisc"] = json!(true);
+            }
             entry
         })
         .collect();
