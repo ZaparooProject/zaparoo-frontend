@@ -166,7 +166,7 @@ folders, then the files a launcher accepts; each file launches its own
 path. Go to, Tags and Search here are not offered there, since they need
 the media database.
 
-**Add item… > Browse…** on the Hub writes one for you. It asks Zaparoo
+**Add item… > Browse files…** on the Hub writes one for you. It asks Zaparoo
 Core for its folders, so it reaches only what Core itself browses, and
 opens on the SD card when Core lists it (its other folders, such as USB
 drives, are the Places above it). Each folder lists its subfolders, then

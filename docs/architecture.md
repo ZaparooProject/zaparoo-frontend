@@ -112,6 +112,8 @@ rust/zaparoo-app/  [toolkit-free product rules]
   sizing, layouts, palette      : geometry and color, pinned by golden fixtures
   paged_grid, media_list, hub, systems, settings, letter_jump
                                   navigation, paging, menus, rows
+  hub_items                       : the Add item checklist: its groups, its
+                                    Settings pages and its headings
   options_menu                    : what an item's Options menu offers, in
                                     order, and what moves to its Manage and
                                     Edit tile pages
@@ -516,6 +518,8 @@ half-filled list.
 - The saved screen keeps naming the restore target until it commits, so a kill
   mid-restore comes back to the same place. Startup notices open only after the
   curtain lifts.
+- Add item comes back on the page and row it was left on
+  (`persist.hub_items`); its file browser comes back as itself.
 - Some places are never restored as they were. The RetroAchievements login
   screen comes back as Settings. The Game picker ("Choose a game") never writes
   itself as the saved screen, so a kill while it is open comes back to the
@@ -589,9 +593,10 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
   `kiosk` on every connect and follows `kiosk.state`; a notification newer
   than the reply wins. `locked` closes everything below, `unlocked` (an
   admin's temporary unlock, ending at `unlockUntil`) and `off` close nothing.
-- **Closed while locked.** Settings, About, Credits, Rename, the file
-  browser, Update, the RetroAchievements login and the Game picker; Quit,
-  the device's power (Restart, Shut down, Sleep), Hub layout edits (Add item, Move, Remove, Change icon, Add to Hub), deck
+- **Closed while locked.** Settings, About, Credits, Add item, Rename, the
+  file browser, Update, the RetroAchievements login and the Game picker; Quit,
+  the device's power (Restart, Shut down, Sleep), Hub layout edits (Add item,
+  Move, Remove, Change icon, Add to Hub), deck
   edits, card writing, the collection flags and the music settings rows.
   Every list a menu shows goes through `kiosk::retain`, and every entry
   point checks the lock as well, so a stale binding or hotkey cannot reach

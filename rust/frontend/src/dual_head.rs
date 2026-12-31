@@ -235,6 +235,66 @@ fn mirror_credits(primary: &App, crt: &App) {
     target.set_list_row_height(g.row_height as f32);
 }
 
+/// Add item at the CRT head's own geometry: its list fitted to the CRT
+/// scene, showing the slice of the HDMI list around the focus, beside the
+/// same item's detail pane.
+fn mirror_hub_items(primary: &App, crt: &App) {
+    let source = primary.global::<crate::HubItemsView>();
+    let target = crt.global::<crate::HubItemsView>();
+    copy_properties!(source, target;
+        get_settings_pages => set_settings_pages,
+        get_focus_ready => set_focus_ready,
+        get_count => set_count,
+        get_current_index => set_current_index,
+        get_opens => set_opens,
+        get_detail_title => set_detail_title,
+        get_detail_description => set_detail_description,
+        get_detail_glyph => set_detail_glyph,
+        get_detail_rows => set_detail_rows,
+    );
+    let sizing = crt.global::<crate::Sizing>();
+    let scene = crate::sizing::Scene::of(
+        crt,
+        f64::from(sizing.get_screen_width()),
+        f64::from(sizing.get_screen_height()),
+        true,
+    );
+    // Rotation turns both heads, and the list then sits above the pane.
+    let inputs = scene.inputs();
+    let rotated = inputs.swap_percentage_axes;
+    let g = crate::games::list_geometry_for(
+        &inputs,
+        rotated,
+        0,
+        zaparoo_app::media_list::list_visible_rows(true, rotated),
+    );
+    let capacity = i32::try_from(g.visible_rows.max(1)).unwrap_or(1);
+    let (rows, selected, _) = project_page(
+        &source.get_list_rows(),
+        &target.get_list_rows(),
+        source.get_list_sel(),
+        capacity,
+    );
+    if let Some(rows) = rows {
+        target.set_list_rows(rows);
+    }
+    set_if_changed!(target, get_list_sel => set_list_sel, selected);
+    set_if_changed!(target, get_list_view_top => set_list_view_top, 0);
+    set_if_changed!(target, get_list_scroll_top => set_list_scroll_top, 0);
+    set_if_changed!(target, get_list_glide => set_list_glide, false);
+    copy_properties!(source, target;
+        get_list_page => set_list_page,
+        get_list_total_pages => set_list_total_pages,
+        get_has_items_above => set_has_items_above,
+        get_has_items_below => set_has_items_below,
+    );
+    target.set_list_x(g.card_x as f32);
+    target.set_list_y(g.card_y as f32);
+    target.set_list_width(g.card_width as f32);
+    target.set_list_height(g.card_height as f32);
+    target.set_list_row_height(g.row_height as f32);
+}
+
 /// The Game picker at the CRT head's own geometry: always one pane, the
 /// one the HDMI head has the cursor in, each list showing the slice of
 /// the HDMI list around its focus.
@@ -1007,6 +1067,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
 
     mirror_file_browser(primary, crt);
     mirror_credits(primary, crt);
+    mirror_hub_items(primary, crt);
     mirror_game_picker(primary, crt);
     mirror_profile_picker(primary, crt);
     mirror_music(primary, crt);
@@ -1624,6 +1685,50 @@ mod tests {
                 + (rows - 1) as f32 * sizing.get_hub_grid_row_gap();
             assert!(bottom <= target.get_label_y(), "{at} runs into the caption");
         }
+        Ok(())
+    }
+
+    /// Rotation turns both heads: the CRT's rows then fit the list half of
+    /// its card, above the detail pane, with the focused one among them.
+    #[test]
+    fn a_rotated_crt_keeps_add_items_focus_in_view() -> Result<(), slint::PlatformError> {
+        use crate::{HubItemsView, Layout, Orientation, Shell};
+        assert!(slint::platform::set_platform(Box::new(TestPlatform)).is_ok());
+        let primary = App::new()?;
+        let crt = App::new()?;
+        for app in [&primary, &crt] {
+            app.global::<Shell>().set_orientation(Orientation::Cw);
+        }
+        let sizing = crt.global::<crate::Sizing>();
+        sizing.set_swap_axes(true);
+        sizing.set_screen_width(216.0);
+        sizing.set_screen_height(320.0);
+        crate::sizing::apply_scene(&crt, crate::sizing::Scene::of(&crt, 216.0, 320.0, true));
+        let source = primary.global::<HubItemsView>();
+        let cells: Vec<GridCell> = (0..30)
+            .map(|index| GridCell {
+                name: index.to_string().into(),
+                ..GridCell::default()
+            })
+            .collect();
+        source.set_list_rows(ModelRc::new(VecModel::from(cells)));
+        source.set_list_sel(17);
+        mirror_hub_items(&primary, &crt);
+
+        let target = crt.global::<HubItemsView>();
+        let layout = crt.global::<Layout>();
+        assert!(layout.get_list_vertical());
+        let share = layout.get_list_share() as f32
+            / (layout.get_list_share() + layout.get_detail_share()) as f32;
+        let list = target.get_list_height() * share;
+        let rows = target.get_list_rows();
+        let selected = usize::try_from(target.get_list_sel()).unwrap_or(usize::MAX);
+        assert_eq!(
+            rows.row_data(selected).map(|row| row.name),
+            Some("17".into())
+        );
+        let bottom = (selected + 1) as f32 * target.get_list_row_height();
+        assert!(bottom <= list, "row 17 ends at {bottom} of {list}");
         Ok(())
     }
 

@@ -206,12 +206,11 @@ pub const BUILT_IN_ACTIONS: &[&str] = &[
     "settings",
 ];
 
-/// Built-in actions a layout never gets on its own: "Add item…" offers
-/// them, and once added they are tracked in `known` like any other.
-/// Disliked is here because nobody plays from it; it is where a dislike
-/// is reviewed or taken back. Music and Switch profile are for the people
-/// who want them one press from the Hub.
-pub const OFFERED_ACTIONS: &[&str] = &["disliked", "music", "switchprofile"];
+/// The Music tile: a Hub action, and the Settings page id an older build
+/// pinned for the same player. Neither is seeded; nor are Disliked and
+/// Switch profile. The Add item screen offers them.
+const MUSIC_ACTION: &str = "music";
+const MUSIC_SETTING: &str = "pageMusic";
 
 /// The persisted Hub layout.
 ///
@@ -459,90 +458,103 @@ impl HubLayout {
         true
     }
 
-    /// Keys from `known` (`"category:<id>"` / `"action:<id>"`) not
-    /// currently present in `items` — the "Add item…" grab bag's contents,
-    /// in `known` order. A removed tile only ever comes back through this
-    /// path, never automatically (see `reconcile`).
-    pub fn available_known(&self) -> Vec<String> {
-        let offered = OFFERED_ACTIONS
-            .iter()
-            .map(|id| format!("action:{id}"))
-            .filter(|key| !self.known.contains(key));
-        self.known
-            .iter()
-            .cloned()
-            .chain(offered)
-            .filter(|key| {
-                !self
-                    .items
-                    .iter()
-                    .any(|item| &format!("{}:{}", item.kind_raw, item.id) == key)
-            })
-            .collect()
+    /// Whether `item` is the built-in tile `kind`/`id` names. Music has two
+    /// spellings, its Hub action and the Settings page an older build
+    /// pinned, and they are one tile; so are the plural category ids an
+    /// older layout can still hold.
+    fn is_builtin(item: &HubItem, kind: &str, id: &str) -> bool {
+        fn canonical<'a>(kind: &'a str, id: &'a str) -> (&'a str, &'a str) {
+            match (kind, id) {
+                ("setting", MUSIC_SETTING) => ("action", MUSIC_ACTION),
+                ("category", "Computers") => (kind, "Computer"),
+                ("category", "Consoles") => (kind, "Console"),
+                ("category", "Handhelds") => (kind, "Handheld"),
+                _ => (kind, id),
+            }
+        }
+        canonical(&item.kind_raw, &item.id) == canonical(kind, id)
     }
 
-    /// Board-model add: a `category`/`action` entry from `known` (see
-    /// `available_known`), or a fresh, untracked `blank` spacer
-    /// (`kind == "blank"`, `id` ignored — blanks are never tracked in
-    /// `known`, see the struct doc comment). Lands on the `target`-th
-    /// visible position when that cell is currently a `blank` (the cell the
-    /// user's cursor is on); otherwise appended after the last real tile.
-    /// Returns `false` for a `category`/`action` key not actually in
-    /// `known`, or already present in `items`.
-    pub fn add_item(&mut self, kind: &str, id: &str, target: usize) -> bool {
-        let is_blank_entry = kind == "blank";
-        let entry = if is_blank_entry {
-            HubItem::blank()
-        } else {
-            let key = format!("{kind}:{id}");
-            let offered = kind == "action" && OFFERED_ACTIONS.contains(&id);
-            if !offered && !self.known.iter().any(|k| k == &key) {
-                return false;
-            }
-            if self
-                .items
-                .iter()
-                .any(|item| item.kind_raw == kind && item.id == id)
-            {
-                return false;
-            }
-            let entry = match kind {
-                "category" => HubItem::category(id),
-                "action" => HubItem::action(id),
-                _ => return false,
-            };
-            if !self.known.contains(&key) {
-                self.known.push(key);
-            }
-            entry
+    /// The visible position of a `category`, `action` or `setting` tile.
+    pub fn builtin_position(&self, kind: &str, id: &str) -> Option<usize> {
+        self.visible()
+            .position(|item| Self::is_builtin(item, kind, id))
+    }
+
+    /// Put a `category`, `action` or `setting` tile on the Hub, in the
+    /// first gap or at the end. Returns `false` for another kind, an empty
+    /// id and a tile already there. On a layout not seeded yet, `reconcile`
+    /// adds the rest after it.
+    pub fn add_builtin(&mut self, kind: &str, id: &str) -> bool {
+        if id.is_empty() || self.builtin_position(kind, id).is_some() {
+            return false;
+        }
+        let entry = match (kind, id) {
+            ("category", _) => HubItem::category(id),
+            ("action", _) => HubItem::action(id),
+            ("setting", MUSIC_SETTING) => HubItem::action(MUSIC_ACTION),
+            ("setting", _) => HubItem {
+                kind_raw: HubItemKind::Setting.as_str().to_string(),
+                id: id.to_string(),
+                ..HubItem::default()
+            },
+            _ => return false,
         };
-        let indices = self.visible_indices();
-        if let Some(&real) = indices.get(target) {
-            if self.items[real].kind() == HubItemKind::Blank {
-                self.items[real] = entry;
-                // Trimming here can only ever remove blanks that come
-                // AFTER what was just placed (the invariant: nothing
-                // before the placed cell ever shifts), so it's always
-                // safe, even for a blank-kind entry replacing another
-                // blank — a self-canceling no-op nobody would actually do.
-                self.trim_trailing_blanks();
-                return true;
-            }
+        self.know(&entry);
+        self.place_in_first_gap(entry);
+        true
+    }
+
+    /// Note a `category` or `action` tile in `known`, so `reconcile` never
+    /// brings it back once the user takes it off.
+    fn know(&mut self, item: &HubItem) {
+        if !matches!(item.kind(), HubItemKind::Category | HubItemKind::Action) {
+            return;
         }
-        self.items.push(entry);
-        // A freshly appended blank spacer IS the trailing entry right
-        // now — trimming here would delete the very thing the user just
-        // asked to add. Only clean up pre-existing dangling blanks when
-        // what landed at the end is a real tile.
-        if !is_blank_entry {
-            self.trim_trailing_blanks();
+        let key = format!("{}:{}", item.kind_raw, item.id);
+        if !self.known.contains(&key) {
+            self.known.push(key);
         }
+    }
+
+    /// Take a `category`, `action` or `setting` tile off the Hub, leaving a
+    /// gap as `remove_visible_item` does. Returns the tile and where it was,
+    /// for `put_back`; a second tile for the same thing goes with it.
+    pub fn take_builtin(&mut self, kind: &str, id: &str) -> Option<(usize, HubItem)> {
+        let position = self.builtin_position(kind, id)?;
+        let item = self.visible().nth(position).cloned()?;
+        while let Some(at) = self.builtin_position(kind, id) {
+            self.remove_visible_item(at);
+        }
+        Some((position, item))
+    }
+
+    /// Put back a tile `take_builtin` returned: on its own cell while that
+    /// is still empty, else in the first gap. Returns `false` when the Hub
+    /// has the tile already.
+    pub fn put_back(&mut self, position: usize, item: HubItem) -> bool {
+        if self.builtin_position(&item.kind_raw, &item.id).is_some() {
+            return false;
+        }
+        self.know(&item);
+        let mut indices = self.visible_indices();
+        while indices.len() <= position {
+            indices.push(self.items.len());
+            self.items.push(HubItem::blank());
+        }
+        let real = indices[position];
+        if self.items[real].kind() == HubItemKind::Blank {
+            self.items[real] = item;
+        } else {
+            self.place_in_first_gap(item);
+        }
+        self.trim_trailing_blanks();
         true
     }
 
     /// Place a fully-specified `system`/`folder`/`zapscript` shortcut
     /// created from a browse screen's "Add to Hub" context-menu action.
-    /// Unlike `add_item`, these kinds are never tracked in `known` (see the
+    /// Unlike `add_builtin`'s, these kinds are never tracked in `known` (see the
     /// struct doc comment — they're always user-authored, never
     /// auto-discovered), so there is no key to validate against here.
     /// A context menu on Systems/Games has no Hub cursor cell to target the
@@ -632,7 +644,7 @@ impl HubLayout {
     }
 
     /// Place a live `folder` tile for `path`. With a `target`, it lands
-    /// where the Hub's own "Add item…" puts a tile: on that visible cell
+    /// where the Hub's own "Browse files…" puts a tile: on that visible cell
     /// when it is a `blank`, after the last tile otherwise. Without one, as
     /// a browse screen's "Add to Hub" places a shortcut: the first gap, or
     /// the end. Returns `false` for an empty path or a folder already
@@ -673,7 +685,7 @@ impl HubLayout {
         true
     }
 
-    /// The Hub's own "Add item…" placement: the `target`-th visible cell
+    /// The Hub's own "Browse files…" placement: the `target`-th visible cell
     /// when it is a `blank`, after the last tile otherwise.
     fn place_at_target(&mut self, entry: HubItem, target: usize) {
         let indices = self.visible_indices();
@@ -691,39 +703,6 @@ impl HubLayout {
         self.visible_indices()
             .into_iter()
             .position(|real| self.items[real].is_live_folder() && self.items[real].path == path)
-    }
-
-    /// Pin a Settings root tile. It lands on the `target`-th visible cell
-    /// when that cell is a blank (the Hub's own "Add item" on an empty
-    /// cell), otherwise in the first gap, otherwise at the end. Returns
-    /// `false` for an empty id or a page already pinned.
-    pub fn add_setting_item(&mut self, id: &str, target: Option<usize>) -> bool {
-        if id.is_empty() || self.setting_position(id).is_some() {
-            return false;
-        }
-        let entry = HubItem {
-            kind_raw: HubItemKind::Setting.as_str().to_string(),
-            id: id.to_string(),
-            ..HubItem::default()
-        };
-        let cell = target.and_then(|target| self.visible_indices().get(target).copied());
-        if let Some(real) = cell {
-            if self.items[real].kind() == HubItemKind::Blank {
-                self.items[real] = entry;
-                self.trim_trailing_blanks();
-                return true;
-            }
-        }
-        self.place_in_first_gap(entry);
-        true
-    }
-
-    /// The visible position of the pinned Settings tile for page `id`.
-    pub fn setting_position(&self, id: &str) -> Option<usize> {
-        self.visible_indices().into_iter().position(|real| {
-            let item = &self.items[real];
-            item.kind() == HubItemKind::Setting && item.id == id
-        })
     }
 
     /// The visible position of the `search` tile that runs this search,
@@ -1183,52 +1162,56 @@ type = "blank"
             known: Vec::new(),
             items: vec![
                 HubItem::action("favorites"),
-                HubItem {
-                    kind_raw: "blank".into(),
-                    ..HubItem::default()
-                },
+                HubItem::blank(),
                 HubItem::action("settings"),
             ],
         };
-        assert!(layout.add_setting_item("pageMusic", None));
+        assert!(layout.add_builtin("setting", "pageDisplayInterface"));
         assert_eq!(layout.items[1].kind(), HubItemKind::Setting);
-        assert_eq!(layout.items[1].id, "pageMusic");
-        assert_eq!(layout.setting_position("pageMusic"), Some(1));
-        assert!(!layout.add_setting_item("pageMusic", None), "pinned once");
-        assert!(!layout.add_setting_item("", None));
-        assert!(layout.add_setting_item("pageDisplayInterface", Some(0)));
+        assert_eq!(layout.items[1].id, "pageDisplayInterface");
         assert_eq!(
-            layout.items.last().map(|item| item.id.as_str()),
-            Some("pageDisplayInterface"),
-            "a tile under the target is never replaced"
+            layout.builtin_position("setting", "pageDisplayInterface"),
+            Some(1)
         );
+        assert!(
+            !layout.add_builtin("setting", "pageDisplayInterface"),
+            "pinned once"
+        );
+        assert!(!layout.add_builtin("setting", ""));
+        assert!(!layout.add_builtin("system", "SNES"));
     }
 
     #[test]
-    fn a_pinned_setting_fills_the_blank_it_was_added_on() {
-        let mut layout = HubLayout {
-            known: Vec::new(),
-            items: vec![
-                HubItem {
-                    kind_raw: "blank".into(),
-                    ..HubItem::default()
-                },
-                HubItem {
-                    kind_raw: "blank".into(),
-                    ..HubItem::default()
-                },
-                HubItem::action("settings"),
-            ],
+    fn music_is_one_tile_under_either_id() {
+        let page = |id: &str| HubItem {
+            kind_raw: "setting".into(),
+            id: id.into(),
+            ..HubItem::default()
         };
-        assert!(layout.add_setting_item("pageMusic", Some(1)));
-        assert_eq!(layout.items[1].kind(), HubItemKind::Setting);
-        assert_eq!(layout.items[0].kind(), HubItemKind::Blank);
+        // An older build's Settings tile is the Music action.
+        let mut layout = HubLayout {
+            known: vec!["action:resume".into()],
+            items: vec![HubItem::action("resume"), page("pageMusic")],
+        };
+        assert_eq!(layout.builtin_position("action", "music"), Some(1));
+        assert!(!layout.add_builtin("action", "music"));
+        // Two of them, from before they were one, go together.
+        layout.items.push(HubItem::action("music"));
+        assert!(layout.take_builtin("setting", "pageMusic").is_some());
+        assert_eq!(layout.builtin_position("action", "music"), None);
+        assert_eq!(layout.items.len(), 1);
+        // Added from Settings, it is the Hub's own tile.
+        assert!(layout.add_builtin("setting", "pageMusic"));
+        assert_eq!(layout.items[1], HubItem::action("music"));
     }
 
     #[test]
     fn a_setting_tile_round_trips() {
-        let mut layout = HubLayout::default();
-        assert!(layout.add_setting_item("pageMusic", None));
+        let mut layout = HubLayout {
+            known: vec!["action:resume".into()],
+            items: Vec::new(),
+        };
+        assert!(layout.add_builtin("setting", "pageOnline"));
         let file = write_tmp("");
         save_hub_layout(file.path(), &layout).expect("save");
         let loaded = load_hub_layout(file.path());
@@ -1779,143 +1762,80 @@ type = "blank"
     }
 
     #[test]
-    fn disliked_is_offered_but_never_seeded() {
+    fn disliked_is_never_seeded_and_stays_off_once_removed() {
+        let arcade = ["Arcade".to_string()];
         let mut layout = HubLayout::default();
-        layout.reconcile(&["Arcade".to_string()], &[]);
-        assert!(!layout.items.iter().any(|i| i.id == "disliked"));
-        assert!(!layout.reconcile(&["Arcade".to_string()], &[]));
-        assert_eq!(
-            layout.available_known(),
-            vec!["action:disliked", "action:music", "action:switchprofile"]
-        );
-        assert!(layout.add_item("action", "disliked", 0));
-        assert!(layout.items.iter().any(|i| i.id == "disliked"));
-        assert_eq!(
-            layout.available_known(),
-            vec!["action:music", "action:switchprofile"]
-        );
-        let at = layout
-            .items
-            .iter()
-            .position(|i| i.id == "disliked")
-            .expect("disliked");
-        layout.remove_visible_item(at);
-        assert_eq!(
-            layout.available_known(),
-            vec!["action:disliked", "action:music", "action:switchprofile"]
-        );
-        let mut reset = HubLayout::default();
-        reset.reset(&["Arcade".to_string()]);
-        assert!(!reset.items.iter().any(|i| i.id == "disliked"));
+        layout.reconcile(&arcade, &[]);
+        assert_eq!(layout.builtin_position("action", "disliked"), None);
+        assert!(layout.add_builtin("action", "disliked"));
+        assert!(layout.known.contains(&"action:disliked".to_string()));
+        assert!(layout.take_builtin("action", "disliked").is_some());
+        assert!(!layout.reconcile(&arcade, &[]));
+        assert_eq!(layout.builtin_position("action", "disliked"), None);
+        layout.reset(&arcade);
+        assert_eq!(layout.builtin_position("action", "disliked"), None);
     }
 
     #[test]
-    fn available_known_lists_only_known_keys_missing_from_items() {
+    fn a_tile_taken_off_goes_back_as_it_was() {
         let mut layout = HubLayout::default();
-        layout.reconcile(&["Arcade".to_string()], &[]);
-        // Disliked, Music and Switch profile are always on offer until
-        // they are on the Hub.
-        assert_eq!(
-            layout.available_known(),
-            vec!["action:disliked", "action:music", "action:switchprofile"]
-        );
-        let arcade_index = layout
-            .items
-            .iter()
-            .position(|i| i.id == "Arcade")
-            .expect("Arcade seeded");
-        layout.remove_visible_item(arcade_index);
-        assert_eq!(
-            layout.available_known(),
-            vec![
-                "category:Arcade",
-                "action:disliked",
-                "action:music",
-                "action:switchprofile"
-            ]
-        );
+        layout.reconcile(&["Arcade".to_string(), "Console".to_string()], &[]);
+        layout.set_visible_name(1, "Coin-op");
+        let before = layout.clone();
+        let (at, item) = layout.take_builtin("category", "Arcade").expect("there");
+        assert_eq!(at, 1);
+        assert_eq!(layout.items[1].kind(), HubItemKind::Blank);
+        assert!(layout.put_back(at, item.clone()));
+        assert_eq!(layout, before, "same cell, same name");
+        assert!(!layout.put_back(at, item), "never twice");
     }
 
     #[test]
-    fn add_item_restores_a_removed_known_entry_into_the_gap_it_left() {
+    fn a_tile_whose_cell_was_taken_goes_back_in_the_first_gap() {
         let mut layout = HubLayout::default();
-        layout.reconcile(&["Arcade".to_string()], &[]);
-        let arcade_index = layout
-            .items
-            .iter()
-            .position(|i| i.id == "Arcade")
-            .expect("Arcade seeded");
-        layout.remove_visible_item(arcade_index);
-        assert_eq!(layout.items[arcade_index].kind(), HubItemKind::Blank);
-        assert!(layout.add_item("category", "Arcade", arcade_index));
-        assert_eq!(layout.items[arcade_index].id, "Arcade");
-        assert_eq!(
-            layout.available_known(),
-            vec!["action:disliked", "action:music", "action:switchprofile"]
-        );
-    }
-
-    #[test]
-    fn add_item_targeting_a_non_blank_cell_appends_after_the_last_tile_instead() {
-        let mut layout = HubLayout::default();
-        layout.reconcile(
-            &[
-                "Arcade".to_string(),
-                "Console".to_string(),
-                "Handheld".to_string(),
-            ],
-            &[],
-        );
-        let handheld_index = layout
-            .items
-            .iter()
-            .position(|i| i.id == "Handheld")
-            .expect("Handheld seeded");
-        layout.remove_visible_item(handheld_index);
-        let before = layout.items.clone();
-        // Target the "resume" cell (index 0) — not a blank, so the new
-        // entry must not displace it.
-        assert!(layout.add_item("category", "Handheld", 0));
-        assert_eq!(&layout.items[..before.len()], before.as_slice());
-        assert_eq!(layout.items.last().unwrap().id, "Handheld");
-    }
-
-    #[test]
-    fn add_item_rejects_unknown_keys_and_duplicates() {
-        let mut layout = HubLayout::default();
-        layout.reconcile(&["Arcade".to_string()], &[]);
+        layout.reconcile(&["Arcade".to_string(), "Console".to_string()], &[]);
+        let (at, item) = layout.take_builtin("category", "Arcade").expect("there");
+        assert!(layout.add_builtin("action", "music"));
+        assert_eq!(layout.builtin_position("action", "music"), Some(at));
         let end = layout.items.len();
-        assert!(!layout.add_item("category", "Console", end));
-        assert!(!layout.add_item("category", "Arcade", end));
+        assert!(layout.put_back(at, item));
+        assert_eq!(layout.builtin_position("category", "Arcade"), Some(end));
     }
 
     #[test]
-    fn add_item_blank_appended_at_the_end_is_not_immediately_trimmed_away() {
+    fn the_last_tile_goes_back_past_the_trimmed_end() {
         let mut layout = HubLayout::default();
         layout.reconcile(&["Arcade".to_string()], &[]);
-        let end = layout.items.len();
-        assert!(layout.add_item("blank", "", end));
-        assert_eq!(
-            layout.items.last().map(HubItem::kind),
-            Some(HubItemKind::Blank),
-            "a blank spacer the user just asked to add must survive, not be trimmed on arrival"
-        );
+        layout.insert_visible_item(0, layout.items.len() + 3);
+        let before = layout.clone();
+        let (at, item) = layout.take_builtin("action", "resume").expect("there");
+        assert!(layout.items.len() < before.items.len(), "trimmed");
+        assert!(layout.put_back(at, item));
+        assert_eq!(layout, before);
     }
 
     #[test]
-    fn add_item_blank_always_adds_an_untracked_spacer() {
+    fn an_old_plural_category_is_the_one_core_sends() {
+        let mut layout = HubLayout {
+            known: vec!["category:Consoles".into()],
+            items: vec![HubItem::category("Consoles")],
+        };
+        assert_eq!(layout.builtin_position("category", "Console"), Some(0));
+        assert!(!layout.add_builtin("category", "Console"));
+    }
+
+    #[test]
+    fn a_tile_added_before_the_layout_is_seeded_keeps_its_place() {
         let mut layout = HubLayout::default();
-        assert!(layout.add_item("blank", "", 0));
-        assert!(layout.add_item("blank", "", 1));
-        assert_eq!(
-            layout
-                .items
-                .iter()
-                .filter(|i| i.kind() == HubItemKind::Blank)
-                .count(),
-            2
-        );
-        assert!(layout.known.is_empty());
+        assert!(layout.add_builtin("setting", "pageOnline"));
+        assert!(layout.add_builtin("action", "favorites"));
+        assert!(layout.reconcile(&["Arcade".to_string()], &[]));
+        assert_eq!(layout.builtin_position("setting", "pageOnline"), Some(0));
+        assert_eq!(layout.builtin_position("action", "favorites"), Some(1));
+        assert!(layout.builtin_position("category", "Arcade").is_some());
+        assert!(layout.builtin_position("action", "resume").is_some());
+        let favorites = layout.items.iter().filter(|item| item.id == "favorites");
+        assert_eq!(favorites.count(), 1, "not added a second time");
     }
 
     #[test]
@@ -1985,7 +1905,7 @@ type = "blank"
     fn add_target_item_never_consults_known() {
         // system/folder/zapscript are never tracked in `known` -- a target
         // shortcut must succeed against a layout that has never seen this
-        // id before, unlike `add_item`'s category/action path.
+        // id before, unlike `add_builtin`'s category/action path.
         let mut layout = HubLayout::default();
         assert!(layout.known.is_empty());
         assert!(layout.add_target_item("system", "NES", "", "", "", "", "", ""));
@@ -2262,7 +2182,7 @@ type = "blank"
         // Add landing on the gap the removal (of Arcade, originally at
         // index 1) just left: only index 1 changes.
         let before = snapshot(&layout);
-        assert!(layout.add_item("category", "Arcade", 1));
+        assert!(layout.add_builtin("category", "Arcade"));
         let after = snapshot(&layout);
         for (i, key) in &before {
             if *i == 1 {

@@ -40,6 +40,7 @@ pub mod game_details;
 pub mod game_picker;
 pub mod han_fonts;
 pub mod hub;
+pub mod hub_items;
 pub mod icon_library;
 pub mod image_picker;
 pub mod info_line;

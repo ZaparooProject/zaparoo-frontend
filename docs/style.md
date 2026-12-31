@@ -2244,33 +2244,45 @@ future change to either ring token can't silently close the gap again.
 Systems tiles are a separate, viewport-fitted grid and stay on the default
 padding; only Hub and Settings' category grid opt in.
 
-The Standard profile keeps Hub columns fixed by resolution tier rather than
-viewport fitting, so a window resize cannot scramble a hand-arranged layout.
-The Handheld profile deliberately widens the high-resolution Hub shape to
-6×3. It reflows the same persisted linear slot order without resetting it;
-switching profiles changes pagination, not ownership or ordering. Low-resolution
-tiers already use the compact 4×2 shape and remain unchanged.
+### Hub density
 
-Settings > Appearance > Hub tile size picks between three such tables
+Hub tiles are square and the rows decide their size, so the columns are what
+fills the width. The page shape is a fixed table by scene class
+(`hub_grid_shape`), not a viewport fit: a hand-arranged layout must not
+reflow with every step of a window resize. It re-pages only when the scene
+crosses into another class or the user picks another size. The slot order,
+gaps included, is kept either way, and so is the focused tile. Both interface
+profiles share the table.
+
+A class is the tier and, above 480p, the shape of the screen held level: wide
+(16:9 and wider), medium (16:10 and 3:2) or narrow (4:3 and squarer).
+Settings > Appearance > Hub tile size picks the column of the table
 (`hub_tile_size` in `[settings]` in `frontend.toml`, `medium` by default,
-`zaparoo_app::sizing::HubTileSize`). Each size is a page shape, never a tile
+`zaparoo_app::sizing::HubTileSize`). A size is a page shape, never a tile
 dimension:
 
 | Scene | Small | Medium | Large |
 |---|---|---|---|
-| 540p and up | 9×4 | 7×3 | 5×2 |
-| Handheld, above 480p | 9×4 | 6×3 | 5×2 |
+| Wide, 540p and up | 11×4 | 8×3 | 5×2 |
+| Medium, 540p and up | 10×4 | 7×3 | 5×2 |
+| Narrow, 540p and up | 9×4 | 7×3 | 5×2 |
 | 1280×960 | 6×4 | 5×3 | 4×2 |
 | 480p | 6×3 | 4×2 | none |
 | 240p | 5×3 | 4×2 | none |
+| Wide, rotated | 6×9 | 4×6 | 3×4 |
+| Medium, rotated | 6×7 | 4×5 | 3×4 |
+| Narrow, rotated | 6×6 | 5×5 | 4×4 |
+| Narrow, rotated 480p | 6×6 | 4×4 | none |
+| 240p, rotated | 3×5 | 2×4 | none |
 
-Rotated scenes transpose the shape. The two low tiers have no Large: their
-medium page is two rows bounded by height, so only a single row would make a
-tile bigger. The picker leaves it out there, and a saved Large lays out and
-reads as Medium. A change re-pages the same linear slot order, gaps included,
-and keeps the focus on its tile. Settings' category grid stays capped at the
-medium tile whatever the Hub uses. A dual-head CRT keeps showing the HDMI
-head's page shape.
+A rotated page has its own rows rather than the level shape on its side,
+which left a fifth of the width empty either side of the tiles. Only 240p
+transposes, because its tiles stretch to fill both axes. The two low tiers
+have no Large: their medium page is bounded by height, so only a single row
+would make a tile bigger. The picker leaves it out there, and a saved Large
+lays out and reads as Medium. Settings' category grid stays capped at the
+medium tile whatever the Hub uses (`zaparoo_app::settings::root_grid`). A
+dual-head CRT keeps showing the HDMI head's page shape.
 
 A separate lever,
 `image-fit: cover` for game covers, remains set aside: it enlarges art
@@ -2485,10 +2497,36 @@ own guidance points the same way (disabled/inert things are normally not
 focusable at all), and the nearest real-world analogue, iOS 18's home-screen
 gaps, only accepts a drop while you're actively rearranging, exactly the
 Move-only rule here. Landing on a blank had exactly one other job: aiming
-View → Add item… at that specific gap. Add now arms Move on the newly placed
-item instead, so the "put it exactly where I want" affordance survives
-without needing the cursor to ever rest on empty space outside a Move
-session.
+Add item at that specific gap. A ticked item now fills the first gap, and one
+picked through Browse files… arrives with Move armed, so nothing needs the
+cursor to ever rest on empty space outside a Move session.
+
+### The Add item screen
+
+Menu > Add item opens a checklist of everything the Hub can hold
+(`ui/hub_items.slint`, `frontend::hub_items`, rules in
+`zaparoo_app::hub_items`), whether or not it is on the Hub, so what the
+frontend can do is on show in one place. Features, Collections, Categories
+and More are `SectionHeader` groups of one browse list in the browse card,
+beside the detail pane on the side the user chose.
+
+- **A row ticks in place** (see "List panels"): the box is the feedback, and
+  the tile is on or off the Hub at once. A tile taken off and put back in
+  one visit returns to its own slot with its name and icon, while that slot
+  is free.
+- **The two rows under More open something** and carry a chevron in place of
+  the box: Settings pages…, a second list on the same screen, and Browse
+  files…, the file browser. Back from either returns to its row.
+- **The pane says what the item is**: its icon, its name, one sentence, then
+  whether it is on the Hub and, for a category, how many systems and games it
+  holds.
+- Pinned games, systems, folders and decks are not listed: they come from
+  their own Options menus and leave the Hub from their tile's.
+
+In `BrowseList` the box is `GridCell.check` (`RowCheck`), at the row's right
+edge in the slot the chevron uses, sized as a list panel's. The sentence is
+`BrowseDetailPane.description`, dim under the title. Both are empty on every
+other browse list.
 
 ### The held tile in Move mode
 

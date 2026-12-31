@@ -71,6 +71,8 @@ pub enum Area {
     Settings,
     About,
     Credits,
+    /// Add item: what the Hub holds.
+    HubItems,
     /// The rename keyboard: Hub tiles, decks, profiles, searches.
     Rename,
     /// The file browser: backgrounds, the header logo, deck covers, tile
@@ -95,6 +97,7 @@ pub fn allows(kiosk: Kiosk, area: Area) -> bool {
         Area::Settings
         | Area::About
         | Area::Credits
+        | Area::HubItems
         | Area::Rename
         | Area::FileBrowser
         | Area::Update

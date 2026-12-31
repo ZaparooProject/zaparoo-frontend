@@ -179,8 +179,8 @@ fn current_view(app: &App) -> View {
         crate::Screen::FileBrowser => {
             app.global::<crate::FileBrowserView>().get_mode() == crate::FileBrowserMode::Plain
         }
-        // The music player and Credits are lists only.
-        crate::Screen::Music | crate::Screen::Credits => true,
+        // The music player, Credits and Add item are lists only.
+        crate::Screen::Music | crate::Screen::Credits | crate::Screen::HubItems => true,
         _ => shell.get_browse_list_layout(),
     };
     if list_layout {

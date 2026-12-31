@@ -185,7 +185,7 @@ fn a_toggle_sounds_like_where_it_lands_from_any_button() {
         );
     }
     // A music menu toggle is a row in a list, and answers the same way.
-    crate::music::enter(&ctx, &app);
+    crate::music::enter(&ctx, &app, crate::music::Origin::Hub);
     crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 352.0, 240.0, false));
     crate::router::lock(&ctx.shared).music_settings_for_test(Some(70));
     settle(&window);
@@ -319,7 +319,7 @@ fn a_system_checked_in_the_setup_panel_sounds_like_a_toggle() {
 #[test]
 fn a_clicked_chip_sounds_when_all_it_does_is_send_a_command() {
     let (app, window, _runtime, ctx) = quiet_room();
-    crate::music::enter(&ctx, &app);
+    crate::music::enter(&ctx, &app, crate::music::Origin::Hub);
     crate::music::media_changed(&ctx, &app, music_state(true));
     settle(&window);
     let stop = crate::page_bar::chip_ids(&app)

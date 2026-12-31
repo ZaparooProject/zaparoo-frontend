@@ -199,6 +199,7 @@ pub struct Shared {
     pub rename: crate::rename::Model,
     pub file_browser: crate::file_browser::Model,
     pub credits: crate::credits::Model,
+    pub hub_items: crate::hub_items::Model,
     /// "Choose a game", while it is open.
     pub game_picker: crate::game_picker::Model,
     /// "Who is playing?" on a fresh start.
@@ -268,8 +269,6 @@ pub enum ListContext {
     /// The Hub's Menu list (Search, Add item, Reset layout, Settings, Quit), and
     /// its More list behind the chip row.
     HubPageMenu,
-    /// The Hub's "Add item" picker.
-    HubAdd,
     /// The file browser's Menu list: the actions its caller offers.
     FileBrowserMenu,
     /// The favorites list's Menu list, and its More list.
@@ -443,6 +442,7 @@ impl Shared {
             rename: crate::rename::Model::default(),
             file_browser: crate::file_browser::Model::default(),
             credits: crate::credits::Model::default(),
+            hub_items: crate::hub_items::Model::default(),
             game_picker: crate::game_picker::Model::default(),
             profile_picker: crate::profile_picker::Model::default(),
             kiosk: zaparoo_core::profile_types::KioskState::default(),
@@ -1467,6 +1467,8 @@ pub(crate) fn arm_restore_timeout(ctx: &Ctx, app: &App) {
 /// the nearest screen that is already complete. The saved state keeps
 /// naming the target, so the next start tries it again.
 pub(crate) fn abandon_restore(ctx: &Ctx, app: &App) {
+    // The music player lands where its Back would go.
+    let music_to_settings = crate::music::restore_fallback_is_settings(&lock(&ctx.shared));
     crate::music::abandon(ctx);
     // A start still waiting on Core for the profile picker drops it, and
     // a saved Settings, About or Credits comes back as it would have
@@ -1475,6 +1477,11 @@ pub(crate) fn abandon_restore(ctx: &Ctx, app: &App) {
         && crate::restore_core_independent(ctx, app)
     {
         finish_restore(app);
+        return;
+    }
+    if music_to_settings {
+        crate::navigation::finish(app);
+        crate::music::land_on_settings(ctx, app);
         return;
     }
     let parent = {
@@ -1838,6 +1845,7 @@ fn screen_action(ctx: &Ctx, app: &App, action: &str) {
         crate::Screen::Settings => crate::settings::handle_action(ctx, app, action),
         crate::Screen::About => about_action(ctx, app, action),
         crate::Screen::Credits => crate::credits::handle_action(ctx, app, action),
+        crate::Screen::HubItems => crate::hub_items::handle_action(ctx, app, action),
         crate::Screen::GamePicker => crate::game_picker::handle_action(ctx, app, action),
         crate::Screen::FirstStart => crate::first_start::handle_action(ctx, app, action),
         crate::Screen::ProfilePicker => crate::profile_picker::handle_action(ctx, app, action),
@@ -2146,6 +2154,7 @@ pub(crate) fn relayout(ctx: &Ctx, app: &App) {
     crate::settings::refresh(ctx, app);
     crate::file_browser::relayout(ctx, app);
     crate::credits::relayout(ctx, app);
+    crate::hub_items::relayout(ctx, app);
     crate::game_picker::relayout(ctx, app);
     crate::profile_picker::relayout(ctx, app);
     crate::music::relayout(ctx, app);
@@ -2227,7 +2236,6 @@ fn list_accept(ctx: &Ctx, app: &App, context: ListContext, id: &str) {
         ListContext::SearchSystem => crate::search::system_picked(ctx, app, id),
         ListContext::HubPageMenu => crate::hub::page_menu_accept(ctx, app, id),
         ListContext::FileBrowserMenu => crate::file_browser::menu_accept(ctx, app, id),
-        ListContext::HubAdd => crate::hub::add_picked(ctx, app, id),
         ListContext::FavoritesPageMenu => favorites_page_menu_accept(ctx, app, id),
         ListContext::SearchResultsPageMenu => match id {
             "edit_search" => crate::search::edit(ctx, app),
@@ -2939,10 +2947,6 @@ pub(crate) fn present_file_browser_menu(ctx: &Ctx, app: &App, entries: Vec<crate
         "title:menu",
         entries,
     );
-}
-
-pub(crate) fn present_hub_add_picker(ctx: &Ctx, app: &App, entries: Vec<crate::MenuEntry>) {
-    present_list(ctx, app, ListContext::HubAdd, "title:add_item", entries);
 }
 
 /// The favorites list's Menu list: order, grouping, a random favorite, a
