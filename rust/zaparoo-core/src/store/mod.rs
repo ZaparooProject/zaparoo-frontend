@@ -1043,6 +1043,51 @@ mod tests {
         assert_eq!(counter.load(AtomicOrdering::SeqCst), 1);
     }
 
+    /// A launch moves the disc a multi-disc folder starts, and nothing else a
+    /// page shows.
+    #[test]
+    fn a_launch_refetches_only_the_pages_with_a_multi_disc_folder() {
+        use crate::collections::UserList;
+        use crate::endpoints::media_browse::{BrowseArgs, MediaBrowseEndpoint};
+        use crate::endpoints::media_user_list::{MediaUserListEndpoint, UserListArgs};
+        use crate::media_types::{BrowseEntry, MediaBrowseResult, MediaItem, MediaSearchResult};
+
+        let store = test_store();
+        for multi_disc in [false, true] {
+            let args = BrowseArgs::new(format!("/g/{multi_disc}"), Vec::new(), 15, Vec::new());
+            let page = MediaBrowseResult {
+                entries: vec![BrowseEntry {
+                    multi_disc,
+                    ..Default::default()
+                }],
+                ..Default::default()
+            };
+            let browse = install_entry_with_provides(
+                &store,
+                CacheKey::new::<MediaBrowseEndpoint>(&args),
+                MediaBrowseEndpoint::provides(&args, &page),
+            );
+            let system = vec![multi_disc.to_string()];
+            let args = UserListArgs::new(UserList::Favorite, 15, None, system);
+            let page = MediaSearchResult {
+                results: vec![MediaItem {
+                    multi_disc,
+                    ..Default::default()
+                }],
+                ..Default::default()
+            };
+            let list = install_entry_with_provides(
+                &store,
+                CacheKey::new::<MediaUserListEndpoint>(&args),
+                MediaUserListEndpoint::provides(&args, &page),
+            );
+            store.invalidate(&Tag::DISC_SETS);
+            let refetched = usize::from(multi_disc);
+            assert_eq!(browse.load(AtomicOrdering::SeqCst), refetched);
+            assert_eq!(list.load(AtomicOrdering::SeqCst), refetched);
+        }
+    }
+
     #[test]
     fn run_mutation_skips_entry_with_unrelated_provides() {
         let store = test_store();
