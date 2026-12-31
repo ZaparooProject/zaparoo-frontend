@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: frontend VERSION\n"
-"POT-Creation-Date: 2026-12-31 02:30+0000\n"
+"POT-Creation-Date: 2026-12-31 03:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -103,8 +103,8 @@ msgid_plural "{n} games"
 msgstr[0] ""
 msgstr[1] ""
 
-#: rust/frontend/ui/app.slint:1684 rust/frontend/ui/browse_list.slint:49
-#: rust/frontend/ui/app.slint:1684 rust/frontend/ui/browse_list.slint:49
+#: rust/frontend/ui/app.slint:1684 rust/frontend/ui/browse_list.slint:48
+#: rust/frontend/ui/app.slint:1684 rust/frontend/ui/browse_list.slint:48
 msgid "Hidden"
 msgstr ""
 
@@ -549,12 +549,12 @@ msgstr ""
 msgid "Extracting"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/browse_list.slint:405
-#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/browse_list.slint:405 rust/frontend/ui/chrome.slint:176
-#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/browse_list.slint:405 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1509
-#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/browse_list.slint:405 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1509 rust/frontend/ui/labels.slint:80
-#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/browse_list.slint:405 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1509 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:389
-#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/browse_list.slint:405 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1509 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:389 rust/frontend/ui/labels.slint:395
+#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/browse_list.slint:404
+#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:176
+#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1509
+#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1509 rust/frontend/ui/labels.slint:80
+#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1509 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:389
+#: rust/frontend/ui/app.slint:2917 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1509 rust/frontend/ui/labels.slint:80 rust/frontend/ui/labels.slint:389 rust/frontend/ui/labels.slint:395
 msgid "Loading…"
 msgstr ""
 
@@ -1005,184 +1005,185 @@ msgid_plural "{0} games have no cover"
 msgstr[0] ""
 msgstr[1] ""
 
-#: rust/frontend/ui/browse_list.slint:31 rust/frontend/ui/labels.slint:212
-#: rust/frontend/ui/browse_list.slint:31 rust/frontend/ui/labels.slint:212 rust/frontend/ui/labels.slint:525
-#: rust/frontend/ui/browse_list.slint:31 rust/frontend/ui/labels.slint:212 rust/frontend/ui/labels.slint:525 rust/frontend/ui/settings.slint:243
+#: rust/frontend/ui/browse_list.slint:30 rust/frontend/ui/labels.slint:212
+#: rust/frontend/ui/browse_list.slint:30 rust/frontend/ui/labels.slint:212 rust/frontend/ui/labels.slint:525
+#: rust/frontend/ui/browse_list.slint:30 rust/frontend/ui/labels.slint:212 rust/frontend/ui/labels.slint:525 rust/frontend/ui/settings.slint:243
 msgid "System"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:32
+#: rust/frontend/ui/browse_list.slint:31
 msgid "Platform"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:33
+#: rust/frontend/ui/browse_list.slint:32
 msgid "Category"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:34 rust/frontend/ui/labels.slint:287
-#: rust/frontend/ui/browse_list.slint:34 rust/frontend/ui/labels.slint:287
+#: rust/frontend/ui/browse_list.slint:33 rust/frontend/ui/labels.slint:287
+#: rust/frontend/ui/browse_list.slint:33 rust/frontend/ui/labels.slint:287
 msgid "Year"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:35
+#: rust/frontend/ui/browse_list.slint:34
 msgid "Release date"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:36 rust/frontend/ui/labels.slint:286
-#: rust/frontend/ui/browse_list.slint:36 rust/frontend/ui/labels.slint:286
+#: rust/frontend/ui/browse_list.slint:35 rust/frontend/ui/labels.slint:286
+#: rust/frontend/ui/browse_list.slint:35 rust/frontend/ui/labels.slint:286
 msgid "Genre"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:37 rust/frontend/ui/labels.slint:304
+#: rust/frontend/ui/browse_list.slint:36 rust/frontend/ui/labels.slint:304
 msgid "Players"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:38
+#: rust/frontend/ui/browse_list.slint:37
 msgid "Play mode"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:39
+#: rust/frontend/ui/browse_list.slint:38
 msgid "Cooperative"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:40 rust/frontend/ui/labels.slint:285
-#: rust/frontend/ui/browse_list.slint:40 rust/frontend/ui/labels.slint:285
+#: rust/frontend/ui/browse_list.slint:39 rust/frontend/ui/labels.slint:285
+#: rust/frontend/ui/browse_list.slint:39 rust/frontend/ui/labels.slint:285
 msgid "Developer"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:41 rust/frontend/ui/labels.slint:284
-#: rust/frontend/ui/browse_list.slint:41 rust/frontend/ui/labels.slint:284
+#: rust/frontend/ui/browse_list.slint:40 rust/frontend/ui/labels.slint:284
+#: rust/frontend/ui/browse_list.slint:40 rust/frontend/ui/labels.slint:284
 msgid "Publisher"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:42
+#: rust/frontend/ui/browse_list.slint:41
 msgid "Manufacturer"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:43
+#: rust/frontend/ui/browse_list.slint:42
 msgid "Rating"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:44
+#: rust/frontend/ui/browse_list.slint:43
 msgid "Filename"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:45 rust/frontend/ui/labels.slint:144
-#: rust/frontend/ui/browse_list.slint:45 rust/frontend/ui/labels.slint:144
+#: rust/frontend/ui/browse_list.slint:44 rust/frontend/ui/labels.slint:144
+#: rust/frontend/ui/browse_list.slint:44 rust/frontend/ui/labels.slint:144
 msgid "Collections"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:46
+#: rust/frontend/ui/browse_list.slint:45
 msgid "Versions"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:47
+#: rust/frontend/ui/browse_list.slint:46
 msgid "Play time"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:48
+#: rust/frontend/ui/browse_list.slint:47
 msgid "Owner"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:51
+#: rust/frontend/ui/browse_list.slint:50
 msgid "On Hub"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:52 rust/frontend/ui/settings.slint:229
+#: rust/frontend/ui/browse_list.slint:51 rust/frontend/ui/settings.slint:229
 msgid "Systems"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:53 rust/frontend/ui/settings.slint:290
+#: rust/frontend/ui/browse_list.slint:52 rust/frontend/ui/settings.slint:290
 msgid "Games"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:59 rust/frontend/ui/browse_list.slint:79
+#: rust/frontend/ui/browse_list.slint:58 rust/frontend/ui/browse_list.slint:78
 msgid "Sys"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:60
+#: rust/frontend/ui/browse_list.slint:59
 msgid "Plat"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:61
+#: rust/frontend/ui/browse_list.slint:60
 msgid "Cat"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:62
+#: rust/frontend/ui/browse_list.slint:61
 msgid "Yr"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:63
+#: rust/frontend/ui/browse_list.slint:62
 msgid "Date"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:64
+#: rust/frontend/ui/browse_list.slint:63
 msgid "Gen"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:65
+#: rust/frontend/ui/browse_list.slint:64
 msgid "Plyr"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:66
+#: rust/frontend/ui/browse_list.slint:65
 msgid "Mode"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:67
+#: rust/frontend/ui/browse_list.slint:66
 msgid "Co-op"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:68
+#: rust/frontend/ui/browse_list.slint:67
 msgid "Dev"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:69
+#: rust/frontend/ui/browse_list.slint:68
 msgid "Pub"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:70
+#: rust/frontend/ui/browse_list.slint:69
 msgid "Mfr"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:71
+#: rust/frontend/ui/browse_list.slint:70
 msgid "Rtg"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:72
+#: rust/frontend/ui/browse_list.slint:71
 msgid "File"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:73
+#: rust/frontend/ui/browse_list.slint:72
 msgid "Coll"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:74
+#: rust/frontend/ui/browse_list.slint:73
 msgid "Vers"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:75 rust/frontend/ui/settings.slint:427
+#: rust/frontend/ui/browse_list.slint:74 rust/frontend/ui/settings.slint:427
 msgid "Time"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:76
+#: rust/frontend/ui/browse_list.slint:75
 msgid "Own"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:77
+#: rust/frontend/ui/browse_list.slint:76
 msgid "Hid"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:78
+#: rust/frontend/ui/browse_list.slint:77
 msgid "Hub"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:80
+#: rust/frontend/ui/browse_list.slint:79
 msgid "Game"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:667 rust/frontend/ui/chrome.slint:963
-#: rust/frontend/ui/browse_list.slint:667 rust/frontend/ui/chrome.slint:963 rust/frontend/ui/game_info.slint:361
-#: rust/frontend/ui/browse_list.slint:667 rust/frontend/ui/chrome.slint:963 rust/frontend/ui/game_info.slint:361
+#: rust/frontend/ui/browse_list.slint:656
+#: rust/frontend/ui/browse_list.slint:656 rust/frontend/ui/chrome.slint:963
+#: rust/frontend/ui/browse_list.slint:656 rust/frontend/ui/chrome.slint:963 rust/frontend/ui/game_info.slint:361
+#: rust/frontend/ui/browse_list.slint:656 rust/frontend/ui/chrome.slint:963 rust/frontend/ui/game_info.slint:361
 msgid "{}/{}"
 msgstr ""
 

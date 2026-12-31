@@ -726,8 +726,8 @@ export global GamesView {
     // them; a count under two shows nothing.
     in-out property <int> detail-image-index: 0;
     in-out property <int> detail-image-count: 0;
-    // The image type the pane shows while it counts, for its label.
-    in-out property <string> detail-image-kind: "";
+    // Left and Right step the images, so the pane keeps a line for the count.
+    in-out property <bool> detail-image-stepping: false;
     in-out property <color> detail-placeholder;
     in-out property <bool> detail-has-placeholder: false;
     in-out property <[DetailRow]> detail-rows: [];
@@ -3495,7 +3495,7 @@ component GamesScreen inherits Rectangle {
         placeholder-own: GamesView.mode == GamesMode.decks;
         image-index: GamesView.detail-image-index;
         image-count: GamesView.detail-image-count;
-        image-kind: GamesView.detail-image-kind;
+        image-stepping: GamesView.detail-image-stepping;
         art-box(w, h) => { GamesInput.detail-art-box(Math.round(w / 1px), Math.round(h / 1px)); }
         wordmark: false;
         detail-rows: GamesView.detail-rows;

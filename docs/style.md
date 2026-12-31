@@ -1967,7 +1967,9 @@ Under the art of a similar or recommended game, one line says why it was
 offered.
 The system, years and players are rows of the table, not a caption under
 the art as well. Under the art, the image's type and its place in the
-set (`Box art 1/3`); the list's detail pane names it the same way. A tag type is one
+set (`Box art 1/3`). The list's detail pane keeps one line under its art for
+the count alone, between two chevrons, whenever Left and Right change the
+image; nothing is drawn over the art. A tag type is one
 row with its values joined; internal tags (preferences, decks, `scraper.*`)
 never show, and tags without a row of their own share one Tags row as
 `type:name`. `zaparoo_app::game_details` decides all of that and names the

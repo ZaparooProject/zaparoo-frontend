@@ -52,6 +52,8 @@ pub struct DetailCache {
     /// Bumped by `clear`, so a fetch that started before it cannot put
     /// what it fetched back.
     generation: u64,
+    /// The rows with a fetch in flight, one entry per fetch.
+    loading: Vec<String>,
 }
 
 impl DetailCache {
@@ -61,7 +63,24 @@ impl DetailCache {
             bytes: 0,
             cap,
             generation: 0,
+            loading: Vec::new(),
         }
+    }
+
+    /// A fetch for `identity` starts; `end_load` must follow, however the
+    /// fetch ends.
+    pub fn begin_load(&mut self, identity: &str) {
+        self.loading.push(identity.to_string());
+    }
+
+    pub fn end_load(&mut self, identity: &str) {
+        if let Some(index) = self.loading.iter().position(|key| key == identity) {
+            self.loading.swap_remove(index);
+        }
+    }
+
+    pub fn is_loading(&self, identity: &str) -> bool {
+        self.loading.iter().any(|key| key == identity)
     }
 
     /// Taken before a fetch and handed to `insert` with its result.
@@ -173,6 +192,23 @@ pub fn detail_image_order(types: &[String], preferred: &str) -> Vec<String> {
         ordered.insert(0, kind);
     }
     ordered
+}
+
+/// The pane's place among a game's `types` when the user chose `chosen` on
+/// this or an earlier game: that type's, or the cover at the front when the
+/// game has none of it or nothing is chosen.
+pub fn detail_image_index(types: &[String], chosen: &str) -> usize {
+    types.iter().position(|kind| kind == chosen).unwrap_or(0)
+}
+
+/// What a step onto `index` leaves chosen for the games after this one.
+/// The front image is each game's own cover, so it chooses nothing.
+pub fn chosen_image_type(types: &[String], index: usize) -> String {
+    types
+        .get(index)
+        .filter(|_| index > 0)
+        .cloned()
+        .unwrap_or_default()
 }
 
 /// Selection writes coalesce over this window during a held move.
@@ -1377,6 +1413,16 @@ impl FocusedDetail {
         self.reset(clear)
     }
 
+    /// Whether `identity`'s load has yet to start: it waits for the
+    /// debounce, or the selection has only just reached it.
+    pub fn is_due(&self, identity: &str) -> bool {
+        self.requested != identity
+            || self
+                .pending
+                .as_ref()
+                .is_some_and(|(pending, _)| pending == identity)
+    }
+
     /// The debounce fired: the row to load, if the selection still matches.
     pub fn fire(&mut self, enabled: bool, identity_now: &str) -> Option<usize> {
         let (identity, index) = self.pending.take()?;
@@ -1491,6 +1537,38 @@ mod tests {
             detail_image_order(&types(&["map", "fanart"]), "auto"),
             types(&["map", "fanart"])
         );
+    }
+
+    #[test]
+    fn a_chosen_image_type_carries_to_the_games_that_have_it() {
+        let types = |list: &[&str]| list.iter().map(ToString::to_string).collect::<Vec<_>>();
+        let game = types(&["boxart", "titleshot", "screenshot"]);
+        let chosen = chosen_image_type(&game, 2);
+        assert_eq!(chosen, "screenshot");
+        // Another place in another game's order, and the cover without it.
+        assert_eq!(
+            detail_image_index(&types(&["boxart", "screenshot"]), &chosen),
+            1
+        );
+        assert_eq!(detail_image_index(&types(&["boxart", "map"]), &chosen), 0);
+        assert_eq!(detail_image_index(&[], &chosen), 0);
+        assert_eq!(detail_image_index(&game, ""), 0);
+        // Back on the cover, nothing is chosen; nor off the end.
+        assert_eq!(chosen_image_type(&game, 0), "");
+        assert_eq!(chosen_image_type(&game, 3), "");
+    }
+
+    #[test]
+    fn a_load_is_in_flight_until_each_of_its_fetches_ends() {
+        let mut cache = DetailCache::new(1024);
+        cache.begin_load("a");
+        cache.begin_load("a");
+        cache.end_load("a");
+        assert!(cache.is_loading("a"));
+        assert!(!cache.is_loading("b"));
+        cache.clear();
+        cache.end_load("a");
+        assert!(!cache.is_loading("a"));
     }
 
     #[test]
