@@ -11,8 +11,6 @@ use std::sync::Arc;
 
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use zaparoo_app::branding::HeaderLogo;
-use zaparoo_app::layouts::{self, ThemeId, View};
-use zaparoo_app::paged_grid::{self, Insets};
 use zaparoo_app::screensaver::{self, Artwork, Bouncing, Games, Style};
 use zaparoo_app::settings::{self as rules, Control, Row};
 use zaparoo_app::sounds::Level;
@@ -661,75 +659,13 @@ fn rows(ctx: &Ctx, app: &App, page: crate::SettingsPage) -> Vec<SettingsRow> {
         .collect()
 }
 
-/// The root category grid's band and cell fit, on the shared grid
-/// geometry: the Hub's own insets and gaps, its band from the status
-/// strip to a bottom margin that clears the active label, and cells
-/// capped at the Hub's medium tile size so both grids read as the same
-/// object. The Hub tile size setting is the Hub's alone and does not move
-/// the cap.
-fn root_geometry(ctx: &Ctx, app: &App) -> (i32, i32, i32, i32, Insets, paged_grid::Fit) {
-    root_geometry_for(
+/// The root category grid at this scene (`zaparoo_app::settings`).
+fn root_geometry(ctx: &Ctx, app: &App) -> rules::RootGrid {
+    rules::root_grid(
         &crate::router::output_scene(app).inputs(),
         lock(&ctx.shared).persist.settings.orientation != "horizontal",
         root_pages(ctx).len(),
     )
-}
-
-fn root_geometry_for(
-    inputs: &zaparoo_app::sizing::Inputs,
-    rotated: bool,
-    count: usize,
-) -> (i32, i32, i32, i32, Insets, paged_grid::Fit) {
-    let derived = zaparoo_app::sizing::derive(&zaparoo_app::sizing::Inputs {
-        hub_tile_size: zaparoo_app::sizing::HubTileSize::Medium,
-        ..*inputs
-    });
-    let profile = layouts::profile(ThemeId::current(inputs), View::GamesGrid, inputs);
-    let compact = derived.tier == zaparoo_app::sizing::Tier::T240;
-    let top_margin = inputs.pct_h(if compact { 1.0 } else { 2.0 });
-    let grid_y = derived.header_bottom
-        + profile.status.top_margin
-        + profile.status.strip_height
-        + top_margin;
-    let bottom = if compact {
-        derived.help_bar_height + derived.hub_active_label_height
-    } else {
-        zaparoo_app::sizing::less_hidden_bar(inputs, &derived, inputs.pct_h(15.0))
-    };
-    let grid_height = (inputs.screen_height as i32 - grid_y - bottom).max(0);
-    let insets = Insets {
-        left: derived.hub_grid_side_inset,
-        right: derived.hub_grid_side_inset,
-        top: derived.hub_grid_top_inset,
-        bottom: derived.hub_grid_bottom_inset,
-        column_gap: derived.hub_grid_column_gap,
-        row_gap: derived.hub_grid_row_gap,
-    };
-    let (columns, grid_rows) = rules::root_grid_shape(count, rotated);
-    let columns = i32::try_from(columns).unwrap_or(3);
-    let grid_rows = i32::try_from(grid_rows).unwrap_or(2);
-    let mut fit = paged_grid::fit(
-        columns,
-        grid_rows,
-        inputs.screen_width as i32,
-        grid_height,
-        None,
-        false,
-        &insets,
-    );
-    // The Hub's medium tile size is the ceiling, per axis, and the block
-    // re-centers on what the capped cells actually occupy.
-    fit.cell_width = fit.cell_width.min(derived.hub_tile_width);
-    fit.cell_height = fit.cell_height.min(derived.hub_tile_height);
-    let fields = i32::try_from(count).unwrap_or(columns);
-    let visible_columns = columns.min(fields).max(1);
-    let visible_rows = grid_rows.min(((fields + columns - 1) / columns).max(1));
-    fit.content_width =
-        visible_columns * fit.cell_width + (visible_columns - 1) * insets.column_gap;
-    fit.content_height = visible_rows * fit.cell_height + (visible_rows - 1) * insets.row_gap;
-    fit.block_offset_x = ((fit.available_width - fit.content_width) / 2).max(0);
-    fit.block_offset_y = ((fit.available_height - fit.content_height) / 2).max(0);
-    (columns, grid_rows, grid_y, grid_height, insets, fit)
 }
 
 /// The band's scroll offset and painted height. The rule lives in
@@ -803,16 +739,16 @@ pub fn render(ctx: &Ctx, app: &App) {
                 ..Default::default()
             })
             .collect();
-        let (columns, grid_rows, grid_y, grid_height, _, fit) = root_geometry(ctx, app);
+        let grid = root_geometry(ctx, app);
         crate::view_model::publish_cells(&view.get_cells(), cells, |rows| view.set_cells(rows));
-        view.set_columns(columns);
-        view.set_rows_count(grid_rows);
-        view.set_cell_width(fit.cell_width as f32);
-        view.set_cell_height(fit.cell_height as f32);
-        view.set_block_offset_x(fit.block_offset_x as f32);
-        view.set_block_offset_y(fit.block_offset_y as f32);
-        view.set_grid_y(grid_y as f32);
-        view.set_grid_height(grid_height as f32);
+        view.set_columns(grid.columns);
+        view.set_rows_count(grid.rows);
+        view.set_cell_width(grid.fit.cell_width as f32);
+        view.set_cell_height(grid.fit.cell_height as f32);
+        view.set_block_offset_x(grid.fit.block_offset_x as f32);
+        view.set_block_offset_y(grid.fit.block_offset_y as f32);
+        view.set_grid_y(grid.y as f32);
+        view.set_grid_height(grid.height as f32);
     }
 }
 
@@ -1198,7 +1134,9 @@ fn dispatch(ctx: &Ctx, app: &App, action: &str) {
             }
             actions::ACCEPT => {
                 if let Some(row) = rows.get(index) {
-                    if let Ok(page) = crate::SettingsPage::try_from(row.id()) {
+                    if row.id() == rules::MUSIC_PAGE {
+                        crate::music::enter(ctx, app, crate::music::Origin::Settings);
+                    } else if let Ok(page) = crate::SettingsPage::try_from(row.id()) {
                         navigate_page(ctx, app, page);
                     }
                 }
@@ -1985,20 +1923,20 @@ pub(crate) fn mirror_geometry(primary: &App, crt: &App) {
         true,
     )
     .inputs();
-    let (columns, rows, y, height, _, fit) = root_geometry_for(
+    let grid = rules::root_grid(
         &inputs,
         crt.global::<crate::Shell>().get_orientation() != crate::Orientation::Horizontal,
         // Only an embedded build has a host with folders to give.
         rules::root_pages(crate::retro_achievements::available(), false).count(),
     );
-    target.set_columns(columns);
-    target.set_rows_count(rows);
-    target.set_cell_width(fit.cell_width as f32);
-    target.set_cell_height(fit.cell_height as f32);
-    target.set_block_offset_x(fit.block_offset_x as f32);
-    target.set_block_offset_y(fit.block_offset_y as f32);
-    target.set_grid_y(y as f32);
-    target.set_grid_height(height as f32);
+    target.set_columns(grid.columns);
+    target.set_rows_count(grid.rows);
+    target.set_cell_width(grid.fit.cell_width as f32);
+    target.set_cell_height(grid.fit.cell_height as f32);
+    target.set_block_offset_x(grid.fit.block_offset_x as f32);
+    target.set_block_offset_y(grid.fit.block_offset_y as f32);
+    target.set_grid_y(grid.y as f32);
+    target.set_grid_height(grid.height as f32);
     let geometry = rules::page_geometry(&inputs);
     push_page_geometry(&target, &geometry);
     let viewport = geometry.rows_viewport as f32;

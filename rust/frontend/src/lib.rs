@@ -64,6 +64,7 @@ mod home_screen;
 pub mod host;
 mod hub;
 mod hub_covers;
+mod hub_items;
 mod hub_refresh;
 mod image_picker;
 mod input;
@@ -1226,6 +1227,7 @@ fn run_application(
     pin::bind(&ctx, &app);
     file_browser::bind(&ctx, &app);
     credits::bind(&ctx, &app);
+    hub_items::bind(&ctx, &app);
     game_picker::bind(&ctx, &app);
     profile_picker::bind(&ctx, &app);
     music::bind(&ctx, &app);
@@ -2574,6 +2576,7 @@ fn restores_screen(active_screen: &str) -> bool {
             | "search-results"
             | "rename"
             | "file-browser"
+            | "hub-items"
             | "music"
             | "settings"
             | "about"
@@ -2587,7 +2590,8 @@ fn boot_curtain_for(active_screen: &str, has_saved_state: bool) -> bool {
         "settings" | "about" | "credits" => false,
         "systems" | "favorite-systems" | "games" | "favorites" | "recents" | "decks" | "deck"
         | "top-played" | "top-played-systems" | "list-groups" | "top-played-groups"
-        | "recommended" | "search" | "search-results" | "rename" | "file-browser" | "music" => true,
+        | "recommended" | "search" | "search-results" | "rename" | "file-browser" | "hub-items"
+        | "music" => true,
         _ => has_saved_state,
     }
 }
@@ -2774,6 +2778,7 @@ pub(crate) fn restore_target(ctx: &Ctx, app: &App) {
             file_browser::restore(ctx, app);
             return;
         }
+        "hub-items" => return hub_items::enter(ctx, app, EntryMode::Restore),
         "music" => return music::restore(ctx, app),
         "settings" | "about" | "credits" => {
             restore_settings(ctx, app, &target);
@@ -2852,6 +2857,7 @@ mod tests {
             "search-results",
             "rename",
             "file-browser",
+            "hub-items",
         ] {
             assert!(boot_curtain_for(screen, true), "{screen}");
             assert!(boot_curtain_for(screen, false), "{screen}");

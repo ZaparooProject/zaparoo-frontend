@@ -58,7 +58,7 @@ tokens!(Screen {
     Hub => "hub", Systems => "systems", FavoriteSystems => "favorite-systems",
     Games => "games", Favorites => "favorites", Recents => "recents",
     Search => "search", SearchResults => "search-results",
-    Settings => "settings", About => "about", Credits => "credits", Update => "update", Rename => "rename",
+    Settings => "settings", About => "about", Credits => "credits", HubItems => "hub-items", Update => "update", Rename => "rename",
     RaLogin => "ra-login", FileBrowser => "file-browser", Decks => "decks", Deck => "deck",
     TopPlayed => "top-played", TopPlayedSystems => "top-played-systems",
     ListGroups => "list-groups", TopPlayedGroups => "top-played-groups", Music => "music",
@@ -350,6 +350,7 @@ mod tests {
             Screen::Settings,
             Screen::About,
             Screen::Credits,
+            Screen::HubItems,
             Screen::Update,
             Screen::Rename,
             Screen::RaLogin,
@@ -420,6 +421,10 @@ mod tests {
     #[test]
     fn registry_and_error_vocabulary_have_typed_projections() {
         for page in zaparoo_app::settings::PAGES {
+            // The one tile that opens a screen of its own, not a page.
+            if page.id == zaparoo_app::settings::MUSIC_PAGE {
+                continue;
+            }
             assert!(
                 SettingsPage::try_from(page.id).is_ok(),
                 "unmapped page {}",

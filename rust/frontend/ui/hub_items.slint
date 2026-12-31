@@ -1,0 +1,128 @@
+// Zaparoo Frontend
+// Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+//
+// The Add item screen: everything the Hub can hold as a checklist beside the
+// focused item's detail pane, in the browse screens' own card. Pure view;
+// the driver is `src/hub_items.rs`.
+
+import { Backdrop, GlassCard, Sizing, Layout } from "theme.slint";
+import { TopStatusStrip, FooterIndicator } from "chrome.slint";
+import { GridCell } from "tiles.slint";
+import { BrowseListDetailView, DetailRow } from "browse_list.slint";
+import { PaneSide } from "state_types.slint";
+
+export global HubItemsView {
+    // The Settings pages' own list, behind the main one.
+    in-out property <bool> settings-pages: false;
+    in-out property <bool> focus-ready: false;
+    // The rows that can be picked, and the focused one's place among them.
+    in-out property <int> count: 0;
+    in-out property <int> current-index: 0;
+    // Accept on the focused row opens something instead of ticking it.
+    in-out property <bool> opens: false;
+    // The list, on the shared browse list.
+    in-out property <[GridCell]> list-rows;
+    in-out property <int> list-view-top: 0;
+    in-out property <int> list-scroll-top: 0;
+    in-out property <int> list-sel: -1;
+    in-out property <bool> list-glide: true;
+    in-out property <int> list-step-ms: 0;
+    in-out property <length> list-x: 0px;
+    in-out property <length> list-y: 0px;
+    in-out property <length> list-width: 0px;
+    in-out property <length> list-height: 0px;
+    in-out property <length> list-row-height: 0px;
+    in-out property <int> list-page: 0;
+    in-out property <int> list-total-pages: 1;
+    in-out property <bool> has-items-above: false;
+    in-out property <bool> has-items-below: false;
+    // The focused item.
+    in-out property <string> detail-title;
+    in-out property <string> detail-description;
+    in-out property <string> detail-glyph;
+    in-out property <[DetailRow]> detail-rows;
+}
+
+export global HubItemsInput {
+    callback hovered(int);
+    callback clicked(int);
+    callback wheel(int);
+    callback page-requested(int);
+}
+
+export component HubItemsScreen inherits Rectangle {
+    in property <PaneSide> side: PaneSide.right;
+    property <bool> page-cue-in-footer: Layout.page-cue-in-footer;
+    // The footer band, as on Systems.
+    property <length> label-y: root.height - (Sizing.tier-240 ? Sizing.help-bar-height : Layout.active-label-bottom-margin) - Layout.active-label-height;
+
+    TopStatusStrip {
+        x: 0;
+        y: Sizing.header-bottom + Layout.top-margin;
+        height: Layout.strip-height;
+        slot-margin: Layout.slot-margin;
+        title: HubItemsView.settings-pages ? @tr("Settings pages") : @tr("Add item");
+        current-page: HubItemsView.list-page;
+        total-pages: HubItemsView.list-total-pages;
+        show-page-counter: !root.page-cue-in-footer;
+        page-indicator-mode: !root.page-cue-in-footer;
+        item-position-mode: true;
+        current-item: HubItemsView.current-index;
+        total-items: HubItemsView.count;
+        page-indicator-chevron-size: Layout.grid-page-chevron-size;
+        has-pages-above: HubItemsView.has-items-above;
+        has-pages-below: HubItemsView.has-items-below;
+        visible: Layout.top-strip-visible;
+        page-requested(delta) => { HubItemsInput.page-requested(delta); }
+    }
+
+    GlassCard {
+        x: HubItemsView.list-x;
+        y: HubItemsView.list-y;
+        width: HubItemsView.list-width;
+        height: HubItemsView.list-height;
+        radius: Layout.card-radius;
+    }
+
+    BrowseListDetailView {
+        side: root.side;
+        glass: Backdrop.glass;
+        x: HubItemsView.list-x;
+        y: HubItemsView.list-y;
+        width: HubItemsView.list-width;
+        height: HubItemsView.list-height;
+        rows: HubItemsView.list-rows;
+        model-top: HubItemsView.list-view-top;
+        glide: HubItemsView.list-glide;
+        step: HubItemsView.list-step-ms * 1ms;
+        scroll-top: HubItemsView.list-scroll-top;
+        scope: HubItemsView.settings-pages ? "hub-items-settings" : "hub-items";
+        selected: HubItemsView.list-sel;
+        focus-ready: HubItemsView.focus-ready;
+        row-height: HubItemsView.list-row-height;
+        detail-title: HubItemsView.detail-title;
+        detail-description: HubItemsView.detail-description;
+        cover-absent: true;
+        placeholder-key: HubItemsView.detail-glyph;
+        placeholder-own: true;
+        detail-rows: HubItemsView.detail-rows;
+        row-hovered(i) => { HubItemsInput.hovered(i); }
+        row-clicked(i) => { HubItemsInput.clicked(i); }
+        wheel(delta) => { HubItemsInput.wheel(delta); }
+    }
+
+    FooterIndicator {
+        right-margin: Layout.bottom-status-right-margin;
+        cue-y: Sizing.snap(root.label-y + (Layout.active-label-height - self.height) / 2) - Sizing.label-raise;
+        current-page: HubItemsView.list-page;
+        total-pages: HubItemsView.list-total-pages;
+        item-position-mode: true;
+        current-item: HubItemsView.current-index;
+        total-items: HubItemsView.count;
+        has-pages-above: HubItemsView.has-items-above;
+        has-pages-below: HubItemsView.has-items-below;
+        visible: root.page-cue-in-footer;
+        page-requested(delta) => { HubItemsInput.page-requested(delta); }
+    }
+}

@@ -51,6 +51,7 @@ pub struct PersistedState {
     pub recommended: RecentsState,
     pub music: MusicState,
     pub credits: CreditsState,
+    pub hub_items: HubItemsState,
     /// The Readers, Profiles and System pages' focused row.
     pub settings_page: SettingsPageState,
     /// What the setup page of a host with folders to give keeps for itself.
@@ -101,6 +102,17 @@ pub struct CreditsState {
     pub list_top: Option<usize>,
     pub reading: bool,
     pub scroll_milli: u32,
+}
+
+/// The Add item screen: which of its lists is open (empty for the main one,
+/// `settings` for the Settings pages), the focused row's `<kind>:<id>` and
+/// the list's top row.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HubItemsState {
+    pub page: String,
+    pub selected: String,
+    pub list_top: Option<usize>,
 }
 
 /// The Decks screen: the deck focused there.
@@ -1227,10 +1239,10 @@ mod tests {
     use super::{
         load_from, save_to, CreditsState, DeckState, DecksState, DeviceSetupState,
         FavoriteGroupsState, FavoriteSystemsState, FavoritesState, FileBrowserState, GamesState,
-        HubState, HubTarget, ListsState, MusicState, PersistedState, RecentSearch, RecentsState,
-        RenameState, SearchState, SettingsPageState, SettingsState, SystemFilter, SystemFocus,
-        SystemsState, UserListState, MAX_RECENT_SEARCHES, MAX_SYSTEM_FILTERS, MAX_SYSTEM_FOCUS,
-        SEARCH_SCOPE_BROWSE, SEARCH_SCOPE_FAVORITES,
+        HubItemsState, HubState, HubTarget, ListsState, MusicState, PersistedState, RecentSearch,
+        RecentsState, RenameState, SearchState, SettingsPageState, SettingsState, SystemFilter,
+        SystemFocus, SystemsState, UserListState, MAX_RECENT_SEARCHES, MAX_SYSTEM_FILTERS,
+        MAX_SYSTEM_FOCUS, SEARCH_SCOPE_BROWSE, SEARCH_SCOPE_FAVORITES,
     };
     use std::thread;
 
@@ -1357,6 +1369,9 @@ mod tests {
         "hub.selected_action",
         "hub.selected_item",
         "hub.selected_row",
+        "hub_items.list_top",
+        "hub_items.page",
+        "hub_items.selected",
         "lists.active",
         "lists.disliked.group",
         "lists.disliked.groups_list_top",
@@ -1485,6 +1500,11 @@ mod tests {
                 seen: vec!["folder:ROMs".into()],
             },
             active_screen: "games".into(),
+            hub_items: HubItemsState {
+                page: "settings".into(),
+                selected: "setting:pageOnline".into(),
+                list_top: Some(1),
+            },
             hub: HubState {
                 category: "Console".into(),
                 selected_row: 1,
@@ -1914,6 +1934,7 @@ resolution = "1920x1080"
                             top_played: UserListState::default(),
                             recommended: RecentsState::default(),
                             music: MusicState::default(),
+                            hub_items: HubItemsState::default(),
                             credits: CreditsState::default(),
                             settings_page: SettingsPageState::default(),
                         };

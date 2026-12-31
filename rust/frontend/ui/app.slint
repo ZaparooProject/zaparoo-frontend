@@ -39,11 +39,13 @@ import { RaLoginView, RaLoginInput, RaLoginScreen } from "ra_login.slint";
 export { RaLoginView, RaLoginInput }
 import { FileBrowserView, FileBrowserInput, FileBrowserScreen } from "file_browser.slint";
 export { FileBrowserView, FileBrowserInput }
+import { HubItemsView, HubItemsInput, HubItemsScreen } from "hub_items.slint";
 import { CreditsView, CreditsInput, CreditsBlock, CreditsScreen } from "credits.slint";
 import { GamePickerView, GamePickerInput, PickerSourcesView, PickerGamesView, GamePickerScreen } from "game_picker.slint";
 export { GamePickerView, GamePickerInput, PickerSourcesView, PickerGamesView }
 import { ProfilePickerView, ProfilePickerInput, ProfilePickerScreen } from "profile_picker.slint";
 export { ProfilePickerView, ProfilePickerInput }
+export { HubItemsView, HubItemsInput }
 export { CreditsView, CreditsInput, CreditsBlock }
 import { MusicView, MusicInput, MusicScreen, MusicButton, MusicLabels } from "music.slint";
 export { MusicView, MusicInput, MusicButton }
@@ -3781,6 +3783,7 @@ component RouteScreen inherits Rectangle {
     if root.screen-token == Screen.about: AboutScreen {}
 
     if root.screen-token == Screen.credits: CreditsScreen {}
+    if root.screen-token == Screen.hub-items: HubItemsScreen { side: Shell.detail-pane-side; }
     if root.screen-token == Screen.game-picker: GamePickerScreen {}
     if root.screen-token == Screen.profile-picker: ProfilePickerScreen {}
     if root.screen-token == Screen.first-start: FirstStartScreen {}
@@ -3888,6 +3891,9 @@ export component App inherits Window {
                 ? GamePickerView.source-name : @tr("Choose a game");
         }
         if (Shell.active-screen == Screen.profile-picker) { return @tr("Who is playing?"); }
+        if (Shell.active-screen == Screen.hub-items) {
+            return HubItemsView.settings-pages ? @tr("Settings pages") : @tr("Add item");
+        }
         if (Shell.active-screen == Screen.credits) {
             return CreditsView.page == CreditsPage.reading ? CreditsView.title : @tr("Credits");
         }
@@ -4813,6 +4819,15 @@ export component App inherits Window {
             if (AboutView.maximum-scroll-milli <= 0) { return [{ buttons: ["ButtonB"], label: @tr("Back") }]; }
             return [
                 { buttons: ["DpadUp", "DpadDown"], label: @tr("Scroll") },
+                { buttons: ["ButtonB"], label: @tr("Back") },
+            ];
+        }
+        if (Shell.active-screen == Screen.hub-items && !Shell.transitioning) {
+            return [
+                // Left, Right and the shoulders jump a group, or a page of
+                // the Settings pages, which have none.
+                self.move-cue(HubItemsView.settings-pages ? HubItemsView.list-total-pages : 2),
+                { buttons: ["ButtonA"], label: HubItemsView.opens ? @tr("Open") : @tr("Toggle") },
                 { buttons: ["ButtonB"], label: @tr("Back") },
             ];
         }

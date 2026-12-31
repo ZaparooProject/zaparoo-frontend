@@ -8,6 +8,9 @@
 //! non-navigable headers. Every user-visible string stays a key the view
 //! translates.
 
+use crate::layouts::{self, ThemeId, View};
+use crate::paged_grid::{self, Fit, Insets};
+
 /// The control a row carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Control {
@@ -101,10 +104,10 @@ pub struct Page {
 }
 
 /// Every root category tile, in the order the console-style menu shows
-/// it: what the collection holds and how it is browsed, how the interface
-/// looks and the output it draws on, input, the readers that scan tokens,
-/// who is playing, the accounts the frontend links to, then System, always
-/// last.
+/// it: what the collection holds and how it is browsed, the music player,
+/// how the interface looks and the output it draws on, input, the readers
+/// that scan tokens, who is playing, the accounts the frontend links to,
+/// then System, always last.
 /// The `RetroAchievements` tile shows only where `MiSTer_RA` can be set up; see
 /// `root_pages`.
 pub const PAGES: &[Page] = &[
@@ -115,6 +118,10 @@ pub const PAGES: &[Page] = &[
     Page {
         id: BROWSING_PAGE,
         glyph: "icons/Browsing",
+    },
+    Page {
+        id: MUSIC_PAGE,
+        glyph: "icons/Music",
     },
     Page {
         id: "pageAppearance",
@@ -208,15 +215,14 @@ pub fn root_pages(
     })
 }
 
-/// The music player's old root tile. It is a Hub action now; a tile pinned
-/// while it was a Settings page keeps opening the player.
+/// The music player's root tile. It opens the player, not a page of
+/// settings, and pinned it is the Hub's own Music tile.
 pub const MUSIC_PAGE: &str = "pageMusic";
 
 /// The glyph of a root tile, for a pinned Hub tile that stands for it,
 /// and of the pages a pinned tile can open that are not root tiles.
 pub fn page_glyph(id: &str) -> Option<&'static str> {
     match id {
-        MUSIC_PAGE => Some("icons/Music"),
         LANGUAGE_PAGE => Some("icons/Language"),
         _ => PAGES.iter().find(|p| p.id == id).map(|p| p.glyph),
     }
@@ -1629,6 +1635,82 @@ pub fn root_grid_shape(count: usize, rotated: bool) -> (usize, usize) {
     }
 }
 
+/// The root category grid's place and cells.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RootGrid {
+    pub columns: i32,
+    pub rows: i32,
+    pub y: i32,
+    pub height: i32,
+    pub fit: Fit,
+}
+
+/// The root category grid's band and cell fit, on the shared grid
+/// geometry: the Hub's own insets and gaps, its band from the status
+/// strip to a bottom margin that clears the active label, and cells
+/// capped at the Hub's medium tile size so both grids read as the same
+/// object. The Hub tile size setting is the Hub's alone and does not move
+/// the cap.
+pub fn root_grid(inputs: &crate::sizing::Inputs, rotated: bool, count: usize) -> RootGrid {
+    use crate::sizing::{derive, less_hidden_bar, HubTileSize, Tier};
+    let derived = derive(&crate::sizing::Inputs {
+        hub_tile_size: HubTileSize::Medium,
+        ..*inputs
+    });
+    let profile = layouts::profile(ThemeId::current(inputs), View::GamesGrid, inputs);
+    let compact = derived.tier == Tier::T240;
+    let top_margin = inputs.pct_h(if compact { 1.0 } else { 2.0 });
+    let y = derived.header_bottom
+        + profile.status.top_margin
+        + profile.status.strip_height
+        + top_margin;
+    let bottom = if compact {
+        derived.help_bar_height + derived.hub_active_label_height
+    } else {
+        less_hidden_bar(inputs, &derived, inputs.pct_h(15.0))
+    };
+    let height = (inputs.screen_height as i32 - y - bottom).max(0);
+    let insets = Insets {
+        left: derived.hub_grid_side_inset,
+        right: derived.hub_grid_side_inset,
+        top: derived.hub_grid_top_inset,
+        bottom: derived.hub_grid_bottom_inset,
+        column_gap: derived.hub_grid_column_gap,
+        row_gap: derived.hub_grid_row_gap,
+    };
+    let (columns, rows) = root_grid_shape(count, rotated);
+    let columns = i32::try_from(columns).unwrap_or(3);
+    let rows = i32::try_from(rows).unwrap_or(2);
+    let mut fit = paged_grid::fit(
+        columns,
+        rows,
+        inputs.screen_width as i32,
+        height,
+        None,
+        false,
+        &insets,
+    );
+    // The Hub's medium tile size is the ceiling, per axis, and the block
+    // re-centers on what the capped cells actually occupy.
+    fit.cell_width = fit.cell_width.min(derived.hub_tile_width);
+    fit.cell_height = fit.cell_height.min(derived.hub_tile_height);
+    let fields = i32::try_from(count).unwrap_or(columns);
+    let visible_columns = columns.min(fields).max(1);
+    let visible_rows = rows.min(((fields + columns - 1) / columns).max(1));
+    fit.content_width =
+        visible_columns * fit.cell_width + (visible_columns - 1) * insets.column_gap;
+    fit.content_height = visible_rows * fit.cell_height + (visible_rows - 1) * insets.row_gap;
+    fit.block_offset_x = ((fit.available_width - fit.content_width) / 2).max(0);
+    fit.block_offset_y = ((fit.available_height - fit.content_height) / 2).max(0);
+    RootGrid {
+        columns,
+        rows,
+        y,
+        height,
+        fit,
+    }
+}
+
 /// A cardinal move on the root grid: horizontal wraps inside its row,
 /// vertical wraps around the column.
 pub fn root_grid_move(index: usize, count: usize, columns: usize, dx: i64, dy: i64) -> usize {
@@ -2032,6 +2114,7 @@ mod tests {
             [
                 "pageLibraryData",
                 BROWSING_PAGE,
+                MUSIC_PAGE,
                 "pageAppearance",
                 "pageDisplayInterface",
                 "pageControlsInput",
@@ -2048,12 +2131,12 @@ mod tests {
             retro_achievements: true,
             ..Inputs::default()
         });
-        assert_eq!(mister.len(), 10);
+        assert_eq!(mister.len(), 11);
         assert_eq!(
-            &mister[7..],
+            &mister[8..],
             ["pageOnline", RETRO_ACHIEVEMENTS_PAGE, "pageSupportAbout"]
         );
-        assert_eq!(root_grid_shape(mister.len(), false), (5, 2));
+        assert_eq!(root_grid_shape(mister.len(), false), (6, 2));
         assert_eq!(page_glyph(RETRO_ACHIEVEMENTS_PAGE), Some("icons/Trophy"));
         assert_eq!(page_glyph(BROWSING_PAGE), Some("icons/Browsing"));
         assert_eq!(control(BROWSING_PAGE), Control::Navigate);
@@ -3107,12 +3190,10 @@ mod profile_rules_tests {
     }
 
     #[test]
-    fn music_and_language_keep_their_glyphs_off_the_root() {
+    fn language_keeps_its_glyph_off_the_root() {
         assert_eq!(page_glyph(MUSIC_PAGE), Some("icons/Music"));
         assert_eq!(page_glyph(LANGUAGE_PAGE), Some("icons/Language"));
         assert_eq!(page_glyph(PROFILES_PAGE), Some("icons/Users"));
-        assert!(!PAGES
-            .iter()
-            .any(|p| p.id == MUSIC_PAGE || p.id == LANGUAGE_PAGE));
+        assert!(!PAGES.iter().any(|p| p.id == LANGUAGE_PAGE));
     }
 }

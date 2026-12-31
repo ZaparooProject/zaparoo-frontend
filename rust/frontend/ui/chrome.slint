@@ -1409,7 +1409,9 @@ export component SectionHeader inherits Rectangle {
 
     label-text := Text {
         x: root.label-inset;
-        y: root.top-gap;
+        // A list row shorter than the heading's own height (a CRT's) gives
+        // up the space above the text, so the rule never cuts into it.
+        y: Math.max(0px, Math.min(root.top-gap, root.height - Sizing.stroke(1) - self.preferred-height));
         width: Math.max(0px, parent.width - 2 * root.label-inset);
         overflow: elide;
         text: root.label;
