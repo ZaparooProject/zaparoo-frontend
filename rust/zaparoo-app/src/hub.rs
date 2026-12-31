@@ -1035,7 +1035,8 @@ pub fn focus_in_range(entries: &[Entry], current: usize) -> Option<usize> {
 
 /// The layout position placing a tile at flat index `flat` means: the
 /// entry's own position when it is backed by the layout, else the
-/// position the tail padding would create, offset from `item_count`.
+/// position the tail padding would create, offset from `item_count`. A
+/// place the deck filter emptied is neither.
 pub fn real_index_for_flat(entries: &[Entry], flat: usize, item_count: usize) -> Option<usize> {
     let entry = entries.get(flat)?;
     if entry.hub_index >= 0 {
@@ -1045,7 +1046,7 @@ pub fn real_index_for_flat(entries: &[Entry], flat: usize, item_count: usize) ->
     if first_pad >= entries.len() {
         return None;
     }
-    Some(item_count + (flat - first_pad))
+    Some(item_count + flat.checked_sub(first_pad)?)
 }
 
 /// Page floor for a Move session: the current real content's pages plus
@@ -1495,6 +1496,9 @@ mod tests {
         assert!(filtered[1].is_empty() && filtered[3].is_empty());
         assert_eq!(filtered.len(), 12);
         assert_eq!(first_pad_flat_index(&filtered), 11);
+        // A hidden tile's place is not free to put another in.
+        assert_eq!(real_index_for_flat(&filtered, 1, items.len()), None);
+        assert_eq!(real_index_for_flat(&filtered, 11, items.len()), Some(11));
         // Focus leaves a hidden tile for the nearest one, and only then.
         assert_eq!(focus_in_range(&filtered, 1), Some(0));
         assert_eq!(focus_in_range(&filtered, 5), Some(4));

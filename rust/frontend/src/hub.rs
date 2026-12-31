@@ -1053,7 +1053,8 @@ fn commit_current(ctx: &Ctx) {
 }
 
 /// A removed last tile takes the layout's trailing gap with it, so focus
-/// moves to the tile before it instead of resting on padding.
+/// moves to the tile before it instead of resting on padding; nor does it
+/// rest on a tile the deck filter hides.
 fn keep_focus_in_range(ctx: &Ctx, app: &App) {
     let moved = {
         let mut shared = lock(&ctx.shared);
@@ -2058,6 +2059,8 @@ pub fn page_menu_accept(ctx: &Ctx, app: &App, id: &str) {
                 hub.save(&ctx.handle);
             }
             rebuild(ctx, app);
+            // A deck filter may hide the tile now under the cursor.
+            keep_focus_in_range(ctx, app);
         }
         "hub_settings" => crate::settings::enter(ctx, app, EntryMode::Fresh),
         "hub_quit" => crate::router::open_quit_confirm(app),

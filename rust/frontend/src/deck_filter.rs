@@ -34,6 +34,9 @@ pub struct State {
     /// What the deck holds; `None` until Core answers. Nothing is hidden
     /// from the Hub before then.
     scope: Option<Scope>,
+    /// Bumped whenever the scope comes back different, so a list knows it
+    /// was asked for before the deck changed.
+    revision: u64,
     /// Core answered or refused; a cold start waits for either.
     settled: bool,
     watch: crate::scoped_task::ScopedTask,
@@ -55,6 +58,12 @@ const ITEM_RETRIES: [Duration; 4] = [
 /// The chosen deck's id, or `None` with the filter off.
 pub(crate) fn active(shared: &Shared) -> Option<&str> {
     Some(shared.persist.hub.deck_filter.as_str()).filter(|id| !id.is_empty())
+}
+
+/// What a Browse list is narrowed to: the chosen deck and which state of
+/// it. `None` with the filter off.
+pub(crate) fn narrowing(shared: &Shared) -> Option<(String, u64)> {
+    active(shared).map(|id| (id.to_string(), shared.deck_filter.revision))
 }
 
 /// Whether `deck_id` is the chosen deck.
@@ -97,6 +106,10 @@ pub(crate) fn hold_restore(ctx: &Ctx) -> bool {
 /// Set the chosen deck, or none. A screen on its way keeps the choice too:
 /// going back to the one it left must not bring an older one back.
 fn choose(shared: &mut Shared, deck_id: &str) {
+    // The letters of a list fetched, or on their way, under the old choice.
+    shared.letter_seq += 1;
+    shared.letter_scope = None;
+    shared.letter_buckets.clear();
     shared.persist.hub.deck_filter = deck_id.to_string();
     crate::navigation::update_source(|persist| persist.hub.deck_filter = deck_id.to_string());
 }
@@ -351,6 +364,7 @@ fn landed(ctx: &Ctx, app: &App, seq: u64, outcome: Result<Scope, String>) {
             Ok(scope) => {
                 let changed = state.scope.as_ref() != Some(&scope);
                 state.scope = Some(scope);
+                state.revision += u64::from(changed);
                 (false, changed, choosing)
             }
             Err(message) => {
@@ -383,6 +397,13 @@ fn landed(ctx: &Ctx, app: &App, seq: u64, outcome: Result<Scope, String>) {
         refresh(ctx, app);
     }
     finish_waiting(ctx, app);
+}
+
+/// Core's answer for the chosen deck, for tests without a Core.
+#[cfg(all(test, feature = "mister"))]
+pub(crate) fn land(ctx: &Ctx, app: &App, scope: Scope) {
+    let seq = lock(&ctx.shared).deck_filter.seq;
+    landed(ctx, app, seq, Ok(scope));
 }
 
 /// Carry on a cold start that waited for the scope.

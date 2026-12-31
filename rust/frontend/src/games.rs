@@ -628,9 +628,10 @@ pub struct Landing {
 )]
 pub struct GamesModel {
     pub mode: GamesMode,
-    /// The deck a Browse list was asked for with, empty for none: another
-    /// one by now means the rows are out of date.
-    pub filter_deck: String,
+    /// The deck filter a Browse list was asked for with
+    /// (`deck_filter::narrowing`): another one by now means the rows are
+    /// out of date.
+    pub narrowing: Option<(String, u64)>,
     pub rows: RowStore<GameRow>,
     /// The Show tags setting: off, a row's tags never reach its suffix.
     pub show_tags: bool,
@@ -737,7 +738,7 @@ impl GamesModel {
     pub fn new() -> Self {
         Self {
             mode: GamesMode::Browse,
-            filter_deck: String::new(),
+            narrowing: None,
             rows: RowStore::default(),
             show_tags: true,
             list_images: false,
@@ -2585,12 +2586,10 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
         shared.games.vertical = vertical;
         let tags = browse_tags(&shared);
         let include_hidden = include_hidden(&shared);
-        let filter_deck = crate::deck_filter::active(&shared)
-            .unwrap_or_default()
-            .to_string();
+        let narrowing = crate::deck_filter::narrowing(&shared);
         let model = &mut shared.games;
         model.mode = GamesMode::Browse;
-        model.filter_deck = filter_deck;
+        model.narrowing = narrowing;
         model.browse_path = path.to_string();
         model.total_known = true;
         let ticket = begin_fill(model);
@@ -2645,13 +2644,14 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
     lock(&ctx.shared).games.fill_task.replace(task);
 }
 
-/// Whether the deck filter changed since the Browse list was asked for.
+/// Whether the deck filter, or what is in its deck, changed since the
+/// Browse list was asked for.
 /// Files read from disk are not part of it.
 fn deck_outdated(shared: &Shared) -> bool {
     let model = &shared.games;
     model.mode == GamesMode::Browse
         && !model.live
-        && model.filter_deck != crate::deck_filter::active(shared).unwrap_or_default()
+        && model.narrowing != crate::deck_filter::narrowing(shared)
 }
 
 /// Ask for the Browse list again when the deck filter changed under the
@@ -5626,10 +5626,14 @@ pub(crate) fn current_letter_bucket(shared: &Shared) -> Option<usize> {
 }
 
 /// The scope's letter buckets, when the list is browsed by title and the
-/// fetched index belongs to the folder on screen.
+/// fetched index belongs to the folder on screen. The index counts the whole
+/// folder, so a deck's games listed flat have none.
 fn scope_letters(shared: &Shared) -> Option<&[zaparoo_core::media_types::BrowseIndexGroup]> {
     let model = &shared.games;
-    if model.mode != GamesMode::Browse || shared.letter_buckets.is_empty() {
+    if model.mode != GamesMode::Browse
+        || shared.letter_buckets.is_empty()
+        || crate::deck_filter::flat_browse(shared)
+    {
         return None;
     }
     let (system, path) = shared.letter_scope.as_ref()?;
@@ -7279,6 +7283,27 @@ pub fn bind_input(ctx: &Arc<Ctx>, app: &App) {
 
 #[cfg(test)]
 mod tests {
+    /// The letter index counts the whole folder; a deck's games are listed
+    /// flat, without it.
+    #[test]
+    fn a_deck_filtered_list_has_no_letters() {
+        let mut shared = Shared::new(
+            zaparoo_core::persist::PersistedState::default(),
+            false,
+            vec![],
+            vec![],
+            String::new(),
+            std::path::PathBuf::new(),
+        );
+        shared.games.mode = GamesMode::Browse;
+        shared.games.system_id = "SNES".into();
+        shared.letter_scope = Some(("SNES".into(), String::new()));
+        shared.letter_buckets = vec![zaparoo_core::media_types::BrowseIndexGroup::default()];
+        assert!(scope_letters(&shared).is_some());
+        shared.persist.hub.deck_filter = "abc".into();
+        assert!(scope_letters(&shared).is_none());
+    }
+
     /// The software renderer samples bitmaps nearest-neighbor, so a cover
     /// decoded for any box but the one its tile paints is resampled and
     /// pixelates. A system label rides over the art, so a labelled game, a

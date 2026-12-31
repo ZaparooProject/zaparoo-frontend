@@ -8931,7 +8931,7 @@ fn a_browse_answer_for_a_deck_no_longer_filtered_by_is_asked_again() {
     let next = {
         let shared = crate::router::lock(&ctx.shared);
         assert!(shared.games.loading && shared.games.rows.is_empty());
-        assert_eq!(shared.games.filter_deck, "");
+        assert_eq!(shared.games.narrowing, None);
         shared.games.ticket
     };
     assert_ne!(next, ticket);
@@ -8940,6 +8940,80 @@ fn a_browse_answer_for_a_deck_no_longer_filtered_by_is_asked_again() {
     crate::games::apply_fill(&ctx, &app, next, navigation_rows(), None, None, true);
     assert!(!crate::navigation::active());
     assert!(!crate::router::lock(&ctx.shared).games.rows.is_empty());
+}
+
+/// A deck with one game per path, all on `System08`.
+fn deck_scope(paths: &[&str]) -> zaparoo_app::deck_filter::Scope {
+    let count = u32::try_from(paths.len()).unwrap_or(u32::MAX);
+    zaparoo_app::deck_filter::Scope::new(
+        [("System08", "Console", count)],
+        Some(
+            paths
+                .iter()
+                .map(|path| ("System08".into(), (*path).into()))
+                .collect(),
+        ),
+    )
+}
+
+#[test]
+fn a_deck_edited_on_the_way_to_a_screen_refills_the_list_a_cancel_returns_to() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = navigation_catalog();
+        shared.persist.active_screen = "hub".into();
+        shared.persist.hub.deck_filter = "abc".into();
+    }
+    crate::deck_filter::land(&ctx, &app, deck_scope(&["/a", "/b"]));
+    crate::games::enter_from_hub(&ctx, &app, &navigation_catalog()[8]);
+    let ticket = crate::router::lock(&ctx.shared).games.ticket;
+    crate::games::on_deck_games(&ctx, &app, ticket, navigation_rows(), true, true);
+    settle(&window);
+    assert_eq!(
+        app.global::<Shell>().get_active_screen(),
+        Screen::Games,
+        "an answer for the deck as it is lands"
+    );
+
+    // The same deck again changes nothing; without one of its games it does.
+    for (paths, stale) in [(&["/a", "/b"][..], false), (&["/a"][..], true)] {
+        crate::navigation::stage(&ctx, &app);
+        crate::deck_filter::land(&ctx, &app, deck_scope(paths));
+        assert!(crate::navigation::cancel(&ctx, &app));
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.games.loading, stale, "{paths:?}");
+    }
+}
+
+#[test]
+fn resetting_a_filtered_hub_leaves_focus_on_a_tile() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.all_categories = vec!["Arcade".into(), "Computer".into(), "Console".into()];
+        shared.persist.hub.deck_filter = "abc".into();
+    }
+    crate::deck_filter::land(&ctx, &app, deck_scope(&["/a"]));
+    settle(&window);
+    let mut hidden = 0;
+    for index in 0..6 {
+        crate::router::lock(&ctx.shared)
+            .hub
+            .grid
+            .set_current_index_immediate(index);
+        crate::hub::page_menu_accept(&ctx, &app, "hub_reset");
+        let shared = crate::router::lock(&ctx.shared);
+        hidden += usize::from(shared.hub.entries[index].is_empty());
+        let current = shared.hub.grid.current_index();
+        assert!(!shared.hub.entries[current].is_empty(), "from {index}");
+    }
+    assert!(hidden > 0, "the reset layout hides a tile");
 }
 
 #[test]
