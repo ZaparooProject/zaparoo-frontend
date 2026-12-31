@@ -251,6 +251,61 @@ fn a_lock_leaves_only_the_start_screen_until_an_unlock() {
     assert_eq!(shell.get_active_screen(), Screen::Hub);
 }
 
+/// A start Main saved as locked keeps the start screen closed until Core
+/// answers, and the answer leaves it on show.
+#[test]
+fn a_start_seeded_locked_waits_for_core_on_the_start_screen() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    started(&app, &ctx, StartScreen::InsertCard, true, None);
+    crate::kiosk::seed_locked(&ctx, &app);
+    let shell = app.global::<Shell>();
+    let held = |action: &str| {
+        crate::router::handle_action(&ctx, &app, action);
+        settle(&window);
+        assert_eq!(shell.get_active_screen(), Screen::Start, "{action}");
+    };
+    held("accept");
+    held("page_menu");
+    assert_eq!(crate::pin::unlocks_asked(), 0, "no unlock before Core");
+    crate::start_screen::age_for_test(&ctx, &app, HOLD_LIMIT);
+    held("accept");
+
+    crate::kiosk::store(&ctx, &app, KioskState::default());
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Start);
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+}
+
+/// Settings held back by Main's saved lock ends on the start screen when
+/// Core says the device is locked, and never shows the Hub.
+#[test]
+fn a_held_settings_restore_ends_on_the_start_screen_when_locked() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    crate::router::lock(&ctx.shared).persist.active_screen = "settings".into();
+    started(&app, &ctx, StartScreen::InsertCard, false, None);
+    let c = ctx.clone();
+    crate::router::on_restore_finished(move |app| crate::kiosk::enforce(&c, app));
+    crate::kiosk::seed_locked(&ctx, &app);
+    let shell = app.global::<Shell>();
+    shell.set_boot_curtain(true);
+    crate::restore_screens(&ctx, &app);
+    assert!(shell.get_boot_curtain());
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(false));
+    crate::router::finish_restore(&app);
+    assert!(!shell.get_boot_curtain());
+    assert_eq!(shell.get_active_screen(), Screen::Start);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Start);
+}
+
 /// Core's idle reset ends on the start screen.
 #[test]
 fn an_idle_reset_goes_back_to_the_start_screen() {
