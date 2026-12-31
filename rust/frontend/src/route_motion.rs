@@ -7290,6 +7290,50 @@ fn browse_list_focus_and_scroll_are_local_and_restore_the_saved_viewport() {
     );
 }
 
+#[test]
+fn the_art_led_layouts_step_along_the_view_and_page_across_it() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    crate::showcase::start(&app, None);
+    for (layout, along, back, page) in [
+        ("row", "right", "left", "down"),
+        ("cover-flow", "right", "left", "down"),
+        ("wheel", "down", "up", "right"),
+    ] {
+        {
+            let mut shared = crate::router::lock(&ctx.shared);
+            shared.persist.settings.games_browse_layout = layout.into();
+            shared.games.rows = game_rows("Game", 60).into();
+            shared.games.grid.set_item_count(60);
+            shared.games.grid.set_current_index_immediate(0);
+            shared.games.focus_armed = true;
+        }
+        app.global::<Shell>().set_active_screen(Screen::Games);
+        crate::showcase::set_games_layout(&app, layout);
+        crate::router::refresh_layout(&app);
+        crate::games::render(&ctx, &app);
+        settle(&window);
+        let at = || crate::router::lock(&ctx.shared).games.grid.current_index();
+        crate::games::handle_action(&ctx, &app, along);
+        crate::games::handle_action(&ctx, &app, along);
+        assert_eq!(at(), 2, "{layout}");
+        crate::games::handle_action(&ctx, &app, back);
+        assert_eq!(at(), 1, "{layout}");
+        crate::games::handle_action(&ctx, &app, page);
+        assert!(at() > 3, "{layout}: a page is more than a step or two");
+        let view = app.global::<crate::GamesView>();
+        assert_eq!(view.get_list_rows().row_count(), 0, "{layout}: no list");
+    }
+    // The grid is back as it was.
+    crate::router::lock(&ctx.shared)
+        .persist
+        .settings
+        .games_browse_layout = "grid".into();
+    crate::showcase::set_games_layout(&app, "grid");
+    assert!(crate::games::showcase_step(&app, "right").is_none());
+}
+
 /// Each orientation shows its own detail pane side, and a rotated list
 /// takes the rows its pane leaves room for as soon as the side is picked.
 #[test]
@@ -17618,3 +17662,33 @@ mod device_setup;
 mod menu_sounds;
 mod power;
 mod stand_ins;
+
+/// A new background is one whole frame, not two: what changes next is drawn
+/// on its own.
+#[cfg(feature = "mister")]
+#[test]
+fn a_whole_redraw_leaves_the_next_change_small() {
+    REUSE_BUFFER.with(|mode| mode.set(true));
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    settle(&window);
+    let drawn = |whole: bool| {
+        let mut size = None;
+        window.request_redraw();
+        window.draw_if_needed(|renderer| {
+            if whole {
+                crate::mister::redraw_whole(renderer);
+            }
+            let mut buf = vec![Rgb565Pixel(0); (W * H) as usize];
+            let region = renderer.render(&mut buf, W as usize);
+            size = Some(region.bounding_box_size());
+        });
+        size.map(|size| (size.width, size.height))
+    };
+    assert_eq!(drawn(true), Some((W, H)));
+    assert_eq!(drawn(false), Some((0, 0)));
+    let shell = app.global::<Shell>();
+    shell.set_clock_text("12:34".into());
+    let (w, h) = drawn(false).unwrap_or_default();
+    assert!(w * h > 0 && w * h < W * H / 4, "{w}x{h}");
+}

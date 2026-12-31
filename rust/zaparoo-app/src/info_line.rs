@@ -35,7 +35,7 @@ pub enum Field {
 
 /// Everything the info line can say about one item. Each field is
 /// optional; an empty or zero value is a field that does not show.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct InfoLine {
     pub name: String,
     pub flags: Flags,

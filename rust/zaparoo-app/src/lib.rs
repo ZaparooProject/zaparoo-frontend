@@ -79,6 +79,7 @@ pub mod row_store;
 pub mod screensaver;
 pub mod search;
 pub mod settings;
+pub mod showcase;
 pub mod sizing;
 pub mod sounds;
 pub mod status_line;

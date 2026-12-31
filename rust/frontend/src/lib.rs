@@ -26,6 +26,11 @@ mod core_settings;
 mod core_ui;
 mod cover_fade;
 mod cover_sources;
+#[cfg_attr(
+    not(feature = "mister"),
+    allow(dead_code, reason = "only the MiSTer build places its threads")
+)]
+mod cpu;
 mod credits;
 mod cue;
 #[cfg(not(feature = "hosted"))]
@@ -120,6 +125,7 @@ mod screensaver;
 mod screensaver_scene;
 mod search;
 mod settings;
+mod showcase;
 mod similar;
 mod sizing;
 mod sounds;
@@ -428,10 +434,7 @@ fn merge_config_settings(
         s.clock_format.clone_from(v);
     }
     if let Some(v) = &c.games_browse_layout {
-        s.games_browse_layout = match v.as_str() {
-            "list" | "list-only" => v.clone(),
-            _ => "grid".to_string(),
-        };
+        s.games_browse_layout = zaparoo_app::settings::games_layout(v).to_string();
     }
     if let Some(v) = &c.systems_browse_layout {
         s.systems_browse_layout = match v.as_str() {
@@ -657,12 +660,7 @@ fn seed_display_globals(
     let rotated = orientation != Orientation::Horizontal;
     app.global::<Sizing>().set_swap_axes(rotated);
     app.global::<Shell>().set_orientation(orientation);
-    app.global::<Shell>().set_browse_list_layout(matches!(
-        persisted.settings.games_browse_layout.as_str(),
-        "list" | "list-only"
-    ));
-    app.global::<Shell>()
-        .set_browse_list_only(persisted.settings.games_browse_layout == "list-only");
+    showcase::set_games_layout(app, &persisted.settings.games_browse_layout);
     app.global::<Shell>()
         .set_detail_pane_side(state_types::pane_side(games::detail_pane_side(
             &persisted.settings,
@@ -804,6 +802,7 @@ fn run_application(
 
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .enable_all()
+        .on_thread_start(cpu::ordinary)
         .build()
     {
         Ok(r) => r,
@@ -954,6 +953,7 @@ fn run_application(
     }
     fonts::register_embedded_fonts();
     apply_language(&persisted.settings.language);
+    showcase::set_language(&persisted.settings.language);
     let palette = theme::apply_palette(
         &app,
         &persisted.settings.color_scheme,
@@ -1016,6 +1016,8 @@ fn run_application(
     };
     #[cfg(not(feature = "mister"))]
     let crt_mirror: Option<App> = None;
+
+    showcase::start(&app, crt_mirror.as_ref());
 
     // The background starts before the first frame: a user image holds the
     // boot curtain until it is ready.

@@ -344,6 +344,79 @@ impl From<zaparoo_app::status_line::Kind> for crate::StatusKind {
     }
 }
 
+/// The screens that list games: a background follows their focused item,
+/// and the games layout setting is theirs.
+const GAME_LISTS: [Screen; 10] = [
+    Screen::Games,
+    Screen::Favorites,
+    Screen::Recents,
+    Screen::SearchResults,
+    Screen::Deck,
+    Screen::Decks,
+    Screen::TopPlayed,
+    Screen::Recommended,
+    Screen::ListGroups,
+    Screen::TopPlayedGroups,
+];
+
+/// Whether `screen` is a list of games.
+pub(crate) fn is_game_list(screen: Screen) -> bool {
+    GAME_LISTS.contains(&screen)
+}
+
+pub(crate) fn pick_signal(signal: zaparoo_app::suggestions::Signal) -> crate::PickSignal {
+    use zaparoo_app::suggestions::Signal;
+    match signal {
+        Signal::Played => crate::PickSignal::Played,
+        Signal::Favorite => crate::PickSignal::Favorite,
+        Signal::Liked => crate::PickSignal::Liked,
+        Signal::Deck => crate::PickSignal::Deck,
+        Signal::PlayLater => crate::PickSignal::PlayLater,
+    }
+}
+
+/// The info line as the views take it.
+pub(crate) fn info_data(line: &zaparoo_app::info_line::InfoLine) -> crate::InfoLineData {
+    let (hours, minutes) = line.play_time.map_or((0, -1), |time| {
+        let (hours, minutes) = time.parts();
+        (
+            i32::try_from(hours).unwrap_or(i32::MAX),
+            i32::try_from(minutes).unwrap_or(0),
+        )
+    });
+    crate::InfoLineData {
+        name: slint::SharedString::from(line.name.as_str()),
+        favorite: line.flags.favorite,
+        liked: line.flags.liked,
+        disliked: line.flags.disliked,
+        play_later: line.flags.play_later,
+        versions: i32::try_from(line.versions).unwrap_or(i32::MAX),
+        has_play_time: line.play_time.is_some(),
+        hours,
+        minutes,
+        owner: slint::SharedString::from(line.owner.as_str()),
+        locked: line.locked,
+        hidden: line.hidden,
+        item_count: line
+            .item_count
+            .map_or(-1, |n| i32::try_from(n).unwrap_or(i32::MAX)),
+        game_count: line
+            .game_count
+            .map_or(-1, |n| i32::try_from(n).unwrap_or(i32::MAX)),
+        pick: line
+            .pick
+            .as_ref()
+            .map_or(crate::PickSignal::None, |pick| pick_signal(pick.signal)),
+        seed: line
+            .pick
+            .as_ref()
+            .map_or_else(slint::SharedString::new, |pick| {
+                slint::SharedString::from(pick.seed.as_str())
+            }),
+        tags: slint::SharedString::from(line.tags.as_str()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

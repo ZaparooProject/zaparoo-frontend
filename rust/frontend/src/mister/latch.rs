@@ -450,6 +450,14 @@ impl LatchPresenter {
     }
 
     fn publish(&mut self, damage: Damage, transition_frame: bool) {
+        use crate::showcase::presenter as showcase;
+        let damage = showcase::returned(0).map_or(damage, |band| damage.union(band.into()));
+        if !transition_frame {
+            if let Some(band) = showcase::band(0) {
+                self.publish_around(damage, band.into());
+                return;
+            }
+        }
         let slot = self.next_slot;
         // The slot last showed the frame from two presents ago: copy
         // everything that changed since then, not just this frame's
@@ -466,6 +474,30 @@ impl LatchPresenter {
         std::sync::atomic::fence(std::sync::atomic::Ordering::SeqCst);
 
         self.post(slot);
+        self.next_slot = 1 - slot;
+    }
+
+    /// The same with a view painting `band` itself, straight into the slot.
+    #[allow(clippy::cast_ptr_alignment, reason = "slots are page-aligned")]
+    fn publish_around(&mut self, damage: Damage, band: Damage) {
+        let slot = self.next_slot;
+        let copy_start = Instant::now();
+        // The band's own debts are kept by the view.
+        for part in self.stale[slot].union(damage).split(band).1 {
+            self.copy_to_slot(slot, part, false);
+        }
+        self.last_copy = copy_start.elapsed();
+        self.stale[slot] = Damage::EMPTY;
+        self.stale[1 - slot] = self.stale[1 - slot].union(damage);
+        let (page, stride) = (self.maps.ptrs[slot].cast::<u16>(), self.width as usize);
+        // SAFETY: the slot holds the whole frame, `width` pixels a row, and
+        // is not on screen until `show` posts it.
+        unsafe {
+            crate::showcase::presenter::paint(0, slot, page, stride, || {
+                std::sync::atomic::fence(std::sync::atomic::Ordering::SeqCst);
+                self.post(slot);
+            });
+        }
         self.next_slot = 1 - slot;
     }
 
@@ -654,6 +686,12 @@ impl Presenter for LatchPresenter {
             height,
         );
         self.fades.rendered(&self.frame[..frame_len], &region);
+        crate::showcase::presenter::absorb(
+            0,
+            &self.frame[..frame_len],
+            width,
+            &super::scanout::drawn(&region),
+        );
 
         let origin = region.bounding_box_origin();
         let size = region.bounding_box_size();
@@ -705,6 +743,30 @@ impl Presenter for LatchPresenter {
         if finished {
             self.finish_cached_transition();
         }
+        let busy = start.elapsed();
+        self.wait_vsync();
+        Some(busy)
+    }
+
+    fn present_showcase(&mut self) -> Option<Duration> {
+        use crate::showcase::presenter as showcase;
+        if self.slide.is_active() {
+            return None;
+        }
+        let start = Instant::now();
+        if showcase::wants_ground(0) {
+            let width = self.width as usize;
+            let frame = &self.frame[..width * self.height as usize];
+            showcase::absorb(0, frame, width, &[]);
+        }
+        // With the view at rest, the page not on screen takes in what the
+        // last frame changed. A new background is most of a refresh to copy,
+        // which the first frame of the next step has no time for.
+        let behind = showcase::band(0).is_some() && !self.stale[self.next_slot].is_empty();
+        if !behind && !showcase::pending(0) {
+            return None;
+        }
+        self.publish(Damage::EMPTY, false);
         let busy = start.elapsed();
         self.wait_vsync();
         Some(busy)

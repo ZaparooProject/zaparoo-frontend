@@ -277,6 +277,7 @@ pub(crate) fn apply(app: &crate::App, setting: &str, image: &str) {
     let spawned = std::thread::Builder::new()
         .name("header-logo".into())
         .spawn(move || {
+            crate::cpu::spare_time();
             let source = decode(Path::new(&image));
             let _ = weak.upgrade_in_event_loop(move |app| {
                 let current = CUSTOM.with(|custom| {

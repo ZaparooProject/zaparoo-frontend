@@ -8,8 +8,8 @@
 // logic; forward orchestration lives in the router.
 
 import { Theme, Backdrop, GlassCard, Sizing, Motion, Layout } from "theme.slint";
-import { FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock } from "state_types.slint";
-export { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock }
+import { BrowseShowcase, FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock } from "state_types.slint";
+export { BrowseShowcase, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock }
 import { FastScrollRail, GlyphSource, Brand, Buttons, HelpEntry, Status, HeaderBar, StatusLine, ProgressTrack, WaitCue, TopStatusStrip, FooterIndicator, ActiveLabel, HelpBar, SectionHeader, Divider, CheckBox, ScrollCue, ModalShell, QrPlate, StateCue } from "chrome.slint";
 import { GridCell, MarqueeCaption, PressableSurface, StandIn, Tile, PagedGridView, PageStrip } from "tiles.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip, FocusCursor } from "focus.slint";
@@ -18,6 +18,9 @@ import { PressFeedback } from "press_feedback.slint";
 export { PressFeedback }
 import { DetailRow, MetaLabels, BrowseList, BrowseListDetailView } from "browse_list.slint";
 import { InfoLineData, InfoLineLabel } from "info_line.slint";
+import { Showcase } from "showcase_view.slint";
+import { ShowcaseView, ShowcaseSheet } from "showcase.slint";
+export { Showcase, ShowcaseSheet }
 import { SettingsRow, SettingsLabels, SettingsRowView } from "settings.slint";
 import { Saver, SaverSprite, ScreensaverOverlay } from "screensaver.slint";
 export { Saver, SaverSprite }
@@ -265,6 +268,10 @@ export global Shell {
     in-out property <Orientation> orientation: Orientation.horizontal;
     in-out property <bool> browse-list-layout: false;
     in-out property <bool> browse-list-only: false;
+    // Row, Cover flow or Wheel: a list whose rows Rust draws as art
+    // (`src/showcase/`). `browse-list-layout` and `browse-list-only` are on
+    // with it.
+    in-out property <BrowseShowcase> browse-showcase: BrowseShowcase.none;
     in-out property <bool> systems-list-layout: false;
     in-out property <bool> systems-list-only: false;
     in-out property <PaneSide> detail-pane-side: PaneSide.right;
@@ -3315,6 +3322,16 @@ component GamesScreen inherits Rectangle {
     in property <bool> gated: false;
     property <bool> list-layout: Shell.browse-list-layout;
     property <bool> list-only: Shell.browse-list-only;
+    property <bool> showcase: Shell.browse-showcase != BrowseShowcase.none;
+    property <bool> showcase-ready: root.showcase && !root.gate-hide && root.state == ContentState.ready;
+    init => {
+        Showcase.ready = root.showcase-ready;
+        Showcase.woke();
+    }
+    changed showcase-ready => {
+        Showcase.ready = root.showcase-ready;
+        Showcase.woke();
+    }
     property <bool> tate-list: self.list-layout && Shell.orientation != Orientation.horizontal;
     property <bool> is-games: GamesView.mode == GamesMode.browse;
     property <string> title: GamesView.mode == GamesMode.favorites || GamesView.mode == GamesMode.list-groups
@@ -3351,6 +3368,9 @@ component GamesScreen inherits Rectangle {
     // The footer's left text, where the strip is hidden and the footer
     // keeps the count.
     property <string> footer-left-text: root.list-layout ? root.filter-line : root.filter-and-count;
+
+    // Row, Cover flow or Wheel, behind the screen's own parts.
+    if root.showcase-ready: ShowcaseView {}
 
     TopStatusStrip {
         x: 0;
@@ -3457,7 +3477,7 @@ component GamesScreen inherits Rectangle {
     // the list layout is on, loading or not, so the darker card area stays
     // put while the rows load.
     GlassCard {
-        shown: root.list-layout;
+        shown: root.list-layout && !root.showcase;
         x: root.list-card-x;
         y: root.list-card-y;
         width: root.list-card-w;
@@ -3508,7 +3528,7 @@ component GamesScreen inherits Rectangle {
     }
 
     // Text-only list: BrowseList standalone, no detail pane.
-    if root.list-only && !root.gate-hide: BrowseList {
+    if root.list-only && !root.showcase && !root.gate-hide: BrowseList {
         glass: Backdrop.glass;
         x: root.list-card-x;
         y: root.list-card-y;
@@ -3597,13 +3617,16 @@ component GamesScreen inherits Rectangle {
     // card's own padding: lined up with the border, a pixel of rounding
     // reads as a near miss. A detailed list with its pane on the left
     // takes the left edge, so the rail stays over the pane.
-    property <bool> rail-in-card: root.list-layout && !Sizing.crt;
-    property <bool> rail-leading: root.list-layout && !root.list-only && !Layout.list-vertical
-        && Shell.detail-pane-side == PaneSide.left;
+    property <bool> rail-in-card: root.list-layout && !root.showcase && !Sizing.crt;
+    // The wheel's logos have the right edge.
+    property <bool> rail-leading: (root.list-layout && !root.list-only && !Layout.list-vertical
+        && Shell.detail-pane-side == PaneSide.left)
+        || (Shell.browse-showcase == BrowseShowcase.wheel && Shell.orientation == Orientation.horizontal);
     property <length> rail-edge: Sizing.crt ? Layout.card-side-margin
         : root.rail-in-card ? root.list-card-x + (root.rail-leading ? Layout.card-padding-left : Layout.card-padding-right)
         : Sizing.pct-w(1);
-    FastScrollRail {
+    rail := FastScrollRail {
+        in-front-of-art: root.showcase;
         side: root.rail-leading ? PaneSide.left : PaneSide.right;
         x: root.rail-leading ? root.rail-edge : root.width - self.width - root.rail-edge;
         y: root.list-layout ? root.list-card-y + (root.rail-in-card ? Layout.card-padding-top : 0px) : GamesView.grid-y;
@@ -3911,7 +3934,7 @@ export component App inherits Window {
         return "";
     }
 
-    pure function has-modal() -> bool {
+    public pure function has-modal() -> bool {
         return LogUploadView.open || SetupModalView.open || GameInfoView.modal-open || Overlays.card-write-open || Overlays.qr-open
             || Overlays.pair-open || Overlays.online-open || Overlays.online-list-open || Overlays.launcher-prefs-open || Overlays.dialog-open || Overlays.list-open || Overlays.letter-open
             || Overlays.context-open || CoreUiView.kind == CoreUiKind.picker

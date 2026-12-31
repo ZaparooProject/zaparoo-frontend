@@ -533,6 +533,8 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_saver_armed => set_saver_armed,
         get_orientation => set_orientation,
         get_browse_list_layout => set_browse_list_layout,
+        get_browse_list_only => set_browse_list_only,
+        get_browse_showcase => set_browse_showcase,
         get_systems_list_layout => set_systems_list_layout,
         get_detail_pane_side => set_detail_pane_side,
         get_is_mister => set_is_mister,

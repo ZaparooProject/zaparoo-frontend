@@ -472,7 +472,7 @@ fn publish_reason(ctx: &Ctx, app: &App) {
     };
     let view = app.global::<GameInfoView>();
     view.set_pick(pick.as_ref().map_or(crate::PickSignal::None, |pick| {
-        crate::games::pick_signal(pick.signal)
+        crate::state_types::pick_signal(pick.signal)
     }));
     view.set_seed(pick.map(|pick| pick.seed).unwrap_or_default().into());
     view.set_shared_key(

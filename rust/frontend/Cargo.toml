@@ -39,13 +39,16 @@ required-features = ["snapshot"]
 # and hosted must be enabled.
 default = ["desktop"]
 # Hosts supply their own Slint backend, paths, logging, and platform lifecycle.
-hosted = ["slint/std", "dep:i-slint-core"]
+hosted = ["slint/std", "slint/renderer-software", "dep:i-slint-core"]
 standalone = []
 desktop = [
     "standalone",
     "slint/std",
     "slint/backend-winit",
     "slint/renderer-femtovg",
+    # For the titles of Row, Cover flow and Wheel, which a worker thread
+    # draws into a bitmap (src/showcase/sheet.rs).
+    "slint/renderer-software",
     "slint/accessibility",
     # The X11 window id, so the gamescope focus claim has something to
     # set its properties on (src/gamescope.rs).
@@ -64,6 +67,7 @@ kms = [
     "slint/backend-linuxkms",
     "slint/backend-linuxkms-libinput",
     "slint/renderer-femtovg",
+    "slint/renderer-software",
     "gamepad",
     "native-audio",
     "dep:i-slint-backend-linuxkms",

@@ -1714,6 +1714,7 @@ pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
             "language" => {
                 s.language = value.to_string();
                 crate::apply_language(value);
+                crate::showcase::set_language(value);
                 crate::status::set_language(&ctx.status, &crate::effective_language(value));
             }
             "region" => s.region = value.to_string(),
@@ -1840,10 +1841,7 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
             crate::systems::render(ctx, app);
         }
         "gamesLayout" => {
-            app.global::<crate::Shell>()
-                .set_browse_list_layout(value == "list" || value == "list-only");
-            app.global::<crate::Shell>()
-                .set_browse_list_only(value == "list-only");
+            crate::showcase::set_games_layout(app, value);
             crate::router::refresh_layout(app);
             crate::games::on_layout_changed(ctx, app);
         }
