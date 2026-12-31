@@ -17822,3 +17822,4 @@ mod device_setup;
 mod menu_sounds;
 mod power;
 mod stand_ins;
+mod start_screen;

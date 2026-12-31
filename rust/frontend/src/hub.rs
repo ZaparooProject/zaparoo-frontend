@@ -1161,8 +1161,12 @@ pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
         // Above 240p the page actions are the chip row; at 240p the
         // Menu list.
         actions::PAGE_MENU if !crate::page_bar::enter(ctx, app) => open_page_menu(ctx, app),
-        // Cancel is a deliberate no-op on the Hub root; Quit lives in
-        // the Menu, behind More on the chip row.
+        // With a start screen set, that is what the Hub was entered from.
+        actions::CANCEL if crate::start_screen::replaces_hub(ctx) => {
+            crate::start_screen::enter(ctx, app);
+        }
+        // Otherwise Cancel is a deliberate no-op on the Hub root; Quit
+        // lives in the Menu, behind More on the chip row.
         _ => {}
     }
 }

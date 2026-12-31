@@ -1759,6 +1759,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     if screen.contains("profile-picker") {
         fixture_profile_picker(&app, scene_w, scene_h, crt);
     }
+    fixture_start_screen(&app, screen);
     if screen.starts_with("calibration") {
         let overlays = app.global::<generated::Overlays>();
         overlays.set_crt_h_offset(4);
@@ -3264,6 +3265,42 @@ fn fixture_profile_picker(app: &App, scene_w: f64, scene_h: f64, crt: bool) {
     view.set_list_sel(1);
 }
 
+/// The start screen: "insert-card" is the prompt, "insert-card-image" the
+/// user's own image in its place, "insert-card-unknown" a card that did not
+/// start, "start-blank" solid black and "start-blank-unknown" the same card
+/// on it. "hub-start-screen" is the Hub with one set.
+fn fixture_start_screen(app: &App, screen: &str) {
+    use generated::{StartScreenMode, StartView, Status};
+    let view = app.global::<StartView>();
+    if screen.contains("insert-card") || screen.ends_with("hub-start-screen") {
+        view.set_mode(StartScreenMode::InsertCard);
+    } else if screen.contains("start-blank") {
+        view.set_mode(StartScreenMode::Blank);
+    }
+    if screen.ends_with("insert-card-image") {
+        // A wide picture with a border, so its fit and its edges show.
+        let (w, h) = (640_u32, 360_u32);
+        let image = image::RgbaImage::from_fn(w, h, |x, y| {
+            if x < 8 || y < 8 || x >= w - 8 || y >= h - 8 {
+                image::Rgba([255, 255, 255, 255])
+            } else {
+                image::Rgba([40 + (x * 160 / w) as u8, 60, 40 + (y * 160 / h) as u8, 255])
+            }
+        });
+        view.set_image(slint::Image::from_rgba8(
+            slint::SharedPixelBuffer::clone_from_slice(image.as_raw(), w, h),
+        ));
+        view.set_has_image(true);
+    }
+    if screen.ends_with("insert-card-unknown") || screen.ends_with("start-blank-unknown") {
+        let status = app.global::<Status>();
+        status.set_kind(StatusKind::ScanMediaNotFound);
+        status.set_arg("".into());
+        status.set_show_track(false);
+        status.set_percent(-1);
+    }
+}
+
 fn fixture_screen(screen: &str) -> Screen {
     if screen.ends_with("blank-token-game") {
         Screen::Games
@@ -3271,6 +3308,8 @@ fn fixture_screen(screen: &str) -> Screen {
         Screen::GamePicker
     } else if screen.contains("profile-picker") {
         Screen::ProfilePicker
+    } else if screen.contains("insert-card") || screen.contains("start-blank") {
+        Screen::Start
     } else if screen.contains("credits") {
         Screen::Credits
     } else if screen.contains("add-item") {
@@ -5965,6 +6004,10 @@ mod fixture_tests {
             ("crt-game-picker-games", Screen::GamePicker),
             ("profile-picker", Screen::ProfilePicker),
             ("crt-profile-picker", Screen::ProfilePicker),
+            ("insert-card", Screen::Start),
+            ("crt-insert-card-image", Screen::Start),
+            ("start-blank", Screen::Start),
+            ("hub-start-screen", Screen::Hub),
             ("settings-page-profiles-pin", Screen::Settings),
             ("settings-page-profiles-pin-first", Screen::Settings),
             ("crt-settings-page-profiles-pin-first", Screen::Settings),

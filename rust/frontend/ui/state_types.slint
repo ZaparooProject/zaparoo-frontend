@@ -1,5 +1,8 @@
 // Closed UI discriminants shared with the generated Rust API.
-export enum Screen { hub, systems, favorite-systems, games, favorites, recents, search, search-results, settings, about, credits, hub-items, update, rename, ra-login, file-browser, decks, deck, top-played, top-played-systems, list-groups, top-played-groups, music, game-picker, recommended, profile-picker, first-start, none }
+export enum Screen { hub, systems, favorite-systems, games, favorites, recents, search, search-results, settings, about, credits, hub-items, update, rename, ra-login, file-browser, decks, deck, top-played, top-played-systems, list-groups, top-played-groups, music, game-picker, recommended, profile-picker, first-start, start, none }
+// What takes the Hub's place at startup and after a game (Settings >
+// Appearance > Start screen).
+export enum StartScreenMode { hub, insert-card, blank }
 // The first start's two pages, and the work its second one reports.
 export enum FirstStartPage { welcome, ready }
 export enum FirstStartJob { none, games, covers }

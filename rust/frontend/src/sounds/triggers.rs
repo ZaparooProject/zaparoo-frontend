@@ -548,6 +548,7 @@ fn screen_surface(app: &App, screen: Screen) -> String {
         | Screen::Rename
         | Screen::GamePicker
         | Screen::ProfilePicker
+        | Screen::Start
         | Screen::About => String::new(),
     };
     format!("{screen:?}:{page}")
@@ -627,6 +628,6 @@ fn screen_item(ctx: &Ctx, app: &App, screen: Screen) -> (i32, i32) {
             )
         }
         // Text to scroll, with nothing in it to focus.
-        Screen::About | Screen::None => (0, 0),
+        Screen::Start | Screen::About | Screen::None => (0, 0),
     }
 }

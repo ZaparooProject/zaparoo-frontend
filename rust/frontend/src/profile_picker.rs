@@ -245,6 +245,7 @@ fn landed(ctx: &Ctx, app: &App, ticket: u64, fetched: Fetched) {
             crate::kiosk::store(ctx, app, state);
         } else {
             lock(&ctx.shared).kiosk = state;
+            crate::kiosk::mark_known();
         }
     }
     let shows = {
@@ -384,13 +385,13 @@ fn allowed(shared: &Shared) -> bool {
 /// there is one, otherwise the Hub. A restore that cannot route, or has
 /// nothing left to restore, lands on the Hub.
 fn carry_on(ctx: &Ctx, app: &App) {
-    let restore = {
+    let start = {
         let mut shared = lock(&ctx.shared);
         let model = &mut shared.profile_picker;
         model.busy = false;
-        std::mem::take(&mut model.start) == Start::ThenRestore
+        std::mem::take(&mut model.start)
     };
-    if restore {
+    if start == Start::ThenRestore {
         crate::restore_target(ctx, app);
     }
     let shell = app.global::<crate::Shell>();
@@ -398,7 +399,11 @@ fn carry_on(ctx: &Ctx, app: &App) {
         return;
     }
     if is_active(app) || shell.get_boot_curtain() {
-        crate::router::return_to_hub(ctx, app);
+        if start != Start::FromHub && crate::start_screen::replaces_hub(ctx) {
+            crate::start_screen::enter(ctx, app);
+        } else {
+            crate::router::return_to_hub(ctx, app);
+        }
     }
 }
 

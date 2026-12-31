@@ -14,7 +14,7 @@ use crate::fake_core::{run_events, FakeCore, Proxy};
 use std::net::TcpListener;
 use std::sync::Arc;
 
-struct LoopPlatform;
+pub(super) struct LoopPlatform;
 impl Platform for LoopPlatform {
     fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> {
         ProbePlatform.create_window_adapter()
