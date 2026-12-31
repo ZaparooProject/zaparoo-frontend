@@ -2444,8 +2444,10 @@ pub fn set_resume(ctx: &Ctx, app: &App, resume: Resume) {
     rebuild(ctx, app);
     // A cold start on the Hub waits for this before it shows: the Resume
     // tile is part of the restored screen. A restore still filling another
-    // screen is a pending route, and its own commit ends it.
+    // screen is a pending route, and its own commit ends it; one waiting
+    // for Core's word on the lock has not started.
     if resume_settled(ctx)
+        && !crate::kiosk::holds_restore()
         && crate::router::restoring(app)
         && !app.global::<crate::Shell>().get_transitioning()
     {
