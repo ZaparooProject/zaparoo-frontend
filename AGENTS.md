@@ -144,6 +144,15 @@ private `_` recipe. Container builds write to `rust/target/docker/`.
     `zaparoo_core::config`: read in `merge_config_settings` at startup and
     saved when it changes. Never in `state.toml`. A filter is session state;
     a saved filter preset is a choice.
+  - `SettingsState` is only a snapshot of `frontend.toml`'s settings, and it
+    is saved in `state.toml`: a field added there alone works until the next
+    power-off, then resets. A new setting also goes in `SettingsConfig` and
+    `SettingsMirror` (`zaparoo_core::config`), `settings::mirror_of` and
+    `merge_config_settings`, which
+    `tests::every_setting_survives_a_lost_state_snapshot` in `lib.rs` checks.
+    Save a changed setting with `settings::save`, never
+    `router::save_persist`, which writes `state.toml` alone; no test catches
+    that one.
   - A new `state.toml` key fails `persist::tests::state_file_keys_are_approved`
     until it is added to that allowlist; add it only if it is where the user
     is. See `docs/architecture.md` → "Where state lives".

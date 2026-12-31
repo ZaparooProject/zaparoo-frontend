@@ -171,6 +171,18 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             std::env::var_os("ZAPAROO_SNAPSHOT_BACKGROUND").is_some(),
         ),
     };
+    // `…-track` and `…-track-long`: music plays and the status line is idle,
+    // so the CRT header names the track.
+    let (screen, track) = if let Some(base) = screen.strip_suffix("-track-long") {
+        (
+            base,
+            Some("An Orchestral Suite of Themes from the Lost Harbor (Extended Night Mix)"),
+        )
+    } else if let Some(base) = screen.strip_suffix("-track") {
+        (base, Some("Tunnel Vision"))
+    } else {
+        (screen, None)
+    };
     let app = App::new().unwrap();
     // ZAPAROO_SNAPSHOT_SCHEME / ZAPAROO_SNAPSHOT_INTENSITY render any preset.
     theme::apply_palette(
@@ -279,6 +291,12 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     status.set_current_step(5);
     status.set_total_steps(12);
     status.set_percent(42);
+    if track.is_some() {
+        status.set_kind(StatusKind::None);
+        status.set_arg("".into());
+        status.set_show_track(false);
+        status.set_percent(-1);
+    }
     // "…-status-scan": a token that did not start, held in the status
     // line, with an active profile and its playtime left in the header.
     if screen.ends_with("status-scan") {
@@ -322,7 +340,12 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     }
     // Background music plays on the Hub and the music screens, so the
     // header's music note renders there.
-    shell.set_music_playing(screen.contains("music") || screen.contains("hub"));
+    // The indexing run above keeps the track's name off the status line.
+    let playing = track.is_some() || screen.contains("music") || screen.contains("hub");
+    shell.set_music_playing(playing);
+    if playing {
+        shell.set_music_track(track.unwrap_or("Tunnel Vision").into());
+    }
 
     // Representative persisted Hub layout: Resume first, the detected
     // categories, then the built-in actions, with one hidden system
@@ -1019,6 +1042,14 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
                 "music_pause_games",
                 "",
                 generated::MenuRole::ToggleOff,
+                true,
+                "",
+            ),
+            row(
+                "music_track_name",
+                "music_track_name",
+                "",
+                generated::MenuRole::ToggleOn,
                 true,
                 "",
             ),

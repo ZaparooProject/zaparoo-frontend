@@ -471,6 +471,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_wifi_pending => set_wifi_pending,
         get_status_icons_enabled => set_status_icons_enabled,
         get_music_playing => set_music_playing,
+        get_music_track => set_music_track,
         get_controller_battery_low => set_controller_battery_low,
         get_controller_batteries => set_controller_batteries,
         get_has_battery => set_has_battery,

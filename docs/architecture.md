@@ -442,8 +442,13 @@ the next power-off on MiSTer, which looks like a bug only some users hit.
 `persist::tests::state_file_keys_are_approved` keeps an allowlist of every
 `state.toml` key, so a new one fails the tests until someone decides which
 kind it is. The `settings` section is the one exception: it is a snapshot of
-`frontend.toml`'s settings that the config overrides at startup. A browse
-filter is session state; a saved filter preset would be a choice.
+`frontend.toml`'s settings that the config overrides at startup. Its own test
+is `every_setting_survives_a_lost_state_snapshot` in `lib.rs`: it lists every
+field, so a new setting does not compile until it is added there, and fails
+until the config writes it and reads it back. Change a setting through
+`settings::save`, which writes both files; `router::save_persist` writes
+`state.toml` alone. A browse filter is session state; a saved filter preset
+would be a choice.
 
 ### Navigation state
 
