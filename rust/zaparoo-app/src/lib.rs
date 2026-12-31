@@ -70,6 +70,7 @@ pub mod pairing;
 pub mod palette;
 pub mod pin;
 pub mod playtime;
+pub mod power;
 pub mod profile_picker;
 pub mod readers;
 pub mod retro_achievements;

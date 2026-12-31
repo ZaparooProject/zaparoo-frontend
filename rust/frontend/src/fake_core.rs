@@ -61,6 +61,10 @@ struct State {
     signed_in: bool,
     /// It turns the next request for covers down.
     refuses_covers: bool,
+    /// What `device.status` says of the device's actions.
+    actions: serde_json::Map<String, Value>,
+    /// The error category it refuses a power action with.
+    refuses_power: Option<&'static str>,
     /// What it was asked to do, in order.
     asked: Vec<String>,
 }
@@ -124,6 +128,18 @@ impl FakeCore {
 
     pub(crate) fn refuse_covers(&self) {
         self.0.lock().unwrap().refuses_covers = true;
+    }
+
+    /// Say `answer` for each of `actions` in `device.status`.
+    pub(crate) fn offer(&self, actions: &[&str], answer: &str) {
+        self.0.lock().unwrap().actions = actions
+            .iter()
+            .map(|action| ((*action).to_string(), answer.into()))
+            .collect();
+    }
+
+    pub(crate) fn refuse_power(&self, category: &'static str) {
+        self.0.lock().unwrap().refuses_power = Some(category);
     }
 
     pub(crate) fn asked(&self) -> Vec<String> {
@@ -246,6 +262,18 @@ impl FakeCore {
                     .collect();
                 state.asked.push(format!("tag {}", tags.len()));
                 json!({"result": {"tags": tags}})
+            }
+            "device.status" => json!({"result": {"capabilities": {"actions": state.actions}}}),
+            _ if method.starts_with("device.power.") => {
+                state.asked.push(method.to_string());
+                state.refuses_power.map_or_else(
+                    || json!({"result": null}),
+                    |category| {
+                        json!({"error": {
+                            "code": 1, "message": "refused", "data": {"category": category},
+                        }})
+                    },
+                )
             }
             "decks" => json!({"result": {"decks": []}}),
             "decks.update" => json!({"result": {"deckId": params["deckId"], "owned": true}}),

@@ -102,6 +102,7 @@ mod perf;
 mod pin;
 mod playtime;
 mod playtime_access;
+mod power;
 mod profile_picker;
 mod qr;
 mod ra_login;

@@ -22,6 +22,7 @@ use tokio::runtime::Handle;
 use zaparoo_app::action_error;
 use zaparoo_app::list_groups::ListGrouping;
 use zaparoo_app::options_menu::Menu as OptionsMenu;
+use zaparoo_app::power::PowerAction;
 use zaparoo_app::user_flags::{Flag, Flags};
 use zaparoo_core::endpoints::run::RunMutation;
 use zaparoo_core::input_actions::actions;
@@ -950,6 +951,17 @@ fn dialog_accept(ctx: &Ctx, app: &App, kind: DialogKind, focus: usize) {
         DialogKind::ForgetController => {
             close_dialog(app);
             crate::controllers::forget_answered(ctx, app, confirmed);
+        }
+        DialogKind::RestartDevice | DialogKind::ShutDownDevice => {
+            close_dialog(app);
+            if confirmed {
+                let action = if kind == DialogKind::ShutDownDevice {
+                    PowerAction::ShutDown
+                } else {
+                    PowerAction::Restart
+                };
+                crate::power::send(ctx, app, action);
+            }
         }
         DialogKind::SetupFolder
         | DialogKind::SetupPlaytime

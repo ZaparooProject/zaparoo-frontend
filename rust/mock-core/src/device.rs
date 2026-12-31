@@ -14,6 +14,9 @@
 // Forget drops it again. Each change is pushed as Core pushes it
 // (`device.bluetooth.changed`, `device.changed`).
 //
+// The power actions are offered and accepted, and do nothing. While the
+// mock's kiosk lock is on, every action reads `notPermitted`.
+//
 // `MOCK_CORE_BLUETOOTH=off` reports the adapter switched off, and `none`
 // answers like a Core that predates `device.*`.
 
@@ -27,6 +30,11 @@ const PAIR_ACTIONS: [&str; 3] = [
     "device.bluetooth.scan.start",
     "device.bluetooth.pair",
     "device.bluetooth.forget",
+];
+const POWER_ACTIONS: [&str; 3] = [
+    "device.power.reboot",
+    "device.power.shutdown",
+    "device.power.suspend",
 ];
 const POWERED_OFF: &str = "bluetooth adapter is powered off";
 
@@ -425,14 +433,25 @@ pub fn route(method: &str, params: &Value, notifier: &Notifier) -> Option<Result
         }))),
         "device.bluetooth.pair" => Some(pair(params, notifier)),
         "device.bluetooth.forget" => Some(forget(params, notifier)),
+        // Accepted, and nothing goes down.
+        _ if POWER_ACTIONS.contains(&method) => {
+            tracing::info!("{method} accepted");
+            Some(Ok(Value::Null))
+        }
         _ => None,
     }
 }
 
 fn status() -> Value {
+    let answer = if crate::profiles::kiosk_locked() {
+        "notPermitted"
+    } else {
+        "supported"
+    };
     let actions: serde_json::Map<String, Value> = PAIR_ACTIONS
         .iter()
-        .map(|a| ((*a).to_string(), json!("supported")))
+        .chain(&POWER_ACTIONS)
+        .map(|a| ((*a).to_string(), json!(answer)))
         .collect();
     let (adapter, controllers) = with(|r| (r.adapter(), r.controllers()));
     json!({
@@ -583,6 +602,19 @@ mod tests {
         assert_eq!(state["devices"][3]["displayName"], "DualShock 4");
         assert_eq!(state["devices"][3]["connected"], false);
         assert!(state["pairing"].is_null());
+    }
+
+    #[test]
+    fn power_actions_are_listed_and_accepted() {
+        let status = status();
+        let (notifier, _rx) = Notifier::channel();
+        for action in POWER_ACTIONS {
+            assert!(status["capabilities"]["actions"][action].is_string());
+            assert_eq!(
+                route(action, &Value::Null, &notifier),
+                Some(Ok(Value::Null))
+            );
+        }
     }
 
     fn soon() -> Instant {

@@ -440,6 +440,10 @@ export global Labels {
         if (key == "file_use_folder") { return @tr("Use this folder"); }
         if (key == "hub_reset") { return @tr("Reset layout"); }
         if (key == "hub_settings") { return @tr("Settings"); }
+        // The device's power, not the frontend's.
+        if (key == "hub_restart") { return @tr("Restart"); }
+        if (key == "hub_shut_down") { return @tr("Shut down"); }
+        if (key == "hub_sleep") { return @tr("Sleep"); }
         if (key == "hub_quit") { return @tr("Quit"); }
         // The Hub's Menu on a locked device, and while an unlock lasts.
         if (key == "kiosk_unlock") { return @tr("Unlock…"); }
@@ -577,6 +581,8 @@ export global DialogLabels {
         if (kind == DialogKind.delete-deck) { return @tr("Delete deck?"); }
         if (kind == DialogKind.forget-controller) { return @tr("Forget controller?"); }
         if (kind == DialogKind.logo-support) { return @tr("Support Zaparoo"); }
+        if (kind == DialogKind.restart-device) { return @tr("Restart device?"); }
+        if (kind == DialogKind.shut-down-device) { return @tr("Shut down device?"); }
         if (kind == DialogKind.revoke-device) { return @tr("Unpair device?"); }
         if (kind == DialogKind.delete-profile) { return @tr("Delete profile?"); }
         if (kind == DialogKind.delete-mapping) { return @tr("Delete mapping?"); }
@@ -591,6 +597,9 @@ export global DialogLabels {
     ) -> string {
         if (kind == DialogKind.quit-confirm) { return @tr("Are you sure you want to exit?"); }
         if (kind == DialogKind.quit-blocked) { return @tr("Close the running game before exiting Zaparoo Frontend."); }
+        if (kind == DialogKind.restart-device || kind == DialogKind.shut-down-device) {
+            return @tr("Any running game will close. Unsaved progress may be lost.");
+        }
         if (kind == DialogKind.restart-setting) { return @tr("This setting needs a frontend restart to take effect."); }
         if (kind == DialogKind.setup-folder) { return @tr("Choose the folder that holds a folder for each system, such as gb, psx and snes. Android opens its own folder picker, so you may need to touch the screen."); }
         if (kind == DialogKind.setup-playtime) { return @tr("Zaparoo can record how long you play each game. Android calls this Usage Access. Zaparoo uses it to see when a game you started is on screen. On the next screen, choose Zaparoo and turn it on."); }
@@ -704,6 +713,12 @@ export global DialogLabels {
         if (kind == ErrorKind.kiosk-refused) { return @tr("Not allowed"); }
         if (kind == ErrorKind.open-page) { return @tr("Page not opened"); }
         if (kind == ErrorKind.folder-remove) { return @tr("Folder not removed"); }
+        if (kind == ErrorKind.power) {
+            if (context == "busy") { return @tr("Device is busy"); }
+            if (context == "shut_down") { return @tr("Device not shut down"); }
+            if (context == "sleep") { return @tr("Device not put to sleep"); }
+            return @tr("Device not restarted");
+        }
         return @tr("Action failed");
     }
 
@@ -773,6 +788,13 @@ export global DialogLabels {
             return @tr("Could not control the music. Check Zaparoo Core and try again.");
         }
         if (kind == ErrorKind.pairing) { return @tr("Core would not start a pairing. It may already have as many paired devices as it allows, or it may be running on another device."); }
+        // `context` is the action, or "busy" when a backup or restore runs.
+        if (kind == ErrorKind.power) {
+            if (context == "busy") { return @tr("A backup or restore is running. Try again when it finishes."); }
+            if (context == "shut_down") { return @tr("Could not shut down this device. Check Zaparoo Core and try again."); }
+            if (context == "sleep") { return @tr("Could not put this device to sleep. Check Zaparoo Core and try again."); }
+            return @tr("Could not restart this device. Check Zaparoo Core and try again.");
+        }
         // `context` is what was asked: a search, or forgetting a device.
         if (kind == ErrorKind.bluetooth) {
             if (context == "forget") { return @tr("Could not forget this controller. Check Zaparoo Core and try again."); }
