@@ -599,7 +599,9 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
   locked from its first frame (`kiosk::seed_locked`) and offers no unlock.
   Core's first answer replaces that, whatever it is, and a Core without
   kiosk mode reads as off. The switch can also be on by itself, from Main's
-  OSD page: such a start opens up as soon as Core answers.
+  OSD page: such a start opens up as soon as Core answers. A saved
+  Settings, About or Credits waits for that answer under the curtain, and
+  the Hub shows if it never comes.
 - **Closed while locked.** Settings, About, Credits, Add item, Rename, the
   file browser, Update, the RetroAchievements login and the Game picker; Quit,
   the device's power (Restart, Shut down, Sleep), Hub layout edits (Add item,

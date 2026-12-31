@@ -2559,7 +2559,7 @@ fn give_up_boot_restore(ctx: &Arc<Ctx>, app: &App) {
 
 /// A start on the Hub is complete once the catalog and the Resume tile
 /// are both in; until then the curtain stays, bounded like any restore.
-fn finish_hub_restore(ctx: &Arc<Ctx>, app: &App) {
+fn finish_hub_restore(ctx: &Ctx, app: &App) {
     if !router::restoring(app) {
         return;
     }
@@ -2677,7 +2677,14 @@ fn fetch_settings(ctx: &Arc<Ctx>, app: &App) {
 /// available: kill-and-relaunch must come back where the user was. The
 /// curtain covers the whole of it: each target fills under the curtain
 /// and its commit lifts it, so no parent or half-filled screen shows.
-fn restore_screens(ctx: &Arc<Ctx>, app: &App) {
+pub(crate) fn restore_screens(ctx: &Ctx, app: &App) {
+    // Main's saved lock closes the target, and Core has yet to say whether
+    // the device is locked: its answer runs this again.
+    let target = lock(&ctx.shared).persist.active_screen.clone();
+    if kiosk::hold_restore(ctx, &target) {
+        router::arm_restore_timeout(ctx, app);
+        return;
+    }
     restore_target(ctx, app);
     if !router::restoring(app) {
         return;

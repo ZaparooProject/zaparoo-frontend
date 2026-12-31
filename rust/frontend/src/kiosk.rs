@@ -15,12 +15,14 @@ use std::time::{Duration, Instant};
 
 use slint::ComponentHandle;
 use zaparoo_app::kiosk::{self as rules, Area, Kiosk, Lock, Refusal};
+use zaparoo_core::client::ConnectionState;
 use zaparoo_core::profile_types::{KioskLaunchRefused, KioskState};
 
 use crate::router::{lock, Ctx, Shared};
 use crate::{App, KioskLock, Screen};
 
-/// How long after Core failed to report the lock to ask again.
+/// How long after Core failed to report the lock, or never answered, to
+/// ask again.
 const SEED_RETRY: Duration = Duration::from_secs(3);
 
 /// Whose word the lock is.
@@ -33,7 +35,11 @@ enum Source {
         not(feature = "mister"),
         allow(dead_code, reason = "only a MiSTer start has Main's word")
     )]
-    Main,
+    Main {
+        /// The catalog is in, and the saved screen waits under the curtain
+        /// for Core's word.
+        restore_held: bool,
+    },
 }
 
 #[derive(Default)]
@@ -152,6 +158,22 @@ pub(crate) fn closes_restore(ctx: &Ctx, token: &str) -> bool {
             .is_ok_and(|screen| closes_screen(now(&lock(&ctx.shared)), screen))
 }
 
+/// Hold the restore of the saved screen `token` until Core's first answer,
+/// if only Main's saved lock closes it. Returns whether it is held; the
+/// curtain stays up meanwhile, bounded by the caller.
+pub(crate) fn hold_restore(ctx: &Ctx, token: &str) -> bool {
+    if !seeded() || !closes_restore(ctx, token) {
+        return false;
+    }
+    with(|m| m.source = Source::Main { restore_held: true });
+    true
+}
+
+/// The saved screen waits for Core's word on the lock.
+pub(crate) fn holds_restore() -> bool {
+    with(|m| m.source) == Source::Main { restore_held: true }
+}
+
 /// Whether Main had its menu locked when it started this frontend.
 #[cfg(feature = "mister")]
 pub(crate) fn saved_by_main() -> bool {
@@ -168,13 +190,17 @@ pub(crate) fn seed_locked(ctx: &Ctx, app: &App) {
         state: "locked".into(),
         ..KioskState::default()
     };
-    with(|m| m.source = Source::Main);
+    with(|m| {
+        m.source = Source::Main {
+            restore_held: false,
+        };
+    });
     publish_header(ctx, app);
 }
 
 /// The lock is still Main's word.
-fn seeded() -> bool {
-    with(|m| m.source) == Source::Main
+pub(crate) fn seeded() -> bool {
+    matches!(with(|m| m.source), Source::Main { .. })
 }
 
 /// Ask Core for the lock (on every connect). A `kiosk.state` that
@@ -196,8 +222,13 @@ pub(crate) fn refresh(ctx: &Ctx, app: &App) {
             Err(error) => {
                 tracing::debug!("kiosk state failed: {}", error.message);
                 // Main's saved lock must not stand in for Core's for long: a
-                // lost link asks again when it is back, the rest here.
-                if !error.is_transport() && seeded() {
+                // lost link asks again when it is back, the rest here. A
+                // request Core never answered leaves the link up.
+                let connected = matches!(
+                    *ctx2.store.client().connection.borrow(),
+                    ConnectionState::Connected
+                );
+                if connected && seeded() {
                     let weak = app.as_weak();
                     slint::Timer::single_shot(SEED_RETRY, move || {
                         if let Some(app) = weak.upgrade() {
@@ -218,7 +249,7 @@ pub(crate) fn store(ctx: &Ctx, app: &App, state: KioskState) {
         Duration::from_secs(u64::try_from(crate::online::seconds_until(until)).unwrap_or(0))
     });
     let missed = missed_idle_reset(&state);
-    let seeded = with(|m| std::mem::take(&mut m.source)) == Source::Main;
+    let source = with(|m| std::mem::take(&mut m.source));
     let before = {
         let mut shared = lock(&ctx.shared);
         let before = now(&shared);
@@ -230,8 +261,8 @@ pub(crate) fn store(ctx: &Ctx, app: &App, state: KioskState) {
         m.left = left.map(|left| (left, Instant::now()));
         m.idle_owed |= missed;
     });
-    if seeded {
-        confirmed(ctx, app);
+    if let Source::Main { restore_held } = source {
+        confirmed(ctx, app, restore_held);
     } else {
         changed(ctx, app, before);
     }
@@ -248,7 +279,7 @@ pub(crate) fn store(ctx: &Ctx, app: &App, state: KioskState) {
 /// answered every list under its own state, so nothing is fetched again,
 /// and the focus goes back to the saved tile, which the seeded lock may
 /// have hidden.
-fn confirmed(ctx: &Ctx, app: &App) {
+fn confirmed(ctx: &Ctx, app: &App, restore_held: bool) {
     publish_header(ctx, app);
     crate::profile_picker::kiosk_changed(ctx, app);
     crate::hub::rebuild(ctx, app);
@@ -259,6 +290,11 @@ fn confirmed(ctx: &Ctx, app: &App) {
         crate::router::maybe_open_startup_notices(ctx, app);
     }
     crate::device_setup::ask_if_owed(ctx, app);
+    // The catalog came first: the saved screen can come back now, unless
+    // the wait ran out and the Hub is up.
+    if restore_held && crate::router::restoring(app) {
+        crate::restore_screens(ctx, app);
+    }
 }
 
 /// The lock changed from `before`: republish what it decides.
