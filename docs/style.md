@@ -2798,6 +2798,11 @@ MiSTer outputs under 400 px tall), every label must start on a whole pixel:
   an explicit `x`, since the face's advances are even and Slint would center
   the narrower box by half a pixel
 
-`just crt-text-check` renders every CRT fixture at NTSC and PAL height and
-fails on any label that starts off the grid. All three helpers are no-ops on
-HD outputs.
+Text measured at run time is not always an even width: the fallback fonts
+(Korean, Arabic, Hindi) have odd advances. A box sized from its text rounds up
+to even, so it never wraps early, and anything centered on such a label goes
+through `Sizing.snap`.
+
+`just crt-text-check` renders every CRT fixture at NTSC and PAL height, in
+Korean and Arabic, and 336 px wide, and fails on any label that starts off the
+grid. All three helpers are no-ops on HD outputs.
