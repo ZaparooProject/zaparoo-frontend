@@ -3013,6 +3013,8 @@ fn fixture_add_item(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     view.set_focus_ready(true);
     view.set_count(picks(&rows));
     view.set_current_index(picks(&rows[..selected]));
+    view.set_has_items_above(picks(&rows[..selected]) > 0);
+    view.set_has_items_below(picks(&rows[selected + 1..]) > 0);
     view.set_opens(matches!(
         entry.item,
         Item::SettingsPages | Item::BrowseFiles
@@ -3023,7 +3025,9 @@ fn fixture_add_item(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     );
     view.set_detail_glyph(entry.glyph.as_str().into());
     view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(details)));
-    if let Some(geometry) = list_geometry(app, scene_w, scene_h, crt, 10, false) {
+    let rotated = app.global::<Sizing>().get_swap_axes();
+    let target_rows = zaparoo_app::media_list::list_visible_rows(crt, rotated);
+    if let Some(geometry) = list_geometry(app, scene_w, scene_h, crt, target_rows, false) {
         view.set_list_x(geometry.card_x as f32);
         view.set_list_y(geometry.card_y as f32);
         view.set_list_width(geometry.card_width as f32);
@@ -3033,8 +3037,6 @@ fn fixture_add_item(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         let top = rules::top_with_heading(&rows, selected, (selected + 1).saturating_sub(visible));
         view.set_list_total_pages(rows.len().div_ceil(visible) as i32);
         view.set_list_page((selected / visible) as i32);
-        view.set_has_items_above(top > 0);
-        view.set_has_items_below(top + visible < rows.len());
         view.set_list_scroll_top(top as i32);
     }
     view.set_list_rows(slint::ModelRc::new(slint::VecModel::from(cells)));

@@ -20,6 +20,7 @@ use std::time::Duration;
 
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use zaparoo_app::file_browser::{self as fb_rules, Letters};
+use zaparoo_app::kiosk::Area;
 use zaparoo_app::media_list::{self as list_rules, SelectionPersist};
 use zaparoo_app::music::{self as rules, Control, EntryKind, PlaybackClock, Repeat};
 use zaparoo_core::input_actions::actions;
@@ -757,7 +758,7 @@ pub(crate) fn media_changed(ctx: &Ctx, app: &App, state: MusicMediaState) {
     if let Some(media) = started.filter(|_| may_open_player(app)) {
         tracing::info!("music: music started on the primary slot, opening the player");
         crate::games::flush_persist(ctx);
-        open_player(ctx, app, media);
+        open_player(ctx, app, media, Origin::Hub);
         return;
     }
     refresh(ctx, app);
@@ -1301,18 +1302,19 @@ pub(crate) fn flush_selection(ctx: &Ctx) {
     flush_persist(ctx);
 }
 
-/// Open the player from its Hub tile.
+/// Open the player from its Hub or Settings tile.
 pub(crate) fn enter(ctx: &Ctx, app: &App, origin: Origin) {
-    lock(&ctx.shared).music.origin = origin;
-    open_player(ctx, app, ctx.store.music_media().current());
+    open_player(ctx, app, ctx.store.music_media().current(), origin);
 }
 
-/// Open the player on `media`, the music slots as last heard.
-fn open_player(ctx: &Ctx, app: &App, media: MusicMediaState) {
+/// Open the player on `media`, the music slots as last heard. Back returns
+/// to `origin`.
+fn open_player(ctx: &Ctx, app: &App, media: MusicMediaState, origin: Origin) {
     {
         let mut shared = lock(&ctx.shared);
         let model = &mut shared.music;
         model.task.cancel();
+        model.origin = origin;
         model.page = Page::Player;
         model.media = media;
         model.control = Control::default();
@@ -1429,12 +1431,13 @@ fn leave(ctx: &Ctx, app: &App) {
     TICK.with(slint::Timer::stop);
     stop_visualizer(ctx, app);
     match origin {
-        Origin::Settings => {
+        // Locked while the player was open: Settings is closed.
+        Origin::Settings if crate::kiosk::allows(ctx, Area::Settings) => {
             lock(&ctx.shared).persist.active_screen = crate::Screen::Settings.token().to_string();
             crate::router::save_persist(&ctx.shared);
             land_on_settings(ctx, app);
         }
-        Origin::Hub => {
+        Origin::Settings | Origin::Hub => {
             lock(&ctx.shared).persist.active_screen = crate::Screen::Hub.token().to_string();
             crate::router::save_persist(&ctx.shared);
             crate::router::return_to_hub(ctx, app);
@@ -1443,10 +1446,11 @@ fn leave(ctx: &Ctx, app: &App) {
 }
 
 /// Whether a restore that timed out lands on Settings, where Back from the
-/// player would have gone.
+/// player would have gone. The lock closes Settings.
 pub(crate) fn restore_fallback_is_settings(shared: &Shared) -> bool {
     shared.persist.active_screen == crate::Screen::Music.token()
         && !shared.persist.music.entered_from_hub
+        && zaparoo_app::kiosk::allows(crate::kiosk::now(shared), Area::Settings)
 }
 
 /// The Settings root, seated on the player's own tile.

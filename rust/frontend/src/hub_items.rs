@@ -70,8 +70,11 @@ fn rows_of(ctx: &Ctx, page: Page) -> Vec<Row> {
                 ..Live::default()
             };
             let resolver = crate::hub::resolver(ctx, &shared);
+            // A category unticked on this visit stays, to be ticked again.
+            let removed = &shared.hub_items.removed;
             rules::main_rows(&live, &resolver, &known, &|category| {
                 layout.builtin_position("category", category).is_some()
+                    || removed.contains_key(&format!("category:{category}"))
             })
         }
     }

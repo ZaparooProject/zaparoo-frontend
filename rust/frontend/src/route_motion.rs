@@ -14176,6 +14176,38 @@ fn add_item_ticks_tiles_on_and_off() {
     );
 }
 
+/// A category Core stopped listing can still come off the Hub, and stays
+/// listed for the rest of the visit so it can go back on.
+#[test]
+fn add_item_keeps_a_missing_category_it_took_off() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    hub_with_saved_search(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.all_categories = vec!["Consoles".into()];
+        shared.hub.categories_loaded = true;
+        let layout = &mut shared.hub.layout;
+        layout.known.push("category:Pinball".into());
+        assert!(layout.add_builtin("category", "Pinball"));
+    }
+    crate::hub_items::enter(&ctx, &app, EntryMode::Fresh);
+    walk_to_hub_item(&ctx, &app, "category:Pinball");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(!hub_holds(&ctx, "category", "Pinball"));
+
+    // Opening the Settings pages and coming back lists everything afresh.
+    walk_to_hub_item(&ctx, &app, "more:settings");
+    crate::router::handle_action(&ctx, &app, "accept");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    walk_to_hub_item(&ctx, &app, "category:Pinball");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(hub_holds(&ctx, "category", "Pinball"));
+}
+
 /// Settings pages… is the same screen's second list, and Back returns to
 /// the row that opened it.
 #[test]
@@ -14947,6 +14979,57 @@ fn music_opened_from_settings_returns_to_settings() {
     assert_eq!(view.get_index(), music);
 }
 
+/// A device locked while the player is open keeps Settings closed: Back
+/// from a player Settings opened goes to the Hub.
+#[test]
+fn back_from_music_while_locked_goes_to_the_hub() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    seed_hub_tiles(&ctx, &app);
+    let shell = app.global::<Shell>();
+    crate::music::enter(&ctx, &app, crate::music::Origin::Settings);
+    settle(&window);
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Music, "music stays open");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).persist.active_screen,
+        "hub"
+    );
+}
+
+/// A restore of that player that times out while locked lands on the Hub
+/// too, and keeps the player saved for the next start.
+#[test]
+fn a_locked_music_restore_that_times_out_lands_on_the_hub() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    seed_hub_tiles(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.active_screen = Screen::Music.token().into();
+        shared.persist.music.entered_from_hub = false;
+    }
+    let shell = app.global::<Shell>();
+    shell.set_boot_curtain(true);
+    crate::music::restore(&ctx, &app);
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    crate::router::abandon_restore(&ctx, &app);
+    settle(&window);
+    assert!(!shell.get_boot_curtain());
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.persist.active_screen, Screen::Music.token());
+    assert!(!shared.persist.music.entered_from_hub);
+}
+
 /// A pinned Hub tile opens the player, and Back goes to the Hub.
 #[test]
 fn a_pinned_music_tile_returns_to_the_hub() {
@@ -15020,6 +15103,34 @@ fn music_starting_on_the_primary_slot_opens_the_player() {
     settle(&window);
     assert_eq!(shell.get_active_screen(), Screen::Music);
     assert!(view.get_primary());
+}
+
+/// Back from a player that opened by itself goes to the Hub, whatever an
+/// earlier visit came from.
+#[test]
+fn back_from_a_player_that_opened_itself_goes_to_the_hub() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    let shell = app.global::<Shell>();
+    crate::music::enter(&ctx, &app, crate::music::Origin::Settings);
+    settle(&window);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+
+    // The first report only says what was already playing.
+    crate::music::media_changed(&ctx, &app, music_state(true));
+    crate::music::media_changed(&ctx, &app, primary_music_state(true));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Music);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
 }
 
 /// "Show track name" clears the CRT header's track name and brings it back,
