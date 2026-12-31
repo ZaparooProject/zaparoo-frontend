@@ -718,20 +718,24 @@ pub struct ListGeometry {
     pub visible_rows: usize,
 }
 
-/// The rows that fit the list section.
+/// The rows that fit the list section, up to `target_rows` (0 for no limit).
+/// Rows fitted to a target stop shrinking at a minimum height, so a short
+/// section can hold fewer than the target.
 pub fn list_visible_count(
     content_height: i32,
     row_height: i32,
     row_spacing: i32,
     target_rows: usize,
 ) -> usize {
-    if target_rows > 0 {
-        return target_rows;
-    }
     let stride = (row_height + row_spacing).max(1);
-    usize::try_from((content_height + row_spacing) / stride)
+    let fit = usize::try_from((content_height + row_spacing) / stride)
         .unwrap_or(0)
-        .max(1)
+        .max(1);
+    if target_rows > 0 {
+        fit.min(target_rows)
+    } else {
+        fit
+    }
 }
 
 /// The card and its sections. A rotated list without a pane has the whole
@@ -2094,6 +2098,38 @@ mod tests {
                     inputs.screen_width
                 );
             }
+        }
+    }
+
+    /// On a nearly square rotated scene the rows stop at their minimum
+    /// height before the target count fits. The list then counts only the
+    /// rows it has room for, so focus can scroll to the last one.
+    #[test]
+    fn a_rotated_list_counts_only_the_rows_that_fit() {
+        let inputs = crate::sizing::Inputs {
+            screen_width: 700.0,
+            screen_height: 700.0,
+            swap_percentage_axes: true,
+            ..crate::sizing::Inputs::default()
+        };
+        for pane in [None, Some(PaneSide::Below), Some(PaneSide::Right)] {
+            let profile = crate::layouts::profile(
+                crate::layouts::ThemeId::current(&inputs),
+                list_view(ListFamily::Games, true, pane),
+                &inputs,
+            );
+            let crate::layouts::Body::List { list, .. } = profile.body else {
+                unreachable!("a list view resolves to a list body");
+            };
+            let g = rotated_geometry(&inputs, pane);
+            let rows = g.visible_rows as i32;
+            let used = rows * g.row_height + (rows - 1) * list.row_spacing;
+            let room = g.list_height - list.card_padding_top - list.card_padding_bottom;
+            assert_eq!(g.row_height, inputs.pct_h(3.0), "{pane:?}");
+            assert!(
+                used <= room && room - used < g.row_height + list.row_spacing,
+                "{pane:?}: {rows} rows take {used} of {room}"
+            );
         }
     }
 
