@@ -243,12 +243,7 @@ fn two_panes(ctx: &Ctx, app: &App) -> bool {
 fn geometry(ctx: &Ctx, app: &App) -> list_rules::ListGeometry {
     let inputs = crate::router::output_scene(app).inputs();
     let rotated = rotated(&lock(&ctx.shared));
-    crate::games::list_geometry_for(
-        &inputs,
-        rotated,
-        0,
-        list_rules::list_visible_rows(ctx.crt_enabled, rotated),
-    )
+    crate::games::list_geometry_for(&inputs, ctx.crt_enabled, rotated, 0)
 }
 
 fn visible(ctx: &Ctx, app: &App) -> usize {

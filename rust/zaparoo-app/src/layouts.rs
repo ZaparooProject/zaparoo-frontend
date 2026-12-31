@@ -5,13 +5,15 @@
 // The built-in browse layout profiles: typed geometry tables resolved
 // through `sizing::Inputs`. Pinned to `tests/fixtures/layout_golden.txt`,
 // which covers every geometry the sizing fixture covers, for both themes
-// and all six views.
+// and six of the views; `tests/fixtures/layout_tate_side_golden.txt` covers
+// the other two at the rotated geometries.
 //
-// Two themes: `default` for digital tiers and `crt` for the 240p tier. Six
-// views: the systems and games screens as a grid, a list with a detail
-// pane, and the rotated (TATE) list. Within a theme the grid views share
-// their tables and the list views differ only in whether the detail
-// metadata sits at the bottom of the pane.
+// Two themes: `default` for digital tiers and `crt` for the 240p tier.
+// Eight views: the systems and games screens as a grid, a list with a
+// detail pane, the rotated (TATE) list with its pane below, and the rotated
+// list with its pane beside it. Within a theme the grid views share their
+// tables and the list views differ only in how the pane's art and metadata
+// sit.
 
 use crate::sizing::{self, Inputs, Tier};
 
@@ -46,9 +48,13 @@ pub enum View {
     SystemsGrid,
     SystemsList,
     SystemsListTate,
+    /// The rotated list with its detail pane beside the rows.
+    SystemsListTateSide,
     GamesGrid,
     GamesList,
     GamesListTate,
+    /// The rotated list with its detail pane beside the rows.
+    GamesListTateSide,
 }
 
 impl View {
@@ -57,9 +63,11 @@ impl View {
             "systemsGrid" => Some(Self::SystemsGrid),
             "systemsList" => Some(Self::SystemsList),
             "systemsListTate" => Some(Self::SystemsListTate),
+            "systemsListTateSide" => Some(Self::SystemsListTateSide),
             "gamesGrid" => Some(Self::GamesGrid),
             "gamesList" => Some(Self::GamesList),
             "gamesListTate" => Some(Self::GamesListTate),
+            "gamesListTateSide" => Some(Self::GamesListTateSide),
             _ => None,
         }
     }
@@ -236,6 +244,14 @@ struct ThemeT {
     grid_footer: GridFooterT,
     list: ListT,
     list_tate: ListT,
+    /// How a rotated card splits with its pane beside the rows: the rows'
+    /// share, then the pane's. The card and its rows are `list_tate`'s,
+    /// because every list on a rotated screen draws from the one profile;
+    /// the pane is `detail`'s, a column in both orientations.
+    tate_side_shares: (i32, i32),
+    /// Height the art box of that pane gets past its width on the games
+    /// lists, for the tall art a rotated screen is there to show.
+    tate_side_art_extra: Tok,
     detail: DetailT,
     detail_tate: DetailT,
     list_bottom_unsafe_height: Tok,
@@ -325,6 +341,8 @@ const DEFAULT: ThemeT = ThemeT {
         favorite_right_padding: pw(1.6),
         overlay_bottom_margin: Tok::LessHiddenBar(&ph(15.0)),
     },
+    tate_side_shares: (3, 2),
+    tate_side_art_extra: pmin(10.0),
     detail: DetailT {
         content_axis: Axis::Vertical,
         section_gap: ph(2.0),
@@ -475,6 +493,8 @@ const CRT: ThemeT = ThemeT {
         favorite_right_padding: px(2),
         overlay_bottom_margin: Tok::LessHiddenBar(&ph(14.0)),
     },
+    tate_side_shares: (3, 2),
+    tate_side_art_extra: px(27),
     detail: DetailT {
         content_axis: Axis::Vertical,
         section_gap: px(2),
@@ -987,6 +1007,23 @@ pub fn profile(theme: ThemeId, view: View, inputs: &Inputs) -> Profile {
             grid: r.grid(&t.grid),
             footer: r.grid_footer(&t.grid_footer),
         },
+        View::SystemsListTateSide | View::GamesListTateSide => {
+            let (list_share, detail_share) = t.tate_side_shares;
+            let mut detail = r.detail(&t.detail, false);
+            if view == View::GamesListTateSide {
+                detail.image_reserved_height = r.px(t.tate_side_art_extra);
+            }
+            Body::List {
+                list: List {
+                    content_axis: Axis::Horizontal,
+                    list_share,
+                    detail_share,
+                    ..r.list(&t.list_tate)
+                },
+                detail,
+                bottom_unsafe_height: r.px(t.list_bottom_unsafe_height),
+            }
+        }
         View::SystemsList | View::GamesList | View::SystemsListTate | View::GamesListTate => {
             let tate = matches!(view, View::SystemsListTate | View::GamesListTate);
             let (l, d) = if tate {
@@ -1042,6 +1079,7 @@ mod tests {
                 View::GamesGrid,
                 View::GamesList,
                 View::GamesListTate,
+                View::GamesListTateSide,
             ] {
                 let theme = ThemeId::current(&shown);
                 let (on, off) = (profile(theme, view, &shown), profile(theme, view, &hidden));

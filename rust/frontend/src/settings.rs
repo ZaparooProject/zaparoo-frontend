@@ -188,6 +188,7 @@ fn current_value(ctx: &Ctx, id: &str) -> String {
         "mediaImageType" => s.media_image_type.clone(),
         "listLeftRight" => s.list_left_right.clone(),
         "detailPaneSide" => s.detail_pane_side.clone(),
+        "detailPaneSidePortrait" => s.detail_pane_side_portrait.clone(),
         // What the Hub lays out, not a large this scene does not offer.
         "hubTileSize" => zaparoo_app::sizing::HubTileSize::from_token(&s.hub_tile_size)
             .offered(shared.hub.large_tiles)
@@ -1708,6 +1709,7 @@ pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
             "mediaImageType" => s.media_image_type = value.to_string(),
             "listLeftRight" => s.list_left_right = value.to_string(),
             "detailPaneSide" => s.detail_pane_side = value.to_string(),
+            "detailPaneSidePortrait" => s.detail_pane_side_portrait = value.to_string(),
             "hubTileSize" => s.hub_tile_size = value.to_string(),
             "language" => {
                 s.language = value.to_string();
@@ -1737,6 +1739,14 @@ pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
     refresh(ctx, app);
 }
 
+/// Show the detail pane where the settings put it on the screen as it is
+/// turned now.
+fn push_detail_pane_side(ctx: &Ctx, app: &App) {
+    let side = crate::games::detail_pane_side(&lock(&ctx.shared).persist.settings);
+    app.global::<crate::Shell>()
+        .set_detail_pane_side(crate::state_types::pane_side(side));
+}
+
 /// The live half of a picked value.
 fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
     match id {
@@ -1744,6 +1754,9 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
             let orientation =
                 crate::Orientation::try_from(value).unwrap_or(crate::Orientation::Horizontal);
             app.global::<crate::Shell>().set_orientation(orientation);
+            // Each orientation has its own side, read before the new scene
+            // is laid out.
+            push_detail_pane_side(ctx, app);
             app.global::<crate::Sizing>()
                 .set_swap_axes(orientation != crate::Orientation::Horizontal);
             crate::set_live_orientation(app, orientation, ctx.framebuffer_size);
@@ -1806,9 +1819,12 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
             crate::sizing::apply_scene(app, crate::router::output_scene(app));
             crate::router::relayout(ctx, app);
         }
-        "detailPaneSide" => {
-            app.global::<crate::Shell>()
-                .set_detail_pane_side(crate::state_types::pane_side(value));
+        "detailPaneSide" => push_detail_pane_side(ctx, app),
+        "detailPaneSidePortrait" => {
+            // The pane below the rows leaves a shorter list than the pane
+            // beside them, so the row count changes with it.
+            push_detail_pane_side(ctx, app);
+            crate::router::relayout(ctx, app);
         }
         "headerLogo" => {
             apply_header_logo(ctx, app);
@@ -1880,6 +1896,7 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
         music_visualizer_style: &s.music_visualizer_style,
         list_left_right: &s.list_left_right,
         detail_pane_side: &s.detail_pane_side,
+        detail_pane_side_portrait: &s.detail_pane_side_portrait,
         hub_tile_size: &s.hub_tile_size,
         swap_confirm_cancel: s.swap_confirm_cancel,
         swap_options_view: s.swap_options_view,

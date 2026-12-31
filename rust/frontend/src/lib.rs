@@ -476,6 +476,9 @@ fn merge_config_settings(
     if let Some(v) = &c.detail_pane_side {
         s.detail_pane_side.clone_from(v);
     }
+    if let Some(v) = &c.detail_pane_side_portrait {
+        s.detail_pane_side_portrait.clone_from(v);
+    }
     if let Some(v) = &c.hub_tile_size {
         s.hub_tile_size.clone_from(v);
     }
@@ -661,7 +664,9 @@ fn seed_display_globals(
     app.global::<Shell>()
         .set_browse_list_only(persisted.settings.games_browse_layout == "list-only");
     app.global::<Shell>()
-        .set_detail_pane_side(state_types::pane_side(&persisted.settings.detail_pane_side));
+        .set_detail_pane_side(state_types::pane_side(games::detail_pane_side(
+            &persisted.settings,
+        )));
     app.global::<Shell>().set_systems_list_layout(matches!(
         persisted.settings.systems_browse_layout.as_str(),
         "list" | "list-only"
@@ -3083,6 +3088,7 @@ mod tests {
             music_visualizer_style: "mirror".to_string(),
             list_left_right: "image".to_string(),
             detail_pane_side: "left".to_string(),
+            detail_pane_side_portrait: "right".to_string(),
             hub_tile_size: "small".to_string(),
             swap_confirm_cancel: true,
             swap_options_view: true,

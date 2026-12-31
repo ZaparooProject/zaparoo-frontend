@@ -5,12 +5,24 @@ use crate::{
     SettingsPage, VideoStandard,
 };
 
-/// The detail pane side setting's token as the view's enum; anything
-/// unknown reads as the default side (`media_list::PaneSide::from_token`).
-pub fn pane_side(token: &str) -> PaneSide {
-    match zaparoo_app::media_list::PaneSide::from_token(token) {
-        zaparoo_app::media_list::PaneSide::Right => PaneSide::Right,
-        zaparoo_app::media_list::PaneSide::Left => PaneSide::Left,
+/// The detail pane's side as the view's enum
+/// (`media_list::PaneSide::resolve` reads the settings).
+pub fn pane_side(side: zaparoo_app::media_list::PaneSide) -> PaneSide {
+    use zaparoo_app::media_list::PaneSide as Rules;
+    match side {
+        Rules::Right => PaneSide::Right,
+        Rules::Left => PaneSide::Left,
+        Rules::Below => PaneSide::Below,
+    }
+}
+
+/// The view's detail pane side as the list rules' own.
+pub fn pane_side_rule(side: PaneSide) -> zaparoo_app::media_list::PaneSide {
+    use zaparoo_app::media_list::PaneSide as Rules;
+    match side {
+        PaneSide::Right => Rules::Right,
+        PaneSide::Left => Rules::Left,
+        PaneSide::Below => Rules::Below,
     }
 }
 

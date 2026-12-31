@@ -146,12 +146,7 @@ fn mirror_file_browser(primary: &App, crt: &App) {
         target.set_label_y(g.label_y as f32);
         target.set_label_height(g.label_height as f32);
     } else {
-        let g = crate::games::list_geometry_for(
-            &inputs,
-            false,
-            0,
-            zaparoo_app::media_list::list_visible_rows(true, false),
-        );
+        let g = crate::games::list_geometry_for(&inputs, true, false, 0);
         let capacity = i32::try_from(g.visible_rows.max(1)).unwrap_or(1);
         let (rows, selected, _) = project_page(
             &source.get_list_rows(),
@@ -202,12 +197,7 @@ fn mirror_credits(primary: &App, crt: &App) {
         f64::from(sizing.get_screen_height()),
         true,
     );
-    let g = crate::games::list_geometry_for(
-        &scene.inputs(),
-        false,
-        0,
-        zaparoo_app::media_list::list_visible_rows(true, false),
-    );
+    let g = crate::games::list_geometry_for(&scene.inputs(), true, false, 0);
     let capacity = i32::try_from(g.visible_rows.max(1)).unwrap_or(1);
     let (rows, selected, _) = project_page(
         &source.get_list_rows(),
@@ -259,14 +249,17 @@ fn mirror_hub_items(primary: &App, crt: &App) {
         f64::from(sizing.get_screen_height()),
         true,
     );
-    // Rotation turns both heads, and the list then sits above the pane.
+    // Rotation turns both heads, and the pane sits where the HDMI one does.
     let inputs = scene.inputs();
     let rotated = inputs.swap_percentage_axes;
-    let g = crate::games::list_geometry_for(
+    let side = primary.global::<Shell>().get_detail_pane_side();
+    let pane = Some(crate::state_types::pane_side_rule(side));
+    let g = zaparoo_app::media_list::scene_list_geometry(
         &inputs,
         rotated,
         0,
-        zaparoo_app::media_list::list_visible_rows(true, rotated),
+        zaparoo_app::media_list::list_visible_rows(true, rotated, pane),
+        pane,
     );
     let capacity = i32::try_from(g.visible_rows.max(1)).unwrap_or(1);
     let (rows, selected, _) = project_page(
@@ -328,12 +321,7 @@ fn mirror_game_picker(primary: &App, crt: &App) {
         f64::from(sizing.get_screen_height()),
         true,
     );
-    let g = crate::games::list_geometry_for(
-        &scene.inputs(),
-        false,
-        0,
-        zaparoo_app::media_list::list_visible_rows(true, false),
-    );
+    let g = crate::games::list_geometry_for(&scene.inputs(), true, false, 0);
     let capacity = i32::try_from(g.visible_rows.max(1)).unwrap_or(1);
     macro_rules! project_list {
         ($view:ident) => {{
@@ -375,12 +363,7 @@ fn mirror_profile_picker(primary: &App, crt: &App) {
         f64::from(sizing.get_screen_height()),
         true,
     );
-    let g = crate::games::list_geometry_for(
-        &scene.inputs(),
-        false,
-        0,
-        zaparoo_app::media_list::list_visible_rows(true, false),
-    );
+    let g = crate::games::list_geometry_for(&scene.inputs(), true, false, 0);
     let capacity = i32::try_from(g.visible_rows.max(1)).unwrap_or(1);
     let (rows, selected, _) = project_page(
         &source.get_list_rows(),
@@ -1688,47 +1671,60 @@ mod tests {
         Ok(())
     }
 
-    /// Rotation turns both heads: the CRT's rows then fit the list half of
-    /// its card, above the detail pane, with the focused one among them.
+    /// Rotation turns both heads: the CRT's rows then fit the list's part of
+    /// its card, above or beside the detail pane, with the focused one among
+    /// them.
     #[test]
     fn a_rotated_crt_keeps_add_items_focus_in_view() -> Result<(), slint::PlatformError> {
-        use crate::{HubItemsView, Layout, Orientation, Shell};
+        use crate::{HubItemsView, Layout, Orientation, PaneSide, Shell};
         assert!(slint::platform::set_platform(Box::new(TestPlatform)).is_ok());
-        let primary = App::new()?;
-        let crt = App::new()?;
-        for app in [&primary, &crt] {
-            app.global::<Shell>().set_orientation(Orientation::Cw);
-        }
-        let sizing = crt.global::<crate::Sizing>();
-        sizing.set_swap_axes(true);
-        sizing.set_screen_width(216.0);
-        sizing.set_screen_height(320.0);
-        crate::sizing::apply_scene(&crt, crate::sizing::Scene::of(&crt, 216.0, 320.0, true));
-        let source = primary.global::<HubItemsView>();
-        let cells: Vec<GridCell> = (0..30)
-            .map(|index| GridCell {
-                name: index.to_string().into(),
-                ..GridCell::default()
-            })
-            .collect();
-        source.set_list_rows(ModelRc::new(VecModel::from(cells)));
-        source.set_list_sel(17);
-        mirror_hub_items(&primary, &crt);
+        for side in [PaneSide::Below, PaneSide::Right, PaneSide::Left] {
+            let primary = App::new()?;
+            let crt = App::new()?;
+            for app in [&primary, &crt] {
+                app.global::<Shell>().set_orientation(Orientation::Cw);
+                app.global::<Shell>().set_detail_pane_side(side);
+            }
+            let sizing = crt.global::<crate::Sizing>();
+            sizing.set_swap_axes(true);
+            sizing.set_screen_width(216.0);
+            sizing.set_screen_height(320.0);
+            crate::sizing::apply_scene(&crt, crate::sizing::Scene::of(&crt, 216.0, 320.0, true));
+            let source = primary.global::<HubItemsView>();
+            let cells: Vec<GridCell> = (0..30)
+                .map(|index| GridCell {
+                    name: index.to_string().into(),
+                    ..GridCell::default()
+                })
+                .collect();
+            source.set_list_rows(ModelRc::new(VecModel::from(cells)));
+            source.set_list_sel(17);
+            mirror_hub_items(&primary, &crt);
 
-        let target = crt.global::<HubItemsView>();
-        let layout = crt.global::<Layout>();
-        assert!(layout.get_list_vertical());
-        let share = layout.get_list_share() as f32
-            / (layout.get_list_share() + layout.get_detail_share()) as f32;
-        let list = target.get_list_height() * share;
-        let rows = target.get_list_rows();
-        let selected = usize::try_from(target.get_list_sel()).unwrap_or(usize::MAX);
-        assert_eq!(
-            rows.row_data(selected).map(|row| row.name),
-            Some("17".into())
-        );
-        let bottom = (selected + 1) as f32 * target.get_list_row_height();
-        assert!(bottom <= list, "row 17 ends at {bottom} of {list}");
+            let target = crt.global::<HubItemsView>();
+            let layout = crt.global::<Layout>();
+            let stacked = side == PaneSide::Below;
+            assert_eq!(layout.get_list_vertical(), stacked, "{side:?}");
+            let share = if stacked {
+                layout.get_list_share() as f32
+                    / (layout.get_list_share() + layout.get_detail_share()) as f32
+            } else {
+                1.0
+            };
+            let list = target.get_list_height() * share;
+            let rows = target.get_list_rows();
+            let selected = usize::try_from(target.get_list_sel()).unwrap_or(usize::MAX);
+            assert_eq!(
+                rows.row_data(selected).map(|row| row.name),
+                Some("17".into()),
+                "{side:?}"
+            );
+            let bottom = (selected + 1) as f32 * target.get_list_row_height();
+            assert!(
+                bottom <= list,
+                "{side:?}: row 17 ends at {bottom} of {list}"
+            );
+        }
         Ok(())
     }
 

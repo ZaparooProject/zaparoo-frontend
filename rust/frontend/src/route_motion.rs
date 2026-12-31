@@ -7212,6 +7212,67 @@ fn browse_list_focus_and_scroll_are_local_and_restore_the_saved_viewport() {
     );
 }
 
+/// Each orientation shows its own detail pane side, and a rotated list
+/// takes the rows its pane leaves room for as soon as the side is picked.
+#[test]
+fn the_detail_pane_side_follows_the_orientation_and_refits_a_rotated_list() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.settings.games_browse_layout = "list".into();
+        shared.persist.settings.detail_pane_side = "left".into();
+        shared.games.rows = game_rows("Game", 80).into();
+        shared.games.grid.set_item_count(80);
+    }
+    let shell = app.global::<Shell>();
+    shell.set_active_screen(Screen::Games);
+    shell.set_browse_list_layout(true);
+    crate::settings::picker_selected(&ctx, &app, "orientation", "cw");
+    assert_eq!(shell.get_detail_pane_side(), crate::PaneSide::Below);
+    let sizing = app.global::<Sizing>();
+    sizing.set_screen_width(720.0);
+    sizing.set_screen_height(1280.0);
+    crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 720.0, 1280.0, false));
+    // A list still filling keeps the rows it had.
+    crate::router::lock(&ctx.shared).games.loading = false;
+    crate::router::relayout(&ctx, &app);
+
+    let layout = app.global::<crate::Layout>();
+    let games = app.global::<crate::GamesView>();
+    let below = games.get_list_visible();
+    assert!(layout.get_list_vertical());
+    assert!(!layout.get_detail_vertical());
+
+    for (token, side) in [
+        ("right", crate::PaneSide::Right),
+        ("left", crate::PaneSide::Left),
+    ] {
+        crate::settings::picker_selected(&ctx, &app, "detailPaneSidePortrait", token);
+        assert_eq!(shell.get_detail_pane_side(), side);
+        assert!(!layout.get_list_vertical(), "{token}");
+        assert!(layout.get_detail_vertical(), "{token}");
+        assert!(games.get_list_visible() > below, "{token}");
+    }
+    crate::settings::picker_selected(&ctx, &app, "detailPaneSidePortrait", "right");
+
+    // Without a pane the list keeps the full height whatever the side is.
+    let beside = games.get_list_visible();
+    crate::settings::picker_selected(&ctx, &app, "gamesLayout", "list-only");
+    assert_eq!(games.get_list_visible(), beside);
+    crate::settings::picker_selected(&ctx, &app, "detailPaneSidePortrait", "below");
+    assert_eq!(games.get_list_visible(), beside);
+    crate::settings::picker_selected(&ctx, &app, "gamesLayout", "list");
+    assert_eq!(games.get_list_visible(), below);
+
+    crate::settings::picker_selected(&ctx, &app, "orientation", "horizontal");
+    assert_eq!(shell.get_detail_pane_side(), crate::PaneSide::Left);
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.persist.settings.detail_pane_side, "left");
+    assert_eq!(shared.persist.settings.detail_pane_side_portrait, "below");
+}
+
 #[test]
 fn pending_folder_cancel_and_stale_reply_preserve_grid_and_list_sources() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
@@ -14105,6 +14166,34 @@ fn hub_holds(ctx: &crate::router::Ctx, kind: &str, id: &str) -> bool {
         .layout
         .builtin_position(kind, id)
         .is_some()
+}
+
+/// Add item is a detailed list, so its pane follows the same side setting
+/// and a list beside the pane shows more rows than one above it.
+#[test]
+fn add_item_follows_the_detail_pane_side_on_a_rotated_screen() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    hub_with_saved_search(&ctx, &app);
+    crate::hub_items::enter(&ctx, &app, EntryMode::Fresh);
+    crate::settings::picker_selected(&ctx, &app, "orientation", "cw");
+    let sizing = app.global::<Sizing>();
+    sizing.set_screen_width(720.0);
+    sizing.set_screen_height(1280.0);
+    crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 720.0, 1280.0, false));
+    crate::router::relayout(&ctx, &app);
+
+    let layout = app.global::<crate::Layout>();
+    let view = app.global::<crate::HubItemsView>();
+    let below = view.get_list_total_pages();
+    assert!(layout.get_list_vertical());
+    for side in ["right", "left"] {
+        crate::settings::picker_selected(&ctx, &app, "detailPaneSidePortrait", side);
+        assert!(!layout.get_list_vertical(), "{side}");
+        assert!(view.get_list_total_pages() < below, "{side}");
+    }
 }
 
 /// Add item ticks tiles on and off where it stands, keeps what a tile was

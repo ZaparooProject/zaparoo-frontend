@@ -235,6 +235,7 @@ pub struct SettingsConfig {
     pub music_visualizer_style: Option<String>,
     pub list_left_right: Option<String>,
     pub detail_pane_side: Option<String>,
+    pub detail_pane_side_portrait: Option<String>,
     pub hub_tile_size: Option<String>,
     pub swap_confirm_cancel: Option<bool>,
     pub swap_options_view: Option<bool>,
@@ -305,6 +306,7 @@ pub struct SettingsMirror<'a> {
     pub music_visualizer_style: &'a str,
     pub list_left_right: &'a str,
     pub detail_pane_side: &'a str,
+    pub detail_pane_side_portrait: &'a str,
     pub hub_tile_size: &'a str,
     pub swap_confirm_cancel: bool,
     pub swap_options_view: bool,
@@ -519,6 +521,7 @@ struct RawSettings {
     music_visualizer_style: Option<String>,
     list_left_right: Option<String>,
     detail_pane_side: Option<String>,
+    detail_pane_side_portrait: Option<String>,
     hub_tile_size: Option<String>,
     swap_confirm_cancel: Option<bool>,
     swap_options_view: Option<bool>,
@@ -726,6 +729,7 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         music_visualizer_style: trim_opt(raw.music_visualizer_style),
         list_left_right: trim_opt(raw.list_left_right),
         detail_pane_side: trim_opt(raw.detail_pane_side),
+        detail_pane_side_portrait: trim_opt(raw.detail_pane_side_portrait),
         hub_tile_size: trim_opt(raw.hub_tile_size),
         swap_confirm_cancel: raw.swap_confirm_cancel,
         swap_options_view: raw.swap_options_view,
@@ -944,6 +948,17 @@ fn set_music_settings(settings: &mut toml_edit::Table, mirror: &SettingsMirror<'
     );
 }
 
+/// What Left and Right do in a detailed list, and where its pane sits.
+fn set_detailed_list_settings(settings: &mut toml_edit::Table, mirror: &SettingsMirror<'_>) {
+    set_str(settings, "list_left_right", mirror.list_left_right.trim());
+    set_str(settings, "detail_pane_side", mirror.detail_pane_side.trim());
+    set_str(
+        settings,
+        "detail_pane_side_portrait",
+        mirror.detail_pane_side_portrait.trim(),
+    );
+}
+
 pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(), String> {
     let mut file = read_config_document(path)?;
     let doc = &mut file.doc;
@@ -1026,8 +1041,7 @@ pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(
     );
     set_bool(settings, "show_tags", mirror.show_tags);
     set_music_settings(settings, &mirror);
-    set_str(settings, "list_left_right", mirror.list_left_right.trim());
-    set_str(settings, "detail_pane_side", mirror.detail_pane_side.trim());
+    set_detailed_list_settings(settings, &mirror);
     set_str(settings, "hub_tile_size", mirror.hub_tile_size.trim());
     set_bool(settings, "swap_confirm_cancel", mirror.swap_confirm_cancel);
     set_bool(settings, "swap_options_view", mirror.swap_options_view);
@@ -1362,6 +1376,7 @@ mod tests {
             music_visualizer_style: "bars",
             list_left_right: "page",
             detail_pane_side: "right",
+            detail_pane_side_portrait: "below",
             hub_tile_size: "medium",
             swap_confirm_cancel: false,
             swap_options_view: false,
@@ -2022,6 +2037,7 @@ mod tests {
             music_visualizer_style: "mirror",
             list_left_right: "image",
             detail_pane_side: "left",
+            detail_pane_side_portrait: "right",
             hub_tile_size: "small",
             swap_confirm_cancel: true,
             swap_options_view: true,
@@ -2088,6 +2104,10 @@ mod tests {
         );
         assert_eq!(cfg.settings.list_left_right.as_deref(), Some("image"));
         assert_eq!(cfg.settings.detail_pane_side.as_deref(), Some("left"));
+        assert_eq!(
+            cfg.settings.detail_pane_side_portrait.as_deref(),
+            Some("right")
+        );
         assert_eq!(cfg.settings.hub_tile_size.as_deref(), Some("small"));
         assert_eq!(cfg.settings.swap_confirm_cancel, Some(true));
         assert_eq!(cfg.settings.swap_options_view, Some(true));
@@ -2150,6 +2170,7 @@ mod tests {
                 music_visualizer_style: "bars",
                 list_left_right: "page",
                 detail_pane_side: "right",
+                detail_pane_side_portrait: "below",
                 hub_tile_size: "medium",
                 swap_confirm_cancel: false,
                 swap_options_view: false,
@@ -2233,6 +2254,7 @@ mod tests {
             music_visualizer_style: "bars",
             list_left_right: "page",
             detail_pane_side: "right",
+            detail_pane_side_portrait: "below",
             hub_tile_size: "medium",
             swap_confirm_cancel: false,
             swap_options_view: false,

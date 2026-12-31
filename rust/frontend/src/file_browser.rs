@@ -1235,12 +1235,7 @@ fn shape(ctx: &Ctx, app: &App) {
 fn list_geometry(ctx: &Ctx, app: &App) -> list_rules::ListGeometry {
     let inputs = crate::router::output_scene(app).inputs();
     let rotated = rotated(ctx);
-    crate::games::list_geometry_for(
-        &inputs,
-        rotated,
-        0,
-        list_rules::list_visible_rows(ctx.crt_enabled, rotated),
-    )
+    crate::games::list_geometry_for(&inputs, ctx.crt_enabled, rotated, 0)
 }
 
 fn list_visible(ctx: &Ctx, app: &App) -> usize {

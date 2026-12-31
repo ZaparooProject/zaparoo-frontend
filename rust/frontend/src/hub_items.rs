@@ -209,12 +209,13 @@ fn list_geometry(ctx: &Ctx, app: &App) -> list_rules::ListGeometry {
     let shared = lock(&ctx.shared);
     let settings = &shared.persist.settings;
     let rotated = matches!(settings.orientation.as_str(), "cw" | "ccw");
+    let pane = Some(crate::games::detail_pane_side(settings));
     list_rules::scene_list_geometry(
         &inputs,
         rotated,
         0,
-        list_rules::list_visible_rows(ctx.crt_enabled, rotated),
-        list_rules::PaneSide::from_token(&settings.detail_pane_side),
+        list_rules::list_visible_rows(ctx.crt_enabled, rotated, pane),
+        pane,
     )
 }
 

@@ -12,6 +12,7 @@
 use crate::{App, GamesView, Layout, Motion, Shell, Sizing as SizingGlobal, SystemsView};
 use slint::ComponentHandle;
 use zaparoo_app::layouts::{self, Body, Profile, ThemeId, View};
+use zaparoo_app::media_list::{list_view, ListFamily};
 pub use zaparoo_app::sizing::GridShape;
 use zaparoo_app::sizing::{self as rules, Derived, Inputs, InterfaceProfile};
 
@@ -136,33 +137,21 @@ pub fn refresh_layout(app: &App, scene: Scene) {
 
 /// The grid and list views of the active screen's family: Systems screens
 /// follow the systems tables, every other screen the games ones, and a
-/// rotated scene uses the TATE list.
+/// rotated scene uses the TATE list its detail pane's side calls for.
 fn family_views(app: &App) -> (View, View) {
     let shell = app.global::<Shell>();
     let rotated = matches!(
         shell.get_orientation(),
         crate::Orientation::Cw | crate::Orientation::Ccw
     );
-    match shell.get_active_screen() {
+    let (grid, family) = match shell.get_active_screen() {
         crate::Screen::Systems
         | crate::Screen::FavoriteSystems
-        | crate::Screen::TopPlayedSystems => (
-            View::SystemsGrid,
-            if rotated {
-                View::SystemsListTate
-            } else {
-                View::SystemsList
-            },
-        ),
-        _ => (
-            View::GamesGrid,
-            if rotated {
-                View::GamesListTate
-            } else {
-                View::GamesList
-            },
-        ),
-    }
+        | crate::Screen::TopPlayedSystems => (View::SystemsGrid, ListFamily::Systems),
+        _ => (View::GamesGrid, ListFamily::Games),
+    };
+    let side = crate::state_types::pane_side_rule(shell.get_detail_pane_side());
+    (grid, list_view(family, rotated, Some(side)))
 }
 
 /// `MainLayout._browseViewId`: Systems screens follow the systems layout

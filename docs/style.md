@@ -1777,9 +1777,10 @@ retired Qt build, which still had the split, so
 
 Two documented anisotropic exceptions, both commented in `layouts.rs`: the CRT
 list tables keep hand-calibrated pixel insets, because 240p is measured against a
-real analog frame rather than derived; and the TATE detail pane keeps
-`pct-w(3)` / `pct-h(1.2)`, because it is a short wide strip under the list where
-vertical padding costs a metadata row.
+real analog frame rather than derived; and the TATE detail pane below the list
+keeps `pct-w(3)` / `pct-h(1.2)`, because it is a short wide strip where vertical
+padding costs a metadata row. Beside the list it is a column, and takes the
+landscape pane's square insets.
 
 Radius never doubles as padding.
 
