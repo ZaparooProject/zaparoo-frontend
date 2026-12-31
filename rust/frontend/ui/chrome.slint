@@ -274,12 +274,16 @@ export component ProgressTrack inherits Rectangle {
 // is waiting on, or its confirmation. It takes the slot from a background
 // task for as long as it has something to say, and yields only to trouble
 // with the Core link.
+// `track-name` is what an otherwise empty line says: the music playing, in
+// the dimmed ink so it never reads as a status.
 export component StatusLine inherits Rectangle {
     in property <string> app-text: "";
+    in property <string> track-name: "";
 
     property <string> ladder-label: Status.label();
     property <bool> app-owns: root.app-text != "" && !Status.link-trouble;
-    property <string> label: root.app-owns || root.ladder-label == "" ? root.app-text : root.ladder-label;
+    property <string> message: root.app-owns || root.ladder-label == "" ? root.app-text : root.ladder-label;
+    property <string> label: root.message == "" ? root.track-name : root.message;
     property <bool> show-track: Status.show-track && !root.app-owns;
     property <bool> percent-known: Status.percent >= 0 && !root.app-owns;
     property <length> cells-spacing: Sizing.snap(Sizing.pct-w(1));
@@ -330,7 +334,8 @@ export component StatusLine inherits Rectangle {
         width: root.label-width;
         overflow: elide;
         text: root.label;
-        color: Status.is-error && !root.app-owns ? Theme.error : Theme.text-primary;
+        color: root.message == "" ? Theme.text-label
+            : (Status.is-error && !root.app-owns ? Theme.error : Theme.text-primary);
         font-size: Sizing.font-small;
     }
 }
@@ -352,6 +357,9 @@ export component HeaderBar inherits Rectangle {
     in property <bool> status-icons-enabled: false;
     // Background music is playing: a music note leads the status icons.
     in property <bool> music-playing: false;
+    // The playing track's name, shown only on a CRT output. A 240p HDMI
+    // output shares the layout, but has no setting to turn the name off.
+    in property <string> music-track: "";
     // A controller is running flat: the compact header (240p and the CRT
     // profile) keeps one warning glyph among its status icons, before the
     // battery, that never carries a percentage.
@@ -742,6 +750,7 @@ export component HeaderBar inherits Rectangle {
         width: root.show-status ? Math.max(0px, parent.width - Sizing.header-side-margin - self.left) : 0px;
         clip: !root.show-status;
         app-text: root.app-text;
+        track-name: Sizing.crt ? root.music-track : "";
     }
 }
 

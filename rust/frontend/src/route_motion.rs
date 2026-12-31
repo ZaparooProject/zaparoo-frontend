@@ -14643,6 +14643,52 @@ fn music_starting_on_the_primary_slot_opens_the_player() {
     assert!(view.get_primary());
 }
 
+/// "Show track name" clears the CRT header's track name and brings it back,
+/// and the player's own choices reach `frontend.toml`. A track's own title
+/// wins over its file's name.
+#[test]
+#[allow(clippy::expect_used, reason = "scratch config fixture")]
+fn the_header_track_name_and_music_choices_are_saved() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    let dir = std::env::temp_dir().join(format!("zaparoo-track-name-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("scratch dir");
+    ctx.config_path = dir.join("frontend.toml");
+    let shell = app.global::<Shell>();
+    let mut state = music_state(true);
+    crate::music::media_changed(&ctx, &app, state.clone());
+    assert_eq!(shell.get_music_track(), "Two");
+    if let Some(track) = state.background.track.as_mut() {
+        track.track = Some(zaparoo_core::media_types::TrackInfo {
+            title: "Track Two".into(),
+            ..zaparoo_core::media_types::TrackInfo::default()
+        });
+    }
+    crate::music::media_changed(&ctx, &app, state);
+    assert_eq!(shell.get_music_track(), "Track Two");
+
+    crate::music::page_action(&ctx, &app, "music_track_name", true);
+    assert_eq!(shell.get_music_track(), "");
+    let saved = zaparoo_core::config::load_config(&ctx.config_path);
+    assert_eq!(saved.settings.music_track_name, Some(false));
+
+    crate::music::page_action(&ctx, &app, "music_track_name", true);
+    assert_eq!(shell.get_music_track(), "Track Two");
+
+    // The visualizer's choices reach the file too.
+    crate::music::page_action(&ctx, &app, "music_visualizer", true);
+    crate::music::page_action(&ctx, &app, "music_visualizer_style", true);
+    let saved = zaparoo_core::config::load_config(&ctx.config_path);
+    assert_eq!(saved.settings.music_visualizer, Some(false));
+    assert_eq!(
+        saved.settings.music_visualizer_style.as_deref(),
+        Some("mirror")
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The background slot drives the player and the header's music note; the
 /// focus walks the transport row into the playlist and back.
 #[test]
@@ -14725,10 +14771,12 @@ fn the_player_follows_the_background_slot_and_walks_into_the_playlist() {
     assert_eq!(view.get_page(), crate::MusicPage::Player);
     assert_eq!(view.get_control_index(), 2);
 
-    // Pausing shows at once and clears the header's note.
+    // Pausing shows at once and clears the header's note and track name.
+    assert_eq!(app.global::<Shell>().get_music_track(), "Two");
     crate::music::media_changed(&ctx, &app, music_state(false));
     assert_eq!(view.get_playback(), crate::PlaybackState::Paused);
     assert!(!app.global::<Shell>().get_music_playing());
+    assert_eq!(app.global::<Shell>().get_music_track(), "");
 }
 
 /// A list panel's toggle rows: they take no press (the knob is the cue),

@@ -230,6 +230,9 @@ pub struct SettingsConfig {
     pub show_hidden: Option<bool>,
     pub show_original_filenames: Option<bool>,
     pub show_tags: Option<bool>,
+    pub music_track_name: Option<bool>,
+    pub music_visualizer: Option<bool>,
+    pub music_visualizer_style: Option<String>,
     pub list_left_right: Option<String>,
     pub detail_pane_side: Option<String>,
     pub hub_tile_size: Option<String>,
@@ -297,6 +300,9 @@ pub struct SettingsMirror<'a> {
     pub show_hidden: bool,
     pub show_original_filenames: bool,
     pub show_tags: bool,
+    pub music_track_name: bool,
+    pub music_visualizer: bool,
+    pub music_visualizer_style: &'a str,
     pub list_left_right: &'a str,
     pub detail_pane_side: &'a str,
     pub hub_tile_size: &'a str,
@@ -508,6 +514,9 @@ struct RawSettings {
     show_hidden: Option<bool>,
     show_original_filenames: Option<bool>,
     show_tags: Option<bool>,
+    music_track_name: Option<bool>,
+    music_visualizer: Option<bool>,
+    music_visualizer_style: Option<String>,
     list_left_right: Option<String>,
     detail_pane_side: Option<String>,
     hub_tile_size: Option<String>,
@@ -712,6 +721,9 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         show_hidden: raw.show_hidden,
         show_original_filenames: raw.show_original_filenames,
         show_tags: raw.show_tags,
+        music_track_name: raw.music_track_name,
+        music_visualizer: raw.music_visualizer,
+        music_visualizer_style: trim_opt(raw.music_visualizer_style),
         list_left_right: trim_opt(raw.list_left_right),
         detail_pane_side: trim_opt(raw.detail_pane_side),
         hub_tile_size: trim_opt(raw.hub_tile_size),
@@ -921,6 +933,17 @@ fn set_header_logo_settings(settings: &mut toml_edit::Table, mirror: &SettingsMi
     }
 }
 
+/// The music player's own choices.
+fn set_music_settings(settings: &mut toml_edit::Table, mirror: &SettingsMirror<'_>) {
+    set_bool(settings, "music_track_name", mirror.music_track_name);
+    set_bool(settings, "music_visualizer", mirror.music_visualizer);
+    set_str(
+        settings,
+        "music_visualizer_style",
+        mirror.music_visualizer_style.trim(),
+    );
+}
+
 pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(), String> {
     let mut file = read_config_document(path)?;
     let doc = &mut file.doc;
@@ -1002,6 +1025,7 @@ pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(
         mirror.show_original_filenames,
     );
     set_bool(settings, "show_tags", mirror.show_tags);
+    set_music_settings(settings, &mirror);
     set_str(settings, "list_left_right", mirror.list_left_right.trim());
     set_str(settings, "detail_pane_side", mirror.detail_pane_side.trim());
     set_str(settings, "hub_tile_size", mirror.hub_tile_size.trim());
@@ -1333,6 +1357,9 @@ mod tests {
             show_hidden: false,
             show_original_filenames: false,
             show_tags: true,
+            music_track_name: true,
+            music_visualizer: true,
+            music_visualizer_style: "bars",
             list_left_right: "page",
             detail_pane_side: "right",
             hub_tile_size: "medium",
@@ -1990,6 +2017,9 @@ mod tests {
             show_hidden: true,
             show_original_filenames: true,
             show_tags: false,
+            music_track_name: false,
+            music_visualizer: false,
+            music_visualizer_style: "mirror",
             list_left_right: "image",
             detail_pane_side: "left",
             hub_tile_size: "small",
@@ -2050,6 +2080,12 @@ mod tests {
         assert_eq!(cfg.settings.show_hidden, Some(true));
         assert_eq!(cfg.settings.show_original_filenames, Some(true));
         assert_eq!(cfg.settings.show_tags, Some(false));
+        assert_eq!(cfg.settings.music_track_name, Some(false));
+        assert_eq!(cfg.settings.music_visualizer, Some(false));
+        assert_eq!(
+            cfg.settings.music_visualizer_style.as_deref(),
+            Some("mirror")
+        );
         assert_eq!(cfg.settings.list_left_right.as_deref(), Some("image"));
         assert_eq!(cfg.settings.detail_pane_side.as_deref(), Some("left"));
         assert_eq!(cfg.settings.hub_tile_size.as_deref(), Some("small"));
@@ -2109,6 +2145,9 @@ mod tests {
                 show_hidden: false,
                 show_original_filenames: false,
                 show_tags: true,
+                music_track_name: true,
+                music_visualizer: true,
+                music_visualizer_style: "bars",
                 list_left_right: "page",
                 detail_pane_side: "right",
                 hub_tile_size: "medium",
@@ -2189,6 +2228,9 @@ mod tests {
             show_hidden: false,
             show_original_filenames: false,
             show_tags: true,
+            music_track_name: true,
+            music_visualizer: true,
+            music_visualizer_style: "bars",
             list_left_right: "page",
             detail_pane_side: "right",
             hub_tile_size: "medium",
