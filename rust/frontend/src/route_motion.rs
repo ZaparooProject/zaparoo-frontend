@@ -17027,6 +17027,210 @@ fn a_lock_keeps_the_hub_focus_on_its_tile() {
     assert_eq!(focused(), 2);
 }
 
+/// A start `Main_MiSTer` saved as locked shows no Settings, Quit or Unlock
+/// before Core answers. Core saying there is no lock brings the tile back
+/// with the saved focus on it, and leaves the saved selection alone.
+#[test]
+fn a_start_seeded_locked_opens_up_on_cores_answer() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 1280.0, 720.0, false));
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let items = &mut shared.hub.layout.items;
+        items.insert(1, hub_item("action", "settings"));
+        shared.persist.hub.selected_item = "action:settings".into();
+    }
+    let has_settings = || {
+        let shared = crate::router::lock(&ctx.shared);
+        shared
+            .hub
+            .entries
+            .iter()
+            .any(|entry| entry.id == "settings")
+    };
+    let saved = || {
+        let shared = crate::router::lock(&ctx.shared);
+        let hub = &shared.persist.hub;
+        (hub.selected_action.clone(), hub.selected_item.clone())
+    };
+    let before = saved();
+    let shell = app.global::<Shell>();
+
+    crate::kiosk::seed_locked(&ctx, &app);
+    crate::hub::rebuild(&ctx, &app);
+    crate::hub::restore(&ctx, &app);
+    settle(&window);
+    assert_eq!(shell.get_kiosk_lock(), crate::KioskLock::Locked);
+    assert!(!has_settings());
+    assert_eq!(crate::page_bar::chip_ids(&app), ["hub_search"]);
+
+    crate::kiosk::store(
+        &ctx,
+        &app,
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    settle(&window);
+    assert_eq!(shell.get_kiosk_lock(), crate::KioskLock::Off);
+    assert!(has_settings());
+    assert_eq!(saved(), before);
+    let shared = crate::router::lock(&ctx.shared);
+    let hub = &shared.hub;
+    assert_eq!(hub.entries[hub.grid.current_index()].id, "settings");
+}
+
+/// Core confirming a seeded lock adds what only Core knows: whether an
+/// admin may unlock here.
+#[test]
+fn a_seeded_lock_offers_unlock_once_core_confirms_it() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 1280.0, 720.0, false));
+    crate::kiosk::seed_locked(&ctx, &app);
+    crate::hub::rebuild(&ctx, &app);
+    settle(&window);
+    assert_eq!(crate::page_bar::chip_ids(&app), ["hub_search"]);
+
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert_eq!(
+        app.global::<Shell>().get_kiosk_lock(),
+        crate::KioskLock::Locked
+    );
+    assert_eq!(crate::page_bar::chip_ids(&app), ["hub_search", "more"]);
+}
+
+/// Settings saved under a seeded lock waits behind the curtain, and comes
+/// back when Core says there is no lock.
+#[test]
+fn a_seeded_lock_holds_a_settings_restore_until_core_answers() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window, _runtime, ctx) = cold_start("settings");
+    let shell = app.global::<Shell>();
+    crate::kiosk::seed_locked(&ctx, &app);
+    assert!(!crate::restore_core_independent(&ctx, &app));
+    assert!(shell.get_boot_curtain());
+
+    crate::kiosk::store(
+        &ctx,
+        &app,
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    shell.set_boot_complete(true);
+    crate::restore_screens(&ctx, &app);
+    advance(crate::router::RESTORE_TIMEOUT.as_millis() as u64 + 1);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+    assert!(!shell.get_boot_curtain());
+}
+
+/// The catalog in before Core's word on the lock keeps the curtain up, past
+/// the Resume tile too, and the answer decides: no lock brings Settings
+/// back, a lock shows the Hub.
+#[test]
+fn a_settings_restore_outlives_a_catalog_that_beats_cores_lock_answer() {
+    use zaparoo_core::remote_resource::ResourceStatus;
+    use zaparoo_core::systems_catalog::CatalogData;
+
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    for locked in [false, true] {
+        let (app, window, _runtime, ctx) = cold_start("settings");
+        let shell = app.global::<Shell>();
+        crate::router::lock(&ctx.shared).restore_pending = true;
+        crate::kiosk::seed_locked(&ctx, &app);
+        crate::apply_catalog(
+            &ctx,
+            &app,
+            &ResourceStatus::Ready(CatalogData {
+                systems: navigation_catalog(),
+                categories: vec!["Console".into()],
+            }),
+        );
+        crate::hub::set_resume(
+            &ctx,
+            &app,
+            crate::hub::Resume {
+                requested: true,
+                ..Default::default()
+            },
+        );
+        settle(&window);
+        assert!(shell.get_boot_curtain(), "Core has yet to answer");
+        assert_eq!(shell.get_active_screen(), Screen::Hub);
+
+        let answer = if locked {
+            kiosk_locked(true)
+        } else {
+            zaparoo_core::profile_types::KioskState::default()
+        };
+        crate::kiosk::store(&ctx, &app, answer);
+        advance(1);
+        settle(&window);
+        assert!(!shell.get_boot_curtain());
+        assert_eq!(
+            shell.get_active_screen(),
+            if locked {
+                Screen::Hub
+            } else {
+                Screen::Settings
+            }
+        );
+    }
+}
+
+/// A Core that never says whether the device is locked lifts the curtain
+/// onto the Hub, and an answer after that routes nowhere.
+#[test]
+fn a_settings_restore_waiting_on_the_lock_gives_up_on_the_hub() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window, _runtime, ctx) = cold_start("settings");
+    let shell = app.global::<Shell>();
+    shell.set_boot_complete(true);
+    crate::kiosk::seed_locked(&ctx, &app);
+    crate::restore_screens(&ctx, &app);
+    assert!(shell.get_boot_curtain());
+    advance(crate::router::RESTORE_TIMEOUT.as_millis() as u64 + 1);
+    settle(&window);
+    assert!(!shell.get_boot_curtain());
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+
+    crate::kiosk::store(
+        &ctx,
+        &app,
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+}
+
+/// The profile picker's own read of the lock can be Core's first word on
+/// it: the header follows it, not Main's saved lock.
+#[test]
+fn the_pickers_lock_answer_replaces_a_seeded_lock() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window, _runtime, ctx) = cold_start("hub");
+    let shell = app.global::<Shell>();
+    crate::kiosk::seed_locked(&ctx, &app);
+    crate::profile_picker::owe(&mut crate::router::lock(&ctx.shared));
+    shell.set_boot_complete(true);
+    crate::profile_picker::begin(&ctx, &app, false);
+    let ticket = crate::profile_picker::ticket_for_test(&crate::router::lock(&ctx.shared));
+    crate::profile_picker::landed_for_test(
+        &ctx,
+        &app,
+        ticket,
+        picker_profiles(),
+        None,
+        zaparoo_core::profile_types::KioskState::default(),
+    );
+    assert_eq!(shell.get_active_screen(), Screen::ProfilePicker);
+    assert_eq!(shell.get_kiosk_lock(), crate::KioskLock::Off);
+}
+
 /// A locked catalog is the profile's allowance: an empty one never sends
 /// the user to a Settings page the lock closes.
 #[test]
@@ -17662,6 +17866,7 @@ mod device_setup;
 mod menu_sounds;
 mod power;
 mod stand_ins;
+mod start_screen;
 
 /// A new background is one whole frame, not two: what changes next is drawn
 /// on its own.

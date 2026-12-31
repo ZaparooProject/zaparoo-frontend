@@ -7,15 +7,16 @@
 //! for its vector unit that gives the same pixels: the build does not turn
 //! that unit on, so the compiler never uses it by itself.
 
-/// Whether the vector versions run. The tests turn them off to compare.
+/// Whether the vector versions run. The test turns them off to compare.
 #[cfg(all(feature = "mister", target_arch = "arm"))]
+#[inline(always)]
 fn vector() -> bool {
-    !PLAIN.load(std::sync::atomic::Ordering::Relaxed)
+    #[cfg(test)]
+    let on = !tests::PLAIN.load(std::sync::atomic::Ordering::Relaxed);
+    #[cfg(not(test))]
+    let on = true;
+    on
 }
-
-/// Set to run only the plain loops.
-#[cfg(all(feature = "mister", target_arch = "arm"))]
-pub(crate) static PLAIN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 #[cfg(all(feature = "mister", target_arch = "arm"))]
 std::arch::global_asm!(
@@ -673,5 +674,145 @@ pub(crate) fn row565(px: &[u32], out: &mut [u16], y: usize, dim: f32) {
     let done = 0;
     for x in done..n {
         out[x] = pack565(px[x], k, d[x & 3]);
+    }
+}
+
+#[cfg(all(test, feature = "mister", target_arch = "arm"))]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    pub(super) static PLAIN: AtomicBool = AtomicBool::new(false);
+
+    /// Numbers with no pattern, the same on every run.
+    struct Any(u32);
+    impl Any {
+        fn next(&mut self) -> u32 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 17;
+            self.0 ^= self.0 << 5;
+            self.0
+        }
+        fn below(&mut self, n: usize) -> usize {
+            self.next() as usize % n
+        }
+        fn halves(&mut self, n: usize) -> Vec<u16> {
+            (0..n).map(|_| self.next() as u16).collect()
+        }
+        fn words(&mut self, n: usize) -> Vec<u32> {
+            (0..n).map(|_| self.next()).collect()
+        }
+    }
+
+    /// `f` gives the same with the vector loops as without.
+    fn same<T: PartialEq + std::fmt::Debug>(what: &str, f: impl Fn() -> T) {
+        PLAIN.store(true, Ordering::Relaxed);
+        let plain = f();
+        PLAIN.store(false, Ordering::Relaxed);
+        assert_eq!(f(), plain, "{what}");
+    }
+
+    /// The one test that sets `PLAIN`, so nothing else sees it change.
+    #[test]
+    fn the_vector_loops_give_the_same_pixels() {
+        let mut any = Any(0x2545_f491);
+        for round in 0..400 {
+            let n = 1 + any.below(90);
+            // Rows start anywhere, not only on a vector's boundary.
+            let skip = any.below(8);
+            let (a, b) = (any.halves(n + skip), any.halves(n + skip));
+            let w = any.below(33) as u32;
+            same("copy", || {
+                let mut out = a.clone();
+                copy(&mut out[skip..], &b[skip..]);
+                out
+            });
+            same("store", || {
+                let mut out = a.clone();
+                store(&mut out[skip..], &b[skip..]);
+                out
+            });
+            same("blend", || {
+                let mut out = a.clone();
+                blend(&mut out[skip..], &b[skip..], w);
+                out
+            });
+            same("scale", || {
+                let mut out = a.clone();
+                scale(&mut out[skip..], w);
+                out
+            });
+            let at: Vec<u32> = (0..n).map(|_| any.below(b.len()) as u32 * 2).collect();
+            same("gather", || {
+                let mut out = vec![0; n];
+                gather(&mut out, &b, &at);
+                out
+            });
+
+            let (width, height) = (1 + any.below(60), 1 + any.below(60));
+            let picture = any.halves(width * height);
+            let padded = (n + 7) & !3;
+            let u: Vec<i32> = (0..padded).map(|_| any.below(width) as i32 * 2).collect();
+            let signed = |any: &mut Any, most: usize| any.below(2 * most) as i32 - most as i32;
+            let step: Vec<i32> = (0..padded).map(|_| signed(&mut any, 200_000)).collect();
+            let off: Vec<i32> = (0..padded).map(|_| signed(&mut any, 5_000_000)).collect();
+            same("columns", || {
+                let mut out = vec![0; n];
+                columns(&mut out, &picture, width, height, round, &step, &off, &u);
+                out
+            });
+
+            let block = any.halves(8 * 16);
+            let rows: [&[u16; 8]; 16] =
+                std::array::from_fn(|i| block[i * 8..][..8].try_into().unwrap_or(&[0; 8]));
+            same("turn", || {
+                let mut out = [0; 128];
+                turn(&mut out, &rows);
+                out
+            });
+
+            // Weights add up to 256, as the resizer's do.
+            let taps = 2 * (1 + any.below(6));
+            let weights = |any: &mut Any| {
+                let mut left = 256;
+                let mut w: Vec<u8> = (1..taps)
+                    .map(|_| {
+                        let v = any.below((left / 2).max(1)).min(255);
+                        left -= v;
+                        v as u8
+                    })
+                    .collect();
+                let last = left.min(255);
+                w.push(last as u8);
+                w[0] += (left - last) as u8;
+                w
+            };
+            let wide = n + any.below(5);
+            let source = any.words(wide * taps);
+            let ws = weights(&mut any);
+            same("down", || {
+                let mut out = vec![0; n];
+                down(&source, wide, &ws, &mut out);
+                out
+            });
+            let from: Vec<u32> = (0..n)
+                .map(|_| any.below(source.len() - taps + 1) as u32)
+                .collect();
+            let ws: Vec<u8> = (0..n).flat_map(|_| weights(&mut any)).collect();
+            let pairs: Vec<u64> = ws
+                .chunks_exact(2)
+                .map(|p| (u64::from(p[0]) * 0x0101_0101) | ((u64::from(p[1]) * 0x0101_0101) << 32))
+                .collect();
+            same("across", || {
+                let mut out = vec![0; n];
+                across(&source, &mut out, &from, &ws, &pairs, taps);
+                out
+            });
+            same("row565", || {
+                let mut out = vec![0; n];
+                row565(&source[..n], &mut out, round as usize, 0.68);
+                out
+            });
+        }
     }
 }

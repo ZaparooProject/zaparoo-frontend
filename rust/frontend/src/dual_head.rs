@@ -614,6 +614,16 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         crate::sizing::refresh_layout(crt, scene);
     }
 
+    let source = primary.global::<crate::StartView>();
+    let target = crt.global::<crate::StartView>();
+    copy_properties!(source, target;
+        get_mode => set_mode,
+        get_prompt_shown => set_prompt_shown,
+        get_image_pending => set_image_pending,
+        get_has_image => set_has_image,
+        get_image => set_image,
+    );
+
     let source = primary.global::<Status>();
     let target = crt.global::<Status>();
     copy_properties!(source, target;

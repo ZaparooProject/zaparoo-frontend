@@ -178,10 +178,23 @@ fn open_gate(ctx: &Ctx, app: &App, admins: Vec<(String, String)>, then: Continua
     open(ctx, app);
 }
 
+#[cfg(all(test, feature = "mister"))]
+thread_local! {
+    static UNLOCKS_ASKED: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+/// How often the unlock was asked for.
+#[cfg(all(test, feature = "mister"))]
+pub(crate) fn unlocks_asked() -> u32 {
+    UNLOCKS_ASKED.get()
+}
+
 /// Unlock the locked device for a while: an admin's typed PIN, which Core
 /// checks through `kiosk.unlock`. Core unlocks only on a PIN, so a switch
 /// card cannot stand in.
 pub(crate) fn unlock_device(ctx: &Ctx, app: &App) {
+    #[cfg(all(test, feature = "mister"))]
+    UNLOCKS_ASKED.with(|asked| asked.set(asked.get() + 1));
     let client = ctx.store.client();
     let ctx2 = ctx.clone();
     let weak = app.as_weak();
@@ -808,6 +821,7 @@ fn request_unlock(ctx: &Ctx, app: &App, profile_id: String, pin: String, ticket:
                     if lock(&ctx2.shared).kiosk_seq == seq {
                         crate::kiosk::store(&ctx2, &app, state);
                     }
+                    crate::start_screen::unlocked(&ctx2, &app);
                 }
                 Err(error) => refused(&app, PinError::Failed, &error.message),
             }

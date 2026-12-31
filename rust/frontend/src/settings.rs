@@ -202,6 +202,9 @@ fn current_value(ctx: &Ctx, id: &str) -> String {
         "backgroundSource" => zaparoo_app::background::source(&s.background_image).to_string(),
         "headerLogo" => HeaderLogo::parse(&s.header_logo).token().to_string(),
         "headerLogoImage" => s.header_logo_image.clone(),
+        "startScreen" => zaparoo_app::start_screen::StartScreen::parse(&s.start_screen)
+            .token()
+            .to_string(),
         "language" => s.language.clone(),
         "region" => s.region.clone(),
         "clockFormat" => s.clock_format.clone(),
@@ -1711,6 +1714,7 @@ pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
             "detailPaneSide" => s.detail_pane_side = value.to_string(),
             "detailPaneSidePortrait" => s.detail_pane_side_portrait = value.to_string(),
             "hubTileSize" => s.hub_tile_size = value.to_string(),
+            "startScreen" => s.start_screen = value.to_string(),
             "language" => {
                 s.language = value.to_string();
                 crate::apply_language(value);
@@ -1803,6 +1807,7 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
         // Heard at once, so the level can be judged without leaving.
         "menuSounds" => ctx.sounds.set_level(Level::parse(value)),
         "screensaverTimeout" => crate::router::reset_idle(ctx, app),
+        "startScreen" => crate::start_screen::changed(ctx, app),
         // The Bouncing, Games and Artwork rows come and go with the style,
         // and Games with what bounces.
         "screensaverStyle" | "screensaverBouncing" => reseat_to(ctx, app, id),
@@ -1896,6 +1901,7 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
         detail_pane_side: &s.detail_pane_side,
         detail_pane_side_portrait: &s.detail_pane_side_portrait,
         hub_tile_size: &s.hub_tile_size,
+        start_screen: &s.start_screen,
         swap_confirm_cancel: s.swap_confirm_cancel,
         swap_options_view: s.swap_options_view,
         region: &s.region,

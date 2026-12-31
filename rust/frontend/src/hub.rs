@@ -1161,8 +1161,12 @@ pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
         // Above 240p the page actions are the chip row; at 240p the
         // Menu list.
         actions::PAGE_MENU if !crate::page_bar::enter(ctx, app) => open_page_menu(ctx, app),
-        // Cancel is a deliberate no-op on the Hub root; Quit lives in
-        // the Menu, behind More on the chip row.
+        // With a start screen set, that is what the Hub was entered from.
+        actions::CANCEL if crate::start_screen::replaces_hub(ctx) => {
+            crate::start_screen::enter(ctx, app);
+        }
+        // Otherwise Cancel is a deliberate no-op on the Hub root; Quit
+        // lives in the Menu, behind More on the chip row.
         _ => {}
     }
 }
@@ -2444,8 +2448,10 @@ pub fn set_resume(ctx: &Ctx, app: &App, resume: Resume) {
     rebuild(ctx, app);
     // A cold start on the Hub waits for this before it shows: the Resume
     // tile is part of the restored screen. A restore still filling another
-    // screen is a pending route, and its own commit ends it.
+    // screen is a pending route, and its own commit ends it; one waiting
+    // for Core's word on the lock has not started.
     if resume_settled(ctx)
+        && !crate::kiosk::holds_restore()
         && crate::router::restoring(app)
         && !app.global::<crate::Shell>().get_transitioning()
     {

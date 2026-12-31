@@ -8,8 +8,8 @@
 // logic; forward orchestration lives in the router.
 
 import { Theme, Backdrop, GlassCard, Sizing, Motion, Layout } from "theme.slint";
-import { BrowseShowcase, FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock } from "state_types.slint";
-export { BrowseShowcase, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock }
+import { BrowseShowcase, StartScreenMode, FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock } from "state_types.slint";
+export { BrowseShowcase, StartScreenMode, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock }
 import { FastScrollRail, GlyphSource, Brand, Buttons, HelpEntry, Status, HeaderBar, StatusLine, ProgressTrack, WaitCue, TopStatusStrip, FooterIndicator, ActiveLabel, HelpBar, SectionHeader, Divider, CheckBox, ScrollCue, ModalShell, QrPlate, StateCue } from "chrome.slint";
 import { GridCell, MarqueeCaption, PressableSurface, StandIn, Tile, PagedGridView, PageStrip } from "tiles.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip, FocusCursor } from "focus.slint";
@@ -46,6 +46,8 @@ import { HubItemsView, HubItemsInput, HubItemsScreen } from "hub_items.slint";
 import { CreditsView, CreditsInput, CreditsBlock, CreditsScreen } from "credits.slint";
 import { GamePickerView, GamePickerInput, PickerSourcesView, PickerGamesView, GamePickerScreen } from "game_picker.slint";
 export { GamePickerView, GamePickerInput, PickerSourcesView, PickerGamesView }
+import { StartView, StartInput, StartScreen } from "start_screen.slint";
+export { StartView, StartInput }
 import { ProfilePickerView, ProfilePickerInput, ProfilePickerScreen } from "profile_picker.slint";
 export { ProfilePickerView, ProfilePickerInput }
 export { HubItemsView, HubItemsInput }
@@ -3811,6 +3813,7 @@ component RouteScreen inherits Rectangle {
     if root.screen-token == Screen.game-picker: GamePickerScreen {}
     if root.screen-token == Screen.profile-picker: ProfilePickerScreen {}
     if root.screen-token == Screen.first-start: FirstStartScreen {}
+    if root.screen-token == Screen.start && !Shell.boot-curtain: StartScreen {}
 
     if root.screen-token == Screen.update: UpdateScreen {}
 
@@ -3933,6 +3936,9 @@ export component App inherits Window {
         }
         return "";
     }
+
+    // The start screen is on show: no header, help bar or background image.
+    property <bool> quiet: Shell.active-screen == Screen.start && !Shell.boot-curtain;
 
     public pure function has-modal() -> bool {
         return LogUploadView.open || SetupModalView.open || GameInfoView.modal-open || Overlays.card-write-open || Overlays.qr-open
@@ -4636,6 +4642,39 @@ export component App inherits Window {
                     { buttons: ["ButtonB"], label: @tr("Cancel") },
                 ];
             }
+            // With a start screen set, Back returns to it.
+            if (StartView.mode != StartScreenMode.hub) {
+                if (HubView.label-reason != DisabledReason.none) {
+                    if (HubView.options-available) {
+                        return [
+                            self.move-cue(HubView.total-pages),
+                            { buttons: ["ButtonX"], label: @tr("Options") },
+                            { buttons: ["ButtonY"], label: @tr("Menu") },
+                            { buttons: ["ButtonB"], label: @tr("Back") },
+                        ];
+                    }
+                    return [
+                        self.move-cue(HubView.total-pages),
+                        { buttons: ["ButtonY"], label: @tr("Menu") },
+                        { buttons: ["ButtonB"], label: @tr("Back") },
+                    ];
+                }
+                if (HubView.options-available) {
+                    return [
+                        self.move-cue(HubView.total-pages),
+                        { buttons: ["ButtonA"], label: HubView.hub-error != "" && HubView.focused-is-category ? @tr("Retry") : @tr("Open") },
+                        { buttons: ["ButtonX"], label: @tr("Options") },
+                        { buttons: ["ButtonY"], label: @tr("Menu") },
+                        { buttons: ["ButtonB"], label: @tr("Back") },
+                    ];
+                }
+                return [
+                    self.move-cue(HubView.total-pages),
+                    { buttons: ["ButtonA"], label: HubView.hub-error != "" && HubView.focused-is-category ? @tr("Retry") : @tr("Open") },
+                    { buttons: ["ButtonY"], label: @tr("Menu") },
+                    { buttons: ["ButtonB"], label: @tr("Back") },
+                ];
+            }
             // A tile whose precondition is not met names its reason in
             // the active label and offers no Accept.
             if (HubView.label-reason != DisabledReason.none) {
@@ -4890,6 +4929,9 @@ export component App inherits Window {
                 { buttons: ["ButtonB"], label: @tr("Back") },
             ];
         }
+        if (root.quiet) {
+            return [];
+        }
         if (Shell.active-screen == Screen.first-start && !Shell.transitioning) {
             return [
                 { buttons: ["Dpad"], label: @tr("Move") },
@@ -5097,7 +5139,7 @@ export component App inherits Window {
     // The prepared background, 1:1 with the window. Held back while the
     // boot curtain is up so the restored screen and its background appear
     // in the same frame.
-    if Backdrop.on && !Shell.boot-curtain && !Backdrop.host-painted: Image {
+    if Backdrop.on && !root.quiet && !Shell.boot-curtain && !Backdrop.host-painted: Image {
         x: 0;
         y: 0;
         width: root.width;
@@ -5105,7 +5147,7 @@ export component App inherits Window {
         source: Backdrop.image;
         image-fit: fill;
     }
-    if Backdrop.on && !Shell.boot-curtain && !Backdrop.host-painted && Backdrop.fade-ms > 0ms: Image {
+    if Backdrop.on && !root.quiet && !Shell.boot-curtain && !Backdrop.host-painted && Backdrop.fade-ms > 0ms: Image {
         x: 0;
         y: 0;
         width: root.width;
@@ -5117,7 +5159,7 @@ export component App inherits Window {
     }
     // A glass card's darker area: the same image at the card's darkness,
     // inside the card's outline, moving with the card in the same frame.
-    if Backdrop.on && !Shell.boot-curtain && !Backdrop.host-painted && Backdrop.glass && Backdrop.card-shown: Rectangle {
+    if Backdrop.on && !root.quiet && !Shell.boot-curtain && !Backdrop.host-painted && Backdrop.glass && Backdrop.card-shown: Rectangle {
         x: Backdrop.card-x;
         y: Backdrop.card-y;
         width: Backdrop.card-w;
@@ -5142,6 +5184,11 @@ export component App inherits Window {
             opacity: Backdrop.fade ? 1 : 0;
             animate opacity { duration: Backdrop.fade ? Backdrop.fade-ms : 0ms; }
         }
+    }
+
+    // The blank start screen is black to the edges of the framebuffer.
+    if root.quiet && StartView.mode == StartScreenMode.blank: Rectangle {
+        background: #000000;
     }
 
     // Extend modal dimming into the CRT overscan bands. The regular
@@ -5193,7 +5240,7 @@ export component App inherits Window {
         // logo already.
         show-status: Shell.active-screen != Screen.first-start;
         // A small band, so the fade stays cheap on every renderer.
-        opacity: Shell.system-bar-shown || (Shell.active-screen == Screen.first-start && FirstStartView.page == FirstStartPage.welcome) ? 0 : 1;
+        opacity: Shell.system-bar-shown || root.quiet || (Shell.active-screen == Screen.first-start && FirstStartView.page == FirstStartPage.welcome) ? 0 : 1;
         visible: self.opacity > 0;
         animate opacity { duration: Motion.dur(Motion.settle-ms); easing: ease-out; }
         clock-text: Shell.header-clock ? Shell.clock-text : "";
@@ -5338,7 +5385,7 @@ export component App inherits Window {
     help-bar := HelpBar {
         x: 0;
         y: parent.height - self.height;
-        visible: Sizing.help-bar-enabled;
+        visible: Sizing.help-bar-enabled && (!root.quiet || root.has-modal());
         entries: root.help-entries();
         changed wrap-entries => { root.help-wrap-changed(); }
         // Bleed past the CRT safe-area inset so the fill reaches the
@@ -5361,9 +5408,9 @@ export component App inherits Window {
     // the dark fill while its wrapper takes over; desktop adds the logo so the
     // state looks intentional when raised.
     if Shell.dormant: dormant-surface := Rectangle {
-        background: #030405;
+        background: root.quiet && StartView.mode == StartScreenMode.blank ? #000000 : #030405;
 
-        if !Shell.is-mister: Image {
+        if !Shell.is-mister && !root.quiet: Image {
             width: Sizing.pct-w(24);
             height: self.width / Brand.aspect;
             x: Sizing.snap((parent.width - self.width) / 2);

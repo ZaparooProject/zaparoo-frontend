@@ -692,10 +692,12 @@ pub(crate) fn open_first_run(ctx: &Ctx, app: &App) {
 /// the modals never stack.
 pub fn maybe_open_startup_notices(ctx: &Ctx, app: &App) {
     // A notice waits for the restored screen: it never opens over the
-    // cold-start curtain.
+    // cold-start curtain. The start screen keeps quiet too: it asks when
+    // the user goes on to the Hub.
     if app.global::<crate::Overlays>().get_dialog_open()
         || !app.global::<crate::Shell>().get_boot_complete()
         || app.global::<crate::Shell>().get_boot_curtain()
+        || crate::start_screen::is_active(app)
     {
         return;
     }
@@ -1150,6 +1152,7 @@ pub fn reset_idle(ctx: &Ctx, app: &App) {
                     || shell.get_dormant()
                     || shell.get_transitioning()
                     || crate::core_ui::asking(&app)
+                    || crate::start_screen::is_blank(&app)
                 {
                     return;
                 }
@@ -1335,6 +1338,11 @@ pub(crate) fn transition_to_screen(app: &App, target: crate::Screen, _direction:
 /// active Hub asks for its logos, and the screen it comes back from has
 /// taken the one logo window in the meantime.
 pub(crate) fn return_to_hub(ctx: &Ctx, app: &App) {
+    // A device locked to its start screen has no Hub to go back to.
+    if crate::start_screen::locked_in(ctx) {
+        crate::start_screen::enter(ctx, app);
+        return;
+    }
     transition_to_screen(app, crate::Screen::Hub, -1);
     crate::hub::render(ctx, app);
 }
@@ -1850,6 +1858,7 @@ fn screen_action(ctx: &Ctx, app: &App, action: &str) {
         crate::Screen::FirstStart => crate::first_start::handle_action(ctx, app, action),
         crate::Screen::ProfilePicker => crate::profile_picker::handle_action(ctx, app, action),
         crate::Screen::Update => crate::update::handle_action(ctx, app, action),
+        crate::Screen::Start => crate::start_screen::handle_action(ctx, app, action),
         crate::Screen::None => {}
     }
 }
@@ -2158,6 +2167,7 @@ pub(crate) fn relayout(ctx: &Ctx, app: &App) {
     crate::game_picker::relayout(ctx, app);
     crate::profile_picker::relayout(ctx, app);
     crate::music::relayout(ctx, app);
+    crate::start_screen::prepare_image(ctx, app);
 }
 
 /// Clock format or language changed: re-decide 12/24 hour and repaint.
@@ -2608,6 +2618,8 @@ pub(crate) fn store_readers(
         (changed, shared.has_nfc)
     };
     publish_nfc_key(app, has_nfc);
+    // Before the early return: a reader that stays empty is an answer too.
+    crate::start_screen::readers_changed(ctx, app);
     if !changed {
         return;
     }
