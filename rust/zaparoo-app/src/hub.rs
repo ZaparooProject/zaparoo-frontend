@@ -725,11 +725,22 @@ fn in_deck(live: &Live, item: &LayoutItem) -> bool {
         "category" => deck.has_category(&item.id),
         "system" => deck.has_system(&item.id),
         "folder" => deck.has_folder(&item.path),
-        "zapscript" if !item.system.is_empty() && !item.path.is_empty() => {
-            deck.has_game(&item.system, &item.path)
-        }
+        "zapscript" if launches_own_game(item) => deck.has_game(&item.system, &item.path),
         _ => true,
     }
+}
+
+/// Whether a `zapscript` tile launches the one game its `system` and `path`
+/// name, as a pinned game does: by its path or by a title launch. On any
+/// other script those only pick the cover art.
+fn launches_own_game(item: &LayoutItem) -> bool {
+    let script = item.script.trim();
+    !item.system.is_empty()
+        && !item.path.is_empty()
+        && (!item.relative.is_empty()
+            || script.is_empty()
+            || script == item.path.trim()
+            || script.starts_with('@'))
 }
 
 fn resolve_item(
@@ -1008,15 +1019,18 @@ pub fn first_pad_flat_index(entries: &[Entry]) -> usize {
 /// filter hid passes it to the nearest one left. None leaves it be.
 pub fn focus_in_range(entries: &[Entry], current: usize) -> Option<usize> {
     let end = first_pad_flat_index(entries);
+    let nearest = (0..end)
+        .filter(|&flat| !entries[flat].is_empty())
+        .min_by_key(|&flat| flat.abs_diff(current));
     if end > 0 && current >= end {
-        return Some(end - 1);
+        // A gap of the layout's can come last once the tiles after it are
+        // hidden: it takes focus only when there is nothing else.
+        return nearest.or(Some(end - 1));
     }
     entries
         .get(current)
         .filter(|entry| entry.is_empty() && entry.hub_index < 0)?;
-    (0..end)
-        .filter(|&flat| !entries[flat].is_empty())
-        .min_by_key(|&flat| flat.abs_diff(current))
+    nearest
 }
 
 /// The layout position placing a tile at flat index `flat` means: the
@@ -1486,9 +1500,41 @@ mod tests {
         assert_eq!(focus_in_range(&filtered, 5), Some(4));
         assert_eq!(focus_in_range(&filtered, 4), None);
         assert_eq!(focus_in_range(&filtered, 11), Some(10));
+        // A gap left at the end is no place for focus.
+        let gap = [
+            item("action", "resume"),
+            item("blank", ""),
+            item("system", "NES"),
+        ];
+        let gap = entries(&gap, false, &l, &Names, 4, 0);
+        assert_eq!(focus_in_range(&gap, 2), Some(0));
         // Places hidden at the end add no empty page.
         let ends = [item("action", "resume"), item("system", "NES")];
         assert_eq!(entries(&ends, false, &l, &Names, 1, 0).len(), 1);
+    }
+
+    /// Under a script of the user's own, `system` and `path` only pick the
+    /// cover.
+    #[test]
+    fn a_deck_filter_hides_pinned_games_but_no_script_with_a_cover_hint() {
+        let deck = crate::deck_filter::Scope::new([("SNES", "Console", 1)], Some(Vec::new()));
+        let confirmed = Vec::new();
+        let mut l = live(&confirmed);
+        l.deck = Some(&deck);
+        let kept = |script: &str, relative: &str| {
+            let tile = LayoutItem {
+                system: "NES".into(),
+                path: "/g/NES/a.nes".into(),
+                relative: relative.into(),
+                script: script.into(),
+                ..item("zapscript", "")
+            };
+            in_deck(&l, &tile)
+        };
+        assert!(kept("**launch.random:NES", ""));
+        assert!(!kept("@NES/A", ""));
+        assert!(!kept("/g/NES/a.nes", ""));
+        assert!(!kept("**launch:NES/a.nes", "NES/a.nes"));
     }
 
     fn board() -> Vec<Entry> {

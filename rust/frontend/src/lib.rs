@@ -836,8 +836,13 @@ fn run_application(
     // the restored screen is complete, so nothing is shown in between.
     // Settings and About never need the catalog and paint final from the
     // first frame. A first start has nothing to restore, so its Hub paints
-    // optimistically and fills in when Core answers.
-    let boot_curtain = boot_curtain_for(&persisted.active_screen, has_saved_state);
+    // optimistically and fills in when Core answers. Filtered by a deck, it
+    // waits for what the deck holds: `frontend.toml` keeps the filter through
+    // the power cycle that wiped the saved state.
+    let boot_curtain = boot_curtain_for(
+        &persisted.active_screen,
+        has_saved_state || !persisted.hub.deck_filter.is_empty(),
+    );
     // "Who is playing?" on a fresh start: a power-on on MiSTer, every
     // process start on desktop, the host's say-so when hosted. The
     // curtain holds until Core has said who there is.

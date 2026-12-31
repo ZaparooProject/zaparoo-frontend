@@ -628,6 +628,9 @@ pub struct Landing {
 )]
 pub struct GamesModel {
     pub mode: GamesMode,
+    /// The deck a Browse list was asked for with, empty for none: another
+    /// one by now means the rows are out of date.
+    pub filter_deck: String,
     pub rows: RowStore<GameRow>,
     /// The Show tags setting: off, a row's tags never reach its suffix.
     pub show_tags: bool,
@@ -734,6 +737,7 @@ impl GamesModel {
     pub fn new() -> Self {
         Self {
             mode: GamesMode::Browse,
+            filter_deck: String::new(),
             rows: RowStore::default(),
             show_tags: true,
             list_images: false,
@@ -2581,8 +2585,12 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
         shared.games.vertical = vertical;
         let tags = browse_tags(&shared);
         let include_hidden = include_hidden(&shared);
+        let filter_deck = crate::deck_filter::active(&shared)
+            .unwrap_or_default()
+            .to_string();
         let model = &mut shared.games;
         model.mode = GamesMode::Browse;
+        model.filter_deck = filter_deck;
         model.browse_path = path.to_string();
         model.total_known = true;
         let ticket = begin_fill(model);
@@ -2637,6 +2645,32 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
     lock(&ctx.shared).games.fill_task.replace(task);
 }
 
+/// Whether the deck filter changed since the Browse list was asked for.
+/// Files read from disk are not part of it.
+fn deck_outdated(shared: &Shared) -> bool {
+    let model = &shared.games;
+    model.mode == GamesMode::Browse
+        && !model.live
+        && model.filter_deck != crate::deck_filter::active(shared).unwrap_or_default()
+}
+
+/// Ask for the Browse list again when the deck filter changed under the
+/// request that just came back. True when it did.
+fn refill_for_deck(ctx: &Ctx, app: &App, flip: bool) -> bool {
+    let (path, direction) = {
+        let shared = lock(&ctx.shared);
+        if !deck_outdated(&shared) {
+            return false;
+        }
+        (
+            shared.games.browse_path.clone(),
+            shared.games.folder_direction,
+        )
+    };
+    browse_with_motion(ctx, app, &path, flip, direction);
+    true
+}
+
 /// Fill Browse with the system's games in the deck the Hub is filtered by,
 /// at or below `path`, as one list without folders. One page holds them
 /// all: a deck has far fewer items than Core's page limit.
@@ -2653,6 +2687,7 @@ fn fill_deck_games(ctx: &Ctx, app: &App, ticket: u64, path: &str, flip: bool) {
             ..MediaSearchParams::default()
         }
     };
+    let at_root = path.is_empty();
     let client = ctx.store.client();
     let weak = app.as_weak();
     let ctx2 = ctx.clone();
@@ -2660,14 +2695,32 @@ fn fill_deck_games(ctx: &Ctx, app: &App, ticket: u64, path: &str, flip: bool) {
         let outcome = client.media_search(params).await;
         let _ = weak.upgrade_in_event_loop(move |app| match outcome {
             Ok(result) => {
-                let rows: Vec<GameRow> = result.results.iter().map(GameRow::from).collect();
-                let totals = Some((u32::try_from(rows.len()).unwrap_or(u32::MAX), 0));
-                apply_fill(&ctx2, &app, ticket, rows, None, totals, flip);
+                let rows = result.results.iter().map(GameRow::from).collect();
+                on_deck_games(&ctx2, &app, ticket, rows, at_root, flip);
             }
             Err(e) => show_error(&ctx2, &app, ticket, &e.message, flip),
         });
     });
     lock(&ctx.shared).games.fill_task.replace(task);
+}
+
+pub(crate) fn on_deck_games(
+    ctx: &Ctx,
+    app: &App,
+    ticket: u64,
+    rows: Vec<GameRow>,
+    at_root: bool,
+    flip: bool,
+) {
+    if lock(&ctx.shared).games.ticket != ticket || refill_for_deck(ctx, app, flip) {
+        return;
+    }
+    // The remembered folder has none of the deck's games: the system may.
+    if rows.is_empty() && !at_root && fall_back_from_recalled_focus(ctx, app, flip) {
+        return;
+    }
+    let totals = Some((u32::try_from(rows.len()).unwrap_or(u32::MAX), 0));
+    apply_fill(ctx, app, ticket, rows, None, totals, flip);
 }
 
 /// A browse page's rows. A live page carries no tags, so its rows' favorite
@@ -2708,7 +2761,7 @@ pub(crate) fn on_browse_ready(
     flip: bool,
     live: bool,
 ) {
-    if lock(&ctx.shared).games.ticket != ticket {
+    if lock(&ctx.shared).games.ticket != ticket || refill_for_deck(ctx, app, flip) {
         return;
     }
     let rows = browse_rows(&result.entries, live);
@@ -3741,6 +3794,9 @@ fn restart_after_failed_page(ctx: &Ctx, app: &App) {
 
 /// Restart source work retired by a canceled navigation's generation.
 pub(crate) fn resume_after_cancel(ctx: &Ctx, app: &App) {
+    if refill_for_deck(ctx, app, false) {
+        return;
+    }
     schedule_detail(ctx, app, true);
     drain_load_requests(ctx, app);
 }

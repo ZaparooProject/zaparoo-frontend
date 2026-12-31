@@ -77,11 +77,24 @@ impl Scope {
         self.categories.contains(&category_key(category))
     }
 
+    /// Whether Core listed the deck's games. Until it has, no pinned game or
+    /// folder is hidden.
+    #[must_use]
+    pub fn knows_games(&self) -> bool {
+        self.games.is_some()
+    }
+
+    /// Whether the deck holds the game at `path`. A multi-disc game is
+    /// pinned as the folder of its discs, and a deck names one of them.
     #[must_use]
     pub fn has_game(&self, system_id: &str, path: &str) -> bool {
-        self.games
-            .as_ref()
-            .is_none_or(|games| games.contains(&(system_id.to_lowercase(), path.to_string())))
+        self.games.as_ref().is_none_or(|games| {
+            let system_id = system_id.to_lowercase();
+            games.contains(&(system_id.clone(), path.to_string()))
+                || games.iter().any(|(system, game)| {
+                    *system == system_id && crate::multi_disc::folder_of(game) == Some(path)
+                })
+        })
     }
 
     /// Whether any of the deck's games is somewhere under `folder`.
@@ -144,6 +157,17 @@ mod tests {
         assert!(scope.has_folder("/games/SNES") && scope.has_folder("/games/SNES/RPG/"));
         assert!(!scope.has_folder("/games/SNES/RP"));
         assert!(!scope.has_folder("/games/NES"));
+    }
+
+    #[test]
+    fn a_multi_disc_game_is_its_folder() {
+        let scope = Scope::new(
+            [("PSX", "Console", 1)],
+            Some(vec![("PSX".into(), "/g/PSX/Saga/Saga (Disc 2).chd".into())]),
+        );
+        assert!(scope.knows_games());
+        assert!(scope.has_game("psx", "/g/PSX/Saga"));
+        assert!(!scope.has_game("PSX", "/g/PSX") && !scope.has_game("Saturn", "/g/PSX/Saga"));
     }
 
     #[test]

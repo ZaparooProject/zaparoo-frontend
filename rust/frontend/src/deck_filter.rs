@@ -9,6 +9,8 @@
 // that are not part of the library's own tree (Favorites, Recents), and a
 // search of one, stay whole.
 
+use std::time::Duration;
+
 use slint::ComponentHandle;
 use zaparoo_app::deck_filter::{self as rules, Scope};
 use zaparoo_core::client::{Client, ClientError};
@@ -40,6 +42,15 @@ pub struct State {
     /// A cold-start restore waits for the scope.
     restore_waiting: bool,
 }
+
+/// How long to wait before each new try for the deck's items, when Core
+/// answered its systems but not those.
+const ITEM_RETRIES: [Duration; 4] = [
+    Duration::from_secs(1),
+    Duration::from_secs(3),
+    Duration::from_secs(10),
+    Duration::from_secs(30),
+];
 
 /// The chosen deck's id, or `None` with the filter off.
 pub(crate) fn active(shared: &Shared) -> Option<&str> {
@@ -83,6 +94,13 @@ pub(crate) fn hold_restore(ctx: &Ctx) -> bool {
     hold
 }
 
+/// Set the chosen deck, or none. A screen on its way keeps the choice too:
+/// going back to the one it left must not bring an older one back.
+fn choose(shared: &mut Shared, deck_id: &str) {
+    shared.persist.hub.deck_filter = deck_id.to_string();
+    crate::navigation::update_source(|persist| persist.hub.deck_filter = deck_id.to_string());
+}
+
 /// The deck menus' row: filter the Hub by this deck, or stop.
 pub(crate) fn toggle(ctx: &Ctx, app: &App, deck_id: &str) {
     if is_active(&lock(&ctx.shared), deck_id) {
@@ -93,7 +111,7 @@ pub(crate) fn toggle(ctx: &Ctx, app: &App, deck_id: &str) {
     let wait = crate::cue::begin(ctx, app, crate::AppCue::LoadingList, "", "");
     let superseded = {
         let mut shared = lock(&ctx.shared);
-        shared.persist.hub.deck_filter = deck_id.to_string();
+        choose(&mut shared, deck_id);
         shared.deck_filter.choosing.replace((wait, source))
     };
     if let Some((wait, _)) = superseded {
@@ -160,7 +178,7 @@ fn save(ctx: &Ctx, app: &App) {
 fn drop_filter(ctx: &Ctx, app: &App) {
     let choosing = {
         let mut shared = lock(&ctx.shared);
-        shared.persist.hub.deck_filter.clear();
+        choose(&mut shared, "");
         shared.deck_filter.choosing.take()
     };
     if let Some((wait, _)) = choosing {
@@ -237,6 +255,7 @@ pub(crate) fn sync(ctx: &Ctx, app: &App) {
         // The resource lives as long as the watch, so an index that
         // finishes refetches it in place.
         let _resource = resource;
+        let mut retries = ITEM_RETRIES.iter();
         loop {
             let snapshot = rx.borrow_and_update().clone();
             let outcome = match snapshot {
@@ -246,11 +265,28 @@ pub(crate) fn sync(ctx: &Ctx, app: &App) {
                 ResourceStatus::Errored { message, .. } => Some(Err(message)),
                 ResourceStatus::Idle | ResourceStatus::Loading => None,
             };
+            let retry = match &outcome {
+                Some(Ok(scope)) if scope.knows_games() => {
+                    retries = ITEM_RETRIES.iter();
+                    None
+                }
+                Some(Ok(_)) => retries.next(),
+                _ => None,
+            };
             if let Some(outcome) = outcome {
                 let ctx3 = ctx2.clone();
                 let _ = weak.upgrade_in_event_loop(move |app| landed(&ctx3, &app, seq, outcome));
             }
-            if rx.changed().await.is_err() {
+            // The systems stay narrowed meanwhile. A new choice replaces the
+            // watch, and its retries with it.
+            let changed = match retry {
+                Some(wait) => match tokio::time::timeout(*wait, rx.changed()).await {
+                    Ok(changed) => changed,
+                    Err(_) => continue,
+                },
+                None => rx.changed().await,
+            };
+            if changed.is_err() {
                 return;
             }
         }
@@ -363,6 +399,8 @@ fn finish_waiting(ctx: &Ctx, app: &App) {
 fn refresh(ctx: &Ctx, app: &App) {
     crate::hub::rebuild_keeping_focus(ctx, app);
     if crate::navigation::active() {
+        // The route owns the lists. A Browse fill on its way, or the list
+        // a cancel goes back to, sees that the filter changed and refills.
         return;
     }
     if lock(&ctx.shared).systems_model.mode == crate::SystemsMode::Category {

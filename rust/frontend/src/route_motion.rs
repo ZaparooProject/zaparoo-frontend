@@ -8888,6 +8888,92 @@ fn fresh_shortcuts_keep_their_target_and_cancel_keeps_the_source() {
     }
 }
 
+/// Core drops the deck the Hub is filtered by.
+fn delete_filtered_deck(ctx: &crate::router::Ctx, app: &App) {
+    crate::router::lock(&ctx.shared).decks.list = Some(Vec::new());
+    crate::deck_filter::decks_listed(ctx, app);
+}
+
+#[test]
+fn a_deck_deleted_on_the_way_to_a_screen_stays_cleared_after_cancel() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = navigation_catalog();
+        shared.persist.active_screen = "hub".into();
+        shared.persist.hub.deck_filter = "abc".into();
+    }
+    crate::games::enter_from_hub(&ctx, &app, &navigation_catalog()[8]);
+    assert!(crate::navigation::active());
+    delete_filtered_deck(&ctx, &app);
+    assert!(crate::navigation::cancel(&ctx, &app));
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.persist.hub.deck_filter, "");
+}
+
+#[test]
+fn a_browse_answer_for_a_deck_no_longer_filtered_by_is_asked_again() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = navigation_catalog();
+        shared.persist.active_screen = "hub".into();
+        shared.persist.hub.deck_filter = "abc".into();
+    }
+    crate::games::enter_from_hub(&ctx, &app, &navigation_catalog()[8]);
+    let ticket = crate::router::lock(&ctx.shared).games.ticket;
+    delete_filtered_deck(&ctx, &app);
+    crate::games::on_deck_games(&ctx, &app, ticket, navigation_rows(), true, true);
+    let next = {
+        let shared = crate::router::lock(&ctx.shared);
+        assert!(shared.games.loading && shared.games.rows.is_empty());
+        assert_eq!(shared.games.filter_deck, "");
+        shared.games.ticket
+    };
+    assert_ne!(next, ticket);
+    assert!(crate::navigation::active(), "the route still waits");
+    // The whole library's answer lands as any other.
+    crate::games::apply_fill(&ctx, &app, next, navigation_rows(), None, None, true);
+    assert!(!crate::navigation::active());
+    assert!(!crate::router::lock(&ctx.shared).games.rows.is_empty());
+}
+
+#[test]
+fn a_restored_folder_without_deck_games_opens_the_system_instead() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = navigation_catalog();
+        shared.persist.hub.deck_filter = "abc".into();
+        shared.persist.games.system_id = "System08".into();
+        shared.persist.games.path_stack = vec![String::new(), "/other-folder".into()];
+        shared.persist.games.selected_at_level = vec!["/other-folder".into(), String::new()];
+        shared.persist.games.list_top_at_level = vec![0, 0];
+    }
+    crate::games::enter_restored(&ctx, &app, &navigation_catalog()[8]);
+    let ticket = {
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.games.browse_path, "/other-folder");
+        shared.games.ticket
+    };
+    // A late answer to an older request changes nothing.
+    crate::games::on_deck_games(&ctx, &app, ticket - 1, Vec::new(), false, true);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).games.browse_path,
+        "/other-folder"
+    );
+    crate::games::on_deck_games(&ctx, &app, ticket, Vec::new(), false, true);
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.games.browse_path, "");
+    assert!(shared.games.loading && shared.games.ticket != ticket);
+}
+
 #[test]
 fn about_starts_at_top_only_on_fresh_entry_and_back_keeps_settings_focus() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
