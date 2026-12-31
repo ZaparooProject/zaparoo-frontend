@@ -25,7 +25,7 @@ component CenteredLine inherits Rectangle {
     in property <color> ink: Theme.text-primary;
     height: Math.ceil(label.preferred-height / 1px) * 1px;
     label := Text {
-        x: (parent.width - self.width) / 2;
+        x: Sizing.snap((parent.width - self.width) / 2);
         y: 0px;
         width: Math.min(Math.ceil(self.preferred-width / 1px) * 1px, parent.width);
         text: root.text;
@@ -69,11 +69,11 @@ export component AboutScreen inherits Rectangle {
     property <length> arrow-band: Sizing.crt ? root.arrow + Sizing.pct-h(0.5) : 0px;
 
     card := Rectangle {
-        x: (parent.width - self.width) / 2;
+        x: Sizing.snap((parent.width - self.width) / 2);
         y: Sizing.header-bottom + Sizing.pct-h(10);
         // The Settings page card's width, so the two text cards read as
         // one surface.
-        width: Math.min(parent.width - 2 * Sizing.pct-w(3), Sizing.pct-w(70));
+        width: Sizing.even(Math.min(parent.width - 2 * Sizing.pct-w(3), Sizing.pct-w(70)));
         // Clears the help bar the way every other screen does, rather
         // than a flat `pct-h(8)`: the 240p bar grows to two rows when its
         // entries wrap, and a flat figure would not follow it.

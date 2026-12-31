@@ -38,13 +38,13 @@ use zaparoo_core::endpoints::media_user_list::{MediaUserListEndpoint, UserListAr
 use zaparoo_core::input_actions::actions;
 use zaparoo_core::media_types::{
     merged_root_view, BrowseEntry, MediaBrowseParams, MediaBrowseResult, MediaHistoryEntry,
-    MediaHistoryParams, MediaHistoryTopEntry, MediaItem, MediaMeta, MediaSearchParams,
-    MediaSearchResult, MediaTagsUpdateParams, MediaTagsUpdateResult, SuggestedMedia, SystemInfo,
-    TagInfo,
+    MediaHistoryParams, MediaHistoryTopEntry, MediaItem, MediaMeta, MediaMetaParams,
+    MediaSearchParams, MediaSearchResult, MediaTagsUpdateParams, MediaTagsUpdateResult,
+    SuggestedMedia, SystemInfo, TagInfo,
 };
 use zaparoo_core::persist::RecentsState;
 use zaparoo_core::remote_resource::ResourceStatus;
-use zaparoo_core::store::{Endpoint, Tag};
+use zaparoo_core::store::{Endpoint, Store, Tag};
 
 use crate::media_cache::{MediaCache, MediaKey};
 use crate::navigation::EntryMode;
@@ -114,8 +114,9 @@ pub struct GameRow {
     /// real state. False for history Core could no longer resolve.
     pub tags_known: bool,
     pub media_capable: bool,
-    /// A folder of one game's discs: Accept launches the disc Core chose
-    /// and the menu lists the rest.
+    /// The game is a folder of several discs. Where the row stands for the
+    /// folder, Accept launches the disc Core chose; a history row or a Hub
+    /// tile keeps its own. The menu lists the rest, and hides them all.
     pub multi_disc: bool,
     /// The title a grouped search result stands for, which its versions
     /// page asks Core for.
@@ -210,12 +211,7 @@ impl GameRow {
     /// row's own with the screen's as the fallback.
     pub(crate) fn version_source(&self, system: &str) -> zaparoo_app::title_versions::Source {
         let addressable = self.media_id.is_some() || (!system.is_empty() && !self.path.is_empty());
-        zaparoo_app::title_versions::source(
-            self.title_id,
-            self.version_count,
-            addressable,
-            self.multi_disc,
-        )
+        zaparoo_app::title_versions::source(self.title_id, self.version_count, addressable)
     }
 
     /// Whether the menu asks Core for the row's version count before it
@@ -227,7 +223,6 @@ impl GameRow {
             self.title_id,
             self.version_count,
             addressable,
-            self.multi_disc,
             self.versions_with_hidden || show_hidden,
         )
     }
@@ -244,6 +239,18 @@ impl GameRow {
         self.deck_item
             .as_ref()
             .map_or_else(|| self.path.clone(), |item| format!("#{}", item.id))
+    }
+
+    /// The folder of a multi-disc game: the row's own path when it stands for
+    /// the folder, or where its disc is.
+    pub(crate) fn disc_folder(&self) -> Option<&str> {
+        if !self.multi_disc {
+            return None;
+        }
+        if self.entry_type == EntryType::Directory {
+            return Some(&self.path);
+        }
+        zaparoo_app::multi_disc::folder_of(&self.path)
     }
 
     /// The run text (`run_text_for_entry`): a media-capable directory
@@ -287,8 +294,7 @@ impl GameRow {
 
     /// The `media.meta` request for the detail pane: a game by its id, a
     /// multi-disc folder by its path with the disc it launches.
-    fn meta_params(&self, system: String) -> zaparoo_core::media_types::MediaMetaParams {
-        use zaparoo_core::media_types::MediaMetaParams;
+    fn meta_params(&self, system: String) -> MediaMetaParams {
         match self.media_id {
             Some(disc) if self.entry_type == EntryType::Directory => {
                 MediaMetaParams::for_folder_disc(disc, system, self.path.clone())
@@ -383,24 +389,38 @@ impl From<&BrowseEntry> for GameRow {
 
 impl From<&MediaItem> for GameRow {
     fn from(item: &MediaItem) -> Self {
+        // A set listed once is the row its folder is in Games: named by the
+        // folder, launching the disc Core chose.
+        let disc_folder = item
+            .multi_disc
+            .then(|| zaparoo_app::multi_disc::folder_of(&item.path))
+            .flatten();
         Self {
             media_id: item.media_id,
             name: item.name.clone(),
-            path: item.path.clone(),
-            entry_type: EntryType::Media,
+            path: disc_folder.unwrap_or(&item.path).to_string(),
+            entry_type: if disc_folder.is_some() {
+                EntryType::Directory
+            } else {
+                EntryType::Media
+            },
             file_count: 0,
             system_id: item.system.id.clone(),
             system_name: item.system.name.clone(),
             zap_script: item.zap_script.clone(),
             relative_path: item.relative_path.clone().unwrap_or_default(),
-            tag_labels: crate::tag_utils::disambiguating_tag_labels(&item.disambiguating_tags),
+            tag_labels: if disc_folder.is_some() {
+                crate::tag_utils::multi_disc_tag_labels(&item.tags, &item.disambiguating_tags)
+            } else {
+                crate::tag_utils::disambiguating_tag_labels(&item.disambiguating_tags)
+            },
             has_cover: item.has_cover,
             cover_color: cover_color(item.cover_color.as_deref()),
             flags: user_flags(&item.tags),
             is_hidden: has_user_tag(&item.tags, "hidden"),
             tags_known: true,
             media_capable: true,
-            multi_disc: false,
+            multi_disc: disc_folder.is_some(),
             // Only a grouped result stands for its title. A flat result
             // carries the title too, but its versions are its media's.
             title_id: item.version_count.and(item.title_id),
@@ -440,8 +460,7 @@ impl GameRow {
             is_hidden: has_user_tag(&meta.tags, "hidden"),
             tags_known: true,
             media_capable: true,
-            // `media.meta` does not say whether a game spans several discs.
-            multi_disc: false,
+            multi_disc: meta.multi_disc,
             title_id: None,
             version_count: None,
             versions_with_hidden: false,
@@ -525,7 +544,7 @@ impl From<&MediaHistoryTopEntry> for GameRow {
             // media, which is also when it sends the media id.
             tags_known: e.media_id.is_some(),
             media_capable: true,
-            multi_disc: false,
+            multi_disc: e.multi_disc,
             root_distinguisher: String::new(),
             detail_rows: Vec::new(),
             display: String::new(),
@@ -563,7 +582,7 @@ impl From<&MediaHistoryEntry> for GameRow {
             // media, which is also when it sends the media id.
             tags_known: e.media_id.is_some(),
             media_capable: true,
-            multi_disc: false,
+            multi_disc: e.multi_disc,
             title_id: None,
             version_count: None,
             versions_with_hidden: false,
@@ -1596,17 +1615,92 @@ pub fn refresh_list(ctx: &Ctx, app: &App) {
 
 /// A game's collections changed in Core, from here or another client:
 /// the rows that are that game take its flags, and so does the Options
-/// strip when the open menu is about it.
+/// strip when the open menu is about it. The message names one file, so a
+/// multi-disc game, whose discs share their flags, asks Core for the set's.
+/// A message about the folder itself only says whether it is hidden.
 pub(crate) fn apply_tags_changed(
     ctx: &Ctx,
     app: &App,
     changed: &zaparoo_core::collections::MediaTagsChanged,
 ) {
-    let flags = user_flags(&changed.tags);
-    let same = |row: &GameRow, fallback: &str| {
-        row.path == changed.path
-            && (changed.system.is_empty() || row.system_or(fallback) == changed.system)
+    show_changed_flags(ctx, app, user_flags(&changed.tags), |row, system| {
+        !row.multi_disc
+            && row.path == changed.path
+            && (changed.system.is_empty() || system == changed.system)
+    });
+    let Some(system) = changed_disc_set(&lock(&ctx.shared), changed) else {
+        return;
     };
+    let Some(folder) = zaparoo_app::multi_disc::folder_of(&changed.path).map(str::to_string) else {
+        return;
+    };
+    // Discs change one after another: only the newest answer counts.
+    let key = format!("{system}\u{0}{folder}\u{0}set");
+    let ticket = lock(&ctx.shared).flag_requests.begin(&key);
+    let client = ctx.store.client();
+    let params = MediaMetaParams::for_media(system.clone(), changed.path.clone());
+    let ctx2 = ctx.clone();
+    let weak = app.as_weak();
+    ctx.handle.spawn(async move {
+        let result = client.media_meta(params).await;
+        let _ = weak.upgrade_in_event_loop(move |app| {
+            let newest = lock(&ctx2.shared).flag_requests.settle(&key, ticket);
+            match result {
+                Ok(result) if newest => {
+                    apply_disc_set_flags(&ctx2, &app, &system, &folder, &result.media);
+                }
+                Ok(_) => {}
+                Err(e) => tracing::warn!("disc set flags failed for {folder}: {}", e.message),
+            }
+        });
+    });
+}
+
+/// The system of the multi-disc game on screen, or under a Hub menu, that
+/// has the changed file as one of its discs.
+fn changed_disc_set(
+    shared: &Shared,
+    changed: &zaparoo_core::collections::MediaTagsChanged,
+) -> Option<String> {
+    let folder = zaparoo_app::multi_disc::folder_of(&changed.path)?;
+    let hub = match &shared.hub.menu_target {
+        crate::hub::MenuTarget::Game { row, system } => Some((&**row, system.as_str())),
+        _ => None,
+    };
+    shared
+        .games
+        .rows
+        .iter()
+        .map(|row| (row, row.system_or(&shared.games.system_id)))
+        .chain(hub)
+        .find(|(row, system)| {
+            row.disc_folder() == Some(folder)
+                && (changed.system.is_empty() || *system == changed.system)
+        })
+        .map(|(_, system)| system.to_string())
+}
+
+/// Show the flags Core gave for one disc of the set in `folder` on every row
+/// of that game. A Core that answers for the one disc alone, without the
+/// multi-disc mark, says nothing about the set.
+pub(crate) fn apply_disc_set_flags(
+    ctx: &Ctx,
+    app: &App,
+    system: &str,
+    folder: &str,
+    media: &MediaMeta,
+) {
+    if !media.multi_disc {
+        return;
+    }
+    show_changed_flags(ctx, app, user_flags(&media.tags), |row, row_system| {
+        row.disc_folder() == Some(folder) && row_system == system
+    });
+}
+
+/// Give `flags` to the rows `same` picks by row and system, and to the
+/// Options strip when the open menu is about one of them.
+fn show_changed_flags(ctx: &Ctx, app: &App, flags: Flags, same: impl Fn(&GameRow, &str) -> bool) {
     let (repaint, menu_row) = {
         let mut shared = lock(&ctx.shared);
         let fallback = shared.games.system_id.clone();
@@ -1615,7 +1709,7 @@ pub(crate) fn apply_tags_changed(
             .games
             .rows
             .iter_mut()
-            .filter(|row| same(row, &fallback))
+            .filter(|row| same(row, row.system_or(&fallback)))
         {
             repaint |= row.flags != flags;
             row.flags = flags;
@@ -1625,11 +1719,10 @@ pub(crate) fn apply_tags_changed(
                 .games
                 .rows
                 .get(shared.context_target)
-                .is_some_and(|row| same(row, &fallback)),
+                .is_some_and(|row| same(row, row.system_or(&fallback))),
             crate::router::ContextOwner::Hub => {
                 if let crate::hub::MenuTarget::Game { row, system } = &mut shared.hub.menu_target {
-                    let hit = row.path == changed.path
-                        && (changed.system.is_empty() || *system == changed.system);
+                    let hit = same(row, system);
                     if hit {
                         row.flags = flags;
                     }
@@ -1928,25 +2021,32 @@ pub fn refresh_recents(ctx: &Ctx, app: &App) {
     }
 }
 
-/// Refill a visible browse list in place after a game was launched, when
-/// it holds a multi-disc folder: Core points each folder at the disc last
-/// played from it, so the row's launch target and art may have changed.
+/// Refill a visible Games or collection list in place after a game was
+/// launched, when it holds a multi-disc folder: Core points each folder at
+/// the disc last played from it, so the row's launch target and art may have
+/// changed. A list out of sight asks Core again when it next opens.
 pub fn refresh_after_launch(ctx: &Ctx, app: &App) {
-    let path = {
+    ctx.store.invalidate(&Tag::DISC_SETS);
+    let (mode, path) = {
         let shared = lock(&ctx.shared);
         let model = &shared.games;
-        (model.mode == GamesMode::Browse && model.rows.iter().any(|row| row.multi_disc))
-            .then(|| model.browse_path.clone())
-    };
-    let Some(path) = path else {
-        return;
+        if !matches!(model.mode, GamesMode::Browse | GamesMode::Favorites)
+            || !model.rows.iter().any(|row| row.multi_disc)
+        {
+            return;
+        }
+        (model.mode, model.browse_path.clone())
     };
     let shell = app.global::<crate::Shell>();
-    if shell.get_active_screen() != GamesMode::Browse.screen() || shell.get_transitioning() {
+    if shell.get_active_screen() != mode.screen() || shell.get_transitioning() {
         return;
     }
     persist_now(ctx);
-    browse(ctx, app, &path, false);
+    if mode == GamesMode::Browse {
+        browse(ctx, app, &path, false);
+    } else {
+        enter_flat(ctx, app, mode, false);
+    }
 }
 
 fn enter_flat(ctx: &Ctx, app: &App, mode: GamesMode, flip: bool) {
@@ -6176,7 +6276,7 @@ pub(crate) fn game_input(
     menu::GameInput {
         flags: (row.tags_known && addressable).then_some(row.flags),
         can_add_to_deck: row.tags_known && !system.is_empty() && !row.path.is_empty(),
-        multi_disc: row.multi_disc,
+        multi_disc: row.disc_folder().is_some(),
         versions: matches!(
             row.version_source(system),
             zaparoo_app::title_versions::Source::Title(_)
@@ -6559,7 +6659,8 @@ pub(crate) fn begin_game_page(ctx: &Ctx, app: &App, id: &str, row: &GameRow, sys
         crate::add_to_deck::begin(ctx, app, system, &row.path, &row.display);
     } else if id == Page::Discs.menu_id() {
         let include_hidden = include_hidden(&lock(&ctx.shared));
-        crate::discs::begin(ctx, app, system, &row.path, &row.display, include_hidden);
+        let folder = row.disc_folder().unwrap_or(&row.path);
+        crate::discs::begin(ctx, app, system, folder, &row.display, include_hidden);
     } else if id == Page::Versions.menu_id() {
         use zaparoo_app::title_versions::Source;
         match row.version_source(system) {
@@ -6777,6 +6878,55 @@ fn tag_update_params(
     Some(params)
 }
 
+/// The changes that hide or unhide `row`, in order. A multi-disc game is
+/// hidden by its folder: hiding one disc would leave the rest behind as a
+/// plain folder. Unhiding it frees the row's disc too, which Core keeps
+/// apart from the folder, so a game with a disc hidden on its own comes back
+/// whole.
+fn visibility_params(row: &GameRow, fallback_system: &str) -> Option<Vec<MediaTagsUpdateParams>> {
+    let hiding = !row.is_hidden;
+    let own = tag_update_params(row, fallback_system, HIDDEN_TAG, hiding);
+    let Some(folder) = row.disc_folder() else {
+        return own.map(|params| vec![params]);
+    };
+    let system = row.system_or(fallback_system);
+    if system.is_empty() || folder.is_empty() {
+        return None;
+    }
+    let tags = vec![HIDDEN_TAG.to_string()];
+    let (add, remove) = if hiding {
+        (tags, Vec::new())
+    } else {
+        (Vec::new(), tags)
+    };
+    let whole = MediaTagsUpdateParams {
+        system: system.to_string(),
+        path: folder.to_string(),
+        add,
+        remove,
+        ..MediaTagsUpdateParams::default()
+    };
+    // A row standing for the folder names its disc by id only.
+    let disc = own.filter(|own| !hiding && own.path != whole.path);
+    Some(disc.into_iter().chain([whole]).collect())
+}
+
+/// Send `changes` in order, stopping at the first Core refuses, and answer
+/// with the last one's result.
+async fn update_visibility(
+    store: Arc<Store>,
+    changes: Vec<MediaTagsUpdateParams>,
+) -> Result<MediaTagsUpdateResult, zaparoo_core::client::ClientError> {
+    use zaparoo_core::endpoints::media_tags_update::MediaTagsUpdateMutation;
+    let mut result = MediaTagsUpdateResult::default();
+    for params in changes {
+        result = store
+            .run_mutation::<MediaTagsUpdateMutation>(params)
+            .await?;
+    }
+    Ok(result)
+}
+
 /// Hide or unhide a game from a screen that lists no rows to update
 /// afterwards (a Hub tile). `done` hears whether Core took it.
 pub(crate) fn toggle_hidden_detached(
@@ -6786,10 +6936,8 @@ pub(crate) fn toggle_hidden_detached(
     system: &str,
     done: impl FnOnce(&Ctx, &App, bool) + Send + 'static,
 ) {
-    use zaparoo_core::endpoints::media_tags_update::MediaTagsUpdateMutation;
-
-    let (tag, adding, kind) = (HIDDEN_TAG, !row.is_hidden, "media_visibility");
-    let Some(params) = tag_update_params(row, system, tag, adding) else {
+    let kind = "media_visibility";
+    let Some(changes) = visibility_params(row, system) else {
         tracing::warn!(
             "{kind} update skipped: missing media identity for {}",
             row.name
@@ -6803,7 +6951,7 @@ pub(crate) fn toggle_hidden_detached(
     let name = row.name.clone();
     let wait = crate::cue::begin(ctx, app, crate::AppCue::Saving, "", "");
     ctx.handle.spawn(async move {
-        let result = store.run_mutation::<MediaTagsUpdateMutation>(params).await;
+        let result = update_visibility(store, changes).await;
         let _ = weak.upgrade_in_event_loop(move |app| {
             crate::cue::end(&ctx2, &app, wait);
             if let Err(e) = &result {
@@ -6835,9 +6983,7 @@ fn report_tag_error(
 /// Hide/unhide is installation-wide in Core. Commit only after success, then
 /// restart the list: preference edits invalidate Core's existing cursors.
 fn toggle_hidden(ctx: &Ctx, app: &App, row: &GameRow, system: &str) {
-    use zaparoo_core::endpoints::media_tags_update::MediaTagsUpdateMutation;
-
-    let Some(params) = tag_update_params(row, system, HIDDEN_TAG, !row.is_hidden) else {
+    let Some(changes) = visibility_params(row, system) else {
         tracing::warn!(
             "visibility update skipped: missing media identity for {}",
             row.name
@@ -6853,7 +6999,7 @@ fn toggle_hidden(ctx: &Ctx, app: &App, row: &GameRow, system: &str) {
     let system = system.to_string();
     let wait = crate::cue::begin(ctx, app, crate::AppCue::Saving, "", "");
     ctx.handle.spawn(async move {
-        let result = store.run_mutation::<MediaTagsUpdateMutation>(params).await;
+        let result = update_visibility(store, changes).await;
         let _ = weak.upgrade_in_event_loop(move |app| {
             crate::cue::end(&ctx2, &app, wait);
             on_hidden_updated(&ctx2, &app, ticket, &row, &system, result);
@@ -6881,9 +7027,15 @@ pub(crate) fn on_hidden_updated(
         Ok(result) => {
             let fallback = shared.games.system_id.clone();
             for row in shared.games.rows.iter_mut() {
-                if row.path == target.path && row.system_or(&fallback) == system {
+                let folder = target.disc_folder();
+                let same =
+                    row.path == target.path || (folder.is_some() && row.disc_folder() == folder);
+                if same && row.system_or(&fallback) == system {
                     row.is_hidden = has_user_tag(&result.tags, "hidden");
-                    row.flags = user_flags(&result.tags);
+                    // A folder's answer says only whether it is hidden.
+                    if !row.multi_disc {
+                        row.flags = user_flags(&result.tags);
+                    }
                 }
             }
             if shared.games.mode == GamesMode::Browse
@@ -7227,6 +7379,136 @@ mod tests {
         assert!(tag_update_params(&path_row, "", HIDDEN_TAG, true).is_none());
         path_row.path.clear();
         assert!(tag_update_params(&path_row, "NES", HIDDEN_TAG, true).is_none());
+    }
+
+    const DISC_1: &str = "/g/PSX/Quest/Quest (Disc 1).chd";
+    const DISC_2: &str = "/g/PSX/Quest/Quest (Disc 2).chd";
+
+    #[test]
+    #[allow(clippy::expect_used, reason = "the fixtures are valid results")]
+    fn a_set_listed_once_is_the_row_its_folder_is_in_games() {
+        let item: MediaItem = serde_json::from_value(serde_json::json!({
+            "mediaId": 7,
+            "name": "Quest",
+            "path": DISC_2,
+            "system": {"id": "PSX", "name": "PlayStation"},
+            "zapScript": "@PSX/Quest (disc:2)",
+            "tags": [{"type": "disc", "tag": "2"}, {"type": "user", "tag": "favorite"}],
+            "multiDisc": true,
+        }))
+        .expect("a result");
+        let row = GameRow::from(&item);
+        assert_eq!(row.path, "/g/PSX/Quest");
+        assert_eq!(row.entry_type, EntryType::Directory);
+        assert!(row.media_capable && row.multi_disc && row.flags.favorite);
+        assert_eq!(row.disc_folder(), Some("/g/PSX/Quest"));
+        assert_eq!(row.launch_text().as_deref(), Some("@PSX/Quest (disc:2)"));
+
+        // The same folder as Games lists it.
+        let entry: BrowseEntry = serde_json::from_value(serde_json::json!({
+            "mediaId": 7,
+            "name": "Quest",
+            "path": "/g/PSX/Quest",
+            "type": "directory",
+            "systemId": "PSX",
+            "zapScript": "@PSX/Quest (disc:2)",
+            "tags": [{"type": "disc", "tag": "2"}, {"type": "user", "tag": "favorite"}],
+            "multiDisc": true,
+        }))
+        .expect("an entry");
+        let browsed = GameRow::from(&entry);
+        assert_eq!(browsed.path, row.path);
+        assert_eq!(browsed.tag_labels, row.tag_labels);
+        assert_eq!(browsed.selection_key(), row.selection_key());
+        assert_eq!(browsed.launch_text(), row.launch_text());
+
+        // One disc of a plain search stays that disc.
+        let row = GameRow::from(&MediaItem {
+            multi_disc: false,
+            ..item
+        });
+        assert_eq!(row.path, DISC_2);
+        assert_eq!(row.entry_type, EntryType::Media);
+        assert_eq!(row.disc_folder(), None);
+    }
+
+    #[test]
+    #[allow(clippy::expect_used, reason = "the fixtures are valid results")]
+    fn a_played_disc_keeps_its_own_path_and_knows_its_folder() {
+        let played: MediaHistoryEntry = serde_json::from_value(serde_json::json!({
+            "systemId": "PSX", "systemName": "PlayStation", "mediaName": "Quest",
+            "mediaPath": DISC_2, "launcherId": "PSX", "startedAt": "", "playTime": 1,
+            "multiDisc": true,
+        }))
+        .expect("history");
+        let top: MediaHistoryTopEntry = serde_json::from_value(serde_json::json!({
+            "systemId": "PSX", "systemName": "PlayStation", "mediaName": "Quest",
+            "mediaPath": DISC_2, "totalPlayTime": 1, "sessionCount": 1,
+            "lastPlayedAt": "", "multiDisc": true,
+        }))
+        .expect("top");
+        let meta = MediaMeta {
+            path: DISC_2.into(),
+            multi_disc: true,
+            ..Default::default()
+        };
+        for row in [
+            GameRow::from(&played),
+            GameRow::from(&top),
+            GameRow::from_meta("PSX", "Quest", &meta),
+        ] {
+            assert_eq!(row.path, DISC_2);
+            assert_eq!(row.entry_type, EntryType::Media);
+            assert_eq!(row.disc_folder(), Some("/g/PSX/Quest"));
+        }
+    }
+
+    #[test]
+    #[allow(clippy::expect_used, reason = "known media identities must serialize")]
+    fn a_multi_disc_game_hides_by_its_folder() {
+        let requests = |row: &GameRow| {
+            serde_json::to_value(visibility_params(row, "PSX").expect("identity"))
+                .expect("serialize")
+        };
+        let folder = |verb: &str| {
+            serde_json::json!({
+                "system": "PSX", "path": "/g/PSX/Quest", verb: ["user:hidden"]
+            })
+        };
+        let browse = GameRow::from(&BrowseEntry {
+            media_id: Some(7),
+            path: "/g/PSX/Quest".into(),
+            entry_type: "directory".into(),
+            system_id: "PSX".into(),
+            multi_disc: true,
+            ..Default::default()
+        });
+        let played = GameRow {
+            path: DISC_1.into(),
+            entry_type: EntryType::Media,
+            ..browse.clone()
+        };
+        for mut row in [browse, played.clone()] {
+            assert_eq!(requests(&row), serde_json::json!([folder("add")]));
+            // Bringing it back frees the disc an older version hid alone.
+            row.is_hidden = true;
+            assert_eq!(
+                requests(&row),
+                serde_json::json!([
+                    {"mediaId": 7, "remove": ["user:hidden"]},
+                    folder("remove"),
+                ])
+            );
+        }
+        // Any other game still sends its own identity alone.
+        let single = GameRow {
+            multi_disc: false,
+            ..played
+        };
+        assert_eq!(
+            requests(&single),
+            serde_json::json!([{"mediaId": 7, "add": ["user:hidden"]}])
+        );
     }
 
     #[test]

@@ -3702,7 +3702,8 @@ component CrtCalibrationPattern inherits Rectangle {
     plate := Rectangle {
         x: Sizing.snap((parent.width - self.width) / 2);
         y: parent.height * 0.62;
-        width: plate-rows.preferred-width;
+        // Even, so the centered rows start on a whole pixel.
+        width: Math.ceil(plate-rows.preferred-width / 2px) * 2px;
         height: plate-rows.preferred-height;
         background: #000000CC;
         border-width: root.stroke;

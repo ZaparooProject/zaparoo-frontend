@@ -2798,8 +2798,20 @@ MiSTer outputs under 400 px tall), every label must start on a whole pixel:
   split between columns, a share of a panel) goes through `Sizing.snap`
 - a `horizontal-alignment: center` label gets `width: Sizing.even(...)` and
   an explicit `x`, since the face's advances are even and Slint would center
-  the narrower box by half a pixel
+  the narrower box by half a pixel; a width measured from the text itself is
+  already even in this face and only needs rounding up to a whole pixel
 
-`just crt-text-check` renders every CRT fixture at NTSC and PAL height and
-fails on any label that starts off the grid. All three helpers are no-ops on
-HD outputs.
+The face is only sharp at its two sizes, 8 and 16 px, so a CRT label takes its
+size from `Sizing`, which only hands out those two there, never from a
+calculation of its own.
+
+Scripts the bitmap face lacks (Korean, Japanese, Chinese, Arabic, Hebrew,
+Hindi) fall back to Noto, an outline font with fractional widths. That text is
+antialiased wherever it starts, but a bitmap label placed from its width still
+has to be snapped, such as the pills after a Korean one in a centered row.
+
+`just crt-text-check` renders every CRT fixture at NTSC and PAL height, with
+the help bar hidden, in Korean and Arabic, and 336 px wide. It fails on any
+bitmap label that starts off the grid or is set at another size, and on any
+fixture that does not render. `Sizing.snap` and `Sizing.even` are no-ops on HD
+outputs.

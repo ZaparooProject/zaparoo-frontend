@@ -2215,7 +2215,27 @@ fn synthetic_background() -> image::RgbImage {
     })
 }
 
-/// Every visible CRT label whose glyphs would start off a whole pixel.
+/// Whether the 6x8 bitmap face draws every character of `text`, so nothing
+/// in it falls back to a Noto face.
+fn all_bitmap_face(text: &str) -> bool {
+    use slint::fontique_011::fontique;
+    static FACE: &[u8] = include_bytes!("../../../../resources/fonts/MxPlus_HP_100LX_6x8.ttf");
+    static INDEX: std::sync::OnceLock<fontique::CharmapIndex> = std::sync::OnceLock::new();
+    let index = INDEX.get_or_init(|| {
+        let mut fonts = fontique::Collection::new(fontique::CollectionOptions {
+            shared: false,
+            system_fonts: false,
+        });
+        fonts.register_fonts(fontique::Blob::from(FACE.to_vec()), None)[0].1[0].charmap_index()
+    });
+    let map = index.charmap(FACE).expect("the bitmap face has a charmap");
+    text.chars()
+        .filter(|c| !c.is_ascii_whitespace())
+        .all(|c| map.map(c).is_some_and(|glyph| glyph != 0))
+}
+
+/// Every visible CRT label whose glyphs would start off a whole pixel, or
+/// that is set at a size the bitmap face is not drawn for.
 ///
 /// Slint's software renderer places glyphs at quarter-pixel positions and
 /// bakes the remainder into their coverage, so the 6x8 bitmap face only
@@ -2223,9 +2243,15 @@ fn synthetic_background() -> image::RgbImage {
 /// are 6 or 12 px, always even, so the pen of every glyph shares the
 /// fraction of the line's start, and a line's start depends only on the
 /// item's absolute x and its alignment: x, x + width / 2, or x + width.
+///
+/// Only labels the bitmap face draws whole are judged. Fallback text is an
+/// outline face with fractional advances: it is antialiased wherever it
+/// starts, and its box says nothing about where the line really begins.
 fn off_grid_text(app: &App) -> Vec<String> {
+    use i_slint_core::item_rendering::HasFont;
     use i_slint_core::item_tree::ItemRc;
     use i_slint_core::items::{ComplexText, SimpleText, TextHorizontalAlignment};
+    use i_slint_core::textlayout::DEFAULT_FONT_SIZE;
     use i_slint_core::window::WindowInner;
 
     let root = ItemRc::new_root(WindowInner::from_pub(app.window()).component());
@@ -2235,16 +2261,23 @@ fn off_grid_text(app: &App) -> Vec<String> {
             .downcast::<ComplexText>()
             .map(|t| {
                 let t = t.as_pin_ref();
-                (t.text(), t.horizontal_alignment())
+                (t.text(), t.horizontal_alignment(), t.font_request(item))
             })
             .or_else(|| {
                 item.downcast::<SimpleText>().map(|t| {
                     let t = t.as_pin_ref();
-                    (t.text(), t.horizontal_alignment())
+                    (t.text(), t.horizontal_alignment(), t.font_request(item))
                 })
             });
-        if let Some((text, align)) = text {
-            if !text.trim().is_empty() && item.is_visible() {
+        if let Some((text, align, font)) = text {
+            if !text.trim().is_empty() && item.is_visible() && all_bitmap_face(&text) {
+                let size = font.pixel_size.unwrap_or(DEFAULT_FONT_SIZE).get();
+                if ![32, 64].contains(&((size * 4.0).round() as i32)) {
+                    found.push(format!(
+                        "{text:?} is set at {size} px, not 8 or 16{}",
+                        element_path(item)
+                    ));
+                }
                 let geometry = item.geometry();
                 let x = item.map_to_window(geometry.origin).x;
                 let start = match align {

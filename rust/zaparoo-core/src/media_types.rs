@@ -219,6 +219,11 @@ pub struct MediaItem {
     /// search, across the whole search rather than the page.
     #[serde(default)]
     pub version_count: Option<u32>,
+    /// The result stands for a folder of one game's discs, which a search
+    /// requiring a user tag lists once. Its launch fields and `path` are one
+    /// disc's, directly inside that folder.
+    #[serde(default)]
+    pub multi_disc: bool,
 }
 
 impl Default for MediaItem {
@@ -236,6 +241,7 @@ impl Default for MediaItem {
             cover_color: None,
             title_id: None,
             version_count: None,
+            multi_disc: false,
         }
     }
 }
@@ -800,6 +806,11 @@ pub struct MediaHistoryEntry {
     /// sized that cover yet, and by Core builds that predate it.
     #[serde(default)]
     pub cover_color: Option<String>,
+    /// The played file is one disc of a multi-disc folder, its direct
+    /// parent, and `tags` carry the user tags of the whole set. False from
+    /// Core builds that predate it.
+    #[serde(default)]
+    pub multi_disc: bool,
 }
 
 impl Default for MediaHistoryEntry {
@@ -819,6 +830,7 @@ impl Default for MediaHistoryEntry {
             play_time: 0,
             has_cover: true,
             cover_color: None,
+            multi_disc: false,
         }
     }
 }
@@ -864,6 +876,9 @@ pub struct MediaHistoryTopEntry {
     /// Omitted when the media is not resolved; empty when it has no tags.
     #[serde(default, deserialize_with = "deserialize_null_default")]
     pub tags: Vec<TagInfo>,
+    /// As `MediaHistoryEntry::multi_disc`.
+    #[serde(default)]
+    pub multi_disc: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -1230,6 +1245,11 @@ pub struct MediaMeta {
     pub parent_dir: String,
     #[serde(default)]
     pub is_missing: bool,
+    /// The file is one disc of a multi-disc folder, its `parent_dir`, and
+    /// `tags` carry the user tags of the whole set. False from Core builds
+    /// that predate it.
+    #[serde(default)]
+    pub multi_disc: bool,
     #[serde(default, deserialize_with = "deserialize_null_default")]
     pub tags: Vec<TagInfo>,
     /// ROM-level scraped properties keyed by canonical type tag (e.g.

@@ -3531,6 +3531,84 @@ fn hiding_restarts_browse_and_letters_without_losing_favorites_or_neighbor_focus
     assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Games);
 }
 
+/// Core answers for the folder of a multi-disc game with `hidden` alone.
+#[test]
+fn hiding_a_multi_disc_game_keeps_its_flags_and_marks_every_disc() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seat_visibility_list(&ctx, &app, GamesMode::Recents);
+    let target = {
+        let mut shared = crate::router::lock(&ctx.shared);
+        for index in 0..2 {
+            let row = &mut shared.games.rows[index];
+            row.path = format!("/g/Quest/Quest (Disc {}).chd", index + 1);
+            row.multi_disc = true;
+            row.flags.favorite = true;
+        }
+        shared.games.rows[0].clone()
+    };
+    let mut reply = visibility_reply(true);
+    reply.tags.retain(|tag| tag.tag == "hidden");
+    crate::games::on_hidden_updated(&ctx, &app, 0, &target, "NES", Ok(reply));
+    let shared = crate::router::lock(&ctx.shared);
+    for index in 0..2 {
+        assert!(shared.games.rows[index].is_hidden);
+        assert!(shared.games.rows[index].flags.favorite);
+    }
+    assert!(!shared.games.rows[2].is_hidden);
+}
+
+/// Core's change message names one file. The discs of a game share their
+/// flags, so its rows wait for the set's and never take one disc's.
+#[test]
+fn a_tag_change_on_one_disc_shows_the_flags_of_the_whole_set() {
+    use zaparoo_core::collections::MediaTagsChanged;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seat_visibility_list(&ctx, &app, GamesMode::Favorites);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let row = &mut shared.games.rows[0];
+        row.path = "/g/Quest".into();
+        row.entry_type = zaparoo_app::media_list::EntryType::Directory;
+        row.multi_disc = true;
+        row.flags.favorite = true;
+    }
+    let flags = |index: usize| crate::router::lock(&ctx.shared).games.rows[index].flags;
+    let change = |path: &str, tags| MediaTagsChanged {
+        system: "NES".into(),
+        path: path.into(),
+        tags,
+    };
+
+    // Hiding the folder says nothing of its flags.
+    let mut hidden = visibility_reply(true).tags;
+    hidden.retain(|tag| tag.tag == "hidden");
+    crate::games::apply_tags_changed(&ctx, &app, &change("/g/Quest", hidden));
+    assert!(flags(0).favorite);
+
+    // Another disc still holds the favorite this one lost.
+    crate::games::apply_tags_changed(&ctx, &app, &change("/g/Quest/Quest (Disc 2).chd", vec![]));
+    assert!(flags(0).favorite);
+
+    let mut media = zaparoo_core::media_types::MediaMeta::default();
+    crate::games::apply_disc_set_flags(&ctx, &app, "NES", "/g/Quest", &media);
+    assert!(flags(0).favorite, "one disc's answer is not the set's");
+    media.multi_disc = true;
+    crate::games::apply_disc_set_flags(&ctx, &app, "SNES", "/g/Quest", &media);
+    assert!(flags(0).favorite, "another system's folder");
+    crate::games::apply_disc_set_flags(&ctx, &app, "NES", "/g/Quest", &media);
+    assert!(!flags(0).favorite);
+
+    // A game of one file takes its own message as before.
+    let favorite = visibility_reply(false).tags;
+    crate::games::apply_tags_changed(&ctx, &app, &change("/g/Game 1.nes", favorite));
+    assert!(flags(1).favorite);
+    assert!(!flags(0).favorite && !flags(2).favorite);
+}
+
 #[test]
 fn hidden_management_keeps_favorites_recents_and_recovery_selection() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
@@ -13830,6 +13908,20 @@ fn a_launch_refills_a_browse_list_only_when_it_holds_a_multi_disc_folder() {
     crate::router::lock(&ctx.shared).games.rows[3].multi_disc = true;
     crate::games::refresh_after_launch(&ctx, &app);
     assert_eq!(crate::router::lock(&ctx.shared).games.ticket, ticket + 1);
+
+    // Favorites, Liked, Play later and Disliked follow the same rule; what
+    // was played keeps the disc that was played.
+    for (mode, refills) in [(GamesMode::Favorites, true), (GamesMode::Recents, false)] {
+        seat_visibility_list(&ctx, &app, mode);
+        let ticket = crate::router::lock(&ctx.shared).games.ticket;
+        crate::games::refresh_after_launch(&ctx, &app);
+        assert_eq!(crate::router::lock(&ctx.shared).games.ticket, ticket);
+
+        crate::router::lock(&ctx.shared).games.rows[1].multi_disc = true;
+        crate::games::refresh_after_launch(&ctx, &app);
+        let after = crate::router::lock(&ctx.shared).games.ticket;
+        assert_eq!(after > ticket, refills, "{mode:?}");
+    }
 }
 
 /// One of Core's live browse entries.

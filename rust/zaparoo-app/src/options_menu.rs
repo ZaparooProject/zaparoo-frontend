@@ -401,8 +401,7 @@ pub fn game(input: &GameInput) -> Menu {
     if input.versions {
         menu.root.push(row("choose_version"));
     }
-    // A folder of discs is one game, but Core addresses its discs, not it.
-    if input.similar && !input.multi_disc {
+    if input.similar {
         menu.root.push(row("similar_games"));
     }
     if input.has_payload {
@@ -855,7 +854,17 @@ mod tests {
             similar: true,
             ..regular()
         });
-        assert!(!keys(&discs.root).contains(&"similar_games"));
+        assert_eq!(
+            keys(&discs.root),
+            [
+                "more_info",
+                "add_to_deck",
+                "choose_disc",
+                "similar_games",
+                "write_token",
+                "manage_game"
+            ]
+        );
     }
 
     #[test]
