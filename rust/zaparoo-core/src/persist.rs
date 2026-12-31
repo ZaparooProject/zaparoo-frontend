@@ -796,6 +796,10 @@ pub struct SettingsState {
     /// The image file the `custom` header logo shows. Empty is none.
     #[serde(default)]
     pub header_logo_image: String,
+    /// What shows at startup and after a game: `hub`, `insert-card` or
+    /// `blank`. Anything else reads as `hub`.
+    #[serde(default = "default_start_screen")]
+    pub start_screen: String,
     #[serde(default)]
     pub debug_logging: bool,
     #[serde(default = "default_screensaver_timeout")]
@@ -938,6 +942,7 @@ impl Default for SettingsState {
             background_list_style: default_background_list_style(),
             header_logo: default_header_logo(),
             header_logo_image: String::new(),
+            start_screen: default_start_screen(),
             debug_logging: false,
             screensaver_timeout: default_screensaver_timeout(),
             screensaver_style: default_screensaver_style(),
@@ -1009,6 +1014,11 @@ fn default_browse_layout() -> String {
 
 fn default_favorites_grouping() -> String {
     "none".into()
+}
+
+/// The start screen token for state saved before the setting existed.
+fn default_start_screen() -> String {
+    "hub".into()
 }
 
 /// The header logo token for state saved before the setting existed.
@@ -1654,6 +1664,7 @@ mod tests {
                 background_list_style: "solid".into(),
                 header_logo: "custom".into(),
                 header_logo_image: "/media/fat/logo.png".into(),
+                start_screen: "blank".into(),
                 debug_logging: true,
                 screensaver_timeout: "300".into(),
                 screensaver_style: "maze".into(),

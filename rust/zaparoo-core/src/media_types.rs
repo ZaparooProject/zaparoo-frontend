@@ -2495,6 +2495,18 @@ pub struct ReaderInfo {
     /// "tap" or "hold".
     #[serde(default)]
     pub scan_mode: String,
+    /// The token resting on the reader. Absent when it is empty, when it
+    /// cannot tell, and from a Core that does not say.
+    #[serde(default)]
+    pub token: Option<RestingToken>,
+}
+
+/// A token that is on a reader now.
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct RestingToken {
+    #[serde(default)]
+    pub uid: String,
 }
 
 impl ReaderInfo {

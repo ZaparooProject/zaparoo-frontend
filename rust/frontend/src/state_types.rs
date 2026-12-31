@@ -75,7 +75,7 @@ tokens!(Screen {
     TopPlayed => "top-played", TopPlayedSystems => "top-played-systems",
     ListGroups => "list-groups", TopPlayedGroups => "top-played-groups", Music => "music",
     GamePicker => "game-picker", Recommended => "recommended",
-    ProfilePicker => "profile-picker", FirstStart => "first-start", None => "",
+    ProfilePicker => "profile-picker", FirstStart => "first-start", Start => "start", None => "",
 });
 tokens!(SettingsPage {
     Root => "", Appearance => "pageAppearance", Library => "pageLibraryData",
@@ -377,6 +377,7 @@ mod tests {
             Screen::GamePicker,
             Screen::Recommended,
             Screen::ProfilePicker,
+            Screen::Start,
             Screen::FirstStart,
             Screen::None,
         ] {

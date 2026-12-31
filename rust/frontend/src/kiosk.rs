@@ -46,6 +46,8 @@ struct Model {
 }
 
 thread_local! {
+    /// Core has said whether the device is locked, or that it has no lock.
+    static KNOWN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static MODEL: RefCell<Model> = RefCell::new(Model::default());
 }
 
@@ -91,6 +93,11 @@ pub(crate) fn of(state: &KioskState) -> Kiosk {
 /// The lock now.
 pub(crate) fn now(shared: &Shared) -> Kiosk {
     of(&shared.kiosk)
+}
+
+/// Whether Core has answered for the lock since this frontend started.
+pub(crate) fn is_known() -> bool {
+    KNOWN.get()
 }
 
 /// Whether the lock leaves `area` open.
@@ -147,6 +154,8 @@ pub(crate) fn refresh(ctx: &Ctx, app: &App) {
         let _ = weak.upgrade_in_event_loop(move |app| match result {
             Ok(state) if lock(&ctx2.shared).kiosk_seq == seq => store(&ctx2, &app, state),
             Ok(_) => {}
+            // A Core older than kiosk mode has no lock.
+            Err(error) if error.is_method_not_found() => KNOWN.set(true),
             Err(error) => tracing::debug!("kiosk state failed: {}", error.message),
         });
     });
@@ -154,6 +163,7 @@ pub(crate) fn refresh(ctx: &Ctx, app: &App) {
 
 /// Keep Core's lock and show what it decides.
 pub(crate) fn store(ctx: &Ctx, app: &App, state: KioskState) {
+    KNOWN.set(true);
     let left = state.unlock_until.as_deref().map(|until| {
         Duration::from_secs(u64::try_from(crate::online::seconds_until(until)).unwrap_or(0))
     });
@@ -206,8 +216,9 @@ fn changed(ctx: &Ctx, app: &App, before: Kiosk) {
 }
 
 /// The device is locked: close what was open over the screen, and leave
-/// a screen the lock closes for the Hub. A start still under its curtain
-/// is held until the curtain lifts, when this runs again.
+/// a screen the lock closes for the Hub, or any screen for the start
+/// screen where one is set. A start still under its curtain is held until
+/// the curtain lifts, when this runs again.
 pub(crate) fn enforce(ctx: &Ctx, app: &App) {
     let kiosk = now(&lock(&ctx.shared));
     let shell = app.global::<crate::Shell>();
@@ -229,8 +240,12 @@ pub(crate) fn enforce(ctx: &Ctx, app: &App) {
     } else {
         crate::router::dismiss_overlays(ctx, app);
     }
-    if shell.get_transitioning() || closes_screen(kiosk, shell.get_active_screen()) {
-        crate::router::go_home(ctx, app);
+    let screen = shell.get_active_screen();
+    if shell.get_transitioning()
+        || closes_screen(kiosk, screen)
+        || crate::start_screen::closes(ctx, screen)
+    {
+        crate::start_screen::go_start(ctx, app);
     }
 }
 
@@ -242,9 +257,10 @@ pub(crate) fn core_released(ctx: &Ctx, app: &App) {
     }
 }
 
-/// Core's idle reset stopped what was running: go back to the Hub, and
-/// make it the screen a relaunch restores. A cold start still under its
-/// curtain restores the Hub once it lifts.
+/// Core's idle reset stopped what was running: go back to the Hub, or the
+/// start screen where one is set, and make it the screen a relaunch
+/// restores. A cold start still under its curtain restores it once the
+/// curtain lifts.
 pub(crate) fn idle_reset(ctx: &Ctx, app: &App) {
     let shell = app.global::<crate::Shell>();
     if shell.get_boot_curtain() {
@@ -252,10 +268,15 @@ pub(crate) fn idle_reset(ctx: &Ctx, app: &App) {
         return;
     }
     crate::router::dismiss_overlays(ctx, app);
-    if shell.get_transitioning() || shell.get_active_screen() != Screen::Hub {
-        crate::router::go_home(ctx, app);
+    let start = if crate::start_screen::replaces_hub(ctx) {
+        Screen::Start
     } else {
-        lock(&ctx.shared).persist.active_screen = Screen::Hub.token().to_string();
+        Screen::Hub
+    };
+    if shell.get_transitioning() || shell.get_active_screen() != start {
+        crate::start_screen::go_start(ctx, app);
+    } else {
+        lock(&ctx.shared).persist.active_screen = start.token().to_string();
         crate::router::save_persist(&ctx.shared);
     }
 }

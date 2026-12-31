@@ -518,6 +518,19 @@ half-filled list.
 - The saved screen keeps naming the restore target until it commits, so a kill
   mid-restore comes back to the same place. Startup notices open only after the
   curtain lifts.
+- With Settings > Appearance > Start screen on Insert card or Blank, the start
+  screen (`start_screen.rs`, rules in `zaparoo_app::start_screen`) is what
+  every start opens on, whatever was saved (`StartScreen::opens_on`). It is
+  seeded before the first frame and needs no curtain; the catalog and the Hub
+  load behind it. Settings, About and Credits still restore, so a language or
+  resolution change comes back to them, and the profile picker still comes
+  first. On a fresh start its prompt is held back until a connected reader has
+  stayed empty for 1.5 seconds, or for 15 seconds at most: a token resting on a
+  reader (`token` in Core's `readers`) is about to launch. Only a reader with a
+  `path` counts as empty, since Core always lists the external drive reader, and
+  another reader turning up restarts the wait. Startup notices wait
+  until the user goes on to the Hub. Going dormant for a game saves it as the
+  screen to restore, and waking enters it.
 - Add item comes back on the page and row it was left on
   (`persist.hub_items`); its file browser comes back as itself.
 - Some places are never restored as they were. The RetroAchievements login
@@ -607,6 +620,12 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
   Under the boot curtain it waits for the restore to finish. A cold-start
   restore of a closed screen lands on the Hub, and the saved screen keeps
   its value for a start on an unlocked device.
+- **Start screen.** With a start screen set in place of the Hub, a lock
+  closes every screen but that one, and the profile picker of a start
+  (`start_screen::closes`), and `router::return_to_hub` lands on it. Its
+  presses do nothing until Core has answered `kiosk` (`kiosk::is_known`), so a
+  locked device cannot be entered in its first seconds. The Menu button opens
+  the same unlock as the Hub's More, and a successful unlock goes on to the Hub.
 - **Capabilities.** While locked, Core answers `notPermitted` for every
   action in `device.status`, so `DeviceResource` reads it again on each
   `kiosk.state`. Controller pairing and the Hub's power rows depend on it.
@@ -623,7 +642,8 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
   follows a refusal from this frontend (category `blocked`) is the same
   refusal and opens nothing more.
 - **Idle reset.** `media.stopped` with reason `idle` (Core's idle reset)
-  routes to the Hub, so the next player starts there. On MiSTer the
+  routes to the Hub, or the start screen where one is set, so the next
+  player starts there. On MiSTer the
   running core has replaced the frontend by then, so a start also compares
   `lastIdleReset` in Core's first `kiosk` answer with when `state.toml`
   was last saved (`persist::saved_at`, read before anything saves): a

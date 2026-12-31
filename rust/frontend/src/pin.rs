@@ -808,6 +808,7 @@ fn request_unlock(ctx: &Ctx, app: &App, profile_id: String, pin: String, ticket:
                     if lock(&ctx2.shared).kiosk_seq == seq {
                         crate::kiosk::store(&ctx2, &app, state);
                     }
+                    crate::start_screen::unlocked(&ctx2, &app);
                 }
                 Err(error) => refused(&app, PinError::Failed, &error.message),
             }

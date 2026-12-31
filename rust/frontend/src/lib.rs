@@ -124,6 +124,7 @@ mod similar;
 mod sizing;
 mod sounds;
 mod stand_in;
+mod start_screen;
 mod state_types;
 mod status;
 mod steam;
@@ -482,6 +483,9 @@ fn merge_config_settings(
     if let Some(v) = &c.hub_tile_size {
         s.hub_tile_size.clone_from(v);
     }
+    if let Some(v) = &c.start_screen {
+        s.start_screen.clone_from(v);
+    }
     if let Some(v) = &c.region {
         s.region.clone_from(v);
     }
@@ -829,6 +833,10 @@ fn run_application(
     let mut persisted = persist::load();
     merge_config_settings(&mut persisted, &config);
     let screensaver_migrated = migrate_screensaver(&mut persisted.settings);
+    // A start screen set in place of the Hub is what every start opens on,
+    // from the first frame and without a curtain.
+    let start = zaparoo_app::start_screen::StartScreen::parse(&persisted.settings.start_screen);
+    persisted.active_screen = start.opens_on(&persisted.active_screen).to_string();
     let restore_pending = restores_screen(&persisted.active_screen);
     // The cold-launch curtain covers every Core-dependent restore until
     // the restored screen is complete, so nothing is shown in between.
@@ -1027,6 +1035,7 @@ fn run_application(
     );
 
     seed_startup_state(&app, &persisted, boot_curtain);
+    start_screen::seed(&app, start, fresh_start);
 
     let media = media_cache::MediaCache::new();
     media.set_preferred_image_type(&persisted.settings.media_image_type);
@@ -1235,6 +1244,7 @@ fn run_application(
     hub_items::bind(&ctx, &app);
     game_picker::bind(&ctx, &app);
     profile_picker::bind(&ctx, &app);
+    start_screen::bind(&ctx, &app, config.insert_card_image.as_deref());
     music::bind(&ctx, &app);
     settings::bind_input(&ctx, &app);
     media_setup::bind_input(&ctx, &app);
@@ -1588,6 +1598,7 @@ fn set_dormant(ctx: &Ctx, app: &App, dormant: bool) {
         app.global::<Motion>().set_enabled(false);
         // After the launch that led here the last covers have landed.
         hub_covers::record_browse_page(ctx);
+        start_screen::stood_aside(ctx);
         if ctx.is_mister {
             ctx.media.clear_decoded();
         }
@@ -1613,6 +1624,7 @@ fn set_dormant(ctx: &Ctx, app: &App, dormant: bool) {
             hub::rebuild(ctx, app);
         }
         system_logos::refresh(ctx, app);
+        start_screen::came_back(ctx, app);
         // A Core event that is still open shows now; its updates kept
         // arriving while the frontend was dormant.
         core_ui::present(ctx, app);
@@ -2592,7 +2604,7 @@ fn restores_screen(active_screen: &str) -> bool {
 /// Whether a start with this saved screen opens behind the curtain.
 fn boot_curtain_for(active_screen: &str, has_saved_state: bool) -> bool {
     match active_screen {
-        "settings" | "about" | "credits" => false,
+        "settings" | "about" | "credits" | "start" => false,
         "systems" | "favorite-systems" | "games" | "favorites" | "recents" | "decks" | "deck"
         | "top-played" | "top-played-systems" | "list-groups" | "top-played-groups"
         | "recommended" | "search" | "search-results" | "rename" | "file-browser" | "hub-items"
@@ -2872,8 +2884,9 @@ mod tests {
             restores_screen("settings") && restores_screen("about") && restores_screen("credits")
         );
         assert!(!restores_screen("hub") && !restores_screen("screen-from-the-future"));
-        // Settings and About paint final without Core.
-        for screen in ["settings", "about", "credits"] {
+        // Settings, About and the start screen paint final without Core.
+        assert!(!restores_screen("start"));
+        for screen in ["settings", "about", "credits", "start"] {
             assert!(!boot_curtain_for(screen, true), "{screen}");
         }
         // A Hub relaunch waits for Core; a first start paints optimistically.
@@ -3090,6 +3103,7 @@ mod tests {
             detail_pane_side: "left".to_string(),
             detail_pane_side_portrait: "right".to_string(),
             hub_tile_size: "small".to_string(),
+            start_screen: "insert-card".to_string(),
             swap_confirm_cancel: true,
             swap_options_view: true,
             region: "jp".to_string(),

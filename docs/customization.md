@@ -305,6 +305,43 @@ header_logo = "custom"                        # zaparoo, custom, none
 header_logo_image = "/media/fat/zaparoo/custom/logo.png"
 ```
 
+## Start screen
+
+Settings → Appearance → Start screen chooses what shows at startup and after
+a game, for a device that should feel like a console:
+
+- **Hub** (the default).
+- **Insert card**: a card icon and "Insert game card" in the color scheme's
+  colors, and nothing else.
+- **Blank**: solid black in every color scheme. The screensaver does not
+  start over it.
+
+Any button opens the Hub, and Back on the Hub returns. While Core's kiosk
+lock is on, buttons do nothing, except the Menu button, which asks an admin
+for the unlock PIN if the lock allows unlocking on the device. A token that
+does not start, or a Core that cannot be reached, is still reported in a line
+near the bottom.
+
+A game whose card is already on the reader at power-on starts without the
+prompt showing first. The prompt appears once a reader is found empty, or
+after 15 seconds.
+
+To show an image of your own in place of the icon and the text, name it in
+`frontend.toml`. There is no row for it in Settings:
+
+```toml
+[settings]
+start_screen = "insert-card"   # hub, insert-card, blank
+
+[custom]
+insert_card_image = "/media/fat/zaparoo/insert-card.png"
+```
+
+The whole image is shown, as large as fits, on the color scheme's background.
+The file format and size limits of `custom/` artwork apply, but it is drawn
+at the screen's own resolution. An image that is missing or cannot be read
+shows the icon and the text.
+
 ## Screensaver
 
 Settings → Appearance → Screensaver sets when the screensaver starts and

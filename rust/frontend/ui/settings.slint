@@ -278,6 +278,7 @@ export global SettingsLabels {
         if (id == "hubTileSize") { return @tr("Hub tile size"); }
         if (id == "showMenuRow") { return @tr("Show Menu row"); }
         if (id == "showHelpBar") { return @tr("Show button hints"); }
+        if (id == "startScreen") { return @tr("Start screen"); }
         if (id == "headerLogo") { return @tr("Top bar logo"); }
         if (id == "headerLogoImage") { return @tr("Logo image"); }
         if (id == "reduceMotion") { return @tr("Reduce motion"); }
@@ -497,6 +498,7 @@ export global SettingsLabels {
         if (id == "hubTileSize") { return @tr("Sets how big Hub tiles are and how many fit on a page."); }
         if (id == "showMenuRow") { return @tr("Shows page actions as a row. Off, the Menu button lists them."); }
         if (id == "showHelpBar") { return @tr("Shows button hints along the bottom. Off, screens use the space."); }
+        if (id == "startScreen") { return @tr("Sets what shows at startup and after a game."); }
         if (id == "headerLogo") { return @tr("Replaces or hides the Zaparoo logo in the top bar."); }
         if (id == "headerLogoImage") { return @tr("Picks the image shown in place of the Zaparoo logo."); }
         if (id == "reduceMotion") { return @tr("Turns off animation throughout the interface."); }
@@ -683,6 +685,11 @@ export global SettingsLabels {
         if (id == "backgroundSource") {
             if (value == "custom") { return @tr("Custom image"); }
             return @tr("None");
+        }
+        if (id == "startScreen") {
+            if (value == "insert-card") { return @tr("Insert card"); }
+            if (value == "blank") { return @tr("Blank"); }
+            return @tr("Hub");
         }
         if (id == "headerLogo") {
             if (value == "custom") { return @tr("Custom image"); }
