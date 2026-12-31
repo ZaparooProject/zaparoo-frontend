@@ -38,9 +38,9 @@ use zaparoo_core::endpoints::media_user_list::{MediaUserListEndpoint, UserListAr
 use zaparoo_core::input_actions::actions;
 use zaparoo_core::media_types::{
     merged_root_view, BrowseEntry, MediaBrowseParams, MediaBrowseResult, MediaHistoryEntry,
-    MediaHistoryParams, MediaHistoryTopEntry, MediaItem, MediaMeta, MediaSearchParams,
-    MediaSearchResult, MediaTagsUpdateParams, MediaTagsUpdateResult, SuggestedMedia, SystemInfo,
-    TagInfo,
+    MediaHistoryParams, MediaHistoryTopEntry, MediaItem, MediaMeta, MediaMetaParams,
+    MediaSearchParams, MediaSearchResult, MediaTagsUpdateParams, MediaTagsUpdateResult,
+    SuggestedMedia, SystemInfo, TagInfo,
 };
 use zaparoo_core::persist::RecentsState;
 use zaparoo_core::remote_resource::ResourceStatus;
@@ -294,8 +294,7 @@ impl GameRow {
 
     /// The `media.meta` request for the detail pane: a game by its id, a
     /// multi-disc folder by its path with the disc it launches.
-    fn meta_params(&self, system: String) -> zaparoo_core::media_types::MediaMetaParams {
-        use zaparoo_core::media_types::MediaMetaParams;
+    fn meta_params(&self, system: String) -> MediaMetaParams {
         match self.media_id {
             Some(disc) if self.entry_type == EntryType::Directory => {
                 MediaMetaParams::for_folder_disc(disc, system, self.path.clone())
@@ -1606,17 +1605,92 @@ pub fn refresh_list(ctx: &Ctx, app: &App) {
 
 /// A game's collections changed in Core, from here or another client:
 /// the rows that are that game take its flags, and so does the Options
-/// strip when the open menu is about it.
+/// strip when the open menu is about it. The message names one file, so a
+/// multi-disc game, whose discs share their flags, asks Core for the set's.
+/// A message about the folder itself only says whether it is hidden.
 pub(crate) fn apply_tags_changed(
     ctx: &Ctx,
     app: &App,
     changed: &zaparoo_core::collections::MediaTagsChanged,
 ) {
-    let flags = user_flags(&changed.tags);
-    let same = |row: &GameRow, fallback: &str| {
-        row.path == changed.path
-            && (changed.system.is_empty() || row.system_or(fallback) == changed.system)
+    show_changed_flags(ctx, app, user_flags(&changed.tags), |row, system| {
+        !row.multi_disc
+            && row.path == changed.path
+            && (changed.system.is_empty() || system == changed.system)
+    });
+    let Some(system) = changed_disc_set(&lock(&ctx.shared), changed) else {
+        return;
     };
+    let Some(folder) = zaparoo_app::multi_disc::folder_of(&changed.path).map(str::to_string) else {
+        return;
+    };
+    // Discs change one after another: only the newest answer counts.
+    let key = format!("{system}\u{0}{folder}\u{0}set");
+    let ticket = lock(&ctx.shared).flag_requests.begin(&key);
+    let client = ctx.store.client();
+    let params = MediaMetaParams::for_media(system.clone(), changed.path.clone());
+    let ctx2 = ctx.clone();
+    let weak = app.as_weak();
+    ctx.handle.spawn(async move {
+        let result = client.media_meta(params).await;
+        let _ = weak.upgrade_in_event_loop(move |app| {
+            let newest = lock(&ctx2.shared).flag_requests.settle(&key, ticket);
+            match result {
+                Ok(result) if newest => {
+                    apply_disc_set_flags(&ctx2, &app, &system, &folder, &result.media);
+                }
+                Ok(_) => {}
+                Err(e) => tracing::warn!("disc set flags failed for {folder}: {}", e.message),
+            }
+        });
+    });
+}
+
+/// The system of the multi-disc game on screen, or under a Hub menu, that
+/// has the changed file as one of its discs.
+fn changed_disc_set(
+    shared: &Shared,
+    changed: &zaparoo_core::collections::MediaTagsChanged,
+) -> Option<String> {
+    let folder = zaparoo_app::multi_disc::folder_of(&changed.path)?;
+    let hub = match &shared.hub.menu_target {
+        crate::hub::MenuTarget::Game { row, system } => Some((&**row, system.as_str())),
+        _ => None,
+    };
+    shared
+        .games
+        .rows
+        .iter()
+        .map(|row| (row, row.system_or(&shared.games.system_id)))
+        .chain(hub)
+        .find(|(row, system)| {
+            row.disc_folder() == Some(folder)
+                && (changed.system.is_empty() || *system == changed.system)
+        })
+        .map(|(_, system)| system.to_string())
+}
+
+/// Show the flags Core gave for one disc of the set in `folder` on every row
+/// of that game. A Core that answers for the one disc alone, without the
+/// multi-disc mark, says nothing about the set.
+pub(crate) fn apply_disc_set_flags(
+    ctx: &Ctx,
+    app: &App,
+    system: &str,
+    folder: &str,
+    media: &MediaMeta,
+) {
+    if !media.multi_disc {
+        return;
+    }
+    show_changed_flags(ctx, app, user_flags(&media.tags), |row, row_system| {
+        row.disc_folder() == Some(folder) && row_system == system
+    });
+}
+
+/// Give `flags` to the rows `same` picks by row and system, and to the
+/// Options strip when the open menu is about one of them.
+fn show_changed_flags(ctx: &Ctx, app: &App, flags: Flags, same: impl Fn(&GameRow, &str) -> bool) {
     let (repaint, menu_row) = {
         let mut shared = lock(&ctx.shared);
         let fallback = shared.games.system_id.clone();
@@ -1625,7 +1699,7 @@ pub(crate) fn apply_tags_changed(
             .games
             .rows
             .iter_mut()
-            .filter(|row| same(row, &fallback))
+            .filter(|row| same(row, row.system_or(&fallback)))
         {
             repaint |= row.flags != flags;
             row.flags = flags;
@@ -1635,11 +1709,10 @@ pub(crate) fn apply_tags_changed(
                 .games
                 .rows
                 .get(shared.context_target)
-                .is_some_and(|row| same(row, &fallback)),
+                .is_some_and(|row| same(row, row.system_or(&fallback))),
             crate::router::ContextOwner::Hub => {
                 if let crate::hub::MenuTarget::Game { row, system } = &mut shared.hub.menu_target {
-                    let hit = row.path == changed.path
-                        && (changed.system.is_empty() || *system == changed.system);
+                    let hit = same(row, system);
                     if hit {
                         row.flags = flags;
                     }

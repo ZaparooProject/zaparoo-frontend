@@ -761,6 +761,42 @@ mod tests {
         assert_eq!(played["mediaPath"], disc(2));
         assert!(has(&played, "favorite"));
 
+        let similar = call(
+            "media.similar",
+            serde_json::json!({"system": "SNES", "path": folder}),
+        );
+        assert!(!similar["results"].as_array().expect("array").is_empty());
+
+        // Grouped by title, the same game on two systems stays two results,
+        // and Core marks neither as multi-disc.
+        let update_other = |verb: &str| {
+            call(
+                "media.tags.update",
+                serde_json::json!({
+                    "system": "NES", "path": "/mock/games/NES/Disc Game", verb: ["user:favorite"],
+                }),
+            )
+        };
+        update_other("add");
+        let grouped = call(
+            "media.search",
+            serde_json::json!({
+                "systems": ["NES", "SNES"], "tags": ["user:favorite"],
+                "groupBy": "title", "maxResults": 1000,
+            }),
+        );
+        let grouped: Vec<&Value> = grouped["results"]
+            .as_array()
+            .expect("array")
+            .iter()
+            .filter(|row| row["name"] == "Disc Game")
+            .collect();
+        assert_eq!(grouped.len(), 2);
+        assert!(grouped
+            .iter()
+            .all(|row| row["versionCount"] == 1 && row.get("multiDisc").is_none()));
+        update_other("remove");
+
         update(folder, "remove", "user:favorite");
         assert!(favorites().is_empty());
     }

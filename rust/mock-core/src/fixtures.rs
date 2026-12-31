@@ -546,6 +546,10 @@ pub fn media_search_response(params: &Value) -> Result<Value, String> {
     )?;
     if params.get("groupBy").and_then(Value::as_str) == Some("title") {
         matching = group_by_title(matching);
+        // Core marks a multi-disc game only in a search that is not grouped.
+        for row in matching.iter_mut().filter_map(Value::as_object_mut) {
+            row.remove("multiDisc");
+        }
     }
     let total = matching.len();
     let results: Vec<Value> = matching.into_iter().skip(offset).take(max).collect();
@@ -799,6 +803,7 @@ fn mock_disc_set_results(systems: &[&str]) -> Vec<Value> {
                 "tags": tags,
                 "hasCover": true,
                 "multiDisc": true,
+                "titleId": title_id(DISC_FOLDER, &system),
             }))
         })
         .collect()
@@ -1785,17 +1790,22 @@ pub fn media_similar_response(params: &Value) -> Result<Value, String> {
         return Err("invalid params: mediaId or system/path is required".into());
     }
     let file = path.rsplit('/').next().unwrap_or_default();
-    let current = match media_id {
-        Some(id) => usize::try_from(id)
-            .ok()
-            .and_then(|id| id.checked_sub(1))
-            .filter(|index| *index < ALL_GAMES.len()),
-        None => ALL_GAMES
-            .iter()
-            .position(|(_, f, s)| *f == file && *s == system),
-    }
-    .ok_or_else(|| "media not found".to_string())?;
-    let (name, _, system) = ALL_GAMES[current];
+    let (name, system) = if media_id.is_none() && disc_set_folder(path).is_some() {
+        (DISC_FOLDER, system)
+    } else {
+        let current = match media_id {
+            Some(id) => usize::try_from(id)
+                .ok()
+                .and_then(|id| id.checked_sub(1))
+                .filter(|index| *index < ALL_GAMES.len()),
+            None => ALL_GAMES
+                .iter()
+                .position(|(_, f, s)| *f == file && *s == system),
+        }
+        .ok_or_else(|| "media not found".to_string())?;
+        let (name, _, system) = ALL_GAMES[current];
+        (name, system)
+    };
     let max = params
         .get("maxResults")
         .and_then(Value::as_u64)
@@ -1847,8 +1857,14 @@ pub fn media_recommended_response(params: &Value) -> Value {
 }
 
 /// One title per name and system, as Core's grouped search sees it: the
-/// position of the first game with that name on that system.
+/// position of the first game with that name on that system. The multi-disc
+/// game is no entry of `ALL_GAMES`, so its titles come after them, one per
+/// system.
 fn title_id(name: &str, system: &str) -> i64 {
+    if name == DISC_FOLDER {
+        let at = MOCK_SYSTEMS.iter().position(|(id, _, _)| *id == system);
+        return at.map_or(0, |at| (ALL_GAMES.len() + at) as i64 + 1);
+    }
     ALL_GAMES
         .iter()
         .position(|(n, _, s)| *n == name && *s == system)
