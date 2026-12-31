@@ -85,6 +85,11 @@ pub(crate) fn row_places(
         .collect()
 }
 
+/// How much larger than at rest the row draws a cover.
+fn zoom(i: usize, pos: f64) -> f32 {
+    1.0 + (ROW_ZOOM - 1.0) * (1.0 - (i as f64 - pos).abs() as f32).max(0.0)
+}
+
 fn row<'a>(
     l: &Layout,
     pos: f64,
@@ -98,7 +103,7 @@ fn row<'a>(
             continue;
         };
         let f = (1.0 - (i as f64 - pos).abs() as f32).max(0.0);
-        let k = 1.0 + (ROW_ZOOM - 1.0) * f;
+        let k = zoom(i, pos);
         let easing = (wide - rest.w as f32).abs() > 0.4;
         let (w, h) = (
             (wide * k).round() as i32,
@@ -221,11 +226,12 @@ pub(crate) fn hit(
     match l.space.view {
         View::Row => {
             let h = l.cover.1 * ROW_ZOOM / 2.0;
-            let half = l.gap / 2.0;
+            // Nearest the middle first: those stand in front.
             row_places(l, pos, total, shelf)
                 .into_iter()
+                .rev()
                 .filter(|_| (y - l.middle).abs() <= h)
-                .find(|(_, cx, w)| (x - cx).abs() <= w / 2.0 + half)
+                .find(|&(i, cx, w)| (x - cx).abs() <= w * zoom(i, pos) / 2.0)
                 .map(|v| v.0)
         }
         View::Flow => {
@@ -237,15 +243,14 @@ pub(crate) fn hit(
                 .into_iter()
                 .rev()
                 .find(|&(i, d)| {
-                    let w = match shelf.cover(i) {
-                        Some(Art::Flow { flat, .. }) => flat[0].w as f32,
-                        _ => l.cover.1 * 0.72,
+                    let (w, h) = match shelf.cover(i) {
+                        Some(Art::Flow { flat, .. }) => (flat[0].w as f32, flat[0].h as f32),
+                        _ => (l.cover.1 * 0.72, l.cover.1),
                     };
-                    let cx = l.center()
-                        + d.signum() * (d.abs().min(1.0) * w * 0.6)
-                        + d.signum() * (d.abs() - 1.0).max(0.0) * l.step;
-                    let half = if d.abs() < 0.5 { w / 2.0 } else { w / 4.0 };
-                    (x - cx).abs() <= half.max(l.step / 2.0)
+                    // As `flow` draws them.
+                    let past = d.signum() * (d.abs() - 1.0).max(0.0) * l.step;
+                    let (a, b) = l.edges(&l.pose(d.clamp(-1.0, 1.0), w, h));
+                    x >= a + past && x < b + past
                 })
                 .map(|v| v.0)
         }
@@ -268,6 +273,7 @@ pub(crate) fn hit(
 
 #[cfg(test)]
 mod tests {
+    use super::super::raster::Kind;
     use super::*;
 
     #[test]
@@ -277,5 +283,48 @@ mod tests {
         assert_eq!(v.last().map(|v| v.0), Some(5));
         assert!(near(0.0, 3.0, 0).is_empty());
         assert_eq!(near(0.0, 3.0, 2).len(), 2);
+    }
+
+    /// Every point of a row of pixels belongs to the cover drawn there last.
+    #[test]
+    fn the_pointer_gets_the_cover_it_is_over() {
+        for view in [View::Row, View::Flow] {
+            let style = super::super::shelf::tests::style(view, 1280, 720);
+            let l = style.layout;
+            let mut shelf = Shelf::new(|| {});
+            shelf.restyle(style);
+            let y = match view {
+                View::Row => l.middle as i32,
+                _ => l.floor as i32 - 20,
+            };
+            for pos in [6.0, 6.3, 6.8] {
+                let drawn: Vec<(i32, i32)> = items(&l, pos, 6, 1.0, 21, &shelf, None)
+                    .iter()
+                    .filter(|item| !matches!(item.kind, Kind::Shade(_)))
+                    .map(|item| item.runs(y).solid)
+                    .collect();
+                let games: Vec<usize> = match view {
+                    View::Row => row_places(&l, pos, 21, &shelf)
+                        .iter()
+                        .map(|p| p.0)
+                        .collect(),
+                    _ => near(pos, l.reach(), 21).iter().map(|p| p.0).collect(),
+                };
+                assert_eq!(drawn.len(), games.len());
+                for x in 0..l.space.width {
+                    let on = |x: i32| {
+                        let at = drawn.iter().rposition(|s| x >= s.0 && x < s.1);
+                        at.map(|i| games[i])
+                    };
+                    // Right at an edge either side will do.
+                    let want = on(x);
+                    if on(x - 2) != want || on(x + 2) != want {
+                        continue;
+                    }
+                    let got = hit(&l, pos, 6, 21, &shelf, x as f32 + 0.5, y as f32);
+                    assert_eq!(got, want, "{view:?} at {pos}, column {x}");
+                }
+            }
+        }
     }
 }

@@ -689,14 +689,15 @@ impl Head {
         };
         let moved = self.motion.advance(ms);
         let (target, dir) = (self.motion.target(), self.motion.direction());
-        self.shelf.sync(self.now, target, dir);
+        let swapped = self.shelf.sync(self.now, target, dir);
         let stir = self.shelf.stir(self.motion.pos(), l.reach(), ms);
-        if moved.covers || stir {
+        if moved.covers || stir || swapped {
             self.owe(l.moving);
         }
         let shown = self.motion.shown();
         let panel = moved.panel
             || moved.shown
+            || swapped
             || self.shelf.rise(shown, Part::Shot) < 32
             || self.shelf.rise(shown, Part::Cover) < 32;
         if panel || self.panel_was {

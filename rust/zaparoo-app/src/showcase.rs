@@ -420,6 +420,13 @@ impl Layout {
         }
     }
 
+    /// The left and right edge of a posed cover on screen.
+    pub fn edges(&self, p: &Pose) -> (f32, f32) {
+        let (c, s) = (p.th.cos(), p.th.sin());
+        let edge = |u: f32| p.cx + (p.xc + u * c) * self.focal / (self.focal + p.z + u * s);
+        (edge(-p.w / 2.0), edge(p.w / 2.0))
+    }
+
     /// The logo `d` games from the middle: middle x and y, scale against
     /// the middle one, angle and opacity.
     pub fn spoke(&self, d: f32) -> Spoke {

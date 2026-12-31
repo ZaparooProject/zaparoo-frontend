@@ -186,6 +186,9 @@ pub(crate) struct Shelf {
     /// Something changed what should be made next.
     dirty: bool,
     last: (usize, i32),
+    /// How far from the selection art had to go to stay under the cap: from
+    /// there on nothing is made until the selection moves.
+    full_at: usize,
     /// Motion is reduced: art is simply there.
     calm: bool,
 }
@@ -240,6 +243,7 @@ impl Shelf {
             now: 0.0,
             dirty: true,
             last: (usize::MAX, 0),
+            full_at: usize::MAX,
             calm: false,
         }
     }
@@ -263,10 +267,14 @@ impl Shelf {
         self.slots.clear();
         self.bytes = 0;
         self.dirty = true;
+        self.full_at = usize::MAX;
         let mut desk = self.shared.desk();
         desk.gen = self.gen;
         desk.queue.clear();
         desk.done.clear();
+        // What the worker is still making will be dropped, so it does not
+        // stand for the same piece in the new style.
+        desk.current = None;
     }
 
     /// Frees everything, for when no view shows.
@@ -322,9 +330,10 @@ impl Shelf {
         self.style.as_ref().map(|s| s.layout.space.view)
     }
 
-    /// Takes in what is finished and says what to make next. True when
-    /// something new is there. If the worker has the desk, the next refresh
-    /// will do.
+    /// Takes in what is finished and says what to make next. True when art
+    /// near `at` was swapped for other art, which does not come up from dark
+    /// again and so has to be painted anew. If the worker has the desk, the
+    /// next refresh will do.
     pub fn sync(&mut self, now: f64, at: usize, dir: i32) -> bool {
         self.now = now;
         let Some(style) = self.style.clone() else {
@@ -334,7 +343,8 @@ impl Shelf {
         let Ok(mut desk) = shared.desk.try_lock() else {
             return false;
         };
-        let mut news = false;
+        let (mut news, mut swapped) = (false, false);
+        let reach = style.layout.reach().ceil() as usize;
         for d in desk.done.drain(..) {
             if d.gen != self.gen {
                 continue;
@@ -360,20 +370,23 @@ impl Shelf {
                 born,
             }) {
                 self.bytes -= old.art.bytes();
+                swapped |= d.index.abs_diff(at) <= reach + 1;
             }
             news = true;
         }
         if news || self.dirty || self.last != (at, dir) {
+            if self.last.0 != at {
+                self.full_at = usize::MAX;
+            }
             self.last = (at, dir);
             self.dirty = false;
             self.evict(at, &style.layout);
-            let reach = style.layout.reach().ceil() as usize;
             desk.queue = self.wanted(at, dir, reach, desk.current);
             if !desk.queue.is_empty() {
                 shared.bell.notify_one();
             }
         }
-        news
+        swapped
     }
 
     fn evict(&mut self, at: usize, l: &Layout) {
@@ -388,6 +401,7 @@ impl Shelf {
             else {
                 return;
             };
+            self.full_at = self.full_at.min(far.abs_diff(at));
             if let Some(slot) = self.slots.remove(&far) {
                 self.bytes -= slot
                     .parts
@@ -426,7 +440,7 @@ impl Shelf {
         };
         let mut out = VecDeque::with_capacity(QUEUE);
         let mut ask = |i: usize, part: Part| {
-            if out.len() >= QUEUE {
+            if out.len() >= QUEUE || i.abs_diff(at) >= self.full_at {
                 return;
             }
             let Some(e) = self.entries.get(&i) else {
@@ -586,7 +600,7 @@ impl Shelf {
     }
 
     /// Nothing is being made and nothing is waiting to be.
-    #[cfg(feature = "snapshot")]
+    #[cfg(any(feature = "snapshot", test))]
     #[allow(
         dead_code,
         reason = "the snapshot tool compiles these files itself and calls its own copy"
@@ -774,8 +788,115 @@ fn worker(shared: &Shared, wake: fn()) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
+    use zaparoo_app::showcase::{Rect, Space};
+
+    pub fn style(view: View, width: i32, height: i32) -> Style {
+        Style {
+            layout: Layout::new(Space {
+                view,
+                width,
+                height,
+                band: Rect::new(0, height / 6, width, height * 15 / 16),
+                safe: (0, width),
+                title: height / 19,
+                meta: height / 32,
+                pixel: false,
+            }),
+            text: Type {
+                title: height / 19,
+                meta: height / 32,
+                ink: [255; 3],
+                dim: [128; 3],
+                crt: false,
+                bitmap: false,
+                theme_crt: false,
+                scene: (width as f32, height as f32),
+                swap_axes: false,
+                language: String::new(),
+            },
+            card: [20; 3],
+            edge: [40; 3],
+            card_ink: [200; 3],
+        }
+    }
+
+    /// Lets the worker finish, or gives up: true once nothing is left to do.
+    fn finish(shelf: &mut Shelf, at: usize, now: f64) -> bool {
+        for _ in 0..2000 {
+            shelf.sync(now, at, 0);
+            if shelf.idle() {
+                shelf.sync(now, at, 0);
+                if shelf.idle() {
+                    return true;
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        false
+    }
+
+    fn row(id: u64) -> Vec<Entry> {
+        (0..60)
+            .map(|index| Entry {
+                index,
+                id: index as u64,
+                ..entry(
+                    Source::Image(id, SharedPixelBuffer::new(8, 8)),
+                    Source::Missing,
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_worker_rests_when_the_art_does_not_fit() {
+        // Far more than the cap holds, on the `MiSTer` and elsewhere.
+        let style = style(View::Row, 1920, 1080);
+        let most = cap(&style.layout);
+        let mut shelf = Shelf::new(|| {});
+        shelf.restyle(style);
+        shelf.feed(row(1));
+        shelf.bytes = most - (4 << 20);
+        let before = shelf.bytes;
+        assert!(finish(&mut shelf, 30, 0.0), "still making art");
+        assert!(shelf.bytes <= most && shelf.bytes > before);
+        assert!(shelf.full_at > 1 && shelf.full_at < usize::MAX);
+        // Another selection may need what this one had no room for.
+        shelf.bytes = 0;
+        shelf.sync(0.0, 31, 1);
+        assert_eq!(shelf.full_at, usize::MAX);
+    }
+
+    #[test]
+    fn other_art_for_the_same_game_is_painted_at_once() {
+        let mut shelf = Shelf::new(|| {});
+        shelf.restyle(style(View::Flow, 352, 240));
+        shelf.feed(row(1));
+        assert!(finish(&mut shelf, 30, 0.0));
+        shelf.feed(row(2));
+        let mut swapped = false;
+        for _ in 0..2000 {
+            swapped |= shelf.sync(1e6, 30, 0);
+            if swapped {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert!(swapped, "new art went unnoticed");
+        // It does not come up from dark a second time.
+        assert_eq!(shelf.rise(30, Part::Cover), 32);
+    }
+
+    #[test]
+    fn a_new_style_asks_again_for_what_is_being_made() {
+        let mut shelf = Shelf::new(|| {});
+        shelf.restyle(style(View::Row, 352, 240));
+        shelf.shared.desk().current = Some((0, Part::Caption, 1));
+        shelf.restyle(style(View::Row, 960, 540));
+        assert!(shelf.shared.desk().current.is_none());
+    }
 
     fn entry(cover: Source, shot: Source) -> Entry {
         Entry {

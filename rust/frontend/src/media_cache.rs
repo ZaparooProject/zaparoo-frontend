@@ -171,6 +171,8 @@ struct CachedImage {
     average_color: Option<[u8; 3]>,
     /// Recency stamp: the cache's tick at the last read or insert.
     used: u64,
+    /// The tick it was inserted at, which no other image has.
+    id: u64,
     /// Set by `clear`: the image stays paintable, but Core is asked for
     /// it again the next time it is wanted.
     stale: bool,
@@ -247,6 +249,7 @@ impl CacheInner {
                 image,
                 average_color,
                 used,
+                id: used,
                 stale: false,
                 local_path,
             },
@@ -386,11 +389,16 @@ impl MediaCache {
 
     /// Cached image for `key`, touching LRU recency.
     pub fn get(&self, key: &MediaKey) -> Option<DecodedImage> {
+        self.get_with_id(key).map(|(_, image)| image)
+    }
+
+    /// The same with an id that changes when the key gets another image.
+    pub(crate) fn get_with_id(&self, key: &MediaKey) -> Option<(u64, DecodedImage)> {
         let mut inner = lock_inner(&self.inner);
         let stamp = inner.stamp();
         let entry = inner.map.get_mut(key)?;
         entry.used = stamp;
-        Some(entry.image.clone())
+        Some((entry.id, entry.image.clone()))
     }
 
     /// The average is prepared once with cache insertion, never while painting.
@@ -1033,7 +1041,8 @@ async fn off_the_side(
                             jobs.recv()
                         };
                         let Ok(job) = job else { return };
-                        job();
+                        // One bad image must not take the thread with it.
+                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(job));
                     }
                 });
             if let Err(error) = spawned {
@@ -1046,7 +1055,10 @@ async fn off_the_side(
     let job: Job = Box::new(move || {
         let _ = done.send(work());
     });
-    jobs.send(job).ok()?;
+    if let Err(std::sync::mpsc::SendError(job)) = jobs.send(job) {
+        // No thread could be started: decode here rather than lose the cover.
+        job();
+    }
     image.await.ok().flatten()
 }
 

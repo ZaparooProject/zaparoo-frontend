@@ -7295,7 +7295,9 @@ fn the_art_led_layouts_step_along_the_view_and_page_across_it() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, window) = boot();
     let (_runtime, ctx) = offline_ctx();
+    let ctx = std::sync::Arc::new(ctx);
     crate::showcase::start(&app, None);
+    crate::games::bind_input(&ctx, &app);
     for (layout, along, back, page) in [
         ("row", "right", "left", "down"),
         ("cover-flow", "right", "left", "down"),
@@ -7324,6 +7326,14 @@ fn the_art_led_layouts_step_along_the_view_and_page_across_it() {
         assert!(at() > 3, "{layout}: a page is more than a step or two");
         let view = app.global::<crate::GamesView>();
         assert_eq!(view.get_list_rows().row_count(), 0, "{layout}: no list");
+        // The mouse wheel steps too, but leaves a picked up item selected.
+        let before = at();
+        app.global::<crate::Showcase>().invoke_wheel(1);
+        assert_eq!(at(), before + 1, "{layout}");
+        crate::router::lock(&ctx.shared).games.moving = Some(Vec::new());
+        app.global::<crate::Showcase>().invoke_wheel(1);
+        assert_eq!(at(), before + 1, "{layout}: the held item stays held");
+        crate::router::lock(&ctx.shared).games.moving = None;
     }
     // The grid is back as it was.
     crate::router::lock(&ctx.shared)
@@ -7332,6 +7342,24 @@ fn the_art_led_layouts_step_along_the_view_and_page_across_it() {
         .games_browse_layout = "grid".into();
     crate::showcase::set_games_layout(&app, "grid");
     assert!(crate::games::showcase_step(&app, "right").is_none());
+    crate::router::refresh_layout(&app);
+    crate::games::render(&ctx, &app);
+    settle(&window);
+    let page = {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.games.grid.set_current_index_immediate(0);
+        shared.games.grid.page_size()
+    };
+    assert!(page > 2);
+    let at = || crate::router::lock(&ctx.shared).games.grid.current_index();
+    let pointer = app.global::<crate::GamesInput>();
+    pointer.invoke_cell_hovered(2);
+    assert_eq!(at(), 2);
+    crate::router::lock(&ctx.shared).games.moving = Some(Vec::new());
+    pointer.invoke_cell_hovered(1);
+    pointer.invoke_cell_clicked(1);
+    assert_eq!(at(), 2, "the held item stays held");
+    assert!(crate::decks::moving(&ctx));
 }
 
 /// Each orientation shows its own detail pane side, and a rotated list

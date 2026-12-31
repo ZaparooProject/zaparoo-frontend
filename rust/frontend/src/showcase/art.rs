@@ -100,17 +100,13 @@ struct Taps {
 
 impl Taps {
     /// `even` rounds the number of weights up, for loops that take two at
-    /// once.
+    /// once, unless the source has no more pixels to give.
     fn new(src: usize, dst: usize, even: bool) -> Self {
         let k = src as f32 / dst as f32;
         let r = k.max(1.0);
         let n = (2.0 * r).floor() as usize + 1;
         let n = n + usize::from(even && n % 2 == 1);
-        let n = if src > 1 && even {
-            n.min(src & !1)
-        } else {
-            n.min(src)
-        };
+        let n = n.min(src);
         let (mut from, mut w) = (Vec::with_capacity(dst), Vec::with_capacity(dst * n));
         let mut raw = vec![0f32; n];
         for i in 0..dst {
@@ -157,6 +153,22 @@ pub(crate) fn scaled(src: &Picture, w: usize, h: usize, mut row: impl FnMut(usiz
     if src.is_empty() || w == 0 || h == 0 {
         return;
     }
+    if src.w == 1 || src.h == 1 {
+        // A lone pixel would need a weight of 256, which does not fit a byte.
+        let (across, down) = (1 + usize::from(src.w == 1), 1 + usize::from(src.h == 1));
+        let line = src.px.iter().flat_map(|p| std::iter::repeat_n(*p, across));
+        let line: Vec<u32> = line.collect();
+        let twice = Picture {
+            w: src.w * across,
+            h: src.h * down,
+            px: line.repeat(down),
+        };
+        return scaled_rows(&twice, w, h, &mut row);
+    }
+    scaled_rows(src, w, h, &mut row);
+}
+
+fn scaled_rows(src: &Picture, w: usize, h: usize, row: &mut impl FnMut(usize, &[u32])) {
     let (tx, ty) = (Taps::new(src.w, w, true), Taps::new(src.h, h, false));
     let wide: Vec<u64> =
         tx.w.chunks_exact(2)
@@ -489,6 +501,22 @@ mod tests {
         let out = resize_rgba(src.as_raw(), 64, 64, 20, 20);
         for p in out.chunks_exact(4).filter(|p| p[3] > 40) {
             assert!(p[0] < 20 && p[1] > 180 && p[2] < 45, "{p:?}");
+        }
+    }
+
+    #[test]
+    fn tiny_covers_keep_every_column_and_stay_opaque() {
+        let red = |lit: usize| {
+            let px: Vec<u8> = (0..300)
+                .flat_map(|i| [if i % 3 == lit { 255 } else { 0 }, 0, 0, 255])
+                .collect();
+            resize_rgba(&px, 3, 100, 1, 33)[0]
+        };
+        assert!(red(2) > 0);
+        assert_eq!(red(0), red(2));
+        for (w, h) in [(1, 100), (100, 1), (1, 1)] {
+            let out = resize_rgba(&vec![255; (w * h * 4) as usize], w, h, 60, 60);
+            assert!(out.iter().all(|c| *c == 255), "{w}x{h}");
         }
     }
 

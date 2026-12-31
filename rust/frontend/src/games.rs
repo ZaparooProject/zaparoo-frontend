@@ -4045,8 +4045,8 @@ fn feed_showcase(ctx: &Ctx, app: &App, shared: &Shared) {
     let at = model.grid.current_index();
     let find = |key: Option<MediaKey>| match key.filter(usable) {
         None => Source::Missing,
-        Some(key) => match ctx.media.get(&key) {
-            Some(image) => Source::Image(hash_of(&key), image.buffer),
+        Some(key) => match ctx.media.get_with_id(&key) {
+            Some((id, image)) => Source::Image(id, image.buffer),
             None if ctx.media.is_negative(&key) => Source::Missing,
             None => Source::Waiting,
         },
@@ -4439,6 +4439,17 @@ fn shows_own_art(row: &GameRow) -> bool {
         || (row.entry_type == EntryType::Directory && !row.media_capable)
 }
 
+/// The art the background takes from the focused row, if any.
+fn background_key(ctx: &Ctx, model: &GamesModel, art_tier: CoverSize) -> Option<MediaKey> {
+    crate::background::game_type()?;
+    let row = model.current().filter(|row| row.wants_cover())?;
+    if shows_own_art(row) {
+        Some(media_key(&ctx.media, row, &model.system_id, art_tier))
+    } else {
+        background_game_key(model)
+    }
+}
+
 /// Tell the background what the focused row puts behind the screen.
 fn report_background(ctx: &Ctx, model: &GamesModel, art_tier: CoverSize) {
     use crate::background::Focus;
@@ -4449,17 +4460,7 @@ fn report_background(ctx: &Ctx, model: &GamesModel, art_tier: CoverSize) {
         crate::background::focus(Focus::Moving);
         return;
     }
-    let key = model
-        .current()
-        .filter(|row| row.wants_cover())
-        .and_then(|row| {
-            if shows_own_art(row) {
-                Some(media_key(&ctx.media, row, &model.system_id, art_tier))
-            } else {
-                background_game_key(model)
-            }
-        });
-    let Some(key) = key else {
+    let Some(key) = background_key(ctx, model, art_tier) else {
         crate::background::focus(Focus::None);
         return;
     };
@@ -5252,8 +5253,9 @@ pub fn covers_landed(ctx: &Ctx, app: &App, keys: &[MediaKey]) {
             {
                 feed_showcase(ctx, app, &shared);
             }
-            if background_game_key(model).is_some_and(|key| keys.contains(&key)) {
-                report_background(ctx, model, CoverSize::showcase(app));
+            let size = CoverSize::showcase(app);
+            if background_key(ctx, model, size).is_some_and(|key| keys.contains(&key)) {
+                report_background(ctx, model, size);
             }
             return;
         }
@@ -7325,6 +7327,10 @@ fn pointer_select(ctx: &Ctx, app: &App, local: i32) -> bool {
         if index >= model.rows.len() {
             return false;
         }
+        if model.moving.is_some() {
+            // The item picked up stays selected until it is put down.
+            return index == model.grid.current_index();
+        }
         model.focus_armed = true;
         model.grid.set_current_index_immediate(index);
     }
@@ -7348,6 +7354,10 @@ fn bind_showcase(ctx: &Arc<Ctx>, app: &App) {
             model.focus_armed = true;
             if model.grid.current_index() == index {
                 return Some(true);
+            }
+            if model.moving.is_some() {
+                // The item picked up stays selected until it is put down.
+                return None;
             }
             model.grid.set_current_index_immediate(index);
         }
@@ -7377,7 +7387,7 @@ fn bind_showcase(ctx: &Arc<Ctx>, app: &App) {
     let (ctx2, weak) = (ctx.clone(), app.as_weak());
     input.on_wheel(move |delta| {
         if let Some(app) = weak.upgrade() {
-            if !gate_hide(&ctx2, &app) {
+            if !gate_hide(&ctx2, &app) && !crate::decks::moving(&ctx2) {
                 list_move(&ctx2, &app, i64::from(delta));
             }
         }

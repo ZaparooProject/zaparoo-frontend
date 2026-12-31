@@ -1994,6 +1994,8 @@ fn showcase_layout(screen: &str) -> Option<&'static str> {
 /// `ZAPAROO_SNAPSHOT_ART` names.
 fn fixture_showcase(app: &App, layout: &str) {
     use showcase::{Entry, Feed, Source};
+    const AT: usize = 6;
+    const TOTAL: usize = 21;
     let folder = std::env::var_os("ZAPAROO_SNAPSHOT_ART").map(std::path::PathBuf::from);
     let art = |index: usize, kind: &str| -> Source {
         let image = match &folder {
@@ -2021,7 +2023,18 @@ fn fixture_showcase(app: &App, layout: &str) {
     let names = slint::Model::iter(&app.global::<GamesView>().get_cells())
         .map(|cell| cell.name.to_string())
         .collect::<Vec<_>>();
-    let entries = (0..21)
+    let paging = zaparoo_app::media_list::list_paging(AT, TOTAL, Some(TOTAL), false, 5, false);
+    let view = app.global::<GamesView>();
+    view.set_current_index(AT as i32);
+    view.set_count(TOTAL as i32);
+    view.set_total_items(TOTAL as i32);
+    // One of them is a folder.
+    view.set_total_files(TOTAL as i32 - 1);
+    view.set_list_page(paging.current_page as i32);
+    view.set_list_total_pages(paging.total_pages as i32);
+    view.set_has_items_above(paging.has_items_above);
+    view.set_has_items_below(paging.has_items_below);
+    let entries = (0..TOTAL)
         .map(|index| Entry {
             index,
             id: index as u64,
@@ -2045,8 +2058,8 @@ fn fixture_showcase(app: &App, layout: &str) {
         .collect();
     showcase::feed(Feed {
         list: 1,
-        at: 6,
-        total: 21,
+        at: AT,
+        total: TOTAL,
         step_ms: 0,
         entries,
     });

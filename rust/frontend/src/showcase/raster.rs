@@ -8,7 +8,8 @@
 //! for.
 
 use super::pixels::{
-    ahead, blend, columns, copy, gather, mix1, over, pack, put16, scale, spread, store, turn, MASK,
+    ahead, blend, columns, copy, gather, mix1, over, pack, put, put16, scale, spread, store, turn,
+    MASK,
 };
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use zaparoo_app::showcase::{Layout, Pose, Rect};
@@ -219,8 +220,7 @@ impl<'a> Persp<'a> {
     pub fn new(levels: &'a [Cover], p: &Pose, l: &Layout) -> Option<Self> {
         let focal = l.focal;
         let (c, s) = (p.th.cos(), p.th.sin());
-        let edge = |u: f32| p.cx + (p.xc + u * c) * focal / (focal + p.z + u * s);
-        let (a, b) = (edge(-p.w / 2.0), edge(p.w / 2.0));
+        let (a, b) = l.edges(p);
         let x0 = a.round().max(0.0) as i32;
         let x1 = (b.round() as i32).min(l.space.width);
         if x1 <= x0 {
@@ -496,7 +496,7 @@ impl<'a> Item<'a> {
         }
     }
 
-    fn runs(&self, y: i32) -> Runs {
+    pub fn runs(&self, y: i32) -> Runs {
         let all = (self.x, self.x + self.w);
         match &self.kind {
             Kind::Copy(_) | Kind::Scale(..) | Kind::Fill(_) => Runs {
@@ -797,8 +797,9 @@ thread_local! {
 }
 
 struct PagePtr(Page);
-// SAFETY: rows are handed out one chunk at a time by an atomic counter; the
-// one chunk two threads can both write gets the same pixels from each.
+// SAFETY: rows are handed out one chunk at a time by an atomic counter. The
+// one chunk two threads can both write gets the same pixels from each, by
+// atomic writes or by the vector unit's, and no reference to the page exists.
 unsafe impl Sync for PagePtr {}
 
 /// Upright rows handed out at a time.
@@ -973,15 +974,10 @@ impl Scene<'_> {
             for r in self.regions.iter().filter(|r| y >= r.y0 && y < r.y1) {
                 self.row(y, *r, &mut line.0, s);
                 let (a, b) = (r.x0 as usize, r.x1 as usize);
-                // SAFETY: this chunk's rows are this thread's, and the
-                // region lies inside the page.
-                let out = unsafe {
-                    std::slice::from_raw_parts_mut(
-                        page.ptr.add(y as usize * page.stride + a),
-                        b - a,
-                    )
+                // SAFETY: the region lies inside the page.
+                unsafe {
+                    store(page.ptr.add(y as usize * page.stride + a), &line.0[a..b]);
                 };
-                store(out, &line.0[a..b]);
             }
         }
         s.lines[0] = line;
@@ -1031,7 +1027,7 @@ impl Scene<'_> {
         while x < x1 {
             for j in 0..16 {
                 // SAFETY: as above.
-                unsafe { *page.ptr.add(at(x) + j) = line(j).0[x as usize] };
+                unsafe { put(page.ptr.add(at(x) + j), line(j).0[x as usize]) };
             }
             x += 1;
         }

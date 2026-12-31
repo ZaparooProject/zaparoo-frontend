@@ -450,26 +450,44 @@ pub(crate) fn columns(
     }
 }
 
-/// A finished row out to memory, never read back.
-pub(crate) fn store(dst: &mut [u16], src: &[u16]) {
-    #[cfg(all(feature = "mister", target_arch = "arm"))]
-    if vector() && dst.len() >= 32 {
-        assert!(src.len() >= dst.len());
-        // Whole cache lines, so each goes out as one burst.
-        let head = dst.as_ptr().align_offset(32).min(dst.len());
-        dst[..head].copy_from_slice(&src[..head]);
-        let n = (dst.len() - head) & !15;
-        if n > 0 {
-            // SAFETY: `head + n` pixels lie inside both slices.
-            unsafe { zs_store(dst.as_mut_ptr().add(head), src.as_ptr().add(head), n) };
+/// One pixel into a page. Two threads may put the same one there at once, so
+/// it is an atomic write, which costs no more.
+///
+/// # Safety
+/// `dst` is good for writing one pixel.
+#[inline(always)]
+pub(crate) unsafe fn put(dst: *mut u16, c: u16) {
+    // SAFETY: as promised by the caller; a `u16` pointer is aligned for it.
+    unsafe { std::sync::atomic::AtomicU16::from_ptr(dst) }
+        .store(c, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// A finished row out to memory, never read back. Another thread may be
+/// writing the same pixels there.
+///
+/// # Safety
+/// `dst` is good for writing as many pixels as `src` has.
+pub(crate) unsafe fn store(dst: *mut u16, src: &[u16]) {
+    let plain = |part: std::ops::Range<usize>| {
+        for i in part {
+            // SAFETY: `i` is inside `src`, and the caller promises the rest.
+            unsafe { put(dst.add(i), src[i]) };
         }
-        let done = head + n;
-        let end = dst.len();
-        dst[done..].copy_from_slice(&src[done..end]);
+    };
+    #[cfg(all(feature = "mister", target_arch = "arm"))]
+    if vector() && src.len() >= 32 {
+        // Whole cache lines, so each goes out as one burst.
+        let head = dst.align_offset(32).min(src.len());
+        plain(0..head);
+        let n = (src.len() - head) & !15;
+        if n > 0 {
+            // SAFETY: `head + n` pixels lie inside both.
+            unsafe { zs_store(dst.add(head), src.as_ptr().add(head), n) };
+        }
+        plain(head + n..src.len());
         return;
     }
-    let n = dst.len();
-    dst.copy_from_slice(&src[..n]);
+    plain(0..src.len());
 }
 
 /// `dst` towards `src` by `w` thirty-seconds.
@@ -547,8 +565,10 @@ pub(crate) unsafe fn put16(dst: *mut u16, src: &[u16]) {
         unsafe { zs_store(dst, src.as_ptr(), 16) };
         return;
     }
-    // SAFETY: as promised by the caller; the two never overlap.
-    unsafe { std::ptr::copy_nonoverlapping(src.as_ptr(), dst, 16) };
+    for (i, c) in src[..16].iter().enumerate() {
+        // SAFETY: as promised by the caller.
+        unsafe { put(dst.add(i), *c) };
+    }
 }
 
 // ------------------------------------------------------------------ resizing
@@ -729,7 +749,8 @@ mod tests {
             });
             same("store", || {
                 let mut out = a.clone();
-                store(&mut out[skip..], &b[skip..]);
+                // SAFETY: both are `n` pixels long from `skip` on.
+                unsafe { store(out[skip..].as_mut_ptr(), &b[skip..]) };
                 out
             });
             same("blend", || {
