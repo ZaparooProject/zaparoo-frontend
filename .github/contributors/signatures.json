@@ -86,7 +86,9 @@
       "comment_id": 7626979461,
       "created_at": "2026-12-11T16:20:05Z",
       "repoId": 1216829727,
-      "pullRequestNo": 697
+      "pullRequestNo": 697,
+      "cla_version": "1.1",
+      "cla_signed_at": "2026-12-11T16:20:05Z"
     },
     {
       "name": "ze-conehead",
@@ -94,7 +96,9 @@
       "comment_id": 8252146213,
       "created_at": "2026-12-31T11:03:00Z",
       "repoId": 1216829727,
-      "pullRequestNo": 750
+      "pullRequestNo": 750,
+      "cla_version": "1.1",
+      "cla_signed_at": "2026-12-31T11:03:00Z"
     }
   ]
 }
