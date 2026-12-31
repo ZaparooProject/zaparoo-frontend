@@ -521,6 +521,126 @@ fn list_artwork_requests_only_detail_neighbors_and_retires_old_focus() {
     assert_eq!(ctx.media.pending_keys(), vec![hub]);
 }
 
+/// Core's answer for one row of the image tests, as a fetch keeps it;
+/// `None` is a failed one.
+fn detail_answer(identity: &str, types: Option<&[&str]>) {
+    let generation = crate::games::begin_load(identity);
+    let detail = types.map(|types| zaparoo_app::media_list::Detail {
+        rows: Vec::new(),
+        image_types: types.iter().map(ToString::to_string).collect(),
+    });
+    crate::games::finish_load(generation, identity, detail);
+}
+
+#[test]
+fn a_stepped_image_type_carries_across_games_and_is_asked_for_ahead() {
+    use zaparoo_app::media_list::DETAIL_DEBOUNCE_MS;
+    use zaparoo_core::input_actions::actions;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<Shell>().set_active_screen(Screen::Games);
+    app.global::<Shell>().set_browse_list_layout(true);
+    // Paths of its own: the metadata cache is shared by the process.
+    let ids: Vec<String> = {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.settings.games_browse_layout = "list".into();
+        shared.persist.settings.list_left_right = "image".into();
+        let model = &mut shared.games;
+        model.rows = (0..12)
+            .map(|n| {
+                crate::games::GameRow::from(&zaparoo_core::media_types::BrowseEntry {
+                    name: format!("Game {n}"),
+                    path: format!("/stepped/{n}"),
+                    system_id: "NES".into(),
+                    entry_type: "media".into(),
+                    ..Default::default()
+                })
+            })
+            .collect();
+        model.grid.set_item_count(model.rows.len());
+        model.grid.set_current_index_immediate(4);
+        let ids = (0..12)
+            .filter_map(|n| model.rows.get(n))
+            .map(|row| row.identity(""))
+            .collect();
+        ids
+    };
+    detail_answer(&ids[4], Some(&["boxart", "titleshot", "screenshot"]));
+    detail_answer(&ids[5], Some(&["boxart", "map"]));
+    detail_answer(&ids[6], Some(&["boxart", "screenshot"]));
+    let view = app.global::<crate::GamesView>();
+    let press = |action: &str| crate::games::handle_action(&ctx, &app, action);
+    let chosen = || {
+        crate::router::lock(&ctx.shared)
+            .persist
+            .detail_image_type
+            .clone()
+    };
+    let asked = || {
+        ctx.media
+            .pending_keys()
+            .into_iter()
+            .map(|key| (key.path, key.image_type.unwrap_or_default()))
+            .collect::<Vec<_>>()
+    };
+    let key = |n: usize, kind: &str| (format!("/stepped/{n}"), kind.to_string());
+
+    crate::games::reproject(&ctx, &app);
+    assert!(view.get_detail_image_stepping());
+    press(actions::RIGHT);
+    press(actions::RIGHT);
+    assert_eq!(view.get_detail_image_index(), 2);
+    assert_eq!(chosen(), "screenshot");
+
+    // A game without one shows its cover and keeps the choice.
+    press(actions::DOWN);
+    assert_eq!(
+        (view.get_detail_image_index(), view.get_detail_image_count()),
+        (0, 2)
+    );
+    assert_eq!(chosen(), "screenshot");
+    advance(DETAIL_DEBOUNCE_MS);
+    assert_eq!(
+        asked(),
+        [key(5, ""), key(6, "screenshot"), key(4, "screenshot")],
+        "the neighbors' images are the ones a move will show"
+    );
+
+    // The next one with it shows it, wherever it sits in its own order.
+    press(actions::DOWN);
+    assert_eq!(view.get_detail_image_index(), 1);
+    advance(DETAIL_DEBOUNCE_MS);
+    assert_eq!(
+        asked(),
+        [key(6, "screenshot"), key(6, ""), key(5, "")],
+        "nothing is asked for a neighbor Core has not described"
+    );
+    detail_answer(&ids[7], Some(&["screenshot", "boxart"]));
+    crate::games::detail_landed(&ctx, &app, &ids[7], None);
+    assert!(asked().contains(&key(7, "screenshot")));
+
+    // A game Core has not described yet stays blank, and a failed answer
+    // brings its cover.
+    press(actions::DOWN);
+    let generation = crate::games::begin_load(&ids[8]);
+    press(actions::DOWN);
+    advance(DETAIL_DEBOUNCE_MS);
+    assert!(!asked().iter().any(|(path, _)| path == "/stepped/8"));
+    assert!(!view.get_detail_has_cover() && !view.get_detail_cover_absent());
+    crate::games::finish_load(generation, &ids[8], None);
+    crate::games::detail_landed(&ctx, &app, &ids[8], None);
+    assert!(asked().contains(&key(8, "")));
+
+    // Back on a cover, later games show theirs.
+    press(actions::UP);
+    assert_eq!(view.get_detail_image_index(), 1);
+    press(actions::LEFT);
+    assert_eq!(chosen(), "");
+    press(actions::UP);
+    assert_eq!(view.get_detail_image_index(), 0);
+}
+
 #[test]
 fn controller_report_seed_reaches_help_bar_before_event_loop() {
     use zaparoo_core::controller_report::{self, ControllerGlyphs};

@@ -27,6 +27,10 @@ pub struct PersistedState {
     pub active_screen: String,
     /// About scroll-range fraction (0..=1000); absent in older state files.
     pub about_scroll_milli: u32,
+    /// The image type the detailed list's pane was last stepped to, shown for
+    /// every game that has it. Empty for each game's own cover, and in older
+    /// state files. Before the sections, because TOML writes tables last.
+    pub detail_image_type: String,
     pub hub: HubState,
     pub systems: SystemsState,
     pub games: GamesState,
@@ -1235,6 +1239,18 @@ mod tests {
     use std::thread;
 
     #[test]
+    fn detail_image_type_defaults_for_old_state_and_round_trips() {
+        let old: PersistedState = toml::from_str("active_screen = 'games'").unwrap();
+        assert_eq!(old.detail_image_type, "");
+        let state = PersistedState {
+            detail_image_type: "screenshot".into(),
+            ..old
+        };
+        let decoded: PersistedState = toml::from_str(&toml::to_string(&state).unwrap()).unwrap();
+        assert_eq!(decoded, state);
+    }
+
+    #[test]
     fn about_scroll_defaults_for_old_state_and_round_trips() {
         let old: PersistedState = toml::from_str("active_screen = 'about'").unwrap();
         assert_eq!(old.about_scroll_milli, 0);
@@ -1322,6 +1338,7 @@ mod tests {
         "decks.selected_deck",
         // The setup page's own notes, only written on a host with folders
         // to give, whose storage keeps them.
+        "detail_image_type",
         "device_setup.box_art_games",
         "device_setup.covers",
         "device_setup.covers_owed",
@@ -1476,6 +1493,7 @@ mod tests {
     fn every_section() -> PersistedState {
         PersistedState {
             about_scroll_milli: 1234,
+            detail_image_type: "screenshot".into(),
             device_setup: DeviceSetupState {
                 playtime_was_on: true,
                 folder_scan_owed: true,
@@ -1877,6 +1895,7 @@ resolution = "1920x1080"
                 thread::spawn(move || {
                     for j in 0..20 {
                         let state = PersistedState {
+                            detail_image_type: "screenshot".into(),
                             about_scroll_milli: 0,
                             active_screen: format!("screen-{i}"),
                             hub: HubState {

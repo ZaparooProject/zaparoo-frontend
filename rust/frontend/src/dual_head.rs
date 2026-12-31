@@ -1064,7 +1064,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_detail_stand_in => set_detail_stand_in,
         get_detail_image_index => set_detail_image_index,
         get_detail_image_count => set_detail_image_count,
-        get_detail_image_kind => set_detail_image_kind,
+        get_detail_image_stepping => set_detail_image_stepping,
         get_detail_placeholder => set_detail_placeholder,
         get_detail_has_placeholder => set_detail_has_placeholder,
         get_detail_rows => set_detail_rows,

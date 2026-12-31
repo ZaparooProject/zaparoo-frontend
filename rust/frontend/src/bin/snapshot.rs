@@ -434,7 +434,10 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         let view = app.global::<GamesView>();
         view.set_detail_image_index(1);
         view.set_detail_image_count(4);
-        view.set_detail_image_kind("screenshot".into());
+        view.set_detail_image_stepping(true);
+        view.set_detail_cover(fixture_cover(3));
+        view.set_detail_has_cover(true);
+        view.set_detail_cover_absent(false);
     }
     if games_mode == GamesMode::Deck {
         app.global::<GamesView>().set_title("Couch co-op".into());
@@ -2032,7 +2035,7 @@ fn fixture_saver(app: &App, screen: &str) {
         ("Atari2600", "Atari 2600", "Block Breaker"),
     ];
     let systems: Vec<Face> = games.iter().map(|(id, ..)| logo(id)).collect();
-    let covers: Vec<Face> = (0..12).map(|i| Face::of(fixture_saver_cover(i))).collect();
+    let covers: Vec<Face> = (0..12).map(|i| Face::of(fixture_cover(i))).collect();
     let cards = covers
         .iter()
         .take(games.len())
@@ -2049,7 +2052,7 @@ fn fixture_saver(app: &App, screen: &str) {
         })
         .collect();
     let slide = Slide {
-        image: fixture_saver_cover(0),
+        image: fixture_cover(0),
         logo: systems[0].image.clone(),
         title: games[0].2.into(),
     };
@@ -2088,9 +2091,9 @@ fn fixture_saver(app: &App, screen: &str) {
     }
 }
 
-/// A generated cover for the screensaver fixtures: a two-tone gradient
+/// A generated cover: a two-tone gradient
 /// with a light band, a different pair of hues per index.
-fn fixture_saver_cover(index: u32) -> slint::Image {
+fn fixture_cover(index: u32) -> slint::Image {
     let (width, height) = (192_u32, 256_u32);
     let hue = |slot: u32| {
         let palette: [[u8; 3]; 6] = [
@@ -5401,12 +5404,28 @@ fn fixture_games(
                 value: "Atari Lynx".into(),
             },
             generated::DetailRow {
-                key: "region".into(),
-                value: "USA".into(),
+                key: "year".into(),
+                value: "1991".into(),
+            },
+            generated::DetailRow {
+                key: "genre".into(),
+                value: "Platformer".into(),
             },
             generated::DetailRow {
                 key: "players".into(),
                 value: "2".into(),
+            },
+            generated::DetailRow {
+                key: "developer".into(),
+                value: "Example Soft".into(),
+            },
+            generated::DetailRow {
+                key: "publisher".into(),
+                value: "Example Corp".into(),
+            },
+            generated::DetailRow {
+                key: "rating".into(),
+                value: "4.5".into(),
             },
         ])));
     }
