@@ -522,9 +522,10 @@ half-filled list.
   screen (`start_screen.rs`, rules in `zaparoo_app::start_screen`) is what
   every start opens on, whatever was saved (`StartScreen::opens_on`). It is
   seeded before the first frame and needs no curtain; the catalog and the Hub
-  load behind it. Settings, About and Credits still restore, so a language or
-  resolution change comes back to them, and the profile picker still comes
-  first. On a fresh start its prompt is held back until a connected reader has
+  load behind it. Settings, About and Credits still restore on a relaunch, so a
+  language or resolution change comes back to them. A desktop keeps its state
+  between sessions, so there only the frontend's own restart
+  (`ZAPAROO_RESTARTED`) counts as one. The profile picker still comes first. On a fresh start its prompt is held back until a connected reader has
   stayed empty for 1.5 seconds, or for 15 seconds at most: a token resting on a
   reader (`token` in Core's `readers`) is about to launch. Only a reader with a
   `path` counts as empty, since Core always lists the external drive reader, and

@@ -236,9 +236,13 @@ fn landed(ctx: &Ctx, app: &App, ticket: u64, fetched: Fetched) {
             match fetched.kiosk {
                 Some(KioskRead::State(state)) => {
                     shared.kiosk = state;
+                    crate::kiosk::mark_known();
                     true
                 }
-                Some(KioskRead::Unsupported) => true,
+                Some(KioskRead::Unsupported) => {
+                    crate::kiosk::mark_known();
+                    true
+                }
                 Some(KioskRead::Failed) | None => false,
             }
         } else {

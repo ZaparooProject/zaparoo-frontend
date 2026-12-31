@@ -100,6 +100,11 @@ pub(crate) fn is_known() -> bool {
     KNOWN.get()
 }
 
+/// Core answered another reader of the lock, or has none to report.
+pub(crate) fn mark_known() {
+    KNOWN.set(true);
+}
+
 /// Whether the lock leaves `area` open.
 pub(crate) fn allows(ctx: &Ctx, area: Area) -> bool {
     rules::allows(now(&lock(&ctx.shared)), area)

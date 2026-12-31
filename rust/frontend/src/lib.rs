@@ -296,13 +296,21 @@ pub(crate) fn request_main_reload() {
     let _ = slint::quit_event_loop();
 }
 
+/// Set for the process a restart hands over to, so it can tell itself from
+/// one the user started.
+#[cfg(not(feature = "hosted"))]
+const RESTARTED_ENV: &str = "ZAPAROO_RESTARTED";
+
 #[cfg(not(feature = "hosted"))]
 fn restart_current_process() -> Result<(), slint::PlatformError> {
     use std::os::unix::process::CommandExt as _;
     let exe = std::env::current_exe()
         .map_err(|e| slint::PlatformError::Other(format!("current executable: {e}")))?;
     let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
-    let error = std::process::Command::new(exe).args(args).exec();
+    let error = std::process::Command::new(exe)
+        .args(args)
+        .env(RESTARTED_ENV, "1")
+        .exec();
     Err(slint::PlatformError::Other(format!(
         "restart frontend: {error}"
     )))
@@ -833,10 +841,26 @@ fn run_application(
     let mut persisted = persist::load();
     merge_config_settings(&mut persisted, &config);
     let screensaver_migrated = migrate_screensaver(&mut persisted.settings);
+    // A power-on on MiSTer, every process start on desktop, the host's
+    // say-so when hosted.
+    #[cfg(feature = "mister")]
+    let fresh_start = !has_saved_state;
+    #[cfg(all(not(feature = "mister"), not(feature = "hosted")))]
+    let fresh_start = true;
+    #[cfg(feature = "hosted")]
+    let fresh_start = options.fresh_start;
+    // A desktop's saved state outlives the session, so only the frontend's own
+    // restart goes back to the Settings it was asked for in.
+    #[cfg(all(not(feature = "mister"), not(feature = "hosted")))]
+    let relaunched = std::env::var_os(RESTARTED_ENV).is_some();
+    #[cfg(any(feature = "mister", feature = "hosted"))]
+    let relaunched = !fresh_start;
     // A start screen set in place of the Hub is what every start opens on,
     // from the first frame and without a curtain.
     let start = zaparoo_app::start_screen::StartScreen::parse(&persisted.settings.start_screen);
-    persisted.active_screen = start.opens_on(&persisted.active_screen).to_string();
+    persisted.active_screen = start
+        .opens_on(&persisted.active_screen, relaunched)
+        .to_string();
     let restore_pending = restores_screen(&persisted.active_screen);
     // The cold-launch curtain covers every Core-dependent restore until
     // the restored screen is complete, so nothing is shown in between.
@@ -844,15 +868,8 @@ fn run_application(
     // first frame. A first start has nothing to restore, so its Hub paints
     // optimistically and fills in when Core answers.
     let boot_curtain = boot_curtain_for(&persisted.active_screen, has_saved_state);
-    // "Who is playing?" on a fresh start: a power-on on MiSTer, every
-    // process start on desktop, the host's say-so when hosted. The
-    // curtain holds until Core has said who there is.
-    #[cfg(feature = "mister")]
-    let fresh_start = !has_saved_state;
-    #[cfg(all(not(feature = "mister"), not(feature = "hosted")))]
-    let fresh_start = true;
-    #[cfg(feature = "hosted")]
-    let fresh_start = options.fresh_start;
+    // "Who is playing?" on a fresh start. The curtain holds until Core has
+    // said who there is.
     let picker_owed = zaparoo_app::profile_picker::may_show(
         persisted.settings.choose_profile_at_startup,
         fresh_start,

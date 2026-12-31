@@ -65,12 +65,13 @@ impl StartScreen {
     }
 
     /// The screen a start opens on, given the one that was saved. Settings
-    /// and the screens it opens still come back: a language or resolution
-    /// change restarts the frontend from them.
-    pub fn opens_on(self, saved: &str) -> &str {
+    /// and the screens it opens still come back when the frontend was
+    /// `relaunched`: a language or resolution change restarts it from them.
+    pub fn opens_on(self, saved: &str, relaunched: bool) -> &str {
         match (self, saved) {
             (Self::Hub, "start") => "hub",
-            (Self::Hub, _) | (_, "settings" | "about" | "credits") => saved,
+            (Self::Hub, _) => saved,
+            (_, "settings" | "about" | "credits") if relaunched => saved,
             _ => "start",
         }
     }
@@ -185,14 +186,25 @@ mod tests {
 
     #[test]
     fn a_start_opens_on_the_start_screen_or_back_in_settings() {
-        assert_eq!(StartScreen::Hub.opens_on("games"), "games");
-        assert_eq!(StartScreen::Hub.opens_on("start"), "hub");
+        for relaunched in [false, true] {
+            assert_eq!(StartScreen::Hub.opens_on("games", relaunched), "games");
+            assert_eq!(
+                StartScreen::Hub.opens_on("settings", relaunched),
+                "settings"
+            );
+            assert_eq!(StartScreen::Hub.opens_on("start", relaunched), "hub");
+        }
         for setting in [StartScreen::InsertCard, StartScreen::Blank] {
             for saved in ["", "hub", "games", "start"] {
-                assert_eq!(setting.opens_on(saved), "start");
+                assert_eq!(setting.opens_on(saved, true), "start");
             }
             for saved in ["settings", "about", "credits"] {
-                assert_eq!(setting.opens_on(saved), saved);
+                assert_eq!(setting.opens_on(saved, true), saved);
+                assert_eq!(
+                    setting.opens_on(saved, false),
+                    "start",
+                    "a start the user made opens on the start screen"
+                );
             }
         }
     }

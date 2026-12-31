@@ -212,6 +212,10 @@ pub(crate) fn enter(ctx: &Ctx, app: &App) {
     if !is_active(app) {
         release(app);
     }
+    // Blank has no screensaver, one already running included.
+    if app.global::<StartView>().get_mode() == StartScreenMode::Blank {
+        crate::screensaver::disarm(app);
+    }
     remember(ctx);
     crate::router::transition_to_screen(app, Screen::Start, -1);
 }
@@ -250,8 +254,7 @@ pub(crate) fn go_start(ctx: &Ctx, app: &App) {
 }
 
 pub(crate) fn handle_action(ctx: &Ctx, app: &App, action: &str) {
-    let menu = matches!(action, actions::PAGE_MENU | actions::CONTEXT_MENU);
-    press(ctx, app, menu);
+    press(ctx, app, action == actions::PAGE_MENU);
 }
 
 fn press(ctx: &Ctx, app: &App, menu: bool) {

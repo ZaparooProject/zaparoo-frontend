@@ -26,7 +26,7 @@ fn started(
         let mut shared = crate::router::lock(&ctx.shared);
         shared.persist.settings.start_screen = setting.token().into();
         let saved = shared.persist.active_screen.clone();
-        shared.persist.active_screen = setting.opens_on(&saved).into();
+        shared.persist.active_screen = setting.opens_on(&saved, !fresh).into();
         // A frontend that has been set up has nothing to say at startup.
         shared.notice_ack = true;
         shared.version_warning_shown = true;
@@ -225,14 +225,21 @@ fn a_lock_leaves_only_the_start_screen_until_an_unlock() {
     assert_eq!(shell.get_active_screen(), Screen::Hub);
 
     // The Hub itself is open under a lock with no start screen; not here.
+    // Blank stays black: a screensaver over the Hub ends with it.
+    crate::screensaver::arm(&ctx, &app);
+    assert!(shell.get_saver_armed());
     crate::kiosk::store(&ctx, &app, kiosk_locked(true));
     settle(&window);
     assert_eq!(shell.get_active_screen(), Screen::Start);
-    for action in ["accept", "cancel", "up", "left"] {
+    assert!(!shell.get_saver_armed());
+    for action in ["accept", "cancel", "up", "left", "context_menu"] {
         crate::router::handle_action(&ctx, &app, action);
         settle(&window);
         assert_eq!(shell.get_active_screen(), Screen::Start, "{action}");
     }
+    assert_eq!(crate::pin::unlocks_asked(), 0);
+    crate::router::handle_action(&ctx, &app, "page_menu");
+    assert_eq!(crate::pin::unlocks_asked(), 1, "only Menu asks to unlock");
     crate::router::go_home(&ctx, &app);
     assert_eq!(shell.get_active_screen(), Screen::Start);
 
@@ -295,6 +302,9 @@ fn the_profile_picker_hands_over_to_the_start_screen() {
     crate::router::handle_action(&ctx, &app, "cancel");
     assert_eq!(shell.get_active_screen(), Screen::Start);
     assert!(prompt_shown(&app));
+    // The picker's own answer about the lock is enough to act on.
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
 }
 
 #[test]
