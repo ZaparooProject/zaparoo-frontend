@@ -11,6 +11,7 @@
 // the user supplied is what shows.
 
 mod prepare;
+pub(crate) use prepare::screen_pixels;
 
 use crate::router::Ctx;
 use crate::{App, Screen, Shell};

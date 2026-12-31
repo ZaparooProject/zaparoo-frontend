@@ -54,6 +54,10 @@ pub struct Config {
     /// named by id, served as-is — no tint pipeline — via the `custom-image`
     /// image provider. Configured via `[custom] dir` in `frontend.toml`.
     pub custom_dir: Option<String>,
+    /// The user's own image for the insert card start screen, in place of its
+    /// icon and text. Configured via `[custom] insert_card_image`; there is no
+    /// row for it in Settings.
+    pub insert_card_image: Option<String>,
     /// User-supplied system display-name overrides, keyed by system id.
     /// Parsed from the `[custom.system_names]` table in `frontend.toml`. Takes
     /// priority over the bundled `Names_MiSTer` localized data and the Core
@@ -203,6 +207,7 @@ pub struct SettingsConfig {
     pub reduce_motion: Option<bool>,
     pub menu_sounds: Option<String>,
     pub choose_profile_at_startup: Option<bool>,
+    pub start_screen: Option<String>,
     pub show_menu_row: Option<bool>,
     pub show_help_bar: Option<bool>,
     pub background_image: Option<String>,
@@ -283,6 +288,7 @@ pub struct SettingsMirror<'a> {
     pub reduce_motion: bool,
     pub menu_sounds: &'a str,
     pub choose_profile_at_startup: bool,
+    pub start_screen: &'a str,
     pub show_menu_row: bool,
     pub show_help_bar: bool,
     pub background_image: &'a str,
@@ -350,6 +356,7 @@ impl Default for Config {
             settings: SettingsConfig::default(),
             notice: NoticeConfig::default(),
             custom_dir: None,
+            insert_card_image: None,
             system_names: HashMap::new(),
             sounds: HashMap::new(),
             artwork: HashMap::new(),
@@ -490,6 +497,7 @@ struct RawSettings {
     reduce_motion: Option<bool>,
     menu_sounds: Option<String>,
     choose_profile_at_startup: Option<bool>,
+    start_screen: Option<String>,
     show_menu_row: Option<bool>,
     show_help_bar: Option<bool>,
     background_image: Option<String>,
@@ -548,6 +556,7 @@ struct RawNotice {
 #[derive(Deserialize, Default)]
 struct RawCustom {
     dir: Option<String>,
+    insert_card_image: Option<String>,
     #[serde(default)]
     system_names: HashMap<String, String>,
     #[serde(default)]
@@ -648,6 +657,7 @@ pub fn load_config(path: &Path) -> Config {
         .dir
         .map(|value| value.trim().to_string())
         .filter(|s| !s.is_empty());
+    cfg.insert_card_image = trim_opt(raw.custom.insert_card_image).filter(|path| !path.is_empty());
     // A stray `"" = "x"` line must not shadow a real system or render blank.
     cfg.system_names = trimmed(raw.custom.system_names);
     cfg.sounds = trimmed(raw.custom.sounds);
@@ -698,6 +708,7 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         reduce_motion: raw.reduce_motion,
         menu_sounds: trim_opt(raw.menu_sounds),
         choose_profile_at_startup: raw.choose_profile_at_startup,
+        start_screen: trim_opt(raw.start_screen),
         show_menu_row: raw.show_menu_row,
         show_help_bar: raw.show_help_bar,
         background_image: trim_opt(raw.background_image),
@@ -1029,6 +1040,7 @@ pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(
     set_bool(settings, "show_help_bar", mirror.show_help_bar);
     set_background_settings(settings, &mirror);
     set_header_logo_settings(settings, &mirror);
+    set_str(settings, "start_screen", mirror.start_screen.trim());
     set_screensaver_settings(settings, &mirror);
     set_str(settings, "media_image_type", mirror.media_image_type.trim());
     settings.remove("favorites_grouped");
@@ -1361,6 +1373,7 @@ mod tests {
             reduce_motion: false,
             menu_sounds: "quiet",
             choose_profile_at_startup: false,
+            start_screen: "hub",
             show_menu_row: true,
             show_help_bar: true,
             background_image: "",
@@ -1502,6 +1515,17 @@ mod tests {
         let f = write_tmp("[custom]\ndir = \"   \"\n");
         let cfg = load_config(f.path());
         assert!(cfg.custom_dir.is_none());
+    }
+
+    #[test]
+    fn insert_card_image_is_read_and_a_blank_one_is_none() {
+        let f = write_tmp("[custom]\ninsert_card_image = \" /mnt/art/insert.png \"\n");
+        assert_eq!(
+            load_config(f.path()).insert_card_image.as_deref(),
+            Some("/mnt/art/insert.png")
+        );
+        let f = write_tmp("[custom]\ninsert_card_image = \"  \"\n");
+        assert!(load_config(f.path()).insert_card_image.is_none());
     }
 
     #[test]
@@ -2035,6 +2059,7 @@ mod tests {
             reduce_motion: true,
             menu_sounds: "quiet",
             choose_profile_at_startup: false,
+            start_screen: "hub",
             show_menu_row: false,
             show_help_bar: false,
             background_image: "/media/fat/Wallpapers/a.jpg",
@@ -2168,6 +2193,7 @@ mod tests {
                 reduce_motion: false,
                 menu_sounds: "quiet",
                 choose_profile_at_startup: false,
+                start_screen: "hub",
                 show_menu_row: true,
                 show_help_bar: true,
                 background_image: "",
@@ -2252,6 +2278,7 @@ mod tests {
             reduce_motion: false,
             menu_sounds: "quiet",
             choose_profile_at_startup: false,
+            start_screen: "hub",
             show_menu_row: true,
             show_help_bar: true,
             background_image: "",

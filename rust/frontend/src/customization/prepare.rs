@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use zaparoo_app::customization as rules;
 
-pub(super) struct Pixels {
+pub(crate) struct Pixels {
     pub rgba: Vec<u8>,
     pub width: u32,
     pub height: u32,
@@ -28,6 +28,26 @@ impl Pixels {
 }
 
 pub(super) fn decode(path: &Path, edge: u32) -> Option<Pixels> {
+    read(path, edge.clamp(1, rules::ART_OUTPUT_EDGE), Canvas::Square)
+}
+
+/// An image shown over a whole screen, so past the artwork size cap: its
+/// longest side is at most `edge`, the screen's own. The file and decode
+/// budgets still hold.
+pub(crate) fn screen_pixels(path: &Path, edge: u32) -> Option<Pixels> {
+    read(path, edge.clamp(1, rules::ART_SOURCE_EDGE), Canvas::Tight)
+}
+
+/// What a vector image is drawn on.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Canvas {
+    /// A square with the image centered in it.
+    Square,
+    /// The image's own shape.
+    Tight,
+}
+
+fn read(path: &Path, edge: u32, canvas: Canvas) -> Option<Pixels> {
     let svg = path
         .extension()
         .and_then(|e| e.to_str())
@@ -47,9 +67,8 @@ pub(super) fn decode(path: &Path, edge: u32) -> Option<Pixels> {
     if bytes.len() as u64 > limit {
         return None;
     }
-    let edge = edge.clamp(1, rules::ART_OUTPUT_EDGE);
     if svg {
-        return decode_svg(&bytes, edge);
+        return decode_svg(&bytes, edge, canvas);
     }
     let mut reader = image::ImageReader::new(Cursor::new(bytes))
         .with_guessed_format()
@@ -75,7 +94,7 @@ pub(super) fn decode(path: &Path, edge: u32) -> Option<Pixels> {
     })
 }
 
-fn decode_svg(bytes: &[u8], edge: u32) -> Option<Pixels> {
+fn decode_svg(bytes: &[u8], edge: u32, canvas: Canvas) -> Option<Pixels> {
     let svg = std::str::from_utf8(bytes).ok()?;
     // Referenced images can bypass the bitmap decoder's limits or read another
     // filesystem path. Reject the document instead of silently changing it.
@@ -99,11 +118,18 @@ fn decode_svg(bytes: &[u8], edge: u32) -> Option<Pixels> {
     if external.load(Ordering::Relaxed) || !tree.filters().is_empty() {
         return None;
     }
-    let mut pixmap = resvg::tiny_skia::Pixmap::new(edge, edge)?;
     let size = tree.size();
     let scale = (edge as f32 / size.width()).min(edge as f32 / size.height());
-    let dx = (edge as f32 - size.width() * scale) / 2.0;
-    let dy = (edge as f32 - size.height() * scale) / 2.0;
+    let (width, height) = match canvas {
+        Canvas::Square => (edge, edge),
+        Canvas::Tight => {
+            let side = |length: f32| ((length * scale).round() as u32).clamp(1, edge);
+            (side(size.width()), side(size.height()))
+        }
+    };
+    let mut pixmap = resvg::tiny_skia::Pixmap::new(width, height)?;
+    let dx = (width as f32 - size.width() * scale) / 2.0;
+    let dy = (height as f32 - size.height() * scale) / 2.0;
     resvg::render(
         &tree,
         resvg::tiny_skia::Transform::from_scale(scale, scale).post_translate(dx, dy),
@@ -111,8 +137,8 @@ fn decode_svg(bytes: &[u8], edge: u32) -> Option<Pixels> {
     );
     Some(Pixels {
         rgba: pixmap.take(),
-        width: edge,
-        height: edge,
+        width,
+        height,
         premultiplied: true,
     })
 }
@@ -134,6 +160,25 @@ mod tests {
         assert_eq!(&pixels.rgba[..4], &[19, 47, 91, 255]);
         let original = image::image_dimensions(&path).expect("original file");
         assert_eq!(original, (2048, 1024));
+    }
+
+    #[test]
+    fn a_screen_image_fills_the_screens_edge_in_its_own_shape() {
+        let scratch = super::super::tests::Scratch::new("screen");
+        let path = scratch.0.join("insert.svg");
+        std::fs::write(
+            &path,
+            r##"<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="#fff"/></svg>"##,
+        )
+        .expect("written");
+        let wide = screen_pixels(&path, 1920).expect("shown");
+        assert_eq!((wide.width, wide.height), (1920, 1080));
+        // Artwork keeps its cap and its square.
+        let art = decode(&path, 1920).expect("shown");
+        assert_eq!(
+            (art.width, art.height),
+            (rules::ART_OUTPUT_EDGE, rules::ART_OUTPUT_EDGE)
+        );
     }
 
     #[test]

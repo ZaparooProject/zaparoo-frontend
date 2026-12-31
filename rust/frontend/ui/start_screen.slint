@@ -1,0 +1,96 @@
+// Zaparoo Frontend
+// Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+//
+// The start screen (Settings > Appearance > Start screen) in place of the
+// Hub: a prompt for a card, or nothing at all on solid black. Pure view.
+// The driver is `src/start_screen.rs` and the rules are
+// `zaparoo_app::start_screen`. The black itself is painted by `app.slint`,
+// under the CRT safe area too.
+
+import { Theme, Sizing } from "theme.slint";
+import { GlyphSource, Status } from "chrome.slint";
+import { StartScreenMode, StatusKind } from "state_types.slint";
+
+export global StartView {
+    in-out property <StartScreenMode> mode: StartScreenMode.hub;
+    // The prompt may show: a start holds it back while a card that is
+    // already on the reader may still launch.
+    in-out property <bool> prompt-shown: true;
+    // The user's own image, shown whole in place of the icon and the text.
+    // While it is being read neither shows, so one never flashes before
+    // the other.
+    in-out property <bool> image-pending: false;
+    in-out property <bool> has-image: false;
+    in-out property <image> image;
+    // Black is always black, so what shows on it cannot take the theme's ink.
+    out property <color> ink: self.mode == StartScreenMode.blank ? #f7f7f5 : Theme.text-primary;
+
+    // What is worth breaking the quiet for: a token that did not start, or
+    // no way to reach Core once the prompt is up.
+    public pure function has-problem() -> bool {
+        if (Status.link-trouble) {
+            return Status.is-error && self.prompt-shown;
+        }
+        return Status.kind == StatusKind.scan-media-not-found || Status.kind == StatusKind.scan-invalid-script
+            || Status.kind == StatusKind.scan-blocked || Status.kind == StatusKind.scan-profile-required
+            || Status.kind == StatusKind.scan-playtime-limit || Status.kind == StatusKind.scan-busy
+            || Status.kind == StatusKind.scan-blank || Status.kind == StatusKind.scan-failed
+            || Status.kind == StatusKind.profile-data-failed;
+    }
+}
+
+export global StartInput {
+    callback pressed();
+}
+
+// One centered line that starts on a whole pixel.
+component CenteredLine inherits Text {
+    in property <length> area;
+    x: Sizing.snap((root.area - self.width) / 2);
+    width: Sizing.even(Math.min(Math.ceil(self.preferred-width / 2px) * 2px, root.area - 2 * Sizing.pct-w(5)));
+    height: self.preferred-height;
+    horizontal-alignment: center;
+    overflow: elide;
+    color: StartView.ink;
+}
+
+export component StartScreen inherits Rectangle {
+    property <bool> asks: StartView.mode == StartScreenMode.insert-card && StartView.prompt-shown && !StartView.image-pending;
+    property <length> glyph: GlyphSource.side(Sizing.pct-h(26));
+    property <length> gap: Sizing.snap(Sizing.pct-h(5));
+    property <length> stack-y: Sizing.snap((root.height - root.glyph - root.gap - prompt.height) / 2);
+
+    if root.asks && StartView.has-image: Image {
+        width: parent.width;
+        height: parent.height;
+        source: StartView.image;
+        image-fit: contain;
+    }
+    if root.asks && !StartView.has-image: Image {
+        x: Sizing.snap((parent.width - self.width) / 2);
+        y: root.stack-y;
+        width: root.glyph;
+        height: self.width;
+        source: GlyphSource.glyph("icons/Card", Math.max(1px, self.width), StartView.ink);
+    }
+    prompt := CenteredLine {
+        visible: root.asks && !StartView.has-image;
+        area: root.width;
+        y: root.stack-y + root.glyph + root.gap;
+        text: @tr("Insert game card");
+        font-size: Sizing.font-size(5);
+        font-weight: FontWeight.semi-bold;
+    }
+
+    if StartView.has-problem(): CenteredLine {
+        area: root.width;
+        y: Sizing.snap(parent.height - self.height - Sizing.pct-h(6));
+        text: Status.label();
+        font-size: Sizing.font-body;
+    }
+
+    TouchArea {
+        clicked => { StartInput.pressed(); }
+    }
+}

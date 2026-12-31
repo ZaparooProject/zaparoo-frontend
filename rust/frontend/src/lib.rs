@@ -125,6 +125,7 @@ mod similar;
 mod sizing;
 mod sounds;
 mod stand_in;
+mod start_screen;
 mod state_types;
 mod status;
 mod steam;
@@ -296,13 +297,21 @@ pub(crate) fn request_main_reload() {
     let _ = slint::quit_event_loop();
 }
 
+/// Set for the process a restart hands over to, so it can tell itself from
+/// one the user started.
+#[cfg(not(feature = "hosted"))]
+const RESTARTED_ENV: &str = "ZAPAROO_RESTARTED";
+
 #[cfg(not(feature = "hosted"))]
 fn restart_current_process() -> Result<(), slint::PlatformError> {
     use std::os::unix::process::CommandExt as _;
     let exe = std::env::current_exe()
         .map_err(|e| slint::PlatformError::Other(format!("current executable: {e}")))?;
     let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
-    let error = std::process::Command::new(exe).args(args).exec();
+    let error = std::process::Command::new(exe)
+        .args(args)
+        .env(RESTARTED_ENV, "1")
+        .exec();
     Err(slint::PlatformError::Other(format!(
         "restart frontend: {error}"
     )))
@@ -482,6 +491,9 @@ fn merge_config_settings(
     }
     if let Some(v) = &c.hub_tile_size {
         s.hub_tile_size.clone_from(v);
+    }
+    if let Some(v) = &c.start_screen {
+        s.start_screen.clone_from(v);
     }
     if let Some(v) = &c.region {
         s.region.clone_from(v);
@@ -831,6 +843,26 @@ fn run_application(
     let mut persisted = persist::load();
     merge_config_settings(&mut persisted, &config);
     let screensaver_migrated = migrate_screensaver(&mut persisted.settings);
+    // A power-on on MiSTer, every process start on desktop, the host's
+    // say-so when hosted.
+    #[cfg(feature = "mister")]
+    let fresh_start = !has_saved_state;
+    #[cfg(all(not(feature = "mister"), not(feature = "hosted")))]
+    let fresh_start = true;
+    #[cfg(feature = "hosted")]
+    let fresh_start = options.fresh_start;
+    // A desktop's saved state outlives the session, so only the frontend's own
+    // restart goes back to the Settings it was asked for in.
+    #[cfg(all(not(feature = "mister"), not(feature = "hosted")))]
+    let relaunched = std::env::var_os(RESTARTED_ENV).is_some();
+    #[cfg(any(feature = "mister", feature = "hosted"))]
+    let relaunched = !fresh_start;
+    // A start screen set in place of the Hub is what every start opens on,
+    // from the first frame and without a curtain.
+    let start = zaparoo_app::start_screen::StartScreen::parse(&persisted.settings.start_screen);
+    persisted.active_screen = start
+        .opens_on(&persisted.active_screen, relaunched)
+        .to_string();
     let restore_pending = restores_screen(&persisted.active_screen);
     // The cold-launch curtain covers every Core-dependent restore until
     // the restored screen is complete, so nothing is shown in between.
@@ -843,20 +875,19 @@ fn run_application(
         &persisted.active_screen,
         has_saved_state || !persisted.hub.deck_filter.is_empty(),
     );
-    // "Who is playing?" on a fresh start: a power-on on MiSTer, every
-    // process start on desktop, the host's say-so when hosted. The
-    // curtain holds until Core has said who there is.
-    #[cfg(feature = "mister")]
-    let fresh_start = !has_saved_state;
-    #[cfg(all(not(feature = "mister"), not(feature = "hosted")))]
-    let fresh_start = true;
-    #[cfg(feature = "hosted")]
-    let fresh_start = options.fresh_start;
+    // "Who is playing?" on a fresh start. The curtain holds until Core has
+    // said who there is.
     let picker_owed = zaparoo_app::profile_picker::may_show(
         persisted.settings.choose_profile_at_startup,
         fresh_start,
     );
-    let boot_curtain = boot_curtain || picker_owed;
+    // Main's saved lock, for the first frame: Core has yet to answer.
+    #[cfg(feature = "mister")]
+    let main_locked = kiosk::saved_by_main();
+    #[cfg(not(feature = "mister"))]
+    let main_locked = false;
+    // Settings, About and Credits wait for Core's word on the lock too.
+    let boot_curtain = boot_curtain || picker_owed || (main_locked && restore_pending);
 
     #[cfg(not(feature = "hosted"))]
     let args: Vec<String> = std::env::args().collect();
@@ -1034,6 +1065,7 @@ fn run_application(
     );
 
     seed_startup_state(&app, &persisted, boot_curtain);
+    start_screen::seed(&app, start, fresh_start);
 
     let media = media_cache::MediaCache::new();
     media.set_preferred_image_type(&persisted.settings.media_image_type);
@@ -1104,6 +1136,10 @@ fn run_application(
             platform_paths::config_file_path(),
         ))),
     });
+    #[cfg(feature = "mister")]
+    if main_locked {
+        kiosk::seed_locked(&ctx, &app);
+    }
     if screensaver_migrated {
         settings::save(&ctx, &app);
     }
@@ -1242,6 +1278,7 @@ fn run_application(
     hub_items::bind(&ctx, &app);
     game_picker::bind(&ctx, &app);
     profile_picker::bind(&ctx, &app);
+    start_screen::bind(&ctx, &app, config.insert_card_image.as_deref());
     music::bind(&ctx, &app);
     settings::bind_input(&ctx, &app);
     media_setup::bind_input(&ctx, &app);
@@ -1595,6 +1632,7 @@ fn set_dormant(ctx: &Ctx, app: &App, dormant: bool) {
         app.global::<Motion>().set_enabled(false);
         // After the launch that led here the last covers have landed.
         hub_covers::record_browse_page(ctx);
+        start_screen::stood_aside(ctx);
         if ctx.is_mister {
             ctx.media.clear_decoded();
         }
@@ -1620,6 +1658,7 @@ fn set_dormant(ctx: &Ctx, app: &App, dormant: bool) {
             hub::rebuild(ctx, app);
         }
         system_logos::refresh(ctx, app);
+        start_screen::came_back(ctx, app);
         // A Core event that is still open shows now; its updates kept
         // arriving while the frontend was dormant.
         core_ui::present(ctx, app);
@@ -2601,7 +2640,7 @@ fn restores_screen(active_screen: &str) -> bool {
 /// Whether a start with this saved screen opens behind the curtain.
 fn boot_curtain_for(active_screen: &str, has_saved_state: bool) -> bool {
     match active_screen {
-        "settings" | "about" | "credits" => false,
+        "settings" | "about" | "credits" | "start" => false,
         "systems" | "favorite-systems" | "games" | "favorites" | "recents" | "decks" | "deck"
         | "top-played" | "top-played-systems" | "list-groups" | "top-played-groups"
         | "recommended" | "search" | "search-results" | "rename" | "file-browser" | "hub-items"
@@ -2677,8 +2716,13 @@ fn fetch_settings(ctx: &Arc<Ctx>, app: &App) {
 /// curtain covers the whole of it: each target fills under the curtain
 /// and its commit lifts it, so no parent or half-filled screen shows.
 pub(crate) fn restore_screens(ctx: &Ctx, app: &App) {
-    // Filtered by a deck, the saved screen waits to know what is in it.
-    if router::restoring(app) && deck_filter::hold_restore(ctx) {
+    // Main's saved lock closes the target, and Core has yet to say whether
+    // the device is locked: its answer runs this again.
+    let target = lock(&ctx.shared).persist.active_screen.clone();
+    // Filtered by a deck, it also waits to know what is in the deck.
+    if kiosk::hold_restore(ctx, &target)
+        || (router::restoring(app) && deck_filter::hold_restore(ctx))
+    {
         router::arm_restore_timeout(ctx, app);
         return;
     }
@@ -2886,8 +2930,9 @@ mod tests {
             restores_screen("settings") && restores_screen("about") && restores_screen("credits")
         );
         assert!(!restores_screen("hub") && !restores_screen("screen-from-the-future"));
-        // Settings and About paint final without Core.
-        for screen in ["settings", "about", "credits"] {
+        // Settings, About and the start screen paint final without Core.
+        assert!(!restores_screen("start"));
+        for screen in ["settings", "about", "credits", "start"] {
             assert!(!boot_curtain_for(screen, true), "{screen}");
         }
         // A Hub relaunch waits for Core; a first start paints optimistically.
@@ -3106,6 +3151,7 @@ mod tests {
             detail_pane_side: "left".to_string(),
             detail_pane_side_portrait: "right".to_string(),
             hub_tile_size: "small".to_string(),
+            start_screen: "insert-card".to_string(),
             swap_confirm_cancel: true,
             swap_options_view: true,
             region: "jp".to_string(),

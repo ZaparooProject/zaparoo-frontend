@@ -228,22 +228,29 @@ fn landed(ctx: &Ctx, app: &App, ticket: u64, fetched: Fetched) {
     if let (true, Ok(active)) = (seed_active, fetched.active) {
         crate::router::store_active_profile(ctx, app, active);
     }
+    // A `kiosk.state` since the fetch began is newer than its reply.
+    let current = {
+        let shared = lock(&ctx.shared);
+        shared.kiosk_seq == shared.profile_picker.kiosk_seq
+    };
+    let answer = match fetched.kiosk {
+        Some(KioskRead::State(state)) => Some(state),
+        Some(KioskRead::Unsupported) => Some(KioskState::default()),
+        Some(KioskRead::Failed) | None => None,
+    };
+    let known = !current || answer.is_some();
+    if let (true, Some(state)) = (current, answer) {
+        if crate::kiosk::seeded() {
+            // Core's first word on the lock: it replaces Main's everywhere.
+            crate::kiosk::store(ctx, app, state);
+        } else {
+            lock(&ctx.shared).kiosk = state;
+            crate::kiosk::mark_known();
+        }
+    }
     let shows = {
         let mut shared = lock(&ctx.shared);
         let shared = &mut *shared;
-        // A `kiosk.state` since the fetch began is newer than its reply.
-        let known = if shared.kiosk_seq == shared.profile_picker.kiosk_seq {
-            match fetched.kiosk {
-                Some(KioskRead::State(state)) => {
-                    shared.kiosk = state;
-                    true
-                }
-                Some(KioskRead::Unsupported) => true,
-                Some(KioskRead::Failed) | None => false,
-            }
-        } else {
-            true
-        };
         let profiles = fetched.profiles.unwrap_or_default();
         if shared.core.profiles.is_none() {
             shared.core.profiles = Some(profiles.clone());
@@ -378,13 +385,13 @@ fn allowed(shared: &Shared) -> bool {
 /// there is one, otherwise the Hub. A restore that cannot route, or has
 /// nothing left to restore, lands on the Hub.
 fn carry_on(ctx: &Ctx, app: &App) {
-    let restore = {
+    let start = {
         let mut shared = lock(&ctx.shared);
         let model = &mut shared.profile_picker;
         model.busy = false;
-        std::mem::take(&mut model.start) == Start::ThenRestore
+        std::mem::take(&mut model.start)
     };
-    if restore {
+    if start == Start::ThenRestore {
         crate::restore_target(ctx, app);
     }
     let shell = app.global::<crate::Shell>();
@@ -392,7 +399,11 @@ fn carry_on(ctx: &Ctx, app: &App) {
         return;
     }
     if is_active(app) || shell.get_boot_curtain() {
-        crate::router::return_to_hub(ctx, app);
+        if start != Start::FromHub && crate::start_screen::replaces_hub(ctx) {
+            crate::start_screen::enter(ctx, app);
+        } else {
+            crate::router::return_to_hub(ctx, app);
+        }
     }
 }
 

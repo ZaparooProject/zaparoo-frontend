@@ -299,6 +299,8 @@ thread_local! {
     static STATE: RefCell<Option<State>> = const { RefCell::new(None) };
     static REST: slint::Timer = slint::Timer::default();
     static FADE: slint::Timer = slint::Timer::default();
+    /// The start screen is up and shows no background.
+    static HELD_BACK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 fn with_state<R>(f: impl FnOnce(&mut State) -> R) -> Option<R> {
@@ -492,7 +494,32 @@ pub(crate) fn screen_changed(target: Screen) {
             push_cutout(index);
         }
     }
+    hold_back(target == Screen::Start);
     refresh();
+}
+
+/// Take the bitmaps away from the presenters while the start screen is up,
+/// and hand them back when it is left. The views decide it for themselves.
+fn hold_back(held: bool) {
+    if HELD_BACK.replace(held) == held {
+        return;
+    }
+    #[cfg(feature = "mister")]
+    if held {
+        let painted = with_state(|state| {
+            state
+                .heads
+                .iter()
+                .filter_map(|head| Some((head.app.upgrade()?, head.shown?)))
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+        for (app, shown) in painted {
+            publish(&app, shown.width, shown.height, None);
+        }
+        return;
+    }
+    curtain_lifted();
 }
 
 /// Show a head's glass card where its screen last reported it, in the same
@@ -716,12 +743,13 @@ fn show_none(state: &mut State, index: usize, app: &App) {
 /// that made a glass list scroll miss its frames. Only an unrotated frame
 /// matches the bitmap's layout; a rotated one keeps the `Image`. Held back
 /// while the boot curtain is up, so the restored screen and its
-/// background appear together (`curtain_lifted`).
+/// background appear together (`curtain_lifted`), and on the start screen,
+/// which shows none.
 #[cfg(feature = "mister")]
 fn publish(app: &App, width: u32, height: u32, bitmap: Option<&Bitmap>) -> bool {
     let shell = app.global::<crate::Shell>();
     let unrotated = shell.get_orientation() == crate::Orientation::Horizontal;
-    let bitmap = bitmap.filter(|_| unrotated && !shell.get_boot_curtain());
+    let bitmap = bitmap.filter(|_| unrotated && !shell.get_boot_curtain() && !HELD_BACK.get());
     let painted = bitmap.is_some();
     crate::mister::set_background(width as usize, height as usize, bitmap.cloned());
     app.global::<Backdrop>().set_host_painted(painted);

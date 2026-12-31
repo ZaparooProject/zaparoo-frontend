@@ -850,6 +850,7 @@ fn appearance_rows(inputs: &Inputs) -> Vec<Row> {
     }
     rows.extend([
         field("screensaver"),
+        field("startScreen"),
         Row::Header("background"),
         field("backgroundSource"),
     ]);
@@ -1077,6 +1078,7 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "gameBackground" => crate::background::GAME_BACKGROUND_TYPES,
         "backgroundListStyle" => crate::background::LIST_STYLES,
         "headerLogo" => crate::branding::HEADER_LOGOS,
+        "startScreen" => crate::start_screen::START_SCREENS,
         "backgroundSource" => crate::background::SOURCES,
         "screensaverStyle" => crate::screensaver::STYLES,
         "screensaverBouncing" => crate::screensaver::BOUNCINGS,
@@ -2595,6 +2597,12 @@ mod tests {
         assert_eq!(sounding[motion + 1], "menuSounds");
         assert_eq!(sounding[motion + 2], "screensaver");
         assert_eq!(control("menuSounds"), Control::Picker);
+        assert_eq!(plain[motion + 2], "startScreen");
+        assert_eq!(control("startScreen"), Control::Picker);
+        assert_eq!(
+            options("startScreen", &Inputs::default()).unwrap(),
+            crate::start_screen::START_SCREENS
+        );
         assert!(!plain.contains(&"headerLogoImage"));
         let custom = ids(&Inputs {
             header_logo_custom: true,
