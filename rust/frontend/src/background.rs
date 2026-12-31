@@ -62,23 +62,9 @@ const DISK_ENTRIES: usize = 2;
 /// Bumped when the prepared format changes, so an old file is ignored.
 const DISK_VERSION: u32 = 3;
 
-/// The screens that follow the focused item.
-const GAME_LISTS: [Screen; 10] = [
-    Screen::Games,
-    Screen::Favorites,
-    Screen::Recents,
-    Screen::SearchResults,
-    Screen::Deck,
-    Screen::Decks,
-    Screen::TopPlayed,
-    Screen::Recommended,
-    Screen::ListGroups,
-    Screen::TopPlayedGroups,
-];
-
 /// The screens whose main card can be glass.
 fn has_card(screen: Screen) -> bool {
-    GAME_LISTS.contains(&screen)
+    crate::state_types::is_game_list(screen)
         || matches!(
             screen,
             Screen::Systems
@@ -299,6 +285,7 @@ thread_local! {
     static STATE: RefCell<Option<State>> = const { RefCell::new(None) };
     static REST: slint::Timer = slint::Timer::default();
     static FADE: slint::Timer = slint::Timer::default();
+    static STILL: slint::Timer = slint::Timer::default();
     /// The start screen is up and shows no background.
     static HELD_BACK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
@@ -475,7 +462,7 @@ pub(crate) fn art_request_size() -> u32 {
 pub(crate) fn screen_changed(target: Screen) {
     with_state(|state| {
         state.screen = target;
-        if !GAME_LISTS.contains(&target) {
+        if !crate::state_types::is_game_list(target) {
             state.focus = None;
             state.pending = None;
             REST.with(slint::Timer::stop);
@@ -620,7 +607,7 @@ pub(crate) fn focus(report: Focus) {
 
 /// The source a head should show now.
 fn wanted_source(state: &State) -> Option<Source> {
-    if GAME_LISTS.contains(&state.screen) {
+    if crate::state_types::is_game_list(state.screen) {
         if let Some(art) = &state.focus {
             return Some(art.clone());
         }
@@ -641,6 +628,10 @@ fn rgb(color: slint::Color) -> [u8; 3] {
 
 /// Bring every head to what it should show, one job at a time.
 pub(crate) fn refresh() {
+    if crate::showcase::moving() {
+        STILL.with(|timer| timer.start(slint::TimerMode::SingleShot, AGAIN, refresh));
+        return;
+    }
     let job = with_state(|state| {
         let source = wanted_source(state);
         let mut next_job = None;
@@ -788,7 +779,7 @@ fn run(job: Job) {
     let spawned = std::thread::Builder::new()
         .name("background".into())
         .spawn(move || {
-            lowest_priority();
+            crate::cpu::spare_time();
             let started = Instant::now();
             let result = prepare(&job);
             if let Ok(prepared) = &result {
@@ -811,18 +802,6 @@ fn run(job: Job) {
     if let Err(error) = spawned {
         tracing::warn!(%error, "background worker did not start");
         with_state(|state| state.busy = false);
-    }
-}
-
-/// Run the calling thread at the lowest CPU priority. On the `MiSTer`,
-/// `MiSTer_Zaparoo` pins every frontend thread to CPU 0, so the worker
-/// shares that one core with the render thread and gives way to it.
-pub(crate) fn lowest_priority() {
-    #[cfg(feature = "mister")]
-    // SAFETY: `setpriority` on `PRIO_PROCESS` with who 0 changes only the
-    // calling thread's nice value on Linux; it reads no memory of ours.
-    unsafe {
-        libc::setpriority(libc::PRIO_PROCESS, 0, 19);
     }
 }
 
@@ -941,7 +920,15 @@ fn decode_file(path: &Path) -> Result<image::RgbImage, String> {
     Ok(reader.decode().map_err(|e| e.to_string())?.into_rgb8())
 }
 
+/// How soon to look again whether a moving view has come to rest: a whole
+/// new screen in the middle of a step costs it a refresh.
+const AGAIN: Duration = Duration::from_millis(30);
+
 fn landed(done: Done) {
+    if crate::showcase::moving() {
+        slint::Timer::single_shot(AGAIN, move || landed(done));
+        return;
+    }
     let app = with_state(|state| {
         state.busy = false;
         state

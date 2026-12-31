@@ -536,7 +536,7 @@ export global SettingsLabels {
         if (id == "updateMediaDb") { return @tr("Rescans game folders for added or removed files."); }
         if (id == "runScraper") { return @tr("Adds artwork and details from the sources Core offers."); }
         if (id == "systemsLayout") { return @tr("Shows systems as a grid, a detailed list, or plain text."); }
-        if (id == "gamesLayout") { return @tr("Shows game lists as a grid, a detailed list, or plain text."); }
+        if (id == "gamesLayout") { return @tr("Shows game lists as a grid, a list, or large artwork."); }
         if (id == "mediaImageType") { return @tr("Prefers an artwork type when games have multiple images."); }
         if (id == "showHidden") { return @tr("Shows hidden items so they can be unhidden."); }
         if (id == "showOriginalFilenames") { return @tr("Shows real filenames instead of cleaned-up display titles."); }
@@ -758,6 +758,9 @@ export global SettingsLabels {
         if (id == "systemsLayout" || id == "gamesLayout") {
             if (value == "list") { return @tr("Detailed list"); }
             if (value == "list-only") { return @tr("Text only"); }
+            if (value == "row") { return @tr("Row"); }
+            if (value == "cover-flow") { return @tr("Cover flow"); }
+            if (value == "wheel") { return @tr("Wheel"); }
             return @tr("Grid");
         }
         if (id == "systemLogoStyle") {

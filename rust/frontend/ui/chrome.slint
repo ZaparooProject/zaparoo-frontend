@@ -12,6 +12,7 @@
 import { Theme, Sizing, Motion, Layout, Backdrop } from "theme.slint";
 import { ContentState, StatusKind, HeaderPad, PadFill, HeaderLogo, PaneSide, KioskLock } from "state_types.slint";
 import { Labels } from "labels.slint";
+import { Showcase } from "showcase_view.slint";
 
 // Glyph provider implemented in Rust: the SVG sources under
 // resources/images are rasterized with resvg at the exact requested
@@ -1572,6 +1573,33 @@ export component FastScrollRail inherits Rectangle {
     in property <int> current: -1;
     in property <string> letter: "";
     in property <float> fraction: 0;
+    // Over a view the presenter draws, which leaves the rail's place free.
+    in property <bool> in-front-of-art: false;
+
+    property <bool> over-art: root.in-front-of-art && root.opacity > 0;
+    changed over-art => { root.report(); }
+    changed bubble-y => { root.report(); }
+    changed bubble-shown => { root.report(); }
+    changed bubble-width => { root.report(); }
+    changed width => { root.report(); }
+    function report() {
+        Showcase.rail-shown = root.over-art;
+        Showcase.rail-x = root.absolute-position.x;
+        Showcase.rail-y = root.absolute-position.y;
+        Showcase.rail-width = root.width;
+        Showcase.rail-height = root.height;
+        Showcase.bubble-x = root.absolute-position.x + root.bubble-x;
+        Showcase.bubble-y = root.absolute-position.y + root.bubble-y;
+        Showcase.bubble-width = root.bubble-shown ? root.bubble-width : 0px;
+        Showcase.bubble-height = root.bubble-shown ? root.bubble : 0px;
+        Showcase.woke();
+    }
+    property <bool> bubble-shown: root.has-letters && root.letter != "";
+    property <length> bubble-x: root.side == PaneSide.left
+        ? root.width + Sizing.pct-h(1.5)
+        : -root.bubble-width - Sizing.pct-h(1.5);
+    property <length> bubble-y: Math.max(0px, Math.min(root.height - root.bubble, root.mark-y + root.cell / 2 - root.bubble / 2));
+    animate bubble-y { duration: root.glide; easing: ease-out; }
 
     property <bool> has-letters: root.letters.length > 0;
     property <length> cell: root.has-letters ? root.height / root.letters.length : 0px;
@@ -1663,18 +1691,15 @@ export component FastScrollRail inherits Rectangle {
 
     // The bubble: the current letter at reading size, level with the
     // highlight and kept inside the rail's span.
-    if root.has-letters && root.letter != "": Rectangle {
-        x: root.side == PaneSide.left
-            ? root.width + Sizing.pct-h(1.5)
-            : -root.bubble-width - Sizing.pct-h(1.5);
-        y: Math.max(0px, Math.min(parent.height - root.bubble, root.mark-y + root.cell / 2 - root.bubble / 2));
+    if root.bubble-shown: Rectangle {
+        x: root.bubble-x;
+        y: root.bubble-y;
         width: root.bubble-width;
         height: root.bubble;
         background: Theme.surface-card;
         border-width: Sizing.card-border-width;
         border-color: Theme.accent;
         border-radius: Sizing.radius-md;
-        animate y { duration: root.glide; easing: ease-out; }
 
         Text {
             // The bubble's own box: without one a Text is its preferred

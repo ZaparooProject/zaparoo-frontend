@@ -29,6 +29,8 @@ pub mod video_mode;
 
 pub use platform::{install_platform, set_orientation, ResolutionPolicy};
 pub use service::ensure_core_running;
+#[cfg(test)]
+pub(crate) use transition::redraw_whole;
 pub(crate) use transition::{set_background, set_cutout, set_ground, to_rgb565, Cutout, Published};
 pub use tty::TtyGuard;
 
@@ -256,6 +258,11 @@ pub trait Presenter {
     /// Publish one step of the cover fades on a turn Slint had nothing to
     /// render. None means no fade is running.
     fn present_cover_fades(&mut self) -> Option<std::time::Duration> {
+        None
+    }
+    /// Publish the next step of a view that draws itself (`crate::showcase`)
+    /// on a turn Slint had nothing to render. None when nothing moved.
+    fn present_showcase(&mut self) -> Option<std::time::Duration> {
         None
     }
     /// Scale physical render pixels into stable logical UI space.

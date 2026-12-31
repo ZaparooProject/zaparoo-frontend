@@ -2686,6 +2686,27 @@ past either end of the list are empty, which keeps the slot count, and so
 the delegates, fixed. Short lists (pickers, the context menu, the Online
 lists) publish every row and let the view window them.
 
+### Row, Cover flow and Wheel
+
+The games lists can also be browsed as moving art (Settings > Browsing >
+Games layout). The Systems screen keeps the grid and the lists.
+
+| Layout | Selected game | Its neighbors | Steps with |
+|---|---|---|---|
+| Row | Its cover, larger, in the middle | Dimmed covers side by side | Left and Right |
+| Cover flow | Its cover facing you | Covers turned away, all with reflections | Left and Right |
+| Wheel | Its logo at full strength, with its screenshot | Logos on the edge of a circle | Up and Down |
+
+The other pair of directions turns a page. A held direction speeds through
+the list and, after a while, jumps by letter with the fast-scroll rail, like
+the lists do. The title and its details follow the selection. Reduce motion
+cuts between games.
+
+A game without a cover gets a plain card with its name, and a folder or deck
+its icon above the name. On the wheel, a name stands in for a missing logo
+(upright under the bitmap face, which cannot be turned), and the box art,
+large over a dark blur of itself, for a missing screenshot.
+
 ### Focus zoom on tiles
 
 A focused grid tile scales to `Motion.focus-zoom` (104%) about its own

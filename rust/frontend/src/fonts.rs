@@ -24,7 +24,7 @@
 // (`zaparoo_app::han_fonts`) and `set_han_preference` reorders them
 // whenever the language changes.
 
-use std::sync::Mutex;
+use std::cell::RefCell;
 
 use slint::fontique_011::fontique::{self, FallbackKey, FamilyId, GenericFamily, Script};
 use zaparoo_app::han_fonts::{han_face_order, HanFace};
@@ -88,7 +88,11 @@ struct Registered {
     han: Vec<(HanFace, Vec<FamilyId>)>,
 }
 
-static REGISTERED: Mutex<Option<Registered>> = Mutex::new(None);
+thread_local! {
+    /// Per thread, as Slint's font collection is: the thread that draws the
+    /// art-led views' titles registers the faces for itself.
+    static REGISTERED: RefCell<Option<Registered>> = const { RefCell::new(None) };
+}
 
 /// Registers the embedded script faces with Slint's font collection and
 /// wires them into script and generic-family fallback. Call once, after the
@@ -121,9 +125,7 @@ pub fn register_embedded_fonts() {
             }
         }
     }
-    *REGISTERED
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(registered);
+    REGISTERED.with(|r| *r.borrow_mut() = Some(registered));
     set_han_preference("");
 }
 
@@ -136,13 +138,9 @@ pub fn register_embedded_fonts() {
 /// the per-script fallback, so the generic order is the one that decides
 /// for a "Noto Sans" label.
 pub fn set_han_preference(language: &str) {
-    let (han, generic): (Vec<FamilyId>, Vec<FamilyId>) = {
-        let registered = REGISTERED
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        let Some(registered) = registered.as_ref() else {
-            return;
-        };
+    let lists = REGISTERED.with(|registered| {
+        let registered = registered.borrow();
+        let registered = registered.as_ref()?;
         let han: Vec<FamilyId> = han_face_order(language)
             .iter()
             .flat_map(|wanted| {
@@ -154,7 +152,10 @@ pub fn set_han_preference(language: &str) {
             })
             .collect();
         let generic = registered.other.iter().copied().chain(han.iter().copied());
-        (han.clone(), generic.collect())
+        Some((han.clone(), generic.collect::<Vec<FamilyId>>()))
+    });
+    let Some((han, generic)) = lists else {
+        return;
     };
     let mut collection = slint::fontique_011::shared_collection();
     collection.set_fallbacks(

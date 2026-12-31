@@ -7,7 +7,7 @@
 //! tile, and optionally grouped by system or by a tag first.
 
 /// A total play time as the footer shows it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PlayTime {
     /// Under a minute.
     Under,

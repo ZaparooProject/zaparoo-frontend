@@ -303,6 +303,7 @@ update rules, in short:
 | `rust/frontend/src/{media_cache,hub_covers,customization}.rs` | Bounded in-memory cover cache, cold-boot cover manifest, user overrides |
 | `rust/frontend/src/stand_in.rs` | What an item without art shows: the user's `custom/covers/` image, the system logo or a stand-in icon (rules in `zaparoo_app::media_list`) |
 | `rust/frontend/src/background.rs` | The screen background: the user's image or the focused game's art, prepared off the event loop (rules in `zaparoo_app::background`) and published through the `Backdrop` global and to the presenters' page slides |
+| `rust/frontend/src/showcase/`, `cpu.rs` | Row, Cover flow and Wheel: the games layouts that draw their own band of the screen, live in the MiSTer presenters and as a picture elsewhere (rules in `zaparoo_app::showcase`); which core and priority each kind of thread gets. See `docs/slint-gotchas.md` → "Row, Cover flow and Wheel draw themselves" |
 | `rust/frontend/src/hub_items.rs` | Add item (`ui/hub_items.slint`): the checklist of what the Hub can hold, its Settings pages, and the way into Browse files (rules in `zaparoo_app::hub_items`) |
 | `rust/frontend/src/hub_refresh.rs` | Refreshes pinned Hub tiles' stored identifiers from Core after a catalog load or rescan |
 | `rust/frontend/src/{theme,sizing,glyphs,system_logos,fonts}.rs` | Palette push, scene sizing adapter, embedded art and fonts |

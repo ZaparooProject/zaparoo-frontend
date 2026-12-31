@@ -171,6 +171,8 @@ struct CachedImage {
     average_color: Option<[u8; 3]>,
     /// Recency stamp: the cache's tick at the last read or insert.
     used: u64,
+    /// The tick it was inserted at, which no other image has.
+    id: u64,
     /// Set by `clear`: the image stays paintable, but Core is asked for
     /// it again the next time it is wanted.
     stale: bool,
@@ -247,6 +249,7 @@ impl CacheInner {
                 image,
                 average_color,
                 used,
+                id: used,
                 stale: false,
                 local_path,
             },
@@ -386,11 +389,16 @@ impl MediaCache {
 
     /// Cached image for `key`, touching LRU recency.
     pub fn get(&self, key: &MediaKey) -> Option<DecodedImage> {
+        self.get_with_id(key).map(|(_, image)| image)
+    }
+
+    /// The same with an id that changes when the key gets another image.
+    pub(crate) fn get_with_id(&self, key: &MediaKey) -> Option<(u64, DecodedImage)> {
         let mut inner = lock_inner(&self.inner);
         let stamp = inner.stamp();
         let entry = inner.map.get_mut(key)?;
         entry.used = stamp;
-        Some(entry.image.clone())
+        Some((entry.id, entry.image.clone()))
     }
 
     /// The average is prepared once with cache insertion, never while painting.
@@ -724,10 +732,13 @@ pub fn fitted(decoded: image::DynamicImage, fit: Fit, capture: bool) -> DecodedI
     } else {
         None
     };
+    let shrunk = |from: &image::RgbaImage, width: u32, height: u32| {
+        let (w, h) = from.dimensions();
+        let px = crate::showcase::art::resize_rgba(from, w, h, width, height);
+        image::RgbaImage::from_raw(width, height, px).unwrap_or_default()
+    };
     let rgba = if let Some((width, height)) = fit.size_for(source_width, source_height) {
-        decoded
-            .resize_exact(width, height, FilterType::Triangle)
-            .into_rgba8()
+        shrunk(&decoded.into_rgba8(), width, height)
     } else if let Some(plan) = enlarged {
         let whole = image::imageops::resize(
             &decoded.into_rgba8(),
@@ -738,7 +749,7 @@ pub fn fitted(decoded: image::DynamicImage, fit: Fit, capture: bool) -> DecodedI
         if whole.dimensions() == (plan.width, plan.height) {
             whole
         } else {
-            image::imageops::resize(&whole, plan.width, plan.height, FilterType::Triangle)
+            shrunk(&whole, plan.width, plan.height)
         }
     } else {
         decoded.into_rgba8()
@@ -860,6 +871,10 @@ impl Landings {
 
 /// One cover request, from the dormancy gate to a decoded image or a
 /// remembered "no image".
+#[allow(
+    clippy::too_many_lines,
+    reason = "one request from start to finish, and each step drops out early"
+)]
 async fn fetch_one(
     cache: &Arc<MediaCache>,
     client: &Client,
@@ -921,8 +936,8 @@ async fn fetch_one(
     }
     match outcome {
         Ok(result) => {
-            // Finish any asynchronous local read before taking the
-            // dormancy guard; no decoded pixels exist yet.
+            // Finish the asynchronous read and decode before taking the
+            // dormancy guard.
             let local_bytes =
                 if result.delivery == zaparoo_core::media_types::MEDIA_IMAGE_DELIVERY_LOCAL_PATH {
                     match result.local_path.as_deref().filter(|p| !p.is_empty()) {
@@ -932,32 +947,40 @@ async fn fetch_one(
                 } else {
                     None
                 };
+            // A carousel slot names its type; anywhere else Core picked
+            // one from the ladder and says which.
+            let capture = zaparoo_app::covers::is_capture_type(
+                key.image_type.as_deref().unwrap_or(&result.type_tag),
+            );
+            let local =
+                result.delivery == zaparoo_core::media_types::MEDIA_IMAGE_DELIVERY_LOCAL_PATH;
+            if *dormant.borrow() {
+                cache.requeue(key);
+                return;
+            }
+            let read = local_bytes.is_some();
+            let (data, fit) = (result.data, key.fit);
+            let image = off_the_side(move || {
+                if local {
+                    local_bytes
+                        .as_deref()
+                        .and_then(|bytes| decode_bytes(bytes, fit, capture))
+                } else {
+                    decode(&data, fit, capture)
+                }
+            })
+            .await;
             // Holding the watch read guard makes this result atomic
             // with set_dormant's send_replace. Either this finishes
             // first and clear_decoded removes it, or dormancy wins and
-            // the undecoded request goes back through the gate.
+            // the request goes back through the gate.
             let dormant_guard = dormant.borrow_and_update();
             if *dormant_guard {
                 drop(dormant_guard);
                 cache.requeue(key);
                 return;
             }
-            // A carousel slot names its type; anywhere else Core picked
-            // one from the ladder and says which.
-            let capture = zaparoo_app::covers::is_capture_type(
-                key.image_type.as_deref().unwrap_or(&result.type_tag),
-            );
-            let image =
-                if result.delivery == zaparoo_core::media_types::MEDIA_IMAGE_DELIVERY_LOCAL_PATH {
-                    local_bytes
-                        .as_deref()
-                        .and_then(|bytes| decode_bytes(bytes, key.fit, capture))
-                } else {
-                    decode(&result.data, key.fit, capture)
-                };
-            let local_path = result
-                .local_path
-                .filter(|path| !path.is_empty() && local_bytes.is_some());
+            let local_path = result.local_path.filter(|path| !path.is_empty() && read);
             if cache.store_fetched(key.clone(), generation, image, local_path) {
                 let _ = done.send(key);
             }
@@ -986,6 +1009,57 @@ async fn fetch_one(
             }
         }
     }
+}
+
+/// Runs a decode on threads of its own, behind everything that keeps the
+/// screen moving and Core answering: a page of covers is up to a second of
+/// work on the `MiSTer`, and the runtime's threads share a core with the one
+/// that draws.
+async fn off_the_side(
+    work: impl FnOnce() -> Option<DecodedImage> + Send + 'static,
+) -> Option<DecodedImage> {
+    type Job = Box<dyn FnOnce() + Send>;
+    /// One for each of the `MiSTer`'s cores, or for each request in flight.
+    const THREADS: usize = if cfg!(feature = "mister") {
+        2
+    } else {
+        PARALLEL_FETCHES
+    };
+    static JOBS: std::sync::OnceLock<std::sync::mpsc::Sender<Job>> = std::sync::OnceLock::new();
+    let jobs = JOBS.get_or_init(|| {
+        let (sender, jobs) = std::sync::mpsc::channel::<Job>();
+        let jobs = Arc::new(Mutex::new(jobs));
+        for _ in 0..THREADS {
+            let jobs = jobs.clone();
+            let spawned = std::thread::Builder::new()
+                .name("covers".into())
+                .spawn(move || {
+                    crate::cpu::spare_time();
+                    loop {
+                        let job = {
+                            let jobs = jobs.lock().unwrap_or_else(PoisonError::into_inner);
+                            jobs.recv()
+                        };
+                        let Ok(job) = job else { return };
+                        // One bad image must not take the thread with it.
+                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(job));
+                    }
+                });
+            if let Err(error) = spawned {
+                tracing::warn!(%error, "cover thread did not start");
+            }
+        }
+        sender
+    });
+    let (done, image) = tokio::sync::oneshot::channel();
+    let job: Job = Box::new(move || {
+        let _ = done.send(work());
+    });
+    if let Err(std::sync::mpsc::SendError(job)) = jobs.send(job) {
+        // No thread could be started: decode here rather than lose the cover.
+        job();
+    }
+    image.await.ok().flatten()
 }
 
 /// Resolve once the client has a live link. A session that just ended can

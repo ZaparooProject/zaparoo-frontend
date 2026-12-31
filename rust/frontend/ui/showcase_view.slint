@@ -1,0 +1,31 @@
+// What passes between Rust and the art-led game lists (`showcase.slint`).
+
+export global Showcase {
+    // The picture and where it goes in the window. Empty while the
+    // presenter draws the view itself.
+    in property <bool> pictured: false;
+    in property <image> picture;
+    in property <length> x;
+    in property <length> y;
+    in property <length> width;
+    in property <length> height;
+    // The list is on screen with games in it.
+    in-out property <bool> ready: false;
+    // The fast-scroll rail and its letter, which stand in front of the art,
+    // in window coordinates.
+    in-out property <bool> rail-shown: false;
+    in-out property <length> rail-x;
+    in-out property <length> rail-y;
+    in-out property <length> rail-width;
+    in-out property <length> rail-height;
+    in-out property <length> bubble-x;
+    in-out property <length> bubble-y;
+    in-out property <length> bubble-width;
+    in-out property <length> bubble-height;
+    // The view may have something new to draw.
+    callback woke();
+    // Pointer input, in window coordinates.
+    callback clicked(length, length);
+    callback right-clicked(length, length);
+    callback wheel(int);
+}

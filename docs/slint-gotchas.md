@@ -33,10 +33,13 @@ Two follow-on rules:
 - **Moving a small item is cheap; moving a band is not.** Moving one tile face
   by a pixel dirties that tile. Moving a row of 12 tiles dirties the whole row
   every frame.
-- **A full redraw is a full redraw.** Anything that forces
-  `RepaintBufferType::NewBuffer` (a resolution switch, a presenter reset)
-  repaints the entire frame regardless of what is animating. Native 1080p full
-  frames cost on the order of 100 ms on the A9.
+- **A full redraw is a full redraw.** A resolution switch, a presenter reset
+  or a new background repaints the entire frame regardless of what is
+  animating. Native 1080p full frames cost on the order of 100 ms on the A9.
+  Ask for one with `transition::redraw_whole`, never by setting
+  `RepaintBufferType::NewBuffer` for a frame: changing the type back forgets
+  where every item is, so the next change, however small, repaints the whole
+  frame again.
 
 ### What the frame loop already does about it
 
@@ -248,6 +251,39 @@ mirrors the other head's state, not its pixels.
 
 The switch only acts on the MiSTer build. `zaparoo_app::motion_test` parses
 it and `lib.rs` reads it once at startup, logging any name it does not know.
+
+### Row, Cover flow and Wheel draw themselves
+
+These games layouts move large art on every frame, which the rules above
+forbid in Slint. `rust/frontend/src/showcase/` draws them instead, and only
+the band between the header and the help bar belongs to it. Geometry, motion
+and the order art is prepared in are in `zaparoo_app::showcase`.
+
+- **Live, on the MiSTer.** The presenters call `showcase::presenter` from
+  inside their publish step. It writes the band straight into the page about
+  to be shown, half the rows on each core, over the background and the
+  fast-scroll rail Slint drew there. Slint repaints nothing while art moves.
+- **Pictured, everywhere else**, and on the MiSTer while a menu or dialog is
+  open: the band becomes an image Slint shows, so what opens over it is
+  drawn as usual.
+
+What keeps a frame inside one refresh:
+
+- Everything still is made once, ahead of time, by a worker: covers at their
+  final size, side covers already tilted, logos as runs of solid and soft
+  pixels, titles as text drawn by a Slint window of their own.
+- Rows are composed front to back in the cache, so no hidden pixel is drawn,
+  and are written to the page once.
+- Only what moved is drawn again.
+
+Do not put an animated Slint element inside the band: Slint would repaint
+under the art on every frame. Do not add a Slint overlay without going
+through `has-modal`, or the art is painted over it.
+
+`cpu.rs` places the threads. The drawing thread and its helper come first;
+cover decoding, resizing and background work use whatever time either core
+has left (`cpu::spare_time`). A new thread that does slow work calls it too,
+because a thread starts with the priority of the one that made it.
 
 ### Sanctioned one-shot cues
 

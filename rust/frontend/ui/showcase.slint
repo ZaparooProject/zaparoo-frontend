@@ -1,0 +1,154 @@
+// The art-led ways to browse games: Row, Cover flow and Wheel. Rust draws
+// them (`src/showcase/`): on the MiSTer straight into the page about to be
+// shown, elsewhere into the picture painted here. The view only says where
+// the picture goes and forwards the pointer.
+
+import { Theme, Sizing, Motion } from "theme.slint";
+import { GlyphSource } from "chrome.slint";
+import { Showcase } from "showcase_view.slint";
+import { InfoLineData, InfoLabels, InfoFacts } from "info_line.slint";
+
+// Fills the window behind the screen's own chrome.
+export component ShowcaseView inherits Rectangle {
+    if Showcase.pictured: Image {
+        x: Showcase.x - root.absolute-position.x;
+        y: Showcase.y - root.absolute-position.y;
+        width: Showcase.width;
+        height: Showcase.height;
+        source: Showcase.picture;
+        image-fit: fill;
+    }
+    TouchArea {
+        clicked => {
+            Showcase.clicked(self.mouse-x + self.absolute-position.x, self.mouse-y + self.absolute-position.y);
+        }
+        pointer-event(event) => {
+            if (event.button == PointerEventButton.right && event.kind == PointerEventKind.up) {
+                Showcase.right-clicked(self.mouse-x + self.absolute-position.x, self.mouse-y + self.absolute-position.y);
+            }
+        }
+        scroll-event(event) => {
+            Showcase.wheel(event.delta-y > 0 ? -1 : 1);
+            accept
+        }
+    }
+}
+
+// The text of a view, drawn off screen on Rust's own thread: a game's name
+// with its facts under it, or, as a `plate`, the name alone for a game with
+// no logo or cover.
+export component ShowcaseSheet inherits Window {
+    in property <InfoLineData> info;
+    in property <bool> plate: false;
+    // The glyph above the name of a plate, or nothing.
+    in property <string> glyph;
+    in property <bool> centered: true;
+    in property <length> title-size: 28px;
+    in property <length> title-height: 38px;
+    in property <length> meta-size: 17px;
+    in property <length> meta-top: 44px;
+    in property <length> meta-height: 24px;
+    in property <color> ink: white;
+    in property <color> dim-ink: gray;
+
+    background: transparent;
+    default-font-family: Theme.font-ui;
+
+    // The bitmap face has two sizes: a long name takes the smaller one
+    // before it is cut.
+    property <length> name-size: Sizing.pixel-grid && name-measure.preferred-width > root.width ? root.meta-size : root.title-size;
+    property <length> name-width: Math.min(root.width, Math.ceil(name.preferred-width / 1px) * 1px);
+    property <string> trailing: InfoLabels.trailing(root.info);
+    property <bool> has-facts: InfoLabels.has-facts(root.info);
+    property <length> icon-size: GlyphSource.side(Sizing.pixel-grid ? root.meta-size : root.meta-size * 0.9);
+    property <length> facts-width: root.has-facts ? Math.ceil(facts-measure.preferred-width / 1px) * 1px : 0px;
+    property <length> gap: root.has-facts && root.trailing != "" ? Math.round(root.meta-size / 1px * 0.8) * 1px : 0px;
+    property <length> trailing-width: Math.max(0px, Math.min(root.width - root.facts-width - root.gap,
+        root.trailing == "" ? 0px : Math.ceil(trailing-measure.preferred-width / 1px) * 1px));
+    property <length> meta-x: root.centered
+        ? Math.floor((root.width - root.facts-width - root.gap - root.trailing-width) / 2px) * 1px : 0px;
+
+    name-measure := Text {
+        visible: false;
+        text: root.info.name;
+        font-size: root.title-size;
+        font-weight: FontWeight.medium;
+    }
+    trailing-measure := Text {
+        visible: false;
+        text: root.trailing;
+        font-size: root.meta-size;
+    }
+    facts-measure := InfoFacts {
+        visible: false;
+        info: root.info;
+        icon-size: root.icon-size;
+        font-size: root.meta-size;
+    }
+
+    name := Text {
+        visible: !root.plate;
+        x: root.centered ? Math.floor((root.width - root.name-width) / 2px) * 1px : 0px;
+        y: Sizing.snap((root.title-height - self.preferred-height) / 2);
+        width: root.name-width;
+        overflow: elide;
+        text: root.info.name;
+        color: root.ink;
+        font-size: root.name-size;
+        font-weight: FontWeight.medium;
+    }
+    if !root.plate && root.has-facts: InfoFacts {
+        x: root.meta-x;
+        y: root.meta-top;
+        width: root.facts-width;
+        height: root.meta-height;
+        info: root.info;
+        icon-size: root.icon-size;
+        font-size: root.meta-size;
+        ink: root.dim-ink;
+    }
+    if !root.plate && root.trailing != "": Text {
+        x: root.meta-x + root.facts-width + root.gap;
+        y: Sizing.snap(root.meta-top + (root.meta-height - self.preferred-height) / 2);
+        width: root.trailing-width;
+        overflow: elide;
+        text: root.trailing;
+        color: root.dim-ink;
+        font-size: root.meta-size;
+    }
+    // Pixel art under the bitmap face, which has no size between.
+    property <length> plate-icon: root.glyph == "" ? 0px
+        : GlyphSource.side(Sizing.pixel-grid ? 17px : Math.min(root.width, root.height) / 3);
+    property <length> plate-gap: root.glyph == "" ? 0px : Math.ceil(root.plate-icon / 4px) * 1px;
+    property <length> plate-text: Math.min(plate-measure.preferred-height, root.height - root.plate-icon - root.plate-gap);
+    property <length> plate-top: Sizing.snap((root.height - root.plate-icon - root.plate-gap - root.plate-text) / 2);
+    plate-measure := Text {
+        visible: false;
+        width: root.width;
+        wrap: word-wrap;
+        text: root.plate ? root.info.name : "";
+        font-size: root.title-size;
+        font-weight: FontWeight.medium;
+    }
+    if root.plate && root.glyph != "": Image {
+        x: Math.round((root.width - self.width) / 2px) * 1px;
+        y: Math.round(root.plate-top / 1px) * 1px;
+        width: root.plate-icon;
+        height: root.plate-icon;
+        source: GlyphSource.glyph(root.glyph, root.plate-icon, root.ink);
+        image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+    }
+    if root.plate: Text {
+        y: Sizing.snap(root.plate-top + root.plate-icon + root.plate-gap);
+        width: root.width;
+        height: root.plate-text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        wrap: word-wrap;
+        overflow: elide;
+        text: root.info.name;
+        color: root.ink;
+        font-size: root.title-size;
+        font-weight: FontWeight.medium;
+    }
+}

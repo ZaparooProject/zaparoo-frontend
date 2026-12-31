@@ -1004,6 +1004,17 @@ pub const REGIONS: &[&str] = &["auto", "us", "eu", "jp"];
 pub const INTERFACE_PROFILES: &[&str] = &["device", "standard", "handheld"];
 pub const ORIENTATIONS: &[&str] = &["horizontal", "cw", "ccw"];
 pub const BROWSE_LAYOUTS: &[&str] = &["grid", "list", "list-only"];
+/// The game lists can also be drawn as art (`crate::showcase`).
+pub const GAMES_LAYOUTS: &[&str] = &["grid", "list", "list-only", "row", "cover-flow", "wheel"];
+
+/// A stored games layout, or the grid for one this version does not know.
+pub fn games_layout(value: &str) -> &'static str {
+    GAMES_LAYOUTS
+        .iter()
+        .copied()
+        .find(|known| *known == value)
+        .unwrap_or("grid")
+}
 /// What Left and Right do in the detailed list: turn a page, or step the
 /// detail pane through the game's images.
 pub const LIST_LEFT_RIGHT: &[&str] = &["page", "image"];
@@ -1058,7 +1069,8 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "region" => REGIONS,
         "interfaceProfile" => INTERFACE_PROFILES,
         "orientation" => ORIENTATIONS,
-        "systemsLayout" | "gamesLayout" => BROWSE_LAYOUTS,
+        "systemsLayout" => BROWSE_LAYOUTS,
+        "gamesLayout" => GAMES_LAYOUTS,
         "listLeftRight" => LIST_LEFT_RIGHT,
         "detailPaneSide" => DETAIL_PANE_SIDES,
         "detailPaneSidePortrait" => DETAIL_PANE_SIDES_PORTRAIT,
@@ -2673,9 +2685,15 @@ mod tests {
             CLOCK_FORMATS
         );
         assert_eq!(
-            options("gamesLayout", &Inputs::default()).unwrap(),
+            options("systemsLayout", &Inputs::default()).unwrap(),
             BROWSE_LAYOUTS
         );
+        assert_eq!(
+            options("gamesLayout", &Inputs::default()).unwrap(),
+            GAMES_LAYOUTS
+        );
+        assert_eq!(games_layout("cover-flow"), "cover-flow");
+        assert_eq!(games_layout("carousel"), "grid");
         assert_eq!(options("resolution", &Inputs::default()), None);
         assert_eq!(options("colorScheme", &Inputs::default()), None);
         assert_eq!(options("showHidden", &Inputs::default()), None);

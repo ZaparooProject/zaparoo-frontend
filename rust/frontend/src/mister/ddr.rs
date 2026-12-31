@@ -261,6 +261,8 @@ enum Window {
 }
 
 pub struct DdrPresenter {
+    /// Which of the frontend's screens this is: 0 alone, 1 beside HDMI.
+    head: usize,
     /// The two control words: always uncached, so a publish is never held
     /// behind the pixels it announces.
     control: *mut u8,
@@ -386,6 +388,7 @@ impl DdrPresenter {
             h_size,
             word1: pack_word1(timing_h, timing_v, mode.mode),
             word2: pack_word2(h_size),
+            head: usize::from(!pace_in_present),
             pace_in_present,
             pacing: FrameDeadline::new(
                 Instant::now(),
@@ -606,6 +609,12 @@ impl Presenter for DdrPresenter {
             win_h,
         );
         self.fades.rendered(&self.buffer, &region);
+        crate::showcase::presenter::absorb(
+            self.head,
+            &self.buffer,
+            win_w,
+            &scanout::drawn(&region),
+        );
         let origin = region.bounding_box_origin();
         let size = region.bounding_box_size();
         let slint_damage = Damage {
@@ -666,6 +675,27 @@ impl Presenter for DdrPresenter {
         Some(busy)
     }
 
+    fn present_showcase(&mut self) -> Option<Duration> {
+        use crate::showcase::presenter as showcase;
+        if self.slide.is_active() {
+            return None;
+        }
+        let start = Instant::now();
+        if showcase::wants_ground(self.head) {
+            let win_w = self.mode.width as usize - self.inset_h;
+            showcase::absorb(self.head, &self.buffer, win_w, &[]);
+        }
+        if !showcase::pending(self.head) {
+            return None;
+        }
+        self.publish(Damage::EMPTY, false);
+        let busy = start.elapsed();
+        if self.pace_in_present {
+            self.wait_vsync();
+        }
+        Some(busy)
+    }
+
     fn present_cover_fades(&mut self) -> Option<Duration> {
         if !self.fades.is_active() {
             return None;
@@ -686,6 +716,7 @@ impl DdrPresenter {
     /// that slot missed, taken from the cached slide's frame while one is
     /// showing and from the canonical frame otherwise.
     fn publish(&mut self, damage: Damage, slide_frame: bool) {
+        use crate::showcase::presenter as showcase;
         let win_w = self.mode.width as usize - self.inset_h;
         let win_h = self.mode.height as usize - self.inset_v;
         let copy_start = Instant::now();
@@ -696,25 +727,47 @@ impl DdrPresenter {
             self.clear_slots &= !slot_bit;
             self.stale[slot] = FULL;
         }
-        let to_copy = take_stale(&mut self.stale, slot, damage);
         let dst = self.slot_ptr(slot);
+        let raster_w = self.mode.width as usize;
+        let inset = (self.inset_h, self.inset_v);
+        let damage = showcase::returned(self.head).map_or(damage, |band| damage.union(band.into()));
+        let band = showcase::band(self.head)
+            .filter(|_| !slide_frame)
+            .map_or(Damage::EMPTY, Damage::from);
+        // What a view paints itself goes through a page of its own, then
+        // out like the rest.
+        let mut around = [Damage::EMPTY; 4];
+        if band.is_empty() {
+            around[0] = take_stale(&mut self.stale, slot, damage);
+        } else {
+            showcase::paint_own(self.head, |page, stride, changed| {
+                let changed = damage.union(changed.into());
+                let (inside, outside) = take_stale(&mut self.stale, slot, changed).split(band);
+                around = outside;
+                // SAFETY: as for the frame below.
+                unsafe { copy_packed(page, stride, dst, raster_w, inset, inside) };
+            });
+        }
         let source = if slide_frame {
             self.slide.frame()
         } else {
             &self.buffer
         };
-        // SAFETY: both frames hold win_w * win_h pixels and the slot holds
-        // the whole raster, which contains the window at its inset.
-        unsafe {
-            copy_rows(
-                source,
-                (win_w, win_h),
-                &mut self.fades,
-                dst,
-                self.mode.width as usize,
-                (self.inset_h, self.inset_v),
-                to_copy,
-            );
+        for part in around {
+            // SAFETY: both frames hold win_w * win_h pixels and the slot
+            // holds the whole raster, which contains the window at its
+            // inset.
+            unsafe {
+                copy_rows(
+                    source,
+                    (win_w, win_h),
+                    &mut self.fades,
+                    dst,
+                    raster_w,
+                    inset,
+                    part,
+                );
+            }
         }
 
         // Ahead of word0, so word1 (timing/mode) and word2 (H size) come
@@ -843,6 +896,34 @@ fn take_stale(stale: &mut [Damage; 2], slot: usize, damage: Damage) -> Damage {
     stale[slot] = Damage::EMPTY;
     stale[1 - slot] = stale[1 - slot].union(damage);
     to_copy
+}
+
+/// The same as `copy_rows` for RGB565 pixels.
+///
+/// # Safety
+/// As for `copy_rows`.
+unsafe fn copy_packed(
+    src: &[u16],
+    stride: usize,
+    dst: *mut u32,
+    raster_w: usize,
+    (inset_h, inset_v): (usize, usize),
+    part: Damage,
+) {
+    if part.is_empty() {
+        return;
+    }
+    let (x0, x1) = (part.x0 as usize, part.x1 as usize);
+    for y in part.y0 as usize..part.y1 as usize {
+        let dst_row = (y + inset_v) * raster_w + inset_h + x0;
+        for (x, &px) in src[y * stride + x0..y * stride + x1].iter().enumerate() {
+            // SAFETY: inside the window, which the slot holds.
+            unsafe {
+                dst.add(dst_row + x)
+                    .write_volatile(crate::showcase::presenter::xrgb(px));
+            }
+        }
+    }
 }
 
 /// Converts and stores the damaged part of the window into a slot, one

@@ -49,7 +49,7 @@ impl Flag {
 }
 
 /// Which of the four a game is in.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 #[allow(
     clippy::struct_excessive_bools,
     reason = "one bool per collection, each the game's own flag"

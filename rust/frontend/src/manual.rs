@@ -314,7 +314,10 @@ fn start_worker(ctx: &Ctx, app: &App, ticket: u64, bytes: Vec<u8>) {
     let weak = app.as_weak();
     let spawned = std::thread::Builder::new()
         .name("manual".into())
-        .spawn(move || run_worker(bytes, ticket, &rx, &weak, &worker_ctx));
+        .spawn(move || {
+            crate::cpu::ordinary();
+            run_worker(bytes, ticket, &rx, &weak, &worker_ctx);
+        });
     if spawned.is_err() {
         fail(ctx, app, ticket, ManualState::Failed);
     }

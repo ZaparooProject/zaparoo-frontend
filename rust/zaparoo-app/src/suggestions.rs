@@ -64,7 +64,7 @@ pub fn strongest<'a>(codes: impl IntoIterator<Item = &'a str>) -> Option<Shared>
 
 /// Why a game is on the Recommended screen: the interest the profile
 /// showed in its seed game, or the Play later list.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Signal {
     Played,
     Favorite,
@@ -87,7 +87,7 @@ impl Signal {
 }
 
 /// The "why" a recommended game's info line shows.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Pick {
     pub signal: Signal,
     /// The game it is most like; empty for Play later.

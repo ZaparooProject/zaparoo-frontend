@@ -332,10 +332,14 @@ pub fn compose(
     let card = factor(dim + (1.0 - dim) * CARD_EXTRA);
     let stride = width * 3;
     let mut out = vec![0u8; base.rgb.len()];
-    let mut keep_row = vec![plain; width];
+    let shades: Vec<Shade> = [plain, card, bar]
+        .into_iter()
+        .map(|keep| Shade::new(ground, keep, format))
+        .collect();
     for row in 0..height {
         let row_y = row as u32;
-        keep_row.fill(plain);
+        // The card's columns take its own shade; the bar goes over both.
+        let (mut start, mut end) = (0, 0);
         if let Some(rect) = regions.card.filter(|r| r.rows().contains(&row_y)) {
             let inset = corner_inset(&rect, regions.card_radius, row_y - rect.y);
             let inner = Rect {
@@ -343,40 +347,82 @@ pub fn compose(
                 width: rect.width.saturating_sub(2 * inset),
                 ..rect
             };
-            let (start, end) = inner.columns(base.width);
-            keep_row[start..end].fill(card);
-        }
-        if regions.help_bar.is_some_and(|r| r.rows().contains(&row_y)) {
-            keep_row.fill(bar);
+            (start, end) = inner.columns(base.width);
+            end = end.max(start);
         }
         let source = &base.rgb[row * stride..(row + 1) * stride];
         let target = &mut out[row * stride..(row + 1) * stride];
-        let bayer = &BAYER4[row & 3];
-        for (column, ((pixel, input), &keep)) in target
-            .chunks_exact_mut(3)
-            .zip(source.chunks_exact(3))
-            .zip(keep_row.iter())
-            .enumerate()
-        {
-            let red = blend(input[0], ground[0], keep);
-            let green = blend(input[1], ground[1], keep);
-            let blue = blend(input[2], ground[2], keep);
-            match format {
-                Format::Rgb888 => {
-                    pixel[0] = red as u8;
-                    pixel[1] = green as u8;
-                    pixel[2] = blue as u8;
-                }
-                Format::Rgb565 => {
-                    let threshold = u32::from(bayer[column & 3]);
-                    pixel[0] = quantize5(red, threshold);
-                    pixel[1] = quantize6(green, threshold);
-                    pixel[2] = quantize5(blue, threshold);
-                }
-            }
+        if regions.help_bar.is_some_and(|r| r.rows().contains(&row_y)) {
+            shades[2].row(source, target, row, 0);
+            continue;
+        }
+        for (shade, a, b) in [(0, 0, start), (1, start, end), (0, end, width)] {
+            shades[shade].row(&source[a * 3..b * 3], &mut target[a * 3..b * 3], row, a);
         }
     }
     out
+}
+
+/// What each value of each channel becomes at one darkness, worked out once
+/// for the whole picture: a lookup costs far less than the sums on the
+/// `MiSTer`'s CPU.
+struct Shade {
+    /// By dither threshold (one of sixteen; plain RGB needs one), channel
+    /// and value.
+    to: Vec<[[u8; 256]; 3]>,
+}
+
+impl Shade {
+    fn new(ground: [u8; 3], keep: u32, format: Format) -> Self {
+        let table = |threshold: u32| {
+            let mut to = [[0u8; 256]; 3];
+            for (channel, to) in to.iter_mut().enumerate() {
+                for (value, to) in to.iter_mut().enumerate() {
+                    let mixed = blend(value as u8, ground[channel], keep);
+                    *to = match (format, channel) {
+                        (Format::Rgb888, _) => mixed as u8,
+                        (Format::Rgb565, 1) => quantize6(mixed, threshold),
+                        (Format::Rgb565, _) => quantize5(mixed, threshold),
+                    };
+                }
+            }
+            to
+        };
+        Self {
+            to: match format {
+                Format::Rgb888 => vec![table(0)],
+                Format::Rgb565 => (0..16).map(table).collect(),
+            },
+        }
+    }
+
+    /// Part of picture row `row`, from column `first`.
+    fn row(&self, source: &[u8], target: &mut [u8], row: usize, first: usize) {
+        let bayer = &BAYER4[row & 3];
+        let last = self.to.len() - 1;
+        let tables: [&[[u8; 256]; 3]; 4] =
+            std::array::from_fn(|i| &self.to[usize::from(bayer[(first + i) & 3]).min(last)]);
+        let one = |to: &mut [u8], from: &[u8], t: &[[u8; 256]; 3]| {
+            to[0] = t[0][usize::from(from[0])];
+            to[1] = t[1][usize::from(from[1])];
+            to[2] = t[2][usize::from(from[2])];
+        };
+        let mut to = target.chunks_exact_mut(12);
+        let mut from = source.chunks_exact(12);
+        for (to, from) in to.by_ref().zip(from.by_ref()) {
+            one(&mut to[0..3], &from[0..3], tables[0]);
+            one(&mut to[3..6], &from[3..6], tables[1]);
+            one(&mut to[6..9], &from[6..9], tables[2]);
+            one(&mut to[9..12], &from[9..12], tables[3]);
+        }
+        let rest = to
+            .into_remainder()
+            .chunks_exact_mut(3)
+            .zip(from.remainder().chunks_exact(3));
+        for ((to, from), table) in rest.zip(tables) {
+            one(to, from, table);
+        }
+    }
 }
 
 /// `value` kept `keep` parts in 256 of the way from `ground`.
@@ -481,10 +527,10 @@ fn bilinear(
     let expand = |row: usize, dst: &mut [u32]| {
         let base = row * stride_w * 3;
         for (d, &(x0, x1, f)) in dst.chunks_exact_mut(3).zip(&xs) {
-            for c in 0..3 {
-                let a = u32::from(src[base + x0 * 3 + c]);
-                let b = u32::from(src[base + x1 * 3 + c]);
-                d[c] = a * (256 - f) + b * f;
+            let (a, b) = (base + x0 * 3, base + x1 * 3);
+            let (a, b) = (&src[a..a + 3], &src[b..b + 3]);
+            for ((d, &a), &b) in d.iter_mut().zip(a).zip(b) {
+                *d = mix(u32::from(a), u32::from(b), f);
             }
         }
     };
@@ -499,10 +545,15 @@ fn bilinear(
             cached = (y0, y1);
         }
         for ((d, &a), &b) in dst.iter_mut().zip(&row0).zip(&row1) {
-            *d = ((a * (256 - f) + b * f + 32768) >> 16) as u8;
+            *d = (mix(a, b, f).wrapping_add(32768) >> 16) as u8;
         }
     }
     out
+}
+
+/// `a * (256 - f) + b * f` with one multiplication.
+fn mix(a: u32, b: u32, f: u32) -> u32 {
+    (a << 8).wrapping_add(b.wrapping_sub(a).wrapping_mul(f))
 }
 
 /// Three equal boxes approximating a Gaussian of `sigma`.
@@ -526,22 +577,56 @@ fn box_inverse(r: usize) -> u32 {
     (65536 + width / 2) / width
 }
 
+/// One box average, rounded.
+#[inline]
+fn box_mean(sum: u32, inv: u32) -> u8 {
+    ((sum * inv + 32768) >> 16).min(255) as u8
+}
+
 fn box_h(src: &[u8], dst: &mut [u8], w: usize, h: usize, r: usize) {
     let inv = box_inverse(r);
     let last = w - 1;
+    // Where the box is clear of both edges, so its two ends run in step.
+    let inside = r.min(w)..w.saturating_sub(r + 1).max(r.min(w));
     for y in 0..h {
         let row = &src[y * w * 3..(y + 1) * w * 3];
         let out = &mut dst[y * w * 3..(y + 1) * w * 3];
-        for c in 0..3 {
-            let px = |x: usize| u32::from(row[x.min(last) * 3 + c]);
-            let mut sum = px(0) * (r as u32 + 1);
-            for i in 1..=r {
-                sum += px(i);
+        let px = |x: usize| {
+            let p = &row[x * 3..x * 3 + 3];
+            [u32::from(p[0]), u32::from(p[1]), u32::from(p[2])]
+        };
+        let mut sum = px(0).map(|v| v * (r as u32 + 1));
+        for i in 1..=r {
+            let add = px(i.min(last));
+            sum = [sum[0] + add[0], sum[1] + add[1], sum[2] + add[2]];
+        }
+        let edge = |x: usize, out: &mut [u8], sum: &mut [u32; 3]| {
+            let (add, sub) = (px((x + r + 1).min(last)), px(x.saturating_sub(r)));
+            for c in 0..3 {
+                out[x * 3 + c] = box_mean(sum[c], inv);
+                sum[c] = sum[c] + add[c] - sub[c];
             }
-            for x in 0..w {
-                out[x * 3 + c] = ((sum * inv + 32768) >> 16).min(255) as u8;
-                sum = sum + px(x + r + 1) - px(x.saturating_sub(r));
+        };
+        for x in 0..inside.start {
+            edge(x, out, &mut sum);
+        }
+        if !inside.is_empty() {
+            let adds = row[(inside.start + r + 1) * 3..].chunks_exact(3);
+            let subs = row[(inside.start - r) * 3..].chunks_exact(3);
+            let outs = out[inside.start * 3..inside.end * 3].chunks_exact_mut(3);
+            let [mut red, mut green, mut blue] = sum;
+            for ((out, add), sub) in outs.zip(adds).zip(subs) {
+                out[0] = box_mean(red, inv);
+                out[1] = box_mean(green, inv);
+                out[2] = box_mean(blue, inv);
+                red = red + u32::from(add[0]) - u32::from(sub[0]);
+                green = green + u32::from(add[1]) - u32::from(sub[1]);
+                blue = blue + u32::from(add[2]) - u32::from(sub[2]);
             }
+            sum = [red, green, blue];
+        }
+        for x in inside.end..w {
+            edge(x, out, &mut sum);
         }
     }
 }
@@ -550,22 +635,21 @@ fn box_v(src: &[u8], dst: &mut [u8], w: usize, h: usize, r: usize) {
     let inv = box_inverse(r);
     let last = h - 1;
     let stride = w * 3;
-    let mut sums: Vec<u32> = (0..stride)
-        .map(|i| {
-            let mut sum = u32::from(src[i]) * (r as u32 + 1);
-            for k in 1..=r {
-                sum += u32::from(src[k.min(last) * stride + i]);
-            }
-            sum
-        })
+    let row = |y: usize| &src[y * stride..(y + 1) * stride];
+    let mut sums: Vec<u32> = row(0)
+        .iter()
+        .map(|&v| u32::from(v) * (r as u32 + 1))
         .collect();
-    for y in 0..h {
-        let add = (y + r + 1).min(last) * stride;
-        let sub = y.saturating_sub(r) * stride;
-        let out = &mut dst[y * stride..(y + 1) * stride];
-        for (i, (o, sum)) in out.iter_mut().zip(sums.iter_mut()).enumerate() {
-            *o = ((*sum * inv + 32768) >> 16).min(255) as u8;
-            *sum = *sum + u32::from(src[add + i]) - u32::from(src[sub + i]);
+    for k in 1..=r {
+        for (sum, &v) in sums.iter_mut().zip(row(k.min(last))) {
+            *sum += u32::from(v);
+        }
+    }
+    for (y, out) in dst.chunks_exact_mut(stride).take(h).enumerate() {
+        let (add, sub) = (row((y + r + 1).min(last)), row(y.saturating_sub(r)));
+        for (((o, sum), &add), &sub) in out.iter_mut().zip(&mut sums).zip(add).zip(sub) {
+            *o = box_mean(*sum, inv);
+            *sum = *sum + u32::from(add) - u32::from(sub);
         }
     }
 }
@@ -867,5 +951,221 @@ mod tests {
         assert!(glass("glass"));
         assert!(glass("bogus"));
         assert!(!glass("solid"));
+    }
+
+    // The straightforward versions, which the fast ones have to match.
+    fn compose_before(
+        base: &Base,
+        ground: [u8; 3],
+        dim: f64,
+        regions: &Regions,
+        format: Format,
+    ) -> Vec<u8> {
+        let (width, height) = (base.width as usize, base.height as usize);
+        let factor = |dim: f64| ((1.0 - dim.clamp(0.0, 1.0)) * 256.0).round() as u32;
+        let plain = factor(dim);
+        let bar = factor(dim + (1.0 - dim) * BAR_EXTRA);
+        let card = factor(dim + (1.0 - dim) * CARD_EXTRA);
+        let stride = width * 3;
+        let mut out = vec![0u8; base.rgb.len()];
+        let mut keep_row = vec![plain; width];
+        for row in 0..height {
+            let row_y = row as u32;
+            keep_row.fill(plain);
+            if let Some(rect) = regions.card.filter(|r| r.rows().contains(&row_y)) {
+                let inset = corner_inset(&rect, regions.card_radius, row_y - rect.y);
+                let inner = Rect {
+                    x: rect.x + inset,
+                    width: rect.width.saturating_sub(2 * inset),
+                    ..rect
+                };
+                let (start, end) = inner.columns(base.width);
+                keep_row[start..end].fill(card);
+            }
+            if regions.help_bar.is_some_and(|r| r.rows().contains(&row_y)) {
+                keep_row.fill(bar);
+            }
+            let source = &base.rgb[row * stride..(row + 1) * stride];
+            let target = &mut out[row * stride..(row + 1) * stride];
+            let bayer = &BAYER4[row & 3];
+            for (column, ((pixel, input), &keep)) in target
+                .chunks_exact_mut(3)
+                .zip(source.chunks_exact(3))
+                .zip(keep_row.iter())
+                .enumerate()
+            {
+                let red = blend(input[0], ground[0], keep);
+                let green = blend(input[1], ground[1], keep);
+                let blue = blend(input[2], ground[2], keep);
+                match format {
+                    Format::Rgb888 => {
+                        pixel[0] = red as u8;
+                        pixel[1] = green as u8;
+                        pixel[2] = blue as u8;
+                    }
+                    Format::Rgb565 => {
+                        let threshold = u32::from(bayer[column & 3]);
+                        pixel[0] = quantize5(red, threshold);
+                        pixel[1] = quantize6(green, threshold);
+                        pixel[2] = quantize5(blue, threshold);
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    fn box_v_before(src: &[u8], dst: &mut [u8], w: usize, h: usize, r: usize) {
+        let inv = box_inverse(r);
+        let at = |x: usize, y: usize| u32::from(src[y.min(h - 1) * w * 3 + x]);
+        for x in 0..w * 3 {
+            let mut sum = at(x, 0) * (r as u32 + 1);
+            for k in 1..=r {
+                sum += at(x, k);
+            }
+            for y in 0..h {
+                dst[y * w * 3 + x] = ((sum * inv + 32768) >> 16).min(255) as u8;
+                sum = sum + at(x, y + r + 1) - at(x, y.saturating_sub(r));
+            }
+        }
+    }
+
+    fn box_h_before(src: &[u8], dst: &mut [u8], w: usize, h: usize, r: usize) {
+        let inv = box_inverse(r);
+        let last = w - 1;
+        for y in 0..h {
+            let row = &src[y * w * 3..(y + 1) * w * 3];
+            let out = &mut dst[y * w * 3..(y + 1) * w * 3];
+            for c in 0..3 {
+                let px = |x: usize| u32::from(row[x.min(last) * 3 + c]);
+                let mut sum = px(0) * (r as u32 + 1);
+                for i in 1..=r {
+                    sum += px(i);
+                }
+                for x in 0..w {
+                    out[x * 3 + c] = ((sum * inv + 32768) >> 16).min(255) as u8;
+                    sum = sum + px(x + r + 1) - px(x.saturating_sub(r));
+                }
+            }
+        }
+    }
+
+    fn bilinear_before(
+        src: &[u8],
+        stride_w: usize,
+        (cx, cy, sw, sh): (usize, usize, usize, usize),
+        ow: usize,
+        oh: usize,
+    ) -> Vec<u8> {
+        // Source index pairs and an 8-bit weight per output column and row.
+        let axis = |out: usize, inp: usize, offset: usize| -> Vec<(usize, usize, u32)> {
+            (0..out)
+                .map(|o| {
+                    let pos = ((o as f64 + 0.5) * inp as f64 / out as f64 - 0.5).max(0.0);
+                    let i0 = (pos.floor() as usize).min(inp - 1);
+                    let i1 = (i0 + 1).min(inp - 1);
+                    let f = ((pos - i0 as f64) * 256.0).round() as u32;
+                    (i0 + offset, i1 + offset, f.min(256))
+                })
+                .collect()
+        };
+        let xs = axis(ow, sw, cx);
+        let ys = axis(oh, sh, cy);
+        let mut out = vec![0u8; ow * oh * 3];
+        // Each output row blends two source rows expanded to the output width;
+        // consecutive output rows mostly share them.
+        let mut row0 = vec![0u32; ow * 3];
+        let mut row1 = vec![0u32; ow * 3];
+        let mut cached = (usize::MAX, usize::MAX);
+        let expand = |row: usize, dst: &mut [u32]| {
+            let base = row * stride_w * 3;
+            for (d, &(x0, x1, f)) in dst.chunks_exact_mut(3).zip(&xs) {
+                for c in 0..3 {
+                    let a = u32::from(src[base + x0 * 3 + c]);
+                    let b = u32::from(src[base + x1 * 3 + c]);
+                    d[c] = a * (256 - f) + b * f;
+                }
+            }
+        };
+        for (dst, &(y0, y1, f)) in out.chunks_exact_mut(ow * 3).zip(&ys) {
+            if cached != (y0, y1) {
+                if cached.1 == y0 {
+                    std::mem::swap(&mut row0, &mut row1);
+                } else {
+                    expand(y0, &mut row0);
+                }
+                expand(y1, &mut row1);
+                cached = (y0, y1);
+            }
+            for ((d, &a), &b) in dst.iter_mut().zip(&row0).zip(&row1) {
+                *d = ((a * (256 - f) + b * f + 32768) >> 16) as u8;
+            }
+        }
+        out
+    }
+
+    fn noise(len: usize) -> Vec<u8> {
+        let mut seed = 0x1234_5678_u32;
+        (0..len)
+            .map(|_| {
+                seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                (seed >> 24) as u8
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_fast_paths_change_no_pixel() {
+        let (w, h) = (61_usize, 47_usize);
+        let rgb = noise(w * h * 3);
+        for r in [1, 4, 70] {
+            let (mut now, mut before) = (vec![0; rgb.len()], vec![0; rgb.len()]);
+            box_h(&rgb, &mut now, w, h, r);
+            box_h_before(&rgb, &mut before, w, h, r);
+            assert_eq!(now, before, "radius {r}");
+            box_v(&rgb, &mut now, w, h, r);
+            box_v_before(&rgb, &mut before, w, h, r);
+            assert_eq!(now, before, "radius {r}, down");
+        }
+        for (ow, oh) in [(200, 90), (61, 100), (130, 30)] {
+            let crop = (3, 2, 50, 40);
+            assert_eq!(
+                bilinear(&rgb, w, crop, ow, oh),
+                bilinear_before(&rgb, w, crop, ow, oh)
+            );
+        }
+        let base = Base {
+            width: w as u32,
+            height: h as u32,
+            rgb,
+            samples: Vec::new(),
+        };
+        let card = Rect {
+            x: 5,
+            y: 6,
+            width: 42,
+            height: 30,
+        };
+        let bar = Rect {
+            x: 0,
+            y: 33,
+            width: w as u32,
+            height: 14,
+        };
+        for format in [Format::Rgb888, Format::Rgb565] {
+            for (card, help_bar) in [(None, None), (Some(card), None), (Some(card), Some(bar))] {
+                let regions = Regions {
+                    help_bar,
+                    card,
+                    card_radius: 9,
+                };
+                for dim in [0.0, 0.37, 1.0] {
+                    assert_eq!(
+                        compose(&base, [12, 40, 90], dim, &regions, format),
+                        compose_before(&base, [12, 40, 90], dim, &regions, format)
+                    );
+                }
+            }
+        }
     }
 }

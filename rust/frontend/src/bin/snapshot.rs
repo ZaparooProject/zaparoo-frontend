@@ -81,6 +81,12 @@ mod aquarium_assets;
     reason = "the app's logo loader; the snapshot tool loads synchronously"
 )]
 mod brand;
+#[path = "../cpu.rs"]
+#[allow(
+    dead_code,
+    reason = "places the app's threads, which this tool has not"
+)]
+mod cpu;
 #[path = "../fonts.rs"]
 mod fonts;
 #[path = "../glyphs.rs"]
@@ -100,6 +106,12 @@ mod qr;
     reason = "the screensaver's scene; snapshots step it without the runtime"
 )]
 mod screensaver_scene;
+#[path = "../showcase/mod.rs"]
+#[allow(
+    dead_code,
+    reason = "the app's game views; snapshots draw them standing still"
+)]
+mod showcase;
 #[path = "../sizing.rs"]
 #[allow(
     dead_code,
@@ -108,6 +120,19 @@ mod screensaver_scene;
 mod sizing;
 #[path = "../theme.rs"]
 mod theme;
+
+use generated::{BrowseShowcase, InfoLineData, PickSignal, Showcase, ShowcaseSheet};
+/// Named here because the views look for them at the crate root.
+type Overlays<'a> = generated::Overlays<'a>;
+type PageBar<'a> = generated::PageBar<'a>;
+
+/// The views' titles run on a thread of their own, which takes the language
+/// for itself.
+fn apply_language(setting: &str) {
+    if slint::select_bundled_translation(setting).is_ok() {
+        fonts::set_han_preference(setting);
+    }
+}
 
 thread_local! {
     static WINDOW: RefCell<Option<Rc<MinimalSoftwareWindow>>> = const { RefCell::new(None) };
@@ -1902,9 +1927,18 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     if background && rotation == RenderingRotation::NoRotation {
         apply_background(&app, &window, width, height);
     }
+    let mut buf = vec![PremultipliedRgbaColor::default(); width as usize * height as usize];
+    if let Some(layout) = showcase_layout(screen) {
+        // The scene reports its size to `Sizing` once it is drawn.
+        window.draw_if_needed(|renderer| {
+            renderer.set_rendering_rotation(rotation);
+            renderer.render(buf.as_mut_slice(), width as usize);
+        });
+        slint::platform::update_timers_and_animations();
+        fixture_showcase(&app, layout);
+    }
     slint::platform::update_timers_and_animations();
 
-    let mut buf = vec![PremultipliedRgbaColor::default(); width as usize * height as usize];
     let rendered = window.draw_if_needed(|renderer| {
         renderer.set_rendering_rotation(rotation);
         renderer.render(buf.as_mut_slice(), width as usize);
@@ -1945,6 +1979,91 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     img.save(out).expect("write png");
     println!("wrote {out}");
     true
+}
+
+/// `…games-row`, `…games-cover-flow` and `…games-wheel`: the game list as
+/// moving art.
+fn showcase_layout(screen: &str) -> Option<&'static str> {
+    ["row", "cover-flow", "wheel"]
+        .into_iter()
+        .find(|layout| screen.ends_with(&format!("games-{layout}")))
+}
+
+/// Fills a view from the games fixture's names. The art is generated, or
+/// `NN_boxart.png`, `NN_logo.png` and `NN_snap.png` from the folder
+/// `ZAPAROO_SNAPSHOT_ART` names.
+fn fixture_showcase(app: &App, layout: &str) {
+    use showcase::{Entry, Feed, Source};
+    const AT: usize = 6;
+    const TOTAL: usize = 21;
+    let folder = std::env::var_os("ZAPAROO_SNAPSHOT_ART").map(std::path::PathBuf::from);
+    let art = |index: usize, kind: &str| -> Source {
+        let image = match &folder {
+            Some(folder) => image::open(folder.join(format!("{index:02}_{kind}.png")))
+                .ok()
+                .map(|image| {
+                    let rgba = image.into_rgba8();
+                    let (w, h) = rgba.dimensions();
+                    slint::SharedPixelBuffer::clone_from_slice(&rgba, w, h)
+                }),
+            // Some games have no logo or screenshot: their name stands in.
+            None if kind != "boxart" && index % 3 == 1 => None,
+            None => fixture_cover(index as u32 + u32::from(kind == "snap")).to_rgba8(),
+        };
+        image.map_or(Source::Missing, |image| {
+            Source::Image((index * 10 + kind.len()) as u64, image)
+        })
+    };
+    if let Ok(language) = std::env::var("ZAPAROO_SNAPSHOT_LANG") {
+        showcase::set_language(&language);
+    }
+    showcase::set_games_layout(app, layout);
+    showcase::start(app, None);
+    app.global::<Showcase>().set_ready(true);
+    let names = slint::Model::iter(&app.global::<GamesView>().get_cells())
+        .map(|cell| cell.name.to_string())
+        .collect::<Vec<_>>();
+    let paging = zaparoo_app::media_list::list_paging(AT, TOTAL, Some(TOTAL), false, 5, false);
+    let view = app.global::<GamesView>();
+    view.set_current_index(AT as i32);
+    view.set_count(TOTAL as i32);
+    view.set_total_items(TOTAL as i32);
+    // One of them is a folder.
+    view.set_total_files(TOTAL as i32 - 1);
+    view.set_list_page(paging.current_page as i32);
+    view.set_list_total_pages(paging.total_pages as i32);
+    view.set_has_items_above(paging.has_items_above);
+    view.set_has_items_below(paging.has_items_below);
+    let entries = (0..TOTAL)
+        .map(|index| Entry {
+            index,
+            id: index as u64,
+            info: zaparoo_app::info_line::InfoLine {
+                name: names
+                    .get(index % names.len().max(1))
+                    .cloned()
+                    .unwrap_or_default(),
+                tags: "USA".into(),
+                ..Default::default()
+            },
+            icon: if index == 5 { "icons/Folder" } else { "" },
+            cover: if index == 5 {
+                Source::Missing
+            } else {
+                art(index, "boxart")
+            },
+            shot: art(index, "snap"),
+            logo: art(index, "logo"),
+        })
+        .collect();
+    showcase::feed(Feed {
+        list: 1,
+        at: AT,
+        total: TOTAL,
+        step_ms: 0,
+        entries,
+    });
+    showcase::settle(Duration::from_secs(20));
 }
 
 /// The header logo setting. `…logo-custom` shows a custom image, the one
@@ -5698,7 +5817,7 @@ fn fixture_games(
     } else {
         (false, false, false, false)
     };
-    let mut info = generated::InfoLineData {
+    let mut info = InfoLineData {
         name: label.name.clone(),
         favorite,
         liked,
@@ -5722,7 +5841,7 @@ fn fixture_games(
         info.tags = "".into();
         view.set_count(i32::try_from(DECKS.len()).unwrap_or(0));
     } else if mode == GamesMode::Recommended {
-        info.pick = generated::PickSignal::Played;
+        info.pick = PickSignal::Played;
         info.seed = "Contra".into();
         info.tags = "".into();
     } else if mode == GamesMode::TopPlayed {

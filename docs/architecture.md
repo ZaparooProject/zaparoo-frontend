@@ -78,6 +78,9 @@ rust/frontend/  [frontend library and binary; Slint UI]
   ├── src/screensaver_scene.rs : each style's scene, published through the
   │                        `Saver` global that ui/screensaver.slint paints
   ├── src/media_cache.rs : bounded in-memory cover cache (LRU, bytes cap)
+  ├── src/showcase/ : Row, Cover flow and Wheel, which draw their own band of the
+  │     screen (rules in zaparoo_app::showcase)
+  ├── src/cpu.rs : which MiSTer core and priority each kind of thread gets
   ├── src/hub_covers.rs  : cold-boot cover path manifest: Hub tiles and the
   │                        browse page a game was launched from (MiSTer only)
   ├── src/power.rs       : the Hub menu's Restart, Shut down and Sleep, which
