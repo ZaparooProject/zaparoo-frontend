@@ -6,13 +6,14 @@
 # Fail when any CRT snapshot draws a label that starts off a whole pixel.
 # Slint's software renderer places glyphs at quarter-pixel positions, which
 # smears the 6x8 bitmap face, so every CRT label has to start on the pixel
-# grid (docs/style.md, "Integer-pixel drawing"). Renders each CRT fixture with
-# the snapshot tool's text probe on: at NTSC and PAL height, at NTSC with the
-# help bar hidden, in Korean and Arabic (their fallback glyphs can be an odd
-# number of pixels wide, which the 6x8 face never is), and 336 px wide (where
-# centered cards come out an odd width).
+# grid, at one of the face's two sizes (docs/style.md, "Integer-pixel
+# drawing"). Renders each CRT fixture with the snapshot tool's text probe on:
+# at NTSC and PAL height, at NTSC with the help bar hidden, in Korean and
+# Arabic (their fallback glyphs have fractional widths, which push the bitmap
+# labels beside them off the grid), and 336 px wide (where centered cards come
+# out an odd width). Fallback text itself is antialiased and is not judged.
 #
-# The report names the label and where it starts. Build with
+# The report names the label and what is wrong with it. Build with
 # SLINT_EMIT_DEBUG_INFO=1 to have it name the .slint elements as well.
 set -euo pipefail
 
@@ -35,7 +36,7 @@ probe() {
     if ! output="$(ZAPAROO_SNAPSHOT_TEXT_PROBE=1 ZAPAROO_SNAPSHOT_HELP_BAR="$help_bar" \
         ZAPAROO_SNAPSHOT_LANG="$lang" "$snapshot" "$width" "$height" "$frame" "$screen" 2>&1)"; then
         printf '%s\n' "$output" >&2
-        echo "$screen ${width}x$height $lang did not render" >&2
+        echo "$screen ${width}x$height help bar $help_bar $lang did not render" >&2
         return 1
     fi
     rm -f -- "$frame"
@@ -49,7 +50,9 @@ export -f probe
 export snapshot frame_dir
 
 jobs="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"
-# xargs exits non-zero when any probe fails, which stops the script here.
+# xargs exits non-zero when any probe fails; what the other screens reported
+# still prints.
+failed=0
 report="$(
     for pass in "352 240 on en" "352 288 on en" "352 240 off en" \
         "352 240 on ko" "352 240 on ar" "336 240 on en"; do
@@ -57,11 +60,14 @@ report="$(
             echo "$pass $screen"
         done
     done | xargs -P "$jobs" -L 1 bash -c 'probe "$@"' _
-)"
+)" || failed=1
 
 if [ -n "$report" ]; then
     sort <<< "$report"
-    echo "$(wc -l <<< "$report") CRT label(s) start off the pixel grid" >&2
+    echo "$(($(wc -l <<< "$report"))) CRT label(s) off the pixel grid" >&2
+    failed=1
+fi
+if [ "$failed" -ne 0 ]; then
     exit 1
 fi
 echo "CRT labels: all on the pixel grid"

@@ -23,14 +23,14 @@ component WordmarkProbe inherits Text {
 // the largest size that sets every word whole inside the box wins. The top
 // of the ladder lets two lines fill the box; the bottom is the caption size,
 // the smallest text these screens already ask to be read, and only there
-// does a name that still does not fit elide. The bitmap face has two
-// strikes, so its ladder is just those.
+// does a name that still does not fit elide. The bitmap face is only sharp
+// at its two sizes, so its ladder is just those.
 export component Wordmark inherits Rectangle {
     in property <string> text;
     in property <color> ink;
 
     property <length> smallest: Sizing.font-small;
-    property <length> largest: Math.max(root.smallest,
+    property <length> largest: Sizing.bitmap-fonts ? Sizing.font-size(5.8) : Math.max(root.smallest,
         Math.min(Sizing.font-size(5.8), Math.floor(root.height / 2 / 1.362 / 1px) * 1px));
     property <length> step: (root.largest - root.smallest) / 3;
     property <length> upper: Sizing.bitmap-fonts ? root.smallest

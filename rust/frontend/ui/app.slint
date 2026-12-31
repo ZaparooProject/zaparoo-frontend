@@ -2852,7 +2852,7 @@ component DialogModal inherits ModalShell {
         body-t := Text {
             x: Sizing.snap((root.panel-width - self.width) / 2);
             y: root.body-y;
-            width: Math.min(Math.ceil(body-measure.preferred-width / root.panel-w-step) * root.panel-w-step, root.content-width);
+            width: Math.min(Math.ceil(body-measure.preferred-width / 1px) * 1px, root.content-width);
             wrap: word-wrap;
             text: DialogLabels.body(Overlays.dialog-kind, Overlays.dialog-error, Overlays.dialog-detail, Overlays.dialog-arg, Overlays.dialog-repair-reason, Overlays.dialog-repair-launcher, Overlays.dialog-repair-plugin);
             color: Theme.text-primary;
@@ -2955,7 +2955,7 @@ component CoreDownloadModal inherits ModalShell {
     body-t := Text {
         x: Sizing.snap((root.panel-width - self.width) / 2);
         y: root.content-y;
-        width: Math.min(Math.ceil(body-measure.preferred-width / root.panel-w-step) * root.panel-w-step, root.content-width);
+        width: Math.min(Math.ceil(body-measure.preferred-width / 1px) * 1px, root.content-width);
         wrap: word-wrap;
         text: CoreUiView.download-name;
         color: Theme.text-primary;
