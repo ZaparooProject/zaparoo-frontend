@@ -849,7 +849,13 @@ fn run_application(
         persisted.settings.choose_profile_at_startup,
         fresh_start,
     );
-    let boot_curtain = boot_curtain || picker_owed;
+    // Main's saved lock, for the first frame: Core has yet to answer.
+    #[cfg(feature = "mister")]
+    let main_locked = kiosk::saved_by_main();
+    #[cfg(not(feature = "mister"))]
+    let main_locked = false;
+    // Settings, About and Credits wait for Core's word on the lock too.
+    let boot_curtain = boot_curtain || picker_owed || (main_locked && restore_pending);
 
     #[cfg(not(feature = "hosted"))]
     let args: Vec<String> = std::env::args().collect();
@@ -1097,6 +1103,10 @@ fn run_application(
             platform_paths::config_file_path(),
         ))),
     });
+    #[cfg(feature = "mister")]
+    if main_locked {
+        kiosk::seed_locked(&ctx, &app);
+    }
     if screensaver_migrated {
         settings::save(&ctx, &app);
     }

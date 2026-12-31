@@ -238,7 +238,10 @@ fn landed(ctx: &Ctx, app: &App, ticket: u64, fetched: Fetched) {
                     shared.kiosk = state;
                     true
                 }
-                Some(KioskRead::Unsupported) => true,
+                Some(KioskRead::Unsupported) => {
+                    shared.kiosk = KioskState::default();
+                    true
+                }
                 Some(KioskRead::Failed) | None => false,
             }
         } else {

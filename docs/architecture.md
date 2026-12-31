@@ -589,10 +589,17 @@ lock so it never offers what Core would refuse or what leads out of
 Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
 `rust/frontend/src/kiosk.rs`.
 
-- **State.** The lock is Core's, never persisted. The frontend asks for
+- **State.** The lock is Core's, never persisted here. The frontend asks for
   `kiosk` on every connect and follows `kiosk.state`; a notification newer
   than the reply wins. `locked` closes everything below, `unlocked` (an
   admin's temporary unlock, ending at `unlockUntil`) and `off` close nothing.
+- **First frame.** Core can take seconds to answer after a power-on. On
+  MiSTer it keeps Main's own kiosk switch on while the device is locked, and
+  Main saves it (`zaparoo_settings.bin`), so a start with the switch on is
+  locked from its first frame (`kiosk::seed_locked`) and offers no unlock.
+  Core's first answer replaces that, whatever it is, and a Core without
+  kiosk mode reads as off. The switch can also be on by itself, from Main's
+  OSD page: such a start opens up as soon as Core answers.
 - **Closed while locked.** Settings, About, Credits, Add item, Rename, the
   file browser, Update, the RetroAchievements login and the Game picker; Quit,
   the device's power (Restart, Shut down, Sleep), Hub layout edits (Add item,
@@ -630,8 +637,8 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
   newer reset lands the start on the Hub and saves `hub`.
 - **Seal.** On MiSTer the frontend writes `zaparoo_frontend_kiosk on` to
   `/dev/MiSTer_cmd` once at startup. Main reports it in
-  `/tmp/zaparoo/frontend_status.json` until this process exits, so Core
-  can count the frontend's layer as sealed.
+  `/tmp/zaparoo/frontend_status.json` until the next frontend starts, games
+  included, so Core can count the frontend's layer as sealed.
 
 ### TATE vertical filter
 

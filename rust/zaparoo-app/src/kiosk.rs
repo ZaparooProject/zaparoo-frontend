@@ -42,6 +42,17 @@ impl Lock {
     }
 }
 
+/// Where `Main_MiSTer`'s saved settings hold its kiosk switch.
+const MAIN_KIOSK_BYTE: usize = 1;
+
+/// Whether `Main_MiSTer`'s saved settings (`zaparoo_settings.bin`) hold its
+/// menu locked. Core sets the switch while the device is locked, so it says
+/// what the lock was before Core can answer. A missing or short file reads
+/// as off, as Main reads it.
+pub fn main_locked(settings: &[u8]) -> bool {
+    settings.get(MAIN_KIOSK_BYTE).is_some_and(|&byte| byte != 0)
+}
+
 /// The lock and the kiosk settings the frontend acts on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Kiosk {
@@ -346,6 +357,14 @@ mod tests {
         device_unlock: false,
         profile_switching: false,
     };
+
+    #[test]
+    fn main_locks_by_its_second_settings_byte() {
+        assert!(main_locked(&[0, 1, 1, 0]));
+        assert!(!main_locked(&[1, 0, 1, 0]));
+        assert!(!main_locked(&[1]));
+        assert!(!main_locked(&[]));
+    }
 
     #[test]
     fn lock_reads_core_tokens() {
