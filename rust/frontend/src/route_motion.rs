@@ -532,6 +532,91 @@ fn detail_answer(identity: &str, types: Option<&[&str]>) {
     crate::games::finish_load(generation, identity, detail);
 }
 
+/// Twelve games in the detailed list with Left and Right stepping images,
+/// the fifth in focus: their identities.
+fn stepped_games(ctx: &crate::router::Ctx, app: &App) -> Vec<String> {
+    app.global::<Shell>().set_active_screen(Screen::Games);
+    app.global::<Shell>().set_browse_list_layout(true);
+    let mut shared = crate::router::lock(&ctx.shared);
+    shared.persist.settings.games_browse_layout = "list".into();
+    shared.persist.settings.list_left_right = "image".into();
+    let model = &mut shared.games;
+    model.rows = (0..12)
+        .map(|n| {
+            crate::games::GameRow::from(&zaparoo_core::media_types::BrowseEntry {
+                name: format!("Game {n}"),
+                path: format!("/stepped/{n}"),
+                system_id: "NES".into(),
+                entry_type: "media".into(),
+                ..Default::default()
+            })
+        })
+        .collect();
+    model.grid.set_item_count(model.rows.len());
+    model.grid.set_current_index_immediate(4);
+    (0..12)
+        .filter_map(|n| model.rows.get(n))
+        .map(|row| row.identity(""))
+        .collect()
+}
+
+/// The artwork asked for, each with its image type; none for a cover.
+fn asked_images(ctx: &crate::router::Ctx) -> Vec<(String, String)> {
+    ctx.media
+        .pending_keys()
+        .into_iter()
+        .map(|key| (key.path, key.image_type.unwrap_or_default()))
+        .collect()
+}
+
+#[test]
+fn a_restored_image_type_waits_for_core_and_ignores_outdated_answers() {
+    use zaparoo_app::media_list::DETAIL_DEBOUNCE_MS;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let ids = stepped_games(&ctx, &app);
+    crate::router::lock(&ctx.shared).persist.detail_image_type = "screenshot".into();
+    crate::games::reproject(&ctx, &app);
+    assert_eq!(
+        asked_images(&ctx),
+        [],
+        "the first draw asks for no cover the chosen image may replace"
+    );
+    crate::games::on_layout_changed(&ctx, &app);
+    advance(DETAIL_DEBOUNCE_MS);
+    detail_answer(&ids[4], None);
+    crate::games::detail_landed(&ctx, &app, &ids[4]);
+    assert_eq!(
+        asked_images(&ctx),
+        [("/stepped/4".to_string(), String::new())],
+        "a failed answer brings the cover"
+    );
+
+    let rows = |value: &str| {
+        Some(zaparoo_app::media_list::Detail {
+            rows: vec![("year", value.to_string())],
+            image_types: Vec::new(),
+        })
+    };
+    let shown = || {
+        app.global::<crate::GamesView>()
+            .get_detail_rows()
+            .iter()
+            .map(|row| row.value.to_string())
+            .collect::<Vec<_>>()
+    };
+    let stale = crate::games::begin_load(&ids[4]);
+    crate::games::clear_detail_cache();
+    crate::games::finish_load(stale, &ids[4], rows("1990"));
+    crate::games::detail_landed(&ctx, &app, &ids[4]);
+    assert_eq!(shown(), Vec::<String>::new());
+    let fresh = crate::games::begin_load(&ids[4]);
+    crate::games::finish_load(fresh, &ids[4], rows("1991"));
+    crate::games::detail_landed(&ctx, &app, &ids[4]);
+    assert_eq!(shown(), ["1991"]);
+}
+
 #[test]
 fn a_stepped_image_type_carries_across_games_and_is_asked_for_ahead() {
     use zaparoo_app::media_list::DETAIL_DEBOUNCE_MS;
@@ -539,33 +624,7 @@ fn a_stepped_image_type_carries_across_games_and_is_asked_for_ahead() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, _window) = boot();
     let (_runtime, ctx) = offline_ctx();
-    app.global::<Shell>().set_active_screen(Screen::Games);
-    app.global::<Shell>().set_browse_list_layout(true);
-    // Paths of its own: the metadata cache is shared by the process.
-    let ids: Vec<String> = {
-        let mut shared = crate::router::lock(&ctx.shared);
-        shared.persist.settings.games_browse_layout = "list".into();
-        shared.persist.settings.list_left_right = "image".into();
-        let model = &mut shared.games;
-        model.rows = (0..12)
-            .map(|n| {
-                crate::games::GameRow::from(&zaparoo_core::media_types::BrowseEntry {
-                    name: format!("Game {n}"),
-                    path: format!("/stepped/{n}"),
-                    system_id: "NES".into(),
-                    entry_type: "media".into(),
-                    ..Default::default()
-                })
-            })
-            .collect();
-        model.grid.set_item_count(model.rows.len());
-        model.grid.set_current_index_immediate(4);
-        let ids = (0..12)
-            .filter_map(|n| model.rows.get(n))
-            .map(|row| row.identity(""))
-            .collect();
-        ids
-    };
+    let ids = stepped_games(&ctx, &app);
     detail_answer(&ids[4], Some(&["boxart", "titleshot", "screenshot"]));
     detail_answer(&ids[5], Some(&["boxart", "map"]));
     detail_answer(&ids[6], Some(&["boxart", "screenshot"]));
@@ -577,13 +636,7 @@ fn a_stepped_image_type_carries_across_games_and_is_asked_for_ahead() {
             .detail_image_type
             .clone()
     };
-    let asked = || {
-        ctx.media
-            .pending_keys()
-            .into_iter()
-            .map(|key| (key.path, key.image_type.unwrap_or_default()))
-            .collect::<Vec<_>>()
-    };
+    let asked = || asked_images(&ctx);
     let key = |n: usize, kind: &str| (format!("/stepped/{n}"), kind.to_string());
 
     crate::games::reproject(&ctx, &app);
@@ -617,7 +670,7 @@ fn a_stepped_image_type_carries_across_games_and_is_asked_for_ahead() {
         "nothing is asked for a neighbor Core has not described"
     );
     detail_answer(&ids[7], Some(&["screenshot", "boxart"]));
-    crate::games::detail_landed(&ctx, &app, &ids[7], None);
+    crate::games::detail_landed(&ctx, &app, &ids[7]);
     assert!(asked().contains(&key(7, "screenshot")));
 
     // A game Core has not described yet stays blank, and a failed answer
@@ -629,7 +682,7 @@ fn a_stepped_image_type_carries_across_games_and_is_asked_for_ahead() {
     assert!(!asked().iter().any(|(path, _)| path == "/stepped/8"));
     assert!(!view.get_detail_has_cover() && !view.get_detail_cover_absent());
     crate::games::finish_load(generation, &ids[8], None);
-    crate::games::detail_landed(&ctx, &app, &ids[8], None);
+    crate::games::detail_landed(&ctx, &app, &ids[8]);
     assert!(asked().contains(&key(8, "")));
 
     // Back on a cover, later games show theirs.

@@ -1413,11 +1413,14 @@ impl FocusedDetail {
         self.reset(clear)
     }
 
-    /// Whether `identity`'s load is waiting for the debounce.
-    pub fn is_pending(&self, identity: &str) -> bool {
-        self.pending
-            .as_ref()
-            .is_some_and(|(pending, _)| pending == identity)
+    /// Whether `identity`'s load has yet to start: it waits for the
+    /// debounce, or the selection has only just reached it.
+    pub fn is_due(&self, identity: &str) -> bool {
+        self.requested != identity
+            || self
+                .pending
+                .as_ref()
+                .is_some_and(|(pending, _)| pending == identity)
     }
 
     /// The debounce fired: the row to load, if the selection still matches.

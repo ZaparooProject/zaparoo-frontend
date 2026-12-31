@@ -4349,7 +4349,7 @@ fn image_type_waiting(model: &GamesModel, row: &GameRow) -> bool {
         return false;
     }
     let identity = row.identity(&model.system_id);
-    model.rapid.active || model.detail.is_pending(&identity) || detail_cache().is_loading(&identity)
+    model.rapid.active || model.detail.is_due(&identity) || detail_cache().is_loading(&identity)
 }
 
 /// `row`'s image order and the pane's place in it. Empty unless Left and
@@ -5212,7 +5212,7 @@ fn fire_detail(ctx: &Ctx, app: &App, seq: u64) {
                 let shared = lock(&ctx.shared);
                 if shared.games.detail_seq != seq {
                     drop(shared);
-                    detail_landed(&ctx, &app, &identity, pairs.as_deref());
+                    detail_landed(&ctx, &app, &identity);
                     return;
                 }
                 pairs
@@ -5256,13 +5256,9 @@ pub(crate) fn finish_load(generation: u64, identity: &str, detail: Option<rules:
 
 /// Metadata the pane was not waiting on by ticket has landed, or failed:
 /// a neighbor's, or a row's the selection left meanwhile. Shows it if the
-/// selection is on that row now.
-pub(crate) fn detail_landed(
-    ctx: &Ctx,
-    app: &App,
-    identity: &str,
-    pairs: Option<&[(&'static str, String)]>,
-) {
+/// selection is on that row now, from the cache: an answer older than its
+/// last clear was not kept, and must not show.
+pub(crate) fn detail_landed(ctx: &Ctx, app: &App, identity: &str) {
     let redraw = {
         let shared = lock(&ctx.shared);
         if !list_layout(&shared) {
@@ -5272,8 +5268,9 @@ pub(crate) fn detail_landed(
         let current = model
             .current()
             .filter(|current| current.identity(&model.system_id) == identity);
-        if let (Some(current), Some(pairs)) = (current, pairs) {
-            let rows = detail_rows_for(model, current, pairs);
+        let detail = current.and_then(|_| detail_cache().get(identity));
+        if let (Some(current), Some(detail)) = (current, detail) {
+            let rows = detail_rows_for(model, current, &detail.rows);
             app.global::<GamesView>()
                 .set_detail_rows(ModelRc::new(VecModel::from(rows)));
         }
@@ -5327,11 +5324,10 @@ fn prefetch_details(ctx: &Ctx, app: &App, rows: Vec<(GameRow, String, String)>) 
                 .await
                 .ok()
                 .map(|result| detail_from_meta(&result.media, &row.path));
-            let pairs = detail.as_ref().map(|detail| detail.rows.clone());
             finish_load(generation, &identity, detail);
             let ctx = ctx.clone();
             let _ = weak.upgrade_in_event_loop(move |app| {
-                detail_landed(&ctx, &app, &identity, pairs.as_deref());
+                detail_landed(&ctx, &app, &identity);
             });
         }
     });
