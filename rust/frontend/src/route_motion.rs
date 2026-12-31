@@ -7273,6 +7273,30 @@ fn the_detail_pane_side_follows_the_orientation_and_refits_a_rotated_list() {
     assert_eq!(shared.persist.settings.detail_pane_side_portrait, "below");
 }
 
+/// The Settings row names the side the layout uses, for a hand-edited token
+/// it does not know as well.
+#[test]
+fn the_detail_pane_side_row_names_the_side_in_use() {
+    use zaparoo_app::media_list::PaneSide;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let labels = app.global::<crate::SettingsLabels>();
+    for (id, rotated) in [("detailPaneSide", false), ("detailPaneSidePortrait", true)] {
+        for token in ["below", "right", "left", "", "future"] {
+            let name = match PaneSide::resolve(rotated, token, token) {
+                PaneSide::Below => "Below",
+                PaneSide::Right => "Right",
+                PaneSide::Left => "Left",
+            };
+            assert_eq!(
+                labels.invoke_value(id.into(), token.into()),
+                name,
+                "{id} = {token:?}"
+            );
+        }
+    }
+}
+
 #[test]
 fn pending_folder_cancel_and_stale_reply_preserve_grid_and_list_sources() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());

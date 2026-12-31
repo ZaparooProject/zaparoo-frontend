@@ -13,7 +13,7 @@
 // detail pane, the rotated (TATE) list with its pane below, and the rotated
 // list with its pane beside it. Within a theme the grid views share their
 // tables and the list views differ only in how the pane's art and metadata
-// sit.
+// sit and, in portrait, in where the pane sits and its share.
 
 use crate::sizing::{self, Inputs, Tier};
 
@@ -229,7 +229,7 @@ struct DetailT {
     metadata_left_margin: i32,
     metadata_right_margin: i32,
     metadata_height_adjustment: i32,
-    /// Only the CRT non-rotated lists cap the label column.
+    /// Only CRT panes beside their list cap the label column.
     metadata_label_max_width: Option<i32>,
     title_bottom_margin: Tok,
     tag_row_height: Tok,

@@ -714,8 +714,8 @@ export global SettingsLabels {
             return @tr("Medium");
         }
         if (id == "detailPaneSide" || id == "detailPaneSidePortrait") {
-            if (value == "below") { return @tr("Below"); }
             if (value == "left") { return @tr("Left"); }
+            if (id == "detailPaneSidePortrait" && value != "right") { return @tr("Below"); }
             return @tr("Right");
         }
         if (id == "buttonLayout") {

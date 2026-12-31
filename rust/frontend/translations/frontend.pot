@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: frontend VERSION\n"
-"POT-Creation-Date: 2026-12-31 05:22+0000\n"
+"POT-Creation-Date: 2026-12-31 06:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5356,12 +5356,12 @@ msgstr ""
 msgid "Medium"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:717
-msgid "Below"
+#: rust/frontend/ui/settings.slint:717 rust/frontend/ui/settings.slint:783
+msgid "Left"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:718 rust/frontend/ui/settings.slint:783
-msgid "Left"
+#: rust/frontend/ui/settings.slint:718
+msgid "Below"
 msgstr ""
 
 #: rust/frontend/ui/settings.slint:719 rust/frontend/ui/settings.slint:782
