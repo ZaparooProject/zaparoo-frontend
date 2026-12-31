@@ -27,6 +27,10 @@ pub struct PersistedState {
     pub active_screen: String,
     /// About scroll-range fraction (0..=1000); absent in older state files.
     pub about_scroll_milli: u32,
+    /// The image type the detailed list's pane was last stepped to, shown for
+    /// every game that has it. Empty for each game's own cover, and in older
+    /// state files. Before the sections, because TOML writes tables last.
+    pub detail_image_type: String,
     pub hub: HubState,
     pub systems: SystemsState,
     pub games: GamesState,
@@ -51,6 +55,7 @@ pub struct PersistedState {
     pub recommended: RecentsState,
     pub music: MusicState,
     pub credits: CreditsState,
+    pub hub_items: HubItemsState,
     /// The Readers, Profiles and System pages' focused row.
     pub settings_page: SettingsPageState,
     /// What the setup page of a host with folders to give keeps for itself.
@@ -101,6 +106,17 @@ pub struct CreditsState {
     pub list_top: Option<usize>,
     pub reading: bool,
     pub scroll_milli: u32,
+}
+
+/// The Add item screen: which of its lists is open (empty for the main one,
+/// `settings` for the Settings pages), the focused row's `<kind>:<id>` and
+/// the list's top row.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HubItemsState {
+    pub page: String,
+    pub selected: String,
+    pub list_top: Option<usize>,
 }
 
 /// The Decks screen: the deck focused there.
@@ -828,9 +844,19 @@ pub struct SettingsState {
     #[serde(default = "default_list_left_right")]
     pub list_left_right: String,
     /// Which side of the landscape detailed list the detail pane takes:
-    /// `"right"` (default) or `"left"`. A TATE list ignores it.
+    /// `"right"` (default) or `"left"`.
     #[serde(default = "default_detail_pane_side")]
     pub detail_pane_side: String,
+    /// Where a rotated screen's detailed list puts its detail pane:
+    /// `"below"` the rows (default), or beside them on the `"right"` or
+    /// `"left"`.
+    #[serde(default = "default_detail_pane_side_portrait")]
+    pub detail_pane_side_portrait: String,
+    /// How big the Hub's tiles are, and so how many a page holds:
+    /// `"small"`, `"medium"` (default) or `"large"`
+    /// (`zaparoo_app::sizing::HubTileSize`).
+    #[serde(default = "default_hub_tile_size")]
+    pub hub_tile_size: String,
     /// When true, flips which physical button accepts vs cancels at the
     /// key->action dispatch seam (see the frontend's `input.rs`),
     /// compensating for a misconfigured OK/Cancel swap in `Main_MiSTer`'s own
@@ -881,6 +907,10 @@ pub struct SettingsState {
     /// `bars` or `mirror`. Anything unknown reads as `bars`.
     #[serde(default = "default_music_visualizer_style")]
     pub music_visualizer_style: String,
+    /// The playing track's name in the CRT header's status row, while the
+    /// row has nothing else to say.
+    #[serde(default = "default_music_track_name")]
+    pub music_track_name: bool,
 }
 
 impl Default for SettingsState {
@@ -926,6 +956,8 @@ impl Default for SettingsState {
             show_tags: default_show_tags(),
             list_left_right: default_list_left_right(),
             detail_pane_side: default_detail_pane_side(),
+            detail_pane_side_portrait: default_detail_pane_side_portrait(),
+            hub_tile_size: default_hub_tile_size(),
             swap_confirm_cancel: false,
             swap_options_view: false,
             region: default_region(),
@@ -936,11 +968,16 @@ impl Default for SettingsState {
             crt_h_size: 0,
             music_visualizer: default_music_visualizer(),
             music_visualizer_style: default_music_visualizer_style(),
+            music_track_name: default_music_track_name(),
         }
     }
 }
 
 fn default_music_visualizer() -> bool {
+    true
+}
+
+fn default_music_track_name() -> bool {
     true
 }
 
@@ -1037,6 +1074,14 @@ fn default_list_left_right() -> String {
 
 fn default_detail_pane_side() -> String {
     "right".into()
+}
+
+fn default_detail_pane_side_portrait() -> String {
+    "below".into()
+}
+
+fn default_hub_tile_size() -> String {
+    "medium".into()
 }
 
 fn default_show_help_bar() -> bool {
@@ -1214,12 +1259,24 @@ mod tests {
     use super::{
         load_from, save_to, CreditsState, DeckState, DecksState, DeviceSetupState,
         FavoriteGroupsState, FavoriteSystemsState, FavoritesState, FileBrowserState, GamesState,
-        HubState, HubTarget, ListsState, MusicState, PersistedState, RecentSearch, RecentsState,
-        RenameState, SearchState, SettingsPageState, SettingsState, SystemFilter, SystemFocus,
-        SystemsState, UserListState, MAX_RECENT_SEARCHES, MAX_SYSTEM_FILTERS, MAX_SYSTEM_FOCUS,
-        SEARCH_SCOPE_BROWSE, SEARCH_SCOPE_FAVORITES,
+        HubItemsState, HubState, HubTarget, ListsState, MusicState, PersistedState, RecentSearch,
+        RecentsState, RenameState, SearchState, SettingsPageState, SettingsState, SystemFilter,
+        SystemFocus, SystemsState, UserListState, MAX_RECENT_SEARCHES, MAX_SYSTEM_FILTERS,
+        MAX_SYSTEM_FOCUS, SEARCH_SCOPE_BROWSE, SEARCH_SCOPE_FAVORITES,
     };
     use std::thread;
+
+    #[test]
+    fn detail_image_type_defaults_for_old_state_and_round_trips() {
+        let old: PersistedState = toml::from_str("active_screen = 'games'").unwrap();
+        assert_eq!(old.detail_image_type, "");
+        let state = PersistedState {
+            detail_image_type: "screenshot".into(),
+            ..old
+        };
+        let decoded: PersistedState = toml::from_str(&toml::to_string(&state).unwrap()).unwrap();
+        assert_eq!(decoded, state);
+    }
 
     #[test]
     fn about_scroll_defaults_for_old_state_and_round_trips() {
@@ -1309,6 +1366,7 @@ mod tests {
         "decks.selected_deck",
         // The setup page's own notes, only written on a host with folders
         // to give, whose storage keeps them.
+        "detail_image_type",
         "device_setup.box_art_games",
         "device_setup.covers",
         "device_setup.covers_owed",
@@ -1344,6 +1402,9 @@ mod tests {
         "hub.selected_action",
         "hub.selected_item",
         "hub.selected_row",
+        "hub_items.list_top",
+        "hub_items.page",
+        "hub_items.selected",
         "lists.active",
         "lists.disliked.group",
         "lists.disliked.groups_list_top",
@@ -1463,6 +1524,7 @@ mod tests {
     fn every_section() -> PersistedState {
         PersistedState {
             about_scroll_milli: 1234,
+            detail_image_type: "screenshot".into(),
             device_setup: DeviceSetupState {
                 playtime_was_on: true,
                 folder_scan_owed: true,
@@ -1472,6 +1534,11 @@ mod tests {
                 seen: vec!["folder:ROMs".into()],
             },
             active_screen: "games".into(),
+            hub_items: HubItemsState {
+                page: "settings".into(),
+                selected: "setting:pageOnline".into(),
+                list_top: Some(1),
+            },
             hub: HubState {
                 category: "Console".into(),
                 selected_row: 1,
@@ -1606,6 +1673,8 @@ mod tests {
                 show_tags: false,
                 list_left_right: "image".into(),
                 detail_pane_side: "left".into(),
+                detail_pane_side_portrait: "right".into(),
+                hub_tile_size: "small".into(),
                 swap_confirm_cancel: true,
                 swap_options_view: true,
                 region: "us".into(),
@@ -1616,6 +1685,7 @@ mod tests {
                 crt_h_size: -5,
                 music_visualizer: false,
                 music_visualizer_style: "mirror".into(),
+                music_track_name: false,
             },
             rename: RenameState {
                 target: HubTarget {
@@ -1863,6 +1933,7 @@ resolution = "1920x1080"
                 thread::spawn(move || {
                     for j in 0..20 {
                         let state = PersistedState {
+                            detail_image_type: "screenshot".into(),
                             about_scroll_milli: 0,
                             active_screen: format!("screen-{i}"),
                             hub: HubState {
@@ -1901,6 +1972,7 @@ resolution = "1920x1080"
                             top_played: UserListState::default(),
                             recommended: RecentsState::default(),
                             music: MusicState::default(),
+                            hub_items: HubItemsState::default(),
                             credits: CreditsState::default(),
                             settings_page: SettingsPageState::default(),
                         };
@@ -1988,8 +2060,11 @@ resolution = "1920x1080"
         assert!(state.settings.show_tags);
         assert_eq!(state.settings.list_left_right, "page");
         assert_eq!(state.settings.detail_pane_side, "right");
+        assert_eq!(state.settings.detail_pane_side_portrait, "below");
+        assert_eq!(state.settings.hub_tile_size, "medium");
         assert!(state.settings.music_visualizer);
         assert_eq!(state.settings.music_visualizer_style, "bars");
+        assert!(state.settings.music_track_name);
     }
 
     #[test]

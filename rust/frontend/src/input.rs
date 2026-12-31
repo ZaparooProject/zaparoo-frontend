@@ -85,6 +85,10 @@ pub struct InputModel {
     /// Non-text navigation count for embedding-host input diagnostics.
     #[cfg(feature = "hosted")]
     navigation_events: u64,
+    /// The time a test has stepped to. Once set, real time no longer
+    /// counts, so a busy machine cannot lengthen a hold.
+    #[cfg(all(test, feature = "mister"))]
+    test_ms: Option<u64>,
 }
 
 /// A held step's constant-speed glide: a quarter longer than the repeat
@@ -113,6 +117,8 @@ impl InputModel {
             chord_seq: 0,
             #[cfg(feature = "hosted")]
             navigation_events: 0,
+            #[cfg(all(test, feature = "mister"))]
+            test_ms: None,
         }
     }
 
@@ -148,7 +154,7 @@ impl InputModel {
 
     #[cfg(all(test, feature = "mister"))]
     pub(crate) fn advance_test_clock(&mut self, milliseconds: u64) {
-        self.epoch -= Duration::from_millis(milliseconds);
+        self.test_ms = Some(self.now_ms() + milliseconds);
     }
 
     /// How a browse list follows a selection that just moved `rows` rows:
@@ -180,6 +186,10 @@ impl InputModel {
     }
 
     fn now_ms(&self) -> u64 {
+        #[cfg(all(test, feature = "mister"))]
+        if let Some(ms) = self.test_ms {
+            return ms;
+        }
         u64::try_from(self.epoch.elapsed().as_millis()).unwrap_or(u64::MAX)
     }
 }

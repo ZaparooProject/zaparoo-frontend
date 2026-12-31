@@ -80,6 +80,8 @@ rust/frontend/  [frontend library and binary; Slint UI]
   ├── src/media_cache.rs : bounded in-memory cover cache (LRU, bytes cap)
   ├── src/hub_covers.rs  : cold-boot cover path manifest: Hub tiles and the
   │                        browse page a game was launched from (MiSTer only)
+  ├── src/power.rs       : the Hub menu's Restart, Shut down and Sleep, which
+  │                        Core does to its device (`device.power.*`)
   ├── src/hub_refresh.rs : keeps pinned Hub games and folders on Core's current rows
   ├── src/customization.rs : user overrides from the customization folder
   ├── src/{theme,sizing,glyphs,system_logos,fonts}.rs
@@ -110,6 +112,8 @@ rust/zaparoo-app/  [toolkit-free product rules]
   sizing, layouts, palette      : geometry and color, pinned by golden fixtures
   paged_grid, media_list, hub, systems, settings, letter_jump
                                   navigation, paging, menus, rows
+  hub_items                       : the Add item checklist: its groups, its
+                                    Settings pages and its headings
   options_menu                    : what an item's Options menu offers, in
                                     order, and what moves to its Manage and
                                     Edit tile pages
@@ -125,6 +129,8 @@ rust/zaparoo-app/  [toolkit-free product rules]
                                     address tails, card slots, the
                                     pairing session and the Controllers
                                     page layout
+  power                           : which power actions the Hub menu
+                                    offers, and which ask first
   screensaver                     : style and Bouncing tokens, Random,
                                     the hide-logo switch, and every style's
                                     seeded simulation (bounce, spin, logo
@@ -150,7 +156,8 @@ rust/zaparoo-core/  [Core client and shared state]
                         visualizer is on screen, renewed per connection),
                         and the device (controllers and Bluetooth, from
                         `device.status`, `device.changed` and
-                        `device.bluetooth.*`)
+                        `device.bluetooth.*`, read again on
+                        `kiosk.state`)
   device.rs           : `device.*` wire types
   endpoints/          : CatalogEndpoint, MediaSearchEndpoint, RunMutation
   systems_catalog.rs  : CatalogData payload + by-category filter
@@ -432,7 +439,7 @@ Two files, chosen by what the value is, not by which screen owns it:
 
 | | `state.toml` (`zaparoo_core::persist`) | `frontend.toml` (`zaparoo_core::config`) |
 |---|---|---|
-| Holds | Where the user is: active screen, selection, scroll, focus, drafts, recent searches, a browse filter | What the user chose: settings, a list's sort and grouping, layouts, the Hub's deck filter, anything picked from a menu to keep |
+| Holds | Where the user is: active screen, selection, scroll, focus, drafts, recent searches, a browse filter, the image type the detailed list was stepped to | What the user chose: settings, a list's sort and grouping, layouts, the Hub's deck filter, anything picked from a menu to keep |
 | On MiSTer | `/tmp/zaparoo/state.toml`: survives a kill and relaunch, wiped by a power cycle | `/media/fat/zaparoo/frontend.toml` on the SD card |
 | Read | Before the first frame | At startup by `merge_config_settings`, which overrides the state snapshot |
 | Written | By the drivers, debounced | When the choice changes, through a format-preserving edit |
@@ -442,8 +449,13 @@ the next power-off on MiSTer, which looks like a bug only some users hit.
 `persist::tests::state_file_keys_are_approved` keeps an allowlist of every
 `state.toml` key, so a new one fails the tests until someone decides which
 kind it is. The `settings` section is the one exception: it is a snapshot of
-`frontend.toml`'s settings that the config overrides at startup. A browse
-filter is session state; a saved filter preset would be a choice.
+`frontend.toml`'s settings that the config overrides at startup. Its own test
+is `every_setting_survives_a_lost_state_snapshot` in `lib.rs`: it lists every
+field, so a new setting does not compile until it is added there, and fails
+until the config writes it and reads it back. Change a setting through
+`settings::save`, which writes both files; `router::save_persist` writes
+`state.toml` alone. A browse filter is session state; a saved filter preset
+would be a choice.
 
 ### Navigation state
 
@@ -506,6 +518,8 @@ half-filled list.
 - The saved screen keeps naming the restore target until it commits, so a kill
   mid-restore comes back to the same place. Startup notices open only after the
   curtain lifts.
+- Add item comes back on the page and row it was left on
+  (`persist.hub_items`); its file browser comes back as itself.
 - Some places are never restored as they were. The RetroAchievements login
   screen comes back as Settings. The Game picker ("Choose a game") never writes
   itself as the saved screen, so a kill while it is open comes back to the
@@ -579,9 +593,10 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
   `kiosk` on every connect and follows `kiosk.state`; a notification newer
   than the reply wins. `locked` closes everything below, `unlocked` (an
   admin's temporary unlock, ending at `unlockUntil`) and `off` close nothing.
-- **Closed while locked.** Settings, About, Credits, Rename, the file
-  browser, Update, the RetroAchievements login and the Game picker; Quit,
-  Hub layout edits (Add item, Move, Remove, Change icon, Add to Hub), deck
+- **Closed while locked.** Settings, About, Credits, Add item, Rename, the
+  file browser, Update, the RetroAchievements login and the Game picker; Quit,
+  the device's power (Restart, Shut down, Sleep), Hub layout edits (Add item,
+  Move, Remove, Change icon, Add to Hub), deck
   edits, card writing, the collection flags and the music settings rows.
   Every list a menu shows goes through `kiosk::retain`, and every entry
   point checks the lock as well, so a stale binding or hotkey cannot reach
@@ -592,6 +607,9 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
   Under the boot curtain it waits for the restore to finish. A cold-start
   restore of a closed screen lands on the Hub, and the saved screen keeps
   its value for a start on an unlocked device.
+- **Capabilities.** While locked, Core answers `notPermitted` for every
+  action in `device.status`, so `DeviceResource` reads it again on each
+  `kiosk.state`. Controller pairing and the Hub's power rows depend on it.
 - **Unlock.** With `deviceUnlock` on, the Hub's More holds only "Unlock…",
   which opens the PIN panel for an admin (`pin::unlock_device`, then
   `kiosk.unlock`). Without it, More is hidden. While unlocked, "Lock now"

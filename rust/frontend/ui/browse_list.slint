@@ -10,12 +10,11 @@
 
 import { Wordmark } from "wordmark.slint";
 import { Theme, Sizing, Motion, Layout, Backdrop } from "theme.slint";
-import { GlyphSource, WaitCue, SectionHeader } from "chrome.slint";
+import { GlyphSource, ScrollCue, WaitCue, SectionHeader, CheckBox } from "chrome.slint";
 import { GridCell, MarqueeCaption, StandIn } from "tiles.slint";
 import { InfoLineData, InfoFacts, InfoLabels } from "info_line.slint";
-import { Labels } from "labels.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip } from "focus.slint";
-import { PaneSide } from "state_types.slint";
+import { PaneSide, RowCheck } from "state_types.slint";
 
 // One metadata table row: a canonical key the vocabulary translates,
 // plus Core's value.
@@ -47,6 +46,10 @@ export global MetaLabels {
         if (key == "play_time") { return @tr("Play time"); }
         if (key == "owner") { return @tr("Owner"); }
         if (key == "hidden") { return @tr("Hidden"); }
+        // The Add item screen's facts.
+        if (key == "on_hub") { return @tr("On Hub"); }
+        if (key == "systems") { return @tr("Systems"); }
+        if (key == "games") { return @tr("Games"); }
         return key;
     }
     // The packed form a narrow label column falls back to; empty when
@@ -71,6 +74,9 @@ export global MetaLabels {
         if (key == "play_time") { return @tr("Time"); }
         if (key == "owner") { return @tr("Own"); }
         if (key == "hidden") { return @tr("Hid"); }
+        if (key == "on_hub") { return @tr("Hub"); }
+        if (key == "systems") { return @tr("Sys"); }
+        if (key == "games") { return @tr("Game"); }
         return "";
     }
 }
@@ -211,7 +217,10 @@ export component BrowseList inherits Rectangle {
             : (row.favorite || row.now-playing ? Layout.favorite-right-padding + root.heart-size : 0px);
         // The same chevron and size as a context-menu row that opens a page.
         property <length> chevron: GlyphSource.side(Sizing.pct-h(3));
-        property <length> chevron-slot: row.opens ? Layout.favorite-right-padding + self.chevron : 0px;
+        // A checklist row's box, sized as a list panel's.
+        property <length> box: Sizing.snap(Sizing.pct-h(3));
+        property <length> chevron-slot: row.opens ? Layout.favorite-right-padding + self.chevron
+            : row.check != RowCheck.none ? Layout.favorite-right-padding + self.box : 0px;
         property <length> caption-w: Math.max(0px, self.width - Layout.row-text-left-padding - Layout.row-text-right-padding - favorite-slot - chevron-slot);
 
         if row.heading: SectionHeader {
@@ -268,6 +277,13 @@ export component BrowseList inherits Rectangle {
             height: self.width;
             source: GlyphSource.glyph("icons/NavRight", Math.max(1px, self.width), highlighted ? sel.content : Theme.text-label);
             image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
+        }
+        if row.check != RowCheck.none: CheckBox {
+            x: Sizing.snap(parent.width - Layout.favorite-right-padding - parent.favorite-slot - self.width);
+            y: Sizing.snap((parent.height - self.height) / 2);
+            width: parent.box;
+            checked: row.check == RowCheck.on;
+            ink: highlighted ? sel.content : Theme.text-primary;
         }
         facts-measure := InfoFacts {
             visible: false;
@@ -368,6 +384,8 @@ export component BrowseDetailPane inherits Rectangle {
     callback art-box(length, length);
     in property <string> title: "";
     in property <bool> show-title: true;
+    // What the item is, in a sentence under its title.
+    in property <string> description: "";
     in property <image> cover;
     in property <bool> has-cover: false;
     // The cover is a bitmap prepared for the reported art box (a system
@@ -385,11 +403,13 @@ export component BrowseDetailPane inherits Rectangle {
     in property <bool> loading: false;
     in property <string> loading-text: @tr("Loading…");
     in property <bool> show-chrome: true;
-    // Which of the game's images the art is, when Left and Right step
-    // them; a count under two shows nothing.
+    // Left and Right step the game's images: the art gives up a line for
+    // the count under it, whether or not this game has more than one, so
+    // the box covers are fitted to stays the same from game to game.
+    in property <bool> image-stepping: false;
+    // Which of them the art is; a count under two shows nothing.
     in property <int> image-index: 0;
     in property <int> image-count: 0;
-    in property <string> image-kind: "";
     // The pane sits at the card's start, before the divider: its left and
     // right insets swap, so what faces the card border still does.
     in property <bool> mirrored: false;
@@ -448,7 +468,14 @@ export component BrowseDetailPane inherits Rectangle {
     // Title: up to three wrapped lines, elided.
     property <length> title-line: Math.ceil(Theme.ascent(Sizing.font-title) * 1.362 / 1px) * 1px;
     property <length> title-h: root.title-visible ? Math.min(3 * root.title-line, title-measure.preferred-height) : 0px;
-    property <length> body-top: root.title-visible ? root.title-h + Layout.title-bottom-margin : 0px;
+    property <length> title-block: root.title-visible ? root.title-h + Layout.title-bottom-margin : 0px;
+    // The description: up to three wrapped lines, elided.
+    property <bool> description-visible: root.description != "";
+    property <length> description-line: Math.ceil(Theme.ascent(Sizing.font-body) * 1.362 / 1px) * 1px;
+    property <length> description-h: root.description-visible
+        ? Math.min(3 * root.description-line, description-measure.preferred-height) : 0px;
+    property <length> body-top: root.title-block
+        + (root.description-visible ? root.description-h + Layout.title-bottom-margin : 0px);
     property <bool> bottom-aligned-compact: !root.title-visible && !root.horizontal && Layout.metadata-bottom-aligned;
     property <length> body-y: root.body-top + (root.bottom-aligned-compact ? 0px : Layout.metadata-top-margin);
 
@@ -484,7 +511,8 @@ export component BrowseDetailPane inherits Rectangle {
 
     // Label column: the widest full label on screen plus the hinting
     // slack; when a profile caps the column and the full labels exceed
-    // it, every row packs to its short form instead of truncating.
+    // it, every row packs to its short form instead of truncating. A short
+    // form is never cut: some translations need more than the cap.
     property <length> slack: Theme.crt ? 0px : 2px;
     property <length> facts-label-w: Math.max(root.has-collections ? e0.preferred-width : 0px,
         Math.max(root.has-versions ? e1.preferred-width : 0px, Math.max(root.has-time ? e2.preferred-width : 0px,
@@ -499,9 +527,7 @@ export component BrowseDetailPane inherits Rectangle {
         Math.max(s3.preferred-width, Math.max(s4.preferred-width, Math.max(s5.preferred-width, Math.max(s6.preferred-width, s7.preferred-width))))))))
         + (root.row-count > 0 ? root.slack : 0px);
     property <bool> use-short: Layout.metadata-label-max-width > 0px && root.natural-label-w > Layout.metadata-label-max-width;
-    property <length> label-w: root.use-short
-        ? Math.min(root.short-label-w, Layout.metadata-label-max-width)
-        : root.natural-label-w;
+    property <length> label-w: root.use-short ? root.short-label-w : root.natural-label-w;
     property <length> label-gap: Sizing.pct-w(1.4);
     pure function row-label(key: string) -> string {
         if (root.use-short && MetaLabels.short(key) != "") { return MetaLabels.short(key); }
@@ -518,6 +544,13 @@ export component BrowseDetailPane inherits Rectangle {
         wrap: word-wrap;
         text: root.title;
         font-size: Sizing.font-title;
+    }
+    description-measure := Text {
+        visible: false;
+        width: root.inner-w;
+        wrap: word-wrap;
+        text: root.description;
+        font-size: Sizing.font-body;
     }
     row-measure := Text { visible: false; text: "Ag"; font-size: Sizing.font-small; }
     m0 := Text { visible: false; text: MetaLabels.label(root.key-at(0)); font-size: Sizing.font-small; }
@@ -563,7 +596,8 @@ export component BrowseDetailPane inherits Rectangle {
             property <length> art-x: root.horizontal ? root.inset-image-left : 0px;
             property <length> art-y: Layout.image-padding-top;
             property <length> art-w: Math.max(0px, self.width - (root.horizontal ? root.inset-image-left + root.inset-image-right : 0px));
-            property <length> art-h: Math.max(0px, self.height - Layout.image-padding-top - Layout.image-padding-bottom);
+            property <length> count-band: root.image-stepping ? Math.ceil(Sizing.font-small * 1.362 / 1px) * 1px : 0px;
+            property <length> art-h: Math.max(0px, self.height - Layout.image-padding-top - Layout.image-padding-bottom - self.count-band);
             init => { root.art-box(self.art-w, self.art-h); }
             changed art-w => { root.art-box(self.art-w, self.art-h); }
             changed art-h => { root.art-box(self.art-w, self.art-h); }
@@ -607,30 +641,32 @@ export component BrowseDetailPane inherits Rectangle {
                 share: root.placeholder-own ? 2 / 3 : 1 / 3;
                 ink: root.placeholder-own ? Theme.logo-primary : Theme.stand-in-ink;
             }
-            // Over the art's corner on a card-colored plate, so the art box
-            // and the covers fitted to it stay the size they always are.
-            // The image's type names what it is: a map or the box's back
-            // is not always plain from the picture alone.
-            if root.image-count > 1: Rectangle {
-                property <length> pad: Sizing.pct-h(0.5);
-                property <length> gap: Labels.image-type(root.image-kind) == "" ? 0px : Sizing.pct-w(0.8);
-                x: parent.art-x + parent.art-w - self.width;
-                y: parent.art-y + parent.art-h - self.height;
-                width: Math.min(parent.art-w, kind-text.preferred-width + self.gap + count-text.preferred-width + 2 * self.pad);
-                height: count-text.preferred-height + self.pad;
-                background: Theme.surface-card;
-                border-radius: Sizing.radius-md;
-                kind-text := Text {
-                    x: parent.pad;
-                    width: Math.max(0px, parent.width - 2 * parent.pad - parent.gap - count-text.preferred-width);
-                    text: Labels.image-type(root.image-kind);
-                    color: Theme.text-primary;
+            // Under the art, never over it. The chevrons are cues, not
+            // buttons, and keep their places while the count changes.
+            if root.image-stepping && root.image-count > 1: Rectangle {
+                property <length> gap: Sizing.pct-w(1);
+                property <length> cue: GlyphSource.cue-side();
+                property <length> count-w: Sizing.even(widest.preferred-width + 1px);
+                x: Sizing.snap(parent.art-x + (parent.art-w - self.width) / 2);
+                y: Sizing.snap(parent.art-y + parent.art-h);
+                width: self.count-w + 2 * (self.cue + self.gap);
+                height: parent.count-band;
+                widest := Text {
+                    visible: false;
+                    text: @tr("{}/{}", root.image-count, root.image-count);
                     font-size: Sizing.font-small;
-                    overflow: elide;
                 }
-                count-text := Text {
-                    x: parent.width - parent.pad - self.width;
-                    width: self.preferred-width;
+                for next in [false, true]: ScrollCue {
+                    x: next ? parent.width - self.width : 0px;
+                    y: Sizing.snap((parent.height - self.height) / 2);
+                    glyph: next ? "icons/NavRight" : "icons/NavLeft";
+                    live: next ? root.image-index + 1 < root.image-count : root.image-index > 0;
+                }
+                Text {
+                    x: parent.cue + parent.gap;
+                    y: Sizing.snap((parent.height - self.height) / 2);
+                    width: parent.count-w;
+                    horizontal-alignment: center;
                     text: @tr("{}/{}", root.image-index + 1, root.image-count);
                     color: Theme.text-label;
                     font-size: Sizing.font-small;
@@ -665,6 +701,18 @@ export component BrowseDetailPane inherits Rectangle {
                 text: root.title;
                 color: Theme.text-primary;
                 font-size: Sizing.font-title;
+            }
+
+            if root.description-visible: Text {
+                x: 0;
+                y: root.title-block;
+                width: parent.width;
+                height: root.description-h;
+                wrap: word-wrap;
+                overflow: elide;
+                text: root.description;
+                color: Theme.text-label;
+                font-size: Sizing.font-body;
             }
 
             body := Rectangle {
@@ -771,7 +819,8 @@ export component BrowseDetailPane inherits Rectangle {
 }
 
 // The card, split by the list profile's shares: rows left and detail
-// right, mirrored by `side`, or rows above detail in TATE whatever the side.
+// right, mirrored by `side`, or rows above detail where a rotated screen's
+// profile stacks them.
 export component BrowseListDetailView inherits Rectangle {
     in property <PaneSide> side: PaneSide.right;
     in property <[GridCell]> rows: [];
@@ -790,6 +839,7 @@ export component BrowseListDetailView inherits Rectangle {
     // The focused item's facts, as the pane's rows after its metadata.
     in property <InfoLineData> info;
     in property <string> detail-title: "";
+    in property <string> detail-description: "";
     in property <bool> show-title: true;
     in property <image> cover;
     in property <bool> has-cover: false;
@@ -804,7 +854,7 @@ export component BrowseListDetailView inherits Rectangle {
     in property <string> loading-text: @tr("Loading…");
     in property <int> image-index: 0;
     in property <int> image-count: 0;
-    in property <string> image-kind: "";
+    in property <bool> image-stepping: false;
     callback row-hovered(int);
     callback row-clicked(int);
     callback row-right-clicked(int);
@@ -876,6 +926,7 @@ export component BrowseListDetailView inherits Rectangle {
         art-box(w, h) => { root.art-box(w, h); }
         title: root.detail-title;
         show-title: root.show-title;
+        description: root.detail-description;
         cover: root.cover;
         has-cover: root.has-cover;
         cover-exact: root.cover-exact;
@@ -888,6 +939,6 @@ export component BrowseListDetailView inherits Rectangle {
         loading-text: root.loading-text;
         image-index: root.image-index;
         image-count: root.image-count;
-        image-kind: root.image-kind;
+        image-stepping: root.image-stepping;
     }
 }

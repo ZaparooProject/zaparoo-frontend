@@ -8,8 +8,8 @@
 // logic; forward orchestration lives in the router.
 
 import { Theme, Backdrop, GlassCard, Sizing, Motion, Layout } from "theme.slint";
-import { FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, EmptyReason, KioskLock } from "state_types.slint";
-export { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, EmptyReason, KioskLock }
+import { FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock } from "state_types.slint";
+export { PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock }
 import { FastScrollRail, GlyphSource, Brand, Buttons, HelpEntry, Status, HeaderBar, StatusLine, ProgressTrack, WaitCue, TopStatusStrip, FooterIndicator, ActiveLabel, HelpBar, SectionHeader, Divider, CheckBox, ScrollCue, ModalShell, QrPlate, StateCue } from "chrome.slint";
 import { GridCell, MarqueeCaption, PressableSurface, StandIn, Tile, PagedGridView, PageStrip } from "tiles.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip, FocusCursor } from "focus.slint";
@@ -39,11 +39,13 @@ import { RaLoginView, RaLoginInput, RaLoginScreen } from "ra_login.slint";
 export { RaLoginView, RaLoginInput }
 import { FileBrowserView, FileBrowserInput, FileBrowserScreen } from "file_browser.slint";
 export { FileBrowserView, FileBrowserInput }
+import { HubItemsView, HubItemsInput, HubItemsScreen } from "hub_items.slint";
 import { CreditsView, CreditsInput, CreditsBlock, CreditsScreen } from "credits.slint";
 import { GamePickerView, GamePickerInput, PickerSourcesView, PickerGamesView, GamePickerScreen } from "game_picker.slint";
 export { GamePickerView, GamePickerInput, PickerSourcesView, PickerGamesView }
 import { ProfilePickerView, ProfilePickerInput, ProfilePickerScreen } from "profile_picker.slint";
 export { ProfilePickerView, ProfilePickerInput }
+export { HubItemsView, HubItemsInput }
 export { CreditsView, CreditsInput, CreditsBlock }
 import { MusicView, MusicInput, MusicScreen, MusicButton, MusicLabels } from "music.slint";
 export { MusicView, MusicInput, MusicButton }
@@ -209,6 +211,9 @@ export global Shell {
     in-out property <bool> status-icons-enabled: false;
     // Core's background slot is playing music (the header's music note).
     in-out property <bool> music-playing: false;
+    // The playing track's name for the CRT header's idle status row, empty
+    // while nothing plays or its setting is off.
+    in-out property <string> music-track;
     // A controller Core lists is running flat and nothing is charging it
     // (`zaparoo_app::controllers::any_low`): the compact header's
     // warning glyph.
@@ -721,8 +726,8 @@ export global GamesView {
     // them; a count under two shows nothing.
     in-out property <int> detail-image-index: 0;
     in-out property <int> detail-image-count: 0;
-    // The image type the pane shows while it counts, for its label.
-    in-out property <string> detail-image-kind: "";
+    // Left and Right step the images, so the pane keeps a line for the count.
+    in-out property <bool> detail-image-stepping: false;
     in-out property <color> detail-placeholder;
     in-out property <bool> detail-has-placeholder: false;
     in-out property <[DetailRow]> detail-rows: [];
@@ -3490,7 +3495,7 @@ component GamesScreen inherits Rectangle {
         placeholder-own: GamesView.mode == GamesMode.decks;
         image-index: GamesView.detail-image-index;
         image-count: GamesView.detail-image-count;
-        image-kind: GamesView.detail-image-kind;
+        image-stepping: GamesView.detail-image-stepping;
         art-box(w, h) => { GamesInput.detail-art-box(Math.round(w / 1px), Math.round(h / 1px)); }
         wordmark: false;
         detail-rows: GamesView.detail-rows;
@@ -3697,7 +3702,8 @@ component CrtCalibrationPattern inherits Rectangle {
     plate := Rectangle {
         x: Sizing.snap((parent.width - self.width) / 2);
         y: parent.height * 0.62;
-        width: plate-rows.preferred-width;
+        // Even, so the centered rows start on a whole pixel.
+        width: Math.ceil(plate-rows.preferred-width / 2px) * 2px;
         height: plate-rows.preferred-height;
         background: #000000CC;
         border-width: root.stroke;
@@ -3778,6 +3784,7 @@ component RouteScreen inherits Rectangle {
     if root.screen-token == Screen.about: AboutScreen {}
 
     if root.screen-token == Screen.credits: CreditsScreen {}
+    if root.screen-token == Screen.hub-items: HubItemsScreen { side: Shell.detail-pane-side; }
     if root.screen-token == Screen.game-picker: GamePickerScreen {}
     if root.screen-token == Screen.profile-picker: ProfilePickerScreen {}
     if root.screen-token == Screen.first-start: FirstStartScreen {}
@@ -3885,6 +3892,9 @@ export component App inherits Window {
                 ? GamePickerView.source-name : @tr("Choose a game");
         }
         if (Shell.active-screen == Screen.profile-picker) { return @tr("Who is playing?"); }
+        if (Shell.active-screen == Screen.hub-items) {
+            return HubItemsView.settings-pages ? @tr("Settings pages") : @tr("Add item");
+        }
         if (Shell.active-screen == Screen.credits) {
             return CreditsView.page == CreditsPage.reading ? CreditsView.title : @tr("Credits");
         }
@@ -4813,6 +4823,15 @@ export component App inherits Window {
                 { buttons: ["ButtonB"], label: @tr("Back") },
             ];
         }
+        if (Shell.active-screen == Screen.hub-items && !Shell.transitioning) {
+            return [
+                // Left, Right and the shoulders jump a group, or a page of
+                // the Settings pages, which have none.
+                self.move-cue(HubItemsView.settings-pages ? HubItemsView.list-total-pages : 2),
+                { buttons: ["ButtonA"], label: HubItemsView.opens ? @tr("Open") : @tr("Toggle") },
+                { buttons: ["ButtonB"], label: @tr("Back") },
+            ];
+        }
         if (Shell.active-screen == Screen.credits) {
             if (CreditsView.page == CreditsPage.list) {
                 return [
@@ -5160,6 +5179,8 @@ export component App inherits Window {
         wifi-pending: Shell.wifi-pending;
         status-icons-enabled: Shell.status-icons-enabled;
         music-playing: Shell.music-playing;
+        // The player already shows it, and the curtain has the screen.
+        music-track: Shell.active-screen == Screen.music || Shell.boot-curtain ? "" : Shell.music-track;
         controller-battery-low: Shell.controller-battery-low;
         controller-batteries: Shell.controller-batteries;
         reduce-motion: Shell.reduce-motion;

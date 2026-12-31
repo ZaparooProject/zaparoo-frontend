@@ -20,12 +20,13 @@ use std::time::Duration;
 
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use zaparoo_app::file_browser::{self as fb_rules, Letters};
+use zaparoo_app::kiosk::Area;
 use zaparoo_app::media_list::{self as list_rules, SelectionPersist};
 use zaparoo_app::music::{self as rules, Control, EntryKind, PlaybackClock, Repeat};
 use zaparoo_core::input_actions::actions;
 use zaparoo_core::media_types::{
-    MediaActiveImageParams, MediaBrowseParams, MediaControlParams, MediaLevels, PlaylistState,
-    PlaylistsUpdateParams, RunParams, UpdateSettingsParams,
+    ActiveMediaInfo, MediaActiveImageParams, MediaBrowseParams, MediaControlParams, MediaLevels,
+    PlaylistState, PlaylistsUpdateParams, RunParams, UpdateSettingsParams,
 };
 use zaparoo_core::persist::MusicState;
 use zaparoo_core::store::{MusicMediaState, MusicSlot};
@@ -93,9 +94,28 @@ impl Settings {
     }
 }
 
+/// Where the player was opened from; Back returns there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) enum Origin {
+    Settings,
+    #[default]
+    Hub,
+}
+
+impl Origin {
+    fn from_hub(from_hub: bool) -> Self {
+        if from_hub {
+            Self::Hub
+        } else {
+            Self::Settings
+        }
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct Model {
     page: Page,
+    origin: Origin,
     /// The focused control on the player.
     control: Control,
     /// The focused row on the playlist page.
@@ -319,6 +339,36 @@ fn publish_clock(view: &MusicView<'_>, model: &Model) {
     }
 }
 
+/// The track's own title once Core has read its tags, else the name Core
+/// gives the file.
+fn track_title(track: Option<&ActiveMediaInfo>) -> &str {
+    track.map_or("", |t| {
+        t.track
+            .as_ref()
+            .map(|tags| tags.title.as_str())
+            .filter(|title| !title.is_empty())
+            .unwrap_or(&t.media_name)
+    })
+}
+
+/// The name the CRT header shows while its status row is idle: the track
+/// playing now, or nothing while "Show track name" is off.
+fn publish_track_name(ctx: &Ctx, app: &App) {
+    let name = {
+        let shared = lock(&ctx.shared);
+        let media = &shared.music.media;
+        if shared.persist.settings.music_track_name && media.playing() {
+            SharedString::from(track_title(media.shown().track.as_ref()))
+        } else {
+            SharedString::default()
+        }
+    };
+    let shell = app.global::<crate::Shell>();
+    if shell.get_music_track() != name {
+        shell.set_music_track(name);
+    }
+}
+
 /// A playlist item's name, else its file's name without the extension,
 /// as a games row names a file.
 fn track_name(item_name: &str, script: &str) -> String {
@@ -358,12 +408,7 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
     let track = model.media.shown().track.as_ref();
     let tags = track.and_then(|t| t.track.as_ref());
     view.set_has_track(track.is_some());
-    let title = tags
-        .map(|t| t.title.clone())
-        .filter(|t| !t.is_empty())
-        .or_else(|| track.map(|t| t.media_name.clone()))
-        .unwrap_or_default();
-    view.set_title(SharedString::from(title));
+    view.set_title(SharedString::from(track_title(track)));
     view.set_artist(SharedString::from(
         tags.map(|t| t.artist.as_str()).unwrap_or_default(),
     ));
@@ -700,6 +745,7 @@ pub(crate) fn media_changed(ctx: &Ctx, app: &App, state: MusicMediaState) {
         (fetch.then_some(path), untagged, started)
     };
     let (fetch_cover, untagged, started) = fetch_cover;
+    publish_track_name(ctx, app);
     if let Some(path) = fetch_cover {
         fetch_cover_art(ctx, app, path);
     }
@@ -712,7 +758,7 @@ pub(crate) fn media_changed(ctx: &Ctx, app: &App, state: MusicMediaState) {
     if let Some(media) = started.filter(|_| may_open_player(app)) {
         tracing::info!("music: music started on the primary slot, opening the player");
         crate::games::flush_persist(ctx);
-        open_player(ctx, app, media);
+        open_player(ctx, app, media, Origin::Hub);
         return;
     }
     refresh(ctx, app);
@@ -1169,9 +1215,7 @@ fn write_persist(shared: &mut Shared) {
             .get(model.row)
             .map(|i| i.zap_script.clone())
             .unwrap_or_default(),
-        // The player only opens from the Hub now; the flag keeps its
-        // meaning for a state file an older build wrote.
-        entered_from_hub: true,
+        entered_from_hub: model.origin == Origin::Hub,
         library_path_stack: model.stack.clone(),
         library_selected_at_level: {
             let mut selected = model.selected.clone();
@@ -1258,17 +1302,19 @@ pub(crate) fn flush_selection(ctx: &Ctx) {
     flush_persist(ctx);
 }
 
-/// Open the player from its Hub tile.
-pub(crate) fn enter(ctx: &Ctx, app: &App) {
-    open_player(ctx, app, ctx.store.music_media().current());
+/// Open the player from its Hub or Settings tile.
+pub(crate) fn enter(ctx: &Ctx, app: &App, origin: Origin) {
+    open_player(ctx, app, ctx.store.music_media().current(), origin);
 }
 
-/// Open the player on `media`, the music slots as last heard.
-fn open_player(ctx: &Ctx, app: &App, media: MusicMediaState) {
+/// Open the player on `media`, the music slots as last heard. Back returns
+/// to `origin`.
+fn open_player(ctx: &Ctx, app: &App, media: MusicMediaState, origin: Origin) {
     {
         let mut shared = lock(&ctx.shared);
         let model = &mut shared.music;
         model.task.cancel();
+        model.origin = origin;
         model.page = Page::Player;
         model.media = media;
         model.control = Control::default();
@@ -1292,6 +1338,7 @@ pub(crate) fn restore(ctx: &Ctx, app: &App) {
     {
         let mut shared = lock(&ctx.shared);
         let model = &mut shared.music;
+        model.origin = Origin::from_hub(saved.entered_from_hub);
         model.control = Control::parse(&saved.control);
         model.row = saved.playlist_index;
         model.stack.clone_from(&saved.library_path_stack);
@@ -1372,19 +1419,48 @@ pub(crate) fn abandon(ctx: &Ctx) {
 
 fn leave(ctx: &Ctx, app: &App) {
     flush_persist(ctx);
-    {
+    let origin = {
         let mut shared = lock(&ctx.shared);
         shared.music.task.cancel();
         drop_play_read(&mut shared.music);
         shared.music.rows.clear();
         shared.music.stack.clear();
         shared.persist.music = MusicState::default();
-    }
+        shared.music.origin
+    };
     TICK.with(slint::Timer::stop);
     stop_visualizer(ctx, app);
-    lock(&ctx.shared).persist.active_screen = crate::Screen::Hub.token().to_string();
-    crate::router::save_persist(&ctx.shared);
-    crate::router::return_to_hub(ctx, app);
+    match origin {
+        // Locked while the player was open: Settings is closed.
+        Origin::Settings if crate::kiosk::allows(ctx, Area::Settings) => {
+            lock(&ctx.shared).persist.active_screen = crate::Screen::Settings.token().to_string();
+            crate::router::save_persist(&ctx.shared);
+            land_on_settings(ctx, app);
+        }
+        Origin::Settings | Origin::Hub => {
+            lock(&ctx.shared).persist.active_screen = crate::Screen::Hub.token().to_string();
+            crate::router::save_persist(&ctx.shared);
+            crate::router::return_to_hub(ctx, app);
+        }
+    }
+}
+
+/// Whether a restore that timed out lands on Settings, where Back from the
+/// player would have gone. The lock closes Settings.
+pub(crate) fn restore_fallback_is_settings(shared: &Shared) -> bool {
+    shared.persist.active_screen == crate::Screen::Music.token()
+        && !shared.persist.music.entered_from_hub
+        && zaparoo_app::kiosk::allows(crate::kiosk::now(shared), Area::Settings)
+}
+
+/// The Settings root, seated on the player's own tile.
+pub(crate) fn land_on_settings(ctx: &Ctx, app: &App) {
+    crate::settings::show_return(
+        ctx,
+        app,
+        crate::SettingsPage::Root,
+        zaparoo_app::settings::MUSIC_PAGE,
+    );
 }
 
 // ---------- Settings ----------
@@ -1469,23 +1545,28 @@ fn slider_row(settings: Settings) -> crate::MenuEntry {
     entry
 }
 
-/// The player's two settings toggles, behind More on the chip row and at
-/// the end of the Menu list.
-/// The visualizer's persisted options, as the Menu rows show them.
+/// The frontend's own music options, as the Menu rows show them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct VisualizerOption {
-    on: bool,
+struct ViewOptions {
+    visualizer: bool,
     style: rules::VisualizerStyle,
+    /// The track name in the CRT header; `None` without a CRT output, where
+    /// nothing would show it.
+    track_name: Option<bool>,
 }
 
-fn visualizer_option(shared: &Shared) -> VisualizerOption {
-    VisualizerOption {
-        on: shared.persist.settings.music_visualizer,
-        style: rules::VisualizerStyle::parse(&shared.persist.settings.music_visualizer_style),
+fn view_options(ctx: &Ctx, shared: &Shared) -> ViewOptions {
+    let settings = &shared.persist.settings;
+    ViewOptions {
+        visualizer: settings.music_visualizer,
+        style: rules::VisualizerStyle::parse(&settings.music_visualizer_style),
+        track_name: ctx.crt_enabled.then_some(settings.music_track_name),
     }
 }
 
-fn toggle_entries(settings: Settings, visualizer: VisualizerOption) -> Vec<crate::MenuEntry> {
+/// The player's settings toggles, behind More on the chip row and at the
+/// end of the Menu list.
+fn toggle_entries(settings: Settings, options: ViewOptions) -> Vec<crate::MenuEntry> {
     let switch = |id: &str, value: Option<bool>| {
         let reason = settings.reason(value.is_some());
         crate::router::with_role(
@@ -1497,26 +1578,35 @@ fn toggle_entries(settings: Settings, visualizer: VisualizerOption) -> Vec<crate
             },
         )
     };
-    let style = format!("visualizer:{}", visualizer.style.token());
-    vec![
-        switch("music_autoplay", settings.autoplay),
-        switch("music_pause_games", settings.pause_games),
+    let own_switch = |id: &str, on: bool| {
         crate::router::with_role(
-            crate::router::menu_row("music_visualizer"),
-            if visualizer.on {
+            crate::router::menu_row(id),
+            if on {
                 crate::MenuRole::ToggleOn
             } else {
                 crate::MenuRole::ToggleOff
             },
-        ),
-        crate::router::menu_row_full(
-            "music_visualizer_style",
-            "music_visualizer_style",
-            &style,
-            true,
-            "",
-        ),
-    ]
+        )
+    };
+    let style = format!("visualizer:{}", options.style.token());
+    let mut rows = vec![
+        switch("music_autoplay", settings.autoplay),
+        switch("music_pause_games", settings.pause_games),
+    ];
+    rows.extend(
+        options
+            .track_name
+            .map(|on| own_switch("music_track_name", on)),
+    );
+    rows.push(own_switch("music_visualizer", options.visualizer));
+    rows.push(crate::router::menu_row_full(
+        "music_visualizer_style",
+        "music_visualizer_style",
+        &style,
+        true,
+        "",
+    ));
+    rows
 }
 
 /// The player's Menu list: the open playlist, choosing music and stopping
@@ -1524,7 +1614,7 @@ fn toggle_entries(settings: Settings, visualizer: VisualizerOption) -> Vec<crate
 /// scenes without one. A row that cannot act stays, muted, and says why.
 fn player_menu_entries(
     settings: Settings,
-    visualizer: VisualizerOption,
+    options: ViewOptions,
     now: &rules::Now,
 ) -> Vec<crate::MenuEntry> {
     let when = |id: &str, ok: bool, reason: &str| {
@@ -1540,7 +1630,7 @@ fn player_menu_entries(
         ),
         slider_row(settings),
     ];
-    rows.extend(toggle_entries(settings, visualizer));
+    rows.extend(toggle_entries(settings, options));
     rows
 }
 
@@ -1555,11 +1645,11 @@ fn menu_changed(ctx: &Ctx, app: &App) {
         let mut entries = match shared.list_context {
             crate::router::ListContext::MusicMenu => player_menu_entries(
                 shared.music.settings,
-                visualizer_option(&shared),
+                view_options(ctx, &shared),
                 &now(&shared.music),
             ),
             crate::router::ListContext::MusicMore => {
-                toggle_entries(shared.music.settings, visualizer_option(&shared))
+                toggle_entries(shared.music.settings, view_options(ctx, &shared))
             }
             crate::router::ListContext::MusicVolume => vec![slider_row(shared.music.settings)],
             _ => return,
@@ -1616,7 +1706,7 @@ pub(crate) fn open_more(ctx: &Ctx, app: &App) {
     }
     let entries = {
         let shared = lock(&ctx.shared);
-        toggle_entries(shared.music.settings, visualizer_option(&shared))
+        toggle_entries(shared.music.settings, view_options(ctx, &shared))
     };
     crate::router::present_list(
         ctx,
@@ -1632,7 +1722,7 @@ fn menu_entries_now(ctx: &Ctx) -> Vec<crate::MenuEntry> {
     let shared = lock(&ctx.shared);
     player_menu_entries(
         shared.music.settings,
-        visualizer_option(&shared),
+        view_options(ctx, &shared),
         &now(&shared.music),
     )
 }
@@ -1731,6 +1821,7 @@ pub(crate) fn menu_stays_open(id: &str) -> bool {
         "music_autoplay"
             | "music_pause_games"
             | "music_volume"
+            | "music_track_name"
             | "music_visualizer"
             | "music_visualizer_style"
     )
@@ -1780,6 +1871,15 @@ pub(crate) fn page_action(ctx: &Ctx, app: &App, id: &str, from_menu: bool) {
                 },
             );
         }
+        "music_track_name" => {
+            {
+                let on = &mut lock(&ctx.shared).persist.settings.music_track_name;
+                *on = !*on;
+            }
+            crate::settings::save(ctx, app);
+            menu_changed(ctx, app);
+            publish_track_name(ctx, app);
+        }
         "music_visualizer" | "music_visualizer_style" => {
             {
                 let mut shared = lock(&ctx.shared);
@@ -1794,7 +1894,7 @@ pub(crate) fn page_action(ctx: &Ctx, app: &App, id: &str, from_menu: bool) {
                             .to_string();
                 }
             }
-            crate::router::save_persist(&ctx.shared);
+            crate::settings::save(ctx, app);
             menu_changed(ctx, app);
             update_visualizer(ctx, app);
         }
@@ -2824,9 +2924,10 @@ mod tests {
     #[test]
     fn the_menu_disables_what_cannot_act_and_says_why() {
         let idle = now_of(&MusicMediaState::default());
-        let look = VisualizerOption {
-            on: true,
+        let look = ViewOptions {
+            visualizer: true,
             style: rules::VisualizerStyle::Bars,
+            track_name: None,
         };
         let entries = player_menu_entries(Settings::default(), look, &idle);
         let ids: Vec<&str> = entries.iter().map(|e| e.id.as_str()).collect();
@@ -2855,6 +2956,21 @@ mod tests {
         );
         assert_eq!(entries[3].role, crate::MenuRole::Slider);
         assert_eq!(entries[3].label_key.as_str(), "music_volume");
+        // The track name's switch is there only with a CRT output to show it.
+        for (on, role) in [
+            (true, crate::MenuRole::ToggleOn),
+            (false, crate::MenuRole::ToggleOff),
+        ] {
+            let crt = ViewOptions {
+                track_name: Some(on),
+                ..look
+            };
+            let rows = player_menu_entries(Settings::default(), crt, &idle);
+            assert_eq!(rows.len(), entries.len() + 1);
+            assert_eq!(rows[6].id.as_str(), "music_track_name");
+            assert_eq!(rows[6].role, role);
+            assert!(rows[6].enabled);
+        }
         let failed = player_menu_entries(
             Settings {
                 state: SettingsState::Failed,
@@ -2881,9 +2997,10 @@ mod tests {
                 autoplay: Some(true),
                 pause_games: Some(false),
             },
-            VisualizerOption {
-                on: false,
+            ViewOptions {
+                visualizer: false,
                 style: rules::VisualizerStyle::Mirror,
+                track_name: None,
             },
             &playing,
         );

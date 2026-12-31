@@ -13,6 +13,7 @@ import { GlyphSource } from "chrome.slint";
 import { Labels } from "labels.slint";
 import { Wordmark } from "wordmark.slint";
 import { FocusCursor, TileDisplacement } from "focus.slint";
+import { RowCheck } from "state_types.slint";
 
 // One grid cell, as Rust projects it. Art is either a glyph key the
 // rasterizer serves tinted (`categories/...`, `icons/...`), a raster
@@ -50,6 +51,8 @@ export struct GridCell {
     // A list row Accept browses into rather than launches: it ends in a
     // chevron.
     opens: bool,
+    // A checklist row: its box, at the row's end.
+    check: RowCheck,
     // A list row that names the group below it: drawn as a group heading,
     // and the cursor passes over it.
     heading: bool,

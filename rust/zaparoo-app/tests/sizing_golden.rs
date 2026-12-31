@@ -26,15 +26,14 @@ use std::collections::BTreeMap;
 use zaparoo_app::sizing::{
     declared_grid_shape, derive, detail_cover_source_size, games_grid_cover_box,
     games_grid_cover_source_size, games_grid_shape, max_expressible_cover_tier, snap_cover_tier,
-    snap_logo_width, systems_grid_shape, GridKind, Inputs, InterfaceProfile,
+    snap_logo_width, systems_grid_shape, GridKind, HubTileSize, Inputs, InterfaceProfile, Tier,
 };
 
 const GOLDEN: &str = include_str!("fixtures/sizing_golden.txt");
 const NOVA_GOLDEN: &str = include_str!("fixtures/nova_1280x960_golden.txt");
 
-/// Everything an extra Hub column moves: the shape itself, the space each
-/// cell gets on both axes (a rotated page spends the extra column on the
-/// row axis), and the square tile that falls out of them.
+/// Everything the Hub's page shape moves: the shape itself, the space each
+/// cell gets on both axes, and the square tile that falls out of them.
 const HUB_SHAPE_KEYS: [&str; 7] = [
     "hubGridColumns",
     "hubGridRows",
@@ -86,6 +85,7 @@ fn inputs_of(row: &BTreeMap<&str, &str>) -> Inputs {
         help_bar_two_rows: true,
         menu_row: true,
         help_bar: true,
+        hub_tile_size: HubTileSize::Medium,
     }
 }
 
@@ -151,18 +151,13 @@ fn every_derived_value_matches_the_fixture() {
         let d = derive(&inputs);
         let at = label(&row);
 
-        // The Handheld profile above the compact tiers is one of two places
-        // the current rules deliberately leave the golden fixture behind:
-        // six Hub columns where the fixture has four. The test
-        // `handheld_hub_is_wider_than_the_fixture` owns these keys instead, so
-        // the divergence is pinned somewhere rather than silently tolerated
-        // here. The other is the square container inset, in
-        // `layout_golden.rs`.
-        let diverges = row["profile"] == "handheld"
-            && !matches!(
-                d.tier,
-                zaparoo_app::sizing::Tier::T240 | zaparoo_app::sizing::Tier::T480
-            );
+        // The Hub's page shape is one of two places the current rules
+        // deliberately leave the golden fixture behind. The test
+        // `hub_shapes_follow_the_screen_where_the_fixture_did_not` owns
+        // these keys on the scenes it names, so the divergence is pinned
+        // somewhere rather than silently tolerated here. The other is the
+        // square container inset, in `layout_golden.rs`.
+        let diverges = screen_shaped_hub(&inputs, d.tier);
         let expect = |key: &str, actual: i32| {
             if diverges && HUB_SHAPE_KEYS.contains(&key) {
                 return;
@@ -437,57 +432,50 @@ fn probe_pairs_match_the_fixture() {
     assert_eq!(shape.rows, int(&row, "half1080_960x365_r"));
 }
 
-/// The documented divergence, pinned. The golden fixture puts four Hub
-/// columns on a high-resolution Handheld page; the current rules put six,
-/// because the tile is square and bounded by the row height, so a fourth of
-/// the width sat empty without buying any icon size. The fixture keeps its
-/// four.
+/// Whether a scene's Hub page shape comes from the shape of its screen: every
+/// scene above 480p, and a rotated 480p one. The rest keep the fixture's.
+fn screen_shaped_hub(inputs: &Inputs, tier: Tier) -> bool {
+    match tier {
+        Tier::T240 => false,
+        Tier::T480 => inputs.swap_percentage_axes,
+        _ => true,
+    }
+}
+
+/// The documented divergence, pinned. The fixture has one Hub shape per
+/// profile whatever the screen, seven by three (four by three on Handheld)
+/// and its transpose when rotated, which left the sides of a wide or a
+/// rotated screen empty. The current rules pick the shape that fills it, the
+/// same for both profiles.
 #[test]
-fn handheld_hub_is_wider_than_the_fixture() {
+fn hub_shapes_follow_the_screen_where_the_fixture_did_not() {
     let mut checked = 0usize;
     for row in rows("GOLDEN") {
-        if row["profile"] != "handheld" {
-            continue;
-        }
         let inputs = inputs_of(&row);
         let d = derive(&inputs);
         let at = label(&row);
-        let compact = matches!(
-            d.tier,
-            zaparoo_app::sizing::Tier::T240 | zaparoo_app::sizing::Tier::T480
-        );
-        if compact {
-            // The compact tiers were already dense enough; the profile
-            // never touched them and still does not.
-            assert_eq!(
-                (d.hub_grid_columns, d.hub_grid_rows),
-                (int(&row, "hubGridColumns"), int(&row, "hubGridRows")),
-                "compact hub shape at {at}"
-            );
+        if !screen_shaped_hub(&inputs, d.tier) {
             continue;
         }
-        // Six by three, transposed on a rotated page the same way every
-        // other declared shape is.
-        let want = if inputs.swap_percentage_axes {
-            (3, 6)
+        let rotated = inputs.swap_percentage_axes;
+        let (long, short) = if rotated {
+            (inputs.screen_height, inputs.screen_width)
         } else {
-            (6, 3)
+            (inputs.screen_width, inputs.screen_height)
+        };
+        let aspect = long / short;
+        let want = match (rotated, aspect) {
+            (false, a) if a > 1.7 => (8, 3),
+            (false, _) => (7, 3),
+            (true, a) if a > 1.7 => (4, 6),
+            (true, a) if a > 1.45 => (4, 5),
+            (true, _) if d.tier == Tier::T480 => (4, 4),
+            (true, _) => (5, 5),
         };
         assert_eq!(
             (d.hub_grid_columns, d.hub_grid_rows),
             want,
             "hub shape at {at}"
-        );
-        // One more cell on an axis can only shrink that axis' share, and
-        // the tile stays the square that falls out of the tighter of the
-        // two.
-        assert!(
-            d.hub_grid_width_fit <= int(&row, "_hubGridWidthFit"),
-            "width fit grew at {at}"
-        );
-        assert!(
-            d.hub_grid_height_fit <= int(&row, "_hubGridHeightFit"),
-            "height fit grew at {at}"
         );
         assert_eq!(
             d.hub_tile_size,
@@ -496,8 +484,5 @@ fn handheld_hub_is_wider_than_the_fixture() {
         );
         checked += 1;
     }
-    assert!(
-        checked > 0,
-        "no high-resolution handheld rows in the fixture"
-    );
+    assert!(checked > 0, "no screen-shaped rows in the fixture");
 }

@@ -324,7 +324,7 @@ fn list_icon(id: &str) -> &'static str {
     }
 }
 
-fn resolve_action(live: &Live, resolver: &dyn Resolver, id: &str) -> Option<Entry> {
+pub(crate) fn resolve_action(live: &Live, resolver: &dyn Resolver, id: &str) -> Option<Entry> {
     if !crate::kiosk::shows_action(live.kiosk, id) {
         return None;
     }
@@ -384,14 +384,14 @@ fn plain_icon(id: &str) -> Option<&'static str> {
         "recommended" => "icons/Sparkles",
         "search" => "icons/Search",
         "settings" => "icons/Tools",
-        // Offered by "Add item…", never seeded.
+        // Offered by the Add item screen, never seeded.
         "music" => "icons/Music",
         "switchprofile" => "icons/Users",
         _ => return None,
     })
 }
 
-fn resolve_category(live: &Live, resolver: &dyn Resolver, id: &str) -> Entry {
+pub(crate) fn resolve_category(live: &Live, resolver: &dyn Resolver, id: &str) -> Entry {
     // The layout's id is canonicalized (an older build may have written
     // a plural), then compared against Core's list as Core spells it. Core
     // sends the canonical singular ids (`Console`, `Handheld`, ...).
@@ -1041,60 +1041,6 @@ pub fn move_armed_total_pages(item_count: usize, page_size: usize) -> usize {
     item_count.div_ceil(page_size.max(1)).max(1) + 1
 }
 
-/// One row of the "Add item" picker.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AddEntry {
-    /// `"<kind>:<id>"`.
-    pub id: String,
-    pub label_key: String,
-}
-
-/// The Add item row that picks a folder from disk for a live folder tile.
-pub const CUSTOM_FOLDER_ENTRY: &str = "custom_folder:";
-
-/// Entries for View > Add item: every known category or action not in
-/// the layout. Resume always offers its plain label. Once categories have
-/// loaded, a category Core does not list is left out: adding it back would
-/// only make a "Not available" tile. Where folders can be picked, a last
-/// row opens the folder picker for a live folder tile.
-pub fn add_entries(
-    available: &[(String, String)],
-    live: &Live,
-    resolver: &dyn Resolver,
-) -> Vec<AddEntry> {
-    let mut entries: Vec<AddEntry> = available
-        .iter()
-        .filter_map(|(kind, id)| {
-            let label_key = match kind.as_str() {
-                "action" if id == "resume" => "action:resume".to_string(),
-                "category" => {
-                    let entry = resolve_category(live, resolver, id);
-                    if entry.disabled {
-                        return None;
-                    }
-                    entry.label_key
-                }
-                "action" => resolve_action(live, resolver, id)?.label_key,
-                "setting" => {
-                    crate::settings::page_glyph(id)?;
-                    format!("setting:{id}")
-                }
-                _ => return None,
-            };
-            Some(AddEntry {
-                id: format!("{kind}:{id}"),
-                label_key,
-            })
-        })
-        .collect();
-    // Browsing Core's drives for a folder or one item in it.
-    entries.push(AddEntry {
-        id: CUSTOM_FOLDER_ENTRY.to_string(),
-        label_key: "hub_add:folder".to_string(),
-    });
-    entries
-}
-
 /// The Hub's vertical composition: the grid band between the header and
 /// the help bar, the caption row under it, and the equal gaps that
 /// separate them (or the compact 240p footer).
@@ -1113,6 +1059,14 @@ pub struct Geometry {
 }
 
 pub fn geometry(inputs: &Inputs, d: &Derived) -> Geometry {
+    geometry_of_shape(inputs, d, d.hub_grid_columns, d.hub_grid_rows)
+}
+
+/// The same composition for a page shape that is not the scene's own: a
+/// dual-head CRT shows the HDMI head's page.
+pub fn geometry_of_shape(inputs: &Inputs, d: &Derived, columns: i32, rows: i32) -> Geometry {
+    let columns = columns.max(1);
+    let rows = rows.max(1);
     let compact = d.tier == Tier::T240;
     let insets = Insets {
         left: d.hub_grid_side_inset,
@@ -1129,18 +1083,16 @@ pub fn geometry(inputs: &Inputs, d: &Derived) -> Geometry {
     // no row: at 240p, or with the setting off.
     let row = d.menu_row_block;
     let mut fit = paged_grid::fit(
-        d.hub_grid_columns,
-        d.hub_grid_rows,
+        columns,
+        rows,
         width,
         height,
         Some(d.hub_grid_height_budget),
         !compact,
         &insets,
     );
-    let grid_height = insets.top
-        + insets.bottom
-        + d.hub_grid_rows * fit.cell_height
-        + (d.hub_grid_rows - 1) * insets.row_gap;
+    let grid_height =
+        insets.top + insets.bottom + rows * fit.cell_height + (rows - 1) * insets.row_gap;
     // The grid item is sized to exactly its own content plus insets, so its
     // vertical centering has no slack to hand out: the rows start at the top
     // of the grid and the band's leftover room is spent on `vertical_gap`
@@ -1163,8 +1115,8 @@ pub fn geometry(inputs: &Inputs, d: &Derived) -> Geometry {
     let footer_y = height - d.help_bar_height - d.hub_active_label_height;
     Geometry {
         compact_footer: compact,
-        columns: d.hub_grid_columns,
-        rows: d.hub_grid_rows,
+        columns,
+        rows,
         insets,
         fit,
         grid_y,
@@ -1655,29 +1607,6 @@ mod tests {
     }
 
     #[test]
-    fn add_entries_resolve_labels_and_keep_resume_plain() {
-        let confirmed = vec!["Handheld".to_string()];
-        let available = vec![
-            ("action".to_string(), "resume".to_string()),
-            ("category".to_string(), "Handhelds".to_string()),
-            ("action".to_string(), "update".to_string()),
-            ("blank".to_string(), String::new()),
-        ];
-        let mut l = live(&confirmed);
-        l.update_enabled = false;
-        let out = add_entries(&available, &l, &Names);
-        assert_eq!(out.len(), 3, "with Browse… last");
-        assert_eq!(
-            (out[0].id.as_str(), out[0].label_key.as_str()),
-            ("action:resume", "action:resume")
-        );
-        assert_eq!(
-            (out[1].id.as_str(), out[1].label_key.as_str()),
-            ("category:Handhelds", "category:Handheld")
-        );
-    }
-
-    #[test]
     fn a_pinned_setting_takes_its_root_tile_and_an_unknown_page_drops() {
         let confirmed = Vec::new();
         let l = live(&confirmed);
@@ -1687,53 +1616,6 @@ mod tests {
         assert_eq!(music.cover_key, "icons/Music");
         assert_eq!(music.hub_index, 3);
         assert!(resolve_item(&l, &Names, 0, &item("setting", "pageNope")).is_none());
-        let available = vec![
-            ("setting".to_string(), "pageMusic".to_string()),
-            ("setting".to_string(), "pageNope".to_string()),
-        ];
-        let out = add_entries(&available, &l, &Names);
-        assert_eq!(out.len(), 2, "with Browse… last");
-        assert_eq!(
-            (out[0].id.as_str(), out[0].label_key.as_str()),
-            ("setting:pageMusic", "setting:pageMusic")
-        );
-    }
-
-    #[test]
-    fn add_entries_leave_out_a_category_core_does_not_list() {
-        let confirmed = vec!["Console".to_string()];
-        let available = vec![
-            ("category".to_string(), "Other".to_string()),
-            ("category".to_string(), "Console".to_string()),
-        ];
-        let mut l = live(&confirmed);
-        let out = add_entries(&available, &l, &Names);
-        let ids: Vec<&str> = out.iter().map(|e| e.id.as_str()).collect();
-        assert_eq!(ids, ["category:Console", CUSTOM_FOLDER_ENTRY]);
-
-        // Before Core answers, nothing is known to be missing.
-        l.categories_loaded = false;
-        let out = add_entries(&available, &l, &Names);
-        let ids: Vec<&str> = out.iter().map(|e| e.id.as_str()).collect();
-        assert_eq!(
-            ids,
-            ["category:Other", "category:Console", CUSTOM_FOLDER_ENTRY]
-        );
-    }
-
-    #[test]
-    fn add_entries_end_with_the_browser() {
-        let confirmed = vec!["Console".to_string()];
-        let available = vec![("category".to_string(), "Console".to_string())];
-        let l = live(&confirmed);
-        let out = add_entries(&available, &l, &Names);
-        assert_eq!(
-            (out[1].id.as_str(), out[1].label_key.as_str()),
-            (CUSTOM_FOLDER_ENTRY, "hub_add:folder")
-        );
-        // Nothing else to add: the browser row still is.
-        let out = add_entries(&[], &l, &Names);
-        assert_eq!(out.len(), 1);
     }
 
     #[test]

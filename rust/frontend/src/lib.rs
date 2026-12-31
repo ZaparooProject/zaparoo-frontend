@@ -65,6 +65,7 @@ mod home_screen;
 pub mod host;
 mod hub;
 mod hub_covers;
+mod hub_items;
 mod hub_refresh;
 mod image_picker;
 mod input;
@@ -103,6 +104,7 @@ mod perf;
 mod pin;
 mod playtime;
 mod playtime_access;
+mod power;
 mod profile_picker;
 mod qr;
 mod ra_login;
@@ -277,6 +279,16 @@ fn system_locale() -> String {
         .unwrap_or_default()
 }
 
+/// Run a test in the source language whatever the host's locale is: `auto`
+/// settings, the region they imply and Slint's own choice of translation all
+/// read these. Call it before building an `App` or reading a setting.
+#[cfg(test)]
+pub(crate) fn clear_host_locale() {
+    for key in ["LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"] {
+        std::env::remove_var(key);
+    }
+}
+
 /// Ask patched `Main_MiSTer` to re-read the CRT state file, reconfigure
 /// fb geometry, and respawn us. Exit 42 is its reserved reload code.
 pub(crate) fn request_main_reload() {
@@ -368,6 +380,10 @@ fn migrate_screensaver(s: &mut persist::SettingsState) -> bool {
 
 /// Merge frontend.toml's durable settings over the tmpfs state snapshot;
 /// the config file wins at startup.
+#[allow(
+    clippy::too_many_lines,
+    reason = "one line or more per mirrored setting"
+)]
 fn merge_config_settings(
     persisted: &mut persist::PersistedState,
     config: &zaparoo_core::config::Config,
@@ -450,11 +466,22 @@ fn merge_config_settings(
         .show_original_filenames
         .unwrap_or(s.show_original_filenames);
     s.show_tags = c.show_tags.unwrap_or(s.show_tags);
+    s.music_track_name = c.music_track_name.unwrap_or(s.music_track_name);
+    s.music_visualizer = c.music_visualizer.unwrap_or(s.music_visualizer);
+    if let Some(v) = &c.music_visualizer_style {
+        s.music_visualizer_style.clone_from(v);
+    }
     if let Some(v) = &c.list_left_right {
         s.list_left_right.clone_from(v);
     }
     if let Some(v) = &c.detail_pane_side {
         s.detail_pane_side.clone_from(v);
+    }
+    if let Some(v) = &c.detail_pane_side_portrait {
+        s.detail_pane_side_portrait.clone_from(v);
+    }
+    if let Some(v) = &c.hub_tile_size {
+        s.hub_tile_size.clone_from(v);
     }
     if let Some(v) = &c.region {
         s.region.clone_from(v);
@@ -639,7 +666,9 @@ fn seed_display_globals(
     app.global::<Shell>()
         .set_browse_list_only(persisted.settings.games_browse_layout == "list-only");
     app.global::<Shell>()
-        .set_detail_pane_side(state_types::pane_side(&persisted.settings.detail_pane_side));
+        .set_detail_pane_side(state_types::pane_side(games::detail_pane_side(
+            &persisted.settings,
+        )));
     app.global::<Shell>().set_systems_list_layout(matches!(
         persisted.settings.systems_browse_layout.as_str(),
         "list" | "list-only"
@@ -651,6 +680,10 @@ fn seed_display_globals(
         .set_menu_row_enabled(persisted.settings.show_menu_row);
     app.global::<Sizing>()
         .set_help_bar_enabled(persisted.settings.show_help_bar);
+    app.global::<Sizing>()
+        .set_hub_tile_size(state_types::hub_tile_size(
+            &persisted.settings.hub_tile_size,
+        ));
     let embedded = cfg!(feature = "mister");
     let motion = app.global::<Motion>();
     motion.set_enabled(display::motion_enabled(
@@ -1201,6 +1234,7 @@ fn run_application(
     pin::bind(&ctx, &app);
     file_browser::bind(&ctx, &app);
     credits::bind(&ctx, &app);
+    hub_items::bind(&ctx, &app);
     game_picker::bind(&ctx, &app);
     profile_picker::bind(&ctx, &app);
     music::bind(&ctx, &app);
@@ -2551,6 +2585,7 @@ fn restores_screen(active_screen: &str) -> bool {
             | "search-results"
             | "rename"
             | "file-browser"
+            | "hub-items"
             | "music"
             | "settings"
             | "about"
@@ -2564,7 +2599,8 @@ fn boot_curtain_for(active_screen: &str, has_saved_state: bool) -> bool {
         "settings" | "about" | "credits" => false,
         "systems" | "favorite-systems" | "games" | "favorites" | "recents" | "decks" | "deck"
         | "top-played" | "top-played-systems" | "list-groups" | "top-played-groups"
-        | "recommended" | "search" | "search-results" | "rename" | "file-browser" | "music" => true,
+        | "recommended" | "search" | "search-results" | "rename" | "file-browser" | "hub-items"
+        | "music" => true,
         _ => has_saved_state,
     }
 }
@@ -2756,6 +2792,7 @@ pub(crate) fn restore_target(ctx: &Ctx, app: &App) {
             file_browser::restore(ctx, app);
             return;
         }
+        "hub-items" => return hub_items::enter(ctx, app, EntryMode::Restore),
         "music" => return music::restore(ctx, app),
         "settings" | "about" | "credits" => {
             restore_settings(ctx, app, &target);
@@ -2834,6 +2871,7 @@ mod tests {
             "search-results",
             "rename",
             "file-browser",
+            "hub-items",
         ] {
             assert!(boot_curtain_for(screen, true), "{screen}");
             assert!(boot_curtain_for(screen, false), "{screen}");
@@ -3004,20 +3042,27 @@ mod tests {
         assert_eq!(persisted.settings.crt_h_size, w);
     }
 
-    /// `MiSTer` loses the state snapshot on every reboot, so a setting the
-    /// mirror writes but the merge skips silently resets to its default.
+    /// `MiSTer` loses the state snapshot at every power-off, so a setting
+    /// that is not both written to `frontend.toml` and read back silently
+    /// resets to its default. Every field is listed on purpose, with no
+    /// `..default()`: a new setting does not compile until it is added here,
+    /// and then fails until it is saved.
     #[test]
     #[allow(
         clippy::expect_used,
         reason = "tests should fail fast on a filesystem they just set up"
     )]
-    fn every_mirrored_setting_survives_a_lost_state_snapshot() {
+    fn every_setting_survives_a_lost_state_snapshot() {
         let saved = persist::SettingsState {
             resolution: "1280x720".to_string(),
             language: "de".to_string(),
             clock_format: "24h".to_string(),
             interface_profile: "handheld".to_string(),
             orientation: "cw".to_string(),
+            vertical_games_only: false,
+            // Read once from an old state file and split into the two
+            // layouts below; never a setting of its own.
+            browse_layout: persist::SettingsState::default().browse_layout,
             systems_browse_layout: "list".to_string(),
             games_browse_layout: "list".to_string(),
             favorites_grouping: "system".to_string(),
@@ -3043,12 +3088,19 @@ mod tests {
             screensaver_timeout: "600".to_string(),
             screensaver_style: "maze".to_string(),
             screensaver_bouncing: "clock".to_string(),
+            screensaver_games: "favorites".to_string(),
+            screensaver_artwork: "fanart".to_string(),
             media_image_type: "boxart".to_string(),
             show_hidden: true,
             show_original_filenames: true,
             show_tags: false,
+            music_track_name: false,
+            music_visualizer: false,
+            music_visualizer_style: "mirror".to_string(),
             list_left_right: "image".to_string(),
             detail_pane_side: "left".to_string(),
+            detail_pane_side_portrait: "right".to_string(),
+            hub_tile_size: "small".to_string(),
             swap_confirm_cancel: true,
             swap_options_view: true,
             region: "jp".to_string(),
@@ -3057,8 +3109,19 @@ mod tests {
             crt_h_offset: 2,
             crt_v_offset: -1,
             crt_h_size: -3,
-            ..persist::SettingsState::default()
         };
+        // A field left at its default would pass even if nothing saved it.
+        let table = |s: &persist::SettingsState| toml::Table::try_from(s).expect("settings table");
+        let defaults = table(&persist::SettingsState::default());
+        let untested: Vec<String> = table(&saved)
+            .into_iter()
+            .filter(|(key, value)| key != "browse_layout" && defaults.get(key) == Some(value))
+            .map(|(key, _)| key)
+            .collect();
+        assert!(
+            untested.is_empty(),
+            "give {untested:?} a value other than the default above"
+        );
         let dir = std::env::temp_dir().join(format!("zaparoo-mirror-merge-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temp dir");
@@ -3071,7 +3134,12 @@ mod tests {
         let mut persisted = persist::PersistedState::default();
         merge_config_settings(&mut persisted, &config);
 
-        assert_eq!(persisted.settings, saved);
+        assert_eq!(
+            persisted.settings, saved,
+            "a setting is not kept in frontend.toml, so MiSTer forgets it at power-off: add it to \
+             SettingsConfig and SettingsMirror (zaparoo_core::config), settings::mirror_of and \
+             merge_config_settings"
+        );
     }
 
     #[test]

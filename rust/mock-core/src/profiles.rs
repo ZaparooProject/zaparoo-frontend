@@ -140,6 +140,11 @@ fn kiosk_unlock(params: &Value, notifier: &Notifier) -> Result<Value, String> {
     Ok(state)
 }
 
+/// Whether the kiosk lock is on now.
+pub fn kiosk_locked() -> bool {
+    with(|s| kiosk_json(s)["state"] == "locked")
+}
+
 /// `kiosk.lock`: ends a temporary unlock early.
 fn kiosk_lock(notifier: &Notifier) -> Value {
     let state = with(|s| {

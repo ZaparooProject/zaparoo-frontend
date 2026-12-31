@@ -146,12 +146,7 @@ fn mirror_file_browser(primary: &App, crt: &App) {
         target.set_label_y(g.label_y as f32);
         target.set_label_height(g.label_height as f32);
     } else {
-        let g = crate::games::list_geometry_for(
-            &inputs,
-            false,
-            0,
-            zaparoo_app::media_list::list_visible_rows(true, false),
-        );
+        let g = crate::games::list_geometry_for(&inputs, true, false, 0);
         let capacity = i32::try_from(g.visible_rows.max(1)).unwrap_or(1);
         let (rows, selected, _) = project_page(
             &source.get_list_rows(),
@@ -202,11 +197,69 @@ fn mirror_credits(primary: &App, crt: &App) {
         f64::from(sizing.get_screen_height()),
         true,
     );
-    let g = crate::games::list_geometry_for(
-        &scene.inputs(),
-        false,
+    let g = crate::games::list_geometry_for(&scene.inputs(), true, false, 0);
+    let capacity = i32::try_from(g.visible_rows.max(1)).unwrap_or(1);
+    let (rows, selected, _) = project_page(
+        &source.get_list_rows(),
+        &target.get_list_rows(),
+        source.get_list_sel(),
+        capacity,
+    );
+    if let Some(rows) = rows {
+        target.set_list_rows(rows);
+    }
+    set_if_changed!(target, get_list_sel => set_list_sel, selected);
+    set_if_changed!(target, get_list_view_top => set_list_view_top, 0);
+    set_if_changed!(target, get_list_scroll_top => set_list_scroll_top, 0);
+    set_if_changed!(target, get_list_glide => set_list_glide, false);
+    copy_properties!(source, target;
+        get_list_page => set_list_page,
+        get_list_total_pages => set_list_total_pages,
+        get_has_items_above => set_has_items_above,
+        get_has_items_below => set_has_items_below,
+    );
+    target.set_list_x(g.card_x as f32);
+    target.set_list_y(g.card_y as f32);
+    target.set_list_width(g.card_width as f32);
+    target.set_list_height(g.card_height as f32);
+    target.set_list_row_height(g.row_height as f32);
+}
+
+/// Add item at the CRT head's own geometry: its list fitted to the CRT
+/// scene, showing the slice of the HDMI list around the focus, beside the
+/// same item's detail pane.
+fn mirror_hub_items(primary: &App, crt: &App) {
+    let source = primary.global::<crate::HubItemsView>();
+    let target = crt.global::<crate::HubItemsView>();
+    copy_properties!(source, target;
+        get_settings_pages => set_settings_pages,
+        get_focus_ready => set_focus_ready,
+        get_count => set_count,
+        get_current_index => set_current_index,
+        get_opens => set_opens,
+        get_detail_title => set_detail_title,
+        get_detail_description => set_detail_description,
+        get_detail_glyph => set_detail_glyph,
+        get_detail_rows => set_detail_rows,
+    );
+    let sizing = crt.global::<crate::Sizing>();
+    let scene = crate::sizing::Scene::of(
+        crt,
+        f64::from(sizing.get_screen_width()),
+        f64::from(sizing.get_screen_height()),
+        true,
+    );
+    // Rotation turns both heads, and the pane sits where the HDMI one does.
+    let inputs = scene.inputs();
+    let rotated = inputs.swap_percentage_axes;
+    let side = primary.global::<Shell>().get_detail_pane_side();
+    let pane = Some(crate::state_types::pane_side_rule(side));
+    let g = zaparoo_app::media_list::scene_list_geometry(
+        &inputs,
+        rotated,
         0,
-        zaparoo_app::media_list::list_visible_rows(true, false),
+        zaparoo_app::media_list::list_visible_rows(true, rotated, pane),
+        pane,
     );
     let capacity = i32::try_from(g.visible_rows.max(1)).unwrap_or(1);
     let (rows, selected, _) = project_page(
@@ -268,12 +321,7 @@ fn mirror_game_picker(primary: &App, crt: &App) {
         f64::from(sizing.get_screen_height()),
         true,
     );
-    let g = crate::games::list_geometry_for(
-        &scene.inputs(),
-        false,
-        0,
-        zaparoo_app::media_list::list_visible_rows(true, false),
-    );
+    let g = crate::games::list_geometry_for(&scene.inputs(), true, false, 0);
     let capacity = i32::try_from(g.visible_rows.max(1)).unwrap_or(1);
     macro_rules! project_list {
         ($view:ident) => {{
@@ -315,12 +363,7 @@ fn mirror_profile_picker(primary: &App, crt: &App) {
         f64::from(sizing.get_screen_height()),
         true,
     );
-    let g = crate::games::list_geometry_for(
-        &scene.inputs(),
-        false,
-        0,
-        zaparoo_app::media_list::list_visible_rows(true, false),
-    );
+    let g = crate::games::list_geometry_for(&scene.inputs(), true, false, 0);
     let capacity = i32::try_from(g.visible_rows.max(1)).unwrap_or(1);
     let (rows, selected, _) = project_page(
         &source.get_list_rows(),
@@ -471,6 +514,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_wifi_pending => set_wifi_pending,
         get_status_icons_enabled => set_status_icons_enabled,
         get_music_playing => set_music_playing,
+        get_music_track => set_music_track,
         get_controller_battery_low => set_controller_battery_low,
         get_controller_batteries => set_controller_batteries,
         get_has_battery => set_has_battery,
@@ -674,16 +718,11 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         );
         let inputs = scene.inputs();
         let derived = zaparoo_app::sizing::derive(&inputs);
-        let mut g = zaparoo_app::hub::geometry(&inputs, &derived);
-        let insets = g.insets;
-        g.fit = zaparoo_app::paged_grid::fit(
+        let g = zaparoo_app::hub::geometry_of_shape(
+            &inputs,
+            &derived,
             source.get_columns(),
             source.get_rows(),
-            inputs.screen_width as i32,
-            inputs.screen_height as i32,
-            Some(derived.hub_grid_height_budget),
-            !g.compact_footer,
-            &insets,
         );
         target.set_cell_width(g.fit.cell_width as f32);
         target.set_cell_height(g.fit.cell_height as f32);
@@ -1011,6 +1050,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
 
     mirror_file_browser(primary, crt);
     mirror_credits(primary, crt);
+    mirror_hub_items(primary, crt);
     mirror_game_picker(primary, crt);
     mirror_profile_picker(primary, crt);
     mirror_music(primary, crt);
@@ -1068,7 +1108,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_detail_stand_in => set_detail_stand_in,
         get_detail_image_index => set_detail_image_index,
         get_detail_image_count => set_detail_image_count,
-        get_detail_image_kind => set_detail_image_kind,
+        get_detail_image_stepping => set_detail_image_stepping,
         get_detail_placeholder => set_detail_placeholder,
         get_detail_has_placeholder => set_detail_has_placeholder,
         get_detail_rows => set_detail_rows,
@@ -1592,6 +1632,98 @@ mod tests {
             assert!(!target.get_slide_anim());
             sync_with_state(&primary, &crt, &mut state);
             assert!(target.get_slide_anim());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn every_hub_page_shape_fits_the_crt() -> Result<(), slint::PlatformError> {
+        assert!(slint::platform::set_platform(Box::new(TestPlatform)).is_ok());
+        let primary = App::new()?;
+        let crt = App::new()?;
+        crt.global::<crate::Sizing>().set_screen_width(320.0);
+        crt.global::<crate::Sizing>().set_screen_height(216.0);
+        crate::sizing::apply_scene(&crt, crate::sizing::Scene::of(&crt, 320.0, 216.0, true));
+        let source = primary.global::<HubView>();
+        let target = crt.global::<HubView>();
+        let sizing = crt.global::<crate::Sizing>();
+        // The HDMI head's small, medium and large pages.
+        for (columns, rows) in [(9, 4), (7, 3), (5, 2)] {
+            source.set_columns(columns);
+            source.set_rows(rows);
+            sync_with_state(&primary, &crt, &mut SyncState::default());
+            let at = format!("{columns}x{rows}");
+            assert_eq!((target.get_columns(), target.get_rows()), (columns, rows));
+            assert!(target.get_cell_width() >= 24.0, "{at}");
+            assert!(target.get_cell_height() >= 24.0, "{at}");
+            let right = sizing.get_hub_grid_side_inset()
+                + target.get_block_offset_x()
+                + columns as f32 * target.get_cell_width()
+                + (columns - 1) as f32 * sizing.get_hub_grid_column_gap();
+            assert!(right <= 320.0, "{at} runs off the side");
+            let bottom = target.get_grid_y()
+                + sizing.get_hub_grid_top_inset()
+                + target.get_block_offset_y()
+                + rows as f32 * target.get_cell_height()
+                + (rows - 1) as f32 * sizing.get_hub_grid_row_gap();
+            assert!(bottom <= target.get_label_y(), "{at} runs into the caption");
+        }
+        Ok(())
+    }
+
+    /// Rotation turns both heads: the CRT's rows then fit the list's part of
+    /// its card, above or beside the detail pane, with the focused one among
+    /// them.
+    #[test]
+    fn a_rotated_crt_keeps_add_items_focus_in_view() -> Result<(), slint::PlatformError> {
+        use crate::{HubItemsView, Layout, Orientation, PaneSide, Shell};
+        assert!(slint::platform::set_platform(Box::new(TestPlatform)).is_ok());
+        for side in [PaneSide::Below, PaneSide::Right, PaneSide::Left] {
+            let primary = App::new()?;
+            let crt = App::new()?;
+            for app in [&primary, &crt] {
+                app.global::<Shell>().set_orientation(Orientation::Cw);
+                app.global::<Shell>().set_detail_pane_side(side);
+            }
+            let sizing = crt.global::<crate::Sizing>();
+            sizing.set_swap_axes(true);
+            sizing.set_screen_width(216.0);
+            sizing.set_screen_height(320.0);
+            crate::sizing::apply_scene(&crt, crate::sizing::Scene::of(&crt, 216.0, 320.0, true));
+            let source = primary.global::<HubItemsView>();
+            let cells: Vec<GridCell> = (0..30)
+                .map(|index| GridCell {
+                    name: index.to_string().into(),
+                    ..GridCell::default()
+                })
+                .collect();
+            source.set_list_rows(ModelRc::new(VecModel::from(cells)));
+            source.set_list_sel(17);
+            mirror_hub_items(&primary, &crt);
+
+            let target = crt.global::<HubItemsView>();
+            let layout = crt.global::<Layout>();
+            let stacked = side == PaneSide::Below;
+            assert_eq!(layout.get_list_vertical(), stacked, "{side:?}");
+            let share = if stacked {
+                layout.get_list_share() as f32
+                    / (layout.get_list_share() + layout.get_detail_share()) as f32
+            } else {
+                1.0
+            };
+            let list = target.get_list_height() * share;
+            let rows = target.get_list_rows();
+            let selected = usize::try_from(target.get_list_sel()).unwrap_or(usize::MAX);
+            assert_eq!(
+                rows.row_data(selected).map(|row| row.name),
+                Some("17".into()),
+                "{side:?}"
+            );
+            let bottom = (selected + 1) as f32 * target.get_list_row_height();
+            assert!(
+                bottom <= list,
+                "{side:?}: row 17 ends at {bottom} of {list}"
+            );
         }
         Ok(())
     }

@@ -1235,12 +1235,7 @@ fn shape(ctx: &Ctx, app: &App) {
 fn list_geometry(ctx: &Ctx, app: &App) -> list_rules::ListGeometry {
     let inputs = crate::router::output_scene(app).inputs();
     let rotated = rotated(ctx);
-    crate::games::list_geometry_for(
-        &inputs,
-        rotated,
-        0,
-        list_rules::list_visible_rows(ctx.crt_enabled, rotated),
-    )
+    crate::games::list_geometry_for(&inputs, ctx.crt_enabled, rotated, 0)
 }
 
 fn list_visible(ctx: &Ctx, app: &App) -> usize {
@@ -1893,8 +1888,15 @@ fn at_rapid_edge(ctx: &Ctx, dir: i64) -> bool {
     }
 }
 
-/// Leave for the Hub, on the tile the browser was opened for.
+/// Leave for the screen that opened the browser: the Hub, on the tile it
+/// was opened for.
 fn leave(ctx: &Ctx, app: &App) {
+    let purpose = close(ctx);
+    show_opener(ctx, app, purpose);
+}
+
+/// Drop what the browser holds; the saved screen is the Hub from here.
+fn close(ctx: &Ctx) -> Option<Purpose> {
     flush_persist(ctx);
     let purpose = {
         let mut shared = lock(&ctx.shared);
@@ -1906,6 +1908,10 @@ fn leave(ctx: &Ctx, app: &App) {
         shared.file_browser.purpose.take()
     };
     crate::router::save_persist(&ctx.shared);
+    purpose
+}
+
+fn show_opener(ctx: &Ctx, app: &App, purpose: Option<Purpose>) {
     match purpose {
         Some(Purpose::HubIcon(target)) => crate::hub::return_to_tile(ctx, app, &target),
         Some(Purpose::DeckCover(_, crate::Screen::Decks)) => {
@@ -2026,12 +2032,15 @@ fn back(ctx: &Ctx, app: &App) {
     };
     let Some(dir) = dir else {
         let purpose = lock(&ctx.shared).file_browser.purpose.clone();
-        let folder_pick = matches!(purpose, Some(Purpose::HubFolder(_)));
+        if matches!(purpose, Some(Purpose::HubFolder(_))) {
+            // Back onto Add item's own row, not the Hub under it.
+            close(ctx);
+            crate::hub_items::enter(ctx, app, crate::navigation::EntryMode::Restore);
+            return;
+        }
         leave(ctx, app);
         if matches!(purpose, Some(Purpose::Background | Purpose::HeaderLogo)) {
             // `leave` has already gone back to Settings.
-        } else if folder_pick {
-            crate::hub::open_add_picker(ctx, app);
         } else {
             crate::router::return_to_menu(ctx, app, zaparoo_app::options_menu::Opens::IconBrowser);
         }

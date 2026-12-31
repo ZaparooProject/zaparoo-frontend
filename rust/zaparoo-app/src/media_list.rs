@@ -7,12 +7,14 @@
 //! the focused-detail debounce policy, the selection persist debounce and
 //! the item menu.
 
-use crate::layouts::{Axis, List};
+use crate::layouts::{Axis, List, View};
 
 /// Rows a detailed list shows at once.
 pub const LIST_VISIBLE_ROWS: usize = 10;
 /// Portrait non-CRT lists show more rows along their long axis.
 pub const TATE_LIST_VISIBLE_ROWS: usize = 16;
+/// The same rows with the whole card's height to fill: no pane below them.
+pub const TATE_FULL_LIST_VISIBLE_ROWS: usize = 23;
 /// Rows fetched per chunk while held rapid scrolling or restoring.
 pub const RAPID_FETCH_CHUNK: u32 = 300;
 /// Rows fetched when a page move (left or right) in a list reaches the
@@ -52,6 +54,8 @@ pub struct DetailCache {
     /// Bumped by `clear`, so a fetch that started before it cannot put
     /// what it fetched back.
     generation: u64,
+    /// The rows with a fetch in flight, one entry per fetch.
+    loading: Vec<String>,
 }
 
 impl DetailCache {
@@ -61,7 +65,24 @@ impl DetailCache {
             bytes: 0,
             cap,
             generation: 0,
+            loading: Vec::new(),
         }
+    }
+
+    /// A fetch for `identity` starts; `end_load` must follow, however the
+    /// fetch ends.
+    pub fn begin_load(&mut self, identity: &str) {
+        self.loading.push(identity.to_string());
+    }
+
+    pub fn end_load(&mut self, identity: &str) {
+        if let Some(index) = self.loading.iter().position(|key| key == identity) {
+            self.loading.swap_remove(index);
+        }
+    }
+
+    pub fn is_loading(&self, identity: &str) -> bool {
+        self.loading.iter().any(|key| key == identity)
     }
 
     /// Taken before a fetch and handed to `insert` with its result.
@@ -175,6 +196,23 @@ pub fn detail_image_order(types: &[String], preferred: &str) -> Vec<String> {
     ordered
 }
 
+/// The pane's place among a game's `types` when the user chose `chosen` on
+/// this or an earlier game: that type's, or the cover at the front when the
+/// game has none of it or nothing is chosen.
+pub fn detail_image_index(types: &[String], chosen: &str) -> usize {
+    types.iter().position(|kind| kind == chosen).unwrap_or(0)
+}
+
+/// What a step onto `index` leaves chosen for the games after this one.
+/// The front image is each game's own cover, so it chooses nothing.
+pub fn chosen_image_type(types: &[String], index: usize) -> String {
+    types
+        .get(index)
+        .filter(|_| index > 0)
+        .cloned()
+        .unwrap_or_default()
+}
+
 /// Selection writes coalesce over this window during a held move.
 pub const PERSIST_DEBOUNCE_MS: u64 = 250;
 /// The fast-scroll rail stays this long after the scroll stops, so the
@@ -185,12 +223,15 @@ pub const COVER_PREFETCH_NEXT_PAGES: usize = 1;
 /// And this many before it.
 pub const COVER_PREFETCH_PREVIOUS_PAGES: usize = 1;
 
-/// Visible rows for the detailed list.
-pub fn list_visible_rows(crt_native_path: bool, rotated: bool) -> usize {
-    if !crt_native_path && rotated {
+/// Rows a list is fitted to. `pane` is where its detail pane sits, `None`
+/// for a list without one.
+pub fn list_visible_rows(crt_native_path: bool, rotated: bool, pane: Option<PaneSide>) -> usize {
+    if crt_native_path || !rotated {
+        LIST_VISIBLE_ROWS
+    } else if pane == Some(PaneSide::Below) {
         TATE_LIST_VISIBLE_ROWS
     } else {
-        LIST_VISIBLE_ROWS
+        TATE_FULL_LIST_VISIBLE_ROWS
     }
 }
 
@@ -557,22 +598,17 @@ pub fn detail_prefetch_rows(count: usize, selected: usize) -> Vec<usize> {
 /// The games list profile's card for a scene, below a Menu chip band of
 /// `row_block` (zero for a screen without chips). Every browse list sits
 /// in it: the games-style lists, the file browser's, the music player's.
-/// Only the Games screen's detailed list takes `detail_side` from the
-/// setting; every other list passes the default side.
+/// `pane` is where the detail pane sits, `None` for a list without one.
 pub fn scene_list_geometry(
     inputs: &crate::sizing::Inputs,
     rotated: bool,
     row_block: i32,
     target_rows: usize,
-    detail_side: PaneSide,
+    pane: Option<PaneSide>,
 ) -> ListGeometry {
-    use crate::layouts::{self, Body, ThemeId, View};
+    use crate::layouts::{self, Body, ThemeId};
     let derived = crate::sizing::derive(inputs);
-    let view = if rotated {
-        View::GamesListTate
-    } else {
-        View::GamesList
-    };
+    let view = list_view(ListFamily::Games, rotated, pane);
     let profile = layouts::profile(ThemeId::current(inputs), view, inputs);
     let Body::List { list, .. } = profile.body else {
         return ListGeometry::default();
@@ -592,28 +628,53 @@ pub fn scene_list_geometry(
             target_rows,
             min_row_height: inputs.pct_h(3.0),
             default_row_height: inputs.pct_h(6.0),
-            detail_side,
+            pane,
         },
     )
 }
 
-/// Which side of a landscape detailed list the detail pane takes
-/// (Settings > Browsing > Detail pane side). A stacked TATE list keeps
-/// its pane below the rows whatever this says.
+/// Where a detailed list's detail pane sits (Settings > Browsing > Detail
+/// pane side). Portrait has its own choice and is the only one with
+/// `Below`, the pane under the rows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PaneSide {
     #[default]
     Right,
     Left,
+    Below,
 }
 
 impl PaneSide {
-    /// The persisted token; anything unknown reads as the default.
-    pub fn from_token(token: &str) -> Self {
-        match token {
-            "left" => Self::Left,
-            _ => Self::Right,
+    /// The side the scene uses, from the two persisted tokens. Anything
+    /// unknown reads as that orientation's default: right in landscape,
+    /// below in portrait.
+    pub fn resolve(rotated: bool, landscape: &str, portrait: &str) -> Self {
+        match (rotated, if rotated { portrait } else { landscape }) {
+            (_, "left") => Self::Left,
+            (true, "right") | (false, _) => Self::Right,
+            (true, _) => Self::Below,
         }
+    }
+}
+
+/// Which screens' tables a list resolves against.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ListFamily {
+    Systems,
+    Games,
+}
+
+/// The layout view of a list with its detail pane at `pane`, `None` for a
+/// list without one.
+pub fn list_view(family: ListFamily, rotated: bool, pane: Option<PaneSide>) -> View {
+    let beside = matches!(pane, Some(PaneSide::Right | PaneSide::Left));
+    match (family, rotated, beside) {
+        (ListFamily::Systems, false, _) => View::SystemsList,
+        (ListFamily::Systems, true, false) => View::SystemsListTate,
+        (ListFamily::Systems, true, true) => View::SystemsListTateSide,
+        (ListFamily::Games, false, _) => View::GamesList,
+        (ListFamily::Games, true, false) => View::GamesListTate,
+        (ListFamily::Games, true, true) => View::GamesListTateSide,
     }
 }
 
@@ -634,8 +695,8 @@ pub struct ListFrame {
     /// Floor and fallback for a row's height.
     pub min_row_height: i32,
     pub default_row_height: i32,
-    /// The detail pane's side on a horizontal list.
-    pub detail_side: PaneSide,
+    /// Where the detail pane sits; `None` for a list without one.
+    pub pane: Option<PaneSide>,
 }
 
 /// The list card, its list and detail sections, and the row metrics.
@@ -657,22 +718,29 @@ pub struct ListGeometry {
     pub visible_rows: usize,
 }
 
-/// The rows that fit the list section.
+/// The rows that fit the list section, up to `target_rows` (0 for no limit).
+/// Rows fitted to a target stop shrinking at a minimum height, so a short
+/// section can hold fewer than the target.
 pub fn list_visible_count(
     content_height: i32,
     row_height: i32,
     row_spacing: i32,
     target_rows: usize,
 ) -> usize {
-    if target_rows > 0 {
-        return target_rows;
-    }
     let stride = (row_height + row_spacing).max(1);
-    usize::try_from((content_height + row_spacing) / stride)
+    let fit = usize::try_from((content_height + row_spacing) / stride)
         .unwrap_or(0)
-        .max(1)
+        .max(1);
+    if target_rows > 0 {
+        fit.min(target_rows)
+    } else {
+        fit
+    }
 }
 
+/// The card and its sections. A rotated list without a pane has the whole
+/// card: counting its rows against the stacked list's share would stop its
+/// last page short of the card's end.
 pub fn list_geometry(list: &List, frame: &ListFrame) -> ListGeometry {
     let card_x = list.card_side_margin;
     let card_y =
@@ -690,9 +758,11 @@ pub fn list_geometry(list: &List, frame: &ListFrame) -> ListGeometry {
     let list_span =
         ((extent - list.divider_width) * list.list_share / total + list.divider_margin).max(0);
     let detail_span = (extent - list_span - list.divider_width).max(0);
-    let leading = !vertical && frame.detail_side == PaneSide::Left;
+    let leading = !vertical && frame.pane == Some(PaneSide::Left);
     let (list_x, list_width, list_height, detail_x, detail_y, detail_width, detail_height) =
-        if vertical {
+        if vertical && frame.pane.is_none() {
+            (0, card_width, card_height, 0, card_height, card_width, 0)
+        } else if vertical {
             (
                 0,
                 card_width,
@@ -1377,6 +1447,16 @@ impl FocusedDetail {
         self.reset(clear)
     }
 
+    /// Whether `identity`'s load has yet to start: it waits for the
+    /// debounce, or the selection has only just reached it.
+    pub fn is_due(&self, identity: &str) -> bool {
+        self.requested != identity
+            || self
+                .pending
+                .as_ref()
+                .is_some_and(|(pending, _)| pending == identity)
+    }
+
     /// The debounce fired: the row to load, if the selection still matches.
     pub fn fire(&mut self, enabled: bool, identity_now: &str) -> Option<usize> {
         let (identity, index) = self.pending.take()?;
@@ -1491,6 +1571,38 @@ mod tests {
             detail_image_order(&types(&["map", "fanart"]), "auto"),
             types(&["map", "fanart"])
         );
+    }
+
+    #[test]
+    fn a_chosen_image_type_carries_to_the_games_that_have_it() {
+        let types = |list: &[&str]| list.iter().map(ToString::to_string).collect::<Vec<_>>();
+        let game = types(&["boxart", "titleshot", "screenshot"]);
+        let chosen = chosen_image_type(&game, 2);
+        assert_eq!(chosen, "screenshot");
+        // Another place in another game's order, and the cover without it.
+        assert_eq!(
+            detail_image_index(&types(&["boxart", "screenshot"]), &chosen),
+            1
+        );
+        assert_eq!(detail_image_index(&types(&["boxart", "map"]), &chosen), 0);
+        assert_eq!(detail_image_index(&[], &chosen), 0);
+        assert_eq!(detail_image_index(&game, ""), 0);
+        // Back on the cover, nothing is chosen; nor off the end.
+        assert_eq!(chosen_image_type(&game, 0), "");
+        assert_eq!(chosen_image_type(&game, 3), "");
+    }
+
+    #[test]
+    fn a_load_is_in_flight_until_each_of_its_fetches_ends() {
+        let mut cache = DetailCache::new(1024);
+        cache.begin_load("a");
+        cache.begin_load("a");
+        cache.end_load("a");
+        assert!(cache.is_loading("a"));
+        assert!(!cache.is_loading("b"));
+        cache.clear();
+        cache.end_load("a");
+        assert!(!cache.is_loading("a"));
     }
 
     #[test]
@@ -1811,7 +1923,7 @@ mod tests {
             target_rows: 10,
             min_row_height: 22,
             default_row_height: 43,
-            detail_side: PaneSide::Right,
+            pane: Some(PaneSide::Right),
         }
     }
 
@@ -1827,6 +1939,7 @@ mod tests {
                     screen_height: 720.0,
                     menu_row: true,
                     help_bar: true,
+                    hub_tile_size: crate::sizing::HubTileSize::Medium,
                     ..crate::sizing::Inputs::default()
                 },
                 frame(),
@@ -1852,10 +1965,7 @@ mod tests {
             ),
         ];
         for (inputs, base) in cases {
-            for view in [
-                crate::layouts::View::GamesList,
-                crate::layouts::View::SystemsList,
-            ] {
+            for view in [View::GamesList, View::SystemsList] {
                 let profile = crate::layouts::profile(
                     crate::layouts::ThemeId::current(&inputs),
                     view,
@@ -1868,7 +1978,7 @@ mod tests {
                 let left = list_geometry(
                     &list,
                     &ListFrame {
-                        detail_side: PaneSide::Left,
+                        pane: Some(PaneSide::Left),
                         ..base
                     },
                 );
@@ -1895,46 +2005,166 @@ mod tests {
         }
     }
 
-    /// A stacked TATE list keeps the pane below the rows on either side.
+    /// The rotated scenes the pane tests run at: 240p with the CRT's
+    /// action-safe insets taken off, and 720p.
+    fn rotated_scenes() -> [crate::sizing::Inputs; 2] {
+        [(216.0, 340.0, true), (720.0, 1280.0, false)].map(|(w, h, crt)| crate::sizing::Inputs {
+            screen_width: w,
+            screen_height: h,
+            crt_native_path: crt,
+            bitmap_type: crt,
+            swap_percentage_axes: true,
+            ..crate::sizing::Inputs::default()
+        })
+    }
+
+    fn rotated_geometry(inputs: &crate::sizing::Inputs, pane: Option<PaneSide>) -> ListGeometry {
+        let rows = list_visible_rows(inputs.crt_native_path, true, pane);
+        scene_list_geometry(inputs, true, 0, rows, pane)
+    }
+
     #[test]
-    fn tate_list_geometry_ignores_the_pane_side() {
-        let tate = crate::sizing::Inputs {
-            screen_width: 720.0,
-            screen_height: 1280.0,
+    fn a_rotated_pane_sits_below_or_beside_the_rows() {
+        for inputs in rotated_scenes() {
+            let below = rotated_geometry(&inputs, Some(PaneSide::Below));
+            let right = rotated_geometry(&inputs, Some(PaneSide::Right));
+            let left = rotated_geometry(&inputs, Some(PaneSide::Left));
+            let at = inputs.screen_width;
+
+            assert_eq!(below.list_width, below.card_width, "{at}");
+            assert_eq!(
+                below.list_height + 1 + below.detail_height,
+                below.card_height,
+                "{at}"
+            );
+            for g in [&right, &left] {
+                assert_eq!((g.card_x, g.card_y), (below.card_x, below.card_y), "{at}");
+                assert_eq!(g.card_width, below.card_width, "{at}");
+                assert_eq!(g.card_height, below.card_height, "{at}");
+                assert_eq!(g.list_height, g.card_height, "{at}");
+                assert_eq!(g.detail_height, g.card_height, "{at}");
+                assert_eq!(g.list_width + 1 + g.detail_width, g.card_width, "{at}");
+                assert!(g.visible_rows > below.visible_rows, "{at}");
+                // The taller list holds more rows, not taller ones.
+                assert!((g.row_height - below.row_height).abs() <= 2, "{at}: {g:?}");
+            }
+            assert_eq!((right.list_x, left.detail_x), (0, 0), "{at}");
+            assert_eq!(right.detail_x, right.list_width + 1, "{at}");
+            assert_eq!(left.list_x, left.detail_width + 1, "{at}");
+        }
+        let crt = rotated_geometry(&rotated_scenes()[0], Some(PaneSide::Right));
+        assert_eq!((crt.list_width, crt.detail_width), (126, 85));
+    }
+
+    /// A rotated list without a pane fills its card, so its last page ends
+    /// where the card does.
+    #[test]
+    fn a_rotated_list_without_a_pane_fills_its_card() {
+        for inputs in rotated_scenes() {
+            for family in [ListFamily::Games, ListFamily::Systems] {
+                let profile = crate::layouts::profile(
+                    crate::layouts::ThemeId::current(&inputs),
+                    list_view(family, true, None),
+                    &inputs,
+                );
+                let crate::layouts::Body::List { list, .. } = profile.body else {
+                    unreachable!("a list view resolves to a list body");
+                };
+                let target_rows = match family {
+                    ListFamily::Games => list_visible_rows(inputs.crt_native_path, true, None),
+                    ListFamily::Systems => 0,
+                };
+                let g = list_geometry(
+                    &list,
+                    &ListFrame {
+                        screen_width: inputs.screen_width as i32,
+                        screen_height: inputs.screen_height as i32,
+                        tier_240: inputs.crt_native_path,
+                        target_rows,
+                        min_row_height: inputs.pct_h(3.0),
+                        default_row_height: inputs.pct_h(6.0),
+                        pane: None,
+                        ..frame()
+                    },
+                );
+                assert_eq!((g.list_x, g.list_width), (0, g.card_width));
+                assert_eq!(g.list_height, g.card_height);
+                let rows = g.visible_rows as i32;
+                let used = rows * g.row_height + (rows - 1) * list.row_spacing;
+                let room = g.card_height - list.card_padding_top - list.card_padding_bottom;
+                assert!(
+                    used <= room && room - used < g.row_height + list.row_spacing,
+                    "{family:?} at {}: {used} of {room}",
+                    inputs.screen_width
+                );
+            }
+        }
+    }
+
+    /// On a nearly square rotated scene the rows stop at their minimum
+    /// height before the target count fits. The list then counts only the
+    /// rows it has room for, so focus can scroll to the last one.
+    #[test]
+    fn a_rotated_list_counts_only_the_rows_that_fit() {
+        let inputs = crate::sizing::Inputs {
+            screen_width: 700.0,
+            screen_height: 700.0,
             swap_percentage_axes: true,
             ..crate::sizing::Inputs::default()
         };
-        let profile = crate::layouts::profile(
-            crate::layouts::ThemeId::Default,
-            crate::layouts::View::GamesListTate,
-            &tate,
-        );
-        let crate::layouts::Body::List { list, .. } = profile.body else {
-            unreachable!("the TATE list resolves to a list body");
-        };
-        let base = ListFrame {
-            screen_width: 720,
-            screen_height: 1280,
-            ..frame()
+        for pane in [None, Some(PaneSide::Below), Some(PaneSide::Right)] {
+            let profile = crate::layouts::profile(
+                crate::layouts::ThemeId::current(&inputs),
+                list_view(ListFamily::Games, true, pane),
+                &inputs,
+            );
+            let crate::layouts::Body::List { list, .. } = profile.body else {
+                unreachable!("a list view resolves to a list body");
+            };
+            let g = rotated_geometry(&inputs, pane);
+            let rows = g.visible_rows as i32;
+            let used = rows * g.row_height + (rows - 1) * list.row_spacing;
+            let room = g.list_height - list.card_padding_top - list.card_padding_bottom;
+            assert_eq!(g.row_height, inputs.pct_h(3.0), "{pane:?}");
+            assert!(
+                used <= room && room - used < g.row_height + list.row_spacing,
+                "{pane:?}: {rows} rows take {used} of {room}"
+            );
+        }
+    }
+
+    /// Landscape has one list height, so a list without a pane keeps the
+    /// detailed list's rows and geometry.
+    #[test]
+    fn a_landscape_list_without_a_pane_is_unchanged() {
+        let inputs = crate::sizing::Inputs {
+            screen_width: 1280.0,
+            screen_height: 720.0,
+            ..crate::sizing::Inputs::default()
         };
         assert_eq!(
-            list_geometry(
-                &list,
-                &ListFrame {
-                    detail_side: PaneSide::Left,
-                    ..base
-                }
-            ),
-            list_geometry(&list, &base),
+            list_visible_rows(false, false, None),
+            list_visible_rows(false, false, Some(PaneSide::Left))
+        );
+        assert_eq!(
+            scene_list_geometry(&inputs, false, 0, 10, None),
+            scene_list_geometry(&inputs, false, 0, 10, Some(PaneSide::Right))
         );
     }
 
     #[test]
-    fn pane_side_reads_unknown_tokens_as_right() {
-        assert_eq!(PaneSide::from_token("left"), PaneSide::Left);
-        assert_eq!(PaneSide::from_token("right"), PaneSide::Right);
-        assert_eq!(PaneSide::from_token(""), PaneSide::Right);
-        assert_eq!(PaneSide::from_token("Left"), PaneSide::Right);
+    fn each_orientation_reads_its_own_pane_side() {
+        let landscape = |token| PaneSide::resolve(false, token, "below");
+        assert_eq!(landscape("left"), PaneSide::Left);
+        for token in ["right", "", "Left", "below"] {
+            assert_eq!(landscape(token), PaneSide::Right, "{token}");
+        }
+        let portrait = |token| PaneSide::resolve(true, "left", token);
+        assert_eq!(portrait("left"), PaneSide::Left);
+        assert_eq!(portrait("right"), PaneSide::Right);
+        for token in ["below", "", "Left"] {
+            assert_eq!(portrait(token), PaneSide::Below, "{token}");
+        }
     }
 
     #[test]
@@ -1949,12 +2179,10 @@ mod tests {
             help_bar_two_rows: false,
             menu_row: true,
             help_bar: true,
+            hub_tile_size: crate::sizing::HubTileSize::Medium,
         };
-        let profile = crate::layouts::profile(
-            crate::layouts::ThemeId::Default,
-            crate::layouts::View::GamesList,
-            &inputs,
-        );
+        let profile =
+            crate::layouts::profile(crate::layouts::ThemeId::Default, View::GamesList, &inputs);
         let crate::layouts::Body::List { list, .. } = profile.body else {
             unreachable!("games list resolves to a list body");
         };
@@ -1983,12 +2211,10 @@ mod tests {
             help_bar_two_rows: false,
             menu_row: true,
             help_bar: true,
+            hub_tile_size: crate::sizing::HubTileSize::Medium,
         };
-        let profile = crate::layouts::profile(
-            crate::layouts::ThemeId::Default,
-            crate::layouts::View::SystemsList,
-            &inputs,
-        );
+        let profile =
+            crate::layouts::profile(crate::layouts::ThemeId::Default, View::SystemsList, &inputs);
         let crate::layouts::Body::List { list, .. } = profile.body else {
             unreachable!("systems list resolves to a list body");
         };
@@ -2293,7 +2519,7 @@ mod tests {
             target_rows: 10,
             min_row_height: 6,
             default_row_height: 13,
-            detail_side: PaneSide::Right,
+            pane: Some(PaneSide::Right),
         };
         let inputs = crate::sizing::Inputs {
             screen_width: 316.0,
@@ -2303,7 +2529,7 @@ mod tests {
         };
         let profile = crate::layouts::profile(
             crate::layouts::ThemeId::current(&inputs),
-            crate::layouts::View::GamesList,
+            View::GamesList,
             &inputs,
         );
         let crate::layouts::Body::List { list, .. } = profile.body else {

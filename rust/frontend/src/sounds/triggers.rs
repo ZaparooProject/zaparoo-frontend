@@ -320,6 +320,10 @@ fn focus(ctx: &Ctx, app: &App) -> Focus {
                 let view = app.global::<crate::SettingsView>();
                 switch_at(&view.get_rows(), view.get_index())
             }
+            Screen::HubItems => {
+                let view = app.global::<crate::HubItemsView>();
+                check_at(&view.get_list_rows(), view.get_list_sel())
+            }
             _ => None,
         },
         menu: false,
@@ -333,6 +337,15 @@ fn switch_at(rows: &slint::ModelRc<crate::SettingsRow>, index: i32) -> Option<bo
         crate::ControlKind::Toggle => Some(row.checked),
         crate::ControlKind::TriToggle => Some(row.value == "on"),
         _ => None,
+    }
+}
+
+/// Whether the list row at `index` has a check box, and how it stands.
+fn check_at(rows: &slint::ModelRc<crate::GridCell>, index: i32) -> Option<bool> {
+    match rows.row_data(usize::try_from(index).ok()?)?.check {
+        crate::RowCheck::None => None,
+        crate::RowCheck::Off => Some(false),
+        crate::RowCheck::On => Some(true),
     }
 }
 
@@ -524,6 +537,10 @@ fn screen_surface(app: &App, screen: Screen) -> String {
             .token()
             .to_string(),
         Screen::Credits => format!("{:?}", app.global::<crate::CreditsView>().get_page()),
+        Screen::HubItems => app
+            .global::<crate::HubItemsView>()
+            .get_settings_pages()
+            .to_string(),
         Screen::FirstStart => format!("{:?}", app.global::<crate::FirstStartView>().get_page()),
         Screen::Update => format!("{:?}", app.global::<crate::UpdateView>().get_page()),
         Screen::None
@@ -578,6 +595,7 @@ fn screen_item(ctx: &Ctx, app: &App, screen: Screen) -> (i32, i32) {
         }
         Screen::Settings => (app.global::<crate::SettingsView>().get_index(), 0),
         Screen::Credits => (app.global::<crate::CreditsView>().get_current_index(), 0),
+        Screen::HubItems => (app.global::<crate::HubItemsView>().get_current_index(), 0),
         Screen::GamePicker => {
             let view = app.global::<crate::GamePickerView>();
             let pane = view.get_pane();

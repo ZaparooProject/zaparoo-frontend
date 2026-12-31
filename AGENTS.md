@@ -144,6 +144,15 @@ private `_` recipe. Container builds write to `rust/target/docker/`.
     `zaparoo_core::config`: read in `merge_config_settings` at startup and
     saved when it changes. Never in `state.toml`. A browse filter is session state;
     a saved filter preset is a choice.
+  - `SettingsState` is only a snapshot of `frontend.toml`'s settings, and it
+    is saved in `state.toml`: a field added there alone works until the next
+    power-off, then resets. A new setting also goes in `SettingsConfig` and
+    `SettingsMirror` (`zaparoo_core::config`), `settings::mirror_of` and
+    `merge_config_settings`, which
+    `tests::every_setting_survives_a_lost_state_snapshot` in `lib.rs` checks.
+    Save a changed setting with `settings::save`, never
+    `router::save_persist`, which writes `state.toml` alone; no test catches
+    that one.
   - A new `state.toml` key fails `persist::tests::state_file_keys_are_approved`
     until it is added to that allowlist; add it only if it is where the user
     is. See `docs/architecture.md` → "Where state lives".
@@ -284,6 +293,7 @@ update rules, in short:
 | `rust/frontend/src/profile_picker.rs` | "Who is playing?" (`ui/profile_picker.slint`): the root screen a fresh start opens on with Settings > Profiles > Choose profile at startup on, before the saved screen restores; rules in `zaparoo_app::profile_picker`, never restored |
 | `rust/frontend/src/manual.rs` | A game's manual as a page of Game Info: `media.asset` chunks, hayro rendering on a worker thread, pages in memory only |
 | `rust/frontend/src/controllers.rs` | Core's controllers and Bluetooth (`device.status`, `device.changed`, `device.bluetooth.*`): the header's controller battery glyphs (one low-battery warning glyph at 240p and on CRT), the Controls page's Controllers row, and the Controllers page it opens (`ui/controllers.slint`: connected cards in fixed slots, a search renewed while the page is open, an append-only found list, the cursor moved only by input) and its Paired controllers page (Forget), pages of the same panel |
+| `rust/frontend/src/power.rs` | The Hub menu's Restart, Shut down and Sleep (`device.power.*`), each shown only where `capabilities.actions` says `supported`; rules in `zaparoo_app::power` |
 | `rust/frontend/src/core_ui.rs` | Core's UI events (`ui`, `ui.changed`, `ui.respond`): the picker panel, confirmations in the decision dialog, loaders and notices in the header line. See `docs/architecture.md` → "Core UI events" |
 | `rust/frontend/src/decks.rs` | Decks: the Decks screen (games grid in its `decks` mode), the Deck screen (games grid in its `deck` mode), deck menus, Move, covers and the session deck list |
 | `rust/frontend/src/deck_filter.rs` | The Hub's deck filter: the chosen deck (`persist.hub.deck_filter`, kept in `frontend.toml`), what Core says it holds, and which tiles, systems and games stay (rules in `zaparoo_app::deck_filter`). A system's games then list flat, since Core's tag filter leaves folders alone |
@@ -293,12 +303,13 @@ update rules, in short:
 | `rust/frontend/src/{media_cache,hub_covers,customization}.rs` | Bounded in-memory cover cache, cold-boot cover manifest, user overrides |
 | `rust/frontend/src/stand_in.rs` | What an item without art shows: the user's `custom/covers/` image, the system logo or a stand-in icon (rules in `zaparoo_app::media_list`) |
 | `rust/frontend/src/background.rs` | The screen background: the user's image or the focused game's art, prepared off the event loop (rules in `zaparoo_app::background`) and published through the `Backdrop` global and to the presenters' page slides |
+| `rust/frontend/src/hub_items.rs` | Add item (`ui/hub_items.slint`): the checklist of what the Hub can hold, its Settings pages, and the way into Browse files (rules in `zaparoo_app::hub_items`) |
 | `rust/frontend/src/hub_refresh.rs` | Refreshes pinned Hub tiles' stored identifiers from Core after a catalog load or rescan |
 | `rust/frontend/src/{theme,sizing,glyphs,system_logos,fonts}.rs` | Palette push, scene sizing adapter, embedded art and fonts |
 | `rust/frontend/src/mister/` | MiSTer platform: fb0, DDR and vblank-latch presenters, evdev input, lease, service kick |
 | `rust/frontend/src/dual_head.rs` | Projects the HDMI component's state onto the CRT component |
 | `rust/frontend/src/bin/snapshot.rs` | Offline software-rendered screen snapshots |
-| `rust/frontend/ui/` | `.slint` views: `app.slint` (root, globals, modals), `chrome.slint`, `tiles.slint`, `browse_list.slint`, `settings.slint`, `credits.slint`, `setup.slint`, `game_info.slint`, `about.slint`, `keyboard.slint`, `search.slint`, `rename.slint`, `file_browser.slint`, `music.slint`, `controllers.slint`, `list_panel.slint` (the list panel every list modal is built from), `game_picker.slint`, `profile_picker.slint`, `pin.slint`, `focus.slint`, `theme.slint`, `labels.slint`, `tag_names.slint` (tag and value names, from the Zaparoo App), `state_types.slint` |
+| `rust/frontend/ui/` | `.slint` views: `app.slint` (root, globals, modals), `chrome.slint`, `tiles.slint`, `browse_list.slint`, `settings.slint`, `hub_items.slint`, `credits.slint`, `setup.slint`, `game_info.slint`, `about.slint`, `keyboard.slint`, `search.slint`, `rename.slint`, `file_browser.slint`, `music.slint`, `controllers.slint`, `list_panel.slint` (the list panel every list modal is built from), `game_picker.slint`, `profile_picker.slint`, `pin.slint`, `focus.slint`, `theme.slint`, `labels.slint`, `tag_names.slint` (tag and value names, from the Zaparoo App), `state_types.slint` |
 | `rust/frontend/assets/` | Embedded system logo PNGs: grayscale `systems/`, its half-size copy `systems-half/` for small tiles, and full-color `systems-color/`, generated by `just logos` |
 | `rust/frontend/translations/` | Canonical gettext catalogs, bundled by `build.rs` |
 | `rust/zaparoo-app/` | Toolkit-free product rules with golden fixtures |
@@ -312,7 +323,7 @@ update rules, in short:
 
 ## Screens and routing
 
-The frontend has root screens (Hub, Systems, Favorite systems, Games,
+The frontend has root screens (Hub, Add item, Systems, Favorite systems, Games,
 Favorites, Recents, Top played and its systems, Recommended, Decks,
 Deck, Search,
 Search results, Rename, File browser, Music, Game picker, Profile picker,

@@ -83,6 +83,25 @@ pub fn jump(roles: &[Role], index: usize, forward: bool) -> usize {
     }
 }
 
+/// A page of `rows` rows up or down, stopping at the ends: the nearest row
+/// that takes focus from there, back toward where the move began.
+pub fn page(roles: &[Role], index: usize, rows: usize, forward: bool) -> usize {
+    let Some(last) = roles.len().checked_sub(1) else {
+        return index;
+    };
+    let index = index.min(last);
+    let rows = rows.max(1);
+    let focusable = |at: &usize| roles[*at].takes_focus();
+    let landed = if forward {
+        let target = index.saturating_add(rows).min(last);
+        (index..=target).rev().find(focusable)
+    } else {
+        let target = index.saturating_sub(rows);
+        (target..=index).find(focusable)
+    };
+    landed.unwrap_or(index)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -104,6 +123,19 @@ mod tests {
         assert_eq!(step(&[Header, Header], 1, true), 1);
         assert_eq!(step(&[], 4, true), 0);
         assert_eq!(step(&[Opt], 9, false), 0);
+    }
+
+    #[test]
+    fn paging_stops_at_the_ends_and_off_headers() {
+        //            0       1    2    3       4    5
+        let roles = [Header, Opt, Opt, Header, Opt, Opt];
+        assert_eq!(page(&roles, 1, 2, true), 2, "back off the heading");
+        assert_eq!(page(&roles, 1, 3, true), 4);
+        assert_eq!(page(&roles, 2, 9, true), 5);
+        assert_eq!(page(&roles, 5, 9, false), 1);
+        assert_eq!(page(&roles, 5, 2, false), 4);
+        assert_eq!(page(&roles, 1, 2, false), 1);
+        assert_eq!(page(&[], 0, 2, true), 0);
     }
 
     #[test]

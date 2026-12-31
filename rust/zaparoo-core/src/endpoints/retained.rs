@@ -188,6 +188,7 @@ fields!(MediaItem {
     cover_color,
     title_id,
     version_count,
+    multi_disc,
 });
 fields!(MediaSearchResult {
     results,
@@ -209,6 +210,7 @@ fields!(MediaHistoryEntry {
     play_time,
     has_cover,
     cover_color,
+    multi_disc,
 });
 fields!(MediaHistoryResult {
     entries,
@@ -225,7 +227,8 @@ fields!(MediaHistoryTopEntry {
     total_play_time,
     session_count,
     last_played_at,
-    tags
+    tags,
+    multi_disc
 });
 fields!(MediaHistoryTopResult { entries });
 fields!(SuggestedReason { code, tags });

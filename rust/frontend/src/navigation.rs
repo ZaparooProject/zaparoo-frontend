@@ -158,6 +158,7 @@ pub fn cancel(ctx: &Ctx, app: &App) -> bool {
         crate::Screen::Search => crate::search::resume(ctx, app),
         crate::Screen::FileBrowser => crate::file_browser::render(ctx, app),
         crate::Screen::Music => crate::music::render(ctx, app),
+        crate::Screen::HubItems => crate::hub_items::render(ctx, app),
         _ => {}
     }
     true

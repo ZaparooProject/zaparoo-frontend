@@ -45,4 +45,9 @@ impl Tag {
     /// else fetched while the DB was empty) keeps returning the stale
     /// pre-index result for the rest of the session.
     pub const MEDIA_DB: Self = Self::any("MediaDb");
+
+    /// Tag carried by a page that lists a multi-disc folder. Core points the
+    /// folder at the disc last played from it, so a launch makes such a page
+    /// stale and no other.
+    pub const DISC_SETS: Self = Self::any("DiscSets");
 }

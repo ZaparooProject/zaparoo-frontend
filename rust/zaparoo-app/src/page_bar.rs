@@ -174,6 +174,7 @@ pub fn more_rows(surface: Surface) -> &'static [&'static str] {
         Surface::MusicPlayer => &[
             "music_autoplay",
             "music_pause_games",
+            "music_track_name",
             "music_visualizer",
             "music_visualizer_style",
         ],

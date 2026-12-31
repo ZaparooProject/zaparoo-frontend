@@ -87,6 +87,7 @@ fn has_card(screen: Screen) -> bool {
                 | Screen::Settings
                 | Screen::About
                 | Screen::Credits
+                | Screen::HubItems
                 | Screen::Music
                 | Screen::FileBrowser
         )

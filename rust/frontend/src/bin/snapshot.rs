@@ -47,9 +47,9 @@ mod generated {
 }
 use generated::{
     ActionStatus, AppCue, ControlKind, DeviceValue, DialogButton, DialogKind, DisabledReason,
-    EmptyReason, ErrorKind, GamesMode, HeaderLogo, LogPhase, OnlineLinkPhase, Orientation,
-    PairFailure, PairPhase, PaneSide, RowKind, ScopeKind, Screen, SettingsPage, SetupKind,
-    SetupPicker, StatusKind, SystemsMode, VideoStandard,
+    EmptyReason, ErrorKind, GamesMode, HeaderLogo, HubTileSize, LogPhase, OnlineLinkPhase,
+    Orientation, PairFailure, PairPhase, PaneSide, RowKind, ScopeKind, Screen, SettingsPage,
+    SetupKind, SetupPicker, StatusKind, SystemsMode, VideoStandard,
 };
 use generated::{
     App, Backdrop, Brand, GlyphSource, GridCell, LetterBucket, MenuEntry, Sizing, Theme,
@@ -171,6 +171,18 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             std::env::var_os("ZAPAROO_SNAPSHOT_BACKGROUND").is_some(),
         ),
     };
+    // `…-track` and `…-track-long`: music plays and the status line is idle,
+    // so the CRT header names the track.
+    let (screen, track) = if let Some(base) = screen.strip_suffix("-track-long") {
+        (
+            base,
+            Some("An Orchestral Suite of Themes from the Lost Harbor (Extended Night Mix)"),
+        )
+    } else if let Some(base) = screen.strip_suffix("-track") {
+        (base, Some("Tunnel Vision"))
+    } else {
+        (screen, None)
+    };
     let app = App::new().unwrap();
     // ZAPAROO_SNAPSHOT_SCHEME / ZAPAROO_SNAPSHOT_INTENSITY render any preset.
     theme::apply_palette(
@@ -214,10 +226,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     shell.set_systems_list_layout(list);
     // `…-textlist` screens: the list with no detail pane.
     shell.set_browse_list_only(screen.contains("textlist"));
-    shell.set_detail_pane_side(match detail_side() {
-        zaparoo_app::media_list::PaneSide::Right => PaneSide::Right,
-        zaparoo_app::media_list::PaneSide::Left => PaneSide::Left,
-    });
+    shell.set_detail_pane_side(state_types::pane_side(detail_side(screen, tate)));
     shell.set_crt_enabled(crt);
     shell.set_is_mister(crt);
     let rotation = if ccw {
@@ -259,6 +268,11 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     // Settings, which gives its height back to every screen.
     app.global::<Sizing>()
         .set_help_bar_enabled(std::env::var("ZAPAROO_SNAPSHOT_HELP_BAR").as_deref() != Ok("off"));
+    // ZAPAROO_SNAPSHOT_HUB_SIZE=small|large renders another Hub tile size.
+    app.global::<Sizing>()
+        .set_hub_tile_size(state_types::hub_tile_size(
+            &std::env::var("ZAPAROO_SNAPSHOT_HUB_SIZE").unwrap_or_default(),
+        ));
     sizing::apply_scene(&app, sizing::Scene::of(&app, scene_w, scene_h, crt));
     fixture_saver(&app, screen);
     // Chrome fixtures: a full HUD with a battery reading, and an
@@ -274,6 +288,12 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     status.set_current_step(5);
     status.set_total_steps(12);
     status.set_percent(42);
+    if track.is_some() {
+        status.set_kind(StatusKind::None);
+        status.set_arg("".into());
+        status.set_show_track(false);
+        status.set_percent(-1);
+    }
     // "…-status-scan": a token that did not start, held in the status
     // line, with an active profile and its playtime left in the header.
     if screen.ends_with("status-scan") {
@@ -317,7 +337,12 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     }
     // Background music plays on the Hub and the music screens, so the
     // header's music note renders there.
-    shell.set_music_playing(screen.contains("music") || screen.contains("hub"));
+    // The indexing run above keeps the track's name off the status line.
+    let playing = track.is_some() || screen.contains("music") || screen.contains("hub");
+    shell.set_music_playing(playing);
+    if playing {
+        shell.set_music_track(track.unwrap_or("Tunnel Vision").into());
+    }
 
     // Representative persisted Hub layout: Resume first, the detected
     // categories, then the built-in actions, with one hidden system
@@ -406,7 +431,10 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         let view = app.global::<GamesView>();
         view.set_detail_image_index(1);
         view.set_detail_image_count(4);
-        view.set_detail_image_kind("screenshot".into());
+        view.set_detail_image_stepping(true);
+        view.set_detail_cover(fixture_cover(3));
+        view.set_detail_has_cover(true);
+        view.set_detail_cover_absent(false);
     }
     if games_mode == GamesMode::Deck {
         app.global::<GamesView>().set_title("Couch co-op".into());
@@ -436,6 +464,8 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         fixture_music(&app, scene_w, scene_h, crt, screen);
     } else if screen.contains("credits") {
         fixture_credits(&app, scene_w, scene_h, crt, screen.contains("reading"));
+    } else if screen.contains("add-item") {
+        fixture_add_item(&app, scene_w, scene_h, crt, screen);
     }
     // The browse filter: the header cue on the games screen, the picker's
     // categories page with a filter set, its values page with counts, and
@@ -745,11 +775,11 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         if screen.contains("list") {
             if let Some(g) = list_geometry(
                 &app,
-                scene_w,
-                scene_h,
+                (scene_w, scene_h),
                 crt,
-                0,
+                games_list_target(&app, crt),
                 !matches!(games_mode, GamesMode::Recents | GamesMode::Recommended),
+                detail_pane(&app),
             ) {
                 let layout = app.global::<Layout>();
                 let row_h = g.row_height as f32;
@@ -1018,6 +1048,14 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
                 "",
             ),
             row(
+                "music_track_name",
+                "music_track_name",
+                "",
+                generated::MenuRole::ToggleOn,
+                true,
+                "",
+            ),
+            row(
                 "music_visualizer",
                 "music_visualizer",
                 "",
@@ -1112,6 +1150,42 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             .unwrap_or(0);
         ov.set_list_entries(slint::ModelRc::new(slint::VecModel::from(entries)));
         ov.set_list_index(i32::try_from(index).unwrap_or(0));
+        ov.set_list_open(true);
+    }
+    // "hub-more" renders the Hub's More list with every row it can hold;
+    // "crt-hub-more" the Menu list 240p has in place of the chip row.
+    if screen.ends_with("hub-more") {
+        let ov = app.global::<generated::Overlays>();
+        let kiosk = zaparoo_app::kiosk::Kiosk::default();
+        let power = &zaparoo_app::power::PowerAction::ALL;
+        let (title, ids) = if screen.starts_with("crt-") {
+            (
+                "title:menu",
+                zaparoo_app::kiosk::hub_page_menu(kiosk, power),
+            )
+        } else {
+            let hub = zaparoo_app::page_bar::Surface::Hub;
+            (
+                "title:more",
+                zaparoo_app::kiosk::more_rows(kiosk, hub, power),
+            )
+        };
+        ov.set_list_title(title.into());
+        let rows: Vec<MenuEntry> = ids
+            .into_iter()
+            .map(|id| MenuEntry {
+                role: generated::MenuRole::default(),
+                detail_key: slint::SharedString::default(),
+                id: id.into(),
+                label: "".into(),
+                label_key: id.into(),
+                enabled: true,
+                reason_key: "".into(),
+                detail: "".into(),
+            })
+            .collect();
+        ov.set_list_entries(slint::ModelRc::new(slint::VecModel::from(rows)));
+        ov.set_list_index(2);
         ov.set_list_open(true);
     }
     if screen.ends_with("launcher-saving") {
@@ -1437,6 +1511,9 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
                 overlays.set_dialog_arg("Sonic the Hedgehog".into());
                 overlays.set_dialog_repair_reason("denied".into());
                 overlays.set_dialog_repair_launcher("Sam".into());
+            } else if screen.ends_with("power-alert") {
+                overlays.set_dialog_error(ErrorKind::Power);
+                overlays.set_dialog_arg("busy".into());
             } else {
                 overlays.set_dialog_error(ErrorKind::Launch);
                 overlays.set_dialog_arg("Sonic the Hedgehog".into());
@@ -1446,7 +1523,11 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             ])));
             overlays.set_dialog_focus(0);
         } else {
-            overlays.set_dialog_kind(DialogKind::QuitConfirm);
+            overlays.set_dialog_kind(if screen.ends_with("restart-dialog") {
+                DialogKind::RestartDevice
+            } else {
+                DialogKind::QuitConfirm
+            });
             overlays.set_dialog_buttons(slint::ModelRc::new(slint::VecModel::from(vec![
                 DialogButton::No,
                 DialogButton::Yes,
@@ -1953,7 +2034,7 @@ fn fixture_saver(app: &App, screen: &str) {
         ("Atari2600", "Atari 2600", "Block Breaker"),
     ];
     let systems: Vec<Face> = games.iter().map(|(id, ..)| logo(id)).collect();
-    let covers: Vec<Face> = (0..12).map(|i| Face::of(fixture_saver_cover(i))).collect();
+    let covers: Vec<Face> = (0..12).map(|i| Face::of(fixture_cover(i))).collect();
     let cards = covers
         .iter()
         .take(games.len())
@@ -1970,7 +2051,7 @@ fn fixture_saver(app: &App, screen: &str) {
         })
         .collect();
     let slide = Slide {
-        image: fixture_saver_cover(0),
+        image: fixture_cover(0),
         logo: systems[0].image.clone(),
         title: games[0].2.into(),
     };
@@ -2009,9 +2090,9 @@ fn fixture_saver(app: &App, screen: &str) {
     }
 }
 
-/// A generated cover for the screensaver fixtures: a two-tone gradient
+/// A generated cover: a two-tone gradient
 /// with a light band, a different pair of hues per index.
-fn fixture_saver_cover(index: u32) -> slint::Image {
+fn fixture_cover(index: u32) -> slint::Image {
     let (width, height) = (192_u32, 256_u32);
     let hue = |slot: u32| {
         let palette: [[u8; 3]; 6] = [
@@ -2134,7 +2215,27 @@ fn synthetic_background() -> image::RgbImage {
     })
 }
 
-/// Every visible CRT label whose glyphs would start off a whole pixel.
+/// Whether the 6x8 bitmap face draws every character of `text`, so nothing
+/// in it falls back to a Noto face.
+fn all_bitmap_face(text: &str) -> bool {
+    use slint::fontique_011::fontique;
+    static FACE: &[u8] = include_bytes!("../../../../resources/fonts/MxPlus_HP_100LX_6x8.ttf");
+    static INDEX: std::sync::OnceLock<fontique::CharmapIndex> = std::sync::OnceLock::new();
+    let index = INDEX.get_or_init(|| {
+        let mut fonts = fontique::Collection::new(fontique::CollectionOptions {
+            shared: false,
+            system_fonts: false,
+        });
+        fonts.register_fonts(fontique::Blob::from(FACE.to_vec()), None)[0].1[0].charmap_index()
+    });
+    let map = index.charmap(FACE).expect("the bitmap face has a charmap");
+    text.chars()
+        .filter(|c| !c.is_ascii_whitespace())
+        .all(|c| map.map(c).is_some_and(|glyph| glyph != 0))
+}
+
+/// Every visible CRT label whose glyphs would start off a whole pixel, or
+/// that is set at a size the bitmap face is not drawn for.
 ///
 /// Slint's software renderer places glyphs at quarter-pixel positions and
 /// bakes the remainder into their coverage, so the 6x8 bitmap face only
@@ -2142,9 +2243,15 @@ fn synthetic_background() -> image::RgbImage {
 /// are 6 or 12 px, always even, so the pen of every glyph shares the
 /// fraction of the line's start, and a line's start depends only on the
 /// item's absolute x and its alignment: x, x + width / 2, or x + width.
+///
+/// Only labels the bitmap face draws whole are judged. Fallback text is an
+/// outline face with fractional advances: it is antialiased wherever it
+/// starts, and its box says nothing about where the line really begins.
 fn off_grid_text(app: &App) -> Vec<String> {
+    use i_slint_core::item_rendering::HasFont;
     use i_slint_core::item_tree::ItemRc;
     use i_slint_core::items::{ComplexText, SimpleText, TextHorizontalAlignment};
+    use i_slint_core::textlayout::DEFAULT_FONT_SIZE;
     use i_slint_core::window::WindowInner;
 
     let root = ItemRc::new_root(WindowInner::from_pub(app.window()).component());
@@ -2154,16 +2261,23 @@ fn off_grid_text(app: &App) -> Vec<String> {
             .downcast::<ComplexText>()
             .map(|t| {
                 let t = t.as_pin_ref();
-                (t.text(), t.horizontal_alignment())
+                (t.text(), t.horizontal_alignment(), t.font_request(item))
             })
             .or_else(|| {
                 item.downcast::<SimpleText>().map(|t| {
                     let t = t.as_pin_ref();
-                    (t.text(), t.horizontal_alignment())
+                    (t.text(), t.horizontal_alignment(), t.font_request(item))
                 })
             });
-        if let Some((text, align)) = text {
-            if !text.trim().is_empty() && item.is_visible() {
+        if let Some((text, align, font)) = text {
+            if !text.trim().is_empty() && item.is_visible() && all_bitmap_face(&text) {
+                let size = font.pixel_size.unwrap_or(DEFAULT_FONT_SIZE).get();
+                if ![32, 64].contains(&((size * 4.0).round() as i32)) {
+                    found.push(format!(
+                        "{text:?} is set at {size} px, not 8 or 16{}",
+                        element_path(item)
+                    ));
+                }
                 let geometry = item.geometry();
                 let x = item.map_to_window(geometry.origin).x;
                 let start = match align {
@@ -2508,7 +2622,14 @@ fn fixture_file_browser(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen
     view.set_has_menu(!pick);
     let inputs = sizing::Scene::of(app, scene_w, scene_h, crt).inputs();
     if list {
-        if let Some(geometry) = list_geometry(app, scene_w, scene_h, crt, 10, false) {
+        if let Some(geometry) = list_geometry(
+            app,
+            (scene_w, scene_h),
+            crt,
+            full_list_target(app, crt),
+            false,
+            None,
+        ) {
             view.set_list_x(geometry.card_x as f32);
             view.set_list_y(geometry.card_y as f32);
             view.set_list_width(geometry.card_width as f32);
@@ -2764,7 +2885,14 @@ fn fixture_credits(app: &App, scene_w: f64, scene_h: f64, crt: bool, reading: bo
     view.set_focus_ready(true);
     view.set_count(count as i32);
     view.set_current_index(selected as i32);
-    if let Some(geometry) = list_geometry(app, scene_w, scene_h, crt, 10, false) {
+    if let Some(geometry) = list_geometry(
+        app,
+        (scene_w, scene_h),
+        crt,
+        full_list_target(app, crt),
+        false,
+        None,
+    ) {
         view.set_list_x(geometry.card_x as f32);
         view.set_list_y(geometry.card_y as f32);
         view.set_list_width(geometry.card_width as f32);
@@ -2816,6 +2944,151 @@ fn fixture_credits(app: &App, scene_w: f64, scene_h: f64, crt: bool, reading: bo
     view.set_blocks(slint::ModelRc::new(slint::VecModel::from(blocks)));
 }
 
+/// Add item, from the rows the rules build: "add-item" on a collection that
+/// is on the Hub; "...-category" further down, on a category with its
+/// counts; "...-more" on a row that opens something; "...-pages" the
+/// Settings pages behind it.
+#[allow(
+    clippy::too_many_lines,
+    reason = "one explicit inventory of the fixture keeps its state reviewable"
+)]
+fn fixture_add_item(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &str) {
+    use generated::{DetailRow, HubItemsView, Labels, RowCheck};
+    use zaparoo_app::hub::{Live, Resolver};
+    use zaparoo_app::hub_items::{self as rules, Item, Row};
+    struct Plain;
+    impl Resolver for Plain {
+        fn system_name(&self, id: &str) -> String {
+            id.to_string()
+        }
+        fn system_cover_key(&self, _id: &str) -> String {
+            String::new()
+        }
+        fn media_cover_key(&self, _system: &str, _path: &str, _relative: &str) -> String {
+            String::new()
+        }
+    }
+    const ON: [&str; 9] = [
+        "action:resume",
+        "action:search",
+        "action:settings",
+        "action:favorites",
+        "action:recents",
+        "category:Arcade",
+        "category:Console",
+        "category:Handheld",
+        "setting:pageDisplayInterface",
+    ];
+    let confirmed: Vec<String> = ["Arcade", "Console", "Computer", "Handheld", "Other"]
+        .iter()
+        .map(|c| (*c).to_string())
+        .collect();
+    let live = Live {
+        categories_loaded: true,
+        confirmed_categories: &confirmed,
+        update_enabled: true,
+        ..Live::default()
+    };
+    let pages = screen.contains("pages");
+    let rows = if pages {
+        rules::settings_rows(zaparoo_app::settings::root_pages(true, false).map(|page| page.id))
+    } else {
+        rules::main_rows(&live, &Plain, &[], &|_| false)
+    };
+    let focus = if pages {
+        "setting:pageDisplayInterface"
+    } else if screen.contains("category") {
+        "category:Console"
+    } else if screen.contains("more") {
+        "more:browse"
+    } else {
+        "action:favorites"
+    };
+    let selected = rules::index_of(&rows, focus);
+    let Some(Row::Entry(entry)) = rows.get(selected) else {
+        return;
+    };
+    let labels = app.global::<Labels>();
+    let name = |entry: &rules::Entry| {
+        labels.invoke_hub(entry.label_key.as_str().into(), entry.name.as_str().into())
+    };
+    let cells: Vec<GridCell> = rows
+        .iter()
+        .map(|row| match row {
+            Row::Heading(group) => GridCell {
+                name: labels.invoke_hub_items_group(group.key().into()),
+                heading: true,
+                ..Default::default()
+            },
+            Row::Entry(entry) => {
+                let tile = matches!(entry.item, Item::Tile { .. });
+                GridCell {
+                    name: name(entry),
+                    check: match (tile, ON.contains(&entry.key().as_str())) {
+                        (false, _) => RowCheck::None,
+                        (true, false) => RowCheck::Off,
+                        (true, true) => RowCheck::On,
+                    },
+                    opens: !tile,
+                    ..Default::default()
+                }
+            }
+        })
+        .collect();
+    let mut details = Vec::new();
+    let mut detail = |key: &str, value: slint::SharedString| {
+        details.push(DetailRow {
+            key: key.into(),
+            value,
+        });
+    };
+    if matches!(entry.item, Item::Tile { .. }) {
+        detail("on_hub", labels.invoke_yes_no(ON.contains(&focus)));
+    }
+    if focus.starts_with("category:") {
+        detail("systems", labels.invoke_count(42));
+        detail("games", labels.invoke_count(12_480));
+    }
+    let picks = |rows: &[Row]| {
+        i32::try_from(rows.iter().filter(|row| row.entry().is_some()).count()).unwrap_or(0)
+    };
+    let view = app.global::<HubItemsView>();
+    view.set_settings_pages(pages);
+    view.set_focus_ready(true);
+    view.set_count(picks(&rows));
+    view.set_current_index(picks(&rows[..selected]));
+    view.set_has_items_above(picks(&rows[..selected]) > 0);
+    view.set_has_items_below(picks(&rows[selected + 1..]) > 0);
+    view.set_opens(matches!(
+        entry.item,
+        Item::SettingsPages | Item::BrowseFiles
+    ));
+    view.set_detail_title(name(entry));
+    view.set_detail_description(
+        labels.invoke_hub_item_description(entry.label_key.as_str().into()),
+    );
+    view.set_detail_glyph(entry.glyph.as_str().into());
+    view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(details)));
+    let rotated = app.global::<Sizing>().get_swap_axes();
+    let pane = detail_pane(app);
+    let target_rows = zaparoo_app::media_list::list_visible_rows(crt, rotated, pane);
+    if let Some(geometry) = list_geometry(app, (scene_w, scene_h), crt, target_rows, false, pane) {
+        view.set_list_x(geometry.card_x as f32);
+        view.set_list_y(geometry.card_y as f32);
+        view.set_list_width(geometry.card_width as f32);
+        view.set_list_height(geometry.card_height as f32);
+        view.set_list_row_height(geometry.row_height as f32);
+        let visible = geometry.visible_rows.max(1);
+        let top = rules::top_with_heading(&rows, selected, (selected + 1).saturating_sub(visible));
+        view.set_list_total_pages(rows.len().div_ceil(visible) as i32);
+        view.set_list_page((selected / visible) as i32);
+        view.set_list_scroll_top(top as i32);
+    }
+    view.set_list_rows(slint::ModelRc::new(slint::VecModel::from(cells)));
+    view.set_list_view_top(0);
+    view.set_list_sel(selected as i32);
+}
+
 /// "Choose a game" for a blank token. "game-picker": the sources with
 /// Favorites in focus, its games beside them where two panes fit;
 /// "…-search" Search in focus with a query typed; "…-games" the one-pane
@@ -2842,8 +3115,8 @@ fn fixture_game_picker(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen:
         &inputs,
         rotated,
         0,
-        zaparoo_app::media_list::list_visible_rows(crt, rotated),
-        zaparoo_app::media_list::PaneSide::Right,
+        zaparoo_app::media_list::list_visible_rows(crt, rotated, None),
+        None,
     );
     let view = app.global::<GamePickerView>();
     let search = screen.contains("search");
@@ -2958,8 +3231,8 @@ fn fixture_profile_picker(app: &App, scene_w: f64, scene_h: f64, crt: bool) {
         &inputs,
         rotated,
         0,
-        zaparoo_app::media_list::list_visible_rows(crt, rotated),
-        zaparoo_app::media_list::PaneSide::Right,
+        zaparoo_app::media_list::list_visible_rows(crt, rotated, None),
+        None,
     );
     let view = app.global::<ProfilePickerView>();
     view.set_card_x(g.card_x as f32);
@@ -3000,6 +3273,8 @@ fn fixture_screen(screen: &str) -> Screen {
         Screen::ProfilePicker
     } else if screen.contains("credits") {
         Screen::Credits
+    } else if screen.contains("add-item") {
+        Screen::HubItems
     } else if screen.starts_with("route-")
         || screen.ends_with("hub-deck")
         || screen.ends_with("core-picker")
@@ -3869,30 +4144,37 @@ fn list_metrics(
     target_rows: usize,
     menu_row: bool,
 ) -> (f32, usize) {
-    list_geometry(app, scene_w, scene_h, crt, target_rows, menu_row)
-        .map_or((0.0, 1), |g| (g.row_height as f32, g.visible_rows.max(1)))
+    list_geometry(
+        app,
+        (scene_w, scene_h),
+        crt,
+        target_rows,
+        menu_row,
+        detail_pane(app),
+    )
+    .map_or((0.0, 1), |g| (g.row_height as f32, g.visible_rows.max(1)))
 }
 
 /// The list card's geometry as the driver would solve it, or `None` on a
 /// profile whose body is not a list.
 fn list_geometry(
     app: &App,
-    scene_w: f64,
-    scene_h: f64,
+    (scene_w, scene_h): (f64, f64),
     crt: bool,
     target_rows: usize,
     menu_row: bool,
+    pane: Option<zaparoo_app::media_list::PaneSide>,
 ) -> Option<zaparoo_app::media_list::ListGeometry> {
-    use zaparoo_app::layouts::{self, Body, ThemeId, View};
+    use zaparoo_app::layouts::{self, Body, ThemeId};
+    use zaparoo_app::media_list::{list_view, ListFamily};
     let inputs = sizing::Scene::of(app, scene_w, scene_h, crt).inputs();
     let derived = zaparoo_app::sizing::derive(&inputs);
-    let systems = target_rows == 0;
-    let view = match (systems, inputs.swap_percentage_axes) {
-        (true, true) => View::SystemsListTate,
-        (true, false) => View::SystemsList,
-        (false, true) => View::GamesListTate,
-        (false, false) => View::GamesList,
+    let family = if target_rows == 0 {
+        ListFamily::Systems
+    } else {
+        ListFamily::Games
     };
+    let view = list_view(family, inputs.swap_percentage_axes, pane);
     let profile = layouts::profile(ThemeId::current(&inputs), view, &inputs);
     let Body::List { list, .. } = profile.body else {
         return None;
@@ -3912,17 +4194,43 @@ fn list_geometry(
             target_rows,
             min_row_height: inputs.pct_h(3.0),
             default_row_height: inputs.pct_h(6.0),
-            detail_side: detail_side(),
+            pane,
         },
     ))
 }
 
-/// `ZAPAROO_SNAPSHOT_DETAIL_SIDE=left` renders the detailed lists with
-/// the detail pane on the left.
-fn detail_side() -> zaparoo_app::media_list::PaneSide {
-    zaparoo_app::media_list::PaneSide::from_token(
-        &std::env::var("ZAPAROO_SNAPSHOT_DETAIL_SIDE").unwrap_or_default(),
-    )
+/// `…-pane-right` and `…-pane-left` in a screen's name put the detailed
+/// lists' detail pane there. Without either,
+/// `ZAPAROO_SNAPSHOT_DETAIL_SIDE` names the side for every screen, and the
+/// orientation's default stands when that is unset.
+fn detail_side(screen: &str, rotated: bool) -> zaparoo_app::media_list::PaneSide {
+    let token = if screen.contains("-pane-right") {
+        "right".to_string()
+    } else if screen.contains("-pane-left") {
+        "left".to_string()
+    } else {
+        std::env::var("ZAPAROO_SNAPSHOT_DETAIL_SIDE").unwrap_or_default()
+    };
+    zaparoo_app::media_list::PaneSide::resolve(rotated, &token, &token)
+}
+
+/// The detail pane the browse screens' lists have on this scene.
+fn detail_pane(app: &App) -> Option<zaparoo_app::media_list::PaneSide> {
+    let shell = app.global::<Shell>();
+    (!shell.get_browse_list_only())
+        .then(|| state_types::pane_side_rule(shell.get_detail_pane_side()))
+}
+
+/// The rows a list without a detail pane is fitted to.
+fn full_list_target(app: &App, crt: bool) -> usize {
+    let rotated = app.global::<Shell>().get_orientation() != Orientation::Horizontal;
+    zaparoo_app::media_list::list_visible_rows(crt, rotated, None)
+}
+
+/// The rows the driver fits a games list to.
+fn games_list_target(app: &App, crt: bool) -> usize {
+    let rotated = app.global::<Shell>().get_orientation() != Orientation::Horizontal;
+    zaparoo_app::media_list::list_visible_rows(crt, rotated, detail_pane(app))
 }
 
 /// The Controllers page's own view: its layout from the rule the driver
@@ -4303,7 +4611,6 @@ fn fixture_core_field(out: &mut generated::SettingsRow, id: &str, no_reader: boo
     reason = "one fixture keeps settings rows and their geometry together"
 )]
 fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &str) {
-    use zaparoo_app::layouts::{self, Body, ThemeId, View};
     use zaparoo_app::settings::{self as rules, Control, Row};
     let page = screen.contains("settings-page");
     let playtime = screen.contains("settings-page-playtime");
@@ -4444,7 +4751,6 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     let regions = rules::GAME_REGIONS;
     let langs = rules::GAME_LANGS;
     let inputs = sizing::Scene::of(app, scene_w, scene_h, crt).inputs();
-    let derived = zaparoo_app::sizing::derive(&inputs);
     let view = app.global::<generated::SettingsView>();
     let page_id = if device_folders {
         SettingsPage::SetupFolders
@@ -4768,10 +5074,6 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
             out
         })
         .collect();
-    let profile = layouts::profile(ThemeId::current(&inputs), View::GamesGrid, &inputs);
-    let Body::Grid { grid, footer } = profile.body else {
-        return;
-    };
     if screen.ends_with("page-device-covers") {
         let overlays = app.global::<generated::Overlays>();
         overlays.set_list_arg("550".into());
@@ -4946,38 +5248,12 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     if page {
         return;
     }
-    let grid_y = derived.header_bottom + profile.status.top_margin + profile.status.strip_height;
-    let bottom = if derived.tier == zaparoo_app::sizing::Tier::T240 {
-        derived.help_bar_height
-    } else {
-        footer.grid_bottom_margin
-    };
-    let grid_height = (inputs.screen_height as i32 - grid_y - bottom).max(0);
-    let insets = zaparoo_app::paged_grid::Insets {
-        left: grid.left_inset,
-        right: grid.right_inset,
-        top: grid.top_inset,
-        bottom: grid.bottom_inset,
-        column_gap: grid.column_gap,
-        row_gap: grid.row_gap,
-    };
     // The CRT fixtures stand in for a MiSTer, which has the
     // RetroAchievements tile. "settings-device-tile": a host with folders to
     // give, its tile focused with two things new on the page.
     let setup_tile = screen.ends_with("settings-device-tile");
     let pages: Vec<&rules::Page> = rules::root_pages(crt, setup_tile).collect();
-    let (columns, grid_rows) = rules::root_grid_shape(pages.len(), inputs.swap_percentage_axes);
-    let columns = i32::try_from(columns).unwrap_or(3);
-    let grid_rows = i32::try_from(grid_rows).unwrap_or(2);
-    let fit = zaparoo_app::paged_grid::fit(
-        columns,
-        grid_rows,
-        inputs.screen_width as i32,
-        grid_height,
-        None,
-        true,
-        &insets,
-    );
+    let grid = rules::root_grid(&inputs, inputs.swap_percentage_axes, pages.len());
     let cells: Vec<GridCell> = pages
         .iter()
         .map(|p| GridCell {
@@ -4995,14 +5271,14 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         view.set_index(i32::try_from(cells.len()).unwrap_or(1) - 1);
     }
     view.set_cells(slint::ModelRc::new(slint::VecModel::from(cells)));
-    view.set_columns(columns);
-    view.set_rows_count(grid_rows);
-    view.set_cell_width(fit.cell_width as f32);
-    view.set_cell_height(fit.cell_height as f32);
-    view.set_block_offset_x(fit.block_offset_x as f32);
-    view.set_block_offset_y(fit.block_offset_y as f32);
-    view.set_grid_y(grid_y as f32);
-    view.set_grid_height(grid_height as f32);
+    view.set_columns(grid.columns);
+    view.set_rows_count(grid.rows);
+    view.set_cell_width(grid.fit.cell_width as f32);
+    view.set_cell_height(grid.fit.cell_height as f32);
+    view.set_block_offset_x(grid.fit.block_offset_x as f32);
+    view.set_block_offset_y(grid.fit.block_offset_y as f32);
+    view.set_grid_y(grid.y as f32);
+    view.set_grid_height(grid.height as f32);
 }
 
 /// The Hub's and a games-style screen's Menu chips, as their drivers
@@ -5259,7 +5535,7 @@ fn fixture_games(
         scene_w,
         scene_h,
         crt,
-        0,
+        games_list_target(app, crt),
         !matches!(mode, GamesMode::Recents | GamesMode::Recommended),
     );
     let list_shown = if groups {
@@ -5323,12 +5599,28 @@ fn fixture_games(
                 value: "Atari Lynx".into(),
             },
             generated::DetailRow {
-                key: "region".into(),
-                value: "USA".into(),
+                key: "year".into(),
+                value: "1991".into(),
+            },
+            generated::DetailRow {
+                key: "genre".into(),
+                value: "Platformer".into(),
             },
             generated::DetailRow {
                 key: "players".into(),
                 value: "2".into(),
+            },
+            generated::DetailRow {
+                key: "developer".into(),
+                value: "Example Soft".into(),
+            },
+            generated::DetailRow {
+                key: "publisher".into(),
+                value: "Example Corp".into(),
+            },
+            generated::DetailRow {
+                key: "rating".into(),
+                value: "4.5".into(),
             },
         ])));
     }
@@ -5633,6 +5925,8 @@ mod fixture_tests {
             ("about", Screen::About),
             ("credits", Screen::Credits),
             ("crt-credits-reading", Screen::Credits),
+            ("add-item", Screen::HubItems),
+            ("crt-add-item-category", Screen::HubItems),
             ("update-intro", Screen::Update),
             ("crt-update-details", Screen::Update),
             ("decks", Screen::Decks),

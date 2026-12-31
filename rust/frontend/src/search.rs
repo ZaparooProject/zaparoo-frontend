@@ -1403,6 +1403,7 @@ mod tests {
     use zaparoo_core::persist::{PersistedState, RecentSearch};
 
     fn shared() -> Shared {
+        crate::clear_host_locale();
         Shared::new(
             PersistedState::default(),
             false,

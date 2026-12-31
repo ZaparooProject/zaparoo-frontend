@@ -12,6 +12,7 @@
 use crate::{App, GamesView, Layout, Motion, Shell, Sizing as SizingGlobal, SystemsView};
 use slint::ComponentHandle;
 use zaparoo_app::layouts::{self, Body, Profile, ThemeId, View};
+use zaparoo_app::media_list::{list_view, ListFamily};
 pub use zaparoo_app::sizing::GridShape;
 use zaparoo_app::sizing::{self as rules, Derived, Inputs, InterfaceProfile};
 
@@ -40,6 +41,8 @@ pub struct Scene {
     pub menu_row: bool,
     /// The help bar setting (Settings > Appearance).
     pub help_bar: bool,
+    /// The Hub tile size setting (Settings > Appearance).
+    pub hub_tile_size: rules::HubTileSize,
 }
 
 impl Scene {
@@ -57,6 +60,7 @@ impl Scene {
             help_bar_two_rows: sizing.get_help_bar_two_rows(),
             menu_row: sizing.get_menu_row_enabled() && !sizing.get_menu_row_blocked(),
             help_bar: sizing.get_help_bar_enabled(),
+            hub_tile_size: crate::state_types::hub_tile_size_rule(sizing.get_hub_tile_size()),
         }
     }
 
@@ -75,6 +79,7 @@ impl Scene {
             help_bar_two_rows: self.help_bar_two_rows,
             menu_row: self.menu_row,
             help_bar: self.help_bar,
+            hub_tile_size: self.hub_tile_size,
         }
     }
 }
@@ -132,33 +137,21 @@ pub fn refresh_layout(app: &App, scene: Scene) {
 
 /// The grid and list views of the active screen's family: Systems screens
 /// follow the systems tables, every other screen the games ones, and a
-/// rotated scene uses the TATE list.
+/// rotated scene uses the TATE list its detail pane's side calls for.
 fn family_views(app: &App) -> (View, View) {
     let shell = app.global::<Shell>();
     let rotated = matches!(
         shell.get_orientation(),
         crate::Orientation::Cw | crate::Orientation::Ccw
     );
-    match shell.get_active_screen() {
+    let (grid, family) = match shell.get_active_screen() {
         crate::Screen::Systems
         | crate::Screen::FavoriteSystems
-        | crate::Screen::TopPlayedSystems => (
-            View::SystemsGrid,
-            if rotated {
-                View::SystemsListTate
-            } else {
-                View::SystemsList
-            },
-        ),
-        _ => (
-            View::GamesGrid,
-            if rotated {
-                View::GamesListTate
-            } else {
-                View::GamesList
-            },
-        ),
-    }
+        | crate::Screen::TopPlayedSystems => (View::SystemsGrid, ListFamily::Systems),
+        _ => (View::GamesGrid, ListFamily::Games),
+    };
+    let side = crate::state_types::pane_side_rule(shell.get_detail_pane_side());
+    (grid, list_view(family, rotated, Some(side)))
 }
 
 /// `MainLayout._browseViewId`: Systems screens follow the systems layout
@@ -175,8 +168,8 @@ fn current_view(app: &App) -> View {
         crate::Screen::FileBrowser => {
             app.global::<crate::FileBrowserView>().get_mode() == crate::FileBrowserMode::Plain
         }
-        // The music player and Credits are lists only.
-        crate::Screen::Music | crate::Screen::Credits => true,
+        // The music player, Credits and Add item are lists only.
+        crate::Screen::Music | crate::Screen::Credits | crate::Screen::HubItems => true,
         _ => shell.get_browse_list_layout(),
     };
     if list_layout {

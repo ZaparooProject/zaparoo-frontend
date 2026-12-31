@@ -1,16 +1,49 @@
 //! Explicit text boundaries for UI enums. Disk/API vocabulary stays unchanged.
 
 use crate::{
-    ErrorKind, OnlineLinkPhase, Orientation, PairPhase, PaneSide, Screen, SettingsPage,
-    VideoStandard,
+    ErrorKind, HubTileSize, OnlineLinkPhase, Orientation, PairPhase, PaneSide, Screen,
+    SettingsPage, VideoStandard,
 };
 
-/// The detail pane side setting's token as the view's enum; anything
-/// unknown reads as the default side (`media_list::PaneSide::from_token`).
-pub fn pane_side(token: &str) -> PaneSide {
-    match zaparoo_app::media_list::PaneSide::from_token(token) {
-        zaparoo_app::media_list::PaneSide::Right => PaneSide::Right,
-        zaparoo_app::media_list::PaneSide::Left => PaneSide::Left,
+/// The detail pane's side as the view's enum
+/// (`media_list::PaneSide::resolve` reads the settings).
+pub fn pane_side(side: zaparoo_app::media_list::PaneSide) -> PaneSide {
+    use zaparoo_app::media_list::PaneSide as Rules;
+    match side {
+        Rules::Right => PaneSide::Right,
+        Rules::Left => PaneSide::Left,
+        Rules::Below => PaneSide::Below,
+    }
+}
+
+/// The view's detail pane side as the list rules' own.
+pub fn pane_side_rule(side: PaneSide) -> zaparoo_app::media_list::PaneSide {
+    use zaparoo_app::media_list::PaneSide as Rules;
+    match side {
+        PaneSide::Right => Rules::Right,
+        PaneSide::Left => Rules::Left,
+        PaneSide::Below => Rules::Below,
+    }
+}
+
+/// The Hub tile size setting's token as the view's enum; anything unknown
+/// reads as medium (`sizing::HubTileSize::from_token`).
+pub fn hub_tile_size(token: &str) -> HubTileSize {
+    use zaparoo_app::sizing::HubTileSize as Rules;
+    match Rules::from_token(token) {
+        Rules::Small => HubTileSize::Small,
+        Rules::Medium => HubTileSize::Medium,
+        Rules::Large => HubTileSize::Large,
+    }
+}
+
+/// The view's Hub tile size as the sizing rules' own.
+pub fn hub_tile_size_rule(size: HubTileSize) -> zaparoo_app::sizing::HubTileSize {
+    use zaparoo_app::sizing::HubTileSize as Rules;
+    match size {
+        HubTileSize::Small => Rules::Small,
+        HubTileSize::Medium => Rules::Medium,
+        HubTileSize::Large => Rules::Large,
     }
 }
 
@@ -37,7 +70,7 @@ tokens!(Screen {
     Hub => "hub", Systems => "systems", FavoriteSystems => "favorite-systems",
     Games => "games", Favorites => "favorites", Recents => "recents",
     Search => "search", SearchResults => "search-results",
-    Settings => "settings", About => "about", Credits => "credits", Update => "update", Rename => "rename",
+    Settings => "settings", About => "about", Credits => "credits", HubItems => "hub-items", Update => "update", Rename => "rename",
     RaLogin => "ra-login", FileBrowser => "file-browser", Decks => "decks", Deck => "deck",
     TopPlayed => "top-played", TopPlayedSystems => "top-played-systems",
     ListGroups => "list-groups", TopPlayedGroups => "top-played-groups", Music => "music",
@@ -77,7 +110,7 @@ tokens!(ErrorKind {
     ConfigFile => "config_file",
     ImagePicker => "image_picker", Music => "music", Bluetooth => "bluetooth",
     Mapping => "mapping", PlaytimeExtend => "playtime_extend", KioskRefused => "kiosk_refused",
-    OpenPage => "open_page", FolderRemove => "folder_remove",
+    OpenPage => "open_page", FolderRemove => "folder_remove", Power => "power",
 });
 
 impl From<zaparoo_app::branding::HeaderLogo> for crate::HeaderLogo {
@@ -329,6 +362,7 @@ mod tests {
             Screen::Settings,
             Screen::About,
             Screen::Credits,
+            Screen::HubItems,
             Screen::Update,
             Screen::Rename,
             Screen::RaLogin,
@@ -399,6 +433,10 @@ mod tests {
     #[test]
     fn registry_and_error_vocabulary_have_typed_projections() {
         for page in zaparoo_app::settings::PAGES {
+            // The one tile that opens a screen of its own, not a page.
+            if page.id == zaparoo_app::settings::MUSIC_PAGE {
+                continue;
+            }
             assert!(
                 SettingsPage::try_from(page.id).is_ok(),
                 "unmapped page {}",

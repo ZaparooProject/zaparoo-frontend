@@ -9,6 +9,8 @@
 // All geometry snaps to integer pixels; fractional geometry is a bug
 // at every resolution.
 
+import { HubTileSize } from "state_types.slint";
+
 export global Theme {
     pure callback preview-color(string, int) -> color;
     in-out property <bool> crt: false;
@@ -372,6 +374,8 @@ export global Sizing {
     // height in the view.
     in-out property <length> help-glyph-size: 29px;
     in-out property <int> visible-covers: 5;
+    // The setting (Settings > Appearance), an input to the scene.
+    in-out property <HubTileSize> hub-tile-size: HubTileSize.medium;
     // Hub page geometry (Settings previews reuse it).
     in-out property <int> hub-grid-columns: 5;
     in-out property <int> hub-grid-rows: 2;
@@ -467,7 +471,7 @@ export global Layout {
     in-out property <length> metadata-right-margin: 0px;
     in-out property <length> metadata-height-adjustment: 0px;
     in-out property <bool> metadata-bottom-aligned: false;
-    // 0 means no cap (only the CRT non-rotated lists cap the label column).
+    // 0 means no cap (only CRT panes beside their list cap the label column).
     in-out property <length> metadata-label-max-width: 0px;
     in-out property <length> title-bottom-margin: 14px;
     in-out property <length> tag-row-height: 22px;

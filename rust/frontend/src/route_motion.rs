@@ -170,6 +170,7 @@ impl Drop for TestStateDir {
     reason = "a probe that cannot build its own window has nothing to assert"
 )]
 fn boot() -> (App, Rc<MinimalSoftwareWindow>) {
+    crate::clear_host_locale();
     // nextest runs each platform-owning UI test in its own process. Never let
     // router persistence in these fixtures overwrite the user's frontend state.
     thread_local! {
@@ -346,6 +347,7 @@ fn system_logo_tile_feedback_preserves_images_and_settles() {
 )]
 fn offline_ctx() -> (tokio::runtime::Runtime, crate::router::Ctx) {
     use std::sync::{Arc, Mutex};
+    crate::clear_host_locale();
     // Never drive this current-thread runtime: no network tasks or writes run.
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
@@ -517,6 +519,179 @@ fn list_artwork_requests_only_detail_neighbors_and_retires_old_focus() {
     crate::router::lock(&ctx.shared).games.rapid.active = true;
     crate::games::render(&ctx, &app);
     assert_eq!(ctx.media.pending_keys(), vec![hub]);
+}
+
+/// Core's answer for one row of the image tests, as a fetch keeps it;
+/// `None` is a failed one.
+fn detail_answer(identity: &str, types: Option<&[&str]>) {
+    let generation = crate::games::begin_load(identity);
+    let detail = types.map(|types| zaparoo_app::media_list::Detail {
+        rows: Vec::new(),
+        image_types: types.iter().map(ToString::to_string).collect(),
+    });
+    crate::games::finish_load(generation, identity, detail);
+}
+
+/// Twelve games in the detailed list with Left and Right stepping images,
+/// the fifth in focus: their identities.
+fn stepped_games(ctx: &crate::router::Ctx, app: &App) -> Vec<String> {
+    app.global::<Shell>().set_active_screen(Screen::Games);
+    app.global::<Shell>().set_browse_list_layout(true);
+    let mut shared = crate::router::lock(&ctx.shared);
+    shared.persist.settings.games_browse_layout = "list".into();
+    shared.persist.settings.list_left_right = "image".into();
+    let model = &mut shared.games;
+    model.rows = (0..12)
+        .map(|n| {
+            crate::games::GameRow::from(&zaparoo_core::media_types::BrowseEntry {
+                name: format!("Game {n}"),
+                path: format!("/stepped/{n}"),
+                system_id: "NES".into(),
+                entry_type: "media".into(),
+                ..Default::default()
+            })
+        })
+        .collect();
+    model.grid.set_item_count(model.rows.len());
+    model.grid.set_current_index_immediate(4);
+    (0..12)
+        .filter_map(|n| model.rows.get(n))
+        .map(|row| row.identity(""))
+        .collect()
+}
+
+/// The artwork asked for, each with its image type; none for a cover.
+fn asked_images(ctx: &crate::router::Ctx) -> Vec<(String, String)> {
+    ctx.media
+        .pending_keys()
+        .into_iter()
+        .map(|key| (key.path, key.image_type.unwrap_or_default()))
+        .collect()
+}
+
+#[test]
+fn a_restored_image_type_waits_for_core_and_ignores_outdated_answers() {
+    use zaparoo_app::media_list::DETAIL_DEBOUNCE_MS;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let ids = stepped_games(&ctx, &app);
+    crate::router::lock(&ctx.shared).persist.detail_image_type = "screenshot".into();
+    crate::games::reproject(&ctx, &app);
+    assert_eq!(
+        asked_images(&ctx),
+        [],
+        "the first draw asks for no cover the chosen image may replace"
+    );
+    crate::games::on_layout_changed(&ctx, &app);
+    advance(DETAIL_DEBOUNCE_MS);
+    detail_answer(&ids[4], None);
+    crate::games::detail_landed(&ctx, &app, &ids[4]);
+    assert_eq!(
+        asked_images(&ctx),
+        [("/stepped/4".to_string(), String::new())],
+        "a failed answer brings the cover"
+    );
+
+    let rows = |value: &str| {
+        Some(zaparoo_app::media_list::Detail {
+            rows: vec![("year", value.to_string())],
+            image_types: Vec::new(),
+        })
+    };
+    let shown = || {
+        app.global::<crate::GamesView>()
+            .get_detail_rows()
+            .iter()
+            .map(|row| row.value.to_string())
+            .collect::<Vec<_>>()
+    };
+    let stale = crate::games::begin_load(&ids[4]);
+    crate::games::clear_detail_cache();
+    crate::games::finish_load(stale, &ids[4], rows("1990"));
+    crate::games::detail_landed(&ctx, &app, &ids[4]);
+    assert_eq!(shown(), Vec::<String>::new());
+    let fresh = crate::games::begin_load(&ids[4]);
+    crate::games::finish_load(fresh, &ids[4], rows("1991"));
+    crate::games::detail_landed(&ctx, &app, &ids[4]);
+    assert_eq!(shown(), ["1991"]);
+}
+
+#[test]
+fn a_stepped_image_type_carries_across_games_and_is_asked_for_ahead() {
+    use zaparoo_app::media_list::DETAIL_DEBOUNCE_MS;
+    use zaparoo_core::input_actions::actions;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let ids = stepped_games(&ctx, &app);
+    detail_answer(&ids[4], Some(&["boxart", "titleshot", "screenshot"]));
+    detail_answer(&ids[5], Some(&["boxart", "map"]));
+    detail_answer(&ids[6], Some(&["boxart", "screenshot"]));
+    let view = app.global::<crate::GamesView>();
+    let press = |action: &str| crate::games::handle_action(&ctx, &app, action);
+    let chosen = || {
+        crate::router::lock(&ctx.shared)
+            .persist
+            .detail_image_type
+            .clone()
+    };
+    let asked = || asked_images(&ctx);
+    let key = |n: usize, kind: &str| (format!("/stepped/{n}"), kind.to_string());
+
+    crate::games::reproject(&ctx, &app);
+    assert!(view.get_detail_image_stepping());
+    press(actions::RIGHT);
+    press(actions::RIGHT);
+    assert_eq!(view.get_detail_image_index(), 2);
+    assert_eq!(chosen(), "screenshot");
+
+    // A game without one shows its cover and keeps the choice.
+    press(actions::DOWN);
+    assert_eq!(
+        (view.get_detail_image_index(), view.get_detail_image_count()),
+        (0, 2)
+    );
+    assert_eq!(chosen(), "screenshot");
+    advance(DETAIL_DEBOUNCE_MS);
+    assert_eq!(
+        asked(),
+        [key(5, ""), key(6, "screenshot"), key(4, "screenshot")],
+        "the neighbors' images are the ones a move will show"
+    );
+
+    // The next one with it shows it, wherever it sits in its own order.
+    press(actions::DOWN);
+    assert_eq!(view.get_detail_image_index(), 1);
+    advance(DETAIL_DEBOUNCE_MS);
+    assert_eq!(
+        asked(),
+        [key(6, "screenshot"), key(6, ""), key(5, "")],
+        "nothing is asked for a neighbor Core has not described"
+    );
+    detail_answer(&ids[7], Some(&["screenshot", "boxart"]));
+    crate::games::detail_landed(&ctx, &app, &ids[7]);
+    assert!(asked().contains(&key(7, "screenshot")));
+
+    // A game Core has not described yet stays blank, and a failed answer
+    // brings its cover.
+    press(actions::DOWN);
+    let generation = crate::games::begin_load(&ids[8]);
+    press(actions::DOWN);
+    advance(DETAIL_DEBOUNCE_MS);
+    assert!(!asked().iter().any(|(path, _)| path == "/stepped/8"));
+    assert!(!view.get_detail_has_cover() && !view.get_detail_cover_absent());
+    crate::games::finish_load(generation, &ids[8], None);
+    crate::games::detail_landed(&ctx, &app, &ids[8]);
+    assert!(asked().contains(&key(8, "")));
+
+    // Back on a cover, later games show theirs.
+    press(actions::UP);
+    assert_eq!(view.get_detail_image_index(), 1);
+    press(actions::LEFT);
+    assert_eq!(chosen(), "");
+    press(actions::UP);
+    assert_eq!(view.get_detail_image_index(), 0);
 }
 
 #[test]
@@ -1863,6 +2038,10 @@ fn every_screen_route_and_settings_category_commits_without_animation_delay() {
     crate::settings::open_page(&ctx, &app, SettingsPage::Root);
     let settings = app.global::<crate::SettingsView>();
     for (index, page) in crate::settings::root_pages(&ctx).into_iter().enumerate() {
+        // Background music opens a screen of its own, not a page.
+        if page.id == zaparoo_app::settings::MUSIC_PAGE {
+            continue;
+        }
         settings.set_index(index as i32);
         settle(&window);
         // A gated page asks Core for its profiles first; this offline test
@@ -3350,6 +3529,84 @@ fn hiding_restarts_browse_and_letters_without_losing_favorites_or_neighbor_focus
     assert!(shared.letter_buckets.is_empty());
     assert_eq!(shared.letter_seq, 1);
     assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Games);
+}
+
+/// Core answers for the folder of a multi-disc game with `hidden` alone.
+#[test]
+fn hiding_a_multi_disc_game_keeps_its_flags_and_marks_every_disc() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seat_visibility_list(&ctx, &app, GamesMode::Recents);
+    let target = {
+        let mut shared = crate::router::lock(&ctx.shared);
+        for index in 0..2 {
+            let row = &mut shared.games.rows[index];
+            row.path = format!("/g/Quest/Quest (Disc {}).chd", index + 1);
+            row.multi_disc = true;
+            row.flags.favorite = true;
+        }
+        shared.games.rows[0].clone()
+    };
+    let mut reply = visibility_reply(true);
+    reply.tags.retain(|tag| tag.tag == "hidden");
+    crate::games::on_hidden_updated(&ctx, &app, 0, &target, "NES", Ok(reply));
+    let shared = crate::router::lock(&ctx.shared);
+    for index in 0..2 {
+        assert!(shared.games.rows[index].is_hidden);
+        assert!(shared.games.rows[index].flags.favorite);
+    }
+    assert!(!shared.games.rows[2].is_hidden);
+}
+
+/// Core's change message names one file. The discs of a game share their
+/// flags, so its rows wait for the set's and never take one disc's.
+#[test]
+fn a_tag_change_on_one_disc_shows_the_flags_of_the_whole_set() {
+    use zaparoo_core::collections::MediaTagsChanged;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seat_visibility_list(&ctx, &app, GamesMode::Favorites);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let row = &mut shared.games.rows[0];
+        row.path = "/g/Quest".into();
+        row.entry_type = zaparoo_app::media_list::EntryType::Directory;
+        row.multi_disc = true;
+        row.flags.favorite = true;
+    }
+    let flags = |index: usize| crate::router::lock(&ctx.shared).games.rows[index].flags;
+    let change = |path: &str, tags| MediaTagsChanged {
+        system: "NES".into(),
+        path: path.into(),
+        tags,
+    };
+
+    // Hiding the folder says nothing of its flags.
+    let mut hidden = visibility_reply(true).tags;
+    hidden.retain(|tag| tag.tag == "hidden");
+    crate::games::apply_tags_changed(&ctx, &app, &change("/g/Quest", hidden));
+    assert!(flags(0).favorite);
+
+    // Another disc still holds the favorite this one lost.
+    crate::games::apply_tags_changed(&ctx, &app, &change("/g/Quest/Quest (Disc 2).chd", vec![]));
+    assert!(flags(0).favorite);
+
+    let mut media = zaparoo_core::media_types::MediaMeta::default();
+    crate::games::apply_disc_set_flags(&ctx, &app, "NES", "/g/Quest", &media);
+    assert!(flags(0).favorite, "one disc's answer is not the set's");
+    media.multi_disc = true;
+    crate::games::apply_disc_set_flags(&ctx, &app, "SNES", "/g/Quest", &media);
+    assert!(flags(0).favorite, "another system's folder");
+    crate::games::apply_disc_set_flags(&ctx, &app, "NES", "/g/Quest", &media);
+    assert!(!flags(0).favorite);
+
+    // A game of one file takes its own message as before.
+    let favorite = visibility_reply(false).tags;
+    crate::games::apply_tags_changed(&ctx, &app, &change("/g/Game 1.nes", favorite));
+    assert!(flags(1).favorite);
+    assert!(!flags(0).favorite && !flags(2).favorite);
 }
 
 #[test]
@@ -7031,6 +7288,91 @@ fn browse_list_focus_and_scroll_are_local_and_restore_the_saved_viewport() {
         1,
         "viewport comes from saved state, not incidental widget state"
     );
+}
+
+/// Each orientation shows its own detail pane side, and a rotated list
+/// takes the rows its pane leaves room for as soon as the side is picked.
+#[test]
+fn the_detail_pane_side_follows_the_orientation_and_refits_a_rotated_list() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.settings.games_browse_layout = "list".into();
+        shared.persist.settings.detail_pane_side = "left".into();
+        shared.games.rows = game_rows("Game", 80).into();
+        shared.games.grid.set_item_count(80);
+    }
+    let shell = app.global::<Shell>();
+    shell.set_active_screen(Screen::Games);
+    shell.set_browse_list_layout(true);
+    crate::settings::picker_selected(&ctx, &app, "orientation", "cw");
+    assert_eq!(shell.get_detail_pane_side(), crate::PaneSide::Below);
+    let sizing = app.global::<Sizing>();
+    sizing.set_screen_width(720.0);
+    sizing.set_screen_height(1280.0);
+    crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 720.0, 1280.0, false));
+    // A list still filling keeps the rows it had.
+    crate::router::lock(&ctx.shared).games.loading = false;
+    crate::router::relayout(&ctx, &app);
+
+    let layout = app.global::<crate::Layout>();
+    let games = app.global::<crate::GamesView>();
+    let below = games.get_list_visible();
+    assert!(layout.get_list_vertical());
+    assert!(!layout.get_detail_vertical());
+
+    for (token, side) in [
+        ("right", crate::PaneSide::Right),
+        ("left", crate::PaneSide::Left),
+    ] {
+        crate::settings::picker_selected(&ctx, &app, "detailPaneSidePortrait", token);
+        assert_eq!(shell.get_detail_pane_side(), side);
+        assert!(!layout.get_list_vertical(), "{token}");
+        assert!(layout.get_detail_vertical(), "{token}");
+        assert!(games.get_list_visible() > below, "{token}");
+    }
+    crate::settings::picker_selected(&ctx, &app, "detailPaneSidePortrait", "right");
+
+    // Without a pane the list keeps the full height whatever the side is.
+    let beside = games.get_list_visible();
+    crate::settings::picker_selected(&ctx, &app, "gamesLayout", "list-only");
+    assert_eq!(games.get_list_visible(), beside);
+    crate::settings::picker_selected(&ctx, &app, "detailPaneSidePortrait", "below");
+    assert_eq!(games.get_list_visible(), beside);
+    crate::settings::picker_selected(&ctx, &app, "gamesLayout", "list");
+    assert_eq!(games.get_list_visible(), below);
+
+    crate::settings::picker_selected(&ctx, &app, "orientation", "horizontal");
+    assert_eq!(shell.get_detail_pane_side(), crate::PaneSide::Left);
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.persist.settings.detail_pane_side, "left");
+    assert_eq!(shared.persist.settings.detail_pane_side_portrait, "below");
+}
+
+/// The Settings row names the side the layout uses, for a hand-edited token
+/// it does not know as well.
+#[test]
+fn the_detail_pane_side_row_names_the_side_in_use() {
+    use zaparoo_app::media_list::PaneSide;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let labels = app.global::<crate::SettingsLabels>();
+    for (id, rotated) in [("detailPaneSide", false), ("detailPaneSidePortrait", true)] {
+        for token in ["below", "right", "left", "", "future"] {
+            let name = match PaneSide::resolve(rotated, token, token) {
+                PaneSide::Below => "Below",
+                PaneSide::Right => "Right",
+                PaneSide::Left => "Left",
+            };
+            assert_eq!(
+                labels.invoke_value(id.into(), token.into()),
+                name,
+                "{id} = {token:?}"
+            );
+        }
+    }
 }
 
 #[test]
@@ -12503,6 +12845,111 @@ fn back_over_a_pairing_or_online_panel_is_never_held_to_the_hub() {
 }
 
 #[test]
+fn the_hub_tile_size_repages_the_same_tiles_and_leaves_settings_alone() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_pages(&ctx, &app);
+    {
+        // More than a page at every size but the smallest.
+        let mut shared = crate::router::lock(&ctx.shared);
+        for i in 0..8 {
+            let id = format!("More{i}");
+            shared.all_categories.push(id.clone());
+            shared
+                .hub
+                .layout
+                .items
+                .push(zaparoo_core::hub_layout::HubItem {
+                    kind_raw: "category".into(),
+                    id,
+                    ..Default::default()
+                });
+        }
+    }
+    crate::hub::rebuild(&ctx, &app);
+    let resize = |w: f32, h: f32| {
+        let sizing = app.global::<Sizing>();
+        sizing.set_screen_width(w);
+        sizing.set_screen_height(h);
+        crate::sizing::apply_scene(&app, crate::router::output_scene(&app));
+        crate::router::relayout(&ctx, &app);
+    };
+    resize(1280.0, 720.0);
+    let focused = {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let hub = &mut shared.hub;
+        // A removed tile leaves the gap a user could have made.
+        assert!(hub.layout.remove_visible_item(3));
+        // The last tile, past the first page at medium and large.
+        let focused = hub
+            .entries
+            .iter()
+            .rposition(|entry| !entry.is_empty())
+            .unwrap_or_default();
+        assert!(focused >= 8 * 3, "past the first medium page");
+        hub.grid.set_current_index_immediate(focused);
+        focused
+    };
+    crate::hub::rebuild(&ctx, &app);
+    crate::settings::open_page(&ctx, &app, SettingsPage::Root);
+    let hub = || {
+        let shared = crate::router::lock(&ctx.shared);
+        let hub = &shared.hub;
+        (
+            (hub.grid.columns(), hub.grid.rows()),
+            hub.grid.current_index(),
+            hub.entries[hub.grid.current_index()].id.clone(),
+            hub.layout.items.clone(),
+        )
+    };
+    let settings_tile = || {
+        let view = app.global::<crate::SettingsView>();
+        (
+            view.get_cell_width(),
+            view.get_cell_height(),
+            view.get_block_offset_x(),
+        )
+    };
+    let value = || {
+        crate::settings::open_page(&ctx, &app, SettingsPage::Appearance);
+        let value = settings_row(&app, "hubTileSize").value;
+        crate::settings::open_page(&ctx, &app, SettingsPage::Root);
+        value
+    };
+    let before = hub();
+    let tile = settings_tile();
+    assert_eq!(before.0, (8, 3));
+    assert_eq!(before.1, focused);
+    assert_eq!(value(), "medium");
+    for (size, shape) in [
+        ("small", (11, 4)),
+        ("large", (5, 2)),
+        ("medium", (8, 3)),
+        ("large", (5, 2)),
+    ] {
+        crate::settings::picker_selected(&ctx, &app, "hubTileSize", size);
+        let now = hub();
+        assert_eq!(now.0, shape, "{size}");
+        assert_eq!((now.1, &now.2), (before.1, &before.2), "{size} moved focus");
+        assert_eq!(now.3, before.3, "{size} rewrote the layout");
+        assert_eq!(settings_tile(), tile, "{size} resized Settings");
+        assert_eq!(value(), size);
+        let view = app.global::<HubView>();
+        assert_eq!(view.get_page() as usize, focused / (shape.0 * shape.1));
+    }
+    // A low scene has no large: it lays out medium and says so, and the
+    // choice is still there for the next screen.
+    resize(640.0, 480.0);
+    assert_eq!(hub().0, (4, 2));
+    assert_eq!(value(), "medium");
+    assert!(!crate::settings::inputs(&ctx).large_hub_tiles);
+    resize(1280.0, 720.0);
+    assert_eq!(hub().0, (5, 2));
+    assert_eq!(value(), "large");
+}
+
+#[test]
 fn the_hdmi_head_of_a_dual_head_pair_keeps_the_menu_list() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, window) = boot();
@@ -13461,6 +13908,20 @@ fn a_launch_refills_a_browse_list_only_when_it_holds_a_multi_disc_folder() {
     crate::router::lock(&ctx.shared).games.rows[3].multi_disc = true;
     crate::games::refresh_after_launch(&ctx, &app);
     assert_eq!(crate::router::lock(&ctx.shared).games.ticket, ticket + 1);
+
+    // Favorites, Liked, Play later and Disliked follow the same rule; what
+    // was played keeps the disc that was played.
+    for (mode, refills) in [(GamesMode::Favorites, true), (GamesMode::Recents, false)] {
+        seat_visibility_list(&ctx, &app, mode);
+        let ticket = crate::router::lock(&ctx.shared).games.ticket;
+        crate::games::refresh_after_launch(&ctx, &app);
+        assert_eq!(crate::router::lock(&ctx.shared).games.ticket, ticket);
+
+        crate::router::lock(&ctx.shared).games.rows[1].multi_disc = true;
+        crate::games::refresh_after_launch(&ctx, &app);
+        let after = crate::router::lock(&ctx.shared).games.ticket;
+        assert_eq!(after > ticket, refills, "{mode:?}");
+    }
 }
 
 /// One of Core's live browse entries.
@@ -13676,7 +14137,7 @@ fn add_item_browses_core_and_pins_a_file_or_a_folder() {
         )
     };
 
-    crate::hub::add_picked(&ctx, &app, zaparoo_app::hub::CUSTOM_FOLDER_ENTRY);
+    open_browse_files(&ctx, &app);
     assert!(shell.get_transitioning(), "Core's read is a deferred route");
     crate::file_browser::land_core_now(
         &ctx,
@@ -13727,7 +14188,7 @@ fn add_item_browses_core_and_pins_a_file_or_a_folder() {
     assert!(!crate::router::lock(&ctx.shared).hub.move_armed());
 
     // The same file again: no second tile.
-    crate::hub::add_picked(&ctx, &app, zaparoo_app::hub::CUSTOM_FOLDER_ENTRY);
+    open_browse_files(&ctx, &app);
     crate::file_browser::land_core_now(
         &ctx,
         &app,
@@ -13751,7 +14212,7 @@ fn add_item_browses_core_and_pins_a_file_or_a_folder() {
     }
 
     // A folder: into it, then pick it for a live folder tile.
-    crate::hub::add_picked(&ctx, &app, zaparoo_app::hub::CUSTOM_FOLDER_ENTRY);
+    open_browse_files(&ctx, &app);
     crate::file_browser::land_core_now(
         &ctx,
         &app,
@@ -13789,6 +14250,222 @@ fn add_item_browses_core_and_pins_a_file_or_a_folder() {
     }
 }
 
+/// The key of the row Add item is on.
+fn focused_hub_item(ctx: &crate::router::Ctx) -> Option<String> {
+    crate::router::lock(&ctx.shared)
+        .hub_items
+        .focused()
+        .map(zaparoo_app::hub_items::Entry::key)
+}
+
+/// Walk Add item down to the row `key` names.
+fn walk_to_hub_item(ctx: &crate::router::Ctx, app: &App, key: &str) {
+    for _ in 0..64 {
+        if focused_hub_item(ctx).as_deref() == Some(key) {
+            break;
+        }
+        crate::router::handle_action(ctx, app, "down");
+    }
+    assert_eq!(focused_hub_item(ctx).as_deref(), Some(key));
+}
+
+/// Menu > Add item > Browse files…
+fn open_browse_files(ctx: &crate::router::Ctx, app: &App) {
+    crate::hub_items::enter(ctx, app, EntryMode::Fresh);
+    walk_to_hub_item(ctx, app, "more:browse");
+    crate::router::handle_action(ctx, app, "accept");
+}
+
+fn hub_holds(ctx: &crate::router::Ctx, kind: &str, id: &str) -> bool {
+    crate::router::lock(&ctx.shared)
+        .hub
+        .layout
+        .builtin_position(kind, id)
+        .is_some()
+}
+
+/// Add item is a detailed list, so its pane follows the same side setting
+/// and a list beside the pane shows more rows than one above it.
+#[test]
+fn add_item_follows_the_detail_pane_side_on_a_rotated_screen() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    hub_with_saved_search(&ctx, &app);
+    crate::hub_items::enter(&ctx, &app, EntryMode::Fresh);
+    crate::settings::picker_selected(&ctx, &app, "orientation", "cw");
+    let sizing = app.global::<Sizing>();
+    sizing.set_screen_width(720.0);
+    sizing.set_screen_height(1280.0);
+    crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 720.0, 1280.0, false));
+    crate::router::relayout(&ctx, &app);
+
+    let layout = app.global::<crate::Layout>();
+    let view = app.global::<crate::HubItemsView>();
+    let below = view.get_list_total_pages();
+    assert!(layout.get_list_vertical());
+    for side in ["right", "left"] {
+        crate::settings::picker_selected(&ctx, &app, "detailPaneSidePortrait", side);
+        assert!(!layout.get_list_vertical(), "{side}");
+        assert!(view.get_list_total_pages() < below, "{side}");
+    }
+}
+
+/// Add item ticks tiles on and off where it stands, keeps what a tile was
+/// through off and on again, and Back returns to the Hub.
+#[test]
+#[allow(clippy::expect_used, reason = "the layout holds the tile")]
+fn add_item_ticks_tiles_on_and_off() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    hub_with_saved_search(&ctx, &app);
+    let shell = app.global::<Shell>();
+    let view = app.global::<crate::HubItemsView>();
+
+    crate::hub_items::enter(&ctx, &app, EntryMode::Fresh);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::HubItems);
+    assert_eq!(
+        view.get_current_index(),
+        0,
+        "the first item, not its heading"
+    );
+    assert!(!view.get_has_items_above());
+    assert!(view.get_has_items_below());
+    assert!(!view.get_opens());
+
+    // What the focused row's box shows, not only what the layout holds.
+    let ticked = || {
+        let row = usize::try_from(view.get_list_sel()).expect("a focused row");
+        view.get_list_rows().row_data(row).expect("its cell").check
+    };
+    walk_to_hub_item(&ctx, &app, "action:favorites");
+    assert!(!hub_holds(&ctx, "action", "favorites"));
+    assert_eq!(ticked(), crate::RowCheck::Off);
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::HubItems, "it stays open");
+    assert!(hub_holds(&ctx, "action", "favorites"));
+    assert_eq!(ticked(), crate::RowCheck::On);
+
+    // A name and a place of its own come back with it.
+    let named = {
+        let mut shared = crate::router::lock(&ctx.shared);
+        let layout = &mut shared.hub.layout;
+        let position = layout
+            .builtin_position("action", "favorites")
+            .expect("just added");
+        layout.items[position].name = "Best".into();
+        position
+    };
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(!hub_holds(&ctx, "action", "favorites"));
+    assert_eq!(ticked(), crate::RowCheck::Off);
+    crate::router::handle_action(&ctx, &app, "accept");
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        let layout = &shared.hub.layout;
+        assert_eq!(layout.builtin_position("action", "favorites"), Some(named));
+        assert_eq!(layout.items[named].name, "Best");
+    }
+
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).persist.active_screen,
+        "hub"
+    );
+}
+
+/// A category Core stopped listing can still come off the Hub, and stays
+/// listed for the rest of the visit so it can go back on.
+#[test]
+fn add_item_keeps_a_missing_category_it_took_off() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    hub_with_saved_search(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.all_categories = vec!["Consoles".into()];
+        shared.hub.categories_loaded = true;
+        let layout = &mut shared.hub.layout;
+        layout.known.push("category:Pinball".into());
+        assert!(layout.add_builtin("category", "Pinball"));
+    }
+    crate::hub_items::enter(&ctx, &app, EntryMode::Fresh);
+    walk_to_hub_item(&ctx, &app, "category:Pinball");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(!hub_holds(&ctx, "category", "Pinball"));
+
+    // Opening the Settings pages and coming back lists everything afresh.
+    walk_to_hub_item(&ctx, &app, "more:settings");
+    crate::router::handle_action(&ctx, &app, "accept");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    walk_to_hub_item(&ctx, &app, "category:Pinball");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(hub_holds(&ctx, "category", "Pinball"));
+}
+
+/// Settings pages… is the same screen's second list, and Back returns to
+/// the row that opened it.
+#[test]
+fn add_item_lists_the_settings_pages() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    hub_with_saved_search(&ctx, &app);
+    let view = app.global::<crate::HubItemsView>();
+    crate::hub_items::enter(&ctx, &app, EntryMode::Fresh);
+    walk_to_hub_item(&ctx, &app, "more:settings");
+    assert!(view.get_opens());
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert!(view.get_settings_pages());
+    walk_to_hub_item(&ctx, &app, "setting:pageDisplayInterface");
+    crate::router::handle_action(&ctx, &app, "accept");
+    assert!(hub_holds(&ctx, "setting", "pageDisplayInterface"));
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert!(!view.get_settings_pages());
+    assert_eq!(focused_hub_item(&ctx).as_deref(), Some("more:settings"));
+    assert_eq!(app.global::<Shell>().get_active_screen(), Screen::HubItems);
+}
+
+/// A kill and relaunch comes back on the same page and row.
+#[test]
+fn add_item_restores_on_its_row_after_a_kill() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    hub_with_saved_search(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.active_screen = Screen::HubItems.token().into();
+        shared.persist.hub_items = zaparoo_core::persist::HubItemsState {
+            page: "settings".into(),
+            selected: "setting:pageDisplayInterface".into(),
+            list_top: Some(0),
+        };
+    }
+    crate::restore_target(&ctx, &app);
+    settle(&window);
+    assert_eq!(app.global::<Shell>().get_active_screen(), Screen::HubItems);
+    assert!(app.global::<crate::HubItemsView>().get_settings_pages());
+    assert_eq!(
+        focused_hub_item(&ctx).as_deref(),
+        Some("setting:pageDisplayInterface")
+    );
+}
+
 #[test]
 fn browse_climbs_to_cores_roots_and_shows_cores_errors() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
@@ -13803,7 +14480,7 @@ fn browse_climbs_to_cores_roots_and_shows_cores_errors() {
     let view = app.global::<crate::FileBrowserView>();
     settle(&window);
 
-    crate::hub::add_picked(&ctx, &app, zaparoo_app::hub::CUSTOM_FOLDER_ENTRY);
+    open_browse_files(&ctx, &app);
     crate::file_browser::land_core_now(
         &ctx,
         &app,
@@ -13837,8 +14514,15 @@ fn browse_climbs_to_cores_roots_and_shows_cores_errors() {
     assert!(view.get_places());
     crate::router::handle_action(&ctx, &app, "cancel");
     settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::HubItems);
+    assert_eq!(
+        focused_hub_item(&ctx).as_deref(),
+        Some("more:browse"),
+        "back on the row that opened it"
+    );
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
     assert_eq!(shell.get_active_screen(), Screen::Hub);
-    assert!(app.global::<crate::Overlays>().get_list_open());
 }
 
 #[test]
@@ -14472,11 +15156,83 @@ fn music_slot(slot: &str, playing: bool) -> zaparoo_core::store::SlotMedia {
     }
 }
 
-/// Music is not a Settings tile any more; the player opens from the Hub.
+/// The Background music tile opens the player from Settings, and Back goes
+/// to that tile.
 #[test]
-fn settings_has_no_music_tile() {
-    assert!(zaparoo_app::settings::root_pages(true, true)
-        .all(|page| page.id != zaparoo_app::settings::MUSIC_PAGE));
+#[allow(clippy::expect_used, reason = "the tile is registered")]
+fn music_opened_from_settings_returns_to_settings() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    crate::settings::enter(&ctx, &app, EntryMode::Fresh);
+    let music = crate::settings::root_pages(&ctx)
+        .iter()
+        .position(|page| page.id == zaparoo_app::settings::MUSIC_PAGE)
+        .and_then(|index| i32::try_from(index).ok())
+        .expect("a Background music tile");
+    let view = app.global::<crate::SettingsView>();
+    view.set_index(music);
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::Music);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+    assert_eq!(view.get_page(), SettingsPage::Root);
+    assert_eq!(view.get_index(), music);
+}
+
+/// A device locked while the player is open keeps Settings closed: Back
+/// from a player Settings opened goes to the Hub.
+#[test]
+fn back_from_music_while_locked_goes_to_the_hub() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    seed_hub_tiles(&ctx, &app);
+    let shell = app.global::<Shell>();
+    crate::music::enter(&ctx, &app, crate::music::Origin::Settings);
+    settle(&window);
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Music, "music stays open");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).persist.active_screen,
+        "hub"
+    );
+}
+
+/// A restore of that player that times out while locked lands on the Hub
+/// too, and keeps the player saved for the next start.
+#[test]
+fn a_locked_music_restore_that_times_out_lands_on_the_hub() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    seed_hub_tiles(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.active_screen = Screen::Music.token().into();
+        shared.persist.music.entered_from_hub = false;
+    }
+    let shell = app.global::<Shell>();
+    shell.set_boot_curtain(true);
+    crate::music::restore(&ctx, &app);
+    crate::kiosk::store(&ctx, &app, kiosk_locked(true));
+    crate::router::abandon_restore(&ctx, &app);
+    settle(&window);
+    assert!(!shell.get_boot_curtain());
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.persist.active_screen, Screen::Music.token());
+    assert!(!shared.persist.music.entered_from_hub);
 }
 
 /// A pinned Hub tile opens the player, and Back goes to the Hub.
@@ -14486,7 +15242,7 @@ fn a_pinned_music_tile_returns_to_the_hub() {
     let (app, window) = boot();
     let (_runtime, ctx) = offline_ctx();
     app.global::<crate::Motion>().set_enabled(false);
-    crate::music::enter(&ctx, &app);
+    crate::music::enter(&ctx, &app, crate::music::Origin::Hub);
     settle(&window);
     let shell = app.global::<Shell>();
     assert_eq!(shell.get_active_screen(), Screen::Music);
@@ -14554,6 +15310,80 @@ fn music_starting_on_the_primary_slot_opens_the_player() {
     assert!(view.get_primary());
 }
 
+/// Back from a player that opened by itself goes to the Hub, whatever an
+/// earlier visit came from.
+#[test]
+fn back_from_a_player_that_opened_itself_goes_to_the_hub() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    app.global::<crate::Motion>().set_enabled(false);
+    let shell = app.global::<Shell>();
+    crate::music::enter(&ctx, &app, crate::music::Origin::Settings);
+    settle(&window);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Settings);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+
+    // The first report only says what was already playing.
+    crate::music::media_changed(&ctx, &app, music_state(true));
+    crate::music::media_changed(&ctx, &app, primary_music_state(true));
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Music);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
+}
+
+/// "Show track name" clears the CRT header's track name and brings it back,
+/// and the player's own choices reach `frontend.toml`. A track's own title
+/// wins over its file's name.
+#[test]
+#[allow(clippy::expect_used, reason = "scratch config fixture")]
+fn the_header_track_name_and_music_choices_are_saved() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    let dir = std::env::temp_dir().join(format!("zaparoo-track-name-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("scratch dir");
+    ctx.config_path = dir.join("frontend.toml");
+    let shell = app.global::<Shell>();
+    let mut state = music_state(true);
+    crate::music::media_changed(&ctx, &app, state.clone());
+    assert_eq!(shell.get_music_track(), "Two");
+    if let Some(track) = state.background.track.as_mut() {
+        track.track = Some(zaparoo_core::media_types::TrackInfo {
+            title: "Track Two".into(),
+            ..zaparoo_core::media_types::TrackInfo::default()
+        });
+    }
+    crate::music::media_changed(&ctx, &app, state);
+    assert_eq!(shell.get_music_track(), "Track Two");
+
+    crate::music::page_action(&ctx, &app, "music_track_name", true);
+    assert_eq!(shell.get_music_track(), "");
+    let saved = zaparoo_core::config::load_config(&ctx.config_path);
+    assert_eq!(saved.settings.music_track_name, Some(false));
+
+    crate::music::page_action(&ctx, &app, "music_track_name", true);
+    assert_eq!(shell.get_music_track(), "Track Two");
+
+    // The visualizer's choices reach the file too.
+    crate::music::page_action(&ctx, &app, "music_visualizer", true);
+    crate::music::page_action(&ctx, &app, "music_visualizer_style", true);
+    let saved = zaparoo_core::config::load_config(&ctx.config_path);
+    assert_eq!(saved.settings.music_visualizer, Some(false));
+    assert_eq!(
+        saved.settings.music_visualizer_style.as_deref(),
+        Some("mirror")
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The background slot drives the player and the header's music note; the
 /// focus walks the transport row into the playlist and back.
 #[test]
@@ -14562,7 +15392,7 @@ fn the_player_follows_the_background_slot_and_walks_into_the_playlist() {
     let (app, window) = boot();
     let (_runtime, ctx) = offline_ctx();
     app.global::<crate::Motion>().set_enabled(false);
-    crate::music::enter(&ctx, &app);
+    crate::music::enter(&ctx, &app, crate::music::Origin::Hub);
     crate::music::media_changed(&ctx, &app, music_state(true));
     settle(&window);
     let view = app.global::<crate::MusicView>();
@@ -14636,10 +15466,12 @@ fn the_player_follows_the_background_slot_and_walks_into_the_playlist() {
     assert_eq!(view.get_page(), crate::MusicPage::Player);
     assert_eq!(view.get_control_index(), 2);
 
-    // Pausing shows at once and clears the header's note.
+    // Pausing shows at once and clears the header's note and track name.
+    assert_eq!(app.global::<Shell>().get_music_track(), "Two");
     crate::music::media_changed(&ctx, &app, music_state(false));
     assert_eq!(view.get_playback(), crate::PlaybackState::Paused);
     assert!(!app.global::<Shell>().get_music_playing());
+    assert_eq!(app.global::<Shell>().get_music_track(), "");
 }
 
 /// A list panel's toggle rows: they take no press (the knob is the cue),
@@ -14651,7 +15483,7 @@ fn a_toggle_row_takes_no_press_and_updates_in_place() {
     let (app, window) = boot();
     let (_runtime, ctx) = offline_ctx();
     app.global::<crate::Motion>().set_enabled(true);
-    crate::music::enter(&ctx, &app);
+    crate::music::enter(&ctx, &app, crate::music::Origin::Hub);
     crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 352.0, 240.0, false));
     crate::router::lock(&ctx.shared).music_settings_for_test(Some(70));
     settle(&window);
@@ -14710,7 +15542,7 @@ fn a_track_change_updates_the_card() {
     let (app, window) = boot();
     let (_runtime, ctx) = offline_ctx();
     app.global::<crate::Motion>().set_enabled(false);
-    crate::music::enter(&ctx, &app);
+    crate::music::enter(&ctx, &app, crate::music::Origin::Hub);
     let mut state = music_state(true);
     if let Some(track) = state.background.track.as_mut() {
         track.track = Some(TrackInfo {
@@ -14761,7 +15593,7 @@ fn the_library_keeps_the_player_until_its_folder_lands() {
     let (app, window) = boot();
     let (_runtime, ctx) = offline_ctx();
     app.global::<crate::Motion>().set_enabled(false);
-    crate::music::enter(&ctx, &app);
+    crate::music::enter(&ctx, &app, crate::music::Origin::Hub);
     settle(&window);
     crate::router::handle_action(&ctx, &app, "page_menu");
     // Nothing plays: Browse music leads the chip row.
@@ -14843,7 +15675,7 @@ fn without_a_chip_row_the_menu_list_holds_the_volume_slider() {
     let (_runtime, ctx) = offline_ctx();
     app.global::<crate::Motion>().set_enabled(false);
     crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 352.0, 240.0, false));
-    crate::music::enter(&ctx, &app);
+    crate::music::enter(&ctx, &app, crate::music::Origin::Hub);
     crate::music::media_changed(&ctx, &app, music_state(true));
     crate::router::lock(&ctx.shared).music_settings_for_test(Some(70));
     settle(&window);
@@ -14900,7 +15732,7 @@ fn the_volume_chip_opens_the_slider_on_its_own() {
     let (_runtime, ctx) = offline_ctx();
     app.global::<crate::Motion>().set_enabled(false);
     crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 1280.0, 720.0, false));
-    crate::music::enter(&ctx, &app);
+    crate::music::enter(&ctx, &app, crate::music::Origin::Hub);
     crate::router::lock(&ctx.shared).music_settings_for_test(Some(70));
     // The chip shows once Core's settings are known, at the next render.
     crate::music::media_changed(&ctx, &app, music_state(true));
@@ -16784,4 +17616,5 @@ fn the_compact_header_alternates_status_icons_and_controller_batteries() {
 
 mod device_setup;
 mod menu_sounds;
+mod power;
 mod stand_ins;

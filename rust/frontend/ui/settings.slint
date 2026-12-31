@@ -275,6 +275,7 @@ export global SettingsLabels {
         if (id == "colorScheme") { return @tr("Color scheme"); }
         if (id == "colorIntensity") { return @tr("Color intensity"); }
         if (id == "systemLogoStyle") { return @tr("System logos"); }
+        if (id == "hubTileSize") { return @tr("Hub tile size"); }
         if (id == "showMenuRow") { return @tr("Show Menu row"); }
         if (id == "showHelpBar") { return @tr("Show button hints"); }
         if (id == "headerLogo") { return @tr("Top bar logo"); }
@@ -337,7 +338,7 @@ export global SettingsLabels {
         if (id == "showOriginalFilenames") { return @tr("Show original filenames"); }
         if (id == "showTags") { return @tr("Show tags"); }
         if (id == "listLeftRight") { return @tr("Left and Right in lists"); }
-        if (id == "detailPaneSide") { return @tr("Detail pane side"); }
+        if (id == "detailPaneSide" || id == "detailPaneSidePortrait") { return @tr("Detail pane side"); }
         if (id == "launcherPreference") { return @tr("Launcher preference"); }
         // RetroAchievements.
         if (id == "raAccount") { return @tr("Status"); }
@@ -493,6 +494,7 @@ export global SettingsLabels {
         if (id == "colorScheme") { return @tr("Changes colors across screens, including text and highlights."); }
         if (id == "colorIntensity") { return @tr("Controls how strongly accent colors tint tiles and backgrounds."); }
         if (id == "systemLogoStyle") { return @tr("Shows system logos in original colors or tinted to match colors."); }
+        if (id == "hubTileSize") { return @tr("Sets how big Hub tiles are and how many fit on a page."); }
         if (id == "showMenuRow") { return @tr("Shows page actions as a row. Off, the Menu button lists them."); }
         if (id == "showHelpBar") { return @tr("Shows button hints along the bottom. Off, screens use the space."); }
         if (id == "headerLogo") { return @tr("Replaces or hides the Zaparoo logo in the top bar."); }
@@ -539,6 +541,7 @@ export global SettingsLabels {
         if (id == "showTags") { return @tr("Shows region, revision, and disc tags after game names."); }
         if (id == "listLeftRight") { return @tr("Turns the page or changes the image in the detailed list."); }
         if (id == "detailPaneSide") { return @tr("Shows the artwork and details on this side of the detailed list."); }
+        if (id == "detailPaneSidePortrait") { return @tr("Places the artwork and details."); }
         if (id == "launcherPreference") { return @tr("Sets the launchers and groups tried first on every system."); }
         if (id == "raLogIn") { return @tr("Saves your RetroAchievements login on this MiSTer."); }
         if (id == "raLogOut") { return @tr("Removes your RetroAchievements login from this MiSTer."); }
@@ -705,8 +708,14 @@ export global SettingsLabels {
             if (value == "image") { return @tr("Change image"); }
             return @tr("Change page");
         }
-        if (id == "detailPaneSide") {
+        if (id == "hubTileSize") {
+            if (value == "small") { return @tr("Small"); }
+            if (value == "large") { return @tr("Large"); }
+            return @tr("Medium");
+        }
+        if (id == "detailPaneSide" || id == "detailPaneSidePortrait") {
             if (value == "left") { return @tr("Left"); }
+            if (id == "detailPaneSidePortrait" && value != "right") { return @tr("Below"); }
             return @tr("Right");
         }
         if (id == "buttonLayout") {

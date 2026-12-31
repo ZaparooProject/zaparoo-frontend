@@ -84,6 +84,8 @@ pub struct HubModel {
     /// would write this session's layout over the file the user has to fix.
     pub read_only: bool,
     pub grid: Grid,
+    /// The scene has a Large tile size, which Settings offers then.
+    pub large_tiles: bool,
     pub entries: Vec<Entry>,
     /// Focus paints once the user has driven it or the restore has run.
     pub focus_armed: bool,
@@ -119,6 +121,7 @@ impl HubModel {
             layout_path,
             read_only: false,
             grid: Grid::new(5, 2),
+            large_tiles: false,
             entries: Vec::new(),
             layout_dirty: false,
             page: crate::page_motion::PageMotion::default(),
@@ -588,8 +591,8 @@ fn cover_outstanding(ctx: &Ctx, entry: &Entry, cell: &GridCell) -> Option<bool> 
 }
 
 /// The Hub's geometry for the current scene, with the model's own grid
-/// shape kept in step. The shape is the fixed per-tier table (7x3, or
-/// 4x2 on the low tiers), so a viewport change can move it: navigation
+/// shape kept in step. The shape is a fixed table per tier and Hub tile
+/// size, so a viewport change or the setting can move it: navigation
 /// and paging read the model's grid, which has to agree with the rows
 /// the view draws or Down lands on the wrong tile.
 fn geometry_for(ctx: &Ctx, app: &App) -> rules::Geometry {
@@ -609,6 +612,7 @@ fn geometry_for(ctx: &Ctx, app: &App) -> rules::Geometry {
     ctx.media
         .set_hub_fit(zaparoo_app::covers::Fit::new(art_width, art_height));
     let mut shared = lock(&ctx.shared);
+    shared.hub.large_tiles = inputs.offers_large_hub_tiles();
     let columns = usize::try_from(geometry.columns).unwrap_or(1);
     let rows = usize::try_from(geometry.rows).unwrap_or(1);
     if shared.hub.grid.columns() != columns || shared.hub.grid.rows() != rows {
@@ -990,6 +994,7 @@ pub fn on_catalog_ready(ctx: &Ctx, app: &App) {
             }
         }
         render(ctx, app);
+        crate::hub_items::refresh(ctx, app);
     } else {
         restore(ctx, app);
     }
@@ -1180,7 +1185,7 @@ fn open_setting_tile(ctx: &Ctx, app: &App, id: &str) {
         return;
     }
     if id == zaparoo_app::settings::MUSIC_PAGE {
-        crate::music::enter(ctx, app);
+        crate::music::enter(ctx, app, crate::music::Origin::Hub);
     } else if let Ok(page) = crate::SettingsPage::try_from(id) {
         crate::settings::enter_page_from_hub(ctx, app, page);
     }
@@ -1259,7 +1264,7 @@ fn emit_activate(ctx: &Ctx, app: &App) {
                 "decks" => crate::decks::enter(ctx, app, EntryMode::Fresh),
                 "recents" | "topplayed" | "recommended" => enter_play_list(ctx, app, &entry.id),
                 "search" => crate::search::enter(ctx, app, EntryMode::Fresh),
-                "music" => crate::music::enter(ctx, app),
+                "music" => crate::music::enter(ctx, app, crate::music::Origin::Hub),
                 "switchprofile" => switch_profile(ctx, app),
                 "settings" => crate::settings::enter(ctx, app, EntryMode::Fresh),
                 "update" if crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Update) => {
@@ -2019,9 +2024,12 @@ fn open_page_menu(ctx: &Ctx, app: &App) {
             .map(|_| crate::deck_filter::menu_row(&shared))
             .into_iter()
             .chain(
-                zaparoo_app::kiosk::hub_page_menu(crate::kiosk::now(&shared))
-                    .into_iter()
-                    .map(crate::router::menu_row),
+                zaparoo_app::kiosk::hub_page_menu(
+                    crate::kiosk::now(&shared),
+                    &crate::power::offered(&shared),
+                )
+                .into_iter()
+                .map(crate::router::menu_row),
             )
             .collect()
     };
@@ -2040,7 +2048,7 @@ pub fn page_menu_accept(ctx: &Ctx, app: &App, id: &str) {
         "hub_search" => crate::search::enter(ctx, app, EntryMode::Fresh),
         "hub_deck_filter" => crate::deck_filter::open_menu(ctx, app),
         "hub_filter_clear" => crate::deck_filter::clear(ctx, app),
-        "hub_add" => open_add_picker(ctx, app),
+        "hub_add" => crate::hub_items::enter(ctx, app, EntryMode::Fresh),
         "hub_reset" => {
             let ids = lock(&ctx.shared).all_categories.clone();
             {
@@ -2053,62 +2061,28 @@ pub fn page_menu_accept(ctx: &Ctx, app: &App, id: &str) {
         }
         "hub_settings" => crate::settings::enter(ctx, app, EntryMode::Fresh),
         "hub_quit" => crate::router::open_quit_confirm(app),
-        _ => {}
+        _ => {
+            if let Some(action) = zaparoo_app::power::PowerAction::from_row(id) {
+                crate::power::chosen(ctx, app, action);
+            }
+        }
     }
 }
 
-pub(crate) fn open_add_picker(ctx: &Ctx, app: &App) {
-    let entries = {
-        let shared = lock(&ctx.shared);
-        let hub = &shared.hub;
-        let mut available: Vec<(String, String)> = hub
-            .layout
-            .available_known()
-            .into_iter()
-            .filter_map(|key| {
-                key.split_once(':')
-                    .map(|(k, i)| (k.to_string(), i.to_string()))
-            })
-            .collect();
-        // Every Settings root tile not already pinned.
-        available.extend(
-            crate::settings::root_pages(ctx)
-                .into_iter()
-                .filter(|page| hub.layout.setting_position(page.id).is_none())
-                .map(|page| ("setting".to_string(), page.id.to_string())),
-        );
-        let live = Live {
-            categories_loaded: hub.categories_loaded,
-            confirmed_categories: &shared.all_categories,
-            update_enabled: crate::update::available(),
-            kiosk: crate::kiosk::of(&shared.kiosk),
-            ..Live::default()
-        };
-        rules::add_entries(
-            &available,
-            &live,
-            &SharedResolver {
-                shared: &shared,
-                media: &ctx.media,
-            },
-        )
-    };
-    let rows: Vec<crate::MenuEntry> = entries
-        .iter()
-        .map(|e| crate::MenuEntry {
-            role: crate::MenuRole::default(),
-            detail_key: SharedString::default(),
-            id: SharedString::from(e.id.as_str()),
-            label: SharedString::default(),
-            // The picker shows the same words the tile will; the view
-            // maps the key.
-            label_key: SharedString::from(e.label_key.as_str()),
-            enabled: true,
-            reason_key: SharedString::default(),
-            detail: SharedString::default(),
-        })
-        .collect();
-    crate::router::present_hub_add_picker(ctx, app, rows);
+/// Add item's Browse files…: the file browser, picking for the cell the Hub
+/// had focused.
+pub(crate) fn browse_files(ctx: &Ctx, app: &App) {
+    let target = add_target(&lock(&ctx.shared));
+    let target = u32::try_from(target).unwrap_or(u32::MAX);
+    crate::file_browser::open_hub_folder(ctx, app, target);
+}
+
+/// Name and art lookups for another screen's use of the Hub's rules.
+pub(crate) fn resolver<'a>(ctx: &'a Ctx, shared: &'a Shared) -> impl Resolver + 'a {
+    SharedResolver {
+        shared,
+        media: &ctx.media,
+    }
 }
 
 /// Whether the tile a browse screen's "Add to Hub" would create for this
@@ -2248,7 +2222,7 @@ fn add_target(shared: &Shared) -> usize {
 /// Whether Settings page `id` has a tile on the Hub, so its Options offer
 /// "Remove from Hub".
 pub fn has_setting(shared: &Shared, id: &str) -> bool {
-    shared.hub.layout.setting_position(id).is_some()
+    shared.hub.layout.builtin_position("setting", id).is_some()
 }
 
 /// "Add to Hub" / "Remove from Hub" on a Settings root tile: the same
@@ -2258,15 +2232,12 @@ pub fn toggle_setting(ctx: &Ctx, app: &App, id: &str) {
     let cue = {
         let mut shared = lock(&ctx.shared);
         let hub = &mut shared.hub;
-        let cue = match hub.layout.setting_position(id) {
-            Some(index) => hub
-                .layout
-                .remove_visible_item(index)
-                .then_some(crate::AppCue::RemovedFromHub),
-            None => hub
-                .layout
-                .add_setting_item(id, None)
-                .then_some(crate::AppCue::AddedToHub),
+        let cue = if hub.layout.take_builtin("setting", id).is_some() {
+            Some(crate::AppCue::RemovedFromHub)
+        } else {
+            hub.layout
+                .add_builtin("setting", id)
+                .then_some(crate::AppCue::AddedToHub)
         };
         if cue.is_some() {
             hub.save(&ctx.handle);
@@ -2282,44 +2253,8 @@ pub fn toggle_setting(ctx: &Ctx, app: &App, id: &str) {
     }
 }
 
-/// Add picker accept: place the item, then hand it to the user to carry.
-pub fn add_picked(ctx: &Ctx, app: &App, id: &str) {
-    if id == rules::CUSTOM_FOLDER_ENTRY {
-        let target = add_target(&lock(&ctx.shared));
-        let target = u32::try_from(target).unwrap_or(u32::MAX);
-        crate::file_browser::open_hub_folder(ctx, app, target);
-        return;
-    }
-    let Some((kind, item_id)) = id.split_once(':') else {
-        return;
-    };
-    let added = {
-        let mut shared = lock(&ctx.shared);
-        let target = add_target(&shared);
-        let hub = &mut shared.hub;
-        let added = if kind == "setting" {
-            hub.layout.add_setting_item(item_id, Some(target))
-        } else {
-            hub.layout.add_item(kind, item_id, target)
-        };
-        if added {
-            hub.save(&ctx.handle);
-        }
-        added.then(|| {
-            hub.layout
-                .visible()
-                .position(|item| item.kind_raw == kind && item.id == item_id)
-        })
-    };
-    let Some(Some(hub_index)) = added else {
-        return;
-    };
-    rebuild(ctx, app);
-    arm_move_for_hub_index(ctx, app, i32::try_from(hub_index).unwrap_or(-1));
-}
-
 /// Browse…'s folder pick: a live folder tile on layout position `target`
-/// (where the focus was when Add item opened), handed to the user to carry
+/// (where the Hub's focus was when Add item opened), handed to the user to carry
 /// as an Add item tile is. A folder already pinned live gets focus instead
 /// of a second tile.
 pub(crate) fn add_live_folder(ctx: &Ctx, app: &App, target: u32, path: &str) {

@@ -88,6 +88,8 @@ pub fn same_cell(left: &crate::GridCell, right: &crate::GridCell) -> bool {
     // Image(None) is not equal even to its own clone, so derived cell
     // equality cannot describe content equality for placeholder tiles.
     left.label_key == right.label_key
+        && left.check == right.check
+        && left.heading == right.heading
         && left.name == right.name
         && left.glyph_key == right.glyph_key
         && left.stand_in == right.stand_in

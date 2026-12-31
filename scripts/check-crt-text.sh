@@ -6,11 +6,14 @@
 # Fail when any CRT snapshot draws a label that starts off a whole pixel.
 # Slint's software renderer places glyphs at quarter-pixel positions, which
 # smears the 6x8 bitmap face, so every CRT label has to start on the pixel
-# grid (docs/style.md, "Integer-pixel drawing"). Renders each CRT fixture at
-# NTSC and PAL height, and at NTSC with the help bar hidden, with the
-# snapshot tool's text probe on.
+# grid, at one of the face's two sizes (docs/style.md, "Integer-pixel
+# drawing"). Renders each CRT fixture with the snapshot tool's text probe on:
+# at NTSC and PAL height, at NTSC with the help bar hidden, in Korean and
+# Arabic (their fallback glyphs have fractional widths, which push the bitmap
+# labels beside them off the grid), and 336 px wide (where centered cards come
+# out an odd width). Fallback text itself is antialiased and is not judged.
 #
-# The report names the label and where it starts. Build with
+# The report names the label and what is wrong with it. Build with
 # SLINT_EMIT_DEBUG_INFO=1 to have it name the .slint elements as well.
 set -euo pipefail
 
@@ -20,44 +23,51 @@ repo_root="$(cd -- "$script_dir/.." && pwd -P)"
 cd "$repo_root/rust"
 cargo build -q -p frontend --features snapshot --bin snapshot
 snapshot="${CARGO_TARGET_DIR:-target}/debug/snapshot"
-# BSD mktemp has no --suffix; the renderer needs a PNG extension on all hosts.
 frame_dir="$(mktemp -d)"
-frame="$frame_dir/frame.png"
-trap 'rm -f -- "$frame"; rmdir -- "$frame_dir"' EXIT
+trap 'rm -rf -- "$frame_dir"' EXIT
 
 # shellcheck source=scripts/snapshot-screens.sh
 . "$script_dir/snapshot-screens.sh"
 
-# Skip the crt-update-* screens while the private Update module is checked out
-# (the same test zaparoo-update's build.rs makes): its views still start some
-# labels off the grid. Remove this skip once #624 is fixed.
-private_update="$repo_root/rust/private/zaparoo-update"
-skip_update=0
-if [ -f "$private_update/src/imp/mod.rs" ] && [ -f "$private_update/ui/update.slint" ]; then
-    skip_update=1
-    echo "Skipping crt-update-* screens: the private Update module is checked out"
+# Prints a line per off-grid label; fails when the fixture does not render.
+probe() {
+    local width="$1" height="$2" help_bar="$3" lang="$4" screen="$5"
+    local frame="$frame_dir/$screen-$width-$height-$help_bar-$lang.png" output line
+    if ! output="$(ZAPAROO_SNAPSHOT_TEXT_PROBE=1 ZAPAROO_SNAPSHOT_HELP_BAR="$help_bar" \
+        ZAPAROO_SNAPSHOT_LANG="$lang" "$snapshot" "$width" "$height" "$frame" "$screen" 2>&1)"; then
+        printf '%s\n' "$output" >&2
+        echo "$screen ${width}x$height help bar $help_bar $lang did not render" >&2
+        return 1
+    fi
+    rm -f -- "$frame"
+    while IFS= read -r line; do
+        if [[ "$line" == "off-grid text: "* ]]; then
+            echo "$screen ${width}x$height help bar $help_bar $lang: ${line#off-grid text: }"
+        fi
+    done <<< "$output"
+}
+export -f probe
+export snapshot frame_dir
+
+jobs="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"
+# xargs exits non-zero when any probe fails; what the other screens reported
+# still prints.
+failed=0
+report="$(
+    for pass in "352 240 on en" "352 288 on en" "352 240 off en" \
+        "352 240 on ko" "352 240 on ar" "336 240 on en"; do
+        for screen in "${crt_screens[@]}"; do
+            echo "$pass $screen"
+        done
+    done | xargs -P "$jobs" -L 1 bash -c 'probe "$@"' _
+)" || failed=1
+
+if [ -n "$report" ]; then
+    sort <<< "$report"
+    echo "$(($(wc -l <<< "$report"))) problem(s) with CRT labels: off the pixel grid, or not 8 or 16 px" >&2
+    failed=1
 fi
-
-failures=0
-for pass in "240 on" "288 on" "240 off"; do
-    read -r height help_bar <<< "$pass"
-    for screen in "${crt_screens[@]}"; do
-        if [ "$skip_update" -eq 1 ] && [[ "$screen" == crt-update-* ]]; then
-            continue
-        fi
-        report="$(ZAPAROO_SNAPSHOT_TEXT_PROBE=1 ZAPAROO_SNAPSHOT_HELP_BAR="$help_bar" \
-            "$snapshot" 352 "$height" "$frame" "$screen" | grep '^off-grid text:' || true)"
-        if [ -n "$report" ]; then
-            while IFS= read -r line; do
-                echo "$screen 352x$height help bar $help_bar: ${line#off-grid text: }"
-            done <<< "$report"
-            failures=$((failures + $(wc -l <<< "$report")))
-        fi
-    done
-done
-
-if [ "$failures" -gt 0 ]; then
-    echo "$failures CRT label(s) start off the pixel grid" >&2
+if [ "$failed" -ne 0 ]; then
     exit 1
 fi
-echo "CRT labels: all on the pixel grid"
+echo "CRT labels: all on the pixel grid, at 8 or 16 px"

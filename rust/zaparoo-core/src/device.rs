@@ -25,6 +25,10 @@ where
 pub const SUPPORTED: &str = "supported";
 /// The action Bluetooth pairing is offered on.
 pub const ACTION_BLUETOOTH_PAIR: &str = "device.bluetooth.pair";
+/// The power actions, each offered on its own method's name.
+pub const ACTION_POWER_REBOOT: &str = "device.power.reboot";
+pub const ACTION_POWER_SHUTDOWN: &str = "device.power.shutdown";
+pub const ACTION_POWER_SUSPEND: &str = "device.power.suspend";
 
 /// `capabilities`: section and action names to `supported`,
 /// `unsupported` or `notPermitted`. A missing key means unsupported.

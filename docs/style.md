@@ -1187,8 +1187,10 @@ library pages fill that band with one browse list.
 - **Shuffle and Repeat** draw their glyph in the accent while they are on.
   Repeat One has its own glyph.
 - **Menu.** The player's page actions are a Menu chip row (see below):
-  Show playlist, Browse music, Stop, Volume, and More with Play on startup and
-  Pause during games. A chip the slot cannot take right now is left off.
+  Show playlist, Browse music, Stop, Volume, and More with Play on startup,
+  Pause during games, Show track name (only with a CRT output, the one
+  header that shows it), Visualizer and Visualizer style. A chip the slot
+  cannot take right now is left off.
   Where the scene has no row, Menu opens the same actions as the Menu
   list, where a row that cannot act stays, muted, with its reason; while
   Core's settings have not answered, the setting rows say so rather than
@@ -1220,7 +1222,8 @@ library pages fill that band with one browse list.
   second; asking Core again every 30 seconds is only a backup (every 5
   seconds against a Core that does not push). A background `media.stopped`
   is held 750 ms before the card reads as idle, so a track change never
-  blanks it. The header's music note is a status icon (`status/Music`).
+  blanks it. The header's music note is a status icon (`status/Music`); the
+  CRT header also names the track (see "Header status line").
 
 ## Menu chip row
 
@@ -1240,13 +1243,13 @@ once, through the same relayout a scene change runs.
 
 | Screen | Chips | More |
 |---|---|---|
-| Hub | Search, Add item | Reset layout, Settings, Quit |
+| Hub | Search, Add item | Reset layout, Settings, Restart, Shut down, Sleep, Quit (the power rows only where Core offers them) |
 | Games | Go to, Tags [value], Search here | |
 | Systems | Search here | |
 | Favorites | Sort [value], Group by [value], Random game, Search here | Back to Hub |
 | Favorite systems | Group by [value], Search here | |
 | Search results | Edit search, Save to Hub / Remove from Hub | |
-| Background music (player) | Show playlist, Browse music, Stop, Volume [value] | Play on startup, Pause during games |
+| Background music (player) | Show playlist, Browse music, Stop, Volume [value] | Play on startup, Pause during games, Show track name (CRT output only), Visualizer, Visualizer style [value] |
 | Background music (library) | Play all, Shuffle all | |
 
 - **Placement.** Directly under the title strip and above the grid or list
@@ -1406,6 +1409,17 @@ reserved by the header's own fixed height (`Sizing.header-height`) whether or
 not the line has anything to show, matching every other fixed-slot
 discipline in this file; the line itself still collapses to zero height
 when idle.
+
+On a CRT output (`Sizing.crt`, not the 240p layout an HDMI output can share),
+an idle line names the playing track (`StatusLine`'s `track-name`, from
+`Shell.music-track`). It is the last thing the line says: any status or cue
+takes the row at once and the name returns after it. It is `text-label`, not
+`text-primary`, so it never reads as a status. It has the same room as one
+(over the Zaparoo logo, up to the kangaroo's tip) and elides rather than
+scrolls, and it has no glyph, since the header's music note sits under it.
+The Background music screen leaves it off, as the player shows the title.
+"Show track name" in the player's Menu (`music_track_name` in `[settings]`
+in `frontend.toml`, on by default) turns it off.
 
 There is deliberately no trailing count next to the track. Two things were
 tried and both cut: a step ratio ("3 / 10", redundant with what the track
@@ -1763,9 +1777,10 @@ retired Qt build, which still had the split, so
 
 Two documented anisotropic exceptions, both commented in `layouts.rs`: the CRT
 list tables keep hand-calibrated pixel insets, because 240p is measured against a
-real analog frame rather than derived; and the TATE detail pane keeps
-`pct-w(3)` / `pct-h(1.2)`, because it is a short wide strip under the list where
-vertical padding costs a metadata row.
+real analog frame rather than derived; and the TATE detail pane below the list
+keeps `pct-w(3)` / `pct-h(1.2)`, because it is a short wide strip where vertical
+padding costs a metadata row. Beside the list it is a column, and takes the
+landscape pane's insets.
 
 Radius never doubles as padding.
 
@@ -1953,7 +1968,9 @@ Under the art of a similar or recommended game, one line says why it was
 offered.
 The system, years and players are rows of the table, not a caption under
 the art as well. Under the art, the image's type and its place in the
-set (`Box art 1/3`); the list's detail pane names it the same way. A tag type is one
+set (`Box art 1/3`). The list's detail pane keeps one line under its art for
+the count alone, between two chevrons, whenever Left and Right change the
+image; nothing is drawn over the art. A tag type is one
 row with its values joined; internal tags (preferences, decks, `scraper.*`)
 never show, and tags without a row of their own share one Tags row as
 `type:name`. `zaparoo_app::game_details` decides all of that and names the
@@ -2214,7 +2231,7 @@ of `pct-h(3)` from the default profile in `zaparoo_app::layouts`, pushed as
 `Tile`'s `pad` (`Sizing.pct-h(2)` on three sides in non-caption mode) insets
 art on every `Tile` caller by default, generic to the component, not
 specific to any one screen. Hub tiles and Settings' own root category grid
-(which caps its cells at the Hub's tile size, `hub_tile_width` and
+(which caps its cells at the Hub's medium tile size, `hub_tile_width` and
 `hub_tile_height`, so its tiles read as the same physical object as the
 Hub's, see above) are both full-bleed icon/cover tiles with no caption band
 competing for space, so round 8 gave them an opt-in `compact-padding` property
@@ -2228,12 +2245,47 @@ future change to either ring token can't silently close the gap again.
 Systems tiles are a separate, viewport-fitted grid and stay on the default
 padding; only Hub and Settings' category grid opt in.
 
-The Standard profile keeps Hub columns fixed by resolution tier rather than
-viewport fitting, so a window resize cannot scramble a hand-arranged layout.
-The Handheld profile deliberately widens the high-resolution Hub shape to
-6×3. It reflows the same persisted linear slot order without resetting it;
-switching profiles changes pagination, not ownership or ordering. Low-resolution
-tiers already use the compact 4×2 shape and remain unchanged. A separate lever,
+### Hub density
+
+Hub tiles are square and the rows decide their size, so the columns are what
+fills the width. The page shape is a fixed table by scene class
+(`hub_grid_shape`), not a viewport fit: a hand-arranged layout must not
+reflow with every step of a window resize. It re-pages only when the scene
+crosses into another class or the user picks another size. The slot order,
+gaps included, is kept either way, and so is the focused tile. Both interface
+profiles share the table.
+
+A class is the tier and, above 480p, the shape of the screen held level: wide
+(16:9 and wider), medium (16:10 and 3:2) or narrow (4:3 and squarer).
+Settings > Appearance > Hub tile size picks the column of the table
+(`hub_tile_size` in `[settings]` in `frontend.toml`, `medium` by default,
+`zaparoo_app::sizing::HubTileSize`). A size is a page shape, never a tile
+dimension:
+
+| Scene | Small | Medium | Large |
+|---|---|---|---|
+| Wide, 540p and up | 11×4 | 8×3 | 5×2 |
+| Medium, 540p and up | 10×4 | 7×3 | 5×2 |
+| Narrow, 540p and up | 9×4 | 7×3 | 5×2 |
+| 1280×960 | 6×4 | 5×3 | 4×2 |
+| 480p | 6×3 | 4×2 | none |
+| 240p | 5×3 | 4×2 | none |
+| Wide, rotated | 6×9 | 4×6 | 3×4 |
+| Medium, rotated | 6×7 | 4×5 | 3×4 |
+| Narrow, rotated | 6×6 | 5×5 | 4×4 |
+| Narrow, rotated 480p | 6×6 | 4×4 | none |
+| 240p, rotated | 3×5 | 2×4 | none |
+
+A rotated page has its own rows rather than the level shape on its side,
+which left a fifth of the width empty either side of the tiles. Only 240p
+transposes, because its tiles stretch to fill both axes. The two low tiers
+have no Large: their medium page is bounded by height, so only a single row
+would make a tile bigger. The picker leaves it out there, and a saved Large
+lays out and reads as Medium. Settings' category grid stays capped at the
+medium tile whatever the Hub uses (`zaparoo_app::settings::root_grid`). A
+dual-head CRT keeps showing the HDMI head's page shape.
+
+A separate lever,
 `image-fit: cover` for game covers, remains set aside: it enlarges art
 but crops the top and bottom, where title art often sits.
 
@@ -2446,10 +2498,37 @@ own guidance points the same way (disabled/inert things are normally not
 focusable at all), and the nearest real-world analogue, iOS 18's home-screen
 gaps, only accepts a drop while you're actively rearranging, exactly the
 Move-only rule here. Landing on a blank had exactly one other job: aiming
-View → Add item… at that specific gap. Add now arms Move on the newly placed
-item instead, so the "put it exactly where I want" affordance survives
-without needing the cursor to ever rest on empty space outside a Move
-session.
+Add item at that specific gap. A ticked item now fills the first gap, and one
+picked through Browse files… arrives with Move armed, so nothing needs the
+cursor to ever rest on empty space outside a Move session.
+
+### The Add item screen
+
+Menu > Add item opens a checklist of everything the Hub can hold
+(`ui/hub_items.slint`, `frontend::hub_items`, rules in
+`zaparoo_app::hub_items`), whether or not it is on the Hub, so what the
+frontend can do is on show in one place. Features, Collections, Categories
+and More are `SectionHeader` groups of one browse list in the browse card,
+beside the detail pane, or above it in portrait, as Detail pane side places
+it.
+
+- **A row ticks in place** (see "List panels"): the box is the feedback, and
+  the tile is on or off the Hub at once. A tile taken off and put back in
+  one visit returns to its own slot with its name and icon, while that slot
+  is free.
+- **The two rows under More open something** and carry a chevron in place of
+  the box: Settings pages…, a second list on the same screen, and Browse
+  files…, the file browser. Back from either returns to its row.
+- **The pane says what the item is**: its icon, its name, one sentence, then
+  whether it is on the Hub and, for a category, how many systems and games it
+  holds.
+- Pinned games, systems, folders and decks are not listed: they come from
+  their own Options menus and leave the Hub from their tile's.
+
+In `BrowseList` the box is `GridCell.check` (`RowCheck`), at the row's right
+edge in the slot the chevron uses, sized as a list panel's. The sentence is
+`BrowseDetailPane.description`, dim under the title. Both are empty on every
+other browse list.
 
 ### The held tile in Move mode
 
@@ -2719,8 +2798,20 @@ MiSTer outputs under 400 px tall), every label must start on a whole pixel:
   split between columns, a share of a panel) goes through `Sizing.snap`
 - a `horizontal-alignment: center` label gets `width: Sizing.even(...)` and
   an explicit `x`, since the face's advances are even and Slint would center
-  the narrower box by half a pixel
+  the narrower box by half a pixel; a width measured from the text itself is
+  already even in this face and only needs rounding up to a whole pixel
 
-`just crt-text-check` renders every CRT fixture at NTSC and PAL height and
-fails on any label that starts off the grid. All three helpers are no-ops on
-HD outputs.
+The face is only sharp at its two sizes, 8 and 16 px, so a CRT label takes its
+size from `Sizing`, which only hands out those two there, never from a
+calculation of its own.
+
+Scripts the bitmap face lacks (Korean, Japanese, Chinese, Arabic, Hebrew,
+Hindi) fall back to Noto, an outline font with fractional widths. That text is
+antialiased wherever it starts, but a bitmap label placed from its width still
+has to be snapped, such as the pills after a Korean one in a centered row.
+
+`just crt-text-check` renders every CRT fixture at NTSC and PAL height, with
+the help bar hidden, in Korean and Arabic, and 336 px wide. It fails on any
+bitmap label that starts off the grid or is set at another size, and on any
+fixture that does not render. `Sizing.snap` and `Sizing.even` are no-ops on HD
+outputs.

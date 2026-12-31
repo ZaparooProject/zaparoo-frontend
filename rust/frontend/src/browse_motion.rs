@@ -115,6 +115,7 @@ list_view!(
     FileBrowserView,
     MusicView,
     CreditsView,
+    HubItemsView,
     PickerSourcesView,
     PickerGamesView,
     ProfilePickerView

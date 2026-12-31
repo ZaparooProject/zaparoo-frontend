@@ -231,7 +231,7 @@ fn shows_chip(kiosk: zaparoo_app::kiosk::Kiosk, surface: Surface, chip: Chip) ->
     if chip == Chip::More {
         return !kiosk.locked()
             || rules::more_rows(surface).is_empty()
-            || !zaparoo_app::kiosk::more_rows(kiosk, surface).is_empty();
+            || !zaparoo_app::kiosk::more_rows(kiosk, surface, &[]).is_empty();
     }
     zaparoo_app::kiosk::allows_chip(kiosk, chip)
 }
@@ -465,8 +465,11 @@ fn open_more(ctx: &Ctx, app: &App, surface: Surface) {
         Surface::Favorites => ListContext::FavoritesPageMenu,
         _ => return,
     };
-    let kiosk = crate::kiosk::now(&lock(&ctx.shared));
-    let rows = zaparoo_app::kiosk::more_rows(kiosk, surface)
+    let (kiosk, power) = {
+        let shared = lock(&ctx.shared);
+        (crate::kiosk::now(&shared), crate::power::offered(&shared))
+    };
+    let rows = zaparoo_app::kiosk::more_rows(kiosk, surface, &power)
         .into_iter()
         .map(menu_row)
         .collect();
