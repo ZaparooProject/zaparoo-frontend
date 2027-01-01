@@ -144,8 +144,8 @@ component WelcomePage inherits Rectangle {
         wrap: word-wrap;
         horizontal-alignment: center;
         text: FirstStartView.problem != ActionStatus.none
-            ? SettingsLabels.action-status(FirstStartView.problem, "")
-            : @tr("Choose the folder that holds your system folders.");
+            ? SettingsLabels.action-status(FirstStartView.problem, 0, "")
+            : @tr("Choose your games folder, with a folder inside for each system.");
         color: Theme.text-label;
         font-size: Sizing.font-body;
     }

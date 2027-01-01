@@ -569,7 +569,7 @@ fn refused_lately() -> bool {
 }
 
 /// On `MiSTer`, tell Main this frontend hides what a locked device must
-/// not offer, so Core can report the lock sealed. Main forgets it when
+/// not offer, which Core checks. Main forgets it when
 /// this process exits.
 #[cfg(feature = "mister")]
 pub(crate) fn announce_to_main(ctx: &Ctx) {

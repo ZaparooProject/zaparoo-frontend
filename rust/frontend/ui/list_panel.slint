@@ -22,9 +22,11 @@ import { MenuRole } from "state_types.slint";
 // Every list panel's width: wide enough for a name and its value side by
 // side, a fixed share of the screen rather than the width of the longest
 // row, so a panel keeps its size from one list to the next. At 240p it
-// takes most of the screen, where the bitmap face needs the room.
+// takes most of the screen, where the bitmap face needs the room. The cap is
+// a share of the scene's own width: on a rotated screen the percentages
+// follow the physical axes, where `pct-w` measures the long side.
 export global ListPanel {
-    out property <length> width: Math.min(Sizing.pct-w(92), Math.max(Sizing.pct-w(46), Sizing.pct-h(85),
+    out property <length> width: Math.min(Sizing.snap(Sizing.screen-width * 0.92), Math.max(Sizing.pct-w(46), Sizing.pct-h(85),
         Sizing.tier-240 ? Sizing.pct-w(80) : 0px));
 }
 

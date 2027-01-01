@@ -1559,7 +1559,7 @@ fn a_pairing_core_refuses_closes_the_panel_and_takes_the_shared_alert() {
     crate::settings::open_page(&ctx, &app, SettingsPage::About);
 
     let ticket = crate::pairing::open(&ctx, &app);
-    crate::pairing::observe_failed(&ctx, &app, ticket);
+    crate::pairing::observe_failed(&ctx, &app, ticket, "too_large");
     let ov = app.global::<crate::Overlays>();
     assert!(!ov.get_pair_open());
     assert!(ov.get_dialog_open());
@@ -6761,6 +6761,33 @@ fn letter_columns_follow_each_windows_geometry() {
         landscape > portrait,
         "letter packing must reflow, not keep nine columns"
     );
+}
+
+/// The percentages follow the physical axes, so on a rotated screen `pct-w`
+/// measures the long side: at 240p a list panel sized by it alone ran off
+/// both edges and cut the first letter of every row.
+#[test]
+fn a_list_panel_fits_a_rotated_screen() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _) = boot();
+    let sizing = app.global::<Sizing>();
+    let panel = app.global::<crate::ListPanel>();
+    for (width, height, rotated) in [
+        (352.0, 240.0, false),
+        (240.0, 352.0, true),
+        (240.0, 320.0, true),
+        (1080.0, 1920.0, true),
+    ] {
+        sizing.set_swap_axes(rotated);
+        sizing.set_screen_width(width);
+        sizing.set_screen_height(height);
+        sizing.set_tier_240(f32::min(width, height) <= 240.0);
+        let share = panel.get_width() / width;
+        assert!(
+            (0.5..=0.93).contains(&share),
+            "{width}x{height}: the panel takes {share} of the width"
+        );
+    }
 }
 
 /// The tile that trades places with the held one slides home; it does not

@@ -762,7 +762,7 @@ register this file deliberately keeps flat and borderless.
 Centered by item position (`x: (parent.width - self.width) / 2` on a label
 whose width is its measured text, in `SettingsRowView`), never a full-width
 `Text` with `horizontal-alignment: center` (see "Integer-pixel drawing"
-below). The row's live status readout ("100,000 indexed", "In progress",
+below). The row's live status readout ("100,000 found", "In progress",
 "Paused") moved from right-aligned-next-to-the-label to a second centered
 line below it, one type size down (`Sizing.font-caption`), keyed off the
 row's `status-key`. Rust adds that line and its gap to the row's height, so
@@ -1434,7 +1434,7 @@ this file exist to prevent. What does sit between the label and the track is
 a whole percent, when the task has a known total: it has a fixed width
 (measured from "100%"), so it never moves the label's anchor.
 
-Label and detail join with a plain colon (`"Indexing: {}"`), not a
+Label and detail join with a plain colon (`"Finding games: {}"`), not a
 mid-dot, the bitmap CRT font renders `·` as a genuine pixel glyph (it's
 not a missing-glyph problem), but at 6×8 a single centered dot is one or
 two lit pixels, easy to miss at a glance, and not a character anyone types
@@ -1443,7 +1443,7 @@ by hand. Round 8 gave the *reason*-clause states on this same line
 {}"`) a separate em dash join, distinct from the colon a *live detail*
 state uses. Round 9 dropped the em dash from every user-visible string,
 see `docs/content-style.md` → "Punctuation", so all four now join with
-the same colon (`"Core error: {}"`, `"Indexing paused: game running"`,
+the same colon (`"Core error: {}"`, `"Finding games paused: game running"`,
 `"Scraping paused: game running"`, `"Scrape failed: {}"`). The words
 already carry the reason-vs-detail distinction ("error", "paused",
 "failed" vs. a bare progress readout), so nothing is lost by collapsing

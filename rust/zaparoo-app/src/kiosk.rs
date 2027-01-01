@@ -269,20 +269,6 @@ pub fn shows_setting_tile(kiosk: Kiosk) -> bool {
     !kiosk.locked()
 }
 
-/// Why Core reports the lock is not sealed (`seal.unsealed`), as the
-/// `Labels.kiosk-unsealed` keys the unlock panel words. A reason this
-/// build does not know is shown as Core gave it.
-pub fn unsealed_key(reason: &str) -> &str {
-    match reason {
-        "hostMenus" => "host_menus",
-        "mainLock" => "main_lock",
-        "mainControls" => "main_controls",
-        "frontend" => "frontend",
-        "idleReset" => "idle_reset",
-        other => other,
-    }
-}
-
 /// How long the unlock has left, `elapsed` after Core said it had
 /// `left`, never past `cap` (the unlock duration, which a clock Core and
 /// the frontend do not share could otherwise stretch).
@@ -541,12 +527,6 @@ mod tests {
         assert!(shows_action(UNLOCKED, "settings"));
         assert!(!shows_setting_tile(LOCKED));
         assert!(shows_setting_tile(UNLOCKED));
-    }
-
-    #[test]
-    fn unsealed_reasons_map_to_keys_or_pass_through() {
-        assert_eq!(unsealed_key("mainControls"), "main_controls");
-        assert_eq!(unsealed_key("somethingNew"), "somethingNew");
     }
 
     #[test]

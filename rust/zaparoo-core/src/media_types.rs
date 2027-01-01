@@ -2245,7 +2245,7 @@ pub struct RemoteActivityEntry {
 /// The remote operations poller's last observation: why this device is or
 /// is not currently reachable for a linked account's commands. `state` is
 /// one of unknown, disabled, unlinked, connecting, waiting,
-/// `not_remote_device`, unavailable, `credential_rejected`, or error.
+/// unavailable, `credential_rejected`, or error.
 #[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct RemoteStatusInfo {

@@ -87,4 +87,4 @@ Third-party components:
 The attribution sources live in [`LICENSES/`](LICENSES/). `just notices` combines
 them with `COPYING` and the crate notices into
 [`rust/frontend/LICENSE.txt`](rust/frontend/LICENSE.txt), the one license file the
-release bundles ship. The app shows the same text in Settings > About > Credits.
+release bundles ship. The app shows the same text in Settings > System > Credits.

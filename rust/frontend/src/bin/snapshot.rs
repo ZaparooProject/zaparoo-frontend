@@ -332,8 +332,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     }
     // "hub-kiosk-locked": the padlock after the profile name;
     // "hub-kiosk-unlocked": the open padlock and the unlock's time left;
-    // "hub-kiosk-unlock": the PIN panel unlocking a device that is not
-    // sealed.
+    // "hub-kiosk-unlock": the PIN panel unlocking the device.
     if screen.contains("hub-kiosk") {
         shell.set_profile_name("Sam".into());
         shell.set_playtime_hours(1);
@@ -345,17 +344,12 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         } else {
             shell.set_kiosk_lock(generated::KioskLock::Locked);
         }
-        if screen.ends_with("kiosk-unlock") {
+        if screen.trim_end_matches("-tate").ends_with("kiosk-unlock") {
             let pin = app.global::<generated::PinView>();
             pin.set_page(generated::PinPage::Entry);
             pin.set_digits(2);
             pin.set_focus(4);
             pin.set_unlocking(true);
-            pin.set_device(true);
-            pin.set_unsealed(slint::ModelRc::new(slint::VecModel::from(vec![
-                slint::SharedString::from("main_controls"),
-                slint::SharedString::from("frontend"),
-            ])));
             pin.set_name("Callan".into());
             pin.set_open(true);
         }
@@ -2379,6 +2373,8 @@ fn off_grid_text(app: &App) -> Vec<String> {
     use i_slint_core::textlayout::DEFAULT_FONT_SIZE;
     use i_slint_core::window::WindowInner;
 
+    let sizing = app.global::<Sizing>();
+    let interlaced = sizing.get_crt() && !sizing.get_tier_240();
     let root = ItemRc::new_root(WindowInner::from_pub(app.window()).component());
     let mut found = Vec::new();
     root.visit_descendants(|item| {
@@ -2397,9 +2393,12 @@ fn off_grid_text(app: &App) -> Vec<String> {
         if let Some((text, align, font)) = text {
             if !text.trim().is_empty() && item.is_visible() && all_bitmap_face(&text) {
                 let size = font.pixel_size.unwrap_or(DEFAULT_FONT_SIZE).get();
-                if ![32, 64].contains(&((size * 4.0).round() as i32)) {
+                let quarters = (size * 4.0).round() as i32;
+                // 480i's lines are half as high, so 8 px is too small there.
+                if quarters != 64 && (interlaced || quarters != 32) {
                     found.push(format!(
-                        "{text:?} is set at {size} px, not 8 or 16{}",
+                        "{text:?} is set at {size} px, not {}{}",
+                        if interlaced { "16" } else { "8 or 16" },
                         element_path(item)
                     ));
                 }
