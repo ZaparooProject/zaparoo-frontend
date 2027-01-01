@@ -153,7 +153,7 @@ export component GamePickerScreen inherits Rectangle {
         width: Math.max(1px, root.games-w - 2 * root.pad);
         height: Math.max(1px, GamePickerView.card-height - 2 * root.pad);
         text: GamePickerView.games-state == ContentState.loading ? @tr("Loading…")
-            : GamePickerView.games-state == ContentState.error ? @tr("Could not load these games. Check Zaparoo Core and try again.")
+            : GamePickerView.games-state == ContentState.error ? @tr("Could not load these games. Try again.")
             : @tr("No games here");
         font-size: Sizing.font-body;
         color: Theme.text-label;

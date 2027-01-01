@@ -56,6 +56,7 @@ import { MusicView, MusicInput, MusicScreen, MusicButton, MusicLabels } from "mu
 export { MusicView, MusicInput, MusicButton }
 import { PinView, PinModal } from "pin.slint";
 export { PinView }
+export { ListPanel }
 import { UpdateView, UpdatePage, UpdateButton, UpdateOutcome, UpdateStatusKind, UpdateError, UpdateLinuxPhase, UpdateFilter, UpdateRowKind, UpdateRowStatus, UpdateFolderKind, UpdateHelpLabel, UpdateCounts, UpdateRow, UpdateMembership, UpdateHelp } from "update_view.slint";
 // The screen itself comes from the `zaparoo-update` crate: an empty stand-in
 // in public builds, the real module in official ones.
@@ -2496,7 +2497,7 @@ component OnlineListModal inherits ModalShell {
         }
         // Local backups never leave this device: the network is not why.
         if (root.local || root.details) {
-            return @tr("Could not load this. Check Zaparoo Core and try again.");
+            return @tr("Could not load this. Try again.");
         }
         return @tr("Could not load this. Check the network connection and try again.");
     }
@@ -2585,7 +2586,7 @@ component OnlineListModal inherits ModalShell {
         text: Overlays.online-list-status == OnlineListStatus.failed ? root.failure-text()
             : root.backups ? @tr("No cloud backups yet.")
             : root.local ? @tr("No local backups yet.")
-            : @tr("Nothing has run through remote control yet.");
+            : @tr("Remote control hasn't been used yet.");
         color: Overlays.online-list-status == OnlineListStatus.failed ? Theme.accent : Theme.text-label;
         font-size: Sizing.font-body;
     }

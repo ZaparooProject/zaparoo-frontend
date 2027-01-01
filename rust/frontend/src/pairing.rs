@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 //
-// The "Pair a device" panel behind Settings > About: asks Core for a PIN,
+// The "Pair a device" panel behind Settings > System: asks Core for a PIN,
 // shows it while it is worth reading out, names the device that uses it,
 // and calls the pairing off on every other way out. The rules (phases,
 // stale answers, who owes Core a cancel) live in `zaparoo_app::pairing`;
@@ -108,7 +108,12 @@ fn start(ctx: &Ctx, app: &App) -> u64 {
         }
         let _ = weak.upgrade_in_event_loop(move |app| match result {
             Ok(started) => observe_started(&ctx, &app, ticket, &started.pin, started.expires_at),
-            Err(_) => observe_failed(&ctx, &app, ticket),
+            Err(error) => observe_failed(
+                &ctx,
+                &app,
+                ticket,
+                error.category.as_deref().unwrap_or_default(),
+            ),
         });
     });
     ticket
@@ -129,14 +134,15 @@ pub(crate) fn observe_started(ctx: &Ctx, app: &App, ticket: u64, pin: &str, expi
 }
 
 /// Core refused to start a pairing. The panel goes away and the failure
-/// takes the alert every other failed action uses.
-pub(crate) fn observe_failed(ctx: &Ctx, app: &App, ticket: u64) {
+/// takes the alert every other failed action uses, worded for Core's
+/// error `category` when it gave one.
+pub(crate) fn observe_failed(ctx: &Ctx, app: &App, ticket: u64, category: &str) {
     if !lock(&ctx.shared).pairing.failed(ticket) {
         return;
     }
     render(ctx, app);
     crate::settings::refresh(ctx, app);
-    crate::router::report_action_error(ctx, app, "pairing", "");
+    crate::router::report_action_error(ctx, app, "pairing", category);
 }
 
 /// A second passed on the PIN: count it down, or retire it and tell Core.

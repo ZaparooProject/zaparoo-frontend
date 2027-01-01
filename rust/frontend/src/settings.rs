@@ -617,6 +617,7 @@ fn rows(ctx: &Ctx, app: &App, page: crate::SettingsPage) -> Vec<SettingsRow> {
                             } else if id == "detectLaunchers" {
                                 let (status, detected, pending) = ctx.launcher_scan.status();
                                 out.status_key = status;
+                                out.number = i32::from(detected);
                                 out.status_count =
                                     zaparoo_app::format::count(i64::from(detected), &language)
                                         .into();

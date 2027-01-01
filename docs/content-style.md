@@ -172,6 +172,22 @@ tile page) is where the rest belong. A page
 of the menu is one level deep: a row on a page acts, it never opens
 another page. A task that needs more than that is a screen.
 
+## Written for the player
+
+- **Say what happened, then what to do next.** An error names the thing
+  that failed in the player's words and, when there is one, the step that
+  fixes it: "Could not find or open this game."
+- **Never reuse API wording.** A field, state or error name from Core
+  (`resolve`, `revoke`, `grant`, `entry point`, `poller`, `seal`) is not
+  copy. Word what it means for the person holding the controller.
+- **Never guess a cause.** When Core gives a reason, show that reason.
+  When it gives none, say "Try again." and stop, instead of listing things
+  that might be wrong.
+- **Leave out what the player cannot act on.** A detail about how Zaparoo
+  or the device works inside belongs in the log.
+- **Check what a setting does before describing it.** Read the code the
+  setting reaches, not its id.
+
 ## Capitalization
 
 **Sentence case** for every user-visible label: menu entries, settings
@@ -210,9 +226,9 @@ list.
 ## Punctuation
 
 - **No em dashes (—) in any user-visible string.** A colon covers both a
-  reason clause (why something stopped: `Core error: %1`, `Indexing
-  paused: game running`) and a live detail of an ongoing action
-  (`Indexing: %1`, `Sort: %1`) — one joiner, not two, and it renders
+  reason clause (why something stopped: `Core error: %1`, `Finding
+  games paused: game running`) and a live detail of an ongoing action
+  (`Finding games: %1`, `Sort: %1`): one joiner, not two, and it renders
   cleanly at the 6×8 bitmap tier where a dash and a hyphen are already
   close to indistinguishable. Round 8 shipped the reason-clause/live-detail
   split as a dedicated em dash vs. colon rule; round 9 collapsed it back to
@@ -241,7 +257,7 @@ One term per concept, matching the vocabulary Zaparoo's own docs
 | **Hub** | home, main menu | The frontend's root screen |
 | **Core** | server, backend | The Zaparoo Core service this frontend talks to — never used for an FPGA/emulator core, which is a **launcher** |
 | **media database** | library, index (as a noun) | The scanned catalog of games; "Update media database" is always spelled out, never bare "Update" |
-| **Update metadata** | Scrape metadata, Get metadata, Import metadata | Filling in artwork and details for already-indexed games. One label at every entry point (Settings > Library, and the system/category/game context menus). The verb deliberately does not name the mechanism: today's sources import scrapes already on disk, future ones may fetch, and only the setup modal's own button resolves that ("Start import"). "Scrape" named the wrong mechanism; "Get" read wrong for the re-runs that make up most uses |
+| **Update metadata** | Scrape metadata, Get metadata, Import metadata | Filling in artwork and details for games already found. One label at every entry point (Settings > Library, and the system/category/game context menus). The verb deliberately does not name the mechanism: today's sources import scrapes already on disk, future ones may fetch, and only the setup modal's own button resolves that ("Start import"). "Scrape" named the wrong mechanism; "Get" read wrong for the re-runs that make up most uses |
 | **App** | phone, mobile app | The companion Zaparoo App used to scan a QR code and write a token |
 | **music** | audio | What the background slot plays. Core's system id `Audio` is never shown; the Settings tile and the player say "Background music" |
 | **track** | song, file, item | One piece of music in the player or the library |

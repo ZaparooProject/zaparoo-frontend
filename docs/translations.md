@@ -78,7 +78,10 @@ the translator's job easier too.
 
 `just lint` runs `scripts/check-translations.sh`, which regenerates the template
 and fails when the committed `frontend.pot` differs (source locations included).
-Run `just tr-extract` and merge the catalogs after any `@tr` edit.
+Run `just tr-extract` and merge the catalogs after any `@tr` edit, then fill
+the new strings in every language. Machine translations are fine and ship
+enabled; contributors' strings stay as they are. The rules are in
+[`rust/frontend/translations/README.md`](../rust/frontend/translations/README.md#who-fills-the-strings).
 
 ## Requirements
 
@@ -97,4 +100,4 @@ Run `just tr-extract` and merge the catalogs after any `@tr` edit.
 | Russian (`ru`) | laaruk ([@laaruk](https://github.com/laaruk)) |
 
 Translators are added to this table when their catalog is merged. Names also
-appear on the About screen so end users see them.
+appear in Settings > System > Version and license so end users see them.

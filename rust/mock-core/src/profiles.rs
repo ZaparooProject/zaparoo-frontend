@@ -86,9 +86,8 @@ fn kiosk_json(s: &mut State) -> Value {
             s.kiosk = Kiosk::Locked { switching };
         }
     }
-    let seal = json!({"sealed": false, "unsealed": ["hostMenus"]});
     let (state, switching, until) = match s.kiosk {
-        Kiosk::Off => return json!({"state": "off", "seal": seal}),
+        Kiosk::Off => return json!({"state": "off"}),
         Kiosk::Locked { switching } => ("locked", switching, None),
         Kiosk::Unlocked { switching, until } => ("unlocked", switching, Some(until)),
     };
@@ -104,8 +103,7 @@ fn kiosk_json(s: &mut State) -> Value {
             "idleReset": !switching,
             "idleTimeout": 600,
             "unlockDuration": UNLOCK_DURATION.as_secs()
-        },
-        "seal": seal
+        }
     });
     if let Some(until) = until {
         out["unlockUntil"] = json!(rfc3339(until));

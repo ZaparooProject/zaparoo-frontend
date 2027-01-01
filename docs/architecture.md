@@ -645,8 +645,7 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
 - **Unlock.** With `deviceUnlock` on, the Hub's More holds only "Unlock…",
   which opens the PIN panel for an admin (`pin::unlock_device`, then
   `kiosk.unlock`). Without it, More is hidden. While unlocked, "Lock now"
-  leads More and sends `kiosk.lock`. The panel lists the layers Core
-  reports unsealed (`seal.unsealed`).
+  leads More and sends `kiosk.lock`.
 - **Header.** A padlock after the profile name while locked; while
   unlocked, an open padlock and the minutes left, counted down like the
   playtime readout. At 240p only the padlock shows.
@@ -661,10 +660,11 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
   `lastIdleReset` in Core's first `kiosk` answer with when `state.toml`
   was last saved (`persist::saved_at`, read before anything saves): a
   newer reset lands the start on the Hub and saves `hub`.
-- **Seal.** On MiSTer the frontend writes `zaparoo_frontend_kiosk on` to
-  `/dev/MiSTer_cmd` once at startup. Main reports it in
+- **Telling Main.** On MiSTer the frontend writes `zaparoo_frontend_kiosk on`
+  to `/dev/MiSTer_cmd` once at startup. Main reports it in
   `/tmp/zaparoo/frontend_status.json` until the next frontend starts, games
-  included, so Core can count the frontend's layer as sealed.
+  included, so Core knows this frontend hides what a locked device must not
+  offer.
 
 ### TATE vertical filter
 

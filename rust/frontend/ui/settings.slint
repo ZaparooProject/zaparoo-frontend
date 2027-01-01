@@ -78,29 +78,26 @@ export global SettingsLabels {
         if (id == "screensaverTimeout" && value == "1") { return @tr("Testing"); }
         return "";
     }
-    public pure function action-status(key: ActionStatus, count: string) -> string {
-        if (key == ActionStatus.folders-ready) { return @tr("Saved folder permissions: {}", count); }
+    public pure function action-status(key: ActionStatus, number: int, count: string) -> string {
         if (key == ActionStatus.folder-opening) { return @tr("Choose a folder in the system picker"); }
-        if (key == ActionStatus.folder-saved) { return @tr("Folder access saved: {} total", count); }
-        if (key == ActionStatus.folder-cancelled) { return @tr("Canceled: {} folder permissions saved", count); }
-        if (key == ActionStatus.folder-denied) { return @tr("Read access could not be saved. Choose the folder again."); }
+        if (key == ActionStatus.folder-denied) { return @tr("Zaparoo wasn't given access to that folder. Choose it again."); }
         if (key == ActionStatus.folder-failed) { return @tr("Could not open or save the folder. Try again."); }
         if (key == ActionStatus.folder-revoked) { return @tr("Folder access was removed. Choose the folder again."); }
         if (key == ActionStatus.launcher-ready) { return @tr("Choose a folder to scan for installed launchers"); }
         if (key == ActionStatus.launcher-opening) { return @tr("Choose the folder to scan in the system picker"); }
-        if (key == ActionStatus.launcher-detected) { return @tr("{} launchers detected", count); }
-        if (key == ActionStatus.launcher-cancelled) { return @tr("Canceled: {} launchers detected", count); }
-        if (key == ActionStatus.launcher-denied) { return @tr("Read access could not be saved. Choose the folder again."); }
+        if (key == ActionStatus.launcher-detected) { return @tr("{0} launcher detected" | "{0} launchers detected" % number, count); }
+        if (key == ActionStatus.launcher-cancelled) { return @tr("Canceled: {0} launcher detected" | "Canceled: {0} launchers detected" % number, count); }
+        if (key == ActionStatus.launcher-denied) { return @tr("Zaparoo wasn't given access to that folder. Choose it again."); }
         if (key == ActionStatus.launcher-failed) { return @tr("Could not scan that folder. Try again."); }
         if (key == ActionStatus.launcher-unavailable) { return @tr("Scanning for launchers is unavailable"); }
-        if (key == ActionStatus.playtime-verified) { return @tr("Verified: exact foreground playtime"); }
-        if (key == ActionStatus.playtime-unverified) { return @tr("Off: playtime cannot be verified"); }
+        if (key == ActionStatus.playtime-verified) { return @tr("On: playtime is exact"); }
+        if (key == ActionStatus.playtime-unverified) { return @tr("Off: playtime is estimated"); }
         if (key == ActionStatus.online-linked) { return @tr("Linked to Zaparoo Online"); }
         if (key == ActionStatus.online-unlinked) { return @tr("Not linked"); }
-        if (key == ActionStatus.optimizing) { return @tr("Optimizing…"); }
+        if (key == ActionStatus.optimizing) { return @tr("Finishing up…"); }
         if (key == ActionStatus.paused) { return @tr("Paused"); }
         if (key == ActionStatus.running) { return @tr("In progress…"); }
-        if (key == ActionStatus.indexed) { return @tr("{} indexed", count); }
+        if (key == ActionStatus.indexed) { return @tr("{} found", count); }
         if (key == ActionStatus.imported) { return @tr("{} imported", count); }
         return "";
     }
@@ -174,7 +171,7 @@ export global SettingsLabels {
         }
         if (row.id == "inspectorState") {
             if (row.value == "noReader") { return @tr("Plug in a reader, or set one up with Add a reader."); }
-            return @tr("Nothing runs while this page is open.");
+            return @tr("Scanning won't start anything while this page is open.");
         }
         if (row.id == "gameRegion" && !row.enabled) { return @tr("Keep at least one region on."); }
         if (row.id == "gameLang" && !row.enabled) { return @tr("Keep at least one language on."); }
@@ -370,8 +367,8 @@ export global SettingsLabels {
         if (id == "onlineManageBackups") { return @tr("Manage backups"); }
         if (id == "onlineLocalBackups") { return @tr("Local backups"); }
         if (id == "onlineBackupActivity") { return @tr("Running now"); }
-        if (id == "onlineBackupProtection") { return @tr("Protection"); }
-        if (id == "onlineBackupRecoveryPoints") { return @tr("Recovery points"); }
+        if (id == "onlineBackupProtection") { return @tr("Cloud backup"); }
+        if (id == "onlineBackupRecoveryPoints") { return @tr("Backups you can restore"); }
         if (id == "onlineBackupLastAttempt") { return @tr("Last attempt"); }
         if (id == "onlineRemoteStatus") { return @tr("Status"); }
         if (id == "onlineRemoteActivity") { return @tr("Activity"); }
@@ -489,11 +486,11 @@ export global SettingsLabels {
         if (id == "setupHome") { return @tr("Opens Zaparoo when you press home. Change it back at any time."); }
         if (id == "setupFolder") { return @tr("Choose it again, or remove it."); }
         if (id == "setupMissing") { return @tr("Shows what this system needs to play."); }
-        if (id == "addGameFolder") { return @tr("Choose the folder that holds a folder for each system."); }
+        if (id == "addGameFolder") { return @tr("Choose your games folder, with a folder inside for each system."); }
         if (id == "detectLaunchers") { return @tr("Scans a folder you choose for launchers already installed."); }
         if (id == "playtimeAccess") { return @tr("Allows exact game time in system settings. Optional."); }
         if (id == "colorScheme") { return @tr("Changes colors across screens, including text and highlights."); }
-        if (id == "colorIntensity") { return @tr("Controls how strongly accent colors tint tiles and backgrounds."); }
+        if (id == "colorIntensity") { return @tr("Sets how colorful edges and the selected item are."); }
         if (id == "systemLogoStyle") { return @tr("Shows system logos in original colors or tinted to match colors."); }
         if (id == "hubTileSize") { return @tr("Sets how big Hub tiles are and how many fit on a page."); }
         if (id == "showMenuRow") { return @tr("Shows page actions as a row. Off, the Menu button lists them."); }
@@ -516,8 +513,8 @@ export global SettingsLabels {
         if (id == "backgroundBlur") { return @tr("Softens the background image."); }
         if (id == "backgroundDim") { return @tr("Darkens the background so text stays readable."); }
         if (id == "backgroundListStyle") { return @tr("Sets whether cards are solid or show the background through."); }
-        if (id == "resolution") { return @tr("Sets the interface's render resolution. Restarts the frontend."); }
-        if (id == "interfaceProfile") { return @tr("Adjusts layout density for standard and handheld screens."); }
+        if (id == "resolution") { return @tr("Sets the interface resolution. Restarts the frontend."); }
+        if (id == "interfaceProfile") { return @tr("Fits the interface to a normal or handheld screen."); }
         if (id == "orientation") { return @tr("Rotates the interface for a sideways screen or tate cabinet."); }
         if (id == "verticalGamesOnly") { return @tr("Shows only vertical arcade games while the screen is rotated."); }
         if (id == "crtEnabled") { return @tr("Outputs 15 kHz analog video. Restarts the frontend."); }
@@ -549,7 +546,7 @@ export global SettingsLabels {
         if (id == "raLogOut") { return @tr("Removes your RetroAchievements login from this MiSTer."); }
         if (id == "raLaunchers") { return @tr("Uses RetroAchievements launchers where a system has one."); }
         if (id == "raInstall") { return @tr("Install RetroAchievements with Update All."); }
-        if (id == "raConflict") { return @tr("Their own default launcher wins. Change it from Systems."); }
+        if (id == "raConflict") { return @tr("These have their own launcher set. Change it in Systems."); }
         if (id == "raHardcore") { return @tr("Earns hardcore unlocks. Turns off save states and cheats."); }
         if (id == "raProgressPopups") { return @tr("Shows progress toward an achievement while you play."); }
         if (id == "raChallengePopups") { return @tr("Shows when a timed or conditional challenge starts."); }
@@ -557,10 +554,10 @@ export global SettingsLabels {
         if (id == "raPopupPosition") { return @tr("Sets where achievement popups appear on screen."); }
         if (id == "raListHotkey") { return @tr("Shows a game's achievements when you hold Y and press Menu."); }
         if (id == "onlineLinkAccount") { return @tr("Connects this device to your Zaparoo Online account with a code."); }
-        if (id == "onlineUnlinkAccount") { return @tr("Removes this device's Zaparoo Online account credentials."); }
+        if (id == "onlineUnlinkAccount") { return @tr("Unlinks this device from your Zaparoo Online account."); }
         if (id == "onlineAllFeatures") { return @tr("Turns every online feature on or off at once."); }
         if (id == "playtimeSync") { return @tr("Uploads verified playtime to your account. Estimates stay local."); }
-        if (id == "onlineRemoteControl") { return @tr("Lets your Online account send approved commands here."); }
+        if (id == "onlineRemoteControl") { return @tr("Lets you control this device from Zaparoo Online."); }
         if (id == "onlineLibrarySync") { return @tr("Syncs your games and collections with your Online account."); }
         if (id == "onlineCloudBackup") { return @tr("Backs up this device to the cloud on a schedule."); }
         if (id == "onlineBackupSchedule") { return @tr("Sets how often automatic cloud backup runs."); }
@@ -620,7 +617,7 @@ export global SettingsLabels {
         if (id == "tokenReader") { return @tr("The reader that read it."); }
         if (id == "tokenResolves") { return @tr("What scanning this token does."); }
         if (id == "tokenMapping") { return @tr("A mapping that changes what this token does."); }
-        if (id == "launchToken") { return @tr("Does what scanning this token does."); }
+        if (id == "launchToken") { return @tr("Starts it, as if you scanned the token."); }
         if (id == "writeToken") { return @tr("Puts a game on this token."); }
         if (id == "mapToken") { return @tr("Scanning this token starts a game, without writing to it."); }
         if (id == "removeMapping") { return @tr("This token stops starting the game it is mapped to."); }
@@ -842,9 +839,8 @@ export global SettingsLabels {
             if (value == "unlinked") { return @tr("Not linked"); }
             if (value == "connecting") { return @tr("Connecting…"); }
             if (value == "waiting") { return @tr("Waiting for commands…"); }
-            if (value == "not_remote_device") { return @tr("Not the remote device"); }
             if (value == "unavailable") { return @tr("Not available"); }
-            if (value == "credential_rejected") { return @tr("Link rejected"); }
+            if (value == "credential_rejected") { return @tr("Link no longer works"); }
             if (value == "error") { return @tr("Server unreachable"); }
             return @tr("Unknown");
         }
@@ -866,9 +862,9 @@ export global SettingsLabels {
             return SettingsLabels.seconds(value);
         }
         if (id == "addReaderIdSource") {
-            if (value == "uuid") { return @tr("UUID"); }
-            if (value == "label") { return @tr("Label"); }
-            return @tr("UUID and label");
+            if (value == "uuid") { return @tr("Disc ID"); }
+            if (value == "label") { return @tr("Disc name"); }
+            return @tr("Disc ID and name");
         }
         if (id == "readerWrite") {
             if (value == "yes") { return @tr("Yes"); }
@@ -1011,8 +1007,8 @@ export global SettingsLabels {
             if (row.value == "unreadable") { return @tr("Can't open {}. Is the SD card in?", row.value-name); }
             if (row.value == "scanning") { return @tr("Finding games"); }
             if (row.value == "unknown") { return @tr("Checking this device"); }
-            if (row.value == "denied") { return self.action-status(ActionStatus.folder-denied, ""); }
-            if (row.value == "failed") { return self.action-status(ActionStatus.folder-failed, ""); }
+            if (row.value == "denied") { return self.action-status(ActionStatus.folder-denied, 0, ""); }
+            if (row.value == "failed") { return self.action-status(ActionStatus.folder-failed, 0, ""); }
             if (row.value == "one") { return @tr("{0} · {1} game" | "{0} · {1} games" % row.number, row.value-name, row.status-count); }
             if (row.value == "many") { return @tr("{0} folders · {1} game" | "{0} folders · {1} games" % row.number, row.item, row.status-count); }
             return @tr("Choose where your games are");
@@ -1370,7 +1366,7 @@ export component SettingsRowView inherits Rectangle {
     }
     status-measure := Text {
         visible: false;
-        text: SettingsLabels.action-status(root.entry.status-key, root.entry.status-count);
+        text: SettingsLabels.action-status(root.entry.status-key, root.entry.number, root.entry.status-count);
         font-size: Sizing.font-caption;
     }
     setup-measure := Text {
@@ -1481,7 +1477,7 @@ export component SettingsRowView inherits Rectangle {
         y: label.y + label.height + root.status-gap;
         width: Math.min(self.preferred-width, parent.width - 2 * root.pad);
         overflow: elide;
-        text: SettingsLabels.action-status(root.entry.status-key, root.entry.status-count);
+        text: SettingsLabels.action-status(root.entry.status-key, root.entry.number, root.entry.status-count);
         color: root.focused ? root.content-color : Theme.text-label;
         font-size: Sizing.font-caption;
         font-weight: root.content-weight;
