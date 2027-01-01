@@ -8,6 +8,7 @@ pub mod config;
 pub mod controller_report;
 pub mod device;
 pub mod display_class;
+pub mod display_record;
 pub mod endpoints;
 pub mod files_types;
 pub mod hub_layout;

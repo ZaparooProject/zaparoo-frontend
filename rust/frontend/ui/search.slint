@@ -133,8 +133,8 @@ component PaneRowBody inherits Rectangle {
         overflow: elide;
     }
     detail := Text {
-        x: parent.width - self.width - Sizing.surface-pad;
-        width: Math.min(self.preferred-width, parent.width * 0.45);
+        x: Sizing.snap(parent.width - self.width - Sizing.surface-pad);
+        width: Math.min(self.preferred-width, Sizing.even(parent.width * 0.45));
         height: parent.height;
         text: root.entry.detail;
         color: root.ink-muted;
@@ -275,7 +275,7 @@ export component SearchScreen inherits Rectangle {
     // Recent searches while there is nothing to search on, live matches
     // once there is. A card of rows the selection fill travels over.
     if root.pane-shown: pane := Rectangle {
-        x: keyboard.x + keyboard.width + root.pane-gap;
+        x: Sizing.snap(keyboard.x + keyboard.width + root.pane-gap);
         y: root.fields-y;
         width: root.pane-w;
         height: root.row-h + root.gap + root.keys-h;
@@ -329,7 +329,7 @@ export component SearchScreen inherits Rectangle {
         }
 
         Rectangle {
-            x: pane.pad / 2;
+            x: Sizing.snap(pane.pad / 2);
             y: pane.rows-y;
             width: parent.width - pane.pad;
             height: pane.body-h;

@@ -8,10 +8,11 @@
 # smears the 6x8 bitmap face, so every CRT label has to start on the pixel
 # grid, at one of the face's two sizes (docs/style.md, "Integer-pixel
 # drawing"). Renders each CRT fixture with the snapshot tool's text probe on:
-# at NTSC and PAL height, at NTSC with the help bar hidden, in Korean and
-# Arabic (their fallback glyphs have fractional widths, which push the bitmap
-# labels beside them off the grid), and 336 px wide (where centered cards come
-# out an odd width). Fallback text itself is antialiased and is not judged.
+# at NTSC and PAL height, in 4:3 and 16:9, at 480i, at NTSC with the help bar
+# hidden, in Korean and Arabic (their fallback glyphs have fractional widths,
+# which push the bitmap labels beside them off the grid), and 336 px wide
+# (where centered cards come out an odd width). Fallback text itself is
+# antialiased and is not judged.
 #
 # The report names the label and what is wrong with it. Build with
 # SLINT_EMIT_DEBUG_INFO=1 to have it name the .slint elements as well.
@@ -55,7 +56,8 @@ jobs="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"
 failed=0
 report="$(
     for pass in "352 240 on en" "352 288 on en" "352 240 off en" \
-        "352 240 on ko" "352 240 on ar" "336 240 on en"; do
+        "352 240 on ko" "352 240 on ar" "336 240 on en" \
+        "468 240 on en" "468 288 on en" "720 480 on en"; do
         for screen in "${crt_screens[@]}"; do
             echo "$pass $screen"
         done

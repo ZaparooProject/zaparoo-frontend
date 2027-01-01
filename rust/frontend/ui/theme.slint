@@ -276,12 +276,13 @@ export global Sizing {
     out property <length> surface-pad: Sizing.pct-min(2);
     // Font size from a percentage of the vertical axis: minimum 8 px for
     // 240p legibility; the CRT path quantizes to 8 or 16 so the 6x8
-    // bitmap font only renders at integer multiples.
+    // bitmap font only renders at integer multiples. 480i gets 16 alone:
+    // its lines are half as high (`Inputs::font_size` is the same rule).
     public pure function font-size(p: float) -> length {
         return self.quantize(Math.max(8, self.pct-h(p) / 1px)) * 1px;
     }
     pure function quantize(size: int) -> int {
-        return self.bitmap-fonts ? (size < 12 ? 8 : 16) : size;
+        return self.bitmap-fonts ? (size < 12 && !(self.crt && !self.tier-240) ? 8 : 16) : size;
     }
     // Whole pixels wherever the 6x8 bitmap face is in use (CRT, and a
     // low-resolution MiSTer HDMI mode). The software renderer places glyphs

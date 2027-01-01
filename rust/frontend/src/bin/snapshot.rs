@@ -1547,10 +1547,15 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             } else {
                 DialogKind::QuitConfirm
             });
-            overlays.set_dialog_buttons(slint::ModelRc::new(slint::VecModel::from(vec![
-                DialogButton::No,
-                DialogButton::Yes,
-            ])));
+            let mut buttons = vec![DialogButton::No, DialogButton::Yes];
+            if screen.ends_with("hd-crt-dialog") {
+                overlays.set_dialog_kind(DialogKind::HdCrtWarning);
+            } else if screen.ends_with("keep-picture-dialog") {
+                overlays.set_dialog_kind(DialogKind::KeepPicture);
+                overlays.set_dialog_arg("12".into());
+                buttons = vec![DialogButton::Revert, DialogButton::Keep];
+            }
+            overlays.set_dialog_buttons(slint::ModelRc::new(slint::VecModel::from(buttons)));
             overlays.set_dialog_focus(0);
         }
         overlays.set_dialog_open(true);
@@ -2368,6 +2373,8 @@ fn off_grid_text(app: &App) -> Vec<String> {
     use i_slint_core::textlayout::DEFAULT_FONT_SIZE;
     use i_slint_core::window::WindowInner;
 
+    let sizing = app.global::<Sizing>();
+    let interlaced = sizing.get_crt() && !sizing.get_tier_240();
     let root = ItemRc::new_root(WindowInner::from_pub(app.window()).component());
     let mut found = Vec::new();
     root.visit_descendants(|item| {
@@ -2386,9 +2393,12 @@ fn off_grid_text(app: &App) -> Vec<String> {
         if let Some((text, align, font)) = text {
             if !text.trim().is_empty() && item.is_visible() && all_bitmap_face(&text) {
                 let size = font.pixel_size.unwrap_or(DEFAULT_FONT_SIZE).get();
-                if ![32, 64].contains(&((size * 4.0).round() as i32)) {
+                let quarters = (size * 4.0).round() as i32;
+                // 480i's lines are half as high, so 8 px is too small there.
+                if quarters != 64 && (interlaced || quarters != 32) {
                     found.push(format!(
-                        "{text:?} is set at {size} px, not 8 or 16{}",
+                        "{text:?} is set at {size} px, not {}{}",
+                        if interlaced { "16" } else { "8 or 16" },
                         element_path(item)
                     ));
                 }
@@ -4793,6 +4803,8 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     let controls = screen.contains("settings-page-controls");
     let controllers_page = screen.contains("settings-page-controllers");
     let saver_page = screen.contains("settings-page-screensaver");
+    // "settings-page-display" is a MiSTer's: the display rows only it has.
+    let display_page = screen.contains("settings-page-display");
     let none_connected = screen.contains("controllers-none");
     let nothing_found = screen.contains("controllers-empty");
     let paired_page = screen.contains("settings-page-paired");
@@ -4925,6 +4937,8 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         SettingsPage::Browsing
     } else if saver_page {
         SettingsPage::Screensaver
+    } else if display_page {
+        SettingsPage::Display
     } else if readers_page {
         SettingsPage::Readers
     } else if types_page {
@@ -4959,8 +4973,10 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         SettingsPage::Root
     };
     let registry = rules::Inputs {
-        is_mister: crt,
+        is_mister: crt || display_page,
         crt_enabled: crt,
+        crt_aspect: true,
+        hd_crt_offered: true,
         debug_build: false,
         log_upload: system_page,
         can_pick_folder: device_page,

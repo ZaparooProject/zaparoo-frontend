@@ -587,6 +587,8 @@ export global DialogLabels {
         if (kind == DialogKind.quit-confirm) { return @tr("Quit Zaparoo Frontend?"); }
         if (kind == DialogKind.quit-blocked) { return @tr("Game still running"); }
         if (kind == DialogKind.restart-setting) { return @tr("Quit and restart Zaparoo Frontend?"); }
+        if (kind == DialogKind.keep-picture) { return @tr("Keep this picture?"); }
+        if (kind == DialogKind.hd-crt-warning) { return @tr("Turn on 540p output?"); }
         if (kind == DialogKind.notice) { return @tr("Welcome to Zaparoo Frontend"); }
         if (kind == DialogKind.core-version) { return @tr("Update Zaparoo Core"); }
         if (kind == DialogKind.first-run) { return @tr("First-time setup"); }
@@ -623,6 +625,9 @@ export global DialogLabels {
             return @tr("Any running game will close. Unsaved progress may be lost.");
         }
         if (kind == DialogKind.restart-setting) { return @tr("This setting needs a frontend restart to take effect."); }
+        // `arg` is the seconds left.
+        if (kind == DialogKind.keep-picture) { return @tr("Your old settings come back in {n} second." | "Your old settings come back in {n} seconds." % Math.round(arg.to-float())); }
+        if (kind == DialogKind.hd-crt-warning) { return @tr("Only for HD CRT TVs. Other TVs and monitors may lose the picture, and older ones can be damaged. Restarts the frontend."); }
         if (kind == DialogKind.setup-folder) { return @tr("Choose your games folder, with a folder inside for each system, such as gb, psx and snes. Android opens its own folder picker, so you may need to touch the screen."); }
         if (kind == DialogKind.setup-playtime) { return @tr("Zaparoo can record how long you play each game. Android calls this Usage Access. Zaparoo uses it to see when a game you started is on screen. On the next screen, choose Zaparoo and turn it on."); }
         if (kind == DialogKind.setup-manage-folder) { return @tr("Removing this folder hides its games. Choosing it again brings back their favorites and history."); }
@@ -692,6 +697,8 @@ export global DialogLabels {
         if (key == DialogButton.open-settings) { return @tr("Open settings"); }
         if (key == DialogButton.not-now) { return @tr("Not now"); }
         if (key == DialogButton.open-page) { return @tr("Get it"); }
+        if (key == DialogButton.revert) { return @tr("Revert"); }
+        if (key == DialogButton.keep) { return @tr("Keep"); }
         return "";
     }
 

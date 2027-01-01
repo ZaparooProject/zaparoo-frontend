@@ -74,7 +74,10 @@ export global SettingsLabels {
             if (value == "") { return @tr("Recommended"); }
             if (self.resolution-height(value).to-float() >= 1080) { return @tr("No animations"); }
         }
-        if (id == "crtVideoStandard") { return value == "pal" ? @tr("50 Hz") : @tr("60 Hz"); }
+        if (id == "crtVideoStandard") {
+            if (value == "480i") { return @tr("60 Hz, interlaced"); }
+            return value == "pal" ? @tr("50 Hz") : @tr("60 Hz");
+        }
         if (id == "screensaverTimeout" && value == "1") { return @tr("Testing"); }
         return "";
     }
@@ -300,6 +303,8 @@ export global SettingsLabels {
         if (id == "verticalGamesOnly") { return @tr("Vertical games only"); }
         if (id == "crtEnabled") { return @tr("CRT mode"); }
         if (id == "crtVideoStandard") { return @tr("Video standard"); }
+        if (id == "crtAspect") { return @tr("Aspect ratio"); }
+        if (id == "hdCrt") { return @tr("HD CRT (540p)"); }
         if (id == "crtCalibration") { return @tr("Screen position"); }
         // Language.
         if (id == "language") { return @tr("Language"); }
@@ -518,7 +523,9 @@ export global SettingsLabels {
         if (id == "orientation") { return @tr("Rotates the interface for a sideways screen or tate cabinet."); }
         if (id == "verticalGamesOnly") { return @tr("Shows only vertical arcade games while the screen is rotated."); }
         if (id == "crtEnabled") { return @tr("Outputs 15 kHz analog video. Restarts the frontend."); }
-        if (id == "crtVideoStandard") { return @tr("Matches analog output to NTSC or PAL. Restarts the frontend."); }
+        if (id == "crtVideoStandard") { return @tr("Sets NTSC, PAL or 480i analog output. Restarts the frontend."); }
+        if (id == "crtAspect") { return @tr("Matches the shape of your CRT. Restarts the frontend."); }
+        if (id == "hdCrt") { return @tr("Outputs 540p (experimental). Restarts the frontend."); }
         if (id == "crtCalibration") { return @tr("Opens a test pattern to set analog picture position and width."); }
         if (id == "language") { return @tr("Sets the language of interface text. Restarts the frontend."); }
         if (id == "region") { return @tr("Selects regional system and game names, such as Mega Drive."); }
@@ -906,6 +913,10 @@ export global SettingsLabels {
         }
         if (id == "gameRegion") { return SettingsLabels.game-region(value); }
         if (id == "gameLang") { return SettingsLabels.game-language(value); }
+        if (id == "crtAspect") {
+            if (value == "16:9") { return @tr("16:9"); }
+            return @tr("4:3");
+        }
         return value;
     }
 

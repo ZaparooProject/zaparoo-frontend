@@ -93,15 +93,20 @@ fn dialog_target(ov: &Overlays<'_>) -> Option<Target> {
     let button = ov
         .get_dialog_buttons()
         .row_data(usize::try_from(index).ok()?)?;
+    let kind = ov.get_dialog_kind();
+    // The countdown is the same question from one second to the next.
+    let arg = if kind == crate::DialogKind::KeepPicture {
+        slint::SharedString::default()
+    } else {
+        ov.get_dialog_arg()
+    };
     Some(target(
         PressOwner::Dialog,
         index,
         format!(
-            "{:?}:{:?}:{}:{}:{button:?}",
-            ov.get_dialog_kind(),
+            "{kind:?}:{:?}:{}:{arg}:{button:?}",
             ov.get_dialog_error(),
             ov.get_dialog_detail(),
-            ov.get_dialog_arg()
         ),
     ))
 }
@@ -470,6 +475,11 @@ pub fn cancel(app: &App) {
         view.set_release_pulse(view.get_release_pulse().wrapping_add(1));
     }
     feedback.set_owner(PressOwner::None);
+}
+
+/// Whether a dialog button is down, its answer on the way.
+pub fn pressing_dialog(app: &App) -> bool {
+    app.global::<PressFeedback>().get_owner() == PressOwner::Dialog
 }
 
 /// Keep the accepting control pressed while asynchronous work runs. Launches

@@ -237,11 +237,13 @@ pub fn set_focus_zoom_disabled(disabled: bool) {
 fn apply_derived(app: &App, d: &Derived) {
     // The focus zoom follows the tier, so it is pushed with it: everything
     // that reserves room for the growth, and the larger art prepared for a
-    // grown tile, reads this one value.
+    // grown tile, reads this one value. No CRT scene has one: at 480i the
+    // growth is a fraction of a pixel per step, which smears the bitmap face.
+    let crt = app.global::<SizingGlobal>().get_crt();
     app.global::<Motion>()
         .set_focus_zoom(rules::focus_zoom_percent(
             d.tier,
-            FOCUS_ZOOM_DISABLED.load(std::sync::atomic::Ordering::SeqCst),
+            crt || FOCUS_ZOOM_DISABLED.load(std::sync::atomic::Ordering::SeqCst),
         ));
     let s = app.global::<SizingGlobal>();
     s.set_tier_240(d.tier == rules::Tier::T240);

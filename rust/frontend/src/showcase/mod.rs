@@ -454,7 +454,10 @@ fn style_of(app: &App, view: View, turn: Turn) -> (Style, f32) {
         }
     }
     let pixel = sizing.get_crt() || sizing.get_bitmap_fonts();
-    let (title, meta) = if pixel {
+    let (title, meta) = if sizing.get_crt() && !sizing.get_tier_240() {
+        // 480i's lines are half as high: the small strike is too fine there.
+        (16, 16)
+    } else if pixel {
         (16, 8)
     } else {
         let short = sw.min(sh) * k;

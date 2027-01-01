@@ -258,7 +258,9 @@ use crate::{DialogButton, DialogKind, ErrorKind};
 pub enum PendingRestart {
     Resolution(String),
     CrtStandard(String),
+    CrtAspect(String),
     CrtEnabled(bool),
+    HdCrt(bool),
 }
 
 /// What the shared list panel is currently picking.
@@ -698,6 +700,7 @@ pub fn maybe_open_startup_notices(ctx: &Ctx, app: &App) {
         || !app.global::<crate::Shell>().get_boot_complete()
         || app.global::<crate::Shell>().get_boot_curtain()
         || crate::start_screen::is_active(app)
+        || crate::display_revert::asking()
     {
         return;
     }
@@ -897,7 +900,16 @@ fn dialog_accept(ctx: &Ctx, app: &App, kind: DialogKind, focus: usize) {
                 start_index(ctx, app, None);
             }
         }
-        DialogKind::RestartSetting => {
+        DialogKind::KeepPicture => {
+            let keep = app
+                .global::<crate::Overlays>()
+                .get_dialog_buttons()
+                .row_data(focus)
+                .is_some_and(|id| id == DialogButton::Keep);
+            crate::display_revert::answered(ctx, app, keep);
+            maybe_open_startup_notices(ctx, app);
+        }
+        DialogKind::RestartSetting | DialogKind::HdCrtWarning => {
             if confirmed {
                 confirm_pending_restart(ctx, app);
             } else {
@@ -1010,7 +1022,8 @@ fn dialog_cancel(ctx: &Ctx, app: &App, kind: DialogKind) {
             close_dialog(app);
             maybe_open_startup_notices(ctx, app);
         }
-        DialogKind::RestartSetting => {
+        DialogKind::KeepPicture => crate::display_revert::answered(ctx, app, false),
+        DialogKind::RestartSetting | DialogKind::HdCrtWarning => {
             lock(&ctx.shared).pending_restart = None;
             close_dialog(app);
         }
@@ -1676,13 +1689,15 @@ fn dispatch_action(ctx: &Ctx, app: &App, action: &str) {
 
 /// Close whatever is over the screen, one Back at a time, as a press
 /// would: the kiosk lock just closed what they lead to. Core's own
-/// questions stay for their answer, and the screensaver stays up.
+/// questions stay for their answer, as does the one about a new picture,
+/// where Back changes the display again. The screensaver stays up.
 pub(crate) fn dismiss_overlays(ctx: &Ctx, app: &App) {
     // Bounded: a surface that ignores Back must not spin the loop.
     for _ in 0..16 {
         if !crate::input::back_owned(app)
             || crate::core_ui::owns_input(app)
             || crate::core_ui::asking(app)
+            || crate::display_revert::asking()
         {
             return;
         }
@@ -1959,33 +1974,15 @@ pub(crate) fn confirm_ra_log_out(app: &App) {
 }
 
 pub(crate) fn stage_restart(ctx: &Ctx, app: &App, pending: PendingRestart) {
+    // 540p can harm a screen that was not made for it, so turning it on
+    // warns instead of only announcing the restart.
+    let kind = if pending == PendingRestart::HdCrt(true) {
+        DialogKind::HdCrtWarning
+    } else {
+        DialogKind::RestartSetting
+    };
     lock(&ctx.shared).pending_restart = Some(pending);
-    open_dialog(
-        app,
-        DialogKind::RestartSetting,
-        "",
-        "",
-        &[DialogButton::No, DialogButton::Yes],
-        0,
-    );
-}
-
-#[cfg(feature = "mister")]
-fn write_crt_state_file(enabled: bool, standard: &str) -> Result<(), String> {
-    const PATH: &str = "/media/fat/config/zaparoo_launcher_crt.bin";
-    let mode = zaparoo_core::config::crt_mode_id(standard);
-    std::fs::write(PATH, [u8::from(enabled), mode])
-        .map_err(|e| format!("could not write {PATH}: {e}"))
-}
-
-#[cfg(not(feature = "mister"))]
-#[allow(
-    clippy::unnecessary_wraps,
-    reason = "desktop stub preserves the fallible MiSTer call-site contract"
-)]
-fn write_crt_state_file(enabled: bool, standard: &str) -> Result<(), String> {
-    let _ = (enabled, standard);
-    Ok(())
+    open_dialog(app, kind, "", "", &[DialogButton::No, DialogButton::Yes], 0);
 }
 
 fn confirm_pending_restart(ctx: &Ctx, app: &App) {
@@ -1994,41 +1991,27 @@ fn confirm_pending_restart(ctx: &Ctx, app: &App) {
         return;
     };
     close_dialog(app);
+    let mut next = crate::display_revert::current(ctx);
     match pending {
-        PendingRestart::Resolution(value) => {
-            lock(&ctx.shared).persist.settings.resolution = value;
-            crate::settings::save(ctx, app);
-            crate::request_restart();
-        }
+        PendingRestart::Resolution(value) => next.resolution = Some(value),
         PendingRestart::CrtStandard(value) => {
-            let standard = zaparoo_core::config::normalize_crt_video_standard(&value).to_string();
-            lock(&ctx.shared)
-                .persist
-                .settings
-                .crt_video_standard
-                .clone_from(&standard);
-            crate::settings::save(ctx, app);
-            if let Err(e) = write_crt_state_file(true, &standard) {
-                tracing::warn!("{e}");
-                report_action_error(ctx, app, "setting", "");
-                return;
-            }
-            crate::request_main_reload();
+            next.crt_standard = zaparoo_core::config::normalize_crt_video_standard(&value);
         }
+        PendingRestart::CrtAspect(value) => {
+            next.crt_aspect = zaparoo_core::config::normalize_crt_aspect(&value);
+        }
+        // One output carries one signal, so either CRT mode turns the other
+        // off.
         PendingRestart::CrtEnabled(enabled) => {
-            let standard = lock(&ctx.shared)
-                .persist
-                .settings
-                .crt_video_standard
-                .clone();
-            if let Err(e) = write_crt_state_file(enabled, &standard) {
-                tracing::warn!("{e}");
-                report_action_error(ctx, app, "setting", "");
-                return;
-            }
-            crate::request_main_reload();
+            next.crt_enabled = enabled;
+            next.hd_crt = false;
+        }
+        PendingRestart::HdCrt(enabled) => {
+            next.hd_crt = enabled;
+            next.crt_enabled &= !enabled;
         }
     }
+    crate::display_revert::change(ctx, app, &next);
 }
 
 pub(crate) fn open_crt_calibration(ctx: &Ctx, app: &App) {

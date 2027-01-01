@@ -117,6 +117,7 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
     };
     let rotated = crate::games::rotated(&lock(&ctx.shared));
     let (setup_folders, setup_apps, setup_missing) = crate::device_setup::list_sizes(ctx);
+    let display = crate::display_revert::host();
     let mut inputs = rules::Inputs {
         background_active,
         background_custom,
@@ -150,6 +151,9 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
         online_backup_last_attempt: online_backup.online_backup_last_attempt,
         is_mister: ctx.is_mister,
         crt_enabled: ctx.crt_enabled,
+        crt_aspect: display.crt_aspect,
+        hd_crt_offered: display.hd_crt,
+        hd_crt: display.hd_crt_on,
         rotated,
         debug_build: cfg!(debug_assertions),
         log_upload: ctx.log_uploader.is_some(),
@@ -159,6 +163,7 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
     {
         let shared = lock(&ctx.shared);
         inputs.large_hub_tiles = shared.hub.large_tiles;
+        inputs.crt_480i = shared.persist.settings.crt_video_standard == "480i";
         shared.controllers.fill_inputs(&mut inputs);
         crate::core_settings::fill_inputs(&shared, &mut inputs);
     }
@@ -174,6 +179,7 @@ fn current_value(ctx: &Ctx, id: &str) -> String {
         "resolution" => s.resolution.clone(),
         "interfaceProfile" => s.interface_profile.clone(),
         "crtVideoStandard" => s.crt_video_standard.clone(),
+        "crtAspect" => s.crt_aspect.clone(),
         "screensaverTimeout" => s.screensaver_timeout.clone(),
         "screensaverStyle" => Style::parse(&s.screensaver_style).token().to_string(),
         "screensaverBouncing" => Bouncing::parse(&s.screensaver_bouncing).token().to_string(),
@@ -298,6 +304,7 @@ fn checked(ctx: &Ctx, id: &str) -> bool {
         "swapConfirmCancel" => s.swap_confirm_cancel,
         "swapOptionsView" => s.swap_options_view,
         "crtEnabled" => ctx.crt_enabled,
+        "hdCrt" => crate::display_revert::host().hd_crt_on,
         "playtimeSync" => shared.online.features.play_history,
         "onlineRemoteControl" => shared.online.features.remote_control,
         "onlineLibrarySync" => shared.online.features.library,
@@ -1493,6 +1500,11 @@ fn toggle(ctx: &Ctx, app: &App, id: &str) {
         crate::router::stage_restart(ctx, app, PendingRestart::CrtEnabled(!ctx.crt_enabled));
         return;
     }
+    if id == "hdCrt" {
+        let on = crate::display_revert::host().hd_crt_on;
+        crate::router::stage_restart(ctx, app, PendingRestart::HdCrt(!on));
+        return;
+    }
     // Core owns every Online consent setting; nothing is saved locally.
     if let Some(feature) = crate::online::Feature::from_id(id) {
         crate::online::toggle_feature(ctx, app, feature);
@@ -1678,6 +1690,12 @@ pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
     if id == "crtVideoStandard" {
         if value != lock(&ctx.shared).persist.settings.crt_video_standard {
             crate::router::stage_restart(ctx, app, PendingRestart::CrtStandard(value.to_string()));
+        }
+        return;
+    }
+    if id == "crtAspect" {
+        if value != lock(&ctx.shared).persist.settings.crt_aspect {
+            crate::router::stage_restart(ctx, app, PendingRestart::CrtAspect(value.to_string()));
         }
         return;
     }
@@ -1908,28 +1926,49 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
         region: &s.region,
         mister_names: s.mister_names,
         crt_video_standard: &s.crt_video_standard,
+        crt_aspect: &s.crt_aspect,
         crt_h_offset: s.crt_h_offset,
         crt_v_offset: s.crt_v_offset,
         crt_h_size: s.crt_h_size,
     }
 }
 
+/// Mirror the durable settings into `frontend.toml` before there is an app
+/// to report a failure on. Whether the file took them.
+#[cfg(feature = "mister")]
+pub fn mirror_to_config(settings: &persist::SettingsState) -> bool {
+    let path = zaparoo_core::platform_paths::config_file_path();
+    zaparoo_core::config::save_settings_mirror(&path, mirror_of(settings))
+        .inspect_err(|e| tracing::warn!("could not mirror settings to config: {e}"))
+        .is_ok()
+}
+
 /// Persist the state file and mirror the durable half into
 /// `frontend.toml`.
 pub fn save(ctx: &Ctx, app: &App) {
+    // A config file with a fault in it has had its own warning.
+    if !try_save(ctx) && crate::router::config_writable(ctx) {
+        crate::router::report_action_error(ctx, app, "setting", "");
+    }
+}
+
+/// `save`, leaving it to the caller to say that the config file did not take
+/// the settings.
+pub fn try_save(ctx: &Ctx) -> bool {
     let snapshot = {
         let shared = lock(&ctx.shared);
         shared.persist.clone()
     };
     persist::save(&snapshot);
     if !crate::router::config_writable(ctx) {
-        return;
+        return false;
     }
     let mirror = mirror_of(&snapshot.settings);
     if let Err(e) = zaparoo_core::config::save_settings_mirror(&ctx.config_path, mirror) {
         tracing::warn!("could not mirror settings to config: {e}");
-        crate::router::report_action_error(ctx, app, "setting", "");
+        return false;
     }
+    true
 }
 
 /// Mirror semantic rows, then fit both route endpoints to the CRT's own geometry.

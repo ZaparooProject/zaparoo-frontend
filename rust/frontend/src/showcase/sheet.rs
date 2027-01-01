@@ -188,8 +188,8 @@ impl Sheet {
 
     /// A name, wrapped in the middle of a clear box, under its icon if it
     /// has one. `listed` is a name among others, which the bitmap face
-    /// shows at its smaller size: of its two, a short name would outsize
-    /// the one selected.
+    /// shows at the details line's size: a short name at the larger one would
+    /// outsize the one selected.
     pub fn plate(
         &mut self,
         t: &Type,
@@ -210,9 +210,9 @@ impl Sheet {
         let left = if icon.is_empty() { h } else { h * 3 / 5 };
         let bitmap = t.crt || t.bitmap;
         let size = if bitmap && listed {
-            8
+            t.meta
         } else if bitmap {
-            bitmap_plate_size(name, w, left)
+            bitmap_plate_size(name, w, left).max(t.meta)
         } else {
             plate_size(name, w, left)
         };

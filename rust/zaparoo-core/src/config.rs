@@ -258,6 +258,7 @@ pub struct SettingsConfig {
     pub region: Option<String>,
     pub mister_names: Option<bool>,
     pub crt_video_standard: Option<String>,
+    pub crt_aspect: Option<String>,
     pub crt_h_offset: Option<i32>,
     pub crt_v_offset: Option<i32>,
     pub crt_h_size: Option<i32>,
@@ -319,6 +320,7 @@ pub struct SettingsMirror<'a> {
     pub region: &'a str,
     pub mister_names: bool,
     pub crt_video_standard: &'a str,
+    pub crt_aspect: &'a str,
     pub crt_h_offset: i32,
     pub crt_v_offset: i32,
     pub crt_h_size: i32,
@@ -540,6 +542,7 @@ struct RawSettings {
     region: Option<String>,
     mister_names: Option<bool>,
     crt_video_standard: Option<String>,
+    crt_aspect: Option<String>,
     crt_h_offset: Option<i32>,
     crt_v_offset: Option<i32>,
     crt_h_size: Option<i32>,
@@ -749,6 +752,7 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         region: trim_opt(raw.region),
         mister_names: raw.mister_names,
         crt_video_standard: trim_opt(raw.crt_video_standard),
+        crt_aspect: trim_opt(raw.crt_aspect),
         crt_h_offset: raw.crt_h_offset,
         crt_v_offset: raw.crt_v_offset,
         crt_h_size: raw.crt_h_size,
@@ -970,6 +974,28 @@ fn set_detailed_list_settings(settings: &mut toml_edit::Table, mirror: &Settings
     );
 }
 
+/// The analog output: its standard, shape and calibration.
+fn set_crt_settings(settings: &mut toml_edit::Table, mirror: &SettingsMirror<'_>) {
+    set_str(
+        settings,
+        "crt_video_standard",
+        normalize_crt_video_standard(mirror.crt_video_standard),
+    );
+    set_str(
+        settings,
+        "crt_aspect",
+        normalize_crt_aspect(mirror.crt_aspect),
+    );
+    let (crt_h, crt_v) = clamp_crt_offsets(mirror.crt_h_offset, mirror.crt_v_offset);
+    set_int(settings, "crt_h_offset", i64::from(crt_h));
+    set_int(settings, "crt_v_offset", i64::from(crt_v));
+    set_int(
+        settings,
+        "crt_h_size",
+        i64::from(clamp_crt_h_size(mirror.crt_h_size)),
+    );
+}
+
 pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(), String> {
     let mut file = read_config_document(path)?;
     let doc = &mut file.doc;
@@ -1059,19 +1085,7 @@ pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(
     set_bool(settings, "swap_options_view", mirror.swap_options_view);
     set_str(settings, "region", mirror.region.trim());
     set_bool(settings, "mister_names", mirror.mister_names);
-    set_str(
-        settings,
-        "crt_video_standard",
-        normalize_crt_video_standard(mirror.crt_video_standard),
-    );
-    let (crt_h, crt_v) = clamp_crt_offsets(mirror.crt_h_offset, mirror.crt_v_offset);
-    set_int(settings, "crt_h_offset", i64::from(crt_h));
-    set_int(settings, "crt_v_offset", i64::from(crt_v));
-    set_int(
-        settings,
-        "crt_h_size",
-        i64::from(clamp_crt_h_size(mirror.crt_h_size)),
-    );
+    set_crt_settings(settings, &mirror);
 
     let logging = section_mut(doc, "logging", path)?;
     set_bool(logging, "debug", mirror.debug_logging);
@@ -1194,11 +1208,8 @@ pub const CRT_V_OFFSET_MAX: i32 = 2;
 pub const CRT_H_SIZE_MIN: i32 = -8;
 pub const CRT_H_SIZE_MAX: i32 = 2;
 
-/// Canonical native CRT video standard names. `"480i"` is accepted so
-/// it can be hand-set in `frontend.toml` for hardware smoke tests, but
-/// the settings UI only offers `"ntsc"` and `"pal"` until the 480i
-/// flicker-discipline UI pass lands. Anything unrecognised falls back
-/// to `"ntsc"`.
+/// Canonical native CRT video standard names. Anything unrecognised falls
+/// back to `"ntsc"`.
 pub fn normalize_crt_video_standard(value: &str) -> &'static str {
     let trimmed = value.trim();
     if trimmed.eq_ignore_ascii_case("pal") {
@@ -1210,15 +1221,34 @@ pub fn normalize_crt_video_standard(value: &str) -> &'static str {
     }
 }
 
+/// The CRT screen shapes on offer. Anything unrecognised is 4:3.
+pub fn normalize_crt_aspect(value: &str) -> &'static str {
+    if value.trim() == "16:9" {
+        "16:9"
+    } else {
+        "4:3"
+    }
+}
+
+/// Whether a standard and screen shape use the wide raster. 480i would need
+/// 960 pixels a line, more than a frame slot holds, so it stays 4:3.
+#[must_use]
+pub fn crt_wide(standard: &str, aspect: &str) -> bool {
+    normalize_crt_aspect(aspect) == "16:9" && normalize_crt_video_standard(standard) != "480i"
+}
+
 /// Framebuffer geometry for a native CRT video standard. The Menu fork
 /// core derives its mode from these exact shapes (352x240 -> mode 0,
-/// 720x480 -> mode 1, 352x288 -> mode 2), as does the C++ writer's fb0
-/// validation.
-pub fn crt_video_dimensions(standard: &str) -> (u32, u32) {
-    match normalize_crt_video_standard(standard) {
-        "pal" => (352, 288),
-        "480i" => (720, 480),
-        _ => (352, 240),
+/// 720x480 -> mode 1, 352x288 -> mode 2, and 468 wide for a 16:9 screen),
+/// as does the C++ writer's fb0 validation.
+#[must_use]
+pub fn crt_video_dimensions(standard: &str, wide: bool) -> (u32, u32) {
+    match (normalize_crt_video_standard(standard), wide) {
+        ("480i", _) => (720, 480),
+        ("pal", false) => (352, 288),
+        ("pal", true) => (468, 288),
+        (_, false) => (352, 240),
+        (_, true) => (468, 240),
     }
 }
 
@@ -1396,6 +1426,7 @@ mod tests {
             region: "auto",
             mister_names: false,
             crt_video_standard: "ntsc",
+            crt_aspect: "4:3",
             crt_h_offset: 0,
             crt_v_offset: 0,
             crt_h_size: 0,
@@ -2069,6 +2100,7 @@ mod tests {
             region: "us",
             mister_names: true,
             crt_video_standard: "pal",
+            crt_aspect: "16:9",
             crt_h_offset: -3,
             crt_v_offset: 1,
             crt_h_size: 0,
@@ -2139,6 +2171,7 @@ mod tests {
         assert_eq!(cfg.settings.region.as_deref(), Some("us"));
         assert_eq!(cfg.settings.mister_names, Some(true));
         assert_eq!(cfg.settings.crt_video_standard.as_deref(), Some("pal"));
+        assert_eq!(cfg.settings.crt_aspect.as_deref(), Some("16:9"));
         assert_eq!(cfg.settings.crt_h_offset, Some(-3));
         assert_eq!(cfg.settings.crt_v_offset, Some(1));
         assert!(cfg.debug_logging);
@@ -2203,6 +2236,7 @@ mod tests {
                 region: "auto",
                 mister_names: false,
                 crt_video_standard: "ntsc",
+                crt_aspect: "4:3",
                 crt_h_offset: 0,
                 crt_v_offset: 0,
                 crt_h_size: 0,
@@ -2290,6 +2324,7 @@ mod tests {
             // Out-of-range offsets and an unknown standard must be
             // normalised on the way to disk, not written verbatim.
             crt_video_standard: "secam",
+            crt_aspect: "21:9",
             crt_h_offset: 99,
             crt_v_offset: -99,
             crt_h_size: -99,
@@ -2328,6 +2363,7 @@ mod tests {
         assert_eq!(cfg.settings.reduce_motion, Some(false));
         assert_eq!(cfg.settings.screensaver_timeout.as_deref(), Some("off"));
         assert_eq!(cfg.settings.crt_video_standard.as_deref(), Some("ntsc"));
+        assert_eq!(cfg.settings.crt_aspect.as_deref(), Some("4:3"));
         assert_eq!(cfg.settings.crt_h_offset, Some(8));
         assert_eq!(cfg.settings.crt_v_offset, Some(-8));
         assert!(cfg.debug_logging);
@@ -2350,10 +2386,13 @@ mod tests {
     #[test]
     fn crt_video_dimensions_per_standard() {
         use super::crt_video_dimensions;
-        assert_eq!(crt_video_dimensions("ntsc"), (352, 240));
-        assert_eq!(crt_video_dimensions("pal"), (352, 288));
-        assert_eq!(crt_video_dimensions("480i"), (720, 480));
-        assert_eq!(crt_video_dimensions("garbage"), (352, 240));
+        assert_eq!(crt_video_dimensions("ntsc", false), (352, 240));
+        assert_eq!(crt_video_dimensions("pal", false), (352, 288));
+        assert_eq!(crt_video_dimensions("480i", false), (720, 480));
+        assert_eq!(crt_video_dimensions("garbage", false), (352, 240));
+        assert_eq!(crt_video_dimensions("ntsc", true), (468, 240));
+        assert_eq!(crt_video_dimensions("pal", true), (468, 288));
+        assert_eq!(crt_video_dimensions("480i", true), (720, 480));
     }
 
     #[test]
@@ -2372,6 +2411,16 @@ mod tests {
         assert_eq!(clamp_crt_offsets(-8, 2), (-8, 2));
         assert_eq!(clamp_crt_offsets(9, 3), (8, 2));
         assert_eq!(clamp_crt_offsets(-9, -9), (-8, -8));
+    }
+
+    #[test]
+    fn only_the_240p_and_288p_standards_go_wide() {
+        use super::{crt_wide, normalize_crt_aspect};
+        assert!(crt_wide("ntsc", "16:9"));
+        assert!(crt_wide("pal", " 16:9 "));
+        assert!(!crt_wide("480i", "16:9"));
+        assert!(!crt_wide("ntsc", "4:3"));
+        assert_eq!(normalize_crt_aspect("21:9"), "4:3");
     }
 
     #[test]

@@ -143,6 +143,20 @@ fn nova_1280x960_has_a_pinned_four_three_tier() {
     }
 }
 
+/// What 480i's taller type moves.
+const INTERLACED_KEYS: [&str; 10] = [
+    "fontBody",
+    "fontCaption",
+    "fontSmall",
+    "helpBarHeight",
+    "helpBarClearance",
+    "hubTileHeight",
+    "hubTileWidth",
+    "hubTileSize",
+    "_hubGridHeightFit",
+    "_hubGridHeightBudget",
+];
+
 #[test]
 fn every_derived_value_matches_the_fixture() {
     let mut checked = 0usize;
@@ -157,9 +171,15 @@ fn every_derived_value_matches_the_fixture() {
         // these keys on the scenes it names, so the divergence is pinned
         // somewhere rather than silently tolerated here. The other is the
         // square container inset, in `layout_golden.rs`.
+        // 480i is the third: the retired build never showed it to anyone.
+        // `interlaced_crt_type_is_never_the_small_strike` owns its type and
+        // what the type's height moves.
         let diverges = screen_shaped_hub(&inputs, d.tier);
+        let interlaced = inputs.interlaced_crt();
         let expect = |key: &str, actual: i32| {
-            if diverges && HUB_SHAPE_KEYS.contains(&key) {
+            if diverges && HUB_SHAPE_KEYS.contains(&key)
+                || interlaced && INTERLACED_KEYS.contains(&key)
+            {
                 return;
             }
             assert_eq!(actual, int(&row, key), "{key} at {at}");
@@ -238,6 +258,9 @@ fn a_240p_help_bar_is_one_row_until_it_wraps() {
         };
         let (two, one) = (derive(&wrapped), derive(&one_row));
         let at = label(&row);
+        if wrapped.interlaced_crt() {
+            continue;
+        }
         if row["tier"] != "240" {
             // Larger tiers never wrap, so the input changes nothing.
             assert_eq!(one.help_bar_height, two.help_bar_height, "{at}");
@@ -373,9 +396,11 @@ fn font_size_matches_the_fixture() {
             (4.0, "font40"),
             (10.0, "font100"),
         ] {
+            let fixture = int(&row, key);
+            let expected = if inputs.interlaced_crt() { 16 } else { fixture };
             assert_eq!(
                 inputs.font_size(percent),
-                int(&row, key),
+                expected,
                 "fontSize({percent}) at {at}"
             );
         }
