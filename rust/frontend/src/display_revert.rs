@@ -17,7 +17,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::{PoisonError, RwLock};
 use std::time::Duration;
-use zaparoo_core::display_record::{verdict, DisplaySettings, Record, Verdict};
+use zaparoo_core::display_record::{parse_crt_state, verdict, DisplaySettings, Record, Verdict};
 use zaparoo_core::persist::SettingsState;
 
 const CRT_STATE: &str = "zaparoo_launcher_crt.bin";
@@ -115,7 +115,10 @@ pub fn current(ctx: &Ctx) -> DisplaySettings {
 fn write_durable(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let mut file = std::fs::File::create(path)?;
     file.write_all(bytes)?;
-    file.sync_all()
+    file.sync_all()?;
+    // A new file's name is its folder's to keep.
+    path.parent()
+        .map_or(Ok(()), |dir| std::fs::File::open(dir)?.sync_all())
 }
 
 fn boot_id() -> std::io::Result<String> {
@@ -135,20 +138,26 @@ fn read_record(dir: &Path) -> Option<Record> {
 }
 
 /// Keep `now` to go back to. A record from this boot is older and unanswered,
-/// so it is the picture the user last had, and it stays.
-fn remember(now: DisplaySettings) -> std::io::Result<()> {
+/// so it is the picture the user last had, and it stays. Whether this wrote
+/// one.
+fn remember(now: DisplaySettings) -> std::io::Result<bool> {
     let Some(dir) = host().config_dir else {
-        return Ok(());
+        return Ok(false);
     };
     let boot = boot_id()?;
     if read_record(&dir).is_some_and(|record| record.boot == boot) {
-        return Ok(());
+        return Ok(false);
     }
     let record = Record {
         boot,
         settings: now,
     };
-    write_durable(&dir.join(RECORD), record.to_text().as_bytes())
+    let path = dir.join(RECORD);
+    write_durable(&path, record.to_text().as_bytes()).inspect_err(|_| {
+        // Cut short, it would go back to nothing.
+        let _ = std::fs::remove_file(&path);
+    })?;
+    Ok(true)
 }
 
 /// Drop the record: the settings in use are the ones to keep.
@@ -172,10 +181,23 @@ fn write_state(next: &DisplaySettings) -> std::io::Result<()> {
         return Ok(());
     };
     write_durable(&dir.join(CRT_STATE), &next.crt_state())?;
-    if host.hd_crt {
-        write_durable(&dir.join(HD_STATE), &[u8::from(next.hd_crt)])?;
+    let hd = dir.join(HD_STATE);
+    // Out of reach, 540p stays as it was set, but never on beside CRT mode:
+    // leaving CRT mode would then turn it on without its warning.
+    if host.hd_crt || (next.crt_enabled && hd.exists()) {
+        write_durable(&hd, &[u8::from(next.hd_crt)])?;
     }
     Ok(())
+}
+
+/// Whether Main draws CRT mode in the standard and shape the config names. They
+/// part when only one of the two files took a change. With CRT mode off, Main's
+/// pair is unused and may be an old one.
+fn main_agrees(dir: &Path, now: &DisplaySettings) -> bool {
+    std::fs::read(dir.join(CRT_STATE)).map_or(true, |bytes| {
+        let (on, standard, aspect) = parse_crt_state(&bytes);
+        !on || (standard, aspect) == (now.crt_standard, now.crt_aspect)
+    })
 }
 
 fn store(settings: &mut SettingsState, next: &DisplaySettings) {
@@ -188,18 +210,23 @@ fn store(settings: &mut SettingsState, next: &DisplaySettings) {
 
 /// Save `next` and restart on it: through Main when the output changes, on
 /// our own when only the frontend's drawing size does.
-fn switch(ctx: &Ctx, app: &App, now: &DisplaySettings, next: &DisplaySettings) -> bool {
+fn switch(ctx: &Ctx, now: &DisplaySettings, next: &DisplaySettings) -> bool {
     let through_main = next.needs_main(now);
-    if through_main {
+    store(&mut lock(&ctx.shared).persist.settings, next);
+    let mut saved = crate::settings::try_save(ctx);
+    if saved && through_main {
         if let Err(e) = write_state(next) {
             tracing::warn!("could not write the display state: {e}");
             // One of the two files may have changed already.
             let _ = write_state(now);
-            return false;
+            saved = false;
         }
     }
-    store(&mut lock(&ctx.shared).persist.settings, next);
-    crate::settings::save(ctx, app);
+    if !saved {
+        store(&mut lock(&ctx.shared).persist.settings, now);
+        crate::settings::try_save(ctx);
+        return false;
+    }
     if through_main {
         crate::request_main_reload();
     } else {
@@ -211,17 +238,19 @@ fn switch(ctx: &Ctx, app: &App, now: &DisplaySettings, next: &DisplaySettings) -
 /// The user confirmed a display change.
 pub fn change(ctx: &Ctx, app: &App, next: &DisplaySettings) {
     let now = current(ctx);
-    let changed = match remember(now.clone()) {
-        Ok(()) => switch(ctx, app, &now, next),
-        Err(e) => {
-            tracing::warn!("could not record the display settings: {e}");
-            false
+    match remember(now.clone()) {
+        Ok(recorded) => {
+            if switch(ctx, &now, next) {
+                return;
+            }
+            // An older record still has its question to ask.
+            if recorded {
+                forget();
+            }
         }
-    };
-    if !changed {
-        forget();
-        crate::router::report_action_error(ctx, app, "setting", "");
+        Err(e) => tracing::warn!("could not record the display settings: {e}"),
     }
+    crate::router::report_action_error(ctx, app, "setting", "");
 }
 
 /// What startup does about a record it finds.
@@ -250,7 +279,13 @@ pub fn startup(
     let now = settings_in_use(crt_enabled, settings);
     // With no boot to compare, asking is the answer that changes nothing.
     let boot = boot_id().unwrap_or_else(|_| record.boot.clone());
-    match verdict(&record, &now, &boot) {
+    let verdict = if main_agrees(&dir, &now) {
+        verdict(&record, &now, &boot)
+    } else {
+        // Half a change is not one to ask about.
+        Verdict::Restore
+    };
+    match verdict {
         Verdict::Discard => {
             forget();
             Startup::Continue
@@ -258,17 +293,18 @@ pub fn startup(
         Verdict::Ask => Startup::Ask(record.settings),
         Verdict::Restore => {
             tracing::info!(from = ?now, to = ?record.settings, "display change was never confirmed");
-            let reload = record.settings.needs_main(&now);
-            // Gone first: a failure below must not restore on every start.
-            forget();
-            if reload {
-                if let Err(e) = write_state(&record.settings) {
-                    tracing::warn!("could not restore the display state: {e}");
-                    return Startup::Continue;
-                }
+            let written = write_state(&record.settings);
+            if written.is_ok() {
+                store(settings, &record.settings);
+                save(settings);
             }
-            store(settings, &record.settings);
-            save(settings);
+            // Last, so a power cut above starts the restore over, and always:
+            // a failure must not restore on every start.
+            forget();
+            if let Err(e) = written {
+                tracing::warn!("could not restore the display state: {e}");
+                return Startup::Continue;
+            }
             Startup::Reload
         }
     }
@@ -323,14 +359,20 @@ fn tick(ctx: &Ctx, app: &App) {
     }) else {
         return;
     };
+    let overlays = app.global::<Overlays>();
     if ticks == 0 {
+        // A press made in time is still showing: its answer counts.
+        if overlays.get_dialog_kind() == DialogKind::KeepPicture
+            && crate::press_feedback::pressing_dialog(app)
+        {
+            return;
+        }
         tracing::info!("nobody kept the new display settings");
         answered(ctx, app, false);
         return;
     }
     // The last second reads 1, not 0.
     let seconds = ticks.div_ceil(TICKS_A_SECOND).to_string();
-    let overlays = app.global::<Overlays>();
     if overlays.get_dialog_open() {
         // Something else holds the dialog; the clock runs on under it.
         if overlays.get_dialog_kind() == DialogKind::KeepPicture
@@ -366,7 +408,7 @@ pub fn answered(ctx: &Ctx, app: &App, keep: bool) {
         return;
     }
     let now = current(ctx);
-    if switch(ctx, app, &now, &question.previous) {
+    if switch(ctx, &now, &question.previous) {
         forget();
     } else {
         crate::router::report_action_error(ctx, app, "setting", "");
@@ -468,6 +510,26 @@ mod tests {
             Startup::Continue
         ));
         assert!(!dir.path().join(RECORD).exists());
+    }
+
+    /// Main's standard goes stale while CRT mode is off, and is no reason to
+    /// throw a new resolution away.
+    #[test]
+    fn a_standard_out_of_use_does_not_undo_a_change() {
+        let dir = device();
+        std::fs::write(dir.path().join(CRT_STATE), [0, 0]).unwrap();
+        let mut settings = SettingsState {
+            crt_video_standard: "pal".into(),
+            ..SettingsState::default()
+        };
+        write_record(
+            dir.path(),
+            &boot_id().unwrap(),
+            settings_in_use(false, &settings),
+        );
+        settings.resolution = "1280x720".into();
+        let outcome = startup(false, &mut settings, |_| panic!("nothing to save"));
+        assert!(matches!(outcome, Startup::Ask(_)), "{outcome:?}");
     }
 
     #[test]

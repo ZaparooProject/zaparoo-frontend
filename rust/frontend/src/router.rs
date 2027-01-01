@@ -1689,13 +1689,15 @@ fn dispatch_action(ctx: &Ctx, app: &App, action: &str) {
 
 /// Close whatever is over the screen, one Back at a time, as a press
 /// would: the kiosk lock just closed what they lead to. Core's own
-/// questions stay for their answer, and the screensaver stays up.
+/// questions stay for their answer, as does the one about a new picture,
+/// where Back changes the display again. The screensaver stays up.
 pub(crate) fn dismiss_overlays(ctx: &Ctx, app: &App) {
     // Bounded: a surface that ignores Back must not spin the loop.
     for _ in 0..16 {
         if !crate::input::back_owned(app)
             || crate::core_ui::owns_input(app)
             || crate::core_ui::asking(app)
+            || crate::display_revert::asking()
         {
             return;
         }
@@ -2002,7 +2004,7 @@ fn confirm_pending_restart(ctx: &Ctx, app: &App) {
         // off.
         PendingRestart::CrtEnabled(enabled) => {
             next.crt_enabled = enabled;
-            next.hd_crt &= !enabled;
+            next.hd_crt = false;
         }
         PendingRestart::HdCrt(enabled) => {
             next.hd_crt = enabled;

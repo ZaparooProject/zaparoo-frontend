@@ -1945,19 +1945,28 @@ pub fn mirror_to_config(settings: &persist::SettingsState) {
 /// Persist the state file and mirror the durable half into
 /// `frontend.toml`.
 pub fn save(ctx: &Ctx, app: &App) {
+    if !try_save(ctx) {
+        crate::router::report_action_error(ctx, app, "setting", "");
+    }
+}
+
+/// `save`, leaving it to the caller to say that the config file did not take
+/// the settings.
+pub fn try_save(ctx: &Ctx) -> bool {
     let snapshot = {
         let shared = lock(&ctx.shared);
         shared.persist.clone()
     };
     persist::save(&snapshot);
     if !crate::router::config_writable(ctx) {
-        return;
+        return true;
     }
     let mirror = mirror_of(&snapshot.settings);
     if let Err(e) = zaparoo_core::config::save_settings_mirror(&ctx.config_path, mirror) {
         tracing::warn!("could not mirror settings to config: {e}");
-        crate::router::report_action_error(ctx, app, "setting", "");
+        return false;
     }
+    true
 }
 
 /// Mirror semantic rows, then fit both route endpoints to the CRT's own geometry.
