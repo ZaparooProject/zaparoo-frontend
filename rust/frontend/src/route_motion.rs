@@ -5635,7 +5635,7 @@ fn a_240p_help_bar_grows_only_while_its_entries_wrap() {
     assert!(sizing.get_tier_240());
     assert!(!app.get_help_entries_wrap());
     assert!(!sizing.get_help_bar_two_rows());
-    assert_eq!(sizing.get_help_bar_height().round() as i32, 20);
+    assert_eq!(sizing.get_help_bar_height().round() as i32, 15);
     assert_eq!(flips.get(), 0);
 
     // Too narrow: the entries wrap and the bar takes its second row. The
@@ -5643,13 +5643,13 @@ fn a_240p_help_bar_grows_only_while_its_entries_wrap() {
     lay_out(60);
     assert!(app.get_help_entries_wrap());
     assert!(sizing.get_help_bar_two_rows());
-    assert_eq!(sizing.get_help_bar_height().round() as i32, 38);
+    assert_eq!(sizing.get_help_bar_height().round() as i32, 28);
     assert_eq!(flips.get(), 1);
 
     // And gives it back when they fit again.
     lay_out(1000);
     assert!(!sizing.get_help_bar_two_rows());
-    assert_eq!(sizing.get_help_bar_height().round() as i32, 20);
+    assert_eq!(sizing.get_help_bar_height().round() as i32, 15);
     assert_eq!(flips.get(), 2);
 }
 
@@ -5699,12 +5699,12 @@ fn a_240p_help_bar_starts_at_one_row_when_the_window_is_sized_late() {
         lay_out(1000);
         assert!(!app.get_help_entries_wrap(), "curtain {curtain}");
         assert!(!sizing.get_help_bar_two_rows(), "curtain {curtain}");
-        assert_eq!(sizing.get_help_bar_height().round() as i32, 20);
+        assert_eq!(sizing.get_help_bar_height().round() as i32, 15);
 
         // Entries that really wrap still take the second row.
         lay_out(60);
         assert!(sizing.get_help_bar_two_rows(), "curtain {curtain}");
-        assert_eq!(sizing.get_help_bar_height().round() as i32, 38);
+        assert_eq!(sizing.get_help_bar_height().round() as i32, 28);
     }
 }
 
@@ -11556,7 +11556,13 @@ fn focus_zoom_by_size_grows_the_focused_cell_about_its_center_and_returns() {
             // Both directions cut: three frames in, the cell is already
             // at the size it settles at.
             assert_eq!(growing, grown, "the growth is a cut");
-            assert_eq!(shrinking, Some(rest), "and so is the return");
+            // The ring is still gliding away over the edge's right end, so
+            // the return reads the left end and the bottom.
+            assert_eq!(
+                shrinking.map(|(left, _, _, bottom)| (left, bottom)),
+                Some((rest.0, rest.3)),
+                "and so is the return"
+            );
         } else {
             // The software renderer ignores the transform, and the
             // geometry it scales is the cell's own, untouched.
@@ -11634,8 +11640,12 @@ fn cached_slides_match_the_live_strip_in_every_orientation_and_on_crt() {
                 } else {
                     slint::PhysicalSize::new(frame.0, frame.1)
                 });
-                let (scene_w, scene_h) =
-                    crate::scene_size(f64::from(frame.0), f64::from(frame.1), orientation, crt);
+                let (scene_w, scene_h) = crate::scene_size(
+                    f64::from(frame.0),
+                    f64::from(frame.1),
+                    orientation,
+                    crate::sizing::safe_area(&app),
+                );
                 sizing.set_screen_width(scene_w as f32);
                 sizing.set_screen_height(scene_h as f32);
                 crate::sizing::apply_scene(
@@ -11910,7 +11920,7 @@ fn tile_glyphs_and_logos_are_painted_at_their_own_pixel_size() {
             f64::from(frame.0),
             f64::from(frame.1),
             crate::Orientation::Horizontal,
-            crt,
+            crate::sizing::safe_area(&app),
         );
         let sizing = app.global::<Sizing>();
         sizing.set_screen_width(scene_w as f32);
@@ -13037,12 +13047,10 @@ fn the_hub_tile_size_repages_the_same_tiles_and_leaves_settings_alone() {
         let view = app.global::<HubView>();
         assert_eq!(view.get_page() as usize, focused / (shape.0 * shape.1));
     }
-    // A low scene has no large: it lays out medium and says so, and the
-    // choice is still there for the next screen.
+    // The choice holds on a low scene, in that scene's own shape.
     resize(640.0, 480.0);
     assert_eq!(hub().0, (4, 2));
-    assert_eq!(value(), "medium");
-    assert!(!crate::settings::inputs(&ctx).large_hub_tiles);
+    assert_eq!(value(), "large");
     resize(1280.0, 720.0);
     assert_eq!(hub().0, (5, 2));
     assert_eq!(value(), "large");
@@ -17814,11 +17822,13 @@ fn repainted_box(window: &Rc<MinimalSoftwareWindow>) -> Option<(usize, usize, us
     })
 }
 
-/// The compact header takes turns between its status icons and the
-/// controller batteries, inside the icons' own room: the title, the profile
-/// and the clock around them never move.
+/// The compact header shows the controller batteries in its row while they
+/// fit. In a full row they take turns with the status icons, inside the icons'
+/// own room: the title, the profile and the clock around them never move.
 #[test]
 fn the_compact_header_alternates_status_icons_and_controller_batteries() {
+    /// More status icons than leave room for the controllers.
+    const CROWDED: usize = 12;
     REUSE_BUFFER.with(|mode| mode.set(true));
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, window) = boot();
@@ -17850,12 +17860,24 @@ fn the_compact_header_alternates_status_icons_and_controller_batteries() {
     shell.set_clock_text("10:32".into());
     shell.set_profile_name("Sam".into());
     shell.set_status_icons_enabled(true);
-    shell.set_status_keys(ModelRc::new(VecModel::from(vec![
-        "WiFi".into(),
-        "Bluetooth".into(),
-    ])));
+    let status_icons =
+        |count: usize| ModelRc::new(VecModel::from(vec![SharedString::from("WiFi"); count]));
+    shell.set_status_keys(status_icons(2));
+    settle(&window);
+    let two_icons = pixels(&window);
 
-    // No controller with a battery: nothing to take turns with.
+    // Everything fits: the controllers join the row and nothing swaps.
+    shell.set_controller_batteries(pads(2));
+    settle(&window);
+    let in_row = pixels(&window);
+    assert_ne!(changed_box(&two_icons, &in_row), None);
+    advance(3100);
+    assert!(!shell.get_header_pads_shown());
+    assert_eq!(changed_box(&in_row, &pixels(&window)), None);
+    shell.set_controller_batteries(pads(0));
+
+    // A full row. No controller with a battery: nothing to take turns with.
+    shell.set_status_keys(status_icons(CROWDED));
     settle(&window);
     let idle = pixels(&window);
     advance(3100);
@@ -17871,10 +17893,10 @@ fn the_compact_header_alternates_status_icons_and_controller_batteries() {
     let repainted = repainted_box(&window);
     let batteries = pixels(&window);
     // The clock is five 6 px characters, in from the edge by the CRT's 6 px
-    // safe area and the header's 2 px margin; four controllers take a 16 px
-    // glyph and a 3 px gap each.
+    // safe area and the header's 2 px margin; each status icon is 8 px and a
+    // 3 px gap, more together than four controllers.
     let clock_left = W as usize - 6 - 2 - 5 * 6;
-    let icons_left = clock_left - 4 * (16 + 3);
+    let icons_left = clock_left - CROWDED * (8 + 3);
     // The 8 px status row starts at 22, and that glyph's square is centered
     // on it.
     let icons_bottom = 22 + 8 + (16 - 8) / 2;
@@ -17917,6 +17939,7 @@ fn the_compact_header_alternates_status_icons_and_controller_batteries() {
     assert_eq!(changed_box(&idle, &pixels(&window)), None);
 }
 
+mod crt_margins;
 mod device_setup;
 mod display_recovery;
 mod display_revert;

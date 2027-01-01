@@ -519,6 +519,12 @@ fn merge_config_settings(
     s.crt_h_offset = h;
     s.crt_v_offset = v;
     s.crt_h_size = zaparoo_core::config::clamp_crt_h_size(c.crt_h_size.unwrap_or(s.crt_h_size));
+    let margins = zaparoo_core::config::CrtMargins::new(
+        c.crt_margin_h.unwrap_or(s.crt_margin_h),
+        c.crt_margin_v.unwrap_or(s.crt_margin_v),
+    );
+    s.crt_margin_h = margins.h;
+    s.crt_margin_v = margins.v;
     merge_list_views(persisted, c);
 }
 
@@ -675,6 +681,13 @@ fn seed_display_globals(
 ) {
     app.global::<Theme>().set_crt(visual_crt);
     app.global::<Sizing>().set_crt(visual_crt);
+    sizing::set_crt_margins(
+        app,
+        zaparoo_core::config::CrtMargins::new(
+            persisted.settings.crt_margin_h,
+            persisted.settings.crt_margin_v,
+        ),
+    );
     let orientation = Orientation::try_from(persisted.settings.orientation.as_str())
         .unwrap_or(Orientation::Horizontal);
     let rotated = orientation != Orientation::Horizontal;
@@ -757,7 +770,7 @@ fn seed_display_globals(
         f64::from(framebuffer_size.0),
         f64::from(framebuffer_size.1),
         orientation,
-        visual_crt,
+        sizing::safe_area(app),
     );
     app.global::<Sizing>().set_screen_width(scene_w as f32);
     app.global::<Sizing>().set_screen_height(scene_h as f32);
@@ -1180,7 +1193,7 @@ fn run_application(
         f64::from(ui_framebuffer_size.0),
         f64::from(ui_framebuffer_size.1),
         initial_orientation,
-        visual_crt,
+        sizing::safe_area(&app),
     );
     apply_grid_shapes(&app, initial_w, initial_h, visual_crt);
     {
@@ -1206,7 +1219,12 @@ fn run_application(
                 }
                 let orientation = app.global::<Shell>().get_orientation();
                 let (w, h) = output_size().map_or((f64::from(w), f64::from(h)), |(ow, oh)| {
-                    scene_size(f64::from(ow), f64::from(oh), orientation, visual_crt)
+                    scene_size(
+                        f64::from(ow),
+                        f64::from(oh),
+                        orientation,
+                        sizing::safe_area(&app),
+                    )
                 });
                 // Docking swaps which screen we are painting on, and the
                 // compositor tells us by resizing us. Re-resolve the
@@ -1244,7 +1262,7 @@ fn run_application(
             f64::from(crt_framebuffer_size.0),
             f64::from(crt_framebuffer_size.1),
             orientation,
-            true,
+            sizing::safe_area(mirror),
         );
         apply_grid_shapes(mirror, w, h, true);
         let weak = mirror.as_weak();
@@ -2986,21 +3004,44 @@ mod tests {
     }
 
     #[test]
+    fn crt_margins_add_to_the_tuned_safe_area_on_the_physical_axes() {
+        let scene = |w, h, orientation, side, top| {
+            scene_size(
+                w,
+                h,
+                orientation,
+                Some(zaparoo_core::config::CrtMargins::new(side, top)),
+            )
+        };
+        let level = Orientation::Horizontal;
+        assert_eq!(scene(352.0, 240.0, level, 0, 0), (340.0, 216.0));
+        assert_eq!(scene(352.0, 240.0, level, 10, 3), (320.0, 210.0));
+        assert_eq!(scene(352.0, 240.0, Orientation::Cw, 10, 3), (210.0, 320.0));
+        // The same step covers the same share of a 480-line picture.
+        assert_eq!(scene(720.0, 480.0, level, 10, 3), (668.0, 420.0));
+        assert_eq!(scene(468.0, 288.0, level, 10, 3), (436.0, 254.0));
+        // All the way out is the whole picture, never more.
+        assert_eq!(scene(352.0, 240.0, level, -99, -99), (352.0, 240.0));
+        assert_eq!(scene(720.0, 480.0, level, -99, -99), (720.0, 480.0));
+    }
+
+    #[test]
     fn scene_size_insets_then_rotates_crt_canvas() {
+        let tuned = Some(zaparoo_core::config::CrtMargins::default());
         assert_eq!(
-            scene_size(1280.0, 720.0, Orientation::Horizontal, false),
+            scene_size(1280.0, 720.0, Orientation::Horizontal, None),
             (1280.0, 720.0)
         );
         assert_eq!(
-            scene_size(720.0, 480.0, Orientation::Horizontal, true),
+            scene_size(720.0, 480.0, Orientation::Horizontal, tuned),
             (708.0, 432.0)
         );
         assert_eq!(
-            scene_size(720.0, 480.0, Orientation::Cw, true),
+            scene_size(720.0, 480.0, Orientation::Cw, tuned),
             (432.0, 708.0)
         );
         assert_eq!(
-            scene_size(720.0, 480.0, Orientation::Ccw, true),
+            scene_size(720.0, 480.0, Orientation::Ccw, tuned),
             (432.0, 708.0)
         );
     }
@@ -3178,6 +3219,8 @@ mod tests {
             crt_h_offset: 2,
             crt_v_offset: -1,
             crt_h_size: -3,
+            crt_margin_h: 5,
+            crt_margin_v: -2,
         };
         // A field left at its default would pass even if nothing saved it.
         let table = |s: &persist::SettingsState| toml::Table::try_from(s).expect("settings table");

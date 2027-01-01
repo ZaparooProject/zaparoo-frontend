@@ -584,6 +584,13 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_slide_title => set_slide_title,
         get_slide_left => set_slide_left,
     );
+    // The accepted margins, which the calibration page leaves alone until it
+    // closes. The CRT head's window re-solves when they change its scene.
+    let sizing = primary.global::<crate::Sizing>();
+    copy_properties!(sizing, crt.global::<crate::Sizing>();
+        get_crt_margin_h => set_crt_margin_h,
+        get_crt_margin_v => set_crt_margin_v,
+    );
     // The help bar setting is a sizing input, and the CRT head owns its
     // own `Sizing`: copy it and re-solve that head's scene when it flips.
     let help_bar = primary.global::<crate::Sizing>().get_help_bar_enabled();
@@ -1430,6 +1437,10 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_crt_calibration_open => set_crt_calibration_open,
         get_crt_h_offset => set_crt_h_offset,
         get_crt_v_offset => set_crt_v_offset,
+        get_crt_h_size => set_crt_h_size,
+        get_crt_margin_h => set_crt_margin_h,
+        get_crt_margin_v => set_crt_margin_v,
+        get_crt_adjust => set_crt_adjust,
     );
     let qr_image = source.get_qr_image();
     if !same_image(&target.get_qr_image(), &qr_image) {
@@ -1643,6 +1654,23 @@ mod tests {
             sync_with_state(&primary, &crt, &mut state);
             assert!(target.get_slide_anim());
         }
+        Ok(())
+    }
+
+    #[test]
+    fn accepted_crt_margins_reach_the_crt_head() -> Result<(), slint::PlatformError> {
+        assert!(slint::platform::set_platform(Box::new(TestPlatform)).is_ok());
+        let primary = App::new()?;
+        let crt = App::new()?;
+        let sizing = crt.global::<crate::Sizing>();
+        let margins = || (sizing.get_crt_margin_h(), sizing.get_crt_margin_v());
+        // The page's own values are a preview.
+        primary.global::<Overlays>().set_crt_margin_h(4);
+        sync(&primary, &crt);
+        assert_eq!(margins(), (0, 0));
+        crate::sizing::set_crt_margins(&primary, zaparoo_core::config::CrtMargins::new(4, -3));
+        sync(&primary, &crt);
+        assert_eq!(margins(), (4, -3));
         Ok(())
     }
 

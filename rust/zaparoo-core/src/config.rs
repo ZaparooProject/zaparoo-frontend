@@ -262,6 +262,8 @@ pub struct SettingsConfig {
     pub crt_h_offset: Option<i32>,
     pub crt_v_offset: Option<i32>,
     pub crt_h_size: Option<i32>,
+    pub crt_margin_h: Option<i32>,
+    pub crt_margin_v: Option<i32>,
 }
 
 #[allow(
@@ -324,6 +326,8 @@ pub struct SettingsMirror<'a> {
     pub crt_h_offset: i32,
     pub crt_v_offset: i32,
     pub crt_h_size: i32,
+    pub crt_margin_h: i32,
+    pub crt_margin_v: i32,
 }
 
 /// One `[[themes]]` entry: a color scheme the user wrote by hand. The
@@ -546,6 +550,8 @@ struct RawSettings {
     crt_h_offset: Option<i32>,
     crt_v_offset: Option<i32>,
     crt_h_size: Option<i32>,
+    crt_margin_h: Option<i32>,
+    crt_margin_v: Option<i32>,
 }
 
 #[derive(Deserialize, Default)]
@@ -756,6 +762,8 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         crt_h_offset: raw.crt_h_offset,
         crt_v_offset: raw.crt_v_offset,
         crt_h_size: raw.crt_h_size,
+        crt_margin_h: raw.crt_margin_h,
+        crt_margin_v: raw.crt_margin_v,
     }
 }
 
@@ -994,6 +1002,9 @@ fn set_crt_settings(settings: &mut toml_edit::Table, mirror: &SettingsMirror<'_>
         "crt_h_size",
         i64::from(clamp_crt_h_size(mirror.crt_h_size)),
     );
+    let margins = CrtMargins::new(mirror.crt_margin_h, mirror.crt_margin_v);
+    set_int(settings, "crt_margin_h", i64::from(margins.h));
+    set_int(settings, "crt_margin_v", i64::from(margins.v));
 }
 
 pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(), String> {
@@ -1207,6 +1218,31 @@ pub const CRT_V_OFFSET_MAX: i32 = 2;
 /// the porch-limited wide end. Shared with Main's OSD Position page.
 pub const CRT_H_SIZE_MIN: i32 = -8;
 pub const CRT_H_SIZE_MAX: i32 = 2;
+
+/// Room added to each side of the CRT safe area, in 240p pixels: 0 is the
+/// layout's own inset, negative gives some of it back. The low ends reach the
+/// edge of the picture, for a monitor that shows all of it.
+pub const CRT_MARGIN_H_MIN: i32 = -6;
+pub const CRT_MARGIN_H_MAX: i32 = 24;
+pub const CRT_MARGIN_V_MIN: i32 = -12;
+pub const CRT_MARGIN_V_MAX: i32 = 12;
+
+/// The user's correction to the CRT safe area, in range.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct CrtMargins {
+    pub h: i32,
+    pub v: i32,
+}
+
+impl CrtMargins {
+    #[must_use]
+    pub fn new(h: i32, v: i32) -> Self {
+        Self {
+            h: h.clamp(CRT_MARGIN_H_MIN, CRT_MARGIN_H_MAX),
+            v: v.clamp(CRT_MARGIN_V_MIN, CRT_MARGIN_V_MAX),
+        }
+    }
+}
 
 /// Canonical native CRT video standard names. Anything unrecognised falls
 /// back to `"ntsc"`.
@@ -1430,6 +1466,8 @@ mod tests {
             crt_h_offset: 0,
             crt_v_offset: 0,
             crt_h_size: 0,
+            crt_margin_h: 0,
+            crt_margin_v: 0,
         }
     }
 
@@ -2104,6 +2142,8 @@ mod tests {
             crt_h_offset: -3,
             crt_v_offset: 1,
             crt_h_size: 0,
+            crt_margin_h: 0,
+            crt_margin_v: 0,
         }
     }
 
@@ -2240,6 +2280,8 @@ mod tests {
                 crt_h_offset: 0,
                 crt_v_offset: 0,
                 crt_h_size: 0,
+                crt_margin_h: 0,
+                crt_margin_v: 0,
             },
         )
         .expect("save");
@@ -2328,6 +2370,8 @@ mod tests {
             crt_h_offset: 99,
             crt_v_offset: -99,
             crt_h_size: -99,
+            crt_margin_h: 99,
+            crt_margin_v: -99,
         };
         save_settings_mirror(f.path(), mirror).expect("save");
         let written = std::fs::read_to_string(f.path()).expect("read");

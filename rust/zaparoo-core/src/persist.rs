@@ -900,6 +900,11 @@ pub struct SettingsState {
     /// range (-8..=2, 1/64-pixel-period steps, 0 = unity).
     #[serde(default)]
     pub crt_h_size: i32,
+    /// Room added to each side of the CRT safe area (`config::CrtMargins`).
+    #[serde(default)]
+    pub crt_margin_h: i32,
+    #[serde(default)]
+    pub crt_margin_v: i32,
     /// The music player's visualizer over the art box, drawn from Core's
     /// level feed where Core has one.
     #[serde(default = "default_music_visualizer")]
@@ -969,6 +974,8 @@ impl Default for SettingsState {
             crt_h_offset: 0,
             crt_v_offset: 0,
             crt_h_size: 0,
+            crt_margin_h: 0,
+            crt_margin_v: 0,
             music_visualizer: default_music_visualizer(),
             music_visualizer_style: default_music_visualizer_style(),
             music_track_name: default_music_track_name(),
@@ -1696,6 +1703,8 @@ mod tests {
                 crt_h_offset: -3,
                 crt_v_offset: 2,
                 crt_h_size: -5,
+                crt_margin_h: 7,
+                crt_margin_v: -4,
                 music_visualizer: false,
                 music_visualizer_style: "mirror".into(),
                 music_track_name: false,
@@ -2070,6 +2079,8 @@ resolution = "1920x1080"
         assert_eq!(state.settings.crt_h_offset, 0);
         assert_eq!(state.settings.crt_v_offset, 0);
         assert_eq!(state.settings.crt_h_size, 0);
+        assert_eq!(state.settings.crt_margin_h, 0);
+        assert_eq!(state.settings.crt_margin_v, 0);
         assert!(state.settings.show_tags);
         assert_eq!(state.settings.list_left_right, "page");
         assert_eq!(state.settings.detail_pane_side, "right");

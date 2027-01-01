@@ -75,7 +75,6 @@ export global SettingsLabels {
             if (self.resolution-height(value).to-float() >= 1080) { return @tr("No animations"); }
         }
         if (id == "crtVideoStandard") {
-            if (value == "480i") { return @tr("60 Hz, interlaced"); }
             return value == "pal" ? @tr("50 Hz") : @tr("60 Hz");
         }
         if (id == "screensaverTimeout" && value == "1") { return @tr("Testing"); }
@@ -526,7 +525,7 @@ export global SettingsLabels {
         if (id == "crtVideoStandard") { return @tr("Sets NTSC, PAL or 480i analog output. Restarts the frontend."); }
         if (id == "crtAspect") { return @tr("Matches the shape of your CRT. Restarts the frontend."); }
         if (id == "hdCrt") { return @tr("Outputs 540p (experimental). Restarts the frontend."); }
-        if (id == "crtCalibration") { return @tr("Opens a test pattern to set analog picture position and width."); }
+        if (id == "crtCalibration") { return @tr("Opens a test pattern for picture position, width and margins."); }
         if (id == "language") { return @tr("Sets the language of interface text. Restarts the frontend."); }
         if (id == "region") { return @tr("Selects regional system and game names, such as Mega Drive."); }
         if (id == "misterNames") { return @tr("Uses system names from /media/fat/names.txt where it has one."); }

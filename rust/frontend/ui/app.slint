@@ -8,8 +8,8 @@
 // logic; forward orchestration lives in the router.
 
 import { Theme, Backdrop, GlassCard, Sizing, Motion, Layout } from "theme.slint";
-import { BrowseShowcase, StartScreenMode, FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock } from "state_types.slint";
-export { BrowseShowcase, StartScreenMode, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock }
+import { BrowseShowcase, StartScreenMode, FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock, CrtAdjust } from "state_types.slint";
+export { BrowseShowcase, StartScreenMode, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock, CrtAdjust }
 import { FastScrollRail, GlyphSource, Brand, Buttons, HelpEntry, Status, HeaderBar, StatusLine, ProgressTrack, WaitCue, TopStatusStrip, FooterIndicator, ActiveLabel, HelpBar, SectionHeader, Divider, CheckBox, ScrollCue, ModalShell, QrPlate, StateCue } from "chrome.slint";
 import { GridCell, MarqueeCaption, PressableSurface, StandIn, Tile, PagedGridView, PageStrip } from "tiles.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip, FocusCursor } from "focus.slint";
@@ -908,10 +908,12 @@ export global Overlays {
     in-out property <bool> crt-calibration-open: false;
     in-out property <int> crt-h-offset: 0;
     in-out property <int> crt-v-offset: 0;
-    // Analog width stretch (word2 H size) and the calibration
-    // adjustment selector: false = position, true = size.
+    // Analog width stretch (word2 H size), the margins around the layout,
+    // and which of them the arrows change.
     in-out property <int> crt-h-size: 0;
-    in-out property <bool> crt-size-mode: false;
+    in-out property <int> crt-margin-h: 0;
+    in-out property <int> crt-margin-v: 0;
+    in-out property <CrtAdjust> crt-adjust: CrtAdjust.position;
 }
 
 // Settings: the root is a grid of six category tiles; a page is a card of
@@ -2246,7 +2248,7 @@ component PairDeviceModal inherits ModalShell {
             role-hint := Text {
                 x: 0;
                 y: 0;
-                width: parent.width;
+                width: Sizing.even(parent.width);
                 horizontal-alignment: center;
                 text: Overlays.pair-admin ? @tr("Can change settings and manage profiles.")
                     : @tr("Can play games and switch profiles, but not change settings.");
@@ -3673,6 +3675,18 @@ component GamesScreen inherits Rectangle {
     }
 }
 
+// The CRT safe area, both sides of one physical axis together: a tuned inset
+// (12 px along the lines, 5% down the picture) plus the user's margin. The
+// same figures as `scene_size` in `sizing.rs`.
+global CrtArea {
+    public pure function inset-h(length: length, margin: int) -> length {
+        return Math.max(0px, 12px + 2 * (length >= 640px ? 2 : 1) * margin * 1px);
+    }
+    public pure function inset-v(length: length, margin: int) -> length {
+        return Math.max(0px, 2 * Math.round(length * 0.05 / 1px) * 1px + 2 * (length >= 400px ? 2 : 1) * margin * 1px);
+    }
+}
+
 // Full-framebuffer 240p-test-suite style calibration pattern. Mounted
 // by App outside the rotated/safe-area scene so every guide maps to a
 // physical scanout pixel. Rust owns input and live DDR offset updates.
@@ -3683,6 +3697,14 @@ component CrtCalibrationPattern inherits Rectangle {
     property <length> action-y: Math.round(self.height * 0.05 / 1px) * 1px;
     property <length> title-x: Math.round(self.width * 0.10 / 1px) * 1px;
     property <length> title-y: Math.round(self.height * 0.10 / 1px) * 1px;
+    property <bool> margins: Overlays.crt-adjust == CrtAdjust.margins;
+    // Rotated, this window's axes are swapped, and the margins with them, as
+    // the scene's own insets are.
+    property <bool> tate: Shell.orientation == Orientation.cw || Shell.orientation == Orientation.ccw;
+    property <length> frame-w: root.tate ? CrtArea.inset-v(self.width, Overlays.crt-margin-v)
+        : CrtArea.inset-h(self.width, Overlays.crt-margin-h);
+    property <length> frame-h: root.tate ? CrtArea.inset-h(self.height, Overlays.crt-margin-h)
+        : CrtArea.inset-v(self.height, Overlays.crt-margin-v);
 
     for col in 17: Rectangle {
         x: Math.min(parent.width - root.stroke,
@@ -3705,7 +3727,7 @@ component CrtCalibrationPattern inherits Rectangle {
         border-width: root.stroke;
         border-color: Theme.text-primary;
     }
-    Rectangle {
+    if !root.margins: Rectangle {
         x: root.action-x;
         y: root.action-y;
         width: parent.width - 2 * root.action-x;
@@ -3713,13 +3735,24 @@ component CrtCalibrationPattern inherits Rectangle {
         border-width: root.stroke;
         border-color: Theme.accent;
     }
-    Rectangle {
+    if !root.margins: Rectangle {
         x: root.title-x;
         y: root.title-y;
         width: parent.width - 2 * root.title-x;
         height: parent.height - 2 * root.title-y;
         border-width: root.stroke;
         border-color: Theme.text-primary;
+    }
+
+    // Where the interface itself will stand, in place of the two safe-area
+    // guides it would be mistaken for.
+    if root.margins: Rectangle {
+        x: root.frame-w / 2;
+        y: root.frame-h / 2;
+        width: parent.width - root.frame-w;
+        height: parent.height - root.frame-h;
+        border-width: 2 * root.stroke;
+        border-color: Theme.accent;
     }
 
     // Readout plate. Sized by its own layout so no row can outgrow the
@@ -3742,15 +3775,18 @@ component CrtCalibrationPattern inherits Rectangle {
             spacing: Sizing.pct-h(1);
             Text {
                 horizontal-alignment: center;
-                text: "H \{Overlays.crt-h-offset}  V \{Overlays.crt-v-offset}  W \{Overlays.crt-h-size}";
+                text: root.margins
+                    ? @tr("H {}  V {}", root.tate ? Overlays.crt-margin-v : Overlays.crt-margin-h,
+                        root.tate ? Overlays.crt-margin-h : Overlays.crt-margin-v)
+                    : @tr("H {}  V {}  W {}", Overlays.crt-h-offset, Overlays.crt-v-offset, Overlays.crt-h-size);
                 color: Theme.text-primary;
                 font-size: Sizing.font-size(3.2);
                 font-weight: FontWeight.semi-bold;
             }
             Text {
                 horizontal-alignment: center;
-                text: Overlays.crt-size-mode
-                    ? @tr("Left/Right adjust width")
+                text: root.margins ? @tr("Arrows adjust margins")
+                    : Overlays.crt-adjust == CrtAdjust.width ? @tr("Left/Right adjust width")
                     : @tr("Arrows adjust position");
                 color: Theme.accent;
                 font-size: Sizing.font-size(2.4);
@@ -3774,7 +3810,8 @@ component CrtCalibrationPattern inherits Rectangle {
                 switch-label := Text {
                     x: Sizing.snap((parent.width - parent.row-w) / 2) + parent.glyph + parent.gap;
                     y: (parent.height - self.height) / 2;
-                    text: Overlays.crt-size-mode ? @tr("Adjust position") : @tr("Adjust width");
+                    text: root.margins ? @tr("Adjust position")
+                        : Overlays.crt-adjust == CrtAdjust.width ? @tr("Adjust margins") : @tr("Adjust width");
                     color: Theme.text-primary;
                     font-size: Sizing.font-size(2.4);
                 }
@@ -3876,12 +3913,10 @@ export component App inherits Window {
     // other axis (framebuffer height). In TATE the window axes swap, so
     // the formulas swap with them to stay on the correct physical axis.
     property <bool> tate: Shell.orientation == Orientation.cw || Shell.orientation == Orientation.ccw;
-    property <length> crt-inset-w: Theme.crt
-        ? (root.tate ? 2 * Math.round(self.width * 0.05 / 1px) * 1px : 12px)
-        : 0px;
-    property <length> crt-inset-h: Theme.crt
-        ? (root.tate ? 12px : 2 * Math.round(self.height * 0.05 / 1px) * 1px)
-        : 0px;
+    property <length> crt-inset-w: !Theme.crt ? 0px
+        : root.tate ? CrtArea.inset-v(self.width, Sizing.crt-margin-v) : CrtArea.inset-h(self.width, Sizing.crt-margin-h);
+    property <length> crt-inset-h: !Theme.crt ? 0px
+        : root.tate ? CrtArea.inset-h(self.height, Sizing.crt-margin-h) : CrtArea.inset-v(self.height, Sizing.crt-margin-v);
     property <length> scene-width: Math.max(1px, self.width - self.crt-inset-w);
     property <length> scene-height: Math.max(1px, self.height - self.crt-inset-h);
 
@@ -4616,7 +4651,8 @@ export component App inherits Window {
         if (Overlays.crt-calibration-open) {
             return [
                 { buttons: ["Dpad"], label: @tr("Adjust") },
-                { buttons: ["ButtonX"], label: Overlays.crt-size-mode ? @tr("Position") : @tr("Size") },
+                { buttons: ["ButtonX"], label: Overlays.crt-adjust == CrtAdjust.margins ? @tr("Position")
+                    : Overlays.crt-adjust == CrtAdjust.width ? @tr("Margins") : @tr("Size") },
                 { buttons: ["ButtonA"], label: @tr("Save") },
             ];
         }

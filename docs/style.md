@@ -245,34 +245,36 @@ renders: `glyphs.rs` maps its fill and keyline to `marker` and
 Where the bitmap face is in use (`Sizing.pixel-grid`: CRT, and MiSTer outputs
 under 400 px tall) the small glyphs come from hand-drawn pixel art instead
 (`resources/images/pixel/`): the status icons, the setup rows' icons and
-warning mark, the stand-in icons, the list and tile heart, Filter, the scroll and chevron arrows, and the keyboard's Search, Check and
-Shift glyphs. A vector icon squeezed into 6-9 px turns to grey blur, and
-these are drawn on their own few-pixel grid. `glyph()` passes the pixel-grid
-flag to Rust with every request, and Rust blits the art at the largest whole
-multiple of its grid that fits the slot, centered on whole pixels, with no
-anti-aliasing, at 2x at most; a slot smaller than the art, one three times
-its size or more (the same icon as a Hub tile's art), or any HD output, gets
-the vector source. The heart's `#` and `+` cells are its fill and keyline, so it
-keeps the same two marker roles. A new small glyph that shows on CRT gets
-art there too.
+warning mark, the stand-in icons, the list and tile heart, Filter, the scroll
+and chevron arrows, and the keyboard's Search, Check and Shift glyphs. A
+vector icon squeezed into 6-9 px turns to grey blur, and these are drawn on
+their own few-pixel grid. `glyph()` passes the pixel-grid flag to Rust with
+every request, and Rust blits the art at the largest whole multiple of its
+grid that fits the slot, centered on whole pixels, with no anti-aliasing, at
+2x at most; a slot smaller than the art, one three times its size or more (the
+same icon as a Hub tile's art), or any HD output, gets the vector source. The
+help bar's controller buttons (`resources/images/pixel/buttons/`, one folder
+per button style) are 11 px art for the 240p bar; a slot of 16 px or more, the
+grid their vectors are drawn on, gets the vector. The heart's `#` and `+`
+cells are its fill and keyline, so it keeps the same two marker roles. A new
+small glyph that shows on CRT gets art there too.
 
-The header shows each controller's battery as a gamepad with its charge
-inside (`status/ControllerEmpty`, `Low`, `Half`, `Full`, on the same steps
-as the header's own battery glyph), before the battery reading, in Core's
-order, four at most (`zaparoo_app::controllers::header_pads`), where a pad
-running low is never the one left out. A wired pad,
-or one whose charge Core cannot read, gets none. A charging pad has the
-charging bolt tucked against it, and a pad that is low or empty with
-nothing charging it is drawn in the error color. No percentage goes with
-them; the percentages live on the Controllers page's cards. The compact
-header (240p and the CRT profile) has no room for both sets, so the
-controller glyphs take turns with the status icons, a hard cut every
-`Motion.header-cycle-ms`, while some controller has a battery to show.
-The icons keep the wider set's room throughout, so the title, the profile
-and the clock never move. Its status icons also hold one
-`status/ControllerLow` glyph while some controller is running flat, so
-the warning shows on both turns. Under Reduce motion the status icons
-stay.
+The header shows each controller's battery as a gamepad with its charge inside
+(`status/ControllerEmpty`, `Low`, `Half`, `Full`, on the same steps as the
+header's own battery glyph), before the battery reading, in Core's order, four
+at most (`zaparoo_app::controllers::header_pads`), where a pad running low is
+never the one left out. A wired pad, or one whose charge Core cannot read,
+gets none. A charging pad has the charging bolt tucked against it, and a pad
+that is low or empty with nothing charging it is drawn in the error color. No
+percentage goes with them; the percentages live on the Controllers page's
+cards. The compact header (240p and the CRT profile) shows both sets side by
+side while they fit between the logo, or the title where it shares the line,
+and the clock. When they don't, the controller glyphs take turns with the
+status icons, a hard cut every `Motion.header-cycle-ms`. While they take
+turns, the icons keep the wider set's room throughout, so the title, the
+profile and the clock never move, and the status icons also hold one
+`status/ControllerLow` glyph while some controller is running flat, so the
+warning shows on both turns. Under Reduce motion the status icons stay.
 
 The Controllers page (`ui/controllers.slint`) is laid out to stay still.
 Every figure comes from `zaparoo_app::controllers::page_layout` and is
@@ -1701,10 +1703,9 @@ The screensaver overlay, the CRT calibration plate and the help bar are screen
 chrome rather than containers and keep their own treatment.
 
 The help bar is one row, `pct-h(6)` tall, above the 240p tier. At 240p it is
-sized around its controller glyphs instead: the button art is pixel art on a
-16 px grid and squeezed to 4% of the height it is 9 px of blur, so the 240p
-bar draws them at 16 px (`Sizing.help-glyph-size`) and is that plus a
-`pct-h(1)` pad above and below. Only 240p can run out
+sized around its controller glyphs instead: 11 px pixel art
+(`Sizing.help-glyph-size`) beside 8 px labels, plus a `pct-h(1)` pad above and
+below, 15 px in all. Only 240p can run out
 of width for its entries, which are atomic icon-plus-label groups and never
 split: when the row would overflow the bar's safe width they wrap to two
 centered rows and the bar grows to two glyphs plus a `pct-h(1)` row gap. The bar measures that itself
@@ -1781,6 +1782,17 @@ real analog frame rather than derived; and the TATE detail pane below the list
 keeps `pct-w(3)` / `pct-h(1.2)`, because it is a short wide strip where vertical
 padding costs a metadata row. Beside the list it is a column, and takes the
 landscape pane's insets.
+
+The CRT safe area is tuned by eye on real sets: 6 px at each side and 5% top
+and bottom, on the scene a 240-line picture draws. Those are the defaults and
+stay as they are. A user whose set crops more, or less, moves them under
+Settings > Display > Screen position (`crt_margin_h` and `crt_margin_v` in
+`[settings]` in `frontend.toml`, `zaparoo_core::config::CrtMargins`): pixels
+added to each side and to the top and bottom, on top of the tuned inset, so 0
+is the tuned layout. They are 240-line pixels, doubled at 480i.
+`sizing::scene_size` applies them. Any layout change to
+the CRT profile has to hold at both ends of their range, and `just
+crt-text-check` renders it there.
 
 Radius never doubles as padding.
 
@@ -2203,23 +2215,23 @@ Where it shows:
 
 ## Tile aspect and grid blocks
 
-Hub tiles are square above 240p: the `square_cells` argument of
-`zaparoo_app::paged_grid::fit` clamps the cell width and height to the smaller
-of the two independent per-axis fits, fit against both axes of the Hub's own
-reserved band (`zaparoo_app::hub::geometry` passes it for every tier but 240p).
-This is a grid-level, opt-in argument (false for every other caller) rather
-than a Hub-only calculation, because a naive width-only fit, capped by a
-constant hand-tuned for one specific row count, silently stopped being square
-the moment the row count varied by tier (round 6 follow-up; see
-`hub_grid_shape` in `zaparoo_app::sizing`). The Hub also passes a
-`height_budget` (`hub_grid_height_budget`, a fixed ceiling distinct from the
-grid's own height, since that height is itself derived FROM the fitted cell
-size, fitting against it would be circular). Systems and media grids use
-`declared_grid_shape`'s common resolution shapes with the adaptive scorer as
-fallback for nonstandard desktop/TATE scenes, and do not ask for square cells.
-`fit` floors uniform cell dimensions, then centers the cells-plus-insets block
-against the full inset-to-inset width; odd remainders may differ by one pixel
-only.
+Hub tiles are square except at 240p and 480i on a CRT: the `square_cells`
+argument of `zaparoo_app::paged_grid::fit` clamps the cell width and height to
+the smaller of the two independent per-axis fits, fit against both axes of the
+Hub's own reserved band (`zaparoo_app::hub::geometry` passes it wherever
+`sizing::hub_fills_screen` is false). This is a grid-level, opt-in argument
+(false for every other caller) rather than a Hub-only calculation, because a
+naive width-only fit, capped by a constant hand-tuned for one specific row
+count, silently stopped being square the moment the row count varied by tier
+(round 6 follow-up; see `hub_grid_shape` in `zaparoo_app::sizing`). The Hub
+also passes a `height_budget` (`hub_grid_height_budget`, a fixed ceiling
+distinct from the grid's own height, since that height is itself derived FROM
+the fitted cell size, fitting against it would be circular). Systems and media
+grids use `declared_grid_shape`'s common resolution shapes with the adaptive
+scorer as fallback for nonstandard desktop/TATE scenes, and do not ask for
+square cells. `fit` floors uniform cell dimensions, then centers the
+cells-plus-insets block against the full inset-to-inset width; odd remainders
+may differ by one pixel only.
 
 Default-theme grid gaps (`crt` keeps its own raw pixel values, unaffected):
 the systems and games grids both take a column gap of `pct-w(2)` and a row gap
@@ -2248,12 +2260,13 @@ padding; only Hub and Settings' category grid opt in.
 ### Hub density
 
 Hub tiles are square and the rows decide their size, so the columns are what
-fills the width. The page shape is a fixed table by scene class
-(`hub_grid_shape`), not a viewport fit: a hand-arranged layout must not
-reflow with every step of a window resize. It re-pages only when the scene
-crosses into another class or the user picks another size. The slot order,
-gaps included, is kept either way, and so is the focused tile. Both interface
-profiles share the table.
+fills the width. 240p and the 480i CRT mode have no room to spare, so their
+tiles stretch to fill both axes instead. The page shape is a fixed table by
+scene class (`hub_grid_shape`), not a viewport fit: a hand-arranged layout
+must not reflow with every step of a window resize. It re-pages only when the
+scene crosses into another class or the user picks another size. The slot
+order, gaps included, is kept either way, and so is the focused tile. Both
+interface profiles share the table.
 
 A class is the tier and, above 480p, the shape of the screen held level: wide
 (16:9 and wider), medium (16:10 and 3:2) or narrow (4:3 and squarer).
@@ -2268,21 +2281,21 @@ dimension:
 | Medium, 540p and up | 10×4 | 7×3 | 5×2 |
 | Narrow, 540p and up | 9×4 | 7×3 | 5×2 |
 | 1280×960 | 6×4 | 5×3 | 4×2 |
-| 480p | 6×3 | 4×2 | none |
-| 240p | 5×3 | 4×2 | none |
+| 480p | 6×4 | 5×3 | 4×2 |
+| 240p | 6×4 | 5×3 | 4×2 |
 | Wide, rotated | 6×9 | 4×6 | 3×4 |
 | Medium, rotated | 6×7 | 4×5 | 3×4 |
 | Narrow, rotated | 6×6 | 5×5 | 4×4 |
-| Narrow, rotated 480p | 6×6 | 4×4 | none |
-| 240p, rotated | 3×5 | 2×4 | none |
+| Narrow, rotated 480p | 6×6 | 4×4 | 3×3 |
+| 240p, rotated | 4×6 | 3×5 | 2×4 |
 
 A rotated page has its own rows rather than the level shape on its side,
 which left a fifth of the width empty either side of the tiles. Only 240p
-transposes, because its tiles stretch to fill both axes. The two low tiers
-have no Large: their medium page is bounded by height, so only a single row
-would make a tile bigger. The picker leaves it out there, and a saved Large
-lays out and reads as Medium. Settings' category grid stays capped at the
-medium tile whatever the Hub uses (`zaparoo_app::settings::root_grid`). A
+transposes, because its tiles stretch to fill both axes. Every scene offers
+all three sizes. Settings' category grid always draws the Hub's medium tile,
+whatever size the Hub uses (`zaparoo_app::settings::root_grid`): in two rows
+where those leave room for it, otherwise in the medium page's own columns. At
+480i its title strip takes some of the rows' height. A
 dual-head CRT keeps showing the HDMI head's page shape.
 
 A separate lever,
@@ -2836,7 +2849,8 @@ antialiased wherever it starts, but a bitmap label placed from its width still
 has to be snapped, such as the pills after a Korean one in a centered row.
 
 `just crt-text-check` renders every CRT fixture at NTSC and PAL height, in 4:3
-and 16:9, at 480i, with the help bar hidden, in Korean and Arabic, and 336 px
-wide. It fails on any bitmap label that starts off the grid or is set at
-another size, and on any fixture that does not render. `Sizing.snap` and
-`Sizing.even` are no-ops on HD outputs.
+and 16:9, at 480i, with the help bar hidden, in Korean and Arabic, 336 px
+wide, and at the smallest, largest and an odd screen margin. It fails on any
+bitmap label that starts off the grid or is set at another size, and on any
+fixture that does not render. `Sizing.snap` and `Sizing.even` are no-ops on HD
+outputs.

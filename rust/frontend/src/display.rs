@@ -188,8 +188,12 @@ mod tests {
                     zaparoo_app::motion_test::Disabled::default(),
                     true,
                 );
-                let (w, h) =
-                    crate::scene_size(f64::from(width), f64::from(height), orientation, crt);
+                let (w, h) = crate::scene_size(
+                    f64::from(width),
+                    f64::from(height),
+                    orientation,
+                    crate::sizing::safe_area(&app),
+                );
                 crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, w, h, crt));
                 let sizing = app.global::<crate::Sizing>();
                 assert_eq!(sizing.get_font_body(), body);

@@ -237,6 +237,10 @@ export global Sizing {
     in-out property <length> screen-width: 1280px;
     in-out property <length> screen-height: 720px;
     in-out property <bool> crt: false;
+    // The user's room added to each side of the CRT safe area, in 240p
+    // pixels (`config::CrtMargins`).
+    in-out property <int> crt-margin-h: 0;
+    in-out property <int> crt-margin-v: 0;
     // Rotated scenes use swapped logical dimensions, but percentage
     // tokens stay based on the physical axes. This prevents portrait mode
     // from inflating type and vertical chrome against the long axis.
