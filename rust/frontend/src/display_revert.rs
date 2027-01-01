@@ -215,31 +215,47 @@ fn store(settings: &mut SettingsState, next: &DisplaySettings) {
     }
 }
 
+/// How a switch to new display settings went.
+enum Switched {
+    Restarting,
+    /// It failed, and every file holds the old settings again.
+    Undone,
+    /// It failed, and so did putting the old settings back.
+    Mixed,
+}
+
 /// Save `next` and restart on it: through Main when the output changes, on
 /// our own when only the frontend's drawing size does.
-fn switch(ctx: &Ctx, now: &DisplaySettings, next: &DisplaySettings) -> bool {
+fn switch(ctx: &Ctx, now: &DisplaySettings, next: &DisplaySettings) -> Switched {
     let through_main = next.needs_main(now);
     store(&mut lock(&ctx.shared).persist.settings, next);
-    let mut saved = crate::settings::try_save(ctx);
+    let config_saved = crate::settings::try_save(ctx);
+    let mut saved = config_saved;
+    let mut state_undone = true;
     if saved && through_main {
         if let Err(e) = write_state(next) {
             tracing::warn!("could not write the display state: {e}");
             // One of the two files may have changed already.
-            let _ = write_state(now);
+            state_undone = write_state(now).is_ok();
             saved = false;
         }
     }
     if !saved {
         store(&mut lock(&ctx.shared).persist.settings, now);
-        crate::settings::try_save(ctx);
-        return false;
+        // A config that refused the change still holds the old settings.
+        let config_undone = crate::settings::try_save(ctx) || !config_saved;
+        return if state_undone && config_undone {
+            Switched::Undone
+        } else {
+            Switched::Mixed
+        };
     }
     if through_main {
         crate::request_main_reload();
     } else {
         crate::request_restart();
     }
-    true
+    Switched::Restarting
 }
 
 /// The user confirmed a display change.
@@ -247,12 +263,14 @@ pub fn change(ctx: &Ctx, app: &App, next: &DisplaySettings) {
     let now = current(ctx);
     match remember(now.clone()) {
         Ok(recorded) => {
-            if switch(ctx, &now, next) {
-                return;
-            }
-            // An older record still has its question to ask.
-            if recorded {
-                forget();
+            match switch(ctx, &now, next) {
+                Switched::Restarting => return,
+                // An older record still has its question to ask.
+                Switched::Undone if recorded => {
+                    forget();
+                }
+                // The record stays, so the next start can put the files right.
+                Switched::Undone | Switched::Mixed => {}
             }
         }
         Err(e) => tracing::warn!("could not record the display settings: {e}"),
@@ -446,7 +464,7 @@ pub fn answered(ctx: &Ctx, app: &App, keep: bool) {
         return;
     }
     let now = current(ctx);
-    if switch(ctx, &now, &question.previous) {
+    if matches!(switch(ctx, &now, &question.previous), Switched::Restarting) {
         forget();
     } else {
         crate::router::report_action_error(ctx, app, "setting", "");

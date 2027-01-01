@@ -472,3 +472,20 @@ fn a_change_a_faulty_config_cannot_take_is_refused() {
     );
     assert!(!rig.dir.path().join(RECORD).exists());
 }
+
+/// Main's state file takes neither the change nor the old settings back: the
+/// record is the only way to the last good picture, so it stays.
+#[test]
+fn a_change_that_cannot_be_undone_keeps_its_record() {
+    let rig = rig();
+    let state = rig.dir.path().join(CRT_STATE);
+    std::fs::remove_file(&state).expect("remove");
+    std::fs::create_dir(&state).expect("a folder where the file would be");
+    crate::router::stage_restart(
+        &rig.ctx,
+        &rig.app,
+        PendingRestart::CrtStandard("pal".into()),
+    );
+    assert_eq!(confirm(&rig), crate::EXIT_NONE);
+    assert!(rig.dir.path().join(RECORD).exists());
+}
