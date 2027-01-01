@@ -1933,13 +1933,13 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
 }
 
 /// Mirror the durable settings into `frontend.toml` before there is an app
-/// to report a failure on.
+/// to report a failure on. Whether the file took them.
 #[cfg(feature = "mister")]
-pub fn mirror_to_config(settings: &persist::SettingsState) {
+pub fn mirror_to_config(settings: &persist::SettingsState) -> bool {
     let path = zaparoo_core::platform_paths::config_file_path();
-    if let Err(e) = zaparoo_core::config::save_settings_mirror(&path, mirror_of(settings)) {
-        tracing::warn!("could not mirror settings to config: {e}");
-    }
+    zaparoo_core::config::save_settings_mirror(&path, mirror_of(settings))
+        .inspect_err(|e| tracing::warn!("could not mirror settings to config: {e}"))
+        .is_ok()
 }
 
 /// Persist the state file and mirror the durable half into

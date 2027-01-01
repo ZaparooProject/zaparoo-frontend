@@ -88,7 +88,7 @@ fn asking_after_a_change(rig: &Rig) {
     );
     assert_eq!(confirm(rig), crate::EXIT_MAIN_RELOAD);
     let mut settings = restarted(&rig.ctx.config_path);
-    let Startup::Ask(previous) = display_revert::startup(true, &mut settings, |_| {}) else {
+    let Startup::Ask(previous) = display_revert::startup(true, &mut settings, |_| true) else {
         panic!("the change must be asked about");
     };
     display_revert::ask(&rig.ctx, &rig.app, previous);
@@ -201,7 +201,7 @@ fn a_change_the_config_did_not_take_is_not_left_half_made() {
     );
     let exit = confirm(&rig);
     let mut settings = restarted(&config);
-    let outcome = display_revert::startup(true, &mut settings, |_| {});
+    let outcome = display_revert::startup(true, &mut settings, |_| true);
     let main = std::fs::read(rig.dir.path().join(CRT_STATE)).expect("CRT state");
     let drawn = zaparoo_core::config::crt_mode_id(&settings.crt_video_standard);
     assert!(
@@ -225,7 +225,7 @@ fn a_power_cut_halfway_through_a_change_is_recovered() {
     .expect("record");
     std::fs::write(rig.dir.path().join(CRT_STATE), [1, 2, 0]).expect("CRT state");
     let mut settings = restarted(config);
-    let outcome = display_revert::startup(true, &mut settings, |_| {});
+    let outcome = display_revert::startup(true, &mut settings, |_| true);
     let main = std::fs::read(rig.dir.path().join(CRT_STATE)).expect("CRT state");
     assert_eq!(
         main[1],
@@ -246,7 +246,10 @@ fn a_second_power_cut_during_the_restore_is_recovered() {
     };
     let recorded = Cell::new(false);
     // The power goes as the config file is about to be written.
-    let _ = display_revert::startup(true, &mut settings, |_| recorded.set(record.exists()));
+    let _ = display_revert::startup(true, &mut settings, |_| {
+        recorded.set(record.exists());
+        true
+    });
     assert!(
         recorded.get(),
         "the record was gone before the config had the old settings"
@@ -329,4 +332,90 @@ fn an_idle_reset_does_not_answer_the_question() {
         crate::EXIT_NONE,
         "the idle reset reverted the picture"
     );
+}
+
+/// A rig that starts after a power cycle with an unanswered change to PAL.
+fn unanswered_after_a_power_cycle() -> (Rig, zaparoo_core::persist::SettingsState) {
+    let rig = rig();
+    std::fs::write(
+        rig.dir.path().join(RECORD),
+        "boot earlier\ncrt 1 0 0\nhd 0\nresolution auto\n",
+    )
+    .expect("record");
+    std::fs::write(rig.dir.path().join(CRT_STATE), [1, 2, 0]).expect("CRT state");
+    let settings = zaparoo_core::persist::SettingsState {
+        crt_video_standard: "pal".into(),
+        ..Default::default()
+    };
+    (rig, settings)
+}
+
+/// The config file cannot take the old settings back.
+#[test]
+fn a_restore_the_config_did_not_take_is_tried_again() {
+    let (rig, mut settings) = unanswered_after_a_power_cycle();
+    let crt = rig.dir.path().join(CRT_STATE);
+    let outcome = display_revert::startup(true, &mut settings, |_| false);
+    assert!(matches!(outcome, Startup::Continue), "{outcome:?}");
+    assert!(rig.dir.path().join(RECORD).exists());
+    // This run still matches what Main drew.
+    assert_eq!(settings.crt_video_standard, "pal");
+    assert_eq!(std::fs::read(&crt).expect("CRT state"), [1, 2, 0]);
+
+    let outcome = display_revert::startup(true, &mut settings, |_| true);
+    assert!(matches!(outcome, Startup::Reload), "{outcome:?}");
+    assert!(!rig.dir.path().join(RECORD).exists());
+    assert_eq!(settings.crt_video_standard, "ntsc");
+    assert_eq!(std::fs::read(&crt).expect("CRT state"), [1, 0, 0]);
+}
+
+/// The first of Main's two state files takes the old settings, the second
+/// does not.
+#[test]
+fn a_restore_main_did_not_take_is_tried_again() {
+    let (rig, mut settings) = unanswered_after_a_power_cycle();
+    let hd = rig.dir.path().join(HD_STATE);
+    std::fs::create_dir(&hd).expect("blocked 540p state");
+    let config = RefCell::new(String::new());
+    let save = |settings: &zaparoo_core::persist::SettingsState| {
+        config.replace(settings.crt_video_standard.clone());
+        true
+    };
+    let outcome = display_revert::startup(true, &mut settings, save);
+    assert!(matches!(outcome, Startup::Continue), "{outcome:?}");
+    assert!(rig.dir.path().join(RECORD).exists());
+    assert_eq!(settings.crt_video_standard, "pal");
+    assert_eq!(*config.borrow(), "pal");
+    assert_eq!(
+        std::fs::read(rig.dir.path().join(CRT_STATE)).expect("CRT state"),
+        [1, 2, 0]
+    );
+
+    std::fs::remove_dir(&hd).expect("unblock");
+    let outcome = display_revert::startup(true, &mut settings, save);
+    assert!(matches!(outcome, Startup::Reload), "{outcome:?}");
+    assert_eq!(*config.borrow(), "ntsc");
+}
+
+/// Keep, with a record that cannot be deleted.
+#[test]
+fn a_keep_that_did_not_take_asks_again() {
+    let rig = rig();
+    asking_after_a_change(&rig);
+    let record = rig.dir.path().join(RECORD);
+    std::fs::remove_file(&record).expect("remove");
+    std::fs::create_dir(&record).expect("a folder that remove_file refuses");
+    display_revert::answered(&rig.ctx, &rig.app, true);
+    let overlays = rig.app.global::<Overlays>();
+    assert!(overlays.get_dialog_open());
+    assert_ne!(overlays.get_dialog_kind(), DialogKind::KeepPicture);
+
+    std::fs::remove_dir(&record).expect("unblock");
+    crate::router::handle_action(&rig.ctx, &rig.app, "accept");
+    wait(1_000);
+    assert_eq!(overlays.get_dialog_kind(), DialogKind::KeepPicture);
+    display_revert::answered(&rig.ctx, &rig.app, true);
+    assert!(!display_revert::asking());
+    wait(20_000);
+    assert_eq!(exit(), crate::EXIT_NONE, "the kept picture was reverted");
 }

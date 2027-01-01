@@ -917,6 +917,10 @@ export global SettingsLabels {
         }
         if (id == "gameRegion") { return SettingsLabels.game-region(value); }
         if (id == "gameLang") { return SettingsLabels.game-language(value); }
+        if (id == "crtAspect") {
+            if (value == "16:9") { return @tr("16:9"); }
+            return @tr("4:3");
+        }
         return value;
     }
 

@@ -854,9 +854,9 @@ fn run_application(
         let crt = std::env::args().any(|a| a == "--crt");
         let writable = config.fault.is_none();
         match display_revert::startup(crt, &mut persisted.settings, |settings| {
-            if writable {
-                settings::mirror_to_config(settings);
-            }
+            // A config file with a fault in it is left alone, and nothing in
+            // it is in use.
+            !writable || settings::mirror_to_config(settings)
         }) {
             display_revert::Startup::Continue => None,
             display_revert::Startup::Ask(previous) => Some(previous),

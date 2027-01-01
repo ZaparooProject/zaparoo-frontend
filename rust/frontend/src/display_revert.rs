@@ -160,17 +160,24 @@ fn remember(now: DisplaySettings) -> std::io::Result<bool> {
     Ok(true)
 }
 
-/// Drop the record: the settings in use are the ones to keep.
-fn forget() {
-    let Some(dir) = host().config_dir else { return };
+/// Drop the record: the settings in use are the ones to keep. Whether it is
+/// gone.
+fn forget() -> bool {
+    let Some(dir) = host().config_dir else {
+        return true;
+    };
     match std::fs::remove_file(dir.join(RECORD)) {
         Ok(()) => {
             // Else a power cut brings the record back, and with it the old
             // settings.
             let _ = std::fs::File::open(&dir).and_then(|dir| dir.sync_all());
+            true
         }
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-        Err(e) => tracing::warn!("could not remove the display record: {e}"),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => true,
+        Err(e) => {
+            tracing::warn!("could not remove the display record: {e}");
+            false
+        }
     }
 }
 
@@ -264,11 +271,11 @@ pub enum Startup {
 }
 
 /// Settle a display record before anything draws. `save` puts restored
-/// settings in the config file.
+/// settings in the config file and says whether it took them.
 pub fn startup(
     crt_enabled: bool,
     settings: &mut SettingsState,
-    save: impl Fn(&SettingsState),
+    save: impl Fn(&SettingsState) -> bool,
 ) -> Startup {
     let Some(dir) = host().config_dir else {
         return Startup::Continue;
@@ -293,21 +300,43 @@ pub fn startup(
         Verdict::Ask => Startup::Ask(record.settings),
         Verdict::Restore => {
             tracing::info!(from = ?now, to = ?record.settings, "display change was never confirmed");
-            let written = write_state(&record.settings);
-            if written.is_ok() {
-                store(settings, &record.settings);
-                save(settings);
-            }
-            // Last, so a power cut above starts the restore over, and always:
-            // a failure must not restore on every start.
-            forget();
-            if let Err(e) = written {
-                tracing::warn!("could not restore the display state: {e}");
+            if !restore(settings, &now, &record.settings, save) {
+                // The record stays, and the next start tries again.
                 return Startup::Continue;
             }
-            Startup::Reload
+            // Last, so a power cut above starts the restore over. A record
+            // that will not go must not reload on every start.
+            if forget() {
+                Startup::Reload
+            } else {
+                Startup::Continue
+            }
         }
     }
+}
+
+/// Put `previous` back in the config file and Main's state files, or in
+/// neither.
+fn restore(
+    settings: &mut SettingsState,
+    now: &DisplaySettings,
+    previous: &DisplaySettings,
+    save: impl Fn(&SettingsState) -> bool,
+) -> bool {
+    store(settings, previous);
+    if save(settings) {
+        match write_state(previous) {
+            Ok(()) => return true,
+            Err(e) => tracing::warn!("could not restore the display state: {e}"),
+        }
+        // One of the two files may have changed already.
+        let _ = write_state(now);
+        store(settings, now);
+        save(settings);
+    } else {
+        store(settings, now);
+    }
+    false
 }
 
 struct Question {
@@ -404,7 +433,12 @@ pub fn answered(ctx: &Ctx, app: &App, keep: bool) {
         close_dialog(app);
     }
     if keep {
-        forget();
+        if !forget() {
+            // With its record left, the next power cycle would undo the
+            // answer: say so, and ask again once the error is read.
+            crate::router::report_action_error(ctx, app, "setting", "");
+            ask(ctx, app, question.previous);
+        }
         return;
     }
     let now = current(ctx);
@@ -478,7 +512,10 @@ mod tests {
         settings.crt_video_standard = "pal".into();
         settings.resolution = "1280x720".into();
         let saved = Cell::new(false);
-        let outcome = startup(true, &mut settings, |_| saved.set(true));
+        let outcome = startup(true, &mut settings, |_| {
+            saved.set(true);
+            true
+        });
         assert!(matches!(outcome, Startup::Reload));
         assert!(saved.get());
         assert_eq!(settings.crt_video_standard, "ntsc");
