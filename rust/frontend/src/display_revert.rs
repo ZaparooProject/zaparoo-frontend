@@ -228,9 +228,10 @@ enum Switched {
 /// our own when only the frontend's drawing size does.
 fn switch(ctx: &Ctx, now: &DisplaySettings, next: &DisplaySettings) -> Switched {
     let through_main = next.needs_main(now);
+    let config = || std::fs::read(&ctx.config_path).ok();
+    let config_before = config();
     store(&mut lock(&ctx.shared).persist.settings, next);
-    let config_saved = crate::settings::try_save(ctx);
-    let mut saved = config_saved;
+    let mut saved = crate::settings::try_save(ctx);
     let mut state_undone = true;
     if saved && through_main {
         if let Err(e) = write_state(next) {
@@ -242,8 +243,8 @@ fn switch(ctx: &Ctx, now: &DisplaySettings, next: &DisplaySettings) -> Switched 
     }
     if !saved {
         store(&mut lock(&ctx.shared).persist.settings, now);
-        // A config that refused the change still holds the old settings.
-        let config_undone = crate::settings::try_save(ctx) || !config_saved;
+        // A save can fail after the new file is in place, so look at the file.
+        let config_undone = crate::settings::try_save(ctx) || config() == config_before;
         return if state_undone && config_undone {
             Switched::Undone
         } else {
