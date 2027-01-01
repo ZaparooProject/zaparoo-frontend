@@ -84,7 +84,7 @@ write_readme() {
     cat > "$1" <<'EOF_README'
 # Zaparoo Frontend
 
-1. Copy the `zaparoo` folder to root/top of SD card
+1. Copy the `zaparoo` and `Scripts` folders to root/top of SD card
 2. In `MiSTer.ini`, add following to the `[MiSTer]` or `[Menu]` section:
 
 ```ini
@@ -92,6 +92,10 @@ main=zaparoo/MiSTer_Zaparoo
 ```
 
 3. Start or reboot your MiSTer, Frontend will start automatically
+
+To start Frontend only when you want it, skip steps 2 and 3. Run
+`zaparoo_frontend` from the MiSTer's Scripts menu instead. Quit Frontend or
+reboot to return to the normal MiSTer menu.
 EOF_README
 }
 
@@ -148,7 +152,7 @@ TMP_DIR="$(mktemp -d "${RELEASE_DIR}/download.XXXXXX")"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 rm -rf "$STAGE" "$ARCHIVE"
-mkdir -p "$STAGE/zaparoo"
+mkdir -p "$STAGE/zaparoo" "$STAGE/Scripts"
 
 MENU_DIR="$TMP_DIR/menu"
 MAIN_DIR="$TMP_DIR/main"
@@ -188,6 +192,7 @@ fi
 install -m 0644 "$MENU_DIR/$MENU_ASSET" "$STAGE/zaparoo/menu_zaparoo.rbf"
 install -m 0755 "$MAIN_DIR/$MAIN_ASSET" "$STAGE/zaparoo/MiSTer_Zaparoo"
 install -m 0755 "$FRONTEND_BIN" "$STAGE/zaparoo/frontend"
+install -m 0755 "$PROJECT_ROOT/scripts/mister/zaparoo_frontend.sh" "$STAGE/Scripts/zaparoo_frontend.sh"
 
 SCANOUT_BUNDLE="${ZAPAROO_SCANOUT_BUNDLE:-}"
 if [ "${ZAPAROO_INCLUDE_SCANOUT:-0}" = "1" ] || [ -n "$SCANOUT_BUNDLE" ]; then
@@ -207,7 +212,7 @@ install -m 0644 "$LICENSE_FILE" "$STAGE/LICENSE.txt"
 write_readme "$STAGE/README.txt"
 (
     cd "$STAGE"
-    zip -r "$ARCHIVE" zaparoo README.txt LICENSE.txt
+    zip -r "$ARCHIVE" zaparoo Scripts README.txt LICENSE.txt
 )
 
 unzip -t "$ARCHIVE" > /dev/null
