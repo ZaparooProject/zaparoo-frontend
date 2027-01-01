@@ -2818,8 +2818,10 @@ component DialogModal inherits ModalShell {
         ? Math.min(root.width * 0.78, Sizing.pct-h(110))
         : Math.min(Math.min(root.width * 0.92,
                 // The height-derived cap gives way to a button row that
-                // would otherwise clip its captions (three at 240p).
-                Math.max(Sizing.pct-h(90), button-measure.preferred-width + 2 * root.pad)),
+                // would otherwise clip its captions (three at 240p), and to
+                // a title in the bitmap face, which is wide for its height.
+                Math.max(Sizing.pct-h(90), Math.max(button-measure.preferred-width,
+                    Sizing.pixel-grid ? title-measure.preferred-width : 0px) + 2 * root.pad)),
             Math.max(Sizing.pct-w(30), root.desired-w))) / root.panel-w-step) * root.panel-w-step;
     property <length> btn-h: Sizing.pct-h(7);
     property <length> btn-gap: Sizing.pct-w(2);
