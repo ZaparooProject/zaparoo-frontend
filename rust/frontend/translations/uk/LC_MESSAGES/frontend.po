@@ -4809,7 +4809,7 @@ msgstr "Показує код, щоб відкрити посібник Frontend
 
 #: rust/frontend/ui/settings.slint:572
 msgid "Adds troubleshooting detail to the logs. Restarts the menu."
-msgstr "Додає подробиці до журналів для пошуку проблем."
+msgstr "Додає подробиці про проблеми до журналів. Перезапускає меню."
 
 #: rust/frontend/ui/settings.slint:573
 msgid "Uploads the log and provides a link for problem reports."
@@ -4909,7 +4909,7 @@ msgstr "У цих системах зняття токена не закрива
 
 #: rust/frontend/ui/settings.slint:598
 msgid "A token already on a reader when it is plugged in is ignored."
-msgstr "Токен, що вже лежить на зчитувачі, ігнорується."
+msgstr "Ігнорує токен, що вже лежав на зчитувачі під час підключення."
 
 #: rust/frontend/ui/settings.slint:599
 msgid "Plays a sound when a token is read."

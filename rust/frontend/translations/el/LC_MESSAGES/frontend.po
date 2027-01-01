@@ -5414,7 +5414,7 @@ msgstr "Αναμονή για εντολές…"
 
 #: rust/frontend/ui/settings.slint:843
 msgid "Link no longer works"
-msgstr "Ο σύνδεσμος δεν λειτουργεί πλέον"
+msgstr "Η σύνδεση λογαριασμού δεν ισχύει πλέον"
 
 #: rust/frontend/ui/settings.slint:844
 msgid "Server unreachable"

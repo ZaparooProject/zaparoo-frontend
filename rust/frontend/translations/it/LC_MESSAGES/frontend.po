@@ -4460,7 +4460,7 @@ msgstr "Cerca i launcher già installati in una cartella a tua scelta."
 
 #: rust/frontend/ui/settings.slint:491
 msgid "Allows exact game time in system settings. Optional."
-msgstr "Consente il tempo esatto nelle impostazioni di sistema."
+msgstr "Consente il tempo esatto nelle impostazioni di sistema. Facoltativo."
 
 #: rust/frontend/ui/settings.slint:492
 msgid "Changes colors across screens, including text and highlights."
