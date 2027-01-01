@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 #
 # Render the frontend's screens offline through the software renderer (the
-# same pipeline the MiSTer build presents through) at 240p CRT, 540p, 720p
-# and 1080p. Output lands in output/snapshots/<screen>-<w>x<h>.png. Pass a
+# same pipeline the MiSTer build presents through) in the CRT modes, 540p,
+# 720p and 1080p. Output lands in output/snapshots/<screen>-<w>x<h>.png. Pass a
 # language (e.g. `de`) as the first argument to render through a bundled
 # translation.
 set -euo pipefail
@@ -43,11 +43,17 @@ for size in "960 540" "1280 720" "1920 1080"; do
         render "$1" "$2" "$screen"
     done
 done
-for screen in "${crt_screens[@]}"; do
-    render 352 240 "$screen"
+# 4:3 and 16:9 at NTSC height, then 480i.
+for size in "352 240" "468 240" "720 480"; do
+    # shellcheck disable=SC2086
+    set -- $size
+    for screen in "${crt_screens[@]}"; do
+        render "$1" "$2" "$screen"
+    done
 done
 # The PAL CRT scene is 48 lines taller: the list card and its row window
 # are the part of the layout that has to follow it.
 for screen in crt-games-list crt-fast-scroll; do
     render 352 288 "$screen"
+    render 468 288 "$screen"
 done

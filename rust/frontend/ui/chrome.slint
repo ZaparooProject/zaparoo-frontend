@@ -215,13 +215,13 @@ export component ProgressTrack inherits Rectangle {
     in property <bool> total-known: true;
     in property <int> current-step: 0;
     in property <int> total-steps: 0;
-    in property <int> cell-count: Sizing.tier-240 ? 8 : 12;
+    in property <int> cell-count: Sizing.tier-240 || Sizing.crt ? 8 : 12;
     in property <length> cell-height: Sizing.font-small;
     in property <length> cell-gap: Sizing.pct-w(0.3);
 
     out property <length> cell-width: Sizing.tier-240
         ? 4px
-        : Math.max(Sizing.stroke(2), root.cell-height * 1.6);
+        : Sizing.crt ? 8px : Math.max(Sizing.stroke(2), root.cell-height * 1.6);
     property <int> filled-cells: (!root.active || !root.total-known || root.total-steps <= 0)
         ? 0
         : Math.min(root.cell-count, Math.round(Math.max(0, Math.min(1, root.current-step / root.total-steps)) * root.cell-count));
@@ -1304,7 +1304,7 @@ export component HelpBar inherits Rectangle {
     property <length> entry-gap: Sizing.pct-w(2);
     property <int> split-index: Math.ceil(root.entries.length / 2);
     property <length> safe-width: Math.max(0px, root.width - 2 * root.side-margin);
-    out property <bool> wrap-entries: Sizing.tier-240 && root.safe-width > 0px && measure.preferred-width > root.safe-width;
+    out property <bool> wrap-entries: (Sizing.tier-240 || Sizing.crt) && root.safe-width > 0px && measure.preferred-width > root.safe-width;
 
     Rectangle {
         x: -root.bleed;

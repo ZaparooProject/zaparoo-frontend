@@ -946,11 +946,19 @@ impl Resolver<'_> {
     }
 
     fn detail(&self, t: &DetailT, metadata_bottom_aligned: bool) -> Detail {
+        // The facts beside a list need half the pane and the short labels at
+        // 480i, or the last ones are cut off.
+        let mut shares = (t.image_share, t.metadata_share);
+        let mut metadata_label_max_width = t.metadata_label_max_width;
+        if self.inputs.interlaced_crt() && shares.0 > shares.1 {
+            shares = (1, 1);
+            metadata_label_max_width = Some(48);
+        }
         Detail {
             content_axis: t.content_axis,
             section_gap: self.px(t.section_gap),
-            image_share: t.image_share,
-            metadata_share: t.metadata_share,
+            image_share: shares.0,
+            metadata_share: shares.1,
             image_height_ratio_with_title: t.image_height_ratio_with_title,
             image_reserved_width: t.image_reserved_width,
             image_reserved_height: t.image_reserved_height,
@@ -972,7 +980,7 @@ impl Resolver<'_> {
             metadata_right_margin: t.metadata_right_margin,
             metadata_height_adjustment: t.metadata_height_adjustment,
             metadata_bottom_aligned,
-            metadata_label_max_width: t.metadata_label_max_width,
+            metadata_label_max_width,
             title_bottom_margin: self.px(t.title_bottom_margin),
             tag_row_height: self.px(t.tag_row_height),
             tag_row_spacing: self.px(t.tag_row_spacing),
@@ -1054,6 +1062,34 @@ mod tests {
 
     /// Every bottom margin that holds the help bar's 6% gives exactly that
     /// back when the bar is hidden, and nothing else moves.
+    /// Seven rows of facts at 480i's 16 px type, one under the other.
+    #[test]
+    fn the_480i_facts_pane_holds_every_row() {
+        let inputs = Inputs {
+            screen_width: 708.0,
+            screen_height: 432.0,
+            crt_native_path: true,
+            bitmap_type: true,
+            ..Inputs::default()
+        };
+        let p = profile(ThemeId::current(&inputs), View::GamesList, &inputs);
+        let Body::List { detail, .. } = &p.body else {
+            unreachable!("a list view has a list body");
+        };
+        assert_eq!((detail.image_share, detail.metadata_share), (1, 1));
+        assert!(detail.metadata_label_max_width.is_some());
+        let hd = Inputs {
+            crt_native_path: false,
+            bitmap_type: false,
+            ..inputs
+        };
+        let p = profile(ThemeId::current(&hd), View::GamesList, &hd);
+        let Body::List { detail, .. } = &p.body else {
+            unreachable!("a list view has a list body");
+        };
+        assert_eq!((detail.image_share, detail.metadata_share), (2, 1));
+    }
+
     #[test]
     #[allow(clippy::panic, reason = "tests should fail fast on a body kind change")]
     fn a_hidden_help_bar_gives_its_share_back_to_every_bottom_margin() {

@@ -41,6 +41,11 @@ mod device_hud;
 mod device_setup;
 mod discs;
 mod display;
+#[cfg_attr(
+    not(feature = "mister"),
+    allow(dead_code, reason = "only a MiSTer start has settings to go back to")
+)]
+mod display_revert;
 mod drs;
 #[cfg(feature = "mister")]
 mod dual_head;
@@ -504,6 +509,9 @@ fn merge_config_settings(
     if let Some(v) = &c.crt_video_standard {
         s.crt_video_standard = zaparoo_core::config::normalize_crt_video_standard(v).to_string();
     }
+    if let Some(v) = &c.crt_aspect {
+        s.crt_aspect = zaparoo_core::config::normalize_crt_aspect(v).to_string();
+    }
     let (h, v) = zaparoo_core::config::clamp_crt_offsets(
         c.crt_h_offset.unwrap_or(s.crt_h_offset),
         c.crt_v_offset.unwrap_or(s.crt_v_offset),
@@ -840,6 +848,22 @@ fn run_application(
     let mut persisted = persist::load();
     merge_config_settings(&mut persisted, &config);
     let screensaver_migrated = migrate_screensaver(&mut persisted.settings);
+    #[cfg(feature = "mister")]
+    let previous_display = {
+        display_revert::detect_host();
+        let crt = std::env::args().any(|a| a == "--crt");
+        let writable = config.fault.is_none();
+        match display_revert::startup(crt, &mut persisted.settings, |settings| {
+            if writable {
+                settings::mirror_to_config(settings);
+            }
+        }) {
+            display_revert::Startup::Continue => None,
+            display_revert::Startup::Ask(previous) => Some(previous),
+            // Main sets the output up again and starts a fresh process.
+            display_revert::Startup::Reload => std::process::exit(42),
+        }
+    };
     // A power-on on MiSTer, every process start on desktop, the host's
     // say-so when hosted.
     #[cfg(feature = "mister")]
@@ -900,8 +924,10 @@ fn run_application(
         && !args.iter().any(|a| a == "--fixed-render");
 
     let hdmi_framebuffer_size = (config.video_width, config.video_height);
-    let crt_framebuffer_size =
-        zaparoo_core::config::crt_video_dimensions(&persisted.settings.crt_video_standard);
+    let crt_framebuffer_size = zaparoo_core::config::crt_video_dimensions(
+        &persisted.settings.crt_video_standard,
+        display_revert::crt_wide(&persisted.settings),
+    );
     let visual_crt = crt && !dual_head;
     #[cfg(not(feature = "mister"))]
     if visual_crt {
@@ -911,9 +937,12 @@ fn run_application(
     let hdmi_framebuffer_size = if visual_crt {
         hdmi_framebuffer_size
     } else {
-        let requested = config.video_explicit.then_some(hdmi_framebuffer_size);
+        // 540p is drawn one to one, and the saved resolution waits for the
+        // output it was picked for.
+        let hd_crt = display_revert::host().hd_crt_on;
+        let requested = (config.video_explicit && !hd_crt).then_some(hdmi_framebuffer_size);
         let resolved = mister::video_mode::resolve(requested);
-        if resolved.saved_choice_unusable(requested) {
+        if !hd_crt && resolved.saved_choice_unusable(requested) {
             persisted.settings.resolution.clear();
         }
         resolved.render
@@ -1318,6 +1347,10 @@ fn run_application(
     }
     bind_history_changes(&ctx, &app, &client);
     bind_collection_changes(&ctx, &app, &client);
+    #[cfg(feature = "mister")]
+    if let Some(previous) = previous_display {
+        display_revert::ask(&ctx, &app, previous);
+    }
     core_ui::bind(&ctx, &app, &client);
     decks::watch(&ctx, &app);
     pairing::bind_events(&ctx, &app, &client);
@@ -3145,6 +3178,7 @@ mod tests {
             region: "jp".to_string(),
             mister_names: true,
             crt_video_standard: "pal".to_string(),
+            crt_aspect: "16:9".to_string(),
             crt_h_offset: 2,
             crt_v_offset: -1,
             crt_h_size: -3,

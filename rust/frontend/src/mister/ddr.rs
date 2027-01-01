@@ -113,6 +113,8 @@ pub fn split_offset(user: i32, timing_min: i32, timing_max: i32) -> (i32, i32) {
 #[derive(Debug, Clone, Copy)]
 struct NativeVideoMode {
     mode: u32,
+    /// 9 MHz pixels for a 16:9 screen: word2's wide flag.
+    wide: bool,
     width: u32,
     height: u32,
 }
@@ -127,22 +129,37 @@ impl NativeVideoMode {
 }
 
 /// Explicit native rasters supported by the DDR reader.
-const MODES: [NativeVideoMode; 3] = [
+const MODES: [NativeVideoMode; 5] = [
     NativeVideoMode {
         mode: 0,
+        wide: false,
         width: 352,
         height: 240,
     }, // NTSC 60p
     NativeVideoMode {
         mode: 1,
+        wide: false,
         width: 720,
         height: 480,
     }, // 480i60, rendered progressive (core extracts fields)
     NativeVideoMode {
         mode: 2,
+        wide: false,
         width: 352,
         height: 288,
     }, // PAL 50p
+    NativeVideoMode {
+        mode: 0,
+        wide: true,
+        width: 468,
+        height: 240,
+    }, // NTSC 60p on a 16:9 screen
+    NativeVideoMode {
+        mode: 2,
+        wide: true,
+        width: 468,
+        height: 288,
+    }, // PAL 50p on a 16:9 screen
 ];
 
 const _: () = assert!(MODES[0].frame_bytes() == 0x52800);
@@ -157,6 +174,10 @@ const _: () = assert!(BUFFER1_OFFSET.is_multiple_of(size_of::<u32>()));
 const _: () = assert!(MODES[0].frame_bytes().is_multiple_of(size_of::<u32>()));
 const _: () = assert!(MODES[1].frame_bytes().is_multiple_of(size_of::<u32>()));
 const _: () = assert!(MODES[2].frame_bytes().is_multiple_of(size_of::<u32>()));
+const _: () = assert!(MODES[3].frame_bytes() == 0x6DB00);
+const _: () = assert!(MODES[4].frame_bytes() == 0x83A00);
+// The core reads whole 64-bit words, so a line must fill its last one.
+const _: () = assert!(MODES[3].stride().is_multiple_of(size_of::<u64>()));
 
 /// Pack the v2-extended control block's word1: `[31:16]` magic 0x5A51,
 /// `[15:8]` `h_offset` as signed int8 (+ = right), `[7:2]` `v_offset`
@@ -171,16 +192,16 @@ pub fn pack_word1(h_offset: i32, v_offset: i32, mode: u32) -> u32 {
 }
 
 /// Pack the interim size control word2: `[31:16]` magic 0x5A52,
-/// `[15:8]` v size (reserved, always 0 since the blank-line vertical
-/// shrink was dropped), `[7:0]` analog `h_size` as signed int8
+/// `[15:9]` reserved, `[8]` the wide 16:9 raster, `[7:0]` analog `h_size` as
+/// signed int8
 /// (core-clamped to -8..+2; 0 = retimer bypass). Same ownership and
 /// cadence as word1's offsets: this writer restores either word on the
 /// next frame after Main's DDR blank (see `publish`), without Main having
 /// to. Main's OSD page previews a value by writing the word itself, then
 /// saves it and respawns the frontend.
-pub fn pack_word2(h_size: i32) -> u32 {
+pub fn pack_word2(h_size: i32, wide: bool) -> u32 {
     let h = (h_size as i8) as u8;
-    (0x5A52_u32 << 16) | u32::from(h)
+    (0x5A52_u32 << 16) | (u32::from(wide) << 8) | u32::from(h)
 }
 
 /// Whether word1 was wiped: Main blanks the DDR window on the CRT handoff.
@@ -387,7 +408,7 @@ impl DdrPresenter {
             v_offset,
             h_size,
             word1: pack_word1(timing_h, timing_v, mode.mode),
-            word2: pack_word2(h_size),
+            word2: pack_word2(h_size, mode.wide),
             head: usize::from(!pace_in_present),
             pace_in_present,
             pacing: FrameDeadline::new(
@@ -524,7 +545,7 @@ impl Presenter for DdrPresenter {
         let h_size = requested_h_size();
         if h_size != self.h_size {
             self.h_size = h_size;
-            self.word2 = pack_word2(h_size);
+            self.word2 = pack_word2(h_size, self.mode.wide);
             self.write_word(WORD2_OFFSET, self.word2);
             tracing::info!(h_size, "native video h size updated");
         }
@@ -993,7 +1014,7 @@ mod tests {
         assert!(word1_wiped(0));
         assert!(word2_wiped(0));
         assert!(!word1_wiped(pack_word1(3, -2, 0)));
-        assert!(!word2_wiped(pack_word2(-4)));
+        assert!(!word2_wiped(pack_word2(-4, false)));
         // Main packs word1 with the older magic.
         assert!(!word1_wiped(0x5A50_0000));
     }
@@ -1168,10 +1189,12 @@ mod tests {
     // (`$signed(ctrl_word2[7:0])` under the 0x5A52 magic).
     #[test]
     fn word2_packing_matches_the_interim_contract() {
-        assert_eq!(pack_word2(0), 0x5A52_0000);
-        assert_eq!(pack_word2(2), 0x5A52_0002);
-        assert_eq!(pack_word2(-1), 0x5A52_00FF);
-        assert_eq!(pack_word2(-8), 0x5A52_00F8);
+        assert_eq!(pack_word2(0, false), 0x5A52_0000);
+        assert_eq!(pack_word2(2, false), 0x5A52_0002);
+        assert_eq!(pack_word2(-1, false), 0x5A52_00FF);
+        assert_eq!(pack_word2(-8, false), 0x5A52_00F8);
+        assert_eq!(pack_word2(0, true), 0x5A52_0100);
+        assert_eq!(pack_word2(-8, true), 0x5A52_01F8);
     }
 
     #[test]
@@ -1179,6 +1202,10 @@ mod tests {
         assert_eq!(mode_for_geometry(352, 240).map(|m| m.mode), Some(0));
         assert_eq!(mode_for_geometry(720, 480).map(|m| m.mode), Some(1));
         assert_eq!(mode_for_geometry(352, 288).map(|m| m.mode), Some(2));
+        let wide = |w, h| mode_for_geometry(w, h).map(|m| (m.mode, m.wide));
+        assert_eq!(wide(352, 240), Some((0, false)));
+        assert_eq!(wide(468, 240), Some((0, true)));
+        assert_eq!(wide(468, 288), Some((2, true)));
         assert!(mode_for_geometry(320, 240).is_none());
     }
 }

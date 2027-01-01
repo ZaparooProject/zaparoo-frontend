@@ -315,6 +315,13 @@ impl Inputs {
         Tier::from_resolution_height(self.resolution_height())
     }
 
+    /// 480i: a CRT scene above the 240p tier, set in the bitmap face. Its
+    /// lines are half as high as 240p's, so it needs type twice as tall, which
+    /// leaves it no more room for words than 240p has.
+    pub fn interlaced_crt(&self) -> bool {
+        self.crt_native_path && self.bitmap_type && self.tier() == Tier::T480
+    }
+
     pub fn handheld(&self) -> bool {
         self.interface_profile == InterfaceProfile::Handheld
     }
@@ -333,7 +340,7 @@ impl Inputs {
         if !self.bitmap_type {
             return size;
         }
-        if size < 12 {
+        if size < 12 && !self.interlaced_crt() {
             8
         } else {
             16
@@ -977,6 +984,26 @@ fn derive_hub(
     }
 }
 
+/// The height of the button hints bar, 0 when it is hidden.
+///
+/// One row, except at 240p and 480i on a CRT. Those can run out of width for the
+/// atomic icon-plus-label groups, and take the two-row height while the entries
+/// on screen actually wrap. At 240p the bar is sized from its glyphs: a 1% pad
+/// above and below, and a 1% gap between two rows (the view's `row-spacing`).
+fn help_bar_height(inputs: &Inputs, glyph_size: i32) -> i32 {
+    let pad = inputs.pct_h(1.0);
+    let is_240 = inputs.tier() == Tier::T240;
+    if !inputs.help_bar {
+        0
+    } else if inputs.help_bar_two_rows && (is_240 || inputs.interlaced_crt()) {
+        2 * glyph_size + 3 * pad
+    } else if is_240 {
+        glyph_size + 2 * pad
+    } else {
+        inputs.pct_h(6.0)
+    }
+}
+
 /// Resolve every derived value for one set of inputs.
 pub fn derive(inputs: &Inputs) -> Derived {
     let tier = inputs.tier();
@@ -996,29 +1023,13 @@ pub fn derive(inputs: &Inputs) -> Derived {
     // view sizes them from the height (`GlyphSource.side(pct-h(4))`).
     let help_glyph_size = if is_240 { 16 } else { inputs.pct_h(4.0) };
 
-    // One row everywhere. Only 240p can run out of width for the atomic
-    // icon-plus-label help groups, and it takes the two-row height while the
-    // entries on screen actually wrap. At 240p the bar is sized from its
-    // glyphs: a 1% pad above and below, and a 1% gap between two rows (the
-    // view's `row-spacing`).
-    let help_bar_height = if !inputs.help_bar {
-        0
-    } else if is_240 {
-        let pad = inputs.pct_h(1.0);
-        if inputs.help_bar_two_rows {
-            2 * help_glyph_size + 3 * pad
-        } else {
-            help_glyph_size + 2 * pad
-        }
-    } else {
-        inputs.pct_h(6.0)
-    };
+    let help_bar_height = help_bar_height(inputs, help_glyph_size);
 
     let radius_md = tier.radius_md();
 
     // A chip holds one line of body text with room to breathe, the same
     // height a list picker row gets.
-    let menu_row = !is_240 && inputs.menu_row;
+    let menu_row = !is_240 && !inputs.interlaced_crt() && inputs.menu_row;
     let (menu_row_height, menu_row_gap) = if menu_row {
         (inputs.pct_h(6.0), inputs.pct_h(1.0))
     } else {
@@ -1060,7 +1071,10 @@ pub fn derive(inputs: &Inputs) -> Derived {
         help_bar_height,
         help_bar_clearance: help_bar_height + inputs.pct_h(2.0),
         help_glyph_size,
-        help_bar_band: if inputs.help_bar {
+        help_bar_band: if inputs.interlaced_crt() {
+            // A 480i bar can wrap, and every margin that clears it follows.
+            help_bar_height
+        } else if inputs.help_bar {
             inputs.pct_h(6.0)
         } else {
             0
@@ -1137,6 +1151,48 @@ mod tests {
             (135, 181)
         );
         assert_eq!(tile_art_box(&inputs, 4, 4, art(false, true)), (0, 0));
+    }
+
+    /// 480i draws twice as many dots each way as 240p, and each text line is
+    /// half as high on the glass, so its type has to be twice as tall.
+    #[test]
+    fn interlaced_crt_type_is_never_the_small_strike() {
+        use super::Tier;
+        // 720x480 less the safe area, upright and rotated.
+        for (w, h, swap) in [(708.0, 432.0, false), (432.0, 708.0, true)] {
+            for two_rows in [false, true] {
+                let inputs = Inputs {
+                    screen_width: w,
+                    screen_height: h,
+                    crt_native_path: true,
+                    bitmap_type: true,
+                    swap_percentage_axes: swap,
+                    help_bar_two_rows: two_rows,
+                    menu_row: true,
+                    help_bar: true,
+                    ..Inputs::default()
+                };
+                let d = derive(&inputs);
+                assert_eq!(d.tier, Tier::T480);
+                for size in [
+                    d.font_hero,
+                    d.font_title,
+                    d.font_section,
+                    d.font_body,
+                    d.font_caption,
+                    d.font_small,
+                ] {
+                    assert_eq!(size, 16);
+                }
+                // No room for the chips, as at 240p.
+                assert_eq!(d.menu_row_height, 0);
+                // What clears the bar clears both of its rows.
+                assert_eq!(d.help_bar_band, d.help_bar_height);
+                if two_rows {
+                    assert!(d.help_bar_height >= 2 * d.help_glyph_size);
+                }
+            }
+        }
     }
 
     #[test]

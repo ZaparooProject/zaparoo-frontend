@@ -275,6 +275,14 @@ pub struct Inputs {
     pub is_mister: bool,
     /// The frontend is already running the native CRT path.
     pub crt_enabled: bool,
+    /// Main can set up the 16:9 CRT rasters.
+    pub crt_aspect: bool,
+    /// The CRT standard is 480i, which has no 16:9 raster.
+    pub crt_480i: bool,
+    /// Main offers the 540p output for HD CRTs.
+    pub hd_crt_offered: bool,
+    /// The 540p output is on.
+    pub hd_crt: bool,
     /// The interface is rotated (TATE): the vertical games row shows, and
     /// the detail pane's side is the portrait one.
     pub rotated: bool,
@@ -369,6 +377,7 @@ const TOGGLES: &[&str] = &[
     "showMenuRow",
     "showHelpBar",
     "crtEnabled",
+    "hdCrt",
     "swapConfirmCancel",
     "swapOptionsView",
     "playtimeSync",
@@ -880,8 +889,9 @@ pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
         "pageDisplayInterface" => {
             let mut rows = Vec::new();
             // The interface resolution is the HDMI path's own; under the
-            // CRT path the video standard sets it instead.
-            if inputs.is_mister && !inputs.crt_enabled {
+            // CRT path the video standard sets it instead, and 540p is drawn
+            // one to one.
+            if inputs.is_mister && !inputs.crt_enabled && !inputs.hd_crt {
                 rows.push(field("resolution"));
             }
             rows.push(field("interfaceProfile"));
@@ -898,7 +908,12 @@ pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
                 rows.push(field("crtEnabled"));
                 if inputs.crt_enabled {
                     rows.push(field("crtVideoStandard"));
+                    if inputs.crt_aspect && !inputs.crt_480i {
+                        rows.push(field("crtAspect"));
+                    }
                     rows.push(field("crtCalibration"));
+                } else if inputs.hd_crt_offered {
+                    rows.push(field("hdCrt"));
                 }
             }
             rows
@@ -1046,7 +1061,8 @@ pub const MEDIA_IMAGE_TYPES: &[&str] = &[
     "boxartside",
     "boxartback",
 ];
-pub const CRT_VIDEO_STANDARDS: &[&str] = &["ntsc", "pal"];
+pub const CRT_VIDEO_STANDARDS: &[&str] = &["ntsc", "pal", "480i"];
+pub const CRT_ASPECTS: &[&str] = &["4:3", "16:9"];
 pub const BACKUP_SCHEDULES: &[&str] = &["daily", "weekly", "manual"];
 pub const POPUP_POSITIONS: &[&str] = &["left", "center", "right"];
 pub const PROFILE_ROLES: &[&str] = &["member", "admin"];
@@ -1080,6 +1096,7 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "buttonLayout" => BUTTON_LAYOUTS,
         "mediaImageType" => MEDIA_IMAGE_TYPES,
         "crtVideoStandard" => CRT_VIDEO_STANDARDS,
+        "crtAspect" => CRT_ASPECTS,
         "onlineBackupSchedule" => BACKUP_SCHEDULES,
         "raPopupPosition" => POPUP_POSITIONS,
         "profileRole" => PROFILE_ROLES,
@@ -1185,7 +1202,13 @@ pub fn needs_ra_install(id: &str) -> bool {
 pub fn restarts(id: &str) -> bool {
     matches!(
         id,
-        "resolution" | "crtEnabled" | "crtVideoStandard" | "language" | "debugLogging"
+        "resolution"
+            | "crtEnabled"
+            | "crtVideoStandard"
+            | "crtAspect"
+            | "hdCrt"
+            | "language"
+            | "debugLogging"
     )
 }
 
@@ -2221,6 +2244,49 @@ mod tests {
                 "crtCalibration"
             ]
         );
+    }
+
+    #[test]
+    fn the_new_crt_rows_need_a_main_that_has_them() {
+        let ids = |inputs: &Inputs| -> Vec<&'static str> {
+            page_rows("pageDisplayInterface", inputs)
+                .into_iter()
+                .map(Row::id)
+                .skip_while(|id| *id != "analogVideo")
+                .collect()
+        };
+        let mut crt = Inputs {
+            crt_aspect: true,
+            hd_crt_offered: true,
+            ..mister(true)
+        };
+        assert_eq!(
+            ids(&crt),
+            [
+                "analogVideo",
+                "crtEnabled",
+                "crtVideoStandard",
+                "crtAspect",
+                "crtCalibration"
+            ]
+        );
+        crt.crt_480i = true;
+        assert!(!ids(&crt).contains(&"crtAspect"));
+
+        let mut hdmi = Inputs {
+            crt_aspect: true,
+            hd_crt_offered: true,
+            ..mister(false)
+        };
+        assert_eq!(ids(&hdmi), ["analogVideo", "crtEnabled", "hdCrt"]);
+        let has_resolution = |inputs: &Inputs| {
+            page_rows("pageDisplayInterface", inputs)
+                .into_iter()
+                .any(|row| row.id() == "resolution")
+        };
+        assert!(has_resolution(&hdmi));
+        hdmi.hd_crt = true;
+        assert!(!has_resolution(&hdmi));
     }
 
     #[test]

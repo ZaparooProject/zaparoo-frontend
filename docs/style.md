@@ -2715,10 +2715,11 @@ govern it.
 
 **Not at the 240p tier.** A tile there grows by a pixel or two, which reads
 as a jitter and not as a zoom, so a scene in the 240p sizing tier (the
-352x240 and 352x288 CRT modes, a 240p-class HDMI render) has no focus zoom.
-The rule is `zaparoo_app::sizing::focus_zoom_percent`, pushed with every
-scene, so the tier and the zoom never disagree. Larger tiers, 720x480 CRT
-included, keep it.
+240- and 288-line CRT modes, a 240p-class HDMI render) has no focus zoom.
+Neither does the 480i CRT mode: its tile labels are bitmap text, which a zoom
+would resample off the pixel grid. The rule is
+`zaparoo_app::sizing::focus_zoom_percent`, pushed with every scene, so the
+tier and the zoom never disagree.
 
 **It is an addition, never the indicator.** WCAG 2.4.13 Focus Appearance
 requires the focus indicator to carry a 3:1 contrast change over a minimum
@@ -2824,15 +2825,18 @@ MiSTer outputs under 400 px tall), every label must start on a whole pixel:
 
 The face is only sharp at its two sizes, 8 and 16 px, so a CRT label takes its
 size from `Sizing`, which only hands out those two there, never from a
-calculation of its own.
+calculation of its own. At 480i it hands out 16 px alone, because 8 px there
+is half the height it is on 240 lines and too small to read. The layout makes
+room for it (`Inputs::interlaced_crt`) with no menu row, a two-row help bar
+and a details pane half the width of the page.
 
 Scripts the bitmap face lacks (Korean, Japanese, Chinese, Arabic, Hebrew,
 Hindi) fall back to Noto, an outline font with fractional widths. That text is
 antialiased wherever it starts, but a bitmap label placed from its width still
 has to be snapped, such as the pills after a Korean one in a centered row.
 
-`just crt-text-check` renders every CRT fixture at NTSC and PAL height, with
-the help bar hidden, in Korean and Arabic, and 336 px wide. It fails on any
-bitmap label that starts off the grid or is set at another size, and on any
-fixture that does not render. `Sizing.snap` and `Sizing.even` are no-ops on HD
-outputs.
+`just crt-text-check` renders every CRT fixture at NTSC and PAL height, in 4:3
+and 16:9, at 480i, with the help bar hidden, in Korean and Arabic, and 336 px
+wide. It fails on any bitmap label that starts off the grid or is set at
+another size, and on any fixture that does not render. `Sizing.snap` and
+`Sizing.even` are no-ops on HD outputs.

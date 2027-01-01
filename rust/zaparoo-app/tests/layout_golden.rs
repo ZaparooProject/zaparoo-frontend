@@ -41,6 +41,15 @@ const SQUARE_INSET_KEYS: [&str; 4] = [
     "detail.panePaddingRight",
 ];
 
+/// What 480i changes (`Inputs::interlaced_crt`): the facts pane, and the
+/// margins over a help bar that can wrap there. `zaparoo_app::layouts` pins
+/// them in `the_480i_facts_pane_holds_every_row`.
+const INTERLACED_KEYS: [&str; 3] = [
+    "detail.imageShare",
+    "detail.metadataShare",
+    "detail.metadataLabelMaxWidth",
+];
+
 struct Case {
     theme: ThemeId,
     view: View,
@@ -152,7 +161,9 @@ fn profiles_match_the_fixture() {
         if actual != case.expected {
             let mut diff = Vec::new();
             for key in actual.keys().chain(case.expected.keys()) {
-                if diverges && SQUARE_INSET_KEYS.contains(&key.as_str()) {
+                if diverges && SQUARE_INSET_KEYS.contains(&key.as_str())
+                    || case.inputs.interlaced_crt() && INTERLACED_KEYS.contains(&key.as_str())
+                {
                     continue;
                 }
                 let a = actual.get(key);
@@ -283,12 +294,13 @@ fn rotated_side_by_side_profiles_match_their_fixture() {
     for case in cases {
         let profile = layouts::profile(case.theme, case.view, &case.inputs);
         assert_eq!(ThemeId::current(&case.inputs), case.theme);
-        let actual: BTreeMap<String, String> = profile.flatten().into_iter().collect();
-        assert_eq!(
-            actual, case.expected,
-            "{:?} at {:?}",
-            case.view, case.inputs
-        );
+        let mut actual: BTreeMap<String, String> = profile.flatten().into_iter().collect();
+        let mut expected = case.expected;
+        if case.inputs.interlaced_crt() {
+            actual.retain(|key, _| !INTERLACED_KEYS.contains(&key.as_str()));
+            expected.retain(|key, _| !INTERLACED_KEYS.contains(&key.as_str()));
+        }
+        assert_eq!(actual, expected, "{:?} at {:?}", case.view, case.inputs);
     }
 }
 

@@ -882,11 +882,14 @@ pub struct SettingsState {
     #[serde(default)]
     pub mister_names: bool,
     /// Native CRT video standard: `"ntsc"` (352x240@60), `"pal"`
-    /// (352x288@50), or `"480i"` (720x480@60i, not exposed in the UI
-    /// yet). Restart-applied; only meaningful when the frontend runs
-    /// with `--crt`.
+    /// (352x288@50), or `"480i"` (720x480@60i). Restart-applied; only
+    /// meaningful when the frontend runs with `--crt`.
     #[serde(default = "default_crt_video_standard")]
     pub crt_video_standard: String,
+    /// Shape of the CRT's screen: `"4:3"`, or `"16:9"` for the 468-pixel
+    /// rasters. 480i has no wide raster and ignores it.
+    #[serde(default = "default_crt_aspect")]
+    pub crt_aspect: String,
     /// Native CRT centering trims in pixels/lines, within the Menu
     /// fork core's honored ranges (-8..=8 horizontal, -8..=2 vertical).
     #[serde(default)]
@@ -962,6 +965,7 @@ impl Default for SettingsState {
             region: default_region(),
             mister_names: false,
             crt_video_standard: default_crt_video_standard(),
+            crt_aspect: default_crt_aspect(),
             crt_h_offset: 0,
             crt_v_offset: 0,
             crt_h_size: 0,
@@ -990,6 +994,10 @@ fn default_interface_profile() -> String {
 
 fn default_region() -> String {
     "auto".into()
+}
+
+fn default_crt_aspect() -> String {
+    "4:3".into()
 }
 
 fn default_crt_video_standard() -> String {
@@ -1684,6 +1692,7 @@ mod tests {
                 region: "us".into(),
                 mister_names: true,
                 crt_video_standard: "pal".into(),
+                crt_aspect: "16:9".into(),
                 crt_h_offset: -3,
                 crt_v_offset: 2,
                 crt_h_size: -5,
@@ -2057,6 +2066,7 @@ resolution = "1920x1080"
         assert!(state.settings.mouse_enabled);
         assert!(!state.settings.debug_logging);
         assert_eq!(state.settings.crt_video_standard, "ntsc");
+        assert_eq!(state.settings.crt_aspect, "4:3");
         assert_eq!(state.settings.crt_h_offset, 0);
         assert_eq!(state.settings.crt_v_offset, 0);
         assert_eq!(state.settings.crt_h_size, 0);

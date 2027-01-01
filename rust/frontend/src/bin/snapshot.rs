@@ -1553,10 +1553,15 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             } else {
                 DialogKind::QuitConfirm
             });
-            overlays.set_dialog_buttons(slint::ModelRc::new(slint::VecModel::from(vec![
-                DialogButton::No,
-                DialogButton::Yes,
-            ])));
+            let mut buttons = vec![DialogButton::No, DialogButton::Yes];
+            if screen.ends_with("hd-crt-dialog") {
+                overlays.set_dialog_kind(DialogKind::HdCrtWarning);
+            } else if screen.ends_with("keep-picture-dialog") {
+                overlays.set_dialog_kind(DialogKind::KeepPicture);
+                overlays.set_dialog_arg("12".into());
+                buttons = vec![DialogButton::Revert, DialogButton::Keep];
+            }
+            overlays.set_dialog_buttons(slint::ModelRc::new(slint::VecModel::from(buttons)));
             overlays.set_dialog_focus(0);
         }
         overlays.set_dialog_open(true);
@@ -4799,6 +4804,8 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     let controls = screen.contains("settings-page-controls");
     let controllers_page = screen.contains("settings-page-controllers");
     let saver_page = screen.contains("settings-page-screensaver");
+    // "settings-page-display" is a MiSTer's: the display rows only it has.
+    let display_page = screen.contains("settings-page-display");
     let none_connected = screen.contains("controllers-none");
     let nothing_found = screen.contains("controllers-empty");
     let paired_page = screen.contains("settings-page-paired");
@@ -4931,6 +4938,8 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         SettingsPage::Browsing
     } else if saver_page {
         SettingsPage::Screensaver
+    } else if display_page {
+        SettingsPage::Display
     } else if readers_page {
         SettingsPage::Readers
     } else if types_page {
@@ -4965,8 +4974,10 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         SettingsPage::Root
     };
     let registry = rules::Inputs {
-        is_mister: crt,
+        is_mister: crt || display_page,
         crt_enabled: crt,
+        crt_aspect: true,
+        hd_crt_offered: true,
         debug_build: false,
         log_upload: system_page,
         can_pick_folder: device_page,
