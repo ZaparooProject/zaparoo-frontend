@@ -13,7 +13,7 @@ use crate::games::GameRow;
 use crate::media_cache::MediaCache;
 use crate::navigation::EntryMode;
 use crate::sizing;
-use crate::{App, Sizing};
+use crate::{App, CrtAdjust, Sizing};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -2018,32 +2018,67 @@ pub(crate) fn open_crt_calibration(ctx: &Ctx, app: &App) {
     if !ctx.crt_enabled {
         return;
     }
-    let (h, v, w) = {
+    let (h, v, w, margins) = {
         let shared = lock(&ctx.shared);
+        let s = &shared.persist.settings;
         (
-            shared.persist.settings.crt_h_offset,
-            shared.persist.settings.crt_v_offset,
-            shared.persist.settings.crt_h_size,
+            s.crt_h_offset,
+            s.crt_v_offset,
+            s.crt_h_size,
+            zaparoo_core::config::CrtMargins::new(s.crt_margin_h, s.crt_margin_v),
         )
     };
     let overlays = app.global::<crate::Overlays>();
     overlays.set_crt_h_offset(h);
     overlays.set_crt_v_offset(v);
     overlays.set_crt_h_size(w);
-    overlays.set_crt_size_mode(false);
+    overlays.set_crt_margin_h(margins.h);
+    overlays.set_crt_margin_v(margins.v);
+    overlays.set_crt_adjust(CrtAdjust::Position);
     overlays.set_crt_calibration_open(true);
+}
+
+/// An arrow on the margins: the frame grows to the right and up, as the width
+/// does. Whether the action was one.
+fn crt_margin_action(ctx: &Ctx, app: &App, action: &str) -> bool {
+    let overlays = app.global::<crate::Overlays>();
+    let (mut h, mut v) = (overlays.get_crt_margin_h(), overlays.get_crt_margin_v());
+    match action {
+        actions::LEFT => h += 1,
+        actions::RIGHT => h -= 1,
+        actions::UP => v -= 1,
+        actions::DOWN => v += 1,
+        _ => return false,
+    }
+    let margins = zaparoo_core::config::CrtMargins::new(h, v);
+    {
+        let mut shared = lock(&ctx.shared);
+        shared.persist.settings.crt_margin_h = margins.h;
+        shared.persist.settings.crt_margin_v = margins.v;
+    }
+    overlays.set_crt_margin_h(margins.h);
+    overlays.set_crt_margin_v(margins.v);
+    true
 }
 
 fn crt_calibration_action(ctx: &Ctx, app: &App, action: &str) {
     let overlays = app.global::<crate::Overlays>();
-    let size_mode = overlays.get_crt_size_mode();
+    let adjust = overlays.get_crt_adjust();
+    if adjust == CrtAdjust::Margins && crt_margin_action(ctx, app, action) {
+        return;
+    }
+    let size_mode = adjust == CrtAdjust::Width;
     let (mut h, mut v) = (overlays.get_crt_h_offset(), overlays.get_crt_v_offset());
     let mut w = overlays.get_crt_h_size();
     match action {
-        // One selector, two adjustments (master plan packet 7): the
-        // context-menu button flips between position and size.
+        // One selector, three adjustments: the context-menu button steps
+        // through position, width and margins.
         actions::CONTEXT_MENU => {
-            overlays.set_crt_size_mode(!size_mode);
+            overlays.set_crt_adjust(match adjust {
+                CrtAdjust::Position => CrtAdjust::Width,
+                CrtAdjust::Width => CrtAdjust::Margins,
+                CrtAdjust::Margins => CrtAdjust::Position,
+            });
             return;
         }
         // Width stretch: left narrows (negative steps), right widens,
@@ -2058,6 +2093,14 @@ fn crt_calibration_action(ctx: &Ctx, app: &App, action: &str) {
         actions::ACCEPT | actions::CANCEL => {
             crate::settings::save(ctx, app);
             overlays.set_crt_calibration_open(false);
+            // The layout moves once, when the pattern has made way for it.
+            sizing::set_crt_margins(
+                app,
+                zaparoo_core::config::CrtMargins::new(
+                    overlays.get_crt_margin_h(),
+                    overlays.get_crt_margin_v(),
+                ),
+            );
             return;
         }
         _ => return,
@@ -2114,7 +2157,12 @@ pub(crate) fn output_scene(app: &App) -> sizing::Scene {
         },
         |(ow, oh)| {
             let orientation = app.global::<crate::Shell>().get_orientation();
-            crate::scene_size(f64::from(ow), f64::from(oh), orientation, crt)
+            crate::scene_size(
+                f64::from(ow),
+                f64::from(oh),
+                orientation,
+                sizing::safe_area(app),
+            )
         },
     );
     sizing::Scene::of(app, w, h, crt)

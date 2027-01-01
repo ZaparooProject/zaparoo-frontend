@@ -39,9 +39,8 @@ export global GlyphSource {
     public pure function side(length: length) -> length {
         return Motion.zoom-by-size ? Math.round(length / 1px) * 1px : length;
     }
-    // The help bar's controller glyphs: the 16 px the button art is drawn
-    // at on the 240p tier, whose bar Rust sizes around them; 4% of the
-    // height above it.
+    // The help bar's controller glyphs: the 11 px of their pixel art on the
+    // 240p tier, whose bar Rust sizes around them; 4% of the height above it.
     public pure function help-side() -> length {
         return Sizing.tier-240 ? Sizing.help-glyph-size : self.side(Sizing.pct-h(4));
     }
@@ -367,8 +366,8 @@ export component HeaderBar inherits Rectangle {
     in property <bool> controller-battery-low: false;
     // Off where the screen reports the running task itself.
     in property <bool> show-status: true;
-    // A glyph per controller battery. Every other header has them in its
-    // row; the compact header alternates them with the status icons.
+    // A glyph per controller battery. They stand in the row; the compact
+    // header alternates them with the status icons when they do not fit.
     in property <[HeaderPad]> controller-batteries: [];
     in property <bool> reduce-motion: false;
     // Nobody can see the header, so the compact header's swap holds still.
@@ -445,16 +444,33 @@ export component HeaderBar inherits Rectangle {
     property <length> hud-spacing: Sizing.pct-w(1);
     property <int> music-slot: root.status-icons-enabled && root.music-playing ? 1 : 0;
     property <bool> compact-pads: Theme.crt || Sizing.tier-240;
+    // The compact header shows the controllers in the row as well when
+    // everything fits between the logo (and the title, where it shares the
+    // line) and the clock.
+    property <length> row-pads-width: root.controller-batteries.length == 0 ? 0px
+        : root.controller-batteries.length * (root.pad-width + root.hud-spacing)
+            + (root.controller-batteries[root.controller-batteries.length - 1].marks-before
+                + (root.controller-batteries[root.controller-batteries.length - 1].charging ? 1 : 0)) * root.mark-width;
+    property <length> row-room: root.width - Sizing.header-side-margin
+        - (root.clock-visible ? root.clock-width : 0px)
+        - root.playtime-width - root.lock-width - root.profile-width
+        - (Layout.hud-bottom-aligned && Layout.title-in-header && root.browse-title != ""
+            ? root.title-left + Math.ceil(title-measure.preferred-width / 1px) * 1px + root.title-gap
+            : Sizing.header-side-margin + root.logo-right + root.hud-spacing);
+    property <bool> pads-fit: root.row-pads-width + root.pads-before-x
+        + (root.battery-visible ? root.icon-size + root.hud-spacing : 0px)
+        + (root.battery-label-visible ? root.battery-label-width + root.hud-spacing : 0px) <= root.row-room;
+    property <bool> pads-in-row: !root.compact-pads || root.pads-fit;
     // Reduce motion itself, not `Motion.enabled`: the CRT head copies that
     // one from an HDMI head that may be off for its resolution alone.
-    property <bool> pads-cycle: root.status-icons-enabled && root.compact-pads
+    property <bool> pads-cycle: root.status-icons-enabled && !root.pads-in-row
         && root.controller-batteries.length > 0 && !root.reduce-motion;
     property <bool> pads-turn: root.pads-cycle && root.pads-shown;
-    property <int> controller-slot: root.status-icons-enabled && root.compact-pads && root.controller-battery-low ? 1 : 0;
-    property <int> pad-slots: root.status-icons-enabled && (!root.compact-pads || root.pads-cycle) ? root.controller-batteries.length : 0;
+    property <int> controller-slot: root.status-icons-enabled && !root.pads-in-row && root.controller-battery-low ? 1 : 0;
+    property <int> pad-slots: root.status-icons-enabled && (root.pads-in-row || root.pads-cycle) ? root.controller-batteries.length : 0;
     // The pads that share the row with the status icons, rather than
     // taking turns with them.
-    property <int> row-pad-slots: root.compact-pads ? 0 : root.pad-slots;
+    property <int> row-pad-slots: root.pads-in-row ? root.pad-slots : 0;
     // A charging mark tucks against its pad: the bolt's own margin
     // overlaps the glyph's, so it adds only part of a slot.
     property <length> mark-width: Sizing.snap(root.icon-size * 0.6);
@@ -1710,7 +1726,7 @@ export component FastScrollRail inherits Rectangle {
             property <length> ink-bias: Theme.crt ? self.font-size / 16 : 0px;
             x: self.ink-bias - (Sizing.crt ? 2px : 0px);
             y: self.ink-bias;
-            width: parent.width;
+            width: Sizing.even(parent.width);
             height: parent.height;
             text: root.letter;
             horizontal-alignment: center;

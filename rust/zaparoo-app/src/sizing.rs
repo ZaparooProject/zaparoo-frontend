@@ -169,17 +169,6 @@ impl HubTileSize {
             Self::Large => "large",
         }
     }
-
-    /// The size a scene lays out: medium in place of a large it does not
-    /// offer (`Inputs::offers_large_hub_tiles`).
-    #[must_use]
-    pub fn offered(self, large: bool) -> Self {
-        if self == Self::Large && !large {
-            Self::Medium
-        } else {
-            self
-        }
-    }
 }
 
 /// A bottom margin from the layout tables, which reserves the help bar's
@@ -324,13 +313,6 @@ impl Inputs {
 
     pub fn handheld(&self) -> bool {
         self.interface_profile == InterfaceProfile::Handheld
-    }
-
-    /// Whether the scene has a Large Hub tile size. The low tiers' medium
-    /// page is already two rows bounded by their height, so nothing short of
-    /// a single row makes a tile bigger there.
-    pub fn offers_large_hub_tiles(&self) -> bool {
-        !matches!(self.tier(), Tier::T240 | Tier::T480)
     }
 
     /// Minimum 8 px to stay legible at 240p. The bitmap face only has two
@@ -575,32 +557,26 @@ pub fn systems_grid_shape(inputs: &Inputs, viewport_width: f64, viewport_height:
 pub fn hub_grid_shape(inputs: &Inputs) -> GridShape {
     let shape = ScreenShape::of(inputs);
     let rotated = inputs.swap_percentage_axes;
-    // Small, medium, large. The low tiers offer no large
-    // (`Inputs::offers_large_hub_tiles`): a saved one lays out as medium.
+    // Small, medium, large.
     let [small, medium, large] = match (inputs.tier(), rotated) {
+        (Tier::T240 | Tier::T480 | Tier::T960, false) => [(6, 4), (5, 3), (4, 2)],
         // Tiles stretch to fill both axes here, so a rotated page is the
         // same table on its side.
-        (Tier::T240, false) => [(5, 3), (4, 2), (4, 2)],
-        (Tier::T240, true) => [(3, 5), (2, 4), (2, 4)],
+        (Tier::T240, true) => [(4, 6), (3, 5), (2, 4)],
         (tier, true) => match shape {
             ScreenShape::Wide => [(6, 9), (4, 6), (3, 4)],
             ScreenShape::Medium => [(6, 7), (4, 5), (3, 4)],
             // Five columns are too small to read at 480p.
-            ScreenShape::Narrow if tier == Tier::T480 => [(6, 6), (4, 4), (4, 4)],
+            ScreenShape::Narrow if tier == Tier::T480 => [(6, 6), (4, 4), (3, 3)],
             ScreenShape::Narrow => [(6, 6), (5, 5), (4, 4)],
         },
-        (Tier::T480, false) => [(6, 3), (4, 2), (4, 2)],
-        (Tier::T960, false) => [(6, 4), (5, 3), (4, 2)],
         (_, false) => match shape {
             ScreenShape::Wide => [(11, 4), (8, 3), (5, 2)],
             ScreenShape::Medium => [(10, 4), (7, 3), (5, 2)],
             ScreenShape::Narrow => [(9, 4), (7, 3), (5, 2)],
         },
     };
-    let size = inputs
-        .hub_tile_size
-        .offered(inputs.offers_large_hub_tiles());
-    let (columns, rows) = match size {
+    let (columns, rows) = match inputs.hub_tile_size {
         HubTileSize::Small => small,
         HubTileSize::Medium => medium,
         HubTileSize::Large => large,
@@ -908,6 +884,13 @@ struct HubMetrics {
     tile_height: i32,
 }
 
+/// Whether Hub tiles stretch to fill both axes instead of staying square: every
+/// CRT mode, so 480i keeps the look of the others instead of small tiles with
+/// wide gaps.
+pub fn hub_fills_screen(inputs: &Inputs) -> bool {
+    inputs.tier() == Tier::T240 || inputs.interlaced_crt()
+}
+
 fn derive_hub(
     inputs: &Inputs,
     header_bottom: i32,
@@ -915,16 +898,19 @@ fn derive_hub(
     menu_row_block: i32,
 ) -> HubMetrics {
     let is_240 = inputs.tier() == Tier::T240;
+    let fills = hub_fills_screen(inputs);
+    // 240p pixels, doubled for the finer 480i raster.
+    let px = |value: i32| if is_240 { value } else { 2 * value };
     let shape = hub_grid_shape(inputs);
     let hub_active_label_height = if is_240 { 8 } else { inputs.pct_h(7.0) };
-    let hub_grid_top_margin = if is_240 { inputs.pct_h(1.0) } else { 0 };
+    let hub_grid_top_margin = if fills { inputs.pct_h(1.0) } else { 0 };
     // Kept in f64 to the end: the golden fixture computed this in
     // double-precision and truncated only at the final assignment.
     // The Menu chip row under the header takes its band first; zero where
     // there is no row (240p, or the setting off).
     let hub_reserved =
         f64::from(header_bottom + menu_row_block + help_bar_height + hub_active_label_height)
-            + if is_240 {
+            + if fills {
                 f64::from(hub_grid_top_margin)
             } else {
                 f64::from(3 * inputs.pct_h(2.0))
@@ -933,11 +919,19 @@ fn derive_hub(
     // CRT keeps the grid inset independent of the header margin: the
     // CRT hub tiles are centered by block_offset_x; the inset matches
     // the header margin so the grid's outer edge aligns with the header.
-    let hub_grid_side_inset = if is_240 { 2 } else { inputs.pct_w(3.0) };
-    let hub_grid_column_gap = if is_240 { 4 } else { inputs.pct_w(2.0) };
-    let hub_grid_top_inset = if is_240 { 2 } else { inputs.pct_h(2.0) };
-    let hub_grid_bottom_inset = if is_240 { 4 } else { inputs.pct_h(2.0) };
-    let hub_grid_row_gap = if is_240 { 4 } else { inputs.pct_h(4.0) };
+    // 480i's safe area trims half as much of the width as 240p's, so its grid
+    // and page number keep the difference.
+    let hub_grid_side_inset = if is_240 {
+        2
+    } else if fills {
+        inputs.pct_w(1.7)
+    } else {
+        inputs.pct_w(3.0)
+    };
+    let hub_grid_column_gap = if fills { px(4) } else { inputs.pct_w(2.0) };
+    let hub_grid_top_inset = if fills { px(2) } else { inputs.pct_h(2.0) };
+    let hub_grid_bottom_inset = if fills { px(4) } else { inputs.pct_h(2.0) };
+    let hub_grid_row_gap = if fills { px(4) } else { inputs.pct_h(4.0) };
 
     let hub_grid_width_fit = ((inputs.screen_width
         - f64::from(2 * hub_grid_side_inset + (shape.columns - 1) * hub_grid_column_gap))
@@ -968,15 +962,14 @@ fn derive_hub(
         hub_grid_width_fit,
         hub_grid_height_fit,
         hub_tile_size,
-        // Four-column low-resolution Hub pages are width-bound, so let tile
-        // height use its independent fit and keep the gaps balanced. Larger
-        // tiers keep the established square tile.
-        tile_width: if is_240 {
+        // CRT pages let each side use its own fit and keep the gaps balanced.
+        // Other scenes keep the established square tile.
+        tile_width: if fills {
             hub_grid_width_fit
         } else {
             hub_tile_size
         },
-        tile_height: if is_240 {
+        tile_height: if fills {
             hub_grid_height_fit
         } else {
             hub_tile_size
@@ -1021,7 +1014,7 @@ pub fn derive(inputs: &Inputs) -> Derived {
     // 16 px grid, and the 240p tier draws it at that size: squeezed to the
     // 4% the larger tiers give it, it is 9 px of grey blur. Above 240p the
     // view sizes them from the height (`GlyphSource.side(pct-h(4))`).
-    let help_glyph_size = if is_240 { 16 } else { inputs.pct_h(4.0) };
+    let help_glyph_size = if is_240 { 11 } else { inputs.pct_h(4.0) };
 
     let help_bar_height = help_bar_height(inputs, help_glyph_size);
 
@@ -1380,18 +1373,17 @@ mod tests {
         height: f64,
         crt: bool,
         rotated: bool,
-        shapes: [Option<(i32, i32)>; 3],
+        shapes: [(i32, i32); 3],
     }
 
     fn hub_scenes() -> Vec<HubScene> {
         type Shapes = [(i32, i32); 3];
-        const NONE: (i32, i32) = (0, 0);
         let scene = |(width, height): (f64, f64), crt, shapes: Shapes| HubScene {
             width,
             height,
             crt,
             rotated: width < height,
-            shapes: shapes.map(|shape| (shape != NONE).then_some(shape)),
+            shapes,
         };
         let mut scenes = Vec::new();
         for (sizes, shapes) in [
@@ -1413,27 +1405,33 @@ mod tests {
                 &[(800.0, 600.0), (1024.0, 768.0), (1280.0, 1024.0)],
                 [(9, 4), (7, 3), (5, 2)],
             ),
-            (&[(1280.0, 960.0)], [(6, 4), (5, 3), (4, 2)]),
-            (&[(640.0, 480.0), (854.0, 480.0)], [(6, 3), (4, 2), NONE]),
-            (&[(320.0, 240.0)], [(5, 3), (4, 2), NONE]),
+            (
+                &[
+                    (1280.0, 960.0),
+                    (640.0, 480.0),
+                    (854.0, 480.0),
+                    (320.0, 240.0),
+                ],
+                [(6, 4), (5, 3), (4, 2)],
+            ),
             (
                 &[(1080.0, 1920.0), (720.0, 1280.0), (540.0, 960.0)],
                 [(6, 9), (4, 6), (3, 4)],
             ),
-            (&[(480.0, 854.0)], [(6, 9), (4, 6), NONE]),
+            (&[(480.0, 854.0)], [(6, 9), (4, 6), (3, 4)]),
             (
                 &[(800.0, 1280.0), (1000.0, 1500.0)],
                 [(6, 7), (4, 5), (3, 4)],
             ),
-            (&[(480.0, 768.0)], [(6, 7), (4, 5), NONE]),
+            (&[(480.0, 768.0)], [(6, 7), (4, 5), (3, 4)]),
             (&[(600.0, 800.0), (960.0, 1280.0)], [(6, 6), (5, 5), (4, 4)]),
-            (&[(480.0, 640.0)], [(6, 6), (4, 4), NONE]),
-            (&[(240.0, 320.0)], [(3, 5), (2, 4), NONE]),
+            (&[(480.0, 640.0)], [(6, 6), (4, 4), (3, 3)]),
+            (&[(240.0, 320.0)], [(4, 6), (3, 5), (2, 4)]),
         ] {
             scenes.extend(sizes.iter().map(|&size| scene(size, false, shapes)));
         }
-        scenes.push(scene((320.0, 216.0), true, [(5, 3), (4, 2), NONE]));
-        scenes.push(scene((216.0, 320.0), true, [(3, 5), (2, 4), NONE]));
+        scenes.push(scene((320.0, 216.0), true, [(6, 4), (5, 3), (4, 2)]));
+        scenes.push(scene((216.0, 320.0), true, [(4, 6), (3, 5), (2, 4)]));
         scenes
     }
 
@@ -1456,7 +1454,6 @@ mod tests {
                     ..Inputs::default()
                 };
                 let shapes = scene.shapes;
-                assert_eq!(inputs.offers_large_hub_tiles(), shapes[2].is_some(), "{at}");
                 let mut last_area = 0;
                 for (size, shape) in [HubTileSize::Small, HubTileSize::Medium, HubTileSize::Large]
                     .into_iter()
@@ -1466,12 +1463,13 @@ mod tests {
                         hub_tile_size: size,
                         ..inputs
                     });
-                    let want = shape.or(shapes[1]).unwrap_or_default();
-                    assert_eq!((d.hub_grid_columns, d.hub_grid_rows), want, "{size:?} {at}");
+                    assert_eq!(
+                        (d.hub_grid_columns, d.hub_grid_rows),
+                        shape,
+                        "{size:?} {at}"
+                    );
                     let area = d.hub_tile_width * d.hub_tile_height;
-                    if shape.is_some() {
-                        assert!(area > last_area, "{size:?} is no bigger at {at}");
-                    }
+                    assert!(area > last_area, "{size:?} is no bigger at {at}");
                     last_area = area;
                     let used_width = 2 * d.hub_grid_side_inset
                         + d.hub_grid_columns * d.hub_tile_width
@@ -1530,6 +1528,31 @@ mod tests {
         }
     }
 
+    /// 480i is a CRT mode like the others: its tiles fill the page. HDMI at
+    /// the same size keeps square ones.
+    #[test]
+    fn hub_tiles_fill_a_480i_crt_and_stay_square_at_480p() {
+        let at = |crt| {
+            derive(&Inputs {
+                // 720x480 less the safe area.
+                screen_width: 708.0,
+                screen_height: 432.0,
+                crt_native_path: crt,
+                bitmap_type: crt,
+                ..Inputs::default()
+            })
+        };
+        let crt = at(true);
+        let used = 2 * crt.hub_grid_side_inset
+            + crt.hub_grid_columns * crt.hub_tile_width
+            + (crt.hub_grid_columns - 1) * crt.hub_grid_column_gap;
+        assert!((708 - used) < crt.hub_grid_columns, "{used} of 708 used");
+        assert_eq!(crt.hub_grid_column_gap, crt.hub_grid_row_gap);
+        let hdmi = at(false);
+        assert_eq!(hdmi.hub_tile_width, hdmi.hub_tile_height);
+        assert!(crt.hub_tile_height > hdmi.hub_tile_height);
+    }
+
     #[test]
     fn an_unknown_hub_tile_size_reads_as_medium() {
         use super::HubTileSize;
@@ -1538,8 +1561,5 @@ mod tests {
         }
         assert_eq!(HubTileSize::from_token("huge"), HubTileSize::Medium);
         assert_eq!(HubTileSize::from_token(""), HubTileSize::Medium);
-        assert_eq!(HubTileSize::Large.offered(false), HubTileSize::Medium);
-        assert_eq!(HubTileSize::Large.offered(true), HubTileSize::Large);
-        assert_eq!(HubTileSize::Small.offered(false), HubTileSize::Small);
     }
 }

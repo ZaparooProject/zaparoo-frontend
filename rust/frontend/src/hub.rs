@@ -84,8 +84,6 @@ pub struct HubModel {
     /// would write this session's layout over the file the user has to fix.
     pub read_only: bool,
     pub grid: Grid,
-    /// The scene has a Large tile size, which Settings offers then.
-    pub large_tiles: bool,
     pub entries: Vec<Entry>,
     /// Focus paints once the user has driven it or the restore has run.
     pub focus_armed: bool,
@@ -121,7 +119,6 @@ impl HubModel {
             layout_path,
             read_only: false,
             grid: Grid::new(5, 2),
-            large_tiles: false,
             entries: Vec::new(),
             layout_dirty: false,
             page: crate::page_motion::PageMotion::default(),
@@ -611,7 +608,6 @@ fn geometry_for(ctx: &Ctx, app: &App) -> rules::Geometry {
     ctx.media
         .set_hub_fit(zaparoo_app::covers::Fit::new(art_width, art_height));
     let mut shared = lock(&ctx.shared);
-    shared.hub.large_tiles = inputs.offers_large_hub_tiles();
     let columns = usize::try_from(geometry.columns).unwrap_or(1);
     let rows = usize::try_from(geometry.rows).unwrap_or(1);
     if shared.hub.grid.columns() != columns || shared.hub.grid.rows() != rows {

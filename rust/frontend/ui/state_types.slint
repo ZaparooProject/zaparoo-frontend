@@ -198,6 +198,8 @@ export enum PinError { none, incorrect, not-admin, failed }
 // Core's kiosk lock, as the header shows it: nothing, a padlock, or an
 // open padlock and the time an admin's unlock has left.
 export enum KioskLock { off, locked, unlocked }
+// What the arrows change on the CRT test pattern.
+export enum CrtAdjust { position, width, margins }
 export enum ErrorKind { generic, launch, launch-repair, favorite, collection, deck-list, deck-update, deck-create, media-visibility, media-busy, add-to-hub, save-to-hub, media-index, media-scrape, media-scrapers, media-cancel, launcher, launcher-save, disc-list, version-list, similar-list, qr-code, card-write, setting, pairing, online, backup, local-backup, config-file, image-picker, music, bluetooth, mapping, playtime-extend, kiosk-refused, open-page, folder-remove, power }
 
 // Text adapters are for vocabulary/resource keys and focus identity only,

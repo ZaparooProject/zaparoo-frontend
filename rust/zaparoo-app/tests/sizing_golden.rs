@@ -143,8 +143,8 @@ fn nova_1280x960_has_a_pinned_four_three_tier() {
     }
 }
 
-/// What 480i's taller type moves.
-const INTERLACED_KEYS: [&str; 10] = [
+/// What 480i's taller type and page-filling Hub tiles move.
+const INTERLACED_KEYS: [&str; 17] = [
     "fontBody",
     "fontCaption",
     "fontSmall",
@@ -155,6 +155,13 @@ const INTERLACED_KEYS: [&str; 10] = [
     "hubTileSize",
     "_hubGridHeightFit",
     "_hubGridHeightBudget",
+    "_hubGridTopMargin",
+    "_hubGridSideInset",
+    "_hubGridColumnGap",
+    "_hubGridTopInset",
+    "_hubGridBottomInset",
+    "_hubGridRowGap",
+    "_hubGridWidthFit",
 ];
 
 #[test]
@@ -168,18 +175,15 @@ fn every_derived_value_matches_the_fixture() {
         // The Hub's page shape is one of two places the current rules
         // deliberately leave the golden fixture behind. The test
         // `hub_shapes_follow_the_screen_where_the_fixture_did_not` owns
-        // these keys on the scenes it names, so the divergence is pinned
+        // these keys, so the divergence is pinned
         // somewhere rather than silently tolerated here. The other is the
         // square container inset, in `layout_golden.rs`.
         // 480i is the third: the retired build never showed it to anyone.
         // `interlaced_crt_type_is_never_the_small_strike` owns its type and
         // what the type's height moves.
-        let diverges = screen_shaped_hub(&inputs, d.tier);
         let interlaced = inputs.interlaced_crt();
         let expect = |key: &str, actual: i32| {
-            if diverges && HUB_SHAPE_KEYS.contains(&key)
-                || interlaced && INTERLACED_KEYS.contains(&key)
-            {
+            if HUB_SHAPE_KEYS.contains(&key) || interlaced && INTERLACED_KEYS.contains(&key) {
                 return;
             }
             assert_eq!(actual, int(&row, key), "{key} at {at}");
@@ -270,12 +274,12 @@ fn a_240p_help_bar_is_one_row_until_it_wraps() {
             );
             continue;
         }
-        // Sized around the 16 px controller glyphs: a 1% pad above and
+        // Sized around the 11 px controller glyphs: a 1% pad above and
         // below, and a 1% gap between two rows.
-        assert_eq!(one.help_glyph_size, 16, "{at}");
+        assert_eq!(one.help_glyph_size, 11, "{at}");
         let pad = one_row.pct_h(1.0);
-        assert_eq!(one.help_bar_height, 16 + 2 * pad, "{at}");
-        assert_eq!(two.help_bar_height, 2 * 16 + 3 * pad, "{at}");
+        assert_eq!(one.help_bar_height, 11 + 2 * pad, "{at}");
+        assert_eq!(two.help_bar_height, 2 * 11 + 3 * pad, "{at}");
         assert_eq!(
             one.help_bar_clearance,
             one.help_bar_height + one_row.pct_h(2.0),
@@ -305,12 +309,12 @@ fn a_240p_help_bar_is_one_row_until_it_wraps() {
         ..Inputs::default()
     };
     let d = derive(&crt);
-    assert_eq!((d.help_bar_height, d.help_bar_clearance), (20, 24));
+    assert_eq!((d.help_bar_height, d.help_bar_clearance), (15, 19));
     let d = derive(&Inputs {
         help_bar_two_rows: true,
         ..crt
     });
-    assert_eq!((d.help_bar_height, d.help_bar_clearance), (38, 42));
+    assert_eq!((d.help_bar_height, d.help_bar_clearance), (28, 32));
 }
 
 #[test]
@@ -457,16 +461,6 @@ fn probe_pairs_match_the_fixture() {
     assert_eq!(shape.rows, int(&row, "half1080_960x365_r"));
 }
 
-/// Whether a scene's Hub page shape comes from the shape of its screen: every
-/// scene above 480p, and a rotated 480p one. The rest keep the fixture's.
-fn screen_shaped_hub(inputs: &Inputs, tier: Tier) -> bool {
-    match tier {
-        Tier::T240 => false,
-        Tier::T480 => inputs.swap_percentage_axes,
-        _ => true,
-    }
-}
-
 /// The documented divergence, pinned. The fixture has one Hub shape per
 /// profile whatever the screen, seven by three (four by three on Handheld)
 /// and its transpose when rotated, which left the sides of a wide or a
@@ -479,9 +473,6 @@ fn hub_shapes_follow_the_screen_where_the_fixture_did_not() {
         let inputs = inputs_of(&row);
         let d = derive(&inputs);
         let at = label(&row);
-        if !screen_shaped_hub(&inputs, d.tier) {
-            continue;
-        }
         let rotated = inputs.swap_percentage_axes;
         let (long, short) = if rotated {
             (inputs.screen_height, inputs.screen_width)
@@ -490,6 +481,8 @@ fn hub_shapes_follow_the_screen_where_the_fixture_did_not() {
         };
         let aspect = long / short;
         let want = match (rotated, aspect) {
+            (false, _) if matches!(d.tier, Tier::T240 | Tier::T480) => (5, 3),
+            (true, _) if d.tier == Tier::T240 => (3, 5),
             (false, a) if a > 1.7 => (8, 3),
             (false, _) => (7, 3),
             (true, a) if a > 1.7 => (4, 6),
@@ -502,6 +495,14 @@ fn hub_shapes_follow_the_screen_where_the_fixture_did_not() {
             want,
             "hub shape at {at}"
         );
+        // 240p tiles stretch to fill both axes.
+        if d.tier == Tier::T240 {
+            assert_eq!(
+                (d.hub_tile_width, d.hub_tile_height),
+                (d.hub_grid_width_fit, d.hub_grid_height_fit),
+                "tile size at {at}"
+            );
+        }
         assert_eq!(
             d.hub_tile_size,
             d.hub_grid_width_fit.min(d.hub_grid_height_fit),
@@ -509,5 +510,5 @@ fn hub_shapes_follow_the_screen_where_the_fixture_did_not() {
         );
         checked += 1;
     }
-    assert!(checked > 0, "no screen-shaped rows in the fixture");
+    assert_eq!(checked, 192, "fixture case count changed");
 }

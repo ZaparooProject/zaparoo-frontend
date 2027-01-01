@@ -307,9 +307,6 @@ pub struct Inputs {
     /// The header logo setting is a custom image: the row that picks the
     /// image shows then.
     pub header_logo_custom: bool,
-    /// The scene has a Large Hub tile size
-    /// (`sizing::Inputs::offers_large_hub_tiles`).
-    pub large_hub_tiles: bool,
     /// `retroachievements.cfg` holds a username and password.
     pub ra_logged_in: bool,
     /// `MiSTer_RA`, a `RetroAchievements` core, and the MiSTer.ini section
@@ -1114,11 +1111,7 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "screensaverGames" => crate::screensaver::GAMES,
         "screensaverArtwork" => crate::screensaver::ARTWORKS,
         id if crate::readers::options(id).is_some() => crate::readers::options(id)?,
-        "hubTileSize" => {
-            let mut values = HUB_TILE_SIZES.to_vec();
-            values.retain(|value| inputs.large_hub_tiles || *value != "large");
-            return Some(values);
-        }
+        "hubTileSize" => HUB_TILE_SIZES,
         "screensaverTimeout" => {
             let mut values = SCREENSAVER_TIMEOUTS.to_vec();
             // A debug build can watch the screensaver arm immediately.
@@ -1696,21 +1689,23 @@ pub struct RootGrid {
 /// geometry: the Hub's own insets and gaps, its band from the status
 /// strip to a bottom margin that clears the active label, and cells
 /// capped at the Hub's medium tile size so both grids read as the same
-/// object. The Hub tile size setting is the Hub's alone and does not move
+/// object. Two rows where they leave room for that tile, otherwise the Hub's
+/// own columns. The Hub tile size setting is the Hub's alone and does not move
 /// the cap.
 pub fn root_grid(inputs: &crate::sizing::Inputs, rotated: bool, count: usize) -> RootGrid {
-    use crate::sizing::{derive, less_hidden_bar, HubTileSize, Tier};
+    use crate::sizing::{derive, hub_fills_screen, less_hidden_bar, HubTileSize};
     let derived = derive(&crate::sizing::Inputs {
         hub_tile_size: HubTileSize::Medium,
         ..*inputs
     });
     let profile = layouts::profile(ThemeId::current(inputs), View::GamesGrid, inputs);
-    let compact = derived.tier == Tier::T240;
-    let top_margin = inputs.pct_h(if compact { 1.0 } else { 2.0 });
+    let compact = hub_fills_screen(inputs);
+    // The strip holds the page's title, except at 240p, where it is empty and
+    // the title sits in the header.
     let y = derived.header_bottom
         + profile.status.top_margin
         + profile.status.strip_height
-        + top_margin;
+        + inputs.pct_h(if compact { 1.0 } else { 2.0 });
     let bottom = if compact {
         derived.help_bar_height + derived.hub_active_label_height
     } else {
@@ -1725,23 +1720,34 @@ pub fn root_grid(inputs: &crate::sizing::Inputs, rotated: bool, count: usize) ->
         column_gap: derived.hub_grid_column_gap,
         row_gap: derived.hub_grid_row_gap,
     };
+    let fields = i32::try_from(count).unwrap_or(1).max(1);
+    let fit_shape = |(columns, rows): (i32, i32)| {
+        let fit = paged_grid::fit(
+            columns,
+            rows,
+            inputs.screen_width as i32,
+            height,
+            None,
+            false,
+            &insets,
+        );
+        (columns, rows, fit)
+    };
     let (columns, rows) = root_grid_shape(count, rotated);
-    let columns = i32::try_from(columns).unwrap_or(3);
-    let rows = i32::try_from(rows).unwrap_or(2);
-    let mut fit = paged_grid::fit(
-        columns,
-        rows,
-        inputs.screen_width as i32,
-        height,
-        None,
-        false,
-        &insets,
-    );
+    let (mut columns, mut rows, mut fit) = fit_shape((
+        i32::try_from(columns).unwrap_or(3),
+        i32::try_from(rows).unwrap_or(2),
+    ));
+    // Two rows that would squeeze the tile below the Hub's take the Hub's own
+    // columns, and as many rows as that needs.
+    if fit.cell_width < derived.hub_tile_width || fit.cell_height < derived.hub_tile_height {
+        let hub_columns = derived.hub_grid_columns.max(1);
+        (columns, rows, fit) = fit_shape((hub_columns, (fields + hub_columns - 1) / hub_columns));
+    }
     // The Hub's medium tile size is the ceiling, per axis, and the block
     // re-centers on what the capped cells actually occupy.
     fit.cell_width = fit.cell_width.min(derived.hub_tile_width);
     fit.cell_height = fit.cell_height.min(derived.hub_tile_height);
-    let fields = i32::try_from(count).unwrap_or(columns);
     let visible_columns = columns.min(fields).max(1);
     let visible_rows = rows.min(((fields + columns - 1) / columns).max(1));
     fit.content_width =
@@ -2696,17 +2702,12 @@ mod tests {
     }
 
     #[test]
-    fn large_hub_tiles_are_offered_only_where_the_scene_has_them() {
+    fn every_screen_offers_the_three_hub_tile_sizes() {
         assert_eq!(control("hubTileSize"), Control::Picker);
         assert_eq!(
             options("hubTileSize", &Inputs::default()).unwrap(),
-            ["small", "medium"]
+            HUB_TILE_SIZES
         );
-        let large = Inputs {
-            large_hub_tiles: true,
-            ..Inputs::default()
-        };
-        assert_eq!(options("hubTileSize", &large).unwrap(), HUB_TILE_SIZES);
     }
 
     #[test]
@@ -2917,6 +2918,61 @@ mod tests {
         assert_eq!(root_grid_shape(6, true), (2, 3));
     }
 
+    /// Settings' tiles are the Hub's medium tile on every scene, for every
+    /// number of categories a build can show.
+    #[test]
+    fn root_grid_tiles_match_the_hub() {
+        use crate::sizing::{derive, Inputs};
+        for (width, height, crt) in [
+            (340.0, 216.0, true),
+            (340.0, 260.0, true),
+            (456.0, 216.0, true),
+            (708.0, 432.0, true),
+            (320.0, 240.0, false),
+            (640.0, 480.0, false),
+            (1280.0, 720.0, false),
+            (1280.0, 960.0, false),
+            (1920.0, 1080.0, false),
+            (1920.0, 1200.0, false),
+        ] {
+            for rotated in [false, true] {
+                let (w, h) = if rotated {
+                    (height, width)
+                } else {
+                    (width, height)
+                };
+                let inputs = Inputs {
+                    screen_width: w,
+                    screen_height: h,
+                    crt_native_path: crt,
+                    bitmap_type: crt,
+                    swap_percentage_axes: rotated,
+                    ..Inputs::default()
+                };
+                let hub = derive(&inputs);
+                for count in 6..=12 {
+                    let grid = root_grid(&inputs, rotated, count);
+                    let at = format!("{w}x{h} with {count}: {grid:?}");
+                    assert!(grid.columns * grid.rows >= count as i32, "{at}");
+                    // The two bands round apart by a pixel, and 480i's title
+                    // strip takes its height out of the rows.
+                    let strip = if inputs.interlaced_crt() {
+                        inputs.pct_h(8.0).div_euclid(grid.rows) + 1
+                    } else {
+                        1
+                    };
+                    assert!(
+                        hub.hub_tile_width - grid.fit.cell_width <= 1
+                            && hub.hub_tile_height - grid.fit.cell_height <= strip,
+                        "{at}, Hub {}x{}",
+                        hub.hub_tile_width,
+                        hub.hub_tile_height
+                    );
+                }
+            }
+        }
+    }
+
     #[test]
     fn root_grid_moves_wrap_within_the_row_and_around_the_column() {
         // 6 tiles, 3 columns: 0 1 2 / 3 4 5.
@@ -2974,9 +3030,9 @@ mod tests {
     fn the_page_card_is_whole_pixels_that_add_up() {
         use super::page_geometry;
         let g = page_geometry(&crt_scene());
-        assert_eq!((g.card_y, g.card_height, g.pad), (33, 154, 4));
+        assert_eq!((g.card_y, g.card_height, g.pad), (33, 159, 4));
         assert_eq!(g.row_height, 17);
-        assert_eq!(g.rows_viewport, 120);
+        assert_eq!(g.rows_viewport, 125);
         // Top to bottom: lip, rows, lip, the clear line, the rule, lip,
         // hint, lip.
         for inputs in [
@@ -3008,11 +3064,11 @@ mod tests {
             help_bar_two_rows: true,
             ..crt_scene()
         });
-        // The bar grows from 20px to 38px and the card gives up exactly
+        // The bar grows from 15px to 28px and the card gives up exactly
         // that; nothing above it moves.
         assert_eq!(two.card_y, one.card_y);
-        assert_eq!(one.card_height - two.card_height, 18);
-        assert_eq!(one.rows_viewport - two.rows_viewport, 18);
+        assert_eq!(one.card_height - two.card_height, 13);
+        assert_eq!(one.rows_viewport - two.rows_viewport, 13);
     }
 
     #[test]

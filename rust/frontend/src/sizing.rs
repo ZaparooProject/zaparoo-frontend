@@ -15,6 +15,7 @@ use zaparoo_app::layouts::{self, Body, Profile, ThemeId, View};
 use zaparoo_app::media_list::{list_view, ListFamily};
 pub use zaparoo_app::sizing::GridShape;
 use zaparoo_app::sizing::{self as rules, Derived, Inputs, InterfaceProfile};
+use zaparoo_core::config::CrtMargins;
 
 /// The scene as the Slint window describes it: logical dimensions after the
 /// CRT safe-area inset and the TATE transpose, plus the rendering flags the
@@ -462,8 +463,23 @@ pub fn mister_browse_grid_transition_geometry(
 }
 
 /// CRT horizontal inset: fixed 12px total (6px per side), matching the
-/// Slint `crt-inset-w` in `app.slint`. The vertical inset stays at 5%.
+/// Slint `crt-inset-w` in `app.slint`. The vertical inset stays at 5%. Both
+/// are tuned; the user's margins are added to them.
 const CRT_INSET_W: f64 = 12.0;
+
+/// The user's margins on a CRT head, `None` on any other.
+pub(crate) fn safe_area(app: &App) -> Option<CrtMargins> {
+    let sizing = app.global::<SizingGlobal>();
+    sizing
+        .get_crt()
+        .then(|| CrtMargins::new(sizing.get_crt_margin_h(), sizing.get_crt_margin_v()))
+}
+
+pub(crate) fn set_crt_margins(app: &App, margins: CrtMargins) {
+    let sizing = app.global::<SizingGlobal>();
+    sizing.set_crt_margin_h(margins.h);
+    sizing.set_crt_margin_v(margins.v);
+}
 
 /// The logical scene for a framebuffer: the CRT safe-area insets taken on
 /// the physical axes, then the axes swapped for a rotated orientation.
@@ -472,14 +488,17 @@ pub(crate) fn scene_size(
     width: f64,
     height: f64,
     orientation: crate::Orientation,
-    crt: bool,
+    crt: Option<CrtMargins>,
 ) -> (f64, f64) {
-    let inset_w = if crt { CRT_INSET_W } else { 0.0 };
-    let inset_h = if crt {
-        2.0 * (height * 0.05).round()
-    } else {
-        0.0
-    };
+    let (inset_w, inset_h) = crt.map_or((0.0, 0.0), |margins| {
+        // A 480-line picture has twice the pixels of a 240-line one.
+        let unit_w = if width >= 640.0 { 2.0 } else { 1.0 };
+        let unit_h = if height >= 400.0 { 2.0 } else { 1.0 };
+        (
+            (CRT_INSET_W + 2.0 * unit_w * f64::from(margins.h)).max(0.0),
+            (2.0 * (height * 0.05).round() + 2.0 * unit_h * f64::from(margins.v)).max(0.0),
+        )
+    });
     let safe_w = (width - inset_w).max(1.0);
     let safe_h = (height - inset_h).max(1.0);
     if matches!(

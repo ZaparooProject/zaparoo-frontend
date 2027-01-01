@@ -162,7 +162,6 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
     };
     {
         let shared = lock(&ctx.shared);
-        inputs.large_hub_tiles = shared.hub.large_tiles;
         inputs.crt_480i = shared.persist.settings.crt_video_standard == "480i";
         shared.controllers.fill_inputs(&mut inputs);
         crate::core_settings::fill_inputs(&shared, &mut inputs);
@@ -195,9 +194,7 @@ fn current_value(ctx: &Ctx, id: &str) -> String {
         "listLeftRight" => s.list_left_right.clone(),
         "detailPaneSide" => s.detail_pane_side.clone(),
         "detailPaneSidePortrait" => s.detail_pane_side_portrait.clone(),
-        // What the Hub lays out, not a large this scene does not offer.
         "hubTileSize" => zaparoo_app::sizing::HubTileSize::from_token(&s.hub_tile_size)
-            .offered(shared.hub.large_tiles)
             .token()
             .to_string(),
         "gameBackground" => s.game_background.clone(),
@@ -1930,6 +1927,8 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
         crt_h_offset: s.crt_h_offset,
         crt_v_offset: s.crt_v_offset,
         crt_h_size: s.crt_h_size,
+        crt_margin_h: s.crt_margin_h,
+        crt_margin_v: s.crt_margin_v,
     }
 }
 

@@ -651,6 +651,226 @@ const ALIASES: &[(&str, &str)] = &[
 /// See `resources/images/pixel/README.txt`.
 const PIXEL_ART: &[(&str, &str)] = &[
     (
+        "buttons/style_a/Dpad",
+        include_str!("../../../resources/images/pixel/buttons/style_a/Dpad.txt"),
+    ),
+    (
+        "buttons/style_a/DpadUp",
+        include_str!("../../../resources/images/pixel/buttons/style_a/DpadUp.txt"),
+    ),
+    (
+        "buttons/style_a/DpadDown",
+        include_str!("../../../resources/images/pixel/buttons/style_a/DpadDown.txt"),
+    ),
+    (
+        "buttons/style_a/DpadLeft",
+        include_str!("../../../resources/images/pixel/buttons/style_a/DpadLeft.txt"),
+    ),
+    (
+        "buttons/style_a/DpadRight",
+        include_str!("../../../resources/images/pixel/buttons/style_a/DpadRight.txt"),
+    ),
+    (
+        "buttons/style_a/FaceEast",
+        include_str!("../../../resources/images/pixel/buttons/style_a/FaceEast.txt"),
+    ),
+    (
+        "buttons/style_a/FaceNorth",
+        include_str!("../../../resources/images/pixel/buttons/style_a/FaceNorth.txt"),
+    ),
+    (
+        "buttons/style_a/FaceSouth",
+        include_str!("../../../resources/images/pixel/buttons/style_a/FaceSouth.txt"),
+    ),
+    (
+        "buttons/style_a/FaceWest",
+        include_str!("../../../resources/images/pixel/buttons/style_a/FaceWest.txt"),
+    ),
+    (
+        "buttons/style_a/ShoulderL",
+        include_str!("../../../resources/images/pixel/buttons/style_a/ShoulderL.txt"),
+    ),
+    (
+        "buttons/style_a/ShoulderR",
+        include_str!("../../../resources/images/pixel/buttons/style_a/ShoulderR.txt"),
+    ),
+    (
+        "buttons/style_b/Dpad",
+        include_str!("../../../resources/images/pixel/buttons/style_b/Dpad.txt"),
+    ),
+    (
+        "buttons/style_b/DpadUp",
+        include_str!("../../../resources/images/pixel/buttons/style_b/DpadUp.txt"),
+    ),
+    (
+        "buttons/style_b/DpadDown",
+        include_str!("../../../resources/images/pixel/buttons/style_b/DpadDown.txt"),
+    ),
+    (
+        "buttons/style_b/DpadLeft",
+        include_str!("../../../resources/images/pixel/buttons/style_b/DpadLeft.txt"),
+    ),
+    (
+        "buttons/style_b/DpadRight",
+        include_str!("../../../resources/images/pixel/buttons/style_b/DpadRight.txt"),
+    ),
+    (
+        "buttons/style_b/FaceEast",
+        include_str!("../../../resources/images/pixel/buttons/style_b/FaceEast.txt"),
+    ),
+    (
+        "buttons/style_b/FaceNorth",
+        include_str!("../../../resources/images/pixel/buttons/style_b/FaceNorth.txt"),
+    ),
+    (
+        "buttons/style_b/FaceSouth",
+        include_str!("../../../resources/images/pixel/buttons/style_b/FaceSouth.txt"),
+    ),
+    (
+        "buttons/style_b/FaceWest",
+        include_str!("../../../resources/images/pixel/buttons/style_b/FaceWest.txt"),
+    ),
+    (
+        "buttons/style_b/ShoulderL",
+        include_str!("../../../resources/images/pixel/buttons/style_b/ShoulderL.txt"),
+    ),
+    (
+        "buttons/style_b/ShoulderR",
+        include_str!("../../../resources/images/pixel/buttons/style_b/ShoulderR.txt"),
+    ),
+    (
+        "buttons/style_c/Dpad",
+        include_str!("../../../resources/images/pixel/buttons/style_c/Dpad.txt"),
+    ),
+    (
+        "buttons/style_c/DpadUp",
+        include_str!("../../../resources/images/pixel/buttons/style_c/DpadUp.txt"),
+    ),
+    (
+        "buttons/style_c/DpadDown",
+        include_str!("../../../resources/images/pixel/buttons/style_c/DpadDown.txt"),
+    ),
+    (
+        "buttons/style_c/DpadLeft",
+        include_str!("../../../resources/images/pixel/buttons/style_c/DpadLeft.txt"),
+    ),
+    (
+        "buttons/style_c/DpadRight",
+        include_str!("../../../resources/images/pixel/buttons/style_c/DpadRight.txt"),
+    ),
+    (
+        "buttons/style_c/FaceEast",
+        include_str!("../../../resources/images/pixel/buttons/style_c/FaceEast.txt"),
+    ),
+    (
+        "buttons/style_c/FaceNorth",
+        include_str!("../../../resources/images/pixel/buttons/style_c/FaceNorth.txt"),
+    ),
+    (
+        "buttons/style_c/FaceSouth",
+        include_str!("../../../resources/images/pixel/buttons/style_c/FaceSouth.txt"),
+    ),
+    (
+        "buttons/style_c/FaceWest",
+        include_str!("../../../resources/images/pixel/buttons/style_c/FaceWest.txt"),
+    ),
+    (
+        "buttons/style_c/ShoulderL",
+        include_str!("../../../resources/images/pixel/buttons/style_c/ShoulderL.txt"),
+    ),
+    (
+        "buttons/style_c/ShoulderR",
+        include_str!("../../../resources/images/pixel/buttons/style_c/ShoulderR.txt"),
+    ),
+    (
+        "buttons/style_d/Dpad",
+        include_str!("../../../resources/images/pixel/buttons/style_d/Dpad.txt"),
+    ),
+    (
+        "buttons/style_d/DpadUp",
+        include_str!("../../../resources/images/pixel/buttons/style_d/DpadUp.txt"),
+    ),
+    (
+        "buttons/style_d/DpadDown",
+        include_str!("../../../resources/images/pixel/buttons/style_d/DpadDown.txt"),
+    ),
+    (
+        "buttons/style_d/DpadLeft",
+        include_str!("../../../resources/images/pixel/buttons/style_d/DpadLeft.txt"),
+    ),
+    (
+        "buttons/style_d/DpadRight",
+        include_str!("../../../resources/images/pixel/buttons/style_d/DpadRight.txt"),
+    ),
+    (
+        "buttons/style_d/FaceEast",
+        include_str!("../../../resources/images/pixel/buttons/style_d/FaceEast.txt"),
+    ),
+    (
+        "buttons/style_d/FaceNorth",
+        include_str!("../../../resources/images/pixel/buttons/style_d/FaceNorth.txt"),
+    ),
+    (
+        "buttons/style_d/FaceSouth",
+        include_str!("../../../resources/images/pixel/buttons/style_d/FaceSouth.txt"),
+    ),
+    (
+        "buttons/style_d/FaceWest",
+        include_str!("../../../resources/images/pixel/buttons/style_d/FaceWest.txt"),
+    ),
+    (
+        "buttons/style_d/ShoulderL",
+        include_str!("../../../resources/images/pixel/buttons/style_d/ShoulderL.txt"),
+    ),
+    (
+        "buttons/style_d/ShoulderR",
+        include_str!("../../../resources/images/pixel/buttons/style_d/ShoulderR.txt"),
+    ),
+    (
+        "buttons/style_e/Dpad",
+        include_str!("../../../resources/images/pixel/buttons/style_e/Dpad.txt"),
+    ),
+    (
+        "buttons/style_e/DpadUp",
+        include_str!("../../../resources/images/pixel/buttons/style_e/DpadUp.txt"),
+    ),
+    (
+        "buttons/style_e/DpadDown",
+        include_str!("../../../resources/images/pixel/buttons/style_e/DpadDown.txt"),
+    ),
+    (
+        "buttons/style_e/DpadLeft",
+        include_str!("../../../resources/images/pixel/buttons/style_e/DpadLeft.txt"),
+    ),
+    (
+        "buttons/style_e/DpadRight",
+        include_str!("../../../resources/images/pixel/buttons/style_e/DpadRight.txt"),
+    ),
+    (
+        "buttons/style_e/FaceEast",
+        include_str!("../../../resources/images/pixel/buttons/style_e/FaceEast.txt"),
+    ),
+    (
+        "buttons/style_e/FaceNorth",
+        include_str!("../../../resources/images/pixel/buttons/style_e/FaceNorth.txt"),
+    ),
+    (
+        "buttons/style_e/FaceSouth",
+        include_str!("../../../resources/images/pixel/buttons/style_e/FaceSouth.txt"),
+    ),
+    (
+        "buttons/style_e/FaceWest",
+        include_str!("../../../resources/images/pixel/buttons/style_e/FaceWest.txt"),
+    ),
+    (
+        "buttons/style_e/ShoulderL",
+        include_str!("../../../resources/images/pixel/buttons/style_e/ShoulderL.txt"),
+    ),
+    (
+        "buttons/style_e/ShoulderR",
+        include_str!("../../../resources/images/pixel/buttons/style_e/ShoulderR.txt"),
+    ),
+    (
         "categories/Media",
         include_str!("../../../resources/images/pixel/categories/Media.txt"),
     ),
@@ -1052,12 +1272,19 @@ fn rasterize_svg_tinted(svg: &str, px: u32, tint: slint::Color) -> Option<slint:
 /// the vector source, which a CRT shows fine at that size.
 const MAX_PIXEL_SCALE: u32 = 2;
 
+/// The grid the button SVGs are drawn on. A slot this size shows them as they
+/// are, larger than the pixel art at 1x.
+const BUTTON_VECTOR_PX: u32 = 16;
+
 /// Blit `key`'s pixel art into a square `px` image at the largest whole
 /// multiple of its grid that fits, centered on whole pixels. None when the
 /// key has no art, or the slot is smaller than the art or bigger than
 /// `MAX_PIXEL_SCALE` of it.
 fn render_pixel_art(key: &str, px: u32, tint: slint::Color) -> Option<slint::Image> {
     let (_, art) = PIXEL_ART.iter().find(|(k, _)| *k == key)?;
+    if key.starts_with("buttons/") && px >= BUTTON_VECTOR_PX {
+        return None;
+    }
     let rows: Vec<&[u8]> = art
         .lines()
         .map(str::as_bytes)
@@ -1373,7 +1600,8 @@ mod tests {
             let side = rows
                 .len()
                 .max(rows.iter().map(|r| r.len()).max().unwrap_or(0));
-            for scale in [1usize, 2] {
+            let scales = if key.starts_with("buttons/") { 1 } else { 2 };
+            for scale in 1..=scales {
                 let px = u32::try_from(side * scale + 1).expect("small");
                 let image = render(key, px, ink, true).expect("art renders");
                 let pixels = opaque_pixels(&image);

@@ -353,7 +353,7 @@ fn check_at(rows: &slint::ModelRc<crate::GridCell>, index: i32) -> Option<bool> 
 fn overlay_focus(app: &App) -> Option<Focus> {
     let ov = app.global::<crate::Overlays>();
     if ov.get_crt_calibration_open() {
-        return Some(at(format!("crt:{}", ov.get_crt_size_mode()), 0));
+        return Some(at(format!("crt:{:?}", ov.get_crt_adjust()), 0));
     }
     if ov.get_dialog_open() {
         return Some(at(

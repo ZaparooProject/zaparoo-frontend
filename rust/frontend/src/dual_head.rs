@@ -1430,6 +1430,10 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_crt_calibration_open => set_crt_calibration_open,
         get_crt_h_offset => set_crt_h_offset,
         get_crt_v_offset => set_crt_v_offset,
+        get_crt_h_size => set_crt_h_size,
+        get_crt_margin_h => set_crt_margin_h,
+        get_crt_margin_v => set_crt_margin_v,
+        get_crt_adjust => set_crt_adjust,
     );
     let qr_image = source.get_qr_image();
     if !same_image(&target.get_qr_image(), &qr_image) {

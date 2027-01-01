@@ -273,7 +273,18 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         f64::from(width),
         f64::from(height),
         shell.get_orientation(),
-        crt,
+        crt.then(|| {
+            // ZAPAROO_SNAPSHOT_MARGINS="<sides> <top>" renders with the
+            // Screen position page's margins.
+            let text = std::env::var("ZAPAROO_SNAPSHOT_MARGINS").unwrap_or_default();
+            let mut steps = text.split_whitespace().filter_map(|n| n.parse().ok());
+            let margins = zaparoo_core::config::CrtMargins::new(
+                steps.next().unwrap_or(0),
+                steps.next().unwrap_or(0),
+            );
+            sizing::set_crt_margins(&app, margins);
+            margins
+        }),
     );
     // ZAPAROO_SNAPSHOT_PROFILE renders an interface profile the host is
     // not: `handheld` is what a Steam Deck resolves `device` to, and it
@@ -1788,8 +1799,15 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         let overlays = app.global::<generated::Overlays>();
         overlays.set_crt_h_offset(4);
         overlays.set_crt_v_offset(-2);
-        // `calibration-width`: the mode the options button switches to.
-        overlays.set_crt_size_mode(screen == "calibration-width");
+        // `calibration-width` and `calibration-margins`: the modes the
+        // options button switches to.
+        overlays.set_crt_adjust(match screen {
+            "calibration-width" => generated::CrtAdjust::Width,
+            "calibration-margins" => generated::CrtAdjust::Margins,
+            _ => generated::CrtAdjust::Position,
+        });
+        overlays.set_crt_margin_h(8);
+        overlays.set_crt_margin_v(-3);
         overlays.set_crt_calibration_open(true);
     }
     // "update-*" renders the Update screen from a seeded `UpdateView`, with
@@ -3507,10 +3525,8 @@ fn fixture_screen(screen: &str) -> Screen {
     {
         Screen::Settings
     } else if screen.trim_start_matches("crt-").starts_with("saver")
-        || matches!(
-            screen,
-            "dialog" | "alert" | "config-alert" | "notice" | "calibration" | "calibration-width"
-        )
+        || screen.starts_with("calibration")
+        || matches!(screen, "dialog" | "alert" | "config-alert" | "notice")
     {
         Screen::Hub
     } else if screen.contains("about") {
