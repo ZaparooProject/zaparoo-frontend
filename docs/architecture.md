@@ -660,11 +660,6 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
   `lastIdleReset` in Core's first `kiosk` answer with when `state.toml`
   was last saved (`persist::saved_at`, read before anything saves): a
   newer reset lands the start on the Hub and saves `hub`.
-- **Telling Main.** On MiSTer the frontend writes `zaparoo_frontend_kiosk on`
-  to `/dev/MiSTer_cmd` once at startup. Main reports it in
-  `/tmp/zaparoo/frontend_status.json` until the next frontend starts, games
-  included, so Core knows this frontend hides what a locked device must not
-  offer.
 
 ### TATE vertical filter
 

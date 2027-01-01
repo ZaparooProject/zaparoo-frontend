@@ -568,27 +568,6 @@ fn refused_lately() -> bool {
     })
 }
 
-/// On `MiSTer`, tell Main this frontend hides what a locked device must
-/// not offer, which Core checks. Main forgets it when
-/// this process exits.
-#[cfg(feature = "mister")]
-pub(crate) fn announce_to_main(ctx: &Ctx) {
-    ctx.handle.spawn_blocking(|| {
-        use std::io::Write;
-        use std::os::unix::fs::OpenOptionsExt;
-        // Main reads the command FIFO; without it the open fails rather
-        // than waiting for a reader.
-        let result = std::fs::OpenOptions::new()
-            .write(true)
-            .custom_flags(libc::O_NONBLOCK)
-            .open("/dev/MiSTer_cmd")
-            .and_then(|mut cmd| cmd.write_all(b"zaparoo_frontend_kiosk on\n"));
-        if let Err(error) = result {
-            tracing::warn!("could not tell Main the frontend follows the kiosk lock: {error}");
-        }
-    });
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
