@@ -544,10 +544,11 @@ fn a_crt_margin_never_changes_the_tier() {
                 assert_eq!(d.tier, tuned.tier, "{at}");
                 assert_eq!(inputs.interlaced_crt(), lines == 480, "{at}");
                 // The help bar's buttons keep the art drawn for the scene.
-                assert!(
-                    d.help_glyph_size == 11 || lines == 480 && d.help_glyph_size >= 16,
-                    "{at}"
-                );
+                if lines == 480 {
+                    assert!(d.help_glyph_size >= 16, "{at}");
+                } else {
+                    assert_eq!(d.help_glyph_size, 11, "{at}");
+                }
                 assert_eq!(
                     (d.hub_grid_columns, d.hub_grid_rows),
                     (tuned.hub_grid_columns, tuned.hub_grid_rows),
