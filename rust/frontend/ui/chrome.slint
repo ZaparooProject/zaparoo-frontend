@@ -148,24 +148,24 @@ export global Status {
         if (self.kind == StatusKind.core-error) {
             return self.arg == "" ? @tr("Core error") : @tr("Core error: {}", self.arg);
         }
-        if (self.kind == StatusKind.indexing-paused) { return @tr("Indexing paused: game running"); }
+        if (self.kind == StatusKind.indexing-paused) { return @tr("Finding games paused: game running"); }
         if (self.kind == StatusKind.indexing) {
             // Core leaves the step display empty right at the start of a
-            // run; a bare "Indexing: " reads as broken.
-            return self.arg == "" ? @tr("Indexing…") : @tr("Indexing: {}", self.arg);
+            // run; a bare "Finding games: " reads as broken.
+            return self.arg == "" ? @tr("Finding games…") : @tr("Finding games: {}", self.arg);
         }
         if (self.kind == StatusKind.optimizing) {
-            return self.arg == "" ? @tr("Optimizing database…") : @tr("Optimizing database: {}", self.arg);
+            return self.arg == "" ? @tr("Finishing up…") : @tr("Finishing up: {}", self.arg);
         }
         if (self.kind == StatusKind.importing-paused) { return @tr("Importing paused: game running"); }
         if (self.kind == StatusKind.importing) {
             return self.arg == "" ? @tr("Importing…") : @tr("Importing: {}", self.arg);
         }
-        if (self.kind == StatusKind.indexed-files) { return @tr("Indexed {} files", self.arg); }
-        if (self.kind == StatusKind.indexing-complete) { return @tr("Indexing complete"); }
+        if (self.kind == StatusKind.indexed-files) { return @tr("Found {} files", self.arg); }
+        if (self.kind == StatusKind.indexing-complete) { return @tr("Games updated"); }
         if (self.kind == StatusKind.import-failed) { return @tr("Import failed: {}", self.arg); }
         if (self.kind == StatusKind.imported) { return @tr("Imported {} of {}", self.arg, self.arg2); }
-        if (self.kind == StatusKind.playtime-warning) { return @tr("Playtime limit in {}", self.arg); }
+        if (self.kind == StatusKind.playtime-warning) { return @tr("{} of playtime left", self.arg); }
         if (self.kind == StatusKind.playtime-session-reached) { return @tr("Session limit reached"); }
         if (self.kind == StatusKind.playtime-daily-reached) { return @tr("Daily limit reached"); }
         if (self.kind == StatusKind.playtime-extended) {
@@ -177,14 +177,14 @@ export global Status {
         if (self.kind == StatusKind.core-loader) { return self.arg == "" ? @tr("Loading…") : self.arg; }
         if (self.kind == StatusKind.core-notice) { return self.arg; }
         if (self.kind == StatusKind.token-read) { return @tr("Token read"); }
-        if (self.kind == StatusKind.scan-media-not-found) { return @tr("Token did not start: game not found"); }
-        if (self.kind == StatusKind.scan-invalid-script) { return @tr("Token did not start: its text isn't valid"); }
-        if (self.kind == StatusKind.scan-blocked) { return @tr("Token did not start: not allowed"); }
-        if (self.kind == StatusKind.scan-profile-required) { return @tr("Token did not start: choose a profile first"); }
-        if (self.kind == StatusKind.scan-playtime-limit) { return @tr("Token did not start: playtime limit reached"); }
-        if (self.kind == StatusKind.scan-busy) { return @tr("Token did not start: busy, try again"); }
+        if (self.kind == StatusKind.scan-media-not-found) { return @tr("Nothing started: game not found"); }
+        if (self.kind == StatusKind.scan-invalid-script) { return @tr("Nothing started: can't read this token"); }
+        if (self.kind == StatusKind.scan-blocked) { return @tr("Nothing started: not allowed"); }
+        if (self.kind == StatusKind.scan-profile-required) { return @tr("Nothing started: choose a profile first"); }
+        if (self.kind == StatusKind.scan-playtime-limit) { return @tr("Nothing started: playtime limit reached"); }
+        if (self.kind == StatusKind.scan-busy) { return @tr("Nothing started: busy, try again"); }
         if (self.kind == StatusKind.scan-blank) { return @tr("Token is blank"); }
-        if (self.kind == StatusKind.scan-failed) { return @tr("Token did not start"); }
+        if (self.kind == StatusKind.scan-failed) { return @tr("Nothing started"); }
         if (self.kind == StatusKind.profile-data-failed) { return @tr("Could not switch save files"); }
         return "";
     }
@@ -1506,7 +1506,7 @@ export component StateCue inherits Rectangle {
     in property <ContentState> state: ContentState.ready;
     in property <string> empty-text: @tr("Nothing here");
     in property <string> empty-detail: "";
-    in property <string> error-detail: @tr("Check Zaparoo Core and try again.");
+    in property <string> error-detail: @tr("Try again.");
     in property <string> loading-text: @tr("Loading…");
     // Vertical center of the loading cue, so a content rect that starts
     // below the header can still center the cue on the screen.

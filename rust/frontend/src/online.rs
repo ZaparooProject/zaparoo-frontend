@@ -40,8 +40,8 @@ pub struct Model {
     /// "daily", "weekly", or "manual".
     pub backup_schedule: String,
     /// The remote-control poller's last observation: unknown, disabled,
-    /// unlinked, connecting, waiting, `not_remote_device`, unavailable,
-    /// `credential_rejected`, or error (empty when the fetch itself failed).
+    /// unlinked, connecting, waiting, unavailable, `credential_rejected`, or
+    /// error (empty when the fetch itself failed).
     pub remote_state: String,
     /// Auto Backup, when this Core has the setting.
     pub auto_backup: Option<bool>,
@@ -337,7 +337,6 @@ pub fn remote_status_value(model: &Model) -> &'static str {
         "unlinked" => "unlinked",
         "connecting" => "connecting",
         "waiting" => "waiting",
-        "not_remote_device" => "not_remote_device",
         "unavailable" => "unavailable",
         "credential_rejected" => "credential_rejected",
         "error" => "error",

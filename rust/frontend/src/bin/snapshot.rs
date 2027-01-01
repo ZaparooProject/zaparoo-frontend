@@ -332,8 +332,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     }
     // "hub-kiosk-locked": the padlock after the profile name;
     // "hub-kiosk-unlocked": the open padlock and the unlock's time left;
-    // "hub-kiosk-unlock": the PIN panel unlocking a device that is not
-    // sealed.
+    // "hub-kiosk-unlock": the PIN panel unlocking the device.
     if screen.contains("hub-kiosk") {
         shell.set_profile_name("Sam".into());
         shell.set_playtime_hours(1);
@@ -345,17 +344,12 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         } else {
             shell.set_kiosk_lock(generated::KioskLock::Locked);
         }
-        if screen.ends_with("kiosk-unlock") {
+        if screen.trim_end_matches("-tate").ends_with("kiosk-unlock") {
             let pin = app.global::<generated::PinView>();
             pin.set_page(generated::PinPage::Entry);
             pin.set_digits(2);
             pin.set_focus(4);
             pin.set_unlocking(true);
-            pin.set_device(true);
-            pin.set_unsealed(slint::ModelRc::new(slint::VecModel::from(vec![
-                slint::SharedString::from("main_controls"),
-                slint::SharedString::from("frontend"),
-            ])));
             pin.set_name("Callan".into());
             pin.set_open(true);
         }

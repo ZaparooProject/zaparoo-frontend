@@ -81,9 +81,6 @@ pub struct KioskState {
     /// (RFC 3339).
     #[serde(default)]
     pub last_idle_reset: Option<String>,
-    /// Whether every layer that could lead out of Zaparoo is closed.
-    #[serde(default)]
-    pub seal: Option<KioskSeal>,
 }
 
 impl KioskState {
@@ -111,17 +108,6 @@ pub struct KioskSettings {
     /// Seconds a temporary unlock lasts.
     #[serde(default)]
     pub unlock_duration: Option<u64>,
-}
-
-/// The kiosk seal: `unsealed` names each layer still open (`hostMenus`,
-/// `mainLock`, `mainControls`, `frontend`, `idleReset`, or a newer one).
-#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub struct KioskSeal {
-    #[serde(default)]
-    pub sealed: bool,
-    #[serde(default)]
-    pub unsealed: Vec<String>,
 }
 
 /// `kiosk.launch.refused`: the lock refused a launch.
@@ -355,16 +341,11 @@ mod tests {
     fn kiosk_reads_lock_and_switching() -> Result<(), serde_json::Error> {
         let k: KioskState = serde_json::from_value(json!({
             "state": "locked",
-            "settings": {"preset": "family", "profileSwitching": true, "deviceUnlock": true},
-            "seal": {"sealed": false, "unsealed": ["frontend", "mainControls"]}
+            "settings": {"preset": "family", "profileSwitching": true, "deviceUnlock": true}
         }))?;
         assert!(k.is_locked());
         assert!(k.profile_switching());
         assert!(k.settings.as_ref().is_some_and(|s| s.device_unlock));
-        assert_eq!(
-            k.seal.as_ref().map(|s| s.unsealed.clone()),
-            Some(vec!["frontend".to_owned(), "mainControls".to_owned()])
-        );
         let open: KioskState = serde_json::from_value(json!({
             "state": "unlocked",
             "unlockUntil": "2026-12-15T10:00:00Z",
@@ -379,7 +360,7 @@ mod tests {
             "systemId": "Genesis", "path": "/g/Sonic.md", "profileId": "", "reason": "notAllowed"
         }))?;
         assert_eq!(refused.reason, "notAllowed");
-        let off: KioskState = serde_json::from_value(json!({"state": "off", "seal": {}}))?;
+        let off: KioskState = serde_json::from_value(json!({"state": "off"}))?;
         assert!(!off.is_locked());
         assert!(!off.profile_switching());
         assert!(off.last_idle_reset.is_none());
