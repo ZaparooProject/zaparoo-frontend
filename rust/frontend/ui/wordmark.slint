@@ -68,7 +68,9 @@ export component Wordmark inherits Rectangle {
         font-size: at-largest.fits ? root.largest
             : (at-upper.fits ? root.upper : (at-lower.fits ? root.lower : root.smallest));
         font-weight: FontWeight.semi-bold;
-        wrap: word-wrap;
+        // A box too short for two lines elides the one it has. Wrapped, the
+        // line would be placed as if the second were there.
+        wrap: root.height >= 2 * 1.362 * root.smallest ? word-wrap : no-wrap;
         overflow: elide;
         horizontal-alignment: center;
         vertical-alignment: center;

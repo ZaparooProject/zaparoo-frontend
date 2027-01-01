@@ -1,17 +1,17 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2027-01-01 01:03+0000\n"
+"POT-Creation-Date: 2027-01-01 14:28+0000\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
 
-#: rust/frontend/ui/about.slint:52 rust/frontend/ui/settings.slint:377
+#: rust/frontend/ui/about.slint:52 rust/frontend/ui/settings.slint:382
 msgid "Version and license"
 msgstr "Verzia a licencia"
 
-#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3865
+#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3904
 msgid "Zaparoo Frontend"
 msgstr "Zaparoo Frontend"
 
@@ -66,264 +66,264 @@ msgid "Full license texts in Settings > System > Credits."
 msgstr "Úplné texty v časti Nastavenia > Systém > Poďakovanie."
 
 #: rust/frontend/ui/app.slint:629 rust/frontend/ui/app.slint:641
-#: rust/frontend/ui/app.slint:3370 rust/frontend/ui/setup.slint:108
+#: rust/frontend/ui/app.slint:3374 rust/frontend/ui/setup.slint:108
 msgid "{} · {}"
 msgstr "{} · {}"
 
-#: rust/frontend/ui/app.slint:1462
+#: rust/frontend/ui/app.slint:1464
 msgid "Updating the media database"
 msgstr "Aktualizuje sa databáza médií"
 
-#: rust/frontend/ui/app.slint:1462
+#: rust/frontend/ui/app.slint:1464
 msgid "No games found yet"
 msgstr "Zatiaľ sa nenašli žiadne hry"
 
-#: rust/frontend/ui/app.slint:1464
+#: rust/frontend/ui/app.slint:1466
 msgid "Your games appear here as Core finds them."
 msgstr "Hry sa tu zobrazia, keď ich Core nájde."
 
-#: rust/frontend/ui/app.slint:1465
+#: rust/frontend/ui/app.slint:1467
 msgid "Update media database in Settings > Library."
 msgstr "Aktualizujte databázu médií v časti Nastavenia > Knižnica."
 
-#: rust/frontend/ui/app.slint:1486 rust/frontend/ui/app.slint:3344
-#: rust/frontend/ui/app.slint:3902
+#: rust/frontend/ui/app.slint:1488 rust/frontend/ui/app.slint:3348
+#: rust/frontend/ui/app.slint:3939
 msgid "Top played"
 msgstr "Najhranejšie"
 
-#: rust/frontend/ui/app.slint:1495
+#: rust/frontend/ui/app.slint:1497
 msgid "{} systems"
 msgstr "{0} systémov"
 
-#: rust/frontend/ui/app.slint:1691 rust/frontend/ui/info_line.slint:46
+#: rust/frontend/ui/app.slint:1693 rust/frontend/ui/info_line.slint:46
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} hra"
 msgstr[1] "{n} hry"
 msgstr[2] "{n} hier"
 
-#: rust/frontend/ui/app.slint:1694 rust/frontend/ui/browse_list.slint:48
+#: rust/frontend/ui/app.slint:1696 rust/frontend/ui/browse_list.slint:48
 msgid "Hidden"
 msgstr "Skryté"
 
-#: rust/frontend/ui/app.slint:1731 rust/frontend/ui/app.slint:3658
+#: rust/frontend/ui/app.slint:1733 rust/frontend/ui/app.slint:3662
 msgid "Nothing played yet"
 msgstr "Zatiaľ nič hrané"
 
-#: rust/frontend/ui/app.slint:1732
+#: rust/frontend/ui/app.slint:1734
 msgid "No systems in this category"
 msgstr "V tejto kategórii nie sú žiadne systémy"
 
-#: rust/frontend/ui/app.slint:1752 rust/frontend/ui/labels.slint:536
+#: rust/frontend/ui/app.slint:1754 rust/frontend/ui/labels.slint:536
 msgid "Saving…"
 msgstr "Ukladanie…"
 
-#: rust/frontend/ui/app.slint:1761 rust/frontend/ui/chrome.slint:192
-#: rust/frontend/ui/chrome.slint:591 rust/frontend/ui/chrome.slint:962
-#: rust/frontend/ui/settings.slint:118 rust/frontend/ui/settings.slint:1067
+#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:192
+#: rust/frontend/ui/chrome.slint:608 rust/frontend/ui/chrome.slint:979
+#: rust/frontend/ui/settings.slint:120 rust/frontend/ui/settings.slint:1079
 msgid "{}%"
 msgstr "{} %"
 
-#: rust/frontend/ui/app.slint:1872
+#: rust/frontend/ui/app.slint:1874
 msgid "{n}s left"
 msgid_plural "{n}s left"
 msgstr[0] "zostáva {n} s"
 msgstr[1] "zostávajú {n} s"
 msgstr[2] "zostáva {n} s"
 
-#: rust/frontend/ui/app.slint:1964 rust/frontend/ui/labels.slint:434
+#: rust/frontend/ui/app.slint:1966 rust/frontend/ui/labels.slint:434
 msgid "Go to…"
 msgstr "Prejsť na…"
 
 #. The status line in place of the grid, with the wait cue's hourglass.
-#: rust/frontend/ui/app.slint:1966
+#: rust/frontend/ui/app.slint:1968
 msgid "Loading sections…"
 msgstr "Načítanie sekcií…"
 
-#: rust/frontend/ui/app.slint:1967
+#: rust/frontend/ui/app.slint:1969
 msgid "Failed to load sections"
 msgstr "Sekcie sa nepodarilo načítať"
 
-#: rust/frontend/ui/app.slint:1967
+#: rust/frontend/ui/app.slint:1969
 msgid "No sections"
 msgstr "Žiadne sekcie"
 
-#: rust/frontend/ui/app.slint:2080
+#: rust/frontend/ui/app.slint:2082
 msgid "Could not write to this token"
 msgstr "Na token sa nepodarilo zapísať"
 
-#: rust/frontend/ui/app.slint:2081
+#: rust/frontend/ui/app.slint:2083
 msgid "Hold a token on the reader"
 msgstr "Podržte token na čítačke"
 
-#: rust/frontend/ui/app.slint:2105 rust/frontend/ui/app.slint:4231
-#: rust/frontend/ui/app.slint:4666 rust/frontend/ui/app.slint:4697
-#: rust/frontend/ui/app.slint:4723 rust/frontend/ui/app.slint:4971
-#: rust/frontend/ui/app.slint:4983 rust/frontend/ui/setup.slint:366
+#: rust/frontend/ui/app.slint:2107 rust/frontend/ui/app.slint:4268
+#: rust/frontend/ui/app.slint:4704 rust/frontend/ui/app.slint:4735
+#: rust/frontend/ui/app.slint:4761 rust/frontend/ui/app.slint:5009
+#: rust/frontend/ui/app.slint:5021 rust/frontend/ui/setup.slint:366
 msgid "Retry"
 msgstr "Skúsiť znova"
 
-#: rust/frontend/ui/app.slint:2106 rust/frontend/ui/app.slint:4946
+#: rust/frontend/ui/app.slint:2108 rust/frontend/ui/app.slint:4984
 msgid "Skip"
 msgstr "Preskočiť"
 
-#: rust/frontend/ui/app.slint:2107 rust/frontend/ui/app.slint:2939
-#: rust/frontend/ui/app.slint:4018 rust/frontend/ui/app.slint:4157
-#: rust/frontend/ui/app.slint:4307 rust/frontend/ui/app.slint:4378
-#: rust/frontend/ui/app.slint:4396 rust/frontend/ui/app.slint:4450
-#: rust/frontend/ui/app.slint:4466 rust/frontend/ui/app.slint:4611
-#: rust/frontend/ui/app.slint:4994 rust/frontend/ui/settings.slint:646
+#: rust/frontend/ui/app.slint:2109 rust/frontend/ui/app.slint:2943
+#: rust/frontend/ui/app.slint:4055 rust/frontend/ui/app.slint:4194
+#: rust/frontend/ui/app.slint:4344 rust/frontend/ui/app.slint:4415
+#: rust/frontend/ui/app.slint:4433 rust/frontend/ui/app.slint:4487
+#: rust/frontend/ui/app.slint:4503 rust/frontend/ui/app.slint:4648
+#: rust/frontend/ui/app.slint:5032 rust/frontend/ui/settings.slint:654
 msgid "Cancel"
 msgstr "Zrušiť"
 
-#: rust/frontend/ui/app.slint:2141
+#: rust/frontend/ui/app.slint:2143
 msgid "Token {} of {}"
 msgstr "Token {} z {}"
 
-#: rust/frontend/ui/app.slint:2153
+#: rust/frontend/ui/app.slint:2155
 msgid "Check the token isn't locked."
 msgstr "Skontrolujte, či token nie je uzamknutý."
 
-#: rust/frontend/ui/app.slint:2197 rust/frontend/ui/settings.slint:376
+#: rust/frontend/ui/app.slint:2199 rust/frontend/ui/settings.slint:381
 msgid "Pair a device"
 msgstr "Spárovať zariadenie"
 
-#: rust/frontend/ui/app.slint:2229 rust/frontend/ui/settings.slint:884
+#: rust/frontend/ui/app.slint:2231 rust/frontend/ui/settings.slint:892
 msgid "Member"
 msgstr "Člen"
 
-#: rust/frontend/ui/app.slint:2229 rust/frontend/ui/settings.slint:883
+#: rust/frontend/ui/app.slint:2231 rust/frontend/ui/settings.slint:891
 msgid "Admin"
 msgstr "Správca"
 
-#: rust/frontend/ui/app.slint:2251 rust/frontend/ui/settings.slint:169
+#: rust/frontend/ui/app.slint:2253 rust/frontend/ui/settings.slint:171
 msgid "Can change settings and manage profiles."
 msgstr "Môže meniť nastavenia a spravovať profily."
 
-#: rust/frontend/ui/app.slint:2252 rust/frontend/ui/settings.slint:170
+#: rust/frontend/ui/app.slint:2254 rust/frontend/ui/settings.slint:172
 msgid "Can play games and switch profiles, but not change settings."
 msgstr "Môže hrať a prepínať profily, ale nie meniť nastavenia."
 
-#: rust/frontend/ui/app.slint:2262 rust/frontend/ui/app.slint:2367
+#: rust/frontend/ui/app.slint:2264 rust/frontend/ui/app.slint:2369
 msgid "Starting…"
 msgstr "Spúšťanie…"
 
-#: rust/frontend/ui/app.slint:2284
+#: rust/frontend/ui/app.slint:2286
 msgid "Enter this PIN on the device you are pairing."
 msgstr "Zadajte tento PIN na zariadení, ktoré párujete."
 
-#: rust/frontend/ui/app.slint:2298 rust/frontend/ui/app.slint:2456
+#: rust/frontend/ui/app.slint:2300 rust/frontend/ui/app.slint:2458
 msgid "Expires in {n} minute"
 msgid_plural "Expires in {n} minutes"
 msgstr[0] "Vyprší o {n} minútu"
 msgstr[1] "Vyprší o {n} minúty"
 msgstr[2] "Vyprší o {n} minút"
 
-#: rust/frontend/ui/app.slint:2299 rust/frontend/ui/app.slint:2457
+#: rust/frontend/ui/app.slint:2301 rust/frontend/ui/app.slint:2459
 msgid "Expires in {n} second"
 msgid_plural "Expires in {n} seconds"
 msgstr[0] "Vyprší o {n} sekundu"
 msgstr[1] "Vyprší o {n} sekundy"
 msgstr[2] "Vyprší o {n} sekúnd"
 
-#: rust/frontend/ui/app.slint:2316
+#: rust/frontend/ui/app.slint:2318
 msgid "A device is now paired with Core."
 msgstr "Zariadenie je teraz spárované s Core."
 
-#: rust/frontend/ui/app.slint:2317
+#: rust/frontend/ui/app.slint:2319
 msgid "{} is now paired with Core."
 msgstr "Zariadenie {} je teraz spárované s Core."
 
-#: rust/frontend/ui/app.slint:2331
+#: rust/frontend/ui/app.slint:2333
 msgid "The PIN expired before a device used it. Pair again for a new one."
 msgstr "PIN vypršal skôr, než ho zariadenie použilo. Spárujte znova a získajte nový."
 
-#: rust/frontend/ui/app.slint:2353
+#: rust/frontend/ui/app.slint:2355
 msgid "Link Online account"
 msgstr "Prepojiť účet Online"
 
-#: rust/frontend/ui/app.slint:2377
+#: rust/frontend/ui/app.slint:2379
 msgid "This device is now linked to your Zaparoo Online account."
 msgstr "Toto zariadenie je teraz prepojené s vaším účtom Zaparoo Online."
 
-#: rust/frontend/ui/app.slint:2378
+#: rust/frontend/ui/app.slint:2380
 msgid "The code expired before it was approved. Link again for a new one."
 msgstr "Kód vypršal pred schválením. Prepojte znova a získajte nový."
 
-#: rust/frontend/ui/app.slint:2379
+#: rust/frontend/ui/app.slint:2381
 msgid "Linking failed. Check the network connection and try again."
 msgstr "Prepojenie zlyhalo. Skontrolujte sieťové pripojenie a skúste to znova."
 
-#: rust/frontend/ui/app.slint:2393
+#: rust/frontend/ui/app.slint:2395
 msgid "Scan this code with your phone, or open the address below and enter the code."
 msgstr "Naskenujte tento kód telefónom alebo otvorte adresu nižšie a zadajte kód."
 
-#: rust/frontend/ui/app.slint:2406
+#: rust/frontend/ui/app.slint:2408
 msgid "Or press Accept to open it on this device."
 msgstr "Alebo ju stlačením Potvrdiť otvorte na tomto zariadení."
 
-#: rust/frontend/ui/app.slint:2493 rust/frontend/ui/labels.slint:836
+#: rust/frontend/ui/app.slint:2495 rust/frontend/ui/labels.slint:843
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "Toto zariadenie nie je prepojené. Prepojte svoj účet Zaparoo Online a skúste to znova."
 
-#: rust/frontend/ui/app.slint:2496 rust/frontend/ui/labels.slint:835
+#: rust/frontend/ui/app.slint:2498 rust/frontend/ui/labels.slint:842
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "Cloudová záloha vyžaduje aktívne predplatné Zaparoo Warp."
 
-#: rust/frontend/ui/app.slint:2500
+#: rust/frontend/ui/app.slint:2502
 msgid "Could not load this. Try again."
 msgstr "Nepodarilo sa načítať. Skúste to znova."
 
-#: rust/frontend/ui/app.slint:2502
+#: rust/frontend/ui/app.slint:2504
 msgid "Could not load this. Check the network connection and try again."
 msgstr "Nepodarilo sa načítať. Skontrolujte sieťové pripojenie a skúste to znova."
 
-#: rust/frontend/ui/app.slint:2505
+#: rust/frontend/ui/app.slint:2507
 msgid "Back up now"
 msgstr "Zálohovať teraz"
 
-#: rust/frontend/ui/app.slint:2506
+#: rust/frontend/ui/app.slint:2508
 msgid "Created"
 msgstr "Vytvorené"
 
-#: rust/frontend/ui/app.slint:2507 rust/frontend/ui/app.slint:4617
+#: rust/frontend/ui/app.slint:2509 rust/frontend/ui/app.slint:4655
 msgid "Size"
 msgstr "Veľkosť"
 
-#: rust/frontend/ui/app.slint:2508 rust/frontend/ui/settings.slint:834
+#: rust/frontend/ui/app.slint:2510 rust/frontend/ui/settings.slint:842
 msgid "Skipped"
 msgstr "Preskočené"
 
-#: rust/frontend/ui/app.slint:2509
+#: rust/frontend/ui/app.slint:2511
 msgid "Error"
 msgstr "Chyba"
 
-#: rust/frontend/ui/app.slint:2510 rust/frontend/ui/settings.slint:694
+#: rust/frontend/ui/app.slint:2512 rust/frontend/ui/settings.slint:702
 msgid "Zaparoo"
 msgstr "Zaparoo"
 
-#: rust/frontend/ui/app.slint:2511 rust/frontend/ui/labels.slint:189
-#: rust/frontend/ui/settings.slint:193
+#: rust/frontend/ui/app.slint:2513 rust/frontend/ui/labels.slint:189
+#: rust/frontend/ui/settings.slint:195
 msgid "Settings"
 msgstr "Nastavenia"
 
-#: rust/frontend/ui/app.slint:2512
+#: rust/frontend/ui/app.slint:2514
 msgid "Inputs"
 msgstr "Vstupy"
 
-#: rust/frontend/ui/app.slint:2513
+#: rust/frontend/ui/app.slint:2515
 msgid "Saves"
 msgstr "Uložené pozície"
 
-#: rust/frontend/ui/app.slint:2514
+#: rust/frontend/ui/app.slint:2516
 msgid "Save states"
 msgstr "Uložené stavy"
 
-#: rust/frontend/ui/app.slint:2515
+#: rust/frontend/ui/app.slint:2517
 msgid "Delete backup…"
 msgstr "Vymazať zálohu…"
 
-#: rust/frontend/ui/app.slint:2519
+#: rust/frontend/ui/app.slint:2521
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "{n} súbor"
@@ -331,577 +331,597 @@ msgstr[1] "{n} súbory"
 msgstr[2] "{n} súborov"
 
 #. Core names no files when it only knows the backup is partial.
-#: rust/frontend/ui/app.slint:2523
+#: rust/frontend/ui/app.slint:2525
 msgid "Some files"
 msgstr "Niektoré súbory"
 
-#: rust/frontend/ui/app.slint:2527 rust/frontend/ui/settings.slint:1500
+#: rust/frontend/ui/app.slint:2529 rust/frontend/ui/settings.slint:1512
 msgid "{}, {}"
 msgstr "{}, {}"
 
-#: rust/frontend/ui/app.slint:2531
+#: rust/frontend/ui/app.slint:2533
 msgid "{}, needs a newer Zaparoo"
 msgstr "{}, vyžaduje novšie Zaparoo"
 
-#: rust/frontend/ui/app.slint:2532
+#: rust/frontend/ui/app.slint:2534
 msgid "{}, this device"
 msgstr "{}, toto zariadenie"
 
-#: rust/frontend/ui/app.slint:2539
+#: rust/frontend/ui/app.slint:2541
 msgid "Cloud backups"
 msgstr "Cloudové zálohy"
 
-#: rust/frontend/ui/app.slint:2540 rust/frontend/ui/settings.slint:368
+#: rust/frontend/ui/app.slint:2542 rust/frontend/ui/settings.slint:373
 msgid "Local backups"
 msgstr "Miestne zálohy"
 
-#: rust/frontend/ui/app.slint:2542
+#: rust/frontend/ui/app.slint:2544
 msgid "Remote activity"
 msgstr "Vzdialená aktivita"
 
-#: rust/frontend/ui/app.slint:2566
+#: rust/frontend/ui/app.slint:2568
 msgid "Backup paused while a game runs"
 msgstr "Zálohovanie pozastavené počas hry"
 
-#: rust/frontend/ui/app.slint:2567
+#: rust/frontend/ui/app.slint:2569
 msgid "Backing up slowly while a game runs…"
 msgstr "Pomalé zálohovanie počas hry…"
 
-#: rust/frontend/ui/app.slint:2568
+#: rust/frontend/ui/app.slint:2570
 msgid "Backing up…"
 msgstr "Zálohovanie…"
 
-#: rust/frontend/ui/app.slint:2570
+#: rust/frontend/ui/app.slint:2572
 msgid "Restore paused while a game runs"
 msgstr "Obnovenie pozastavené počas hry"
 
-#: rust/frontend/ui/app.slint:2571
+#: rust/frontend/ui/app.slint:2573
 msgid "Restoring slowly while a game runs…"
 msgstr "Pomalé obnovenie počas hry…"
 
-#: rust/frontend/ui/app.slint:2572
+#: rust/frontend/ui/app.slint:2574
 msgid "Restoring…"
 msgstr "Obnovovanie…"
 
-#: rust/frontend/ui/app.slint:2573
+#: rust/frontend/ui/app.slint:2575
 msgid "Deleting…"
 msgstr "Vymazáva sa…"
 
-#: rust/frontend/ui/app.slint:2574
+#: rust/frontend/ui/app.slint:2576
 msgid "Loading backup…"
 msgstr "Načítava sa záloha…"
 
-#: rust/frontend/ui/app.slint:2575
+#: rust/frontend/ui/app.slint:2577
 msgid "Loading backups…"
 msgstr "Načítanie záloh…"
 
-#: rust/frontend/ui/app.slint:2576
+#: rust/frontend/ui/app.slint:2578
 msgid "Loading activity…"
 msgstr "Načítanie aktivity…"
 
-#: rust/frontend/ui/app.slint:2587
+#: rust/frontend/ui/app.slint:2589
 msgid "No cloud backups yet."
 msgstr "Zatiaľ žiadne cloudové zálohy."
 
-#: rust/frontend/ui/app.slint:2588
+#: rust/frontend/ui/app.slint:2590
 msgid "No local backups yet."
 msgstr "Zatiaľ žiadne miestne zálohy."
 
-#: rust/frontend/ui/app.slint:2589
+#: rust/frontend/ui/app.slint:2591
 msgid "Remote control hasn't been used yet."
 msgstr "Diaľkové ovládanie ešte nebolo použité."
 
-#: rust/frontend/ui/app.slint:2648
+#: rust/frontend/ui/app.slint:2650
 msgid "Dual SDRAM"
 msgstr "Dual SDRAM"
 
-#: rust/frontend/ui/app.slint:2649
+#: rust/frontend/ui/app.slint:2651
 msgid "Kodi TV"
 msgstr "Kodi: TV"
 
-#: rust/frontend/ui/app.slint:2650
+#: rust/frontend/ui/app.slint:2652
 msgid "Kodi music"
 msgstr "Kodi: hudba"
 
-#: rust/frontend/ui/app.slint:2651
+#: rust/frontend/ui/app.slint:2653
 msgid "MiSTer arcade"
 msgstr "MiSTer arkáda"
 
-#: rust/frontend/ui/app.slint:2652
+#: rust/frontend/ui/app.slint:2654
 msgid "Media players"
 msgstr "Prehrávače médií"
 
-#: rust/frontend/ui/app.slint:2653
+#: rust/frontend/ui/app.slint:2655
 msgid "Native"
 msgstr "Natívne"
 
-#: rust/frontend/ui/app.slint:2654
+#: rust/frontend/ui/app.slint:2656
 msgid "Unstable"
 msgstr "Nestabilné"
 
-#: rust/frontend/ui/app.slint:2655
+#: rust/frontend/ui/app.slint:2657
 msgid "Video"
 msgstr "Video"
 
-#: rust/frontend/ui/app.slint:2659
+#: rust/frontend/ui/app.slint:2661
 msgid "Add…"
 msgstr "Pridať…"
 
-#: rust/frontend/ui/app.slint:2660 rust/frontend/ui/app.slint:3998
-#: rust/frontend/ui/app.slint:4015 rust/frontend/ui/app.slint:4040
-#: rust/frontend/ui/app.slint:4055 rust/frontend/ui/app.slint:4070
-#: rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4102
-#: rust/frontend/ui/app.slint:4125 rust/frontend/ui/app.slint:4139
-#: rust/frontend/ui/app.slint:4162 rust/frontend/ui/app.slint:4261
-#: rust/frontend/ui/app.slint:4275 rust/frontend/ui/app.slint:4305
-#: rust/frontend/ui/app.slint:4333 rust/frontend/ui/app.slint:4353
-#: rust/frontend/ui/app.slint:4376 rust/frontend/ui/app.slint:4415
-#: rust/frontend/ui/app.slint:4436 rust/frontend/ui/app.slint:4510
-#: rust/frontend/ui/app.slint:4527 rust/frontend/ui/app.slint:4542
-#: rust/frontend/ui/app.slint:4602 rust/frontend/ui/app.slint:4626
-#: rust/frontend/ui/app.slint:4760 rust/frontend/ui/app.slint:4774
-#: rust/frontend/ui/app.slint:4794 rust/frontend/ui/app.slint:4812
-#: rust/frontend/ui/app.slint:4828 rust/frontend/ui/app.slint:4852
-#: rust/frontend/ui/app.slint:4864 rust/frontend/ui/app.slint:4915
-#: rust/frontend/ui/app.slint:4928 rust/frontend/ui/app.slint:4944
+#: rust/frontend/ui/app.slint:2662 rust/frontend/ui/app.slint:4035
+#: rust/frontend/ui/app.slint:4052 rust/frontend/ui/app.slint:4077
+#: rust/frontend/ui/app.slint:4092 rust/frontend/ui/app.slint:4107
+#: rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4139
+#: rust/frontend/ui/app.slint:4162 rust/frontend/ui/app.slint:4176
+#: rust/frontend/ui/app.slint:4199 rust/frontend/ui/app.slint:4298
+#: rust/frontend/ui/app.slint:4312 rust/frontend/ui/app.slint:4342
+#: rust/frontend/ui/app.slint:4370 rust/frontend/ui/app.slint:4390
+#: rust/frontend/ui/app.slint:4413 rust/frontend/ui/app.slint:4452
+#: rust/frontend/ui/app.slint:4473 rust/frontend/ui/app.slint:4547
+#: rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4579
+#: rust/frontend/ui/app.slint:4639 rust/frontend/ui/app.slint:4664
+#: rust/frontend/ui/app.slint:4798 rust/frontend/ui/app.slint:4812
+#: rust/frontend/ui/app.slint:4832 rust/frontend/ui/app.slint:4850
+#: rust/frontend/ui/app.slint:4866 rust/frontend/ui/app.slint:4890
+#: rust/frontend/ui/app.slint:4902 rust/frontend/ui/app.slint:4953
+#: rust/frontend/ui/app.slint:4966 rust/frontend/ui/app.slint:4982
 msgid "Move"
 msgstr "Presunúť"
 
-#: rust/frontend/ui/app.slint:2661 rust/frontend/ui/labels.slint:691
+#: rust/frontend/ui/app.slint:2663 rust/frontend/ui/labels.slint:696
 msgid "Remove"
 msgstr "Odstrániť"
 
-#: rust/frontend/ui/app.slint:2667
+#: rust/frontend/ui/app.slint:2669
 msgid "Group"
 msgstr "Skupina"
 
-#: rust/frontend/ui/app.slint:2667
+#: rust/frontend/ui/app.slint:2669
 msgid "Group, not installed"
 msgstr "Skupina, nenainštalovaná"
 
-#: rust/frontend/ui/app.slint:2671 rust/frontend/ui/settings.slint:796
+#: rust/frontend/ui/app.slint:2673 rust/frontend/ui/settings.slint:804
 msgid "Not installed"
 msgstr "Nenainštalované"
 
-#: rust/frontend/ui/app.slint:2671
+#: rust/frontend/ui/app.slint:2673
 msgid "{}, not installed"
 msgstr "{}, nenainštalované"
 
-#: rust/frontend/ui/app.slint:2677 rust/frontend/ui/app.slint:4163
+#: rust/frontend/ui/app.slint:2679 rust/frontend/ui/app.slint:4200
 msgid "Add"
 msgstr "Pridať"
 
-#: rust/frontend/ui/app.slint:2678 rust/frontend/ui/settings.slint:340
+#: rust/frontend/ui/app.slint:2680 rust/frontend/ui/settings.slint:345
 msgid "Launcher preference"
 msgstr "Predvoľba spúšťača"
 
-#: rust/frontend/ui/app.slint:2727 rust/frontend/ui/settings.slint:379
+#: rust/frontend/ui/app.slint:2729 rust/frontend/ui/settings.slint:384
 msgid "Documentation"
 msgstr "Dokumentácia"
 
-#: rust/frontend/ui/app.slint:2727 rust/frontend/ui/labels.slint:377
+#: rust/frontend/ui/app.slint:2729 rust/frontend/ui/labels.slint:377
 msgid "Write with App"
 msgstr "Zapísať cez App"
 
-#: rust/frontend/ui/app.slint:2746
+#: rust/frontend/ui/app.slint:2748
 msgid "Scan this code to open the Zaparoo Frontend guide on your phone."
 msgstr "Naskenujte tento kód a otvorte príručku Zaparoo Frontend v telefóne."
 
-#: rust/frontend/ui/app.slint:2747
+#: rust/frontend/ui/app.slint:2749
 msgid "Scan this code with the Zaparoo App to write this game to a Zaparoo token."
 msgstr "Naskenujte tento kód v Zaparoo App a zapíšte túto hru na token Zaparoo."
 
-#: rust/frontend/ui/app.slint:2925
+#: rust/frontend/ui/app.slint:2929
 msgid "Downloading"
 msgstr "Sťahuje sa"
 
-#: rust/frontend/ui/app.slint:2926
+#: rust/frontend/ui/app.slint:2930
 msgid "Extracting"
 msgstr "Rozbaľuje sa"
 
-#: rust/frontend/ui/app.slint:2927 rust/frontend/ui/browse_list.slint:404
-#: rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1510
+#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404
+#: rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1527
 #: rust/frontend/ui/labels.slint:70 rust/frontend/ui/labels.slint:379
 #: rust/frontend/ui/labels.slint:385
 msgid "Loading…"
 msgstr "Načítanie…"
 
 #. The widest amount the row holds, so both sides keep one width.
-#: rust/frontend/ui/app.slint:2928 rust/frontend/ui/app.slint:2929
+#: rust/frontend/ui/app.slint:2932 rust/frontend/ui/app.slint:2933
 msgid "{} MB"
 msgstr "{} MB"
 
-#: rust/frontend/ui/app.slint:3342 rust/frontend/ui/app.slint:3896
+#: rust/frontend/ui/app.slint:3346 rust/frontend/ui/app.slint:3933
 #: rust/frontend/ui/labels.slint:183
 msgid "Decks"
 msgstr "Balíčky"
 
-#: rust/frontend/ui/app.slint:3345 rust/frontend/ui/app.slint:3901
+#: rust/frontend/ui/app.slint:3349 rust/frontend/ui/app.slint:3938
 #: rust/frontend/ui/settings.slint:74
 msgid "Recommended"
 msgstr "Odporúčané"
 
-#: rust/frontend/ui/app.slint:3347 rust/frontend/ui/app.slint:3895
+#: rust/frontend/ui/app.slint:3351 rust/frontend/ui/app.slint:3932
 #: rust/frontend/ui/labels.slint:184
 msgid "Recently played"
 msgstr "Nedávno hrané"
 
-#: rust/frontend/ui/app.slint:3348 rust/frontend/ui/app.slint:3936
-#: rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4511
+#: rust/frontend/ui/app.slint:3352 rust/frontend/ui/app.slint:3973
+#: rust/frontend/ui/app.slint:4086 rust/frontend/ui/app.slint:4548
 #: rust/frontend/ui/game_picker.slint:181 rust/frontend/ui/labels.slint:187
 msgid "Search"
 msgstr "Hľadať"
 
-#: rust/frontend/ui/app.slint:3359
+#: rust/frontend/ui/app.slint:3363
 msgid "{n} deck"
 msgid_plural "{n} decks"
 msgstr[0] "{n} balíček"
 msgstr[1] "{n} balíčky"
 msgstr[2] "{n} balíčkov"
 
-#: rust/frontend/ui/app.slint:3362
+#: rust/frontend/ui/app.slint:3366
 msgid "{n} group"
 msgid_plural "{n} groups"
 msgstr[0] "{n} skupina"
 msgstr[1] "{n} skupiny"
 msgstr[2] "{n} skupín"
 
-#: rust/frontend/ui/app.slint:3364
+#: rust/frontend/ui/app.slint:3368
 msgid "{} games"
 msgstr "{} hier"
 
-#: rust/frontend/ui/app.slint:3526
+#: rust/frontend/ui/app.slint:3530
 msgid "Loading game…"
 msgstr "Načítanie hry…"
 
-#: rust/frontend/ui/app.slint:3654
+#: rust/frontend/ui/app.slint:3658
 msgid "This deck is empty"
 msgstr "Tento balíček je prázdny"
 
-#: rust/frontend/ui/app.slint:3655
+#: rust/frontend/ui/app.slint:3659
 msgid "No decks yet"
 msgstr "Zatiaľ žiadne balíčky"
 
-#: rust/frontend/ui/app.slint:3656
+#: rust/frontend/ui/app.slint:3660
 msgid "Nothing to recommend yet"
 msgstr "Zatiaľ niet čo odporučiť"
 
-#: rust/frontend/ui/app.slint:3659 rust/frontend/ui/search.slint:103
+#: rust/frontend/ui/app.slint:3663 rust/frontend/ui/search.slint:103
 msgid "No matches"
 msgstr "Žiadne výsledky"
 
-#: rust/frontend/ui/app.slint:3663 rust/frontend/ui/labels.slint:65
+#: rust/frontend/ui/app.slint:3667 rust/frontend/ui/labels.slint:65
 msgid "Loading deck…"
 msgstr "Načítava sa balíček…"
 
-#: rust/frontend/ui/app.slint:3664 rust/frontend/ui/labels.slint:64
+#: rust/frontend/ui/app.slint:3668 rust/frontend/ui/labels.slint:64
 msgid "Loading decks…"
 msgstr "Načítavajú sa balíčky…"
 
-#: rust/frontend/ui/app.slint:3666 rust/frontend/ui/labels.slint:67
+#: rust/frontend/ui/app.slint:3670 rust/frontend/ui/labels.slint:67
 msgid "Loading top played…"
 msgstr "Načítavajú sa najhranejšie…"
 
-#: rust/frontend/ui/app.slint:3667 rust/frontend/ui/labels.slint:69
+#: rust/frontend/ui/app.slint:3671 rust/frontend/ui/labels.slint:69
 msgid "Loading recommended…"
 msgstr "Načítavajú sa odporúčané…"
 
-#: rust/frontend/ui/app.slint:3668 rust/frontend/ui/labels.slint:62
+#: rust/frontend/ui/app.slint:3672 rust/frontend/ui/labels.slint:62
 msgid "Loading recently played…"
 msgstr "Načítanie nedávno hraných…"
 
-#: rust/frontend/ui/app.slint:3669 rust/frontend/ui/labels.slint:63
+#: rust/frontend/ui/app.slint:3673 rust/frontend/ui/labels.slint:63
 msgid "Searching…"
 msgstr "Hľadanie…"
 
-#: rust/frontend/ui/app.slint:3669 rust/frontend/ui/labels.slint:60
+#: rust/frontend/ui/app.slint:3673 rust/frontend/ui/labels.slint:60
 msgid "Loading games…"
 msgstr "Načítanie hier…"
 
-#: rust/frontend/ui/app.slint:3751
+#: rust/frontend/ui/app.slint:3779
+msgid "H {}  V {}"
+msgstr "H {}  V {}"
+
+#: rust/frontend/ui/app.slint:3781
+msgid "H {}  V {}  W {}"
+msgstr "H {}  V {}  W {}"
+
+#: rust/frontend/ui/app.slint:3788
+msgid "Arrows adjust margins"
+msgstr "Šípky upravujú okraje"
+
+#: rust/frontend/ui/app.slint:3789
 msgid "Left/Right adjust width"
 msgstr "Vľavo/Vpravo upravujú šírku"
 
-#: rust/frontend/ui/app.slint:3752
+#: rust/frontend/ui/app.slint:3790
 msgid "Arrows adjust position"
 msgstr "Šípky upravujú polohu"
 
-#: rust/frontend/ui/app.slint:3775
+#: rust/frontend/ui/app.slint:3813
 msgid "Adjust position"
 msgstr "Upraviť polohu"
 
-#: rust/frontend/ui/app.slint:3775
+#: rust/frontend/ui/app.slint:3814
+msgid "Adjust margins"
+msgstr "Upraviť okraje"
+
+#: rust/frontend/ui/app.slint:3814
 msgid "Adjust width"
 msgstr "Upraviť šírku"
 
-#: rust/frontend/ui/app.slint:3782
+#: rust/frontend/ui/app.slint:3821
 msgid "Accept or Back saves"
 msgstr "Potvrdiť alebo Späť uloží"
 
-#: rust/frontend/ui/app.slint:3905 rust/frontend/ui/rename.slint:61
+#: rust/frontend/ui/app.slint:3942 rust/frontend/ui/rename.slint:61
 msgid "New deck"
 msgstr "Nový balíček"
 
-#: rust/frontend/ui/app.slint:3906 rust/frontend/ui/rename.slint:62
+#: rust/frontend/ui/app.slint:3943 rust/frontend/ui/rename.slint:62
 msgid "Rename deck"
 msgstr "Premenovať balíček"
 
-#: rust/frontend/ui/app.slint:3907 rust/frontend/ui/rename.slint:63
+#: rust/frontend/ui/app.slint:3944 rust/frontend/ui/rename.slint:63
 msgid "Rename profile"
 msgstr "Premenovať profil"
 
-#: rust/frontend/ui/app.slint:3908 rust/frontend/ui/rename.slint:64
+#: rust/frontend/ui/app.slint:3945 rust/frontend/ui/rename.slint:64
 msgid "New profile"
 msgstr "Nový profil"
 
-#: rust/frontend/ui/app.slint:3909 rust/frontend/ui/rename.slint:65
+#: rust/frontend/ui/app.slint:3946 rust/frontend/ui/rename.slint:65
 msgid "MQTT reader"
 msgstr "Čítačka MQTT"
 
-#: rust/frontend/ui/app.slint:3910 rust/frontend/ui/rename.slint:66
+#: rust/frontend/ui/app.slint:3947 rust/frontend/ui/rename.slint:66
 msgid "File reader"
 msgstr "Čítačka súborov"
 
-#: rust/frontend/ui/app.slint:3911 rust/frontend/ui/rename.slint:67
+#: rust/frontend/ui/app.slint:3948 rust/frontend/ui/rename.slint:67
 msgid "Rename tile"
 msgstr "Premenovať dlaždicu"
 
-#: rust/frontend/ui/app.slint:3915 rust/frontend/ui/file_browser.slint:96
+#: rust/frontend/ui/app.slint:3952 rust/frontend/ui/file_browser.slint:96
 msgid "Places"
 msgstr "Umiestnenia"
 
-#: rust/frontend/ui/app.slint:3919 rust/frontend/ui/game_picker.slint:94
+#: rust/frontend/ui/app.slint:3956 rust/frontend/ui/game_picker.slint:94
 msgid "Choose a game"
 msgstr "Vyberte hru"
 
-#: rust/frontend/ui/app.slint:3921 rust/frontend/ui/profile_picker.slint:40
+#: rust/frontend/ui/app.slint:3958 rust/frontend/ui/profile_picker.slint:40
 msgid "Who is playing?"
 msgstr "Kto hrá?"
 
-#: rust/frontend/ui/app.slint:3923 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3960 rust/frontend/ui/hub_items.slint:65
 msgid "Settings pages"
 msgstr "Stránky nastavení"
 
-#: rust/frontend/ui/app.slint:3923 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3960 rust/frontend/ui/hub_items.slint:65
 msgid "Add item"
 msgstr "Pridať položku"
 
-#: rust/frontend/ui/app.slint:3926 rust/frontend/ui/credits.slint:150
+#: rust/frontend/ui/app.slint:3963 rust/frontend/ui/credits.slint:150
 msgid "Credits"
 msgstr "Poďakovanie"
 
-#: rust/frontend/ui/app.slint:3930 rust/frontend/ui/labels.slint:479
+#: rust/frontend/ui/app.slint:3967 rust/frontend/ui/labels.slint:479
 msgid "Browse music"
 msgstr "Prehliadať hudbu"
 
-#: rust/frontend/ui/app.slint:3932 rust/frontend/ui/music.slint:498
+#: rust/frontend/ui/app.slint:3969 rust/frontend/ui/music.slint:498
 msgid "Now playing"
 msgstr "Práve hrá"
 
-#: rust/frontend/ui/app.slint:3932 rust/frontend/ui/labels.slint:193
-#: rust/frontend/ui/settings.slint:233
+#: rust/frontend/ui/app.slint:3969 rust/frontend/ui/labels.slint:193
+#: rust/frontend/ui/settings.slint:235
 msgid "Background music"
 msgstr "Hudba na pozadí"
 
-#: rust/frontend/ui/app.slint:3971 rust/frontend/ui/app.slint:4521
+#: rust/frontend/ui/app.slint:4008 rust/frontend/ui/app.slint:4558
 msgid "View"
 msgstr "Zobraziť"
 
-#: rust/frontend/ui/app.slint:3972 rust/frontend/ui/app.slint:4242
-#: rust/frontend/ui/app.slint:5005 rust/frontend/ui/app.slint:5021
-#: rust/frontend/ui/app.slint:5056 rust/frontend/ui/game_info.slint:397
+#: rust/frontend/ui/app.slint:4009 rust/frontend/ui/app.slint:4279
+#: rust/frontend/ui/app.slint:5043 rust/frontend/ui/app.slint:5059
+#: rust/frontend/ui/app.slint:5094 rust/frontend/ui/game_info.slint:397
 #: rust/frontend/ui/music.slint:169
 msgid "Play"
 msgstr "Prehrať"
 
-#: rust/frontend/ui/app.slint:3973 rust/frontend/ui/app.slint:4065
-#: rust/frontend/ui/app.slint:4186 rust/frontend/ui/app.slint:4666
-#: rust/frontend/ui/app.slint:4697 rust/frontend/ui/app.slint:4735
-#: rust/frontend/ui/app.slint:4753 rust/frontend/ui/app.slint:4894
-#: rust/frontend/ui/app.slint:4929 rust/frontend/ui/app.slint:5012
-#: rust/frontend/ui/app.slint:5029 rust/frontend/ui/app.slint:5047
-#: rust/frontend/ui/app.slint:5063
+#: rust/frontend/ui/app.slint:4010 rust/frontend/ui/app.slint:4102
+#: rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4704
+#: rust/frontend/ui/app.slint:4735 rust/frontend/ui/app.slint:4773
+#: rust/frontend/ui/app.slint:4791 rust/frontend/ui/app.slint:4932
+#: rust/frontend/ui/app.slint:4967 rust/frontend/ui/app.slint:5050
+#: rust/frontend/ui/app.slint:5067 rust/frontend/ui/app.slint:5085
+#: rust/frontend/ui/app.slint:5101
 msgid "Open"
 msgstr "Otvoriť"
 
-#: rust/frontend/ui/app.slint:3984
+#: rust/frontend/ui/app.slint:4021
 msgid "Page"
 msgstr "Strana"
 
-#: rust/frontend/ui/app.slint:3987
+#: rust/frontend/ui/app.slint:4024
 msgid "Whole page"
 msgstr "Celá strana"
 
-#: rust/frontend/ui/app.slint:3987
+#: rust/frontend/ui/app.slint:4024
 msgid "Fit width"
 msgstr "Prispôsobiť šírke"
 
-#: rust/frontend/ui/app.slint:3992 rust/frontend/ui/app.slint:3995
-#: rust/frontend/ui/app.slint:4049 rust/frontend/ui/app.slint:4065
-#: rust/frontend/ui/app.slint:4103 rust/frontend/ui/app.slint:4169
-#: rust/frontend/ui/app.slint:4186 rust/frontend/ui/app.slint:4306
-#: rust/frontend/ui/app.slint:4354 rust/frontend/ui/app.slint:4397
-#: rust/frontend/ui/app.slint:4430 rust/frontend/ui/app.slint:4627
-#: rust/frontend/ui/app.slint:4829 rust/frontend/ui/app.slint:4939
+#: rust/frontend/ui/app.slint:4029 rust/frontend/ui/app.slint:4032
+#: rust/frontend/ui/app.slint:4086 rust/frontend/ui/app.slint:4102
+#: rust/frontend/ui/app.slint:4140 rust/frontend/ui/app.slint:4206
+#: rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4343
+#: rust/frontend/ui/app.slint:4391 rust/frontend/ui/app.slint:4434
+#: rust/frontend/ui/app.slint:4467 rust/frontend/ui/app.slint:4665
+#: rust/frontend/ui/app.slint:4867 rust/frontend/ui/app.slint:4977
 msgid "Select"
 msgstr "Vybrať"
 
-#: rust/frontend/ui/app.slint:3995 rust/frontend/ui/app.slint:4020
-#: rust/frontend/ui/app.slint:4894
+#: rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4057
+#: rust/frontend/ui/app.slint:4932
 msgid "Toggle"
 msgstr "Prepínať"
 
-#: rust/frontend/ui/app.slint:4017 rust/frontend/ui/settings.slint:218
+#: rust/frontend/ui/app.slint:4054 rust/frontend/ui/settings.slint:220
 msgid "Start"
 msgstr "Spustiť"
 
-#: rust/frontend/ui/app.slint:4019 rust/frontend/ui/app.slint:4170
-#: rust/frontend/ui/app.slint:4384 rust/frontend/ui/app.slint:4437
-#: rust/frontend/ui/app.slint:4447 rust/frontend/ui/app.slint:4522
-#: rust/frontend/ui/app.slint:4536 rust/frontend/ui/app.slint:4550
+#: rust/frontend/ui/app.slint:4056 rust/frontend/ui/app.slint:4207
+#: rust/frontend/ui/app.slint:4421 rust/frontend/ui/app.slint:4474
+#: rust/frontend/ui/app.slint:4484 rust/frontend/ui/app.slint:4559
+#: rust/frontend/ui/app.slint:4573 rust/frontend/ui/app.slint:4587
 msgid "Close"
 msgstr "Zavrieť"
 
-#: rust/frontend/ui/app.slint:4021
+#: rust/frontend/ui/app.slint:4058
 msgid "Info"
 msgstr "Info"
 
-#: rust/frontend/ui/app.slint:4022 rust/frontend/ui/app.slint:4036
-#: rust/frontend/ui/app.slint:4050 rust/frontend/ui/app.slint:4066
-#: rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4098
-#: rust/frontend/ui/app.slint:4121 rust/frontend/ui/app.slint:4135
-#: rust/frontend/ui/app.slint:4164 rust/frontend/ui/app.slint:4181
-#: rust/frontend/ui/app.slint:4194 rust/frontend/ui/app.slint:4232
-#: rust/frontend/ui/app.slint:4245 rust/frontend/ui/app.slint:4255
-#: rust/frontend/ui/app.slint:4270 rust/frontend/ui/app.slint:4286
-#: rust/frontend/ui/app.slint:4322 rust/frontend/ui/app.slint:4347
-#: rust/frontend/ui/app.slint:4410 rust/frontend/ui/app.slint:4419
-#: rust/frontend/ui/app.slint:4475 rust/frontend/ui/app.slint:4486
-#: rust/frontend/ui/app.slint:4500 rust/frontend/ui/app.slint:4512
-#: rust/frontend/ui/app.slint:4571 rust/frontend/ui/app.slint:4596
-#: rust/frontend/ui/app.slint:4628 rust/frontend/ui/app.slint:4654
-#: rust/frontend/ui/app.slint:4669 rust/frontend/ui/app.slint:4711
-#: rust/frontend/ui/app.slint:4725 rust/frontend/ui/app.slint:4738
-#: rust/frontend/ui/app.slint:4755 rust/frontend/ui/app.slint:4769
-#: rust/frontend/ui/app.slint:4783 rust/frontend/ui/app.slint:4795
-#: rust/frontend/ui/app.slint:4814 rust/frontend/ui/app.slint:4830
-#: rust/frontend/ui/app.slint:4854 rust/frontend/ui/app.slint:4866
-#: rust/frontend/ui/app.slint:4883 rust/frontend/ui/app.slint:4895
-#: rust/frontend/ui/app.slint:4906 rust/frontend/ui/app.slint:4917
-#: rust/frontend/ui/app.slint:4930 rust/frontend/ui/app.slint:4972
-#: rust/frontend/ui/app.slint:4985 rust/frontend/ui/app.slint:5014
-#: rust/frontend/ui/app.slint:5032 rust/frontend/ui/app.slint:5049
-#: rust/frontend/ui/app.slint:5066
+#: rust/frontend/ui/app.slint:4059 rust/frontend/ui/app.slint:4073
+#: rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4103
+#: rust/frontend/ui/app.slint:4120 rust/frontend/ui/app.slint:4135
+#: rust/frontend/ui/app.slint:4158 rust/frontend/ui/app.slint:4172
+#: rust/frontend/ui/app.slint:4201 rust/frontend/ui/app.slint:4218
+#: rust/frontend/ui/app.slint:4231 rust/frontend/ui/app.slint:4269
+#: rust/frontend/ui/app.slint:4282 rust/frontend/ui/app.slint:4292
+#: rust/frontend/ui/app.slint:4307 rust/frontend/ui/app.slint:4323
+#: rust/frontend/ui/app.slint:4359 rust/frontend/ui/app.slint:4384
+#: rust/frontend/ui/app.slint:4447 rust/frontend/ui/app.slint:4456
+#: rust/frontend/ui/app.slint:4512 rust/frontend/ui/app.slint:4523
+#: rust/frontend/ui/app.slint:4537 rust/frontend/ui/app.slint:4549
+#: rust/frontend/ui/app.slint:4608 rust/frontend/ui/app.slint:4633
+#: rust/frontend/ui/app.slint:4666 rust/frontend/ui/app.slint:4692
+#: rust/frontend/ui/app.slint:4707 rust/frontend/ui/app.slint:4749
+#: rust/frontend/ui/app.slint:4763 rust/frontend/ui/app.slint:4776
+#: rust/frontend/ui/app.slint:4793 rust/frontend/ui/app.slint:4807
+#: rust/frontend/ui/app.slint:4821 rust/frontend/ui/app.slint:4833
+#: rust/frontend/ui/app.slint:4852 rust/frontend/ui/app.slint:4868
+#: rust/frontend/ui/app.slint:4892 rust/frontend/ui/app.slint:4904
+#: rust/frontend/ui/app.slint:4921 rust/frontend/ui/app.slint:4933
+#: rust/frontend/ui/app.slint:4944 rust/frontend/ui/app.slint:4955
+#: rust/frontend/ui/app.slint:4968 rust/frontend/ui/app.slint:5010
+#: rust/frontend/ui/app.slint:5023 rust/frontend/ui/app.slint:5052
+#: rust/frontend/ui/app.slint:5070 rust/frontend/ui/app.slint:5087
+#: rust/frontend/ui/app.slint:5104
 msgid "Back"
 msgstr "Späť"
 
-#: rust/frontend/ui/app.slint:4041 rust/frontend/ui/app.slint:4057
-#: rust/frontend/ui/app.slint:4105 rust/frontend/ui/app.slint:4141
-#: rust/frontend/ui/settings.slint:659
+#: rust/frontend/ui/app.slint:4078 rust/frontend/ui/app.slint:4094
+#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4178
+#: rust/frontend/ui/settings.slint:667
 msgid "Delete"
 msgstr "Vymazať"
 
-#: rust/frontend/ui/app.slint:4042 rust/frontend/ui/app.slint:4058
-#: rust/frontend/ui/app.slint:4106 rust/frontend/ui/app.slint:4142
+#: rust/frontend/ui/app.slint:4079 rust/frontend/ui/app.slint:4095
+#: rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4179
 msgid "Space"
 msgstr "Medzera"
 
-#: rust/frontend/ui/app.slint:4071 rust/frontend/ui/app.slint:4767
-#: rust/frontend/ui/settings.slint:220
+#: rust/frontend/ui/app.slint:4108 rust/frontend/ui/app.slint:4805
+#: rust/frontend/ui/settings.slint:222
 msgid "Change"
 msgstr "Zmeniť"
 
-#: rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4104
+#: rust/frontend/ui/app.slint:4134 rust/frontend/ui/app.slint:4141
 msgid "Create"
 msgstr "Vytvoriť"
 
-#: rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4104
+#: rust/frontend/ui/app.slint:4134 rust/frontend/ui/app.slint:4141
 msgid "Save"
 msgstr "Uložiť"
 
-#: rust/frontend/ui/app.slint:4148 rust/frontend/ui/settings.slint:653
+#: rust/frontend/ui/app.slint:4185 rust/frontend/ui/settings.slint:661
 msgid "Log in"
 msgstr "Prihlásiť sa"
 
-#: rust/frontend/ui/app.slint:4148 rust/frontend/ui/music.slint:170
+#: rust/frontend/ui/app.slint:4185 rust/frontend/ui/music.slint:170
 msgid "Next"
 msgstr "Ďalej"
 
-#: rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4321
-#: rust/frontend/ui/app.slint:4462
+#: rust/frontend/ui/app.slint:4193 rust/frontend/ui/app.slint:4358
+#: rust/frontend/ui/app.slint:4499
 msgid "Done"
 msgstr "Hotovo"
 
-#: rust/frontend/ui/app.slint:4180 rust/frontend/ui/app.slint:4193
-#: rust/frontend/ui/app.slint:4263 rust/frontend/ui/app.slint:4278
-#: rust/frontend/ui/app.slint:4653 rust/frontend/ui/app.slint:4668
-#: rust/frontend/ui/app.slint:4686 rust/frontend/ui/app.slint:4699
-#: rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4984
-#: rust/frontend/ui/app.slint:5031 rust/frontend/ui/app.slint:5065
+#: rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4230
+#: rust/frontend/ui/app.slint:4300 rust/frontend/ui/app.slint:4315
+#: rust/frontend/ui/app.slint:4691 rust/frontend/ui/app.slint:4706
+#: rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4737
+#: rust/frontend/ui/app.slint:4762 rust/frontend/ui/app.slint:5022
+#: rust/frontend/ui/app.slint:5069 rust/frontend/ui/app.slint:5103
 msgid "Menu"
 msgstr "Ponuka"
 
-#: rust/frontend/ui/app.slint:4243 rust/frontend/ui/app.slint:4652
-#: rust/frontend/ui/app.slint:4685 rust/frontend/ui/app.slint:4736
-#: rust/frontend/ui/app.slint:4754 rust/frontend/ui/app.slint:4839
-#: rust/frontend/ui/app.slint:5013 rust/frontend/ui/app.slint:5048
+#: rust/frontend/ui/app.slint:4280 rust/frontend/ui/app.slint:4690
+#: rust/frontend/ui/app.slint:4723 rust/frontend/ui/app.slint:4774
+#: rust/frontend/ui/app.slint:4792 rust/frontend/ui/app.slint:4877
+#: rust/frontend/ui/app.slint:5051 rust/frontend/ui/app.slint:5086
 #: rust/frontend/ui/labels.slint:492
 msgid "Options"
 msgstr "Možnosti"
 
-#: rust/frontend/ui/app.slint:4254 rust/frontend/ui/music.slint:169
+#: rust/frontend/ui/app.slint:4291 rust/frontend/ui/music.slint:169
 msgid "Pause"
 msgstr "Pozastaviť"
 
-#: rust/frontend/ui/app.slint:4262 rust/frontend/ui/app.slint:4277
+#: rust/frontend/ui/app.slint:4299 rust/frontend/ui/app.slint:4314
 msgid "Track"
 msgstr "Skladba"
 
-#: rust/frontend/ui/app.slint:4361 rust/frontend/ui/labels.slint:681
+#: rust/frontend/ui/app.slint:4398 rust/frontend/ui/labels.slint:686
 msgid "OK"
 msgstr "OK"
 
-#: rust/frontend/ui/app.slint:4396 rust/frontend/ui/app.slint:4456
-#: rust/frontend/ui/app.slint:4945
+#: rust/frontend/ui/app.slint:4433 rust/frontend/ui/app.slint:4493
+#: rust/frontend/ui/app.slint:4983
 msgid "Choose"
 msgstr "Vybrať"
 
-#: rust/frontend/ui/app.slint:4471 rust/frontend/ui/app.slint:4520
-#: rust/frontend/ui/app.slint:4535 rust/frontend/ui/app.slint:5011
-#: rust/frontend/ui/app.slint:5028 rust/frontend/ui/settings.slint:291
+#: rust/frontend/ui/app.slint:4508 rust/frontend/ui/app.slint:4557
+#: rust/frontend/ui/app.slint:4572 rust/frontend/ui/app.slint:5049
+#: rust/frontend/ui/app.slint:5066 rust/frontend/ui/settings.slint:293
 msgid "Image"
 msgstr "Obrázok"
 
-#: rust/frontend/ui/app.slint:4484 rust/frontend/ui/app.slint:4498
-#: rust/frontend/ui/app.slint:4885
+#: rust/frontend/ui/app.slint:4521 rust/frontend/ui/app.slint:4535
+#: rust/frontend/ui/app.slint:4923
 msgid "Scroll"
 msgstr "Posúvať"
 
-#: rust/frontend/ui/app.slint:4595 rust/frontend/ui/app.slint:4616
+#: rust/frontend/ui/app.slint:4632 rust/frontend/ui/app.slint:4653
 msgid "Adjust"
 msgstr "Upraviť"
 
-#: rust/frontend/ui/app.slint:4617
+#: rust/frontend/ui/app.slint:4654
 msgid "Position"
 msgstr "Poloha"
 
-#: rust/frontend/ui/app.slint:4641
+#: rust/frontend/ui/app.slint:4655
+msgid "Margins"
+msgstr "Okraje"
+
+#: rust/frontend/ui/app.slint:4679
 msgid "Reposition"
 msgstr "Premiestniť"
 
-#: rust/frontend/ui/app.slint:4642
+#: rust/frontend/ui/app.slint:4680
 msgid "Place"
 msgstr "Umiestniť"
 
-#: rust/frontend/ui/app.slint:4838
+#: rust/frontend/ui/app.slint:4876
 msgid "Switch"
 msgstr "Prepnúť"
 
-#: rust/frontend/ui/app.slint:4993
+#: rust/frontend/ui/app.slint:5031
 msgid "Drop"
 msgstr "Položiť"
 
-#: rust/frontend/ui/app.slint:5351
+#: rust/frontend/ui/app.slint:5389
 msgid "{0} game has no cover"
 msgid_plural "{0} games have no cover"
 msgstr[0] "{0} hra nemá obal"
@@ -909,7 +929,7 @@ msgstr[1] "{0} hry nemajú obal"
 msgstr[2] "{0} hier nemá obal"
 
 #: rust/frontend/ui/browse_list.slint:30 rust/frontend/ui/labels.slint:202
-#: rust/frontend/ui/labels.slint:515 rust/frontend/ui/settings.slint:240
+#: rust/frontend/ui/labels.slint:515 rust/frontend/ui/settings.slint:242
 msgid "System"
 msgstr "Systém"
 
@@ -985,11 +1005,11 @@ msgstr "Vlastník"
 msgid "On Hub"
 msgstr "Na Hube"
 
-#: rust/frontend/ui/browse_list.slint:51 rust/frontend/ui/settings.slint:226
+#: rust/frontend/ui/browse_list.slint:51 rust/frontend/ui/settings.slint:228
 msgid "Systems"
 msgstr "Systémy"
 
-#: rust/frontend/ui/browse_list.slint:52 rust/frontend/ui/settings.slint:288
+#: rust/frontend/ui/browse_list.slint:52 rust/frontend/ui/settings.slint:290
 msgid "Games"
 msgstr "Hry"
 
@@ -1057,7 +1077,7 @@ msgstr "Kol"
 msgid "Vers"
 msgstr "Ver"
 
-#: rust/frontend/ui/browse_list.slint:74 rust/frontend/ui/settings.slint:425
+#: rust/frontend/ui/browse_list.slint:74 rust/frontend/ui/settings.slint:430
 msgid "Time"
 msgstr "Čas"
 
@@ -1069,7 +1089,7 @@ msgstr "Vlast"
 msgid "Hid"
 msgstr "Skr"
 
-#: rust/frontend/ui/browse_list.slint:77 rust/frontend/ui/settings.slint:689
+#: rust/frontend/ui/browse_list.slint:77 rust/frontend/ui/settings.slint:697
 msgid "Hub"
 msgstr "Hub"
 
@@ -1077,7 +1097,7 @@ msgstr "Hub"
 msgid "Game"
 msgstr "Hra"
 
-#: rust/frontend/ui/browse_list.slint:656 rust/frontend/ui/chrome.slint:964
+#: rust/frontend/ui/browse_list.slint:656 rust/frontend/ui/chrome.slint:981
 #: rust/frontend/ui/game_info.slint:361
 msgid "{}/{}"
 msgstr "{}/{}"
@@ -1090,7 +1110,7 @@ msgstr "Odpojené"
 msgid "Reconnecting…"
 msgstr "Opätovné pripojenie…"
 
-#: rust/frontend/ui/chrome.slint:147 rust/frontend/ui/settings.slint:840
+#: rust/frontend/ui/chrome.slint:147 rust/frontend/ui/settings.slint:848
 msgid "Connecting…"
 msgstr "Pripájanie…"
 
@@ -1116,7 +1136,7 @@ msgstr "Hľadajú sa hry…"
 msgid "Finding games: {}"
 msgstr "Hľadajú sa hry: {}"
 
-#: rust/frontend/ui/chrome.slint:158 rust/frontend/ui/settings.slint:97
+#: rust/frontend/ui/chrome.slint:158 rust/frontend/ui/settings.slint:99
 msgid "Finishing up…"
 msgstr "Dokončuje sa…"
 
@@ -1212,27 +1232,27 @@ msgstr "Nič sa nespustilo"
 msgid "Could not switch save files"
 msgstr "Uložené pozície sa nepodarilo prepnúť"
 
-#: rust/frontend/ui/chrome.slint:967
+#: rust/frontend/ui/chrome.slint:984
 msgid "{}"
 msgstr "{}"
 
-#: rust/frontend/ui/chrome.slint:1060
+#: rust/frontend/ui/chrome.slint:1077
 msgid "Page {} / {}"
 msgstr "Stránka {0} / {1}"
 
-#: rust/frontend/ui/chrome.slint:1061
+#: rust/frontend/ui/chrome.slint:1078
 msgid "Page {}"
 msgstr "Stránka {}"
 
-#: rust/frontend/ui/chrome.slint:1507 rust/frontend/ui/music.slint:589
+#: rust/frontend/ui/chrome.slint:1524 rust/frontend/ui/music.slint:589
 msgid "Nothing here"
 msgstr "Nič tu nie je"
 
-#: rust/frontend/ui/chrome.slint:1509
+#: rust/frontend/ui/chrome.slint:1526
 msgid "Try again."
 msgstr "Skúste to znova."
 
-#: rust/frontend/ui/chrome.slint:1521
+#: rust/frontend/ui/chrome.slint:1538
 msgid "Failed to load"
 msgstr "Načítanie zlyhalo"
 
@@ -1263,11 +1283,11 @@ msgstr "Vybrať tento"
 msgid "Let's find your games"
 msgstr "Poďme nájsť vaše hry"
 
-#: rust/frontend/ui/first_start.slint:148 rust/frontend/ui/settings.slint:489
+#: rust/frontend/ui/first_start.slint:148 rust/frontend/ui/settings.slint:494
 msgid "Choose your games folder, with a folder inside for each system."
 msgstr "Vyberte priečinok s hrami, v ktorom má každý systém vlastný."
 
-#: rust/frontend/ui/first_start.slint:159 rust/frontend/ui/labels.slint:689
+#: rust/frontend/ui/first_start.slint:159 rust/frontend/ui/labels.slint:694
 msgid "Choose folder"
 msgstr "Vybrať priečinok"
 
@@ -1286,7 +1306,7 @@ msgstr[0] "Zatiaľ {0} hra"
 msgstr[1] "Zatiaľ {0} hry"
 msgstr[2] "Zatiaľ {0} hier"
 
-#: rust/frontend/ui/first_start.slint:209 rust/frontend/ui/settings.slint:1021
+#: rust/frontend/ui/first_start.slint:209 rust/frontend/ui/settings.slint:1033
 msgid "Downloading covers"
 msgstr "Sťahujú sa obaly"
 
@@ -1373,7 +1393,7 @@ msgstr "Autor: {}"
 msgid "Thumbnail"
 msgstr "Miniatúra"
 
-#: rust/frontend/ui/labels.slint:18 rust/frontend/ui/settings.slint:1223
+#: rust/frontend/ui/labels.slint:18 rust/frontend/ui/settings.slint:1235
 msgid "Box art"
 msgstr "Obal"
 
@@ -1385,7 +1405,7 @@ msgstr "3D obal"
 msgid "Screenshot"
 msgstr "Snímka obrazovky"
 
-#: rust/frontend/ui/labels.slint:21 rust/frontend/ui/settings.slint:760
+#: rust/frontend/ui/labels.slint:21 rust/frontend/ui/settings.slint:768
 msgid "Wheel"
 msgstr "Koleso"
 
@@ -1401,7 +1421,7 @@ msgstr "Mapa"
 msgid "Marquee"
 msgstr "Marquee"
 
-#: rust/frontend/ui/labels.slint:25 rust/frontend/ui/settings.slint:1224
+#: rust/frontend/ui/labels.slint:25 rust/frontend/ui/settings.slint:1236
 msgid "Fan art"
 msgstr "Fan art"
 
@@ -1501,7 +1521,7 @@ msgstr "Koreň"
 msgid "Icons"
 msgstr "Ikony"
 
-#: rust/frontend/ui/labels.slint:82 rust/frontend/ui/settings.slint:274
+#: rust/frontend/ui/labels.slint:82 rust/frontend/ui/settings.slint:276
 msgid "System logos"
 msgstr "Logá systémov"
 
@@ -1554,7 +1574,7 @@ msgstr "Hrať neskôr"
 msgid "Shared profile"
 msgstr "Spoločný profil"
 
-#: rust/frontend/ui/labels.slint:118 rust/frontend/ui/settings.slint:802
+#: rust/frontend/ui/labels.slint:118 rust/frontend/ui/settings.slint:810
 msgid "Active"
 msgstr "Aktívne"
 
@@ -1569,7 +1589,7 @@ msgstr[2] "Ďalších {n} položiek sa nezobrazuje"
 msgid "{}: {}"
 msgstr "{}: {}"
 
-#: rust/frontend/ui/labels.slint:133 rust/frontend/ui/settings.slint:263
+#: rust/frontend/ui/labels.slint:133 rust/frontend/ui/settings.slint:265
 msgid "Features"
 msgstr "Funkcie"
 
@@ -1653,11 +1673,11 @@ msgstr "Prehliadajte systémy v tejto kategórii."
 msgid "Open this Settings page from the Hub."
 msgstr "Otvorte túto stránku nastavení z Hubu."
 
-#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:679
+#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:684
 msgid "Yes"
 msgstr "Áno"
 
-#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:680
+#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:685
 msgid "No"
 msgstr "Nie"
 
@@ -1717,47 +1737,47 @@ msgstr "Prepnúť profil"
 msgid "Update"
 msgstr "Aktualizácia"
 
-#: rust/frontend/ui/labels.slint:191 rust/frontend/ui/settings.slint:231
+#: rust/frontend/ui/labels.slint:191 rust/frontend/ui/settings.slint:233
 msgid "Library"
 msgstr "Knižnica"
 
-#: rust/frontend/ui/labels.slint:192 rust/frontend/ui/settings.slint:232
+#: rust/frontend/ui/labels.slint:192 rust/frontend/ui/settings.slint:234
 msgid "Browsing"
 msgstr "Prehliadanie"
 
-#: rust/frontend/ui/labels.slint:194 rust/frontend/ui/settings.slint:234
+#: rust/frontend/ui/labels.slint:194 rust/frontend/ui/settings.slint:236
 msgid "Appearance"
 msgstr "Vzhľad"
 
-#: rust/frontend/ui/labels.slint:195 rust/frontend/ui/settings.slint:235
+#: rust/frontend/ui/labels.slint:195 rust/frontend/ui/settings.slint:237
 msgid "Display"
 msgstr "Obraz"
 
-#: rust/frontend/ui/labels.slint:196 rust/frontend/ui/settings.slint:236
+#: rust/frontend/ui/labels.slint:196 rust/frontend/ui/settings.slint:238
 msgid "Controls"
 msgstr "Ovládanie"
 
-#: rust/frontend/ui/labels.slint:197 rust/frontend/ui/settings.slint:237
+#: rust/frontend/ui/labels.slint:197 rust/frontend/ui/settings.slint:239
 msgid "Language and region"
 msgstr "Jazyk a región"
 
-#: rust/frontend/ui/labels.slint:198 rust/frontend/ui/settings.slint:241
+#: rust/frontend/ui/labels.slint:198 rust/frontend/ui/settings.slint:243
 msgid "Readers"
 msgstr "Čítačky"
 
-#: rust/frontend/ui/labels.slint:199 rust/frontend/ui/settings.slint:242
+#: rust/frontend/ui/labels.slint:199 rust/frontend/ui/settings.slint:244
 msgid "Profiles"
 msgstr "Profily"
 
-#: rust/frontend/ui/labels.slint:200 rust/frontend/ui/settings.slint:238
+#: rust/frontend/ui/labels.slint:200 rust/frontend/ui/settings.slint:240
 msgid "Online"
 msgstr "Online"
 
-#: rust/frontend/ui/labels.slint:201 rust/frontend/ui/settings.slint:239
+#: rust/frontend/ui/labels.slint:201 rust/frontend/ui/settings.slint:241
 msgid "RetroAchievements"
 msgstr "RetroAchievements"
 
-#: rust/frontend/ui/labels.slint:203 rust/frontend/ui/settings.slint:318
+#: rust/frontend/ui/labels.slint:203 rust/frontend/ui/settings.slint:322
 msgid "Set up Zaparoo"
 msgstr "Nastaviť Zaparoo"
 
@@ -1884,7 +1904,7 @@ msgstr "A-Z"
 
 #. A picker's mark on the choice that is the default.
 #: rust/frontend/ui/labels.slint:270 rust/frontend/ui/labels.slint:338
-#: rust/frontend/ui/settings.slint:918
+#: rust/frontend/ui/settings.slint:930
 msgid "Default"
 msgstr "Predvolené"
 
@@ -1892,9 +1912,9 @@ msgstr "Predvolené"
 msgid "Recently added"
 msgstr "Nedávno pridané"
 
-#: rust/frontend/ui/labels.slint:272 rust/frontend/ui/settings.slint:676
-#: rust/frontend/ui/settings.slint:693 rust/frontend/ui/settings.slint:898
-#: rust/frontend/ui/settings.slint:1114
+#: rust/frontend/ui/labels.slint:272 rust/frontend/ui/settings.slint:684
+#: rust/frontend/ui/settings.slint:701 rust/frontend/ui/settings.slint:906
+#: rust/frontend/ui/settings.slint:1126
 msgid "None"
 msgstr "Žiadne"
 
@@ -1910,11 +1930,11 @@ msgstr "Zrkadlo"
 msgid "Any"
 msgstr "Ľubovoľné"
 
-#: rust/frontend/ui/labels.slint:297 rust/frontend/ui/settings.slint:306
+#: rust/frontend/ui/labels.slint:297 rust/frontend/ui/settings.slint:310
 msgid "Region"
 msgstr "Región"
 
-#: rust/frontend/ui/labels.slint:298 rust/frontend/ui/settings.slint:305
+#: rust/frontend/ui/labels.slint:298 rust/frontend/ui/settings.slint:309
 msgid "Language"
 msgstr "Jazyk"
 
@@ -1978,7 +1998,7 @@ msgstr "Každá hra má obal"
 msgid "Covers for {}"
 msgstr "Obaly pre {}"
 
-#: rust/frontend/ui/labels.slint:343 rust/frontend/ui/settings.slint:321
+#: rust/frontend/ui/labels.slint:343 rust/frontend/ui/settings.slint:325
 msgid "Covers"
 msgstr "Obaly"
 
@@ -2266,7 +2286,7 @@ msgstr "Náhodná hra"
 msgid "Random favorite game"
 msgstr "Náhodná obľúbená hra"
 
-#: rust/frontend/ui/labels.slint:432 rust/frontend/ui/settings.slint:200
+#: rust/frontend/ui/labels.slint:432 rust/frontend/ui/settings.slint:202
 msgid "Update media database"
 msgstr "Aktualizovať databázu médií"
 
@@ -2422,9 +2442,9 @@ msgstr "Aktuálne: {}"
 msgid "Default ({})"
 msgstr "Predvolené ({})"
 
-#: rust/frontend/ui/labels.slint:508 rust/frontend/ui/settings.slint:665
-#: rust/frontend/ui/settings.slint:737 rust/frontend/ui/settings.slint:748
-#: rust/frontend/ui/settings.slint:1230
+#: rust/frontend/ui/labels.slint:508 rust/frontend/ui/settings.slint:673
+#: rust/frontend/ui/settings.slint:745 rust/frontend/ui/settings.slint:756
+#: rust/frontend/ui/settings.slint:1242
 msgid "Automatic"
 msgstr "Automaticky"
 
@@ -2491,7 +2511,7 @@ msgstr "Žiadne nedávne hry"
 msgid "No internet connection"
 msgstr "Žiadne internetové pripojenie"
 
-#: rust/frontend/ui/labels.slint:557 rust/frontend/ui/settings.slint:842
+#: rust/frontend/ui/labels.slint:557 rust/frontend/ui/settings.slint:850
 msgid "Not available"
 msgstr "Nedostupné"
 
@@ -2561,198 +2581,223 @@ msgid "Quit and restart Zaparoo Frontend?"
 msgstr "Ukončiť a reštartovať Zaparoo Frontend?"
 
 #: rust/frontend/ui/labels.slint:590
+msgid "Keep this picture?"
+msgstr "Ponechať tento obraz?"
+
+#: rust/frontend/ui/labels.slint:591
+msgid "Turn on 540p output?"
+msgstr "Zapnúť výstup 540p?"
+
+#: rust/frontend/ui/labels.slint:592
 msgid "Welcome to Zaparoo Frontend"
 msgstr "Vitajte v Zaparoo Frontend"
 
-#: rust/frontend/ui/labels.slint:591
+#: rust/frontend/ui/labels.slint:593
 msgid "Update Zaparoo Core"
 msgstr "Aktualizujte Zaparoo Core"
 
-#: rust/frontend/ui/labels.slint:592
+#: rust/frontend/ui/labels.slint:594
 msgid "First-time setup"
 msgstr "Prvotné nastavenie"
 
-#: rust/frontend/ui/labels.slint:593
+#: rust/frontend/ui/labels.slint:595
 msgid "Where are your games?"
 msgstr "Kde máte hry?"
 
-#: rust/frontend/ui/labels.slint:594
+#: rust/frontend/ui/labels.slint:596
 msgid "Track your playtime?"
 msgstr "Sledovať herný čas?"
 
-#: rust/frontend/ui/labels.slint:596
+#: rust/frontend/ui/labels.slint:598
 msgid "{} needs an emulator"
 msgstr "{} potrebuje emulátor"
 
-#: rust/frontend/ui/labels.slint:597 rust/frontend/ui/settings.slint:998
+#: rust/frontend/ui/labels.slint:599 rust/frontend/ui/settings.slint:1010
 msgid "{} needs a core"
 msgstr "{} potrebuje core"
 
-#: rust/frontend/ui/labels.slint:598
+#: rust/frontend/ui/labels.slint:600
 msgid "Unlink Online account?"
 msgstr "Zrušiť prepojenie účtu Online?"
 
-#: rust/frontend/ui/labels.slint:599
+#: rust/frontend/ui/labels.slint:601
 msgid "Log out of RetroAchievements?"
 msgstr "Odhlásiť sa z RetroAchievements?"
 
-#: rust/frontend/ui/labels.slint:600
+#: rust/frontend/ui/labels.slint:602
 msgid "Restore this backup?"
 msgstr "Obnoviť túto zálohu?"
 
-#: rust/frontend/ui/labels.slint:601
+#: rust/frontend/ui/labels.slint:603
 msgid "Delete this backup?"
 msgstr "Vymazať túto zálohu?"
 
-#: rust/frontend/ui/labels.slint:602
+#: rust/frontend/ui/labels.slint:604
 msgid "Stop update?"
 msgstr "Zastaviť aktualizáciu?"
 
-#: rust/frontend/ui/labels.slint:603
+#: rust/frontend/ui/labels.slint:605
 msgid "Delete deck?"
 msgstr "Vymazať balíček?"
 
-#: rust/frontend/ui/labels.slint:604
+#: rust/frontend/ui/labels.slint:606
 msgid "Forget controller?"
 msgstr "Zabudnúť ovládač?"
 
-#: rust/frontend/ui/labels.slint:605
+#: rust/frontend/ui/labels.slint:607
 msgid "Support Zaparoo"
 msgstr "Podporte Zaparoo"
 
-#: rust/frontend/ui/labels.slint:606
+#: rust/frontend/ui/labels.slint:608
 msgid "Restart device?"
 msgstr "Reštartovať zariadenie?"
 
-#: rust/frontend/ui/labels.slint:607
+#: rust/frontend/ui/labels.slint:609
 msgid "Shut down device?"
 msgstr "Vypnúť zariadenie?"
 
-#: rust/frontend/ui/labels.slint:608
+#: rust/frontend/ui/labels.slint:610
 msgid "Unpair device?"
 msgstr "Zrušiť párovanie zariadenia?"
 
-#: rust/frontend/ui/labels.slint:609
+#: rust/frontend/ui/labels.slint:611
 msgid "Delete profile?"
 msgstr "Vymazať profil?"
 
-#: rust/frontend/ui/labels.slint:610
+#: rust/frontend/ui/labels.slint:612
 msgid "Delete mapping?"
 msgstr "Vymazať priradenie?"
 
-#: rust/frontend/ui/labels.slint:611
+#: rust/frontend/ui/labels.slint:613
 msgid "This token is blank"
 msgstr "Tento token je prázdny"
 
-#: rust/frontend/ui/labels.slint:620
+#: rust/frontend/ui/labels.slint:622
 msgid "Are you sure you want to exit?"
 msgstr "Naozaj chcete ukončiť?"
 
-#: rust/frontend/ui/labels.slint:621
+#: rust/frontend/ui/labels.slint:623
 msgid "Close the running game before exiting Zaparoo Frontend."
 msgstr "Pred ukončením Zaparoo Frontend zatvorte spustenú hru."
 
-#: rust/frontend/ui/labels.slint:623
+#: rust/frontend/ui/labels.slint:625
 msgid "Any running game will close. Unsaved progress may be lost."
 msgstr "Spustená hra sa ukončí. Neuložený postup sa môže stratiť."
 
-#: rust/frontend/ui/labels.slint:625
+#: rust/frontend/ui/labels.slint:627
 msgid "This setting needs a frontend restart to take effect."
 msgstr "Toto nastavenie sa prejaví až po reštarte frontendu."
 
-#: rust/frontend/ui/labels.slint:626
+#: rust/frontend/ui/labels.slint:629
+msgid "Your old settings come back in {n} second."
+msgid_plural "Your old settings come back in {n} seconds."
+msgstr[0] "Pôvodné nastavenia sa vrátia o {n} sekundu."
+msgstr[1] "Pôvodné nastavenia sa vrátia o {n} sekundy."
+msgstr[2] "Pôvodné nastavenia sa vrátia o {n} sekúnd."
+
+#: rust/frontend/ui/labels.slint:630
+msgid "Only for HD CRT TVs. Other TVs and monitors may lose the picture, and older ones can be damaged. Restarts the frontend."
+msgstr "Len pre televízory HD CRT. Iné televízory a monitory môžu stratiť obraz a staršie sa môžu poškodiť. Reštartuje frontend."
+
+#: rust/frontend/ui/labels.slint:631
 msgid "Choose your games folder, with a folder inside for each system, such as gb, psx and snes. Android opens its own folder picker, so you may need to touch the screen."
 msgstr "Vyberte priečinok s hrami, v ktorom má každý systém vlastný priečinok, napríklad gb, psx a snes. Android otvorí vlastný výber priečinkov, takže možno budete musieť použiť dotykovú obrazovku."
 
-#: rust/frontend/ui/labels.slint:627
+#: rust/frontend/ui/labels.slint:632
 msgid "Zaparoo can record how long you play each game. Android calls this Usage Access. Zaparoo uses it to see when a game you started is on screen. On the next screen, choose Zaparoo and turn it on."
 msgstr "Zaparoo môže zaznamenávať, ako dlho hráte jednotlivé hry. Android to nazýva Prístup k údajom o používaní. Zaparoo tak vie, kedy je na obrazovke hra, ktorú ste spustili. Na ďalšej obrazovke vyberte Zaparoo a zapnite ho."
 
-#: rust/frontend/ui/labels.slint:628
+#: rust/frontend/ui/labels.slint:633
 msgid "Removing this folder hides its games. Choosing it again brings back their favorites and history."
 msgstr "Odstránením tohto priečinka sa skryjú jeho hry. Keď ho vyberiete znova, obľúbené a história sa vrátia."
 
-#: rust/frontend/ui/labels.slint:630
+#: rust/frontend/ui/labels.slint:635
 msgid "{} can play these games. Install it from its official page, then come back."
 msgstr "{} dokáže spustiť tieto hry. Nainštalujte ho z oficiálnej stránky a vráťte sa."
 
-#: rust/frontend/ui/labels.slint:631
+#: rust/frontend/ui/labels.slint:636
 msgid "{0} can play these games, but has no core for {1}. Download one in {0}, then come back."
 msgstr "{0} dokáže spustiť tieto hry, ale nemá core pre {1}. Stiahnite ho v {0} a vráťte sa."
 
-#: rust/frontend/ui/labels.slint:632
+#: rust/frontend/ui/labels.slint:637
 msgid "This device stops backing up and syncing with your Zaparoo Online account. Local play history stays on this device."
 msgstr "Toto zariadenie prestane zálohovať a synchronizovať s vaším účtom Zaparoo Online. Miestna história hrania zostane na tomto zariadení."
 
-#: rust/frontend/ui/labels.slint:633
+#: rust/frontend/ui/labels.slint:638
 msgid "This replaces this device's settings and data with the backup from {}. Zaparoo restarts when it finishes."
 msgstr "Nastavenia a údaje tohto zariadenia sa nahradia zálohou z {}. Zaparoo sa po dokončení reštartuje."
 
-#: rust/frontend/ui/labels.slint:634
+#: rust/frontend/ui/labels.slint:639
 msgid "The local backup from {} is deleted from this device. This cannot be undone."
 msgstr "Miestna záloha z {} sa vymaže z tohto zariadenia. Túto akciu nemožno vrátiť späť."
 
-#: rust/frontend/ui/labels.slint:635
+#: rust/frontend/ui/labels.slint:640
 msgid "An update is still running. Leaving this screen stops it."
 msgstr "Aktualizácia stále prebieha. Opustením tejto obrazovky ju zastavíte."
 
-#: rust/frontend/ui/labels.slint:636
+#: rust/frontend/ui/labels.slint:641
 msgid "Games stop earning achievements until you log in again."
 msgstr "Hry prestanú získavať úspechy, kým sa znova neprihlásite."
 
-#: rust/frontend/ui/labels.slint:637
+#: rust/frontend/ui/labels.slint:642
 msgid "{} will be deleted. Your games stay. This cannot be undone."
 msgstr "{} sa vymaže. Vaše hry zostanú. Túto akciu nemožno vrátiť späť."
 
 #. `arg` is the address tail that tells two of the same name apart.
-#: rust/frontend/ui/labels.slint:640
+#: rust/frontend/ui/labels.slint:645
 msgid "{} has to be paired again before it can connect."
 msgstr "{} sa musí pred pripojením znova spárovať."
 
 #. `arg` is the address tail that tells two of the same name apart.
-#: rust/frontend/ui/labels.slint:640 rust/frontend/ui/settings.slint:129
+#: rust/frontend/ui/labels.slint:645 rust/frontend/ui/settings.slint:131
 msgid "{} ({})"
 msgstr "{} ({})"
 
-#: rust/frontend/ui/labels.slint:643
+#: rust/frontend/ui/labels.slint:648
 msgid "{} cannot control Zaparoo until you pair it again."
 msgstr "{} nemôže ovládať Zaparoo, kým ho znova nespárujete."
 
-#: rust/frontend/ui/labels.slint:644
+#: rust/frontend/ui/labels.slint:649
 msgid "{} is deleted. This cannot be undone."
 msgstr "{} sa vymaže. Túto akciu nemožno vrátiť späť."
 
-#: rust/frontend/ui/labels.slint:648
+#: rust/frontend/ui/labels.slint:653
 msgid "The token will do what's written on it again."
 msgstr "Token bude znova robiť to, čo je na ňom zapísané."
 
-#: rust/frontend/ui/labels.slint:649
+#: rust/frontend/ui/labels.slint:654
 msgid "Scanning its token will no longer start {}."
 msgstr "Naskenovanie tokenu už nespustí {}."
 
-#: rust/frontend/ui/labels.slint:654
+#: rust/frontend/ui/labels.slint:659
 msgid "Write a game to it?"
 msgstr "Zapísať naň hru?"
 
-#: rust/frontend/ui/labels.slint:655
+#: rust/frontend/ui/labels.slint:660
 msgid "Write {} to it, or choose another game."
 msgstr "Zapíšte naň {} alebo vyberte inú hru."
 
-#: rust/frontend/ui/labels.slint:660
+#: rust/frontend/ui/labels.slint:665
 msgid ""
 "Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
 "\n"
 "To replace or hide the logo, please support the project by buying Zaparoo Pro in the Zaparoo App or subscribing to Zaparoo Warp on Zaparoo Online. This device picks it up the next time it checks with Zaparoo Online."
-msgstr "Za Zaparoo Frontend je veľa práce a zobrazovanie loga Zaparoo je pre nás dôležité.\n\nAk chcete logo nahradiť alebo skryť, podporte projekt kúpou Zaparoo Pro v Zaparoo App alebo predplatným Zaparoo Warp na Zaparoo Online. Toto zariadenie zmenu prevezme pri najbližšej kontrole so Zaparoo Online."
+msgstr ""
+"Za Zaparoo Frontend je veľa práce a zobrazovanie loga Zaparoo je pre nás dôležité.\n"
+"\n"
+"Ak chcete logo nahradiť alebo skryť, podporte projekt kúpou Zaparoo Pro v Zaparoo App alebo predplatným Zaparoo Warp na Zaparoo Online. Toto zariadenie zmenu prevezme pri najbližšej kontrole so Zaparoo Online."
 
-#: rust/frontend/ui/labels.slint:661
+#: rust/frontend/ui/labels.slint:666
 msgid ""
 "Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
 "\n"
 "To replace or hide the logo, please support the project by buying Zaparoo Pro in the Zaparoo App or subscribing to Zaparoo Warp on Zaparoo Online, then link this device to your account."
-msgstr "Za Zaparoo Frontend je veľa práce a zobrazovanie loga Zaparoo je pre nás dôležité.\n\nAk chcete logo nahradiť alebo skryť, podporte projekt kúpou Zaparoo Pro v Zaparoo App alebo predplatným Zaparoo Warp na Zaparoo Online a potom prepojte toto zariadenie so svojím účtom."
+msgstr ""
+"Za Zaparoo Frontend je veľa práce a zobrazovanie loga Zaparoo je pre nás dôležité.\n"
+"\n"
+"Ak chcete logo nahradiť alebo skryť, podporte projekt kúpou Zaparoo Pro v Zaparoo App alebo predplatným Zaparoo Warp na Zaparoo Online a potom prepojte toto zariadenie so svojím účtom."
 
-#: rust/frontend/ui/labels.slint:664
+#: rust/frontend/ui/labels.slint:669
 msgid ""
 "Copyright 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.\n"
 "\n"
@@ -2764,545 +2809,563 @@ msgid ""
 "\n"
 "Created by\n"
 "Andrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo"
-msgstr "Copyright 2026 Wizzo Pty Ltd a prispievatelia projektu Zaparoo.\n\nTáto bezplatná verzia s dostupným zdrojovým kódom je určená len na osobné a nekomerčné použitie. Komerčné použitie vyžaduje samostatnú licenciu.\n\nKontakt: legal@zaparoo.com\n\nVšetky podrobnosti nájdete v časti Nastavenia > Systém > Verzia a licencia.\n\nVytvorili\nAndrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo"
+msgstr ""
+"Copyright 2026 Wizzo Pty Ltd a prispievatelia projektu Zaparoo.\n"
+"\n"
+"Táto bezplatná verzia s dostupným zdrojovým kódom je určená len na osobné a nekomerčné použitie. Komerčné použitie vyžaduje samostatnú licenciu.\n"
+"\n"
+"Kontakt: legal@zaparoo.com\n"
+"\n"
+"Všetky podrobnosti nájdete v časti Nastavenia > Systém > Verzia a licencia.\n"
+"\n"
+"Vytvorili\n"
+"Andrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo"
 
-#: rust/frontend/ui/labels.slint:667
+#: rust/frontend/ui/labels.slint:672
 msgid "This frontend needs Zaparoo Core {} or newer. You're running {}. Some features may not work until you update."
 msgstr "Tento frontend vyžaduje Zaparoo Core {0} alebo novšie. Používate {1}. Niektoré funkcie nemusia fungovať, kým neaktualizujete."
 
-#: rust/frontend/ui/labels.slint:670
+#: rust/frontend/ui/labels.slint:675
 msgid "Start a media database update to find your games. It runs in the background, and systems appear as they are indexed."
 msgstr "Spustite aktualizáciu databázy médií a nájdite svoje hry. Beží na pozadí a systémy sa zobrazujú priebežne počas indexovania."
 
-#: rust/frontend/ui/labels.slint:684
+#: rust/frontend/ui/labels.slint:689
 msgid "I understand"
 msgstr "Rozumiem"
 
-#: rust/frontend/ui/labels.slint:685
+#: rust/frontend/ui/labels.slint:690
 msgid "Start media update"
 msgstr "Spustiť aktualizáciu médií"
 
-#: rust/frontend/ui/labels.slint:686 rust/frontend/ui/settings.slint:358
+#: rust/frontend/ui/labels.slint:691 rust/frontend/ui/settings.slint:363
 msgid "Link account"
 msgstr "Prepojiť účet"
 
-#: rust/frontend/ui/labels.slint:687
+#: rust/frontend/ui/labels.slint:692
 msgid "Write game"
 msgstr "Zapísať hru"
 
-#: rust/frontend/ui/labels.slint:690
+#: rust/frontend/ui/labels.slint:695
 msgid "Choose again"
 msgstr "Vybrať znova"
 
-#: rust/frontend/ui/labels.slint:692
+#: rust/frontend/ui/labels.slint:697
 msgid "Open settings"
 msgstr "Otvoriť nastavenia"
 
-#: rust/frontend/ui/labels.slint:693
+#: rust/frontend/ui/labels.slint:698
 msgid "Not now"
 msgstr "Teraz nie"
 
-#: rust/frontend/ui/labels.slint:694
+#: rust/frontend/ui/labels.slint:699
 msgid "Get it"
 msgstr "Získať"
 
-#: rust/frontend/ui/labels.slint:702
+#: rust/frontend/ui/labels.slint:700
+msgid "Revert"
+msgstr "Vrátiť"
+
+#: rust/frontend/ui/labels.slint:701
+msgid "Keep"
+msgstr "Ponechať"
+
+#: rust/frontend/ui/labels.slint:709
 msgid "Launch failed"
 msgstr "Spustenie zlyhalo"
 
-#: rust/frontend/ui/labels.slint:703
+#: rust/frontend/ui/labels.slint:710
 msgid "Favorite update failed"
 msgstr "Úprava obľúbených zlyhala"
 
-#: rust/frontend/ui/labels.slint:704
+#: rust/frontend/ui/labels.slint:711
 msgid "Collection update failed"
 msgstr "Kolekcia nebola aktualizovaná"
 
-#: rust/frontend/ui/labels.slint:705
+#: rust/frontend/ui/labels.slint:712
 msgid "Deck list unavailable"
 msgstr "Zoznam balíčkov nedostupný"
 
-#: rust/frontend/ui/labels.slint:706
+#: rust/frontend/ui/labels.slint:713
 msgid "Deck update failed"
 msgstr "Balíček nebol aktualizovaný"
 
-#: rust/frontend/ui/labels.slint:707
+#: rust/frontend/ui/labels.slint:714
 msgid "Deck not created"
 msgstr "Balíček nebol vytvorený"
 
-#: rust/frontend/ui/labels.slint:708
+#: rust/frontend/ui/labels.slint:715
 msgid "Could not hide or unhide"
 msgstr "Nepodarilo sa skryť alebo zobraziť"
 
-#: rust/frontend/ui/labels.slint:709
+#: rust/frontend/ui/labels.slint:716
 msgid "Media database is busy"
 msgstr "Databáza médií je zaneprázdnená"
 
-#: rust/frontend/ui/labels.slint:710
+#: rust/frontend/ui/labels.slint:717
 msgid "Add to Hub failed"
 msgstr "Pridanie na Hub zlyhalo"
 
-#: rust/frontend/ui/labels.slint:711
+#: rust/frontend/ui/labels.slint:718
 msgid "Save to Hub failed"
 msgstr "Uloženie na Hub zlyhalo"
 
-#: rust/frontend/ui/labels.slint:712
+#: rust/frontend/ui/labels.slint:719
 msgid "Media update failed"
 msgstr "Aktualizácia médií zlyhala"
 
-#: rust/frontend/ui/labels.slint:713
+#: rust/frontend/ui/labels.slint:720
 msgid "Update metadata failed"
 msgstr "Aktualizácia metadát zlyhala"
 
-#: rust/frontend/ui/labels.slint:714
+#: rust/frontend/ui/labels.slint:721
 msgid "Could not load sources"
 msgstr "Nepodarilo sa načítať zdroje"
 
-#: rust/frontend/ui/labels.slint:715
+#: rust/frontend/ui/labels.slint:722
 msgid "Cancel failed"
 msgstr "Zrušenie zlyhalo"
 
-#: rust/frontend/ui/labels.slint:716
+#: rust/frontend/ui/labels.slint:723
 msgid "Launcher update failed"
 msgstr "Zmena spúšťača zlyhala"
 
-#: rust/frontend/ui/labels.slint:717
+#: rust/frontend/ui/labels.slint:724
 msgid "Could not load discs"
 msgstr "Nepodarilo sa načítať disky"
 
-#: rust/frontend/ui/labels.slint:718
+#: rust/frontend/ui/labels.slint:725
 msgid "Could not load versions"
 msgstr "Nepodarilo sa načítať verzie"
 
-#: rust/frontend/ui/labels.slint:719
+#: rust/frontend/ui/labels.slint:726
 msgid "Similar games unavailable"
 msgstr "Podobné hry nedostupné"
 
-#: rust/frontend/ui/labels.slint:720
+#: rust/frontend/ui/labels.slint:727
 msgid "QR code failed"
 msgstr "QR kód zlyhal"
 
-#: rust/frontend/ui/labels.slint:721
+#: rust/frontend/ui/labels.slint:728
 msgid "Token write failed"
 msgstr "Zápis na token zlyhal"
 
-#: rust/frontend/ui/labels.slint:722
+#: rust/frontend/ui/labels.slint:729
 msgid "Image picker failed"
 msgstr "Výber obrázka zlyhal"
 
-#: rust/frontend/ui/labels.slint:723
+#: rust/frontend/ui/labels.slint:730
 msgid "Setting not saved"
 msgstr "Nastavenie sa neuložilo"
 
-#: rust/frontend/ui/labels.slint:724
+#: rust/frontend/ui/labels.slint:731
 msgid "Extra time not added"
 msgstr "Čas navyše nebol pridaný"
 
-#: rust/frontend/ui/labels.slint:726
+#: rust/frontend/ui/labels.slint:733
 msgid "Mapping not removed"
 msgstr "Priradenie nebolo odstránené"
 
-#: rust/frontend/ui/labels.slint:726
+#: rust/frontend/ui/labels.slint:733
 msgid "Mapping not saved"
 msgstr "Priradenie nebolo uložené"
 
-#: rust/frontend/ui/labels.slint:728
+#: rust/frontend/ui/labels.slint:735
 msgid "Music control failed"
 msgstr "Ovládanie hudby zlyhalo"
 
-#: rust/frontend/ui/labels.slint:729
+#: rust/frontend/ui/labels.slint:736
 msgid "Pairing could not start"
 msgstr "Párovanie sa nespustilo"
 
-#: rust/frontend/ui/labels.slint:730
+#: rust/frontend/ui/labels.slint:737
 msgid "Bluetooth request failed"
 msgstr "Požiadavka Bluetooth zlyhala"
 
-#: rust/frontend/ui/labels.slint:731
+#: rust/frontend/ui/labels.slint:738
 msgid "Online account unavailable"
 msgstr "Účet Online nedostupný"
 
-#: rust/frontend/ui/labels.slint:732
+#: rust/frontend/ui/labels.slint:739
 msgid "Cloud backup failed"
 msgstr "Cloudová záloha zlyhala"
 
-#: rust/frontend/ui/labels.slint:733
+#: rust/frontend/ui/labels.slint:740
 msgid "Backup not deleted"
 msgstr "Záloha nebola vymazaná"
 
-#: rust/frontend/ui/labels.slint:734
+#: rust/frontend/ui/labels.slint:741
 msgid "Config file not loaded"
 msgstr "Konfigurácia sa nenačítala"
 
-#: rust/frontend/ui/labels.slint:735
+#: rust/frontend/ui/labels.slint:742
 msgid "Not allowed"
 msgstr "Nie je povolené"
 
-#: rust/frontend/ui/labels.slint:736
+#: rust/frontend/ui/labels.slint:743
 msgid "Page not opened"
 msgstr "Stránka sa neotvorila"
 
-#: rust/frontend/ui/labels.slint:737
+#: rust/frontend/ui/labels.slint:744
 msgid "Folder not removed"
 msgstr "Priečinok nebol odstránený"
 
-#: rust/frontend/ui/labels.slint:739
+#: rust/frontend/ui/labels.slint:746
 msgid "Device is busy"
 msgstr "Zariadenie je zaneprázdnené"
 
-#: rust/frontend/ui/labels.slint:740
+#: rust/frontend/ui/labels.slint:747
 msgid "Device not shut down"
 msgstr "Zariadenie sa nevyplo"
 
-#: rust/frontend/ui/labels.slint:741
+#: rust/frontend/ui/labels.slint:748
 msgid "Device not put to sleep"
 msgstr "Zariadenie sa neuspalo"
 
-#: rust/frontend/ui/labels.slint:742
+#: rust/frontend/ui/labels.slint:749
 msgid "Device not restarted"
 msgstr "Zariadenie sa nereštartovalo"
 
-#: rust/frontend/ui/labels.slint:744
+#: rust/frontend/ui/labels.slint:751
 msgid "Action failed"
 msgstr "Akcia zlyhala"
 
-#: rust/frontend/ui/labels.slint:751
+#: rust/frontend/ui/labels.slint:758
 msgid "Could not start this item. Try again."
 msgstr "Položku sa nepodarilo spustiť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:752
+#: rust/frontend/ui/labels.slint:759
 msgid "Could not start {}. Try again."
 msgstr "Nepodarilo sa spustiť {}. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:757
+#: rust/frontend/ui/labels.slint:764
 msgid "Downloads are off while this device is locked."
 msgstr "Sťahovanie je vypnuté, kým je toto zariadenie uzamknuté."
 
-#: rust/frontend/ui/labels.slint:758
+#: rust/frontend/ui/labels.slint:765
 msgid "{} can't play {} while this device is locked."
 msgstr "{} nemôže hrať {}, kým je toto zariadenie uzamknuté."
 
-#: rust/frontend/ui/labels.slint:759
+#: rust/frontend/ui/labels.slint:766
 msgid "This game can't be played while this device is locked."
 msgstr "Túto hru nemožno hrať, kým je toto zariadenie uzamknuté."
 
-#: rust/frontend/ui/labels.slint:764
+#: rust/frontend/ui/labels.slint:771
 msgid "Could not update this favorite. Try again."
 msgstr "Obľúbenú položku sa nepodarilo upraviť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:766
+#: rust/frontend/ui/labels.slint:773
 msgid "Could not update the collections of this game. Try again."
 msgstr "Kolekcie tejto hry sa nepodarilo zmeniť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:767
+#: rust/frontend/ui/labels.slint:774
 msgid "Could not update the collections of {}. Try again."
 msgstr "Kolekcie hry {} sa nepodarilo zmeniť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:769
+#: rust/frontend/ui/labels.slint:776
 msgid "Could not load your decks. Try again."
 msgstr "Balíčky sa nepodarilo načítať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:771
+#: rust/frontend/ui/labels.slint:778
 msgid "Could not update this deck. Try again."
 msgstr "Tento balíček sa nepodarilo aktualizovať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:772
+#: rust/frontend/ui/labels.slint:779
 msgid "Could not update {}. Try again."
 msgstr "{} sa nepodarilo aktualizovať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:775
+#: rust/frontend/ui/labels.slint:782
 msgid "Could not create the deck. Try again."
 msgstr "Balíček sa nepodarilo vytvoriť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:776
+#: rust/frontend/ui/labels.slint:783
 msgid "Could not create {}. Try again."
 msgstr "{} sa nepodarilo vytvoriť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:778
+#: rust/frontend/ui/labels.slint:785
 msgid "Could not hide or unhide this game. Try again."
 msgstr "Hru sa nepodarilo skryť ani zobraziť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:780
+#: rust/frontend/ui/labels.slint:787
 msgid "Zaparoo Core is updating the media database. Try again when it finishes."
 msgstr "Zaparoo Core aktualizuje databázu médií. Skúste to znova po dokončení."
 
-#: rust/frontend/ui/labels.slint:782
+#: rust/frontend/ui/labels.slint:789
 msgid "Could not add this item to the Hub. Try again."
 msgstr "Položku sa nepodarilo pridať na Hub. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:783
+#: rust/frontend/ui/labels.slint:790
 msgid "Could not add {} to the Hub. Try again."
 msgstr "Nepodarilo sa pridať {} na Hub. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:786
+#: rust/frontend/ui/labels.slint:793
 msgid "Could not save this search to the Hub. Try again."
 msgstr "Vyhľadávanie sa nepodarilo uložiť na Hub. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:787
+#: rust/frontend/ui/labels.slint:794
 msgid "Could not save {} to the Hub. Try again."
 msgstr "Nepodarilo sa uložiť {} na Hub. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:789
+#: rust/frontend/ui/labels.slint:796
 msgid "Could not start the media database update. Try again."
 msgstr "Aktualizáciu databázy médií sa nepodarilo spustiť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:790
+#: rust/frontend/ui/labels.slint:797
 msgid "Could not start updating metadata. Try again."
 msgstr "Aktualizáciu metadát sa nepodarilo spustiť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:791
+#: rust/frontend/ui/labels.slint:798
 msgid "Could not load the list of metadata sources. Try again."
 msgstr "Zoznam zdrojov metadát sa nepodarilo načítať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:792
+#: rust/frontend/ui/labels.slint:799
 msgid "Could not stop the update. Try again."
 msgstr "Aktualizáciu sa nepodarilo zastaviť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:793
+#: rust/frontend/ui/labels.slint:800
 msgid "Could not change the launcher. Try again."
 msgstr "Spúšťač sa nepodarilo zmeniť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:794
+#: rust/frontend/ui/labels.slint:801
 msgid "Could not list the discs of this game. Try again."
 msgstr "Disky tejto hry sa nepodarilo načítať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:795
+#: rust/frontend/ui/labels.slint:802
 msgid "Could not list the versions of this game. Try again."
 msgstr "Verzie tejto hry sa nepodarilo načítať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:796
+#: rust/frontend/ui/labels.slint:803
 msgid "Could not find games like this one. Try again."
 msgstr "Podobné hry sa nepodarilo vyhľadať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:797
+#: rust/frontend/ui/labels.slint:804
 msgid "Could not create the QR code for this item."
 msgstr "Pre túto položku sa nepodarilo vytvoriť QR kód."
 
-#: rust/frontend/ui/labels.slint:798
+#: rust/frontend/ui/labels.slint:805
 msgid "Could not write to this token. Check that it is writable and try again."
 msgstr "Na tento token sa nepodarilo zapísať. Skontrolujte, či je zapisovateľný, a skúste to znova."
 
-#: rust/frontend/ui/labels.slint:799
+#: rust/frontend/ui/labels.slint:806
 msgid "Could not open an image picker, or the image chosen could not be read."
 msgstr "Výber obrázka sa nepodarilo otvoriť alebo sa nepodarilo načítať vybraný obrázok."
 
-#: rust/frontend/ui/labels.slint:800
+#: rust/frontend/ui/labels.slint:807
 msgid "Could not save this setting. Try again."
 msgstr "Nastavenie sa nepodarilo uložiť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:801
+#: rust/frontend/ui/labels.slint:808
 msgid "Could not add extra time. Try again."
 msgstr "Čas navyše sa nepodarilo pridať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:804
+#: rust/frontend/ui/labels.slint:811
 msgid "Could not remove this mapping. Try again."
 msgstr "Toto priradenie sa nepodarilo odstrániť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:805
+#: rust/frontend/ui/labels.slint:812
 msgid "Could not save this mapping. Try again."
 msgstr "Toto priradenie sa nepodarilo uložiť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:808
+#: rust/frontend/ui/labels.slint:815
 msgid "This folder has no tracks of its own."
 msgstr "Tento priečinok nemá vlastné skladby."
 
-#: rust/frontend/ui/labels.slint:809
+#: rust/frontend/ui/labels.slint:816
 msgid "Could not read this folder. Try again."
 msgstr "Tento priečinok sa nepodarilo prečítať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:810
+#: rust/frontend/ui/labels.slint:817
 msgid "Could not control the music. Try again."
 msgstr "Hudbu sa nepodarilo ovládať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:814
+#: rust/frontend/ui/labels.slint:821
 msgid "A pairing is already in progress. Finish it or wait for its PIN to expire."
 msgstr "Párovanie už prebieha. Dokončite ho alebo počkajte, kým jeho PIN vyprší."
 
-#: rust/frontend/ui/labels.slint:815
+#: rust/frontend/ui/labels.slint:822
 msgid "This device has reached its limit of paired devices. Unpair one first."
 msgstr "Toto zariadenie dosiahlo limit spárovaných zariadení. Najprv jedno odpojte."
 
-#: rust/frontend/ui/labels.slint:816
+#: rust/frontend/ui/labels.slint:823
 msgid "Could not start pairing. Try again."
 msgstr "Párovanie sa nepodarilo spustiť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:820
+#: rust/frontend/ui/labels.slint:827
 msgid "A backup or restore is running. Try again when it finishes."
 msgstr "Prebieha zálohovanie alebo obnovenie. Skúste to znova, keď skončí."
 
-#: rust/frontend/ui/labels.slint:821
+#: rust/frontend/ui/labels.slint:828
 msgid "Could not shut down this device. Try again."
 msgstr "Toto zariadenie sa nepodarilo vypnúť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:822
+#: rust/frontend/ui/labels.slint:829
 msgid "Could not put this device to sleep. Try again."
 msgstr "Toto zariadenie sa nepodarilo uspať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:823
+#: rust/frontend/ui/labels.slint:830
 msgid "Could not restart this device. Try again."
 msgstr "Toto zariadenie sa nepodarilo reštartovať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:827
+#: rust/frontend/ui/labels.slint:834
 msgid "Could not forget this controller. Try again."
 msgstr "Tento ovládač sa nepodarilo zabudnúť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:828
+#: rust/frontend/ui/labels.slint:835
 msgid "Could not search for controllers. Try again."
 msgstr "Ovládače sa nepodarilo vyhľadať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:830
+#: rust/frontend/ui/labels.slint:837
 msgid "Core could not reach or update your Zaparoo Online account. Check the network connection and try again."
 msgstr "Core sa nepodarilo spojiť s vaším účtom Zaparoo Online ani ho aktualizovať. Skontrolujte sieťové pripojenie a skúste to znova."
 
-#: rust/frontend/ui/labels.slint:834
+#: rust/frontend/ui/labels.slint:841
 msgid "A backup was uploaded recently. Wait a few minutes, then try again."
 msgstr "Záloha bola nahraná nedávno. Počkajte niekoľko minút a skúste to znova."
 
-#: rust/frontend/ui/labels.slint:837
+#: rust/frontend/ui/labels.slint:844
 msgid "Your cloud backup storage is full."
 msgstr "Úložisko cloudových záloh je plné."
 
-#: rust/frontend/ui/labels.slint:838
+#: rust/frontend/ui/labels.slint:845
 msgid "Zaparoo is busy with another backup or request. Wait for it to finish, then try again."
 msgstr "Zaparoo je zaneprázdnené inou zálohou alebo požiadavkou. Počkajte na jej dokončenie a skúste to znova."
 
-#: rust/frontend/ui/labels.slint:839
+#: rust/frontend/ui/labels.slint:846
 msgid "Stop the game that is running, then try again."
 msgstr "Zastavte spustenú hru a skúste to znova."
 
-#: rust/frontend/ui/labels.slint:840
+#: rust/frontend/ui/labels.slint:847
 msgid "Restart Zaparoo to finish the previous restore, then try again."
 msgstr "Reštartujte Zaparoo, aby sa dokončilo predchádzajúce obnovenie, a skúste to znova."
 
-#: rust/frontend/ui/labels.slint:841
+#: rust/frontend/ui/labels.slint:848
 msgid "This backup was made by a newer Zaparoo. Update Zaparoo, then try again."
 msgstr "Túto zálohu vytvorilo novšie Zaparoo. Aktualizujte Zaparoo a skúste to znova."
 
-#: rust/frontend/ui/labels.slint:842
+#: rust/frontend/ui/labels.slint:849
 msgid "Free some storage space on this device, then try again."
 msgstr "Uvoľnite miesto v úložisku tohto zariadenia a skúste to znova."
 
-#: rust/frontend/ui/labels.slint:843
+#: rust/frontend/ui/labels.slint:850
 msgid "Could not finish the cloud backup. Check the network connection and try again."
 msgstr "Cloudovú zálohu sa nepodarilo dokončiť. Skontrolujte sieťové pripojenie a skúste to znova."
 
-#: rust/frontend/ui/labels.slint:845
+#: rust/frontend/ui/labels.slint:852
 msgid "Could not delete this backup. Try again."
 msgstr "Túto zálohu sa nepodarilo vymazať. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:847
+#: rust/frontend/ui/labels.slint:854
 msgid "{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart."
 msgstr "Súbor {} sa nepodarilo prečítať, preto sa používajú predvolené hodnoty a zmeny sa neuložia. Opravte alebo odstráňte súbor a potom reštartujte."
 
-#: rust/frontend/ui/labels.slint:848
+#: rust/frontend/ui/labels.slint:855
 msgid "Could not remove this folder. Try again."
 msgstr "Tento priečinok sa nepodarilo odstrániť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:850
+#: rust/frontend/ui/labels.slint:857
 msgid "Could not open a web browser. The page is {}"
 msgstr "Webový prehliadač sa nepodarilo otvoriť. Stránka je {}"
 
-#: rust/frontend/ui/labels.slint:851
+#: rust/frontend/ui/labels.slint:858
 msgid "The action could not be completed. Try again."
 msgstr "Akciu sa nepodarilo dokončiť. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:863
+#: rust/frontend/ui/labels.slint:870
 msgid "This launcher isn't installed."
 msgstr "Tento spúšťač nie je nainštalovaný."
 
-#: rust/frontend/ui/labels.slint:864
+#: rust/frontend/ui/labels.slint:871
 msgid "{} isn't installed."
 msgstr "{} nie je nainštalovaný."
 
-#: rust/frontend/ui/labels.slint:867
+#: rust/frontend/ui/labels.slint:874
 msgid "This launcher is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "Tento spúšťač je nainštalovaný, ale nedá sa otvoriť. Možno je vypnutý alebo ho treba preinštalovať."
 
-#: rust/frontend/ui/labels.slint:868
+#: rust/frontend/ui/labels.slint:875
 msgid "{} is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "{} je nainštalovaný, ale nedá sa otvoriť. Možno je vypnutý alebo ho treba preinštalovať."
 
-#: rust/frontend/ui/labels.slint:871
+#: rust/frontend/ui/labels.slint:878
 msgid "This launcher's plugin for this system isn't installed."
 msgstr "Doplnok tohto spúšťača pre tento systém nie je nainštalovaný."
 
-#: rust/frontend/ui/labels.slint:872
+#: rust/frontend/ui/labels.slint:879
 msgid "{}'s plugin for this system isn't installed."
 msgstr "Doplnok spúšťača {} pre tento systém nie je nainštalovaný."
 
-#: rust/frontend/ui/labels.slint:873
+#: rust/frontend/ui/labels.slint:880
 msgid "{}'s {} plugin isn't installed."
 msgstr "Doplnok {1} spúšťača {0} nie je nainštalovaný."
 
-#: rust/frontend/ui/labels.slint:876
+#: rust/frontend/ui/labels.slint:883
 msgid "This version of the launcher can't play this. Install a different version."
 msgstr "Táto verzia spúšťača to nedokáže spustiť. Nainštalujte inú verziu."
 
-#: rust/frontend/ui/labels.slint:877
+#: rust/frontend/ui/labels.slint:884
 msgid "This version of {} can't play this. Install a different version."
 msgstr "Táto verzia {} to nedokáže spustiť. Nainštalujte inú verziu."
 
-#: rust/frontend/ui/labels.slint:880
+#: rust/frontend/ui/labels.slint:887
 msgid "This launcher can't play this media."
 msgstr "Tento spúšťač nedokáže prehrať tieto médiá."
 
-#: rust/frontend/ui/labels.slint:881
+#: rust/frontend/ui/labels.slint:888
 msgid "{} can't play this media."
 msgstr "{} nedokáže prehrať tieto médiá."
 
-#: rust/frontend/ui/labels.slint:884
+#: rust/frontend/ui/labels.slint:891
 msgid "This launcher can't start this with the options it was given."
 msgstr "Tento spúšťač to s danými možnosťami nedokáže spustiť."
 
-#: rust/frontend/ui/labels.slint:885
+#: rust/frontend/ui/labels.slint:892
 msgid "{} can't start this with the options it was given."
 msgstr "{} to s danými možnosťami nedokáže spustiť."
 
-#: rust/frontend/ui/labels.slint:888
+#: rust/frontend/ui/labels.slint:895
 msgid "This launcher doesn't have the storage permission it needs."
 msgstr "Tento spúšťač nemá potrebné povolenie na prístup k úložisku."
 
-#: rust/frontend/ui/labels.slint:889
+#: rust/frontend/ui/labels.slint:896
 msgid "{} doesn't have the storage permission it needs."
 msgstr "{} nemá potrebné povolenie na prístup k úložisku."
 
-#: rust/frontend/ui/labels.slint:892
+#: rust/frontend/ui/labels.slint:899
 msgid "This launcher can't read media from where it's stored."
 msgstr "Tento spúšťač nedokáže čítať médiá z miesta, kde sú uložené."
 
-#: rust/frontend/ui/labels.slint:893
+#: rust/frontend/ui/labels.slint:900
 msgid "{} can't read media from where it's stored."
 msgstr "{} nedokáže čítať médiá z miesta, kde sú uložené."
 
-#: rust/frontend/ui/labels.slint:895
+#: rust/frontend/ui/labels.slint:902
 msgid "The storage holding this media isn't available."
 msgstr "Úložisko s týmito médiami nie je dostupné."
 
-#: rust/frontend/ui/labels.slint:896
+#: rust/frontend/ui/labels.slint:903
 msgid "Could not find or open this game."
 msgstr "Túto hru sa nepodarilo nájsť alebo otvoriť."
 
-#: rust/frontend/ui/labels.slint:897
+#: rust/frontend/ui/labels.slint:904
 msgid "Zaparoo can't open this game's folder any more. Choose it again in Settings > Set up Zaparoo."
 msgstr "Zaparoo už nemôže otvoriť priečinok tejto hry. Vyberte ho znova v časti Nastavenia > Nastaviť Zaparoo."
 
-#: rust/frontend/ui/labels.slint:898
+#: rust/frontend/ui/labels.slint:905
 msgid "This device isn't responding to Zaparoo. Try again."
 msgstr "Toto zariadenie neodpovedá Zaparoo. Skúste to znova."
 
-#: rust/frontend/ui/labels.slint:899
+#: rust/frontend/ui/labels.slint:906
 msgid "Return to Zaparoo before launching this."
 msgstr "Pred spustením sa vráťte do Zaparoo."
 
-#: rust/frontend/ui/labels.slint:900
+#: rust/frontend/ui/labels.slint:907
 msgid "The launch was cancelled before it started."
 msgstr "Spustenie bolo zrušené skôr, než sa začalo."
 
-#: rust/frontend/ui/labels.slint:901
+#: rust/frontend/ui/labels.slint:908
 msgid "Zaparoo couldn't tell if the game started."
 msgstr "Zaparoo nevedelo zistiť, či sa hra spustila."
 
-#: rust/frontend/ui/labels.slint:902
+#: rust/frontend/ui/labels.slint:909
 msgid "This device didn't let the game start."
 msgstr "Toto zariadenie nedovolilo spustiť hru."
 
@@ -3318,7 +3381,7 @@ msgstr "Predchádzajúca"
 msgid "Repeat"
 msgstr "Opakovať"
 
-#: rust/frontend/ui/music.slint:174 rust/frontend/ui/settings.slint:360
+#: rust/frontend/ui/music.slint:174 rust/frontend/ui/settings.slint:365
 msgid "All"
 msgstr "Všetko"
 
@@ -3327,8 +3390,8 @@ msgid "One"
 msgstr "Jedna"
 
 #: rust/frontend/ui/music.slint:176 rust/frontend/ui/music.slint:194
-#: rust/frontend/ui/settings.slint:736 rust/frontend/ui/settings.slint:838
-#: rust/frontend/ui/settings.slint:888 rust/frontend/ui/settings.slint:1097
+#: rust/frontend/ui/settings.slint:744 rust/frontend/ui/settings.slint:846
+#: rust/frontend/ui/settings.slint:896 rust/frontend/ui/settings.slint:1109
 msgid "Off"
 msgstr "Vypnuté"
 
@@ -3348,7 +3411,7 @@ msgstr "Nepodporované"
 msgid "Starting track"
 msgstr "Spúšťa sa skladba"
 
-#: rust/frontend/ui/music.slint:194 rust/frontend/ui/settings.slint:887
+#: rust/frontend/ui/music.slint:194 rust/frontend/ui/settings.slint:895
 msgid "On"
 msgstr "Zapnuté"
 
@@ -3516,2641 +3579,2673 @@ msgstr "Zatiaľ nič"
 msgid "No animations"
 msgstr "Animácie vypnuté"
 
-#: rust/frontend/ui/settings.slint:77
+#: rust/frontend/ui/settings.slint:78
 msgid "50 Hz"
 msgstr "50 Hz"
 
-#: rust/frontend/ui/settings.slint:77
+#: rust/frontend/ui/settings.slint:78
 msgid "60 Hz"
 msgstr "60 Hz"
 
-#: rust/frontend/ui/settings.slint:78
+#: rust/frontend/ui/settings.slint:80
 msgid "Testing"
 msgstr "Test"
 
-#: rust/frontend/ui/settings.slint:82
+#: rust/frontend/ui/settings.slint:84
 msgid "Choose a folder in the system picker"
 msgstr "Vyberte priečinok v systémovom výbere"
 
-#: rust/frontend/ui/settings.slint:83 rust/frontend/ui/settings.slint:90
+#: rust/frontend/ui/settings.slint:85 rust/frontend/ui/settings.slint:92
 msgid "Zaparoo wasn't given access to that folder. Choose it again."
 msgstr "Zaparoo nedostalo prístup k tomuto priečinku. Vyberte ho znova."
 
-#: rust/frontend/ui/settings.slint:84
+#: rust/frontend/ui/settings.slint:86
 msgid "Could not open or save the folder. Try again."
 msgstr "Priečinok sa nepodarilo otvoriť ani uložiť. Skúste to znova."
 
-#: rust/frontend/ui/settings.slint:85
+#: rust/frontend/ui/settings.slint:87
 msgid "Folder access was removed. Choose the folder again."
 msgstr "Prístup k priečinku bol odobratý. Vyberte priečinok znova."
 
-#: rust/frontend/ui/settings.slint:86
+#: rust/frontend/ui/settings.slint:88
 msgid "Choose a folder to scan for installed launchers"
 msgstr "Vyberte priečinok na vyhľadanie nainštalovaných spúšťačov"
 
-#: rust/frontend/ui/settings.slint:87
+#: rust/frontend/ui/settings.slint:89
 msgid "Choose the folder to scan in the system picker"
 msgstr "Vyberte priečinok na prehľadanie v systémovom výbere"
 
-#: rust/frontend/ui/settings.slint:88
+#: rust/frontend/ui/settings.slint:90
 msgid "{0} launcher detected"
 msgid_plural "{0} launchers detected"
 msgstr[0] "{0} spúšťač nájdený"
 msgstr[1] "{0} spúšťače nájdené"
 msgstr[2] "{0} spúšťačov nájdených"
 
-#: rust/frontend/ui/settings.slint:89
+#: rust/frontend/ui/settings.slint:91
 msgid "Canceled: {0} launcher detected"
 msgid_plural "Canceled: {0} launchers detected"
 msgstr[0] "Zrušené: {0} spúšťač nájdený"
 msgstr[1] "Zrušené: {0} spúšťače nájdené"
 msgstr[2] "Zrušené: {0} spúšťačov nájdených"
 
-#: rust/frontend/ui/settings.slint:91
+#: rust/frontend/ui/settings.slint:93
 msgid "Could not scan that folder. Try again."
 msgstr "Priečinok sa nepodarilo prehľadať. Skúste to znova."
 
-#: rust/frontend/ui/settings.slint:92
+#: rust/frontend/ui/settings.slint:94
 msgid "Scanning for launchers is unavailable"
 msgstr "Vyhľadávanie spúšťačov nie je dostupné"
 
-#: rust/frontend/ui/settings.slint:93
+#: rust/frontend/ui/settings.slint:95
 msgid "On: playtime is exact"
 msgstr "Zapnuté: herný čas je presný"
 
-#: rust/frontend/ui/settings.slint:94
+#: rust/frontend/ui/settings.slint:96
 msgid "Off: playtime is estimated"
 msgstr "Vypnuté: herný čas je odhad"
 
-#: rust/frontend/ui/settings.slint:95
+#: rust/frontend/ui/settings.slint:97
 msgid "Linked to Zaparoo Online"
 msgstr "Prepojené so Zaparoo Online"
 
-#: rust/frontend/ui/settings.slint:96 rust/frontend/ui/settings.slint:799
+#: rust/frontend/ui/settings.slint:98 rust/frontend/ui/settings.slint:807
 msgid "Not linked"
 msgstr "Neprepojené"
 
-#: rust/frontend/ui/settings.slint:98
+#: rust/frontend/ui/settings.slint:100
 msgid "Paused"
 msgstr "Pozastavené"
 
-#: rust/frontend/ui/settings.slint:99
+#: rust/frontend/ui/settings.slint:101
 msgid "In progress…"
 msgstr "Prebieha…"
 
-#: rust/frontend/ui/settings.slint:100
+#: rust/frontend/ui/settings.slint:102
 msgid "{} found"
 msgstr "Nájdené: {}"
 
-#: rust/frontend/ui/settings.slint:101
+#: rust/frontend/ui/settings.slint:103
 msgid "{} imported"
 msgstr "{} importovaných"
 
-#: rust/frontend/ui/settings.slint:107 rust/frontend/ui/settings.slint:135
+#: rust/frontend/ui/settings.slint:109 rust/frontend/ui/settings.slint:137
 msgid "Pairing…"
 msgstr "Páruje sa…"
 
-#: rust/frontend/ui/settings.slint:108
+#: rust/frontend/ui/settings.slint:110
 msgid "Paired"
 msgstr "Spárované"
 
-#: rust/frontend/ui/settings.slint:109
+#: rust/frontend/ui/settings.slint:111
 msgid "Connected"
 msgstr "Pripojené"
 
-#: rust/frontend/ui/settings.slint:110 rust/frontend/ui/settings.slint:1091
+#: rust/frontend/ui/settings.slint:112 rust/frontend/ui/settings.slint:1103
 msgid "Not connected"
 msgstr "Nepripojené"
 
-#: rust/frontend/ui/settings.slint:111 rust/frontend/ui/settings.slint:835
+#: rust/frontend/ui/settings.slint:113 rust/frontend/ui/settings.slint:843
 msgid "Failed"
 msgstr "Zlyhalo"
 
-#: rust/frontend/ui/settings.slint:117
+#: rust/frontend/ui/settings.slint:119
 msgid "Wired"
 msgstr "Káblové"
 
-#: rust/frontend/ui/settings.slint:119
+#: rust/frontend/ui/settings.slint:121
 msgid "Charging"
 msgstr "Nabíja sa"
 
-#: rust/frontend/ui/settings.slint:120
+#: rust/frontend/ui/settings.slint:122
 msgid "Charged"
 msgstr "Nabité"
 
-#: rust/frontend/ui/settings.slint:127
+#: rust/frontend/ui/settings.slint:129
 msgid "Controller {}"
 msgstr "Ovládač {}"
 
-#: rust/frontend/ui/settings.slint:133
+#: rust/frontend/ui/settings.slint:135
 msgid "The Bluetooth adapter is off"
 msgstr "Adaptér Bluetooth je vypnutý"
 
-#: rust/frontend/ui/settings.slint:134
+#: rust/frontend/ui/settings.slint:136
 msgid "Could not search for controllers"
 msgstr "Ovládače sa nepodarilo vyhľadať"
 
-#: rust/frontend/ui/settings.slint:136
+#: rust/frontend/ui/settings.slint:138
 msgid "Searching for controllers…"
 msgstr "Hľadajú sa ovládače…"
 
-#: rust/frontend/ui/settings.slint:142
+#: rust/frontend/ui/settings.slint:144
 msgid "Connected. Options can forget it."
 msgstr "Pripojené. Zabudnúť ho môžete cez Možnosti."
 
-#: rust/frontend/ui/settings.slint:143
+#: rust/frontend/ui/settings.slint:145
 msgid "Turn it on to connect. Options can forget it."
 msgstr "Zapnite ho a pripojí sa. Zabudnúť ho môžete cez Možnosti."
 
-#: rust/frontend/ui/settings.slint:145
+#: rust/frontend/ui/settings.slint:147
 msgid "Pairs this controller and connects it."
 msgstr "Spáruje tento ovládač a pripojí ho."
 
-#: rust/frontend/ui/settings.slint:146
+#: rust/frontend/ui/settings.slint:148
 msgid "Keep the controller in pairing mode until it connects."
 msgstr "Nechajte ovládač v režime párovania, kým sa nepripojí."
 
-#: rust/frontend/ui/settings.slint:147
+#: rust/frontend/ui/settings.slint:149
 msgid "Paired. Turn it on to connect."
 msgstr "Spárované. Zapnite ho a pripojí sa."
 
-#: rust/frontend/ui/settings.slint:148
+#: rust/frontend/ui/settings.slint:150
 msgid "Paired and connected."
 msgstr "Spárované a pripojené."
 
-#: rust/frontend/ui/settings.slint:149
+#: rust/frontend/ui/settings.slint:151
 msgid "This controller needs a PIN, which is not supported."
 msgstr "Tento ovládač vyžaduje PIN, čo nie je podporované."
 
-#: rust/frontend/ui/settings.slint:150
+#: rust/frontend/ui/settings.slint:152
 msgid "The Bluetooth adapter is off."
 msgstr "Adaptér Bluetooth je vypnutý."
 
-#: rust/frontend/ui/settings.slint:151
+#: rust/frontend/ui/settings.slint:153
 msgid "No answer. Put the controller in pairing mode and try again."
 msgstr "Bez odpovede. Prepnite ovládač do režimu párovania a skúste to znova."
 
-#: rust/frontend/ui/settings.slint:152
+#: rust/frontend/ui/settings.slint:154
 msgid "The controller refused. Put it in pairing mode and try again."
 msgstr "Ovládač odmietol. Prepnite ho do režimu párovania a skúste to znova."
 
-#: rust/frontend/ui/settings.slint:153
+#: rust/frontend/ui/settings.slint:155
 msgid "The controller went out of range. Bring it closer and try again."
 msgstr "Ovládač je mimo dosahu. Priblížte ho a skúste to znova."
 
-#: rust/frontend/ui/settings.slint:154
+#: rust/frontend/ui/settings.slint:156
 msgid "Pairing failed. Put the controller in pairing mode and retry."
 msgstr "Párovanie zlyhalo. Prepnite ovládač do režimu párovania a skúste to znova."
 
-#: rust/frontend/ui/settings.slint:160
+#: rust/frontend/ui/settings.slint:162
 msgid "Is the SD card in? You can also choose it again or remove it."
 msgstr "Je SD karta vložená? Priečinok môžete aj znova vybrať alebo odstrániť."
 
-#: rust/frontend/ui/settings.slint:162
+#: rust/frontend/ui/settings.slint:164
 msgid "On MiSTer, this is the only way to switch while a game is running."
 msgstr "Na MiSTeri je to jediný spôsob, ako prepnúť počas hry."
 
-#: rust/frontend/ui/settings.slint:165
+#: rust/frontend/ui/settings.slint:167
 msgid "This mapping comes from a file and can only be changed there."
 msgstr "Toto priradenie pochádza zo súboru a dá sa zmeniť len tam."
 
-#: rust/frontend/ui/settings.slint:168
+#: rust/frontend/ui/settings.slint:170
 msgid "The last admin device can't be unpaired."
 msgstr "Posledné zariadenie správcu sa nedá odpojiť."
 
-#: rust/frontend/ui/settings.slint:173
+#: rust/frontend/ui/settings.slint:175
 msgid "Plug in a reader, or set one up with Add a reader."
 msgstr "Pripojte čítačku alebo ju nastavte cez Pridať čítačku."
 
-#: rust/frontend/ui/settings.slint:174
+#: rust/frontend/ui/settings.slint:176
 msgid "Scanning won't start anything while this page is open."
 msgstr "Kým je táto stránka otvorená, skenovanie nič nespustí."
 
-#: rust/frontend/ui/settings.slint:176
+#: rust/frontend/ui/settings.slint:178
 msgid "Keep at least one region on."
 msgstr "Nechajte zapnutý aspoň jeden región."
 
-#: rust/frontend/ui/settings.slint:177
+#: rust/frontend/ui/settings.slint:179
 msgid "Keep at least one language on."
 msgstr "Nechajte zapnutý aspoň jeden jazyk."
 
-#: rust/frontend/ui/settings.slint:178
+#: rust/frontend/ui/settings.slint:180
 msgid "The last admin profile can't be deleted."
 msgstr "Posledný profil správcu sa nedá vymazať."
 
-#: rust/frontend/ui/settings.slint:180
+#: rust/frontend/ui/settings.slint:182
 msgid "The last admin profile must stay an admin."
 msgstr "Posledný profil správcu musí zostať správcom."
 
-#: rust/frontend/ui/settings.slint:181
+#: rust/frontend/ui/settings.slint:183
 msgid "Set a PIN first to make this profile an admin."
 msgstr "Najprv nastavte PIN, aby mohol byť tento profil správcom."
 
-#: rust/frontend/ui/settings.slint:183
+#: rust/frontend/ui/settings.slint:185
 msgid "Admin profiles need a PIN."
 msgstr "Profily správcov potrebujú PIN."
 
-#: rust/frontend/ui/settings.slint:184
+#: rust/frontend/ui/settings.slint:186
 msgid "Available once a game is played under a limit."
 msgstr "Dostupné po hraní s limitom."
 
-#: rust/frontend/ui/settings.slint:187
+#: rust/frontend/ui/settings.slint:189
 msgid "Shows a PIN to pair an app. This device appears as {}."
 msgstr "Zobrazí PIN na spárovanie aplikácie. Toto zariadenie sa zobrazuje ako {}."
 
-#: rust/frontend/ui/settings.slint:205
+#: rust/frontend/ui/settings.slint:207
 msgid "All {} systems"
 msgstr "Všetky systémy: {}"
 
-#: rust/frontend/ui/settings.slint:207
+#: rust/frontend/ui/settings.slint:209
 msgid "{n} system"
 msgid_plural "{n} systems"
 msgstr[0] "{n} systém"
 msgstr[1] "{n} systémy"
 msgstr[2] "{n} systémov"
 
-#: rust/frontend/ui/settings.slint:211
+#: rust/frontend/ui/settings.slint:213
 msgid "Selected"
 msgstr "Vybrané"
 
-#: rust/frontend/ui/settings.slint:213
+#: rust/frontend/ui/settings.slint:215
 msgid "Loading sources…"
 msgstr "Načítanie zdrojov…"
 
 #. Setup forms.
-#: rust/frontend/ui/settings.slint:225
+#: rust/frontend/ui/settings.slint:227
 msgid "Source"
 msgstr "Zdroj"
 
-#: rust/frontend/ui/settings.slint:227
+#: rust/frontend/ui/settings.slint:229
 msgid "Replace existing"
 msgstr "Nahradiť existujúce"
 
-#: rust/frontend/ui/settings.slint:228
+#: rust/frontend/ui/settings.slint:230
 msgid "Start update"
 msgstr "Spustiť aktualizáciu"
 
-#: rust/frontend/ui/settings.slint:229
+#: rust/frontend/ui/settings.slint:231
 msgid "Start import"
 msgstr "Spustiť import"
 
-#: rust/frontend/ui/settings.slint:243 rust/frontend/ui/settings.slint:429
+#: rust/frontend/ui/settings.slint:245 rust/frontend/ui/settings.slint:434
 msgid "Reader"
 msgstr "Čítačka"
 
-#: rust/frontend/ui/settings.slint:244 rust/frontend/ui/settings.slint:391
+#: rust/frontend/ui/settings.slint:246 rust/frontend/ui/settings.slint:396
 msgid "Add a reader"
 msgstr "Pridať čítačku"
 
-#: rust/frontend/ui/settings.slint:245
+#: rust/frontend/ui/settings.slint:247
 msgid "Choose a port"
 msgstr "Vyberte port"
 
-#: rust/frontend/ui/settings.slint:246
+#: rust/frontend/ui/settings.slint:248
 msgid "Reader options"
 msgstr "Možnosti čítačky"
 
-#: rust/frontend/ui/settings.slint:247 rust/frontend/ui/settings.slint:392
+#: rust/frontend/ui/settings.slint:249 rust/frontend/ui/settings.slint:397
 msgid "Reader types"
 msgstr "Typy čítačiek"
 
-#: rust/frontend/ui/settings.slint:248 rust/frontend/ui/settings.slint:401
+#: rust/frontend/ui/settings.slint:250 rust/frontend/ui/settings.slint:406
 msgid "Launch guard"
 msgstr "Ochrana spustenia"
 
-#: rust/frontend/ui/settings.slint:249 rust/frontend/ui/settings.slint:406
+#: rust/frontend/ui/settings.slint:251 rust/frontend/ui/settings.slint:411
 msgid "Mappings"
 msgstr "Priradenia"
 
-#: rust/frontend/ui/settings.slint:250 rust/frontend/ui/settings.slint:389
+#: rust/frontend/ui/settings.slint:252 rust/frontend/ui/settings.slint:394
 msgid "Read a token"
 msgstr "Prečítať token"
 
-#: rust/frontend/ui/settings.slint:251
+#: rust/frontend/ui/settings.slint:253
 msgid "Edit profile"
 msgstr "Upraviť profil"
 
-#: rust/frontend/ui/settings.slint:252 rust/frontend/ui/settings.slint:451
+#: rust/frontend/ui/settings.slint:254 rust/frontend/ui/settings.slint:456
 msgid "Playtime limits"
 msgstr "Limity herného času"
 
-#: rust/frontend/ui/settings.slint:253
+#: rust/frontend/ui/settings.slint:255
 msgid "Preferred game versions"
 msgstr "Preferované verzie hier"
 
-#: rust/frontend/ui/settings.slint:254
+#: rust/frontend/ui/settings.slint:256
 msgid "Paired devices"
 msgstr "Spárované zariadenia"
 
-#: rust/frontend/ui/settings.slint:255 rust/frontend/ui/settings.slint:398
+#: rust/frontend/ui/settings.slint:257 rust/frontend/ui/settings.slint:403
 msgid "Systems that keep running"
 msgstr "Systémy, ktoré bežia ďalej"
 
-#: rust/frontend/ui/settings.slint:256 rust/frontend/ui/settings.slint:314
+#: rust/frontend/ui/settings.slint:258 rust/frontend/ui/settings.slint:318
 msgid "Controllers"
 msgstr "Ovládače"
 
-#: rust/frontend/ui/settings.slint:257 rust/frontend/ui/settings.slint:315
+#: rust/frontend/ui/settings.slint:259 rust/frontend/ui/settings.slint:319
 msgid "Paired controllers"
 msgstr "Spárované ovládače"
 
-#: rust/frontend/ui/settings.slint:258 rust/frontend/ui/settings.slint:284
+#: rust/frontend/ui/settings.slint:260 rust/frontend/ui/settings.slint:286
 msgid "Screensaver"
 msgstr "Šetrič obrazovky"
 
-#: rust/frontend/ui/settings.slint:260
+#: rust/frontend/ui/settings.slint:262
 msgid "Analog video"
 msgstr "Analógové video"
 
-#: rust/frontend/ui/settings.slint:261
+#: rust/frontend/ui/settings.slint:263
 msgid "Maintenance"
 msgstr "Údržba"
 
-#: rust/frontend/ui/settings.slint:262
+#: rust/frontend/ui/settings.slint:264
 msgid "Account"
 msgstr "Účet"
 
-#: rust/frontend/ui/settings.slint:264
+#: rust/frontend/ui/settings.slint:266
 msgid "Backup"
 msgstr "Zálohovanie"
 
-#: rust/frontend/ui/settings.slint:265
+#: rust/frontend/ui/settings.slint:267
 msgid "Remote"
 msgstr "Diaľkové ovládanie"
 
-#: rust/frontend/ui/settings.slint:266
+#: rust/frontend/ui/settings.slint:268
 msgid "Launchers"
 msgstr "Spúšťače"
 
-#: rust/frontend/ui/settings.slint:267
+#: rust/frontend/ui/settings.slint:269
 msgid "Setup"
 msgstr "Nastavenie"
 
-#: rust/frontend/ui/settings.slint:268
+#: rust/frontend/ui/settings.slint:270
 msgid "Gameplay"
 msgstr "Hranie"
 
-#: rust/frontend/ui/settings.slint:269
+#: rust/frontend/ui/settings.slint:271
 msgid "Popups"
 msgstr "Oznámenia"
 
-#: rust/frontend/ui/settings.slint:270
+#: rust/frontend/ui/settings.slint:272
 msgid "Background"
 msgstr "Pozadie"
 
-#: rust/frontend/ui/settings.slint:272
+#: rust/frontend/ui/settings.slint:274
 msgid "Color scheme"
 msgstr "Farebná schéma"
 
-#: rust/frontend/ui/settings.slint:273
+#: rust/frontend/ui/settings.slint:275
 msgid "Color intensity"
 msgstr "Intenzita farieb"
 
-#: rust/frontend/ui/settings.slint:275
+#: rust/frontend/ui/settings.slint:277
 msgid "Hub tile size"
 msgstr "Veľkosť dlaždíc Hubu"
 
-#: rust/frontend/ui/settings.slint:276
+#: rust/frontend/ui/settings.slint:278
 msgid "Show Menu row"
 msgstr "Zobraziť riadok ponuky"
 
-#: rust/frontend/ui/settings.slint:277
+#: rust/frontend/ui/settings.slint:279
 msgid "Show button hints"
 msgstr "Zobraziť nápovedu tlačidiel"
 
-#: rust/frontend/ui/settings.slint:278
+#: rust/frontend/ui/settings.slint:280
 msgid "Start screen"
 msgstr "Úvodná obrazovka"
 
-#: rust/frontend/ui/settings.slint:279
+#: rust/frontend/ui/settings.slint:281
 msgid "Top bar logo"
 msgstr "Logo v hornej lište"
 
-#: rust/frontend/ui/settings.slint:280
+#: rust/frontend/ui/settings.slint:282
 msgid "Logo image"
 msgstr "Obrázok loga"
 
-#: rust/frontend/ui/settings.slint:281
+#: rust/frontend/ui/settings.slint:283
 msgid "Reduce motion"
 msgstr "Obmedziť pohyb"
 
-#: rust/frontend/ui/settings.slint:282
+#: rust/frontend/ui/settings.slint:284
 msgid "Menu sounds"
 msgstr "Zvuky ponuky"
 
-#: rust/frontend/ui/settings.slint:283
+#: rust/frontend/ui/settings.slint:285
 msgid "Choose profile at startup"
 msgstr "Vybrať profil pri štarte"
 
-#: rust/frontend/ui/settings.slint:285
+#: rust/frontend/ui/settings.slint:287
 msgid "Start after"
 msgstr "Spustiť po"
 
-#: rust/frontend/ui/settings.slint:286
+#: rust/frontend/ui/settings.slint:288
 msgid "Style"
 msgstr "Štýl"
 
-#: rust/frontend/ui/settings.slint:287 rust/frontend/ui/settings.slint:1206
+#: rust/frontend/ui/settings.slint:289 rust/frontend/ui/settings.slint:1218
 msgid "Bouncing"
 msgstr "Skákanie"
 
-#: rust/frontend/ui/settings.slint:289
+#: rust/frontend/ui/settings.slint:291
 msgid "Artwork"
 msgstr "Obrázky"
 
-#: rust/frontend/ui/settings.slint:290
+#: rust/frontend/ui/settings.slint:292
 msgid "Background image"
 msgstr "Obrázok na pozadí"
 
-#: rust/frontend/ui/settings.slint:292
+#: rust/frontend/ui/settings.slint:294
 msgid "Game background"
 msgstr "Pozadie hry"
 
-#: rust/frontend/ui/settings.slint:293
+#: rust/frontend/ui/settings.slint:295
 msgid "Blur"
 msgstr "Rozmazanie"
 
-#: rust/frontend/ui/settings.slint:294
+#: rust/frontend/ui/settings.slint:296
 msgid "Dimming"
 msgstr "Stmavenie"
 
-#: rust/frontend/ui/settings.slint:295
+#: rust/frontend/ui/settings.slint:297
 msgid "Card style"
 msgstr "Štýl kariet"
 
-#: rust/frontend/ui/settings.slint:297
+#: rust/frontend/ui/settings.slint:299
 msgid "Interface resolution"
 msgstr "Rozlíšenie rozhrania"
 
-#: rust/frontend/ui/settings.slint:298
+#: rust/frontend/ui/settings.slint:300
 msgid "Interface layout"
 msgstr "Rozloženie rozhrania"
 
-#: rust/frontend/ui/settings.slint:299
+#: rust/frontend/ui/settings.slint:301
 msgid "Orientation"
 msgstr "Orientácia"
 
-#: rust/frontend/ui/settings.slint:300
+#: rust/frontend/ui/settings.slint:302
 msgid "Vertical games only"
 msgstr "Len vertikálne hry"
 
-#: rust/frontend/ui/settings.slint:301
+#: rust/frontend/ui/settings.slint:303
 msgid "CRT mode"
 msgstr "Režim CRT"
 
-#: rust/frontend/ui/settings.slint:302
+#: rust/frontend/ui/settings.slint:304
 msgid "Video standard"
 msgstr "Obrazová norma"
 
-#: rust/frontend/ui/settings.slint:303
+#: rust/frontend/ui/settings.slint:305
+msgid "Aspect ratio"
+msgstr "Pomer strán"
+
+#: rust/frontend/ui/settings.slint:306
+msgid "HD CRT (540p)"
+msgstr "HD CRT (540p)"
+
+#: rust/frontend/ui/settings.slint:307
 msgid "Screen position"
 msgstr "Poloha obrazu"
 
-#: rust/frontend/ui/settings.slint:307
+#: rust/frontend/ui/settings.slint:311
 msgid "MiSTer names.txt"
 msgstr "names.txt z MiSTera"
 
-#: rust/frontend/ui/settings.slint:308
+#: rust/frontend/ui/settings.slint:312
 msgid "Clock format"
 msgstr "Formát hodín"
 
-#: rust/frontend/ui/settings.slint:310
+#: rust/frontend/ui/settings.slint:314
 msgid "Button style"
 msgstr "Štýl tlačidiel"
 
-#: rust/frontend/ui/settings.slint:311
+#: rust/frontend/ui/settings.slint:315
 msgid "Swap confirm and cancel"
 msgstr "Vymeniť potvrdenie a zrušenie"
 
-#: rust/frontend/ui/settings.slint:312
+#: rust/frontend/ui/settings.slint:316
 msgid "Swap Options and Menu"
 msgstr "Vymeniť Možnosti a Ponuku"
 
-#: rust/frontend/ui/settings.slint:313
+#: rust/frontend/ui/settings.slint:317
 msgid "Mouse support"
 msgstr "Podpora myši"
 
-#: rust/frontend/ui/settings.slint:316
+#: rust/frontend/ui/settings.slint:320
 msgid "No paired controllers"
 msgstr "Žiadne spárované ovládače"
 
-#: rust/frontend/ui/settings.slint:319
+#: rust/frontend/ui/settings.slint:323
 msgid "Game folder"
 msgstr "Priečinok s hrami"
 
-#: rust/frontend/ui/settings.slint:320
+#: rust/frontend/ui/settings.slint:324
 msgid "Emulators"
 msgstr "Emulátory"
 
-#: rust/frontend/ui/settings.slint:322
+#: rust/frontend/ui/settings.slint:326
 msgid "Add another folder"
 msgstr "Pridať ďalší priečinok"
 
-#: rust/frontend/ui/settings.slint:323
+#: rust/frontend/ui/settings.slint:327
 msgid "Playtime"
 msgstr "Herný čas"
 
-#: rust/frontend/ui/settings.slint:324
+#: rust/frontend/ui/settings.slint:328
 msgid "Home screen"
 msgstr "Domovská obrazovka"
 
-#: rust/frontend/ui/settings.slint:325
+#: rust/frontend/ui/settings.slint:329
 msgid "No emulators found"
 msgstr "Nenašli sa žiadne emulátory"
 
-#: rust/frontend/ui/settings.slint:327
+#: rust/frontend/ui/settings.slint:331
 msgid "Add game folder…"
 msgstr "Pridať priečinok s hrami…"
 
-#: rust/frontend/ui/settings.slint:328
+#: rust/frontend/ui/settings.slint:332
 msgid "Detect launchers…"
 msgstr "Vyhľadať spúšťače…"
 
-#: rust/frontend/ui/settings.slint:329
+#: rust/frontend/ui/settings.slint:333
 msgid "Verify playtime…"
 msgstr "Overiť čas hrania…"
 
-#: rust/frontend/ui/settings.slint:330
+#: rust/frontend/ui/settings.slint:334
 msgid "Update media database…"
 msgstr "Aktualizovať databázu médií…"
 
-#: rust/frontend/ui/settings.slint:331
+#: rust/frontend/ui/settings.slint:335
 msgid "Update metadata…"
 msgstr "Aktualizovať metadáta…"
 
-#: rust/frontend/ui/settings.slint:332
+#: rust/frontend/ui/settings.slint:336
 msgid "Systems layout"
 msgstr "Rozloženie systémov"
 
-#: rust/frontend/ui/settings.slint:333
+#: rust/frontend/ui/settings.slint:337
 msgid "Games layout"
 msgstr "Rozloženie hier"
 
-#: rust/frontend/ui/settings.slint:335
+#: rust/frontend/ui/settings.slint:338
+msgid "Grid tile size"
+msgstr "Veľkosť dlaždíc mriežky"
+
+#: rust/frontend/ui/settings.slint:340
 msgid "Show hidden items"
 msgstr "Zobraziť skryté položky"
 
-#: rust/frontend/ui/settings.slint:336
+#: rust/frontend/ui/settings.slint:341
 msgid "Show original filenames"
 msgstr "Zobraziť pôvodné názvy súborov"
 
-#: rust/frontend/ui/settings.slint:337
+#: rust/frontend/ui/settings.slint:342
 msgid "Show tags"
 msgstr "Zobraziť značky"
 
-#: rust/frontend/ui/settings.slint:338
+#: rust/frontend/ui/settings.slint:343
 msgid "Left and Right in lists"
 msgstr "Vľavo a vpravo v zoznamoch"
 
-#: rust/frontend/ui/settings.slint:339
+#: rust/frontend/ui/settings.slint:344
 msgid "Detail pane side"
 msgstr "Strana panela podrobností"
 
-#: rust/frontend/ui/settings.slint:342 rust/frontend/ui/settings.slint:346
-#: rust/frontend/ui/settings.slint:373
+#: rust/frontend/ui/settings.slint:347 rust/frontend/ui/settings.slint:351
+#: rust/frontend/ui/settings.slint:378
 msgid "Status"
 msgstr "Stav"
 
-#: rust/frontend/ui/settings.slint:343
+#: rust/frontend/ui/settings.slint:348
 msgid "Log in…"
 msgstr "Prihlásiť sa…"
 
-#: rust/frontend/ui/settings.slint:344
+#: rust/frontend/ui/settings.slint:349
 msgid "Log out…"
 msgstr "Odhlásiť sa…"
 
-#: rust/frontend/ui/settings.slint:345
+#: rust/frontend/ui/settings.slint:350
 msgid "RetroAchievements launchers"
 msgstr "Spúšťače RetroAchievements"
 
-#: rust/frontend/ui/settings.slint:347
+#: rust/frontend/ui/settings.slint:352
 msgid "Skipped systems"
 msgstr "Preskočené systémy"
 
-#: rust/frontend/ui/settings.slint:348
+#: rust/frontend/ui/settings.slint:353
 msgid "Hardcore mode"
 msgstr "Režim hardcore"
 
-#: rust/frontend/ui/settings.slint:349
+#: rust/frontend/ui/settings.slint:354
 msgid "Progress popups"
 msgstr "Oznámenia o postupe"
 
-#: rust/frontend/ui/settings.slint:350
+#: rust/frontend/ui/settings.slint:355
 msgid "Challenge popups"
 msgstr "Oznámenia o výzvach"
 
-#: rust/frontend/ui/settings.slint:351
+#: rust/frontend/ui/settings.slint:356
 msgid "Leaderboard popups"
 msgstr "Oznámenia o rebríčkoch"
 
-#: rust/frontend/ui/settings.slint:352
+#: rust/frontend/ui/settings.slint:357
 msgid "Popup position"
 msgstr "Poloha oznámení"
 
-#: rust/frontend/ui/settings.slint:353
+#: rust/frontend/ui/settings.slint:358
 msgid "Achievement list shortcut"
 msgstr "Skratka zoznamu úspechov"
 
-#: rust/frontend/ui/settings.slint:355
+#: rust/frontend/ui/settings.slint:360
 msgid "Online is not available right now"
 msgstr "Online je momentálne nedostupné"
 
-#: rust/frontend/ui/settings.slint:357
+#: rust/frontend/ui/settings.slint:362
 msgid "Warp"
 msgstr "Warp"
 
-#: rust/frontend/ui/settings.slint:359
+#: rust/frontend/ui/settings.slint:364
 msgid "Unlink account…"
 msgstr "Zrušiť prepojenie účtu…"
 
-#: rust/frontend/ui/settings.slint:361
+#: rust/frontend/ui/settings.slint:366
 msgid "Sync play history"
 msgstr "Synchronizovať históriu hrania"
 
-#: rust/frontend/ui/settings.slint:362
+#: rust/frontend/ui/settings.slint:367
 msgid "Remote control"
 msgstr "Diaľkové ovládanie"
 
-#: rust/frontend/ui/settings.slint:363
+#: rust/frontend/ui/settings.slint:368
 msgid "Library sync"
 msgstr "Synchronizácia knižnice"
 
-#: rust/frontend/ui/settings.slint:364 rust/frontend/ui/settings.slint:370
+#: rust/frontend/ui/settings.slint:369 rust/frontend/ui/settings.slint:375
 msgid "Cloud backup"
 msgstr "Cloudová záloha"
 
-#: rust/frontend/ui/settings.slint:365
+#: rust/frontend/ui/settings.slint:370
 msgid "Schedule"
 msgstr "Plán"
 
-#: rust/frontend/ui/settings.slint:366
+#: rust/frontend/ui/settings.slint:371
 msgid "Auto backup"
 msgstr "Automatická záloha"
 
-#: rust/frontend/ui/settings.slint:367
+#: rust/frontend/ui/settings.slint:372
 msgid "Manage backups"
 msgstr "Spravovať zálohy"
 
-#: rust/frontend/ui/settings.slint:369
+#: rust/frontend/ui/settings.slint:374
 msgid "Running now"
 msgstr "Práve beží"
 
-#: rust/frontend/ui/settings.slint:371
+#: rust/frontend/ui/settings.slint:376
 msgid "Backups you can restore"
 msgstr "Zálohy, ktoré môžete obnoviť"
 
-#: rust/frontend/ui/settings.slint:372
+#: rust/frontend/ui/settings.slint:377
 msgid "Last attempt"
 msgstr "Posledný pokus"
 
-#: rust/frontend/ui/settings.slint:374
+#: rust/frontend/ui/settings.slint:379
 msgid "Activity"
 msgstr "Aktivita"
 
-#: rust/frontend/ui/settings.slint:380
+#: rust/frontend/ui/settings.slint:385
 msgid "Debug logging"
 msgstr "Ladiace záznamy"
 
-#: rust/frontend/ui/settings.slint:381 rust/frontend/ui/setup.slint:307
+#: rust/frontend/ui/settings.slint:386 rust/frontend/ui/setup.slint:307
 msgid "Upload log file"
 msgstr "Nahrať súbor protokolu"
 
-#: rust/frontend/ui/settings.slint:382
+#: rust/frontend/ui/settings.slint:387
 msgid "Require encryption"
 msgstr "Vyžadovať šifrovanie"
 
-#: rust/frontend/ui/settings.slint:383
+#: rust/frontend/ui/settings.slint:388
 msgid "Error reporting"
 msgstr "Hlásenie chýb"
 
-#: rust/frontend/ui/settings.slint:384
+#: rust/frontend/ui/settings.slint:389
 msgid "No paired devices"
 msgstr "Žiadne spárované zariadenia"
 
-#: rust/frontend/ui/settings.slint:386
+#: rust/frontend/ui/settings.slint:391
 msgid "Connected readers"
 msgstr "Pripojené čítačky"
 
-#: rust/frontend/ui/settings.slint:387
+#: rust/frontend/ui/settings.slint:392
 msgid "Scanning"
 msgstr "Skenovanie"
 
-#: rust/frontend/ui/settings.slint:388
+#: rust/frontend/ui/settings.slint:393
 msgid "During play"
 msgstr "Počas hrania"
 
-#: rust/frontend/ui/settings.slint:390
+#: rust/frontend/ui/settings.slint:395
 msgid "No readers connected"
 msgstr "Žiadne pripojené čítačky"
 
-#: rust/frontend/ui/settings.slint:393
+#: rust/frontend/ui/settings.slint:398
 msgid "Displays"
 msgstr "Displeje"
 
-#: rust/frontend/ui/settings.slint:394
+#: rust/frontend/ui/settings.slint:399
 msgid "Auto-detect readers"
 msgstr "Rozpoznať čítačky automaticky"
 
-#: rust/frontend/ui/settings.slint:395
+#: rust/frontend/ui/settings.slint:400
 msgid "Reader type"
 msgstr "Typ čítačky"
 
-#: rust/frontend/ui/settings.slint:396 rust/frontend/ui/settings.slint:416
+#: rust/frontend/ui/settings.slint:401 rust/frontend/ui/settings.slint:421
 msgid "Scan mode"
 msgstr "Režim skenovania"
 
-#: rust/frontend/ui/settings.slint:397
+#: rust/frontend/ui/settings.slint:402
 msgid "Wait before exiting"
 msgstr "Čakanie pred ukončením"
 
-#: rust/frontend/ui/settings.slint:399
+#: rust/frontend/ui/settings.slint:404
 msgid "Ignore tokens already on a reader"
 msgstr "Ignorovať tokeny už na čítačke"
 
-#: rust/frontend/ui/settings.slint:400
+#: rust/frontend/ui/settings.slint:405
 msgid "Scan sound"
 msgstr "Zvuk skenovania"
 
-#: rust/frontend/ui/settings.slint:402
+#: rust/frontend/ui/settings.slint:407
 msgid "Ask before switching games"
 msgstr "Pýtať sa pred zmenou hry"
 
-#: rust/frontend/ui/settings.slint:403
+#: rust/frontend/ui/settings.slint:408
 msgid "Time to answer"
 msgstr "Čas na odpoveď"
 
-#: rust/frontend/ui/settings.slint:404
+#: rust/frontend/ui/settings.slint:409
 msgid "Wait before the second tap"
 msgstr "Čakanie pred druhým priložením"
 
-#: rust/frontend/ui/settings.slint:405
+#: rust/frontend/ui/settings.slint:410
 msgid "Tap again to switch"
 msgstr "Zmena hry opätovným priložením"
 
-#: rust/frontend/ui/settings.slint:407
+#: rust/frontend/ui/settings.slint:412
 msgid "No mappings"
 msgstr "Žiadne priradenia"
 
-#: rust/frontend/ui/settings.slint:408
+#: rust/frontend/ui/settings.slint:413
 msgid "No ports found"
 msgstr "Nenašli sa žiadne porty"
 
-#: rust/frontend/ui/settings.slint:409 rust/frontend/ui/settings.slint:413
+#: rust/frontend/ui/settings.slint:414 rust/frontend/ui/settings.slint:418
 msgid "Type"
 msgstr "Typ"
 
-#: rust/frontend/ui/settings.slint:410
+#: rust/frontend/ui/settings.slint:415
 msgid "Connection"
 msgstr "Pripojenie"
 
-#: rust/frontend/ui/settings.slint:411
+#: rust/frontend/ui/settings.slint:416
 msgid "Identify discs by"
 msgstr "Rozpoznať disky podľa"
 
-#: rust/frontend/ui/settings.slint:412
+#: rust/frontend/ui/settings.slint:417
 msgid "Add reader"
 msgstr "Pridať čítačku"
 
-#: rust/frontend/ui/settings.slint:414
+#: rust/frontend/ui/settings.slint:419
 msgid "Port"
 msgstr "Port"
 
-#: rust/frontend/ui/settings.slint:415
+#: rust/frontend/ui/settings.slint:420
 msgid "Can write tokens"
 msgstr "Môže zapisovať tokeny"
 
-#: rust/frontend/ui/settings.slint:417
+#: rust/frontend/ui/settings.slint:422
 msgid "Problem"
 msgstr "Problém"
 
-#: rust/frontend/ui/settings.slint:418
+#: rust/frontend/ui/settings.slint:423
 msgid "Remove reader"
 msgstr "Odstrániť čítačku"
 
-#: rust/frontend/ui/settings.slint:419
+#: rust/frontend/ui/settings.slint:424
 msgid "Stop detecting this type"
 msgstr "Prestať rozpoznávať tento typ"
 
-#: rust/frontend/ui/settings.slint:423
+#: rust/frontend/ui/settings.slint:428
 msgid "Token"
 msgstr "Token"
 
-#: rust/frontend/ui/settings.slint:424
+#: rust/frontend/ui/settings.slint:429
 msgid "When scanned"
 msgstr "Pri naskenovaní"
 
-#: rust/frontend/ui/settings.slint:426
+#: rust/frontend/ui/settings.slint:431
 msgid "ID"
 msgstr "ID"
 
-#: rust/frontend/ui/settings.slint:428
+#: rust/frontend/ui/settings.slint:433
 msgid "Text"
 msgstr "Text"
 
-#: rust/frontend/ui/settings.slint:430
+#: rust/frontend/ui/settings.slint:435
 msgid "Launches"
 msgstr "Spustí"
 
-#: rust/frontend/ui/settings.slint:431
+#: rust/frontend/ui/settings.slint:436
 msgid "Mapping"
 msgstr "Priradenie"
 
-#: rust/frontend/ui/settings.slint:432
+#: rust/frontend/ui/settings.slint:437
 msgid "Launch"
 msgstr "Spustiť"
 
-#: rust/frontend/ui/settings.slint:433
+#: rust/frontend/ui/settings.slint:438
 msgid "Write a game"
 msgstr "Zapísať hru"
 
-#: rust/frontend/ui/settings.slint:434
+#: rust/frontend/ui/settings.slint:439
 msgid "Map to a game"
 msgstr "Priradiť k hre"
 
-#: rust/frontend/ui/settings.slint:435
+#: rust/frontend/ui/settings.slint:440
 msgid "Remove mapping"
 msgstr "Odstrániť priradenie"
 
-#: rust/frontend/ui/settings.slint:437
+#: rust/frontend/ui/settings.slint:442
 msgid "No profiles"
 msgstr "Žiadne profily"
 
-#: rust/frontend/ui/settings.slint:438
+#: rust/frontend/ui/settings.slint:443
 msgid "Use the shared profile"
 msgstr "Použiť spoločný profil"
 
-#: rust/frontend/ui/settings.slint:439
+#: rust/frontend/ui/settings.slint:444
 msgid "Manage"
 msgstr "Spravovať"
 
-#: rust/frontend/ui/settings.slint:442
+#: rust/frontend/ui/settings.slint:447
 msgid "PIN"
 msgstr "PIN"
 
-#: rust/frontend/ui/settings.slint:443
+#: rust/frontend/ui/settings.slint:448
 msgid "Remove PIN"
 msgstr "Odstrániť PIN"
 
-#: rust/frontend/ui/settings.slint:444
+#: rust/frontend/ui/settings.slint:449
 msgid "Role"
 msgstr "Rola"
 
-#: rust/frontend/ui/settings.slint:445
+#: rust/frontend/ui/settings.slint:450
 msgid "Limits"
 msgstr "Limity"
 
-#: rust/frontend/ui/settings.slint:446
+#: rust/frontend/ui/settings.slint:451
 msgid "Limits for this profile"
 msgstr "Limity pre tento profil"
 
-#: rust/frontend/ui/settings.slint:447 rust/frontend/ui/settings.slint:452
+#: rust/frontend/ui/settings.slint:452 rust/frontend/ui/settings.slint:457
 msgid "Daily limit"
 msgstr "Denný limit"
 
-#: rust/frontend/ui/settings.slint:448 rust/frontend/ui/settings.slint:453
+#: rust/frontend/ui/settings.slint:453 rust/frontend/ui/settings.slint:458
 msgid "Session limit"
 msgstr "Limit relácie"
 
-#: rust/frontend/ui/settings.slint:449
+#: rust/frontend/ui/settings.slint:454
 msgid "Write switch card"
 msgstr "Zapísať kartu profilu"
 
-#: rust/frontend/ui/settings.slint:450
+#: rust/frontend/ui/settings.slint:455
 msgid "Delete profile"
 msgstr "Vymazať profil"
 
-#: rust/frontend/ui/settings.slint:454
+#: rust/frontend/ui/settings.slint:459
 msgid "Extra time"
 msgstr "Čas navyše"
 
-#: rust/frontend/ui/settings.slint:455
+#: rust/frontend/ui/settings.slint:460
 msgid "Require a profile before launching"
 msgstr "Vyžadovať profil na hranie"
 
-#: rust/frontend/ui/settings.slint:457
+#: rust/frontend/ui/settings.slint:462
 msgid "Preferences"
 msgstr "Predvoľby"
 
-#: rust/frontend/ui/settings.slint:458
+#: rust/frontend/ui/settings.slint:463
 msgid "Regions"
 msgstr "Regióny"
 
-#: rust/frontend/ui/settings.slint:459
+#: rust/frontend/ui/settings.slint:464
 msgid "Languages"
 msgstr "Jazyky"
 
-#: rust/frontend/ui/settings.slint:470
+#: rust/frontend/ui/settings.slint:475
 msgid "Choose a Daily or Weekly schedule first."
 msgstr "Najprv vyberte denný alebo týždenný plán."
 
-#: rust/frontend/ui/settings.slint:475
+#: rust/frontend/ui/settings.slint:480
 msgid "Link your Zaparoo Online account first."
 msgstr "Najprv prepojte svoj účet Zaparoo Online."
 
-#: rust/frontend/ui/settings.slint:478
+#: rust/frontend/ui/settings.slint:483
 msgid "Install RetroAchievements with Update All first."
 msgstr "Najprv nainštalujte RetroAchievements cez Update All."
 
-#: rust/frontend/ui/settings.slint:482
+#: rust/frontend/ui/settings.slint:487
 msgid "The folders Zaparoo finds games in."
 msgstr "Priečinky, v ktorých Zaparoo nachádza hry."
 
-#: rust/frontend/ui/settings.slint:483
+#: rust/frontend/ui/settings.slint:488
 msgid "The apps that play your games."
 msgstr "Aplikácie, ktoré spúšťajú vaše hry."
 
-#: rust/frontend/ui/settings.slint:484
+#: rust/frontend/ui/settings.slint:489
 msgid "Downloads covers from the internet, looked up by file name."
 msgstr "Sťahuje obaly z internetu podľa názvu súboru."
 
-#: rust/frontend/ui/settings.slint:485
+#: rust/frontend/ui/settings.slint:490
 msgid "Records how long you play each game."
 msgstr "Zaznamenáva, ako dlho hráte jednotlivé hry."
 
-#: rust/frontend/ui/settings.slint:486
+#: rust/frontend/ui/settings.slint:491
 msgid "Opens Zaparoo when you press home. Change it back at any time."
 msgstr "Otvorí Zaparoo tlačidlom Domov. Kedykoľvek to môžete zmeniť."
 
-#: rust/frontend/ui/settings.slint:487
+#: rust/frontend/ui/settings.slint:492
 msgid "Choose it again, or remove it."
 msgstr "Vyberte ho znova alebo ho odstráňte."
 
-#: rust/frontend/ui/settings.slint:488
+#: rust/frontend/ui/settings.slint:493
 msgid "Shows what this system needs to play."
 msgstr "Ukáže, čo tento systém potrebuje na hranie."
 
-#: rust/frontend/ui/settings.slint:490
+#: rust/frontend/ui/settings.slint:495
 msgid "Scans a folder you choose for launchers already installed."
 msgstr "Prehľadá vybraný priečinok a nájde už nainštalované spúšťače."
 
-#: rust/frontend/ui/settings.slint:491
+#: rust/frontend/ui/settings.slint:496
 msgid "Allows exact game time in system settings. Optional."
 msgstr "Povolí presný čas v nastaveniach systému. Voliteľné."
 
-#: rust/frontend/ui/settings.slint:492
+#: rust/frontend/ui/settings.slint:497
 msgid "Changes colors across screens, including text and highlights."
 msgstr "Mení farby na všetkých obrazovkách vrátane textu a zvýraznení."
 
-#: rust/frontend/ui/settings.slint:493
+#: rust/frontend/ui/settings.slint:498
 msgid "Sets how colorful edges and the selected item are."
 msgstr "Nastaví farebnosť okrajov a vybranej položky."
 
-#: rust/frontend/ui/settings.slint:494
+#: rust/frontend/ui/settings.slint:499
 msgid "Shows system logos in original colors or tinted to match colors."
 msgstr "Zobrazí logá systémov v pôvodných farbách alebo tónované."
 
-#: rust/frontend/ui/settings.slint:495
+#: rust/frontend/ui/settings.slint:500
 msgid "Sets how big Hub tiles are and how many fit on a page."
 msgstr "Nastaví veľkosť dlaždíc Hubu a koľko sa ich zmestí."
 
-#: rust/frontend/ui/settings.slint:496
+#: rust/frontend/ui/settings.slint:501
 msgid "Shows page actions as a row. Off, the Menu button lists them."
 msgstr "Zobrazí akcie stránky v riadku. Inak ich tlačidlo Ponuka zobrazí v zozname."
 
-#: rust/frontend/ui/settings.slint:497
+#: rust/frontend/ui/settings.slint:502
 msgid "Shows button hints along the bottom. Off, screens use the space."
 msgstr "Zobrazí nápovedu tlačidiel v dolnej časti. Inak obrazovky využijú tento priestor."
 
-#: rust/frontend/ui/settings.slint:498
+#: rust/frontend/ui/settings.slint:503
 msgid "Sets what shows at startup and after a game."
 msgstr "Nastaví, čo sa ukáže pri štarte a po hre."
 
-#: rust/frontend/ui/settings.slint:499
+#: rust/frontend/ui/settings.slint:504
 msgid "Replaces or hides the Zaparoo logo in the top bar."
 msgstr "Nahradí alebo skryje logo Zaparoo v hornej lište."
 
-#: rust/frontend/ui/settings.slint:500
+#: rust/frontend/ui/settings.slint:505
 msgid "Picks the image shown in place of the Zaparoo logo."
 msgstr "Vyberie obrázok namiesto loga Zaparoo."
 
-#: rust/frontend/ui/settings.slint:501
+#: rust/frontend/ui/settings.slint:506
 msgid "Turns off animation throughout the interface."
 msgstr "Vypne animácie v celom rozhraní."
 
-#: rust/frontend/ui/settings.slint:502
+#: rust/frontend/ui/settings.slint:507
 msgid "Sets how loud sounds are when you move and choose."
 msgstr "Nastaví hlasitosť zvukov pri pohybe a výbere."
 
-#: rust/frontend/ui/settings.slint:503
+#: rust/frontend/ui/settings.slint:508
 msgid "Asks who is playing at startup, not after each game."
 msgstr "Pri štarte sa opýta, kto hrá, nie po každej hre."
 
-#: rust/frontend/ui/settings.slint:504
+#: rust/frontend/ui/settings.slint:509
 msgid "Sets when the screensaver starts and what it shows."
 msgstr "Nastaví, kedy sa šetrič spustí a čo ukáže."
 
-#: rust/frontend/ui/settings.slint:505
+#: rust/frontend/ui/settings.slint:510
 msgid "Sets idle time before the screensaver starts. Off disables it."
 msgstr "Čas nečinnosti do spustenia šetriča. Vypnuté ho zakáže."
 
-#: rust/frontend/ui/settings.slint:506
+#: rust/frontend/ui/settings.slint:511
 msgid "Picks what plays while the screensaver is on."
 msgstr "Vyberie, čo beží počas šetriča obrazovky."
 
-#: rust/frontend/ui/settings.slint:507
+#: rust/frontend/ui/settings.slint:512
 msgid "Picks what bounces around the screen."
 msgstr "Vyberie, čo skáče po obrazovke."
 
-#: rust/frontend/ui/settings.slint:508
+#: rust/frontend/ui/settings.slint:513
 msgid "Picks which games the screensaver shows art from."
 msgstr "Vyberie, z ktorých hier šetrič ukazuje obrázky."
 
-#: rust/frontend/ui/settings.slint:509
+#: rust/frontend/ui/settings.slint:514
 msgid "Picks which pictures the slideshow shows."
 msgstr "Vyberie, ktoré obrázky prezentácia ukazuje."
 
-#: rust/frontend/ui/settings.slint:510
+#: rust/frontend/ui/settings.slint:515
 msgid "Shows an image, or a random one from a folder, behind screens."
 msgstr "Zobrazí na pozadí obrázok alebo náhodný z priečinka."
 
-#: rust/frontend/ui/settings.slint:511
+#: rust/frontend/ui/settings.slint:516
 msgid "Picks the image, or a folder to show a random one from."
 msgstr "Vyberie obrázok alebo priečinok pre náhodný obrázok."
 
-#: rust/frontend/ui/settings.slint:512
+#: rust/frontend/ui/settings.slint:517
 msgid "Shows the focused game's art behind game lists."
 msgstr "Zobrazí obrázok vybranej hry za zoznamami hier."
 
-#: rust/frontend/ui/settings.slint:513
+#: rust/frontend/ui/settings.slint:518
 msgid "Softens the background image."
 msgstr "Zjemní obrázok na pozadí."
 
-#: rust/frontend/ui/settings.slint:514
+#: rust/frontend/ui/settings.slint:519
 msgid "Darkens the background so text stays readable."
 msgstr "Stmaví pozadie, aby bol text čitateľný."
 
-#: rust/frontend/ui/settings.slint:515
+#: rust/frontend/ui/settings.slint:520
 msgid "Sets whether cards are solid or show the background through."
 msgstr "Nastaví, či sú karty plné alebo cez ne vidno pozadie."
 
-#: rust/frontend/ui/settings.slint:516
+#: rust/frontend/ui/settings.slint:521
 msgid "Sets the interface resolution. Restarts the frontend."
 msgstr "Nastaví rozlíšenie rozhrania. Reštartuje frontend."
 
-#: rust/frontend/ui/settings.slint:517
+#: rust/frontend/ui/settings.slint:522
 msgid "Fits the interface to a normal or handheld screen."
 msgstr "Prispôsobí rozhranie bežnej alebo prenosnej obrazovke."
 
-#: rust/frontend/ui/settings.slint:518
+#: rust/frontend/ui/settings.slint:523
 msgid "Rotates the interface for a sideways screen or tate cabinet."
 msgstr "Otočí rozhranie pre obrazovku na výšku alebo tate kabinet."
 
-#: rust/frontend/ui/settings.slint:519
+#: rust/frontend/ui/settings.slint:524
 msgid "Shows only vertical arcade games while the screen is rotated."
 msgstr "Pri otočenej obrazovke ukáže len vertikálne arkády."
 
-#: rust/frontend/ui/settings.slint:520
+#: rust/frontend/ui/settings.slint:525
 msgid "Outputs 15 kHz analog video. Restarts the frontend."
 msgstr "Výstup analógového videa 15 kHz. Reštartuje frontend."
 
-#: rust/frontend/ui/settings.slint:521
-msgid "Matches analog output to NTSC or PAL. Restarts the frontend."
-msgstr "Prispôsobí analógový výstup norme NTSC alebo PAL. Reštartuje frontend."
+#: rust/frontend/ui/settings.slint:526
+msgid "Sets NTSC, PAL or 480i analog output. Restarts the frontend."
+msgstr "Nastaví analógový výstup NTSC, PAL alebo 480i. Reštartuje frontend."
 
-#: rust/frontend/ui/settings.slint:522
-msgid "Opens a test pattern to set analog picture position and width."
-msgstr "Otvorí testovací obrazec na posun analógového obrazu a úpravu jeho šírky."
+#: rust/frontend/ui/settings.slint:527
+msgid "Matches the shape of your CRT. Restarts the frontend."
+msgstr "Prispôsobí sa tvaru vášho CRT. Reštartuje frontend."
 
-#: rust/frontend/ui/settings.slint:523
+#: rust/frontend/ui/settings.slint:528
+msgid "Outputs 540p (experimental). Restarts the frontend."
+msgstr "Výstup 540p (experimentálne). Reštartuje frontend."
+
+#: rust/frontend/ui/settings.slint:529
+msgid "Opens a test pattern for picture position, width and margins."
+msgstr "Otvorí testovací obrazec na úpravu polohy, šírky a okrajov obrazu."
+
+#: rust/frontend/ui/settings.slint:530
 msgid "Sets the language of interface text. Restarts the frontend."
 msgstr "Nastaví jazyk rozhrania. Reštartuje frontend."
 
-#: rust/frontend/ui/settings.slint:524
+#: rust/frontend/ui/settings.slint:531
 msgid "Selects regional system and game names, such as Mega Drive."
 msgstr "Vyberie regionálne názvy systémov a hier, napríklad Mega Drive."
 
-#: rust/frontend/ui/settings.slint:525
+#: rust/frontend/ui/settings.slint:532
 msgid "Uses system names from /media/fat/names.txt where it has one."
 msgstr "Použije názvy z /media/fat/names.txt, ak tam sú."
 
-#: rust/frontend/ui/settings.slint:526
+#: rust/frontend/ui/settings.slint:533
 msgid "Shows 12-hour or 24-hour time in the top bar."
 msgstr "Zobrazí čas v hornej lište v 12 alebo 24-hodinovom formáte."
 
-#: rust/frontend/ui/settings.slint:527
+#: rust/frontend/ui/settings.slint:534
 msgid "Matches on-screen prompt icons to your controller."
 msgstr "Prispôsobí ikony tlačidiel na obrazovke vášmu ovládaču."
 
-#: rust/frontend/ui/settings.slint:528
+#: rust/frontend/ui/settings.slint:535
 msgid "Flips which controller button accepts and which cancels."
 msgstr "Vymení tlačidlá ovládača na potvrdenie a zrušenie."
 
-#: rust/frontend/ui/settings.slint:529
+#: rust/frontend/ui/settings.slint:536
 msgid "Swaps which controller button opens Options and Menu."
 msgstr "Vymení tlačidlá ovládača pre Možnosti a Ponuku."
 
-#: rust/frontend/ui/settings.slint:530
+#: rust/frontend/ui/settings.slint:537
 msgid "Lets a mouse click tiles and menu rows."
 msgstr "Umožní klikať myšou na dlaždice a riadky ponúk."
 
-#: rust/frontend/ui/settings.slint:531
+#: rust/frontend/ui/settings.slint:538
 msgid "Shows connected controllers and pairs new Bluetooth ones."
 msgstr "Zobrazí pripojené ovládače a spáruje nové cez Bluetooth."
 
-#: rust/frontend/ui/settings.slint:532
+#: rust/frontend/ui/settings.slint:539
 msgid "Lists every paired controller. Options can forget one."
 msgstr "Zoznam spárovaných ovládačov. Zabudnúť ich môžete v Možnostiach."
 
-#: rust/frontend/ui/settings.slint:533
+#: rust/frontend/ui/settings.slint:540
 msgid "Rescans game folders for added or removed files."
 msgstr "Hľadá pridané alebo odstránené súbory v priečinkoch hier."
 
-#: rust/frontend/ui/settings.slint:534
+#: rust/frontend/ui/settings.slint:541
 msgid "Adds artwork and details from the sources Core offers."
 msgstr "Pridá obrázky a podrobnosti zo zdrojov, ktoré ponúka Core."
 
-#: rust/frontend/ui/settings.slint:535
+#: rust/frontend/ui/settings.slint:542
 msgid "Shows systems as a grid, a detailed list, or plain text."
 msgstr "Zobrazí systémy ako mriežku, podrobný zoznam alebo text."
 
-#: rust/frontend/ui/settings.slint:536
+#: rust/frontend/ui/settings.slint:543
 msgid "Shows game lists as a grid, a list, or large artwork."
 msgstr "Zobrazí hry ako mriežku, zoznam alebo veľké obrázky."
 
-#: rust/frontend/ui/settings.slint:537
+#: rust/frontend/ui/settings.slint:544
+msgid "Sets how big system and game tiles are and how many fit."
+msgstr "Nastaví veľkosť dlaždíc systémov a hier a koľko sa ich zmestí."
+
+#: rust/frontend/ui/settings.slint:545
 msgid "Prefers an artwork type when games have multiple images."
 msgstr "Uprednostní typ obrázka, keď má hra viac obrázkov."
 
-#: rust/frontend/ui/settings.slint:538
+#: rust/frontend/ui/settings.slint:546
 msgid "Shows hidden items so they can be unhidden."
 msgstr "Zobrazí skryté položky, aby sa dali znova zobraziť."
 
-#: rust/frontend/ui/settings.slint:539
+#: rust/frontend/ui/settings.slint:547
 msgid "Shows real filenames instead of cleaned-up display titles."
 msgstr "Zobrazí skutočné názvy súborov namiesto upravených názvov."
 
-#: rust/frontend/ui/settings.slint:540
+#: rust/frontend/ui/settings.slint:548
 msgid "Shows region, revision, and disc tags after game names."
 msgstr "Zobrazí značky regiónu, revízie a disku za názvami hier."
 
-#: rust/frontend/ui/settings.slint:541
+#: rust/frontend/ui/settings.slint:549
 msgid "Turns the page or changes the image in the detailed list."
 msgstr "Otočí stranu alebo zmení obrázok v podrobnom zozname."
 
-#: rust/frontend/ui/settings.slint:542
+#: rust/frontend/ui/settings.slint:550
 msgid "Shows the artwork and details on this side of the detailed list."
 msgstr "Zobrazí obrázok a podrobnosti na tejto strane zoznamu."
 
-#: rust/frontend/ui/settings.slint:543
+#: rust/frontend/ui/settings.slint:551
 msgid "Places the artwork and details."
 msgstr "Umiestni obrázok a podrobnosti."
 
-#: rust/frontend/ui/settings.slint:544
+#: rust/frontend/ui/settings.slint:552
 msgid "Sets the launchers and groups tried first on every system."
 msgstr "Nastaví, ktoré spúšťače sa skúsia ako prvé."
 
-#: rust/frontend/ui/settings.slint:545
+#: rust/frontend/ui/settings.slint:553
 msgid "Saves your RetroAchievements login on this MiSTer."
 msgstr "Uloží vaše prihlásenie RetroAchievements na tomto MiSTeri."
 
-#: rust/frontend/ui/settings.slint:546
+#: rust/frontend/ui/settings.slint:554
 msgid "Removes your RetroAchievements login from this MiSTer."
 msgstr "Odstráni prihlásenie RetroAchievements z tohto MiSTera."
 
-#: rust/frontend/ui/settings.slint:547
+#: rust/frontend/ui/settings.slint:555
 msgid "Uses RetroAchievements launchers where a system has one."
 msgstr "Použije spúšťače RetroAchievements, kde sú k dispozícii."
 
-#: rust/frontend/ui/settings.slint:548
+#: rust/frontend/ui/settings.slint:556
 msgid "Install RetroAchievements with Update All."
 msgstr "Nainštalujte RetroAchievements cez Update All."
 
-#: rust/frontend/ui/settings.slint:549
+#: rust/frontend/ui/settings.slint:557
 msgid "These have their own launcher set. Change it in Systems."
 msgstr "Tieto majú vlastný spúšťač. Zmeníte ho v časti Systémy."
 
-#: rust/frontend/ui/settings.slint:550
+#: rust/frontend/ui/settings.slint:558
 msgid "Earns hardcore unlocks. Turns off save states and cheats."
 msgstr "Získava hardcore úspechy. Vypne uložené stavy a cheaty."
 
-#: rust/frontend/ui/settings.slint:551
+#: rust/frontend/ui/settings.slint:559
 msgid "Shows progress toward an achievement while you play."
 msgstr "Ukazuje postup k úspechu počas hrania."
 
-#: rust/frontend/ui/settings.slint:552
+#: rust/frontend/ui/settings.slint:560
 msgid "Shows when a timed or conditional challenge starts."
 msgstr "Ukáže, keď sa začne výzva s časom alebo podmienkou."
 
-#: rust/frontend/ui/settings.slint:553
+#: rust/frontend/ui/settings.slint:561
 msgid "Shows leaderboard attempts and submitted scores."
 msgstr "Ukazuje pokusy a odoslané skóre v rebríčkoch."
 
-#: rust/frontend/ui/settings.slint:554
+#: rust/frontend/ui/settings.slint:562
 msgid "Sets where achievement popups appear on screen."
 msgstr "Nastaví, kde sa zobrazia oznámenia o úspechoch."
 
-#: rust/frontend/ui/settings.slint:555
+#: rust/frontend/ui/settings.slint:563
 msgid "Shows a game's achievements when you hold Y and press Menu."
 msgstr "Ukáže úspechy hry, keď podržíte Y a stlačíte Ponuku."
 
-#: rust/frontend/ui/settings.slint:556
+#: rust/frontend/ui/settings.slint:564
 msgid "Connects this device to your Zaparoo Online account with a code."
 msgstr "Prepojí toto zariadenie s vaším účtom Zaparoo Online pomocou kódu."
 
-#: rust/frontend/ui/settings.slint:557
+#: rust/frontend/ui/settings.slint:565
 msgid "Unlinks this device from your Zaparoo Online account."
 msgstr "Odpojí toto zariadenie od vášho účtu Zaparoo Online."
 
-#: rust/frontend/ui/settings.slint:558
+#: rust/frontend/ui/settings.slint:566
 msgid "Turns every online feature on or off at once."
 msgstr "Zapne alebo vypne všetky online funkcie naraz."
 
-#: rust/frontend/ui/settings.slint:559
+#: rust/frontend/ui/settings.slint:567
 msgid "Uploads verified playtime to your account. Estimates stay local."
 msgstr "Nahráva overený čas hrania do vášho účtu. Odhady zostávajú miestne."
 
-#: rust/frontend/ui/settings.slint:560
+#: rust/frontend/ui/settings.slint:568
 msgid "Lets you control this device from Zaparoo Online."
 msgstr "Umožní vám ovládať toto zariadenie zo Zaparoo Online."
 
-#: rust/frontend/ui/settings.slint:561
+#: rust/frontend/ui/settings.slint:569
 msgid "Syncs your games and collections with your Online account."
 msgstr "Synchronizuje hry a kolekcie s účtom Online."
 
-#: rust/frontend/ui/settings.slint:562
+#: rust/frontend/ui/settings.slint:570
 msgid "Backs up this device to the cloud on a schedule."
 msgstr "Zálohuje toto zariadenie do cloudu podľa plánu."
 
-#: rust/frontend/ui/settings.slint:563
+#: rust/frontend/ui/settings.slint:571
 msgid "Sets how often automatic cloud backup runs."
 msgstr "Nastaví, ako často beží automatická cloudová záloha."
 
-#: rust/frontend/ui/settings.slint:564
+#: rust/frontend/ui/settings.slint:572
 msgid "Backs up your saves every time you finish playing."
 msgstr "Zálohuje vaše pozície zakaždým, keď dohráte."
 
-#: rust/frontend/ui/settings.slint:565
+#: rust/frontend/ui/settings.slint:573
 msgid "Backs up now, or lists cloud backups to restore."
 msgstr "Zálohujte teraz alebo obnovte cloudovú zálohu."
 
-#: rust/frontend/ui/settings.slint:566
+#: rust/frontend/ui/settings.slint:574
 msgid "Lists the backups saved on this device, to check or delete."
 msgstr "Zoznam záloh v tomto zariadení na kontrolu alebo vymazanie."
 
-#: rust/frontend/ui/settings.slint:567
+#: rust/frontend/ui/settings.slint:575
 msgid "Shows what remote commands have done on this device."
 msgstr "Ukáže, čo tu urobili diaľkové príkazy."
 
-#: rust/frontend/ui/settings.slint:568
+#: rust/frontend/ui/settings.slint:576
 msgid "Shows a PIN to pair an app."
 msgstr "Zobrazí PIN na spárovanie aplikácie."
 
-#: rust/frontend/ui/settings.slint:569
+#: rust/frontend/ui/settings.slint:577
 msgid "Shows the version, build date, license terms, and contributors."
 msgstr "Zobrazí verziu, dátum, licenciu a prispievateľov."
 
-#: rust/frontend/ui/settings.slint:570
+#: rust/frontend/ui/settings.slint:578
 msgid "Shows licenses for the fonts, artwork, and software used."
 msgstr "Zobrazí licencie použitých písiem, obrázkov a softvéru."
 
-#: rust/frontend/ui/settings.slint:571
+#: rust/frontend/ui/settings.slint:579
 msgid "Shows a code for opening the Frontend guide on your phone."
 msgstr "Zobrazí kód na otvorenie príručky Frontend v telefóne."
 
-#: rust/frontend/ui/settings.slint:572
+#: rust/frontend/ui/settings.slint:580
 msgid "Adds troubleshooting detail to the logs. Restarts the menu."
 msgstr "Pridá do záznamov podrobnosti o problémoch. Reštartuje menu."
 
-#: rust/frontend/ui/settings.slint:573
+#: rust/frontend/ui/settings.slint:581
 msgid "Uploads the log and provides a link for problem reports."
 msgstr "Nahrá protokol a poskytne odkaz na hlásenie problémov."
 
-#: rust/frontend/ui/settings.slint:574
+#: rust/frontend/ui/settings.slint:582
 msgid "Sets the interface language and regional names."
 msgstr "Nastaví jazyk rozhrania a regionálne názvy."
 
-#: rust/frontend/ui/settings.slint:575
+#: rust/frontend/ui/settings.slint:583
 msgid "Apps that can control Zaparoo. Use Options to unpair one."
 msgstr "Aplikácie ovládajúce Zaparoo. Odpojíte ich cez Možnosti."
 
-#: rust/frontend/ui/settings.slint:576
+#: rust/frontend/ui/settings.slint:584
 msgid "Apps and devices must pair and use a secure connection."
 msgstr "Aplikácie a zariadenia musia byť spárované a zabezpečené."
 
-#: rust/frontend/ui/settings.slint:577
+#: rust/frontend/ui/settings.slint:585
 msgid "Sends crash reports to the Zaparoo team to help fix problems."
 msgstr "Odosiela hlásenia o pádoch tímu Zaparoo."
 
-#: rust/frontend/ui/settings.slint:578
+#: rust/frontend/ui/settings.slint:586
 msgid "Which version of a game starts when there are several."
 msgstr "Ktorá verzia hry sa spustí, keď ich je viac."
 
-#: rust/frontend/ui/settings.slint:579
+#: rust/frontend/ui/settings.slint:587
 msgid "A game's version from a region that's on starts first."
 msgstr "Prvá sa spustí verzia zo zapnutého regiónu."
 
-#: rust/frontend/ui/settings.slint:580
+#: rust/frontend/ui/settings.slint:588
 msgid "A game's version in a language that's on starts first."
 msgstr "Prvá sa spustí verzia v zapnutom jazyku."
 
-#: rust/frontend/ui/settings.slint:582
+#: rust/frontend/ui/settings.slint:590
 msgid "Scan a token to see what it does, without starting it."
 msgstr "Naskenujte token a zistite, čo robí, bez spustenia."
 
-#: rust/frontend/ui/settings.slint:583
+#: rust/frontend/ui/settings.slint:591
 msgid "Plug in a reader. If it does not show up, use Add a reader."
 msgstr "Pripojte čítačku. Ak sa nezobrazí, použite Pridať čítačku."
 
-#: rust/frontend/ui/settings.slint:584
+#: rust/frontend/ui/settings.slint:592
 msgid "Shows this reader's details."
 msgstr "Zobrazí podrobnosti o tejto čítačke."
 
-#: rust/frontend/ui/settings.slint:585
+#: rust/frontend/ui/settings.slint:593
 msgid "Sets up a reader that is not found when plugged in."
 msgstr "Nastaví čítačku, ktorá sa po pripojení nenájde."
 
-#: rust/frontend/ui/settings.slint:586
+#: rust/frontend/ui/settings.slint:594
 msgid "Adds a reader of this type."
 msgstr "Pridá čítačku tohto typu."
 
-#: rust/frontend/ui/settings.slint:587
+#: rust/frontend/ui/settings.slint:595
 msgid "Choose the one your reader is plugged into."
 msgstr "Vyberte port, ku ktorému je čítačka pripojená."
 
-#: rust/frontend/ui/settings.slint:588
+#: rust/frontend/ui/settings.slint:596
 msgid "Where the reader is connected."
 msgstr "Kde je čítačka pripojená."
 
-#: rust/frontend/ui/settings.slint:589
+#: rust/frontend/ui/settings.slint:597
 msgid "Used to recognize each disc you put in."
 msgstr "Slúži na rozpoznanie každého vloženého disku."
 
-#: rust/frontend/ui/settings.slint:590
+#: rust/frontend/ui/settings.slint:598
 msgid "Saves the reader and connects it."
 msgstr "Uloží čítačku a pripojí ju."
 
-#: rust/frontend/ui/settings.slint:591
+#: rust/frontend/ui/settings.slint:599
 msgid "Plug the reader in, then open this page again."
 msgstr "Pripojte čítačku a znova otvorte túto stránku."
 
-#: rust/frontend/ui/settings.slint:592
+#: rust/frontend/ui/settings.slint:600
 msgid "Chooses which kinds of readers are found when plugged in."
 msgstr "Vyberie, aké typy čítačiek sa po pripojení nájdu."
 
-#: rust/frontend/ui/settings.slint:593
+#: rust/frontend/ui/settings.slint:601
 msgid "Finds supported readers when they are plugged in."
 msgstr "Nájde podporované čítačky po pripojení."
 
-#: rust/frontend/ui/settings.slint:594
+#: rust/frontend/ui/settings.slint:602
 msgid "Auto-detect finds it when plugged in. If not, use Add a reader."
 msgstr "Nájde sa po pripojení. Ak nie, použite Pridať čítačku."
 
-#: rust/frontend/ui/settings.slint:595
+#: rust/frontend/ui/settings.slint:603
 msgid "Tap starts the game. Hold also exits when the token is removed."
 msgstr "Priloženie spustí hru. Podržanie ju po odobratí aj ukončí."
 
-#: rust/frontend/ui/settings.slint:596
+#: rust/frontend/ui/settings.slint:604
 msgid "How long after the token is removed the game exits."
 msgstr "Ako dlho po odobratí tokenu sa hra ukončí."
 
-#: rust/frontend/ui/settings.slint:597
+#: rust/frontend/ui/settings.slint:605
 msgid "Removing the token does not exit games on these systems."
 msgstr "Na týchto systémoch odobratie tokenu hru neukončí."
 
-#: rust/frontend/ui/settings.slint:598
+#: rust/frontend/ui/settings.slint:606
 msgid "A token already on a reader when it is plugged in is ignored."
 msgstr "Token, ktorý je už na čítačke pri pripojení, sa ignoruje."
 
-#: rust/frontend/ui/settings.slint:599
+#: rust/frontend/ui/settings.slint:607
 msgid "Plays a sound when a token is read."
 msgstr "Prehrá zvuk, keď sa prečíta token."
 
-#: rust/frontend/ui/settings.slint:600
+#: rust/frontend/ui/settings.slint:608
 msgid "Ask before a scan switches the game you're playing."
 msgstr "Opýta sa, skôr než skenovanie zmení hru, ktorú hráte."
 
-#: rust/frontend/ui/settings.slint:601
+#: rust/frontend/ui/settings.slint:609
 msgid "Scanning a token during a game asks before starting the new one."
 msgstr "Skenovanie počas hry sa pred spustením novej opýta."
 
-#: rust/frontend/ui/settings.slint:602
+#: rust/frontend/ui/settings.slint:610
 msgid "With no answer in time, the game you're playing keeps going."
 msgstr "Bez včasnej odpovede vaša hra pokračuje."
 
-#: rust/frontend/ui/settings.slint:603
+#: rust/frontend/ui/settings.slint:611
 msgid "Stops a quick double tap from switching games by accident."
 msgstr "Zabráni nechcenej zmene hry pri rýchlom dvojitom priložení."
 
-#: rust/frontend/ui/settings.slint:604
+#: rust/frontend/ui/settings.slint:612
 msgid "Tap the same token a second time to switch games."
 msgstr "Hru zmeníte opätovným priložením rovnakého tokenu."
 
-#: rust/frontend/ui/settings.slint:605
+#: rust/frontend/ui/settings.slint:613
 msgid "Start a game from a token without writing to it."
 msgstr "Spustí hru z tokenu bez zápisu naň."
 
-#: rust/frontend/ui/settings.slint:606
+#: rust/frontend/ui/settings.slint:614
 msgid "Use Options to turn it off, change its game or delete it."
 msgstr "Cez Možnosti ho vypnete, zmeníte hru alebo vymažete."
 
-#: rust/frontend/ui/settings.slint:607
+#: rust/frontend/ui/settings.slint:615
 msgid "Scan a token in Read a token, then choose Map to a game."
 msgstr "Naskenujte token v Prečítať token a zvoľte Priradiť k hre."
 
-#: rust/frontend/ui/settings.slint:608
+#: rust/frontend/ui/settings.slint:616
 msgid "Disconnects this reader and stops using it."
 msgstr "Odpojí túto čítačku a prestane ju používať."
 
-#: rust/frontend/ui/settings.slint:609
+#: rust/frontend/ui/settings.slint:617
 msgid "Readers of this type are no longer found when plugged in."
 msgstr "Čítačky tohto typu sa po pripojení už nenájdu."
 
-#: rust/frontend/ui/settings.slint:610
+#: rust/frontend/ui/settings.slint:618
 msgid "Why the reader could not connect."
 msgstr "Prečo sa čítačka nemohla pripojiť."
 
-#: rust/frontend/ui/settings.slint:612
+#: rust/frontend/ui/settings.slint:620
 msgid "Readers connected right now."
 msgstr "Práve pripojené čítačky."
 
-#: rust/frontend/ui/settings.slint:613
+#: rust/frontend/ui/settings.slint:621
 msgid "When the token was read."
 msgstr "Kedy bol token prečítaný."
 
-#: rust/frontend/ui/settings.slint:614
+#: rust/frontend/ui/settings.slint:622
 msgid "The token's serial number. Mappings can match it."
 msgstr "Sériové číslo tokenu. Priradenia ho môžu použiť."
 
-#: rust/frontend/ui/settings.slint:615
+#: rust/frontend/ui/settings.slint:623
 msgid "The kind of token."
 msgstr "Druh tokenu."
 
-#: rust/frontend/ui/settings.slint:616
+#: rust/frontend/ui/settings.slint:624
 msgid "What's written on the token."
 msgstr "Čo je na tokene zapísané."
 
-#: rust/frontend/ui/settings.slint:617
+#: rust/frontend/ui/settings.slint:625
 msgid "The reader that read it."
 msgstr "Čítačka, ktorá ho prečítala."
 
-#: rust/frontend/ui/settings.slint:618
+#: rust/frontend/ui/settings.slint:626
 msgid "What scanning this token does."
 msgstr "Čo urobí naskenovanie tohto tokenu."
 
-#: rust/frontend/ui/settings.slint:619
+#: rust/frontend/ui/settings.slint:627
 msgid "A mapping that changes what this token does."
 msgstr "Priradenie, ktoré mení, čo tento token robí."
 
-#: rust/frontend/ui/settings.slint:620
+#: rust/frontend/ui/settings.slint:628
 msgid "Starts it, as if you scanned the token."
 msgstr "Spustí ho, akoby ste naskenovali token."
 
-#: rust/frontend/ui/settings.slint:621
+#: rust/frontend/ui/settings.slint:629
 msgid "Puts a game on this token."
 msgstr "Zapíše hru na tento token."
 
-#: rust/frontend/ui/settings.slint:622
+#: rust/frontend/ui/settings.slint:630
 msgid "Scanning this token starts a game, without writing to it."
 msgstr "Naskenovanie spustí hru bez zápisu na token."
 
-#: rust/frontend/ui/settings.slint:623
+#: rust/frontend/ui/settings.slint:631
 msgid "This token stops starting the game it is mapped to."
 msgstr "Tento token už nespustí priradenú hru."
 
-#: rust/frontend/ui/settings.slint:625
+#: rust/frontend/ui/settings.slint:633
 msgid "Switches to this profile. Use Options to edit it."
 msgstr "Prepne na tento profil. Upravíte ho cez Možnosti."
 
-#: rust/frontend/ui/settings.slint:626
+#: rust/frontend/ui/settings.slint:634
 msgid "Go back to the settings, play history and saves everyone shares."
 msgstr "Návrat k spoločným nastaveniam, histórii a pozíciám."
 
-#: rust/frontend/ui/settings.slint:627
+#: rust/frontend/ui/settings.slint:635
 msgid "Adds a profile for someone who plays here."
 msgstr "Pridá profil pre niekoho, kto tu hrá."
 
-#: rust/frontend/ui/settings.slint:628
+#: rust/frontend/ui/settings.slint:636
 msgid "Shown at the top of the screen while this profile is in use."
 msgstr "Zobrazuje sa hore na obrazovke, kým sa profil používa."
 
-#: rust/frontend/ui/settings.slint:629
+#: rust/frontend/ui/settings.slint:637
 msgid "Needed to switch to this profile."
 msgstr "Potrebný na prepnutie na tento profil."
 
-#: rust/frontend/ui/settings.slint:630
+#: rust/frontend/ui/settings.slint:638
 msgid "Anyone can switch to this profile without a PIN."
 msgstr "Na tento profil môže ktokoľvek prepnúť bez PIN."
 
-#: rust/frontend/ui/settings.slint:631
+#: rust/frontend/ui/settings.slint:639
 msgid "Admins can unlock settings that need a PIN."
 msgstr "Správcovia môžu odomknúť nastavenia chránené PIN."
 
-#: rust/frontend/ui/settings.slint:632
+#: rust/frontend/ui/settings.slint:640
 msgid "Choose whether playtime limits apply to this profile."
 msgstr "Vyberte, či pre tento profil platia limity herného času."
 
-#: rust/frontend/ui/settings.slint:633
+#: rust/frontend/ui/settings.slint:641
 msgid "Total play time allowed each day."
 msgstr "Celkový povolený herný čas za deň."
 
-#: rust/frontend/ui/settings.slint:634
+#: rust/frontend/ui/settings.slint:642
 msgid "Play time allowed in one sitting."
 msgstr "Povolený herný čas naraz."
 
-#: rust/frontend/ui/settings.slint:635
+#: rust/frontend/ui/settings.slint:643
 msgid "Writes a token that switches to this profile."
 msgstr "Zapíše token, ktorý prepne na tento profil."
 
-#: rust/frontend/ui/settings.slint:636
+#: rust/frontend/ui/settings.slint:644
 msgid "Deletes the profile and its playtime."
 msgstr "Vymaže profil a jeho herný čas."
 
-#: rust/frontend/ui/settings.slint:637
+#: rust/frontend/ui/settings.slint:645
 msgid "How long games can be played each day and in one sitting."
 msgstr "Ako dlho sa smie hrať za deň a naraz."
 
-#: rust/frontend/ui/settings.slint:638
+#: rust/frontend/ui/settings.slint:646
 msgid "Stops play when a limit is reached."
 msgstr "Zastaví hru, keď sa dosiahne limit."
 
-#: rust/frontend/ui/settings.slint:639
+#: rust/frontend/ui/settings.slint:647
 msgid "Adds time to the current session without changing the limits."
 msgstr "Pridá čas k tejto relácii bez zmeny limitov."
 
-#: rust/frontend/ui/settings.slint:640
+#: rust/frontend/ui/settings.slint:648
 msgid "Games only start after someone picks a profile."
 msgstr "Hry sa spustia až po výbere profilu."
 
-#: rust/frontend/ui/settings.slint:647
+#: rust/frontend/ui/settings.slint:655
 msgid "Configure"
 msgstr "Nastaviť"
 
-#: rust/frontend/ui/settings.slint:648
+#: rust/frontend/ui/settings.slint:656
 msgid "Upload"
 msgstr "Nahrať"
 
-#: rust/frontend/ui/settings.slint:649
+#: rust/frontend/ui/settings.slint:657
 msgid "Detect"
 msgstr "Vyhľadať"
 
-#: rust/frontend/ui/settings.slint:650
+#: rust/frontend/ui/settings.slint:658
 msgid "Pair"
 msgstr "Spárovať"
 
-#: rust/frontend/ui/settings.slint:651
+#: rust/frontend/ui/settings.slint:659
 msgid "Link"
 msgstr "Prepojiť"
 
-#: rust/frontend/ui/settings.slint:652
+#: rust/frontend/ui/settings.slint:660
 msgid "Unlink"
 msgstr "Odpojiť"
 
-#: rust/frontend/ui/settings.slint:654
+#: rust/frontend/ui/settings.slint:662
 msgid "Log out"
 msgstr "Odhlásiť sa"
 
-#: rust/frontend/ui/settings.slint:655
+#: rust/frontend/ui/settings.slint:663
 msgid "Leave"
 msgstr "Odísť"
 
-#: rust/frontend/ui/settings.slint:658
+#: rust/frontend/ui/settings.slint:666
 msgid "Write"
 msgstr "Zapísať"
 
-#: rust/frontend/ui/settings.slint:666
+#: rust/frontend/ui/settings.slint:674
 msgid "{} × {}"
 msgstr "{} × {}"
 
-#: rust/frontend/ui/settings.slint:679
+#: rust/frontend/ui/settings.slint:687
 msgid "None connected"
 msgstr "Žiadne pripojené"
 
-#: rust/frontend/ui/settings.slint:680
+#: rust/frontend/ui/settings.slint:688
 msgid "{n} connected"
 msgid_plural "{n} connected"
 msgstr[0] "{n} pripojený"
 msgstr[1] "{n} pripojené"
 msgstr[2] "{n} pripojených"
 
-#: rust/frontend/ui/settings.slint:683 rust/frontend/ui/settings.slint:692
+#: rust/frontend/ui/settings.slint:691 rust/frontend/ui/settings.slint:700
 msgid "Custom image"
 msgstr "Vlastný obrázok"
 
-#: rust/frontend/ui/settings.slint:687
+#: rust/frontend/ui/settings.slint:695
 msgid "Insert card"
 msgstr "Vložte kartu"
 
-#: rust/frontend/ui/settings.slint:688
+#: rust/frontend/ui/settings.slint:696
 msgid "Blank"
 msgstr "Prázdne"
 
-#: rust/frontend/ui/settings.slint:702
+#: rust/frontend/ui/settings.slint:710
 msgid "No dimming"
 msgstr "Bez stmavenia"
 
-#: rust/frontend/ui/settings.slint:703
+#: rust/frontend/ui/settings.slint:711
 msgid "Lighter {}"
 msgstr "Svetlejšie {}"
 
-#: rust/frontend/ui/settings.slint:704
+#: rust/frontend/ui/settings.slint:712
 msgid "Darker {}"
 msgstr "Tmavšie {}"
 
-#: rust/frontend/ui/settings.slint:705
+#: rust/frontend/ui/settings.slint:713
 msgid "Readable"
 msgstr "Čitateľné"
 
-#: rust/frontend/ui/settings.slint:708
+#: rust/frontend/ui/settings.slint:716
 msgid "Solid"
 msgstr "Plné"
 
-#: rust/frontend/ui/settings.slint:709
+#: rust/frontend/ui/settings.slint:717
 msgid "Glass"
 msgstr "Sklo"
 
-#: rust/frontend/ui/settings.slint:712
+#: rust/frontend/ui/settings.slint:720
 msgid "Change image"
 msgstr "Zmeniť obrázok"
 
-#: rust/frontend/ui/settings.slint:713
+#: rust/frontend/ui/settings.slint:721
 msgid "Change page"
 msgstr "Zmeniť stranu"
 
-#: rust/frontend/ui/settings.slint:716
+#: rust/frontend/ui/settings.slint:724
 msgid "Small"
 msgstr "Malé"
 
-#: rust/frontend/ui/settings.slint:717
+#: rust/frontend/ui/settings.slint:725
 msgid "Large"
 msgstr "Veľké"
 
-#: rust/frontend/ui/settings.slint:718
+#: rust/frontend/ui/settings.slint:726
 msgid "Medium"
 msgstr "Stredné"
 
-#: rust/frontend/ui/settings.slint:721 rust/frontend/ui/settings.slint:790
+#: rust/frontend/ui/settings.slint:729 rust/frontend/ui/settings.slint:798
 msgid "Left"
 msgstr "Vľavo"
 
-#: rust/frontend/ui/settings.slint:722
+#: rust/frontend/ui/settings.slint:730
 msgid "Below"
 msgstr "Pod"
 
-#: rust/frontend/ui/settings.slint:723 rust/frontend/ui/settings.slint:789
+#: rust/frontend/ui/settings.slint:731 rust/frontend/ui/settings.slint:797
 msgid "Right"
 msgstr "Vpravo"
 
-#: rust/frontend/ui/settings.slint:726
+#: rust/frontend/ui/settings.slint:734
 msgid "Style A"
 msgstr "Štýl A"
 
-#: rust/frontend/ui/settings.slint:727
+#: rust/frontend/ui/settings.slint:735
 msgid "Style B"
 msgstr "Štýl B"
 
-#: rust/frontend/ui/settings.slint:728
+#: rust/frontend/ui/settings.slint:736
 msgid "Style C"
 msgstr "Štýl C"
 
-#: rust/frontend/ui/settings.slint:729
+#: rust/frontend/ui/settings.slint:737
 msgid "Style D"
 msgstr "Štýl D"
 
-#: rust/frontend/ui/settings.slint:730
+#: rust/frontend/ui/settings.slint:738
 msgid "Style E"
 msgstr "Štýl E"
 
-#: rust/frontend/ui/settings.slint:734
+#: rust/frontend/ui/settings.slint:742
 msgid "12-hour"
 msgstr "12-hodinový"
 
-#: rust/frontend/ui/settings.slint:735
+#: rust/frontend/ui/settings.slint:743
 msgid "24-hour"
 msgstr "24-hodinový"
 
-#: rust/frontend/ui/settings.slint:740
+#: rust/frontend/ui/settings.slint:748
 msgid "Americas"
 msgstr "Amerika"
 
-#: rust/frontend/ui/settings.slint:741 rust/frontend/ui/settings.slint:932
+#: rust/frontend/ui/settings.slint:749 rust/frontend/ui/settings.slint:944
 msgid "Europe"
 msgstr "Európa"
 
-#: rust/frontend/ui/settings.slint:742 rust/frontend/ui/settings.slint:933
+#: rust/frontend/ui/settings.slint:750 rust/frontend/ui/settings.slint:945
 msgid "Japan"
 msgstr "Japonsko"
 
-#: rust/frontend/ui/settings.slint:746
+#: rust/frontend/ui/settings.slint:754
 msgid "Standard"
 msgstr "Štandardné"
 
-#: rust/frontend/ui/settings.slint:747
+#: rust/frontend/ui/settings.slint:755
 msgid "Handheld"
 msgstr "Vreckové"
 
-#: rust/frontend/ui/settings.slint:751
+#: rust/frontend/ui/settings.slint:759
 msgid "Rotated CW"
 msgstr "Otočené vpravo"
 
-#: rust/frontend/ui/settings.slint:752
+#: rust/frontend/ui/settings.slint:760
 msgid "Rotated CCW"
 msgstr "Otočené vľavo"
 
-#: rust/frontend/ui/settings.slint:753
+#: rust/frontend/ui/settings.slint:761
 msgid "Horizontal"
 msgstr "Vodorovne"
 
-#: rust/frontend/ui/settings.slint:756
+#: rust/frontend/ui/settings.slint:764
 msgid "Detailed list"
 msgstr "Podrobné zobrazenie zoznamu"
 
-#: rust/frontend/ui/settings.slint:757
+#: rust/frontend/ui/settings.slint:765
 msgid "Text only"
 msgstr "Len text"
 
-#: rust/frontend/ui/settings.slint:758
+#: rust/frontend/ui/settings.slint:766
 msgid "Row"
 msgstr "Rad"
 
-#: rust/frontend/ui/settings.slint:759
+#: rust/frontend/ui/settings.slint:767
 msgid "Cover flow"
 msgstr "Cover Flow"
 
-#: rust/frontend/ui/settings.slint:761
+#: rust/frontend/ui/settings.slint:769
 msgid "Grid"
 msgstr "Zobrazenie mriežky"
 
-#: rust/frontend/ui/settings.slint:764
+#: rust/frontend/ui/settings.slint:772
 msgid "Full color"
 msgstr "Plné farby"
 
-#: rust/frontend/ui/settings.slint:765
+#: rust/frontend/ui/settings.slint:773
 msgid "Tinted"
 msgstr "Tónované"
 
-#: rust/frontend/ui/settings.slint:769
+#: rust/frontend/ui/settings.slint:777
 msgid "Quiet"
 msgstr "Ticho"
 
-#: rust/frontend/ui/settings.slint:770
+#: rust/frontend/ui/settings.slint:778
 msgid "Loud"
 msgstr "Nahlas"
 
-#: rust/frontend/ui/settings.slint:771
+#: rust/frontend/ui/settings.slint:779
 msgid "Normal"
 msgstr "Normálne"
 
-#: rust/frontend/ui/settings.slint:774
+#: rust/frontend/ui/settings.slint:782
 msgid "Vivid"
 msgstr "Sýte"
 
-#: rust/frontend/ui/settings.slint:775
+#: rust/frontend/ui/settings.slint:783
 msgid "Subtle"
 msgstr "Jemné"
 
-#: rust/frontend/ui/settings.slint:778
+#: rust/frontend/ui/settings.slint:786
 msgid "PAL"
 msgstr "PAL"
 
-#: rust/frontend/ui/settings.slint:779
+#: rust/frontend/ui/settings.slint:787
 msgid "480i"
 msgstr "480i"
 
-#: rust/frontend/ui/settings.slint:780
+#: rust/frontend/ui/settings.slint:788
 msgid "NTSC"
 msgstr "NTSC"
 
-#: rust/frontend/ui/settings.slint:783
+#: rust/frontend/ui/settings.slint:791
 msgid "Daily"
 msgstr "Denne"
 
-#: rust/frontend/ui/settings.slint:784
+#: rust/frontend/ui/settings.slint:792
 msgid "Weekly"
 msgstr "Týždenne"
 
-#: rust/frontend/ui/settings.slint:785
+#: rust/frontend/ui/settings.slint:793
 msgid "Manual"
 msgstr "Manuálne"
 
-#: rust/frontend/ui/settings.slint:788
+#: rust/frontend/ui/settings.slint:796
 msgid "Center"
 msgstr "Stred"
 
-#: rust/frontend/ui/settings.slint:793
+#: rust/frontend/ui/settings.slint:801
 msgid "Logged in"
 msgstr "Prihlásené"
 
-#: rust/frontend/ui/settings.slint:794
+#: rust/frontend/ui/settings.slint:802
 msgid "Not logged in"
 msgstr "Neprihlásené"
 
-#: rust/frontend/ui/settings.slint:798
+#: rust/frontend/ui/settings.slint:806
 msgid "Linked"
 msgstr "Prepojené"
 
-#: rust/frontend/ui/settings.slint:803
+#: rust/frontend/ui/settings.slint:811
 msgid "Not active"
 msgstr "Neaktívne"
 
-#: rust/frontend/ui/settings.slint:804
+#: rust/frontend/ui/settings.slint:812
 msgid "Checking…"
 msgstr "Kontroluje sa…"
 
-#: rust/frontend/ui/settings.slint:807
+#: rust/frontend/ui/settings.slint:815
 msgid "Paused while a game runs"
 msgstr "Pozastavené počas hry"
 
-#: rust/frontend/ui/settings.slint:808
+#: rust/frontend/ui/settings.slint:816
 msgid "Slowed while a game runs"
 msgstr "Spomalené počas hry"
 
-#: rust/frontend/ui/settings.slint:809
+#: rust/frontend/ui/settings.slint:817
 msgid "At full speed"
 msgstr "Plnou rýchlosťou"
 
-#: rust/frontend/ui/settings.slint:812
+#: rust/frontend/ui/settings.slint:820
 msgid "Protected"
 msgstr "Chránené"
 
-#: rust/frontend/ui/settings.slint:813
+#: rust/frontend/ui/settings.slint:821
 msgid "Out of date"
 msgstr "Neaktuálne"
 
-#: rust/frontend/ui/settings.slint:814
+#: rust/frontend/ui/settings.slint:822
 msgid "Last backup failed"
 msgstr "Posledná záloha zlyhala"
 
-#: rust/frontend/ui/settings.slint:815
+#: rust/frontend/ui/settings.slint:823
 msgid "Backups removed"
 msgstr "Zálohy odstránené"
 
-#: rust/frontend/ui/settings.slint:816
+#: rust/frontend/ui/settings.slint:824
 msgid "Never backed up"
 msgstr "Nikdy nezálohované"
 
-#: rust/frontend/ui/settings.slint:817 rust/frontend/ui/settings.slint:845
+#: rust/frontend/ui/settings.slint:825 rust/frontend/ui/settings.slint:853
 msgid "Unknown"
 msgstr "Neznáme"
 
-#: rust/frontend/ui/settings.slint:821
+#: rust/frontend/ui/settings.slint:829
 msgid "Skipped, Zaparoo was busy"
 msgstr "Preskočené, Zaparoo bolo zaneprázdnené"
 
-#: rust/frontend/ui/settings.slint:822
+#: rust/frontend/ui/settings.slint:830
 msgid "Skipped, no network"
 msgstr "Preskočené, bez siete"
 
-#: rust/frontend/ui/settings.slint:823
+#: rust/frontend/ui/settings.slint:831
 msgid "Skipped, cloud backup not available"
 msgstr "Preskočené, cloudová záloha nedostupná"
 
-#: rust/frontend/ui/settings.slint:824
+#: rust/frontend/ui/settings.slint:832
 msgid "Interrupted"
 msgstr "Prerušené"
 
-#: rust/frontend/ui/settings.slint:825
+#: rust/frontend/ui/settings.slint:833
 msgid "Cloud storage is full"
 msgstr "Cloudové úložisko je plné"
 
-#: rust/frontend/ui/settings.slint:826
+#: rust/frontend/ui/settings.slint:834
 msgid "Too many backups, try later"
 msgstr "Priveľa záloh, skúste neskôr"
 
-#: rust/frontend/ui/settings.slint:827
+#: rust/frontend/ui/settings.slint:835
 msgid "Files changed during backup"
 msgstr "Súbory sa počas zálohovania zmenili"
 
-#: rust/frontend/ui/settings.slint:828
+#: rust/frontend/ui/settings.slint:836
 msgid "Needs a newer Zaparoo Core"
 msgstr "Vyžaduje novšie Zaparoo Core"
 
-#: rust/frontend/ui/settings.slint:829
+#: rust/frontend/ui/settings.slint:837
 msgid "Backup is too large"
 msgstr "Záloha je príliš veľká"
 
-#: rust/frontend/ui/settings.slint:830
+#: rust/frontend/ui/settings.slint:838
 msgid "Too large to upload"
 msgstr "Príliš veľké na odoslanie"
 
-#: rust/frontend/ui/settings.slint:831
+#: rust/frontend/ui/settings.slint:839
 msgid "Upload was incomplete"
 msgstr "Odoslanie bolo neúplné"
 
-#: rust/frontend/ui/settings.slint:832
+#: rust/frontend/ui/settings.slint:840
 msgid "Zaparoo Online had a problem"
 msgstr "Zaparoo Online malo problém"
 
-#: rust/frontend/ui/settings.slint:833
+#: rust/frontend/ui/settings.slint:841
 msgid "Network error"
 msgstr "Chyba siete"
 
-#: rust/frontend/ui/settings.slint:841
+#: rust/frontend/ui/settings.slint:849
 msgid "Waiting for commands…"
 msgstr "Čaká sa na príkazy…"
 
-#: rust/frontend/ui/settings.slint:843
+#: rust/frontend/ui/settings.slint:851
 msgid "Link no longer works"
 msgstr "Prepojenie už nefunguje"
 
-#: rust/frontend/ui/settings.slint:844
+#: rust/frontend/ui/settings.slint:852
 msgid "Server unreachable"
 msgstr "Server nedostupný"
 
-#: rust/frontend/ui/settings.slint:848
+#: rust/frontend/ui/settings.slint:856
 msgid "Manual only"
 msgstr "Len ručne"
 
-#: rust/frontend/ui/settings.slint:849
+#: rust/frontend/ui/settings.slint:857
 msgid "Auto-detect"
 msgstr "Automaticky rozpoznať"
 
-#: rust/frontend/ui/settings.slint:853
+#: rust/frontend/ui/settings.slint:861
 msgid "Hold"
 msgstr "Podržať"
 
-#: rust/frontend/ui/settings.slint:854
+#: rust/frontend/ui/settings.slint:862
 msgid "Tap"
 msgstr "Priložiť"
 
-#: rust/frontend/ui/settings.slint:861
+#: rust/frontend/ui/settings.slint:869
 msgid "Forever"
 msgstr "Navždy"
 
-#: rust/frontend/ui/settings.slint:865
+#: rust/frontend/ui/settings.slint:873
 msgid "Disc ID"
 msgstr "ID disku"
 
-#: rust/frontend/ui/settings.slint:866
+#: rust/frontend/ui/settings.slint:874
 msgid "Disc name"
 msgstr "Názov disku"
 
-#: rust/frontend/ui/settings.slint:867
+#: rust/frontend/ui/settings.slint:875
 msgid "Disc ID and name"
 msgstr "ID a názov disku"
 
-#: rust/frontend/ui/settings.slint:874
+#: rust/frontend/ui/settings.slint:882
 msgid "No reader connected"
 msgstr "Žiadna pripojená čítačka"
 
-#: rust/frontend/ui/settings.slint:875
+#: rust/frontend/ui/settings.slint:883
 msgid "Tap a token on the reader"
 msgstr "Priložte token k čítačke"
 
-#: rust/frontend/ui/settings.slint:879
+#: rust/frontend/ui/settings.slint:887
 msgid "Empty"
 msgstr "Prázdny"
 
-#: rust/frontend/ui/settings.slint:881
+#: rust/frontend/ui/settings.slint:889
 msgid "Nothing"
 msgstr "Nič"
 
-#: rust/frontend/ui/settings.slint:889 rust/frontend/ui/settings.slint:892
+#: rust/frontend/ui/settings.slint:897 rust/frontend/ui/settings.slint:900
 msgid "Same as everyone"
 msgstr "Ako všetci"
 
-#: rust/frontend/ui/settings.slint:899
+#: rust/frontend/ui/settings.slint:907
 msgid "Rest of today"
 msgstr "Zvyšok dňa"
 
-#: rust/frontend/ui/settings.slint:900 rust/frontend/ui/settings.slint:1186
+#: rust/frontend/ui/settings.slint:908 rust/frontend/ui/settings.slint:1198
 msgid "15 minutes"
 msgstr "15 minút"
 
-#: rust/frontend/ui/settings.slint:904
+#: rust/frontend/ui/settings.slint:912
 msgid "Set"
 msgstr "Nastavené"
 
-#: rust/frontend/ui/settings.slint:913 rust/frontend/ui/settings.slint:1181
+#: rust/frontend/ui/settings.slint:918
+msgid "16:9"
+msgstr "16:9"
+
+#: rust/frontend/ui/settings.slint:919
+msgid "4:3"
+msgstr "4:3"
+
+#: rust/frontend/ui/settings.slint:925 rust/frontend/ui/settings.slint:1193
 msgid "1 second"
 msgstr "1 sekunda"
 
-#: rust/frontend/ui/settings.slint:914 rust/frontend/ui/settings.slint:1188
+#: rust/frontend/ui/settings.slint:926 rust/frontend/ui/settings.slint:1200
 msgid "{} seconds"
 msgstr "{0} sekúnd"
 
-#: rust/frontend/ui/settings.slint:919
+#: rust/frontend/ui/settings.slint:931
 msgid "No limit"
 msgstr "Bez limitu"
 
-#: rust/frontend/ui/settings.slint:920 rust/frontend/ui/settings.slint:1187
+#: rust/frontend/ui/settings.slint:932 rust/frontend/ui/settings.slint:1199
 msgid "30 minutes"
 msgstr "30 minút"
 
-#: rust/frontend/ui/settings.slint:921
+#: rust/frontend/ui/settings.slint:933
 msgid "1 hour"
 msgstr "1 hodina"
 
-#: rust/frontend/ui/settings.slint:922
+#: rust/frontend/ui/settings.slint:934
 msgid "1 hour 30 minutes"
 msgstr "1 hodina 30 minút"
 
-#: rust/frontend/ui/settings.slint:923
+#: rust/frontend/ui/settings.slint:935
 msgid "2 hours"
 msgstr "2 hodiny"
 
-#: rust/frontend/ui/settings.slint:924
+#: rust/frontend/ui/settings.slint:936
 msgid "3 hours"
 msgstr "3 hodiny"
 
-#: rust/frontend/ui/settings.slint:925
+#: rust/frontend/ui/settings.slint:937
 msgid "4 hours"
 msgstr "4 hodiny"
 
-#: rust/frontend/ui/settings.slint:926
+#: rust/frontend/ui/settings.slint:938
 msgid "{} minutes"
 msgstr "{} minút"
 
-#: rust/frontend/ui/settings.slint:930
+#: rust/frontend/ui/settings.slint:942
 msgid "World"
 msgstr "Svet"
 
-#: rust/frontend/ui/settings.slint:931
+#: rust/frontend/ui/settings.slint:943
 msgid "USA"
 msgstr "USA"
 
-#: rust/frontend/ui/settings.slint:934
+#: rust/frontend/ui/settings.slint:946
 msgid "Asia"
 msgstr "Ázia"
 
-#: rust/frontend/ui/settings.slint:935
+#: rust/frontend/ui/settings.slint:947
 msgid "Australia"
 msgstr "Austrália"
 
-#: rust/frontend/ui/settings.slint:936
+#: rust/frontend/ui/settings.slint:948
 msgid "Brazil"
 msgstr "Brazília"
 
-#: rust/frontend/ui/settings.slint:937
+#: rust/frontend/ui/settings.slint:949
 msgid "Canada"
 msgstr "Kanada"
 
-#: rust/frontend/ui/settings.slint:938
+#: rust/frontend/ui/settings.slint:950
 msgid "China"
 msgstr "Čína"
 
-#: rust/frontend/ui/settings.slint:939
+#: rust/frontend/ui/settings.slint:951
 msgid "France"
 msgstr "Francúzsko"
 
-#: rust/frontend/ui/settings.slint:940
+#: rust/frontend/ui/settings.slint:952
 msgid "Germany"
 msgstr "Nemecko"
 
-#: rust/frontend/ui/settings.slint:941
+#: rust/frontend/ui/settings.slint:953
 msgid "Hong Kong"
 msgstr "Hongkong"
 
-#: rust/frontend/ui/settings.slint:942
+#: rust/frontend/ui/settings.slint:954
 msgid "Italy"
 msgstr "Taliansko"
 
-#: rust/frontend/ui/settings.slint:943
+#: rust/frontend/ui/settings.slint:955
 msgid "Korea"
 msgstr "Kórea"
 
-#: rust/frontend/ui/settings.slint:944
+#: rust/frontend/ui/settings.slint:956
 msgid "Spain"
 msgstr "Španielsko"
 
-#: rust/frontend/ui/settings.slint:945
+#: rust/frontend/ui/settings.slint:957
 msgid "Scandinavia"
 msgstr "Škandinávia"
 
-#: rust/frontend/ui/settings.slint:946
+#: rust/frontend/ui/settings.slint:958
 msgid "Taiwan"
 msgstr "Taiwan"
 
-#: rust/frontend/ui/settings.slint:951 rust/frontend/ui/settings.slint:1134
+#: rust/frontend/ui/settings.slint:963 rust/frontend/ui/settings.slint:1146
 msgid "English"
 msgstr "Angličtina"
 
-#: rust/frontend/ui/settings.slint:952 rust/frontend/ui/settings.slint:1152
+#: rust/frontend/ui/settings.slint:964 rust/frontend/ui/settings.slint:1164
 msgid "French"
 msgstr "Francúzština"
 
-#: rust/frontend/ui/settings.slint:953 rust/frontend/ui/settings.slint:1138
+#: rust/frontend/ui/settings.slint:965 rust/frontend/ui/settings.slint:1150
 msgid "German"
 msgstr "Nemčina"
 
-#: rust/frontend/ui/settings.slint:954 rust/frontend/ui/settings.slint:1136
+#: rust/frontend/ui/settings.slint:966 rust/frontend/ui/settings.slint:1148
 msgid "Spanish"
 msgstr "Španielčina"
 
-#: rust/frontend/ui/settings.slint:955 rust/frontend/ui/settings.slint:1135
+#: rust/frontend/ui/settings.slint:967 rust/frontend/ui/settings.slint:1147
 msgid "Italian"
 msgstr "Taliančina"
 
-#: rust/frontend/ui/settings.slint:956 rust/frontend/ui/settings.slint:1140
+#: rust/frontend/ui/settings.slint:968 rust/frontend/ui/settings.slint:1152
 msgid "Japanese"
 msgstr "Japončina"
 
-#: rust/frontend/ui/settings.slint:957 rust/frontend/ui/settings.slint:1141
+#: rust/frontend/ui/settings.slint:969 rust/frontend/ui/settings.slint:1153
 msgid "Korean"
 msgstr "Kórejčina"
 
-#: rust/frontend/ui/settings.slint:958
+#: rust/frontend/ui/settings.slint:970
 msgid "Chinese"
 msgstr "Čínština"
 
-#: rust/frontend/ui/settings.slint:959
+#: rust/frontend/ui/settings.slint:971
 msgid "Portuguese"
 msgstr "Portugalčina"
 
-#: rust/frontend/ui/settings.slint:960 rust/frontend/ui/settings.slint:1142
+#: rust/frontend/ui/settings.slint:972 rust/frontend/ui/settings.slint:1154
 msgid "Dutch"
 msgstr "Holandčina"
 
-#: rust/frontend/ui/settings.slint:961
+#: rust/frontend/ui/settings.slint:973
 msgid "Swedish"
 msgstr "Švédčina"
 
-#: rust/frontend/ui/settings.slint:962
+#: rust/frontend/ui/settings.slint:974
 msgid "Norwegian"
 msgstr "Nórčina"
 
-#: rust/frontend/ui/settings.slint:963
+#: rust/frontend/ui/settings.slint:975
 msgid "Danish"
 msgstr "Dánčina"
 
-#: rust/frontend/ui/settings.slint:964
+#: rust/frontend/ui/settings.slint:976
 msgid "Finnish"
 msgstr "Fínčina"
 
-#: rust/frontend/ui/settings.slint:965
+#: rust/frontend/ui/settings.slint:977
 msgid "Polish"
 msgstr "Poľština"
 
-#: rust/frontend/ui/settings.slint:966 rust/frontend/ui/settings.slint:1144
+#: rust/frontend/ui/settings.slint:978 rust/frontend/ui/settings.slint:1156
 msgid "Russian"
 msgstr "Ruština"
 
-#: rust/frontend/ui/settings.slint:967 rust/frontend/ui/settings.slint:1150
+#: rust/frontend/ui/settings.slint:979 rust/frontend/ui/settings.slint:1162
 msgid "Arabic"
 msgstr "Arabčina"
 
-#: rust/frontend/ui/settings.slint:974
+#: rust/frontend/ui/settings.slint:986
 msgid "PN532"
 msgstr "PN532"
 
-#: rust/frontend/ui/settings.slint:975
+#: rust/frontend/ui/settings.slint:987
 msgid "USB smart card reader"
 msgstr "USB čítačka čipových kariet"
 
-#: rust/frontend/ui/settings.slint:976
+#: rust/frontend/ui/settings.slint:988
 msgid "libnfc"
 msgstr "libnfc"
 
-#: rust/frontend/ui/settings.slint:977
+#: rust/frontend/ui/settings.slint:989
 msgid "ACR122U (libnfc)"
 msgstr "ACR122U (libnfc)"
 
-#: rust/frontend/ui/settings.slint:978
+#: rust/frontend/ui/settings.slint:990
 msgid "PN532 USB (legacy)"
 msgstr "PN532 USB (staršie)"
 
-#: rust/frontend/ui/settings.slint:979
+#: rust/frontend/ui/settings.slint:991
 msgid "PN532 I2C (legacy)"
 msgstr "PN532 I2C (staršie)"
 
-#: rust/frontend/ui/settings.slint:980
+#: rust/frontend/ui/settings.slint:992
 msgid "Simple Serial"
 msgstr "Simple Serial"
 
-#: rust/frontend/ui/settings.slint:981
+#: rust/frontend/ui/settings.slint:993
 msgid "Simple Serial (Bluetooth)"
 msgstr "Simple Serial (Bluetooth)"
 
-#: rust/frontend/ui/settings.slint:982
+#: rust/frontend/ui/settings.slint:994
 msgid "Serial barcode scanner"
 msgstr "Sériový snímač čiarových kódov"
 
-#: rust/frontend/ui/settings.slint:983
+#: rust/frontend/ui/settings.slint:995
 msgid "Optical drive"
 msgstr "Optická mechanika"
 
-#: rust/frontend/ui/settings.slint:984
+#: rust/frontend/ui/settings.slint:996
 msgid "External drive"
 msgstr "Externá jednotka"
 
-#: rust/frontend/ui/settings.slint:987
+#: rust/frontend/ui/settings.slint:999
 msgid "TTY2OLED display"
 msgstr "Displej TTY2OLED"
 
-#: rust/frontend/ui/settings.slint:996
+#: rust/frontend/ui/settings.slint:1008
 msgid "None found on this device"
 msgstr "Na tomto zariadení sa nič nenašlo"
 
-#: rust/frontend/ui/settings.slint:997
+#: rust/frontend/ui/settings.slint:1009
 msgid "{} needs one more step"
 msgstr "{} potrebuje ešte jeden krok"
 
-#: rust/frontend/ui/settings.slint:999
+#: rust/frontend/ui/settings.slint:1011
 msgid "{} has no emulator"
 msgstr "{} nemá emulátor"
 
-#: rust/frontend/ui/settings.slint:1000
+#: rust/frontend/ui/settings.slint:1012
 msgid "{n} system can't be played yet"
 msgid_plural "{n} systems can't be played yet"
 msgstr[0] "{n} systém sa zatiaľ nedá hrať"
 msgstr[1] "{n} systémy sa zatiaľ nedajú hrať"
 msgstr[2] "{n} systémov sa zatiaľ nedá hrať"
 
-#: rust/frontend/ui/settings.slint:1001
+#: rust/frontend/ui/settings.slint:1013
 msgid "{n} found"
 msgid_plural "{n} found"
 msgstr[0] "{n} nájdené"
 msgstr[1] "{n} nájdené"
 msgstr[2] "{n} nájdených"
 
-#: rust/frontend/ui/settings.slint:1002 rust/frontend/ui/settings.slint:1009
+#: rust/frontend/ui/settings.slint:1014 rust/frontend/ui/settings.slint:1021
 msgid "Checking this device"
 msgstr "Kontroluje sa toto zariadenie"
 
-#: rust/frontend/ui/settings.slint:1006
+#: rust/frontend/ui/settings.slint:1018
 msgid "Zaparoo lost access to a game folder"
 msgstr "Zaparoo stratilo prístup k priečinku s hrami"
 
-#: rust/frontend/ui/settings.slint:1007
+#: rust/frontend/ui/settings.slint:1019
 msgid "Can't open {}. Is the SD card in?"
 msgstr "{} sa nedá otvoriť. Je SD karta vložená?"
 
-#: rust/frontend/ui/settings.slint:1008
+#: rust/frontend/ui/settings.slint:1020
 msgid "Finding games"
 msgstr "Hľadajú sa hry"
 
-#: rust/frontend/ui/settings.slint:1012
+#: rust/frontend/ui/settings.slint:1024
 msgid "{0} · {1} game"
 msgid_plural "{0} · {1} games"
 msgstr[0] "{0} · {1} hra"
 msgstr[1] "{0} · {1} hry"
 msgstr[2] "{0} · {1} hier"
 
-#: rust/frontend/ui/settings.slint:1013
+#: rust/frontend/ui/settings.slint:1025
 msgid "{0} folders · {1} game"
 msgid_plural "{0} folders · {1} games"
 msgstr[0] "Priečinky: {0} · {1} hra"
 msgstr[1] "Priečinky: {0} · {1} hry"
 msgstr[2] "Priečinky: {0} · {1} hier"
 
-#: rust/frontend/ui/settings.slint:1014
+#: rust/frontend/ui/settings.slint:1026
 msgid "Choose where your games are"
 msgstr "Vyberte, kde máte hry"
 
-#: rust/frontend/ui/settings.slint:1018
+#: rust/frontend/ui/settings.slint:1030
 msgid "Ready once your games are found"
 msgstr "Pripravené, keď sa nájdu vaše hry"
 
-#: rust/frontend/ui/settings.slint:1019
+#: rust/frontend/ui/settings.slint:1031
 msgid "Not downloading covers"
 msgstr "Obaly sa nesťahujú"
 
-#: rust/frontend/ui/settings.slint:1020
+#: rust/frontend/ui/settings.slint:1032
 msgid "Next, once your games are found"
 msgstr "Potom, keď sa nájdu vaše hry"
 
-#: rust/frontend/ui/settings.slint:1022
+#: rust/frontend/ui/settings.slint:1034
 msgid "The download stopped. Try again."
 msgstr "Sťahovanie sa zastavilo. Skúste to znova."
 
-#: rust/frontend/ui/settings.slint:1023
+#: rust/frontend/ui/settings.slint:1035
 msgid "{} isn't answering"
 msgstr "{} neodpovedá"
 
-#: rust/frontend/ui/settings.slint:1024
+#: rust/frontend/ui/settings.slint:1036
 msgid "No covers found. Try another source."
 msgstr "Nenašli sa žiadne obaly. Skúste iný zdroj."
 
-#: rust/frontend/ui/settings.slint:1025
+#: rust/frontend/ui/settings.slint:1037
 msgid "{0} game has a cover"
 msgid_plural "{0} games have covers"
 msgstr[0] "{0} hra má obal"
 msgstr[1] "{0} hry majú obal"
 msgstr[2] "{0} hier má obal"
 
-#: rust/frontend/ui/settings.slint:1026
+#: rust/frontend/ui/settings.slint:1038
 msgid "Download covers for your games"
 msgstr "Stiahnite obaly pre svoje hry"
 
-#: rust/frontend/ui/settings.slint:1028
+#: rust/frontend/ui/settings.slint:1040
 msgid "Using {}"
 msgstr "Používa sa {}"
 
-#: rust/frontend/ui/settings.slint:1030
+#: rust/frontend/ui/settings.slint:1042
 msgid "{} isn't answering. Choose another."
 msgstr "{} neodpovedá. Vyberte iný zdroj."
 
-#: rust/frontend/ui/settings.slint:1031
+#: rust/frontend/ui/settings.slint:1043
 msgid "Choose where to get them"
 msgstr "Vyberte, odkiaľ ich získať"
 
-#: rust/frontend/ui/settings.slint:1032
+#: rust/frontend/ui/settings.slint:1044
 msgid "From {}"
 msgstr "Zdroj: {}"
 
-#: rust/frontend/ui/settings.slint:1032
+#: rust/frontend/ui/settings.slint:1044
 msgid "From {}. Free, no account."
 msgstr "Zdroj: {}. Zadarmo, bez účtu."
 
-#: rust/frontend/ui/settings.slint:1034
+#: rust/frontend/ui/settings.slint:1046
 msgid "Is the SD card in?"
 msgstr "Je SD karta vložená?"
 
-#: rust/frontend/ui/settings.slint:1038
+#: rust/frontend/ui/settings.slint:1050
 msgid "{n} system uses it"
 msgid_plural "{n} systems use it"
 msgstr[0] "{n} systém ho používa"
 msgstr[1] "{n} systémy ho používajú"
 msgstr[2] "{n} systémov ho používa"
 
-#: rust/frontend/ui/settings.slint:1041
+#: rust/frontend/ui/settings.slint:1053
 msgid "Access was turned off"
 msgstr "Prístup bol vypnutý"
 
-#: rust/frontend/ui/settings.slint:1044
+#: rust/frontend/ui/settings.slint:1056
 msgid "Record how long you play each game"
 msgstr "Zaznamenávať, ako dlho hráte"
 
-#: rust/frontend/ui/settings.slint:1046
+#: rust/frontend/ui/settings.slint:1058
 msgid "Open Zaparoo when you press home"
 msgstr "Otvoriť Zaparoo tlačidlom Domov"
 
-#: rust/frontend/ui/settings.slint:1049
+#: rust/frontend/ui/settings.slint:1061
 msgid "Can't open it"
 msgstr "Nedá sa otvoriť"
 
-#: rust/frontend/ui/settings.slint:1052
+#: rust/frontend/ui/settings.slint:1064
 msgid "Choose its cores folder to finish"
 msgstr "Na dokončenie vyberte jeho priečinok s core"
 
-#: rust/frontend/ui/settings.slint:1053
+#: rust/frontend/ui/settings.slint:1065
 msgid "Open it once and finish its own setup"
 msgstr "Raz ho otvorte a dokončite jeho nastavenie"
 
-#: rust/frontend/ui/settings.slint:1054
+#: rust/frontend/ui/settings.slint:1066
 msgid "Installed"
 msgstr "Nainštalované"
 
-#: rust/frontend/ui/settings.slint:1057
+#: rust/frontend/ui/settings.slint:1069
 msgid "{0} game · Add a core for it in {1}"
 msgid_plural "{0} games · Add a core for it in {1}"
 msgstr[0] "{0} hra · Pridajte core v {1}"
 msgstr[1] "{0} hry · Pridajte core v {1}"
 msgstr[2] "{0} hier · Pridajte core v {1}"
 
-#: rust/frontend/ui/settings.slint:1058
+#: rust/frontend/ui/settings.slint:1070
 msgid "{0} game · Get {1}"
 msgid_plural "{0} games · Get {1}"
 msgstr[0] "{0} hra · Získať {1}"
 msgstr[1] "{0} hry · Získať {1}"
 msgstr[2] "{0} hier · Získať {1}"
 
-#: rust/frontend/ui/settings.slint:1067
+#: rust/frontend/ui/settings.slint:1079
 msgid "In progress"
 msgstr "Prebieha"
 
-#: rust/frontend/ui/settings.slint:1096
+#: rust/frontend/ui/settings.slint:1108
 msgid "From file"
 msgstr "Zo súboru"
 
-#: rust/frontend/ui/settings.slint:1112
+#: rust/frontend/ui/settings.slint:1124
 msgid "1 reader ({})"
 msgstr "1 čítačka ({})"
 
-#: rust/frontend/ui/settings.slint:1113
+#: rust/frontend/ui/settings.slint:1125
 msgid "1 reader"
 msgstr "1 čítačka"
 
-#: rust/frontend/ui/settings.slint:1115
+#: rust/frontend/ui/settings.slint:1127
 msgid "{} readers"
 msgstr "Čítačky: {}"
 
-#: rust/frontend/ui/settings.slint:1137
+#: rust/frontend/ui/settings.slint:1149
 msgid "Basque"
 msgstr "Baskičtina"
 
-#: rust/frontend/ui/settings.slint:1139
+#: rust/frontend/ui/settings.slint:1151
 msgid "Greek"
 msgstr "Gréčtina"
 
-#: rust/frontend/ui/settings.slint:1143
+#: rust/frontend/ui/settings.slint:1155
 msgid "Romanian"
 msgstr "Rumunčina"
 
-#: rust/frontend/ui/settings.slint:1145
+#: rust/frontend/ui/settings.slint:1157
 msgid "Slovak"
 msgstr "Slovenčina"
 
-#: rust/frontend/ui/settings.slint:1146
+#: rust/frontend/ui/settings.slint:1158
 msgid "Ukrainian"
 msgstr "Ukrajinčina"
 
-#: rust/frontend/ui/settings.slint:1147
+#: rust/frontend/ui/settings.slint:1159
 msgid "Chinese (Simplified)"
 msgstr "Čínština (zjednodušená)"
 
-#: rust/frontend/ui/settings.slint:1148
+#: rust/frontend/ui/settings.slint:1160
 msgid "Chinese (Traditional)"
 msgstr "Čínština (tradičná)"
 
-#: rust/frontend/ui/settings.slint:1149
+#: rust/frontend/ui/settings.slint:1161
 msgid "Hebrew"
 msgstr "Hebrejčina"
 
-#: rust/frontend/ui/settings.slint:1151
+#: rust/frontend/ui/settings.slint:1163
 msgid "Hindi"
 msgstr "Hindčina"
 
-#: rust/frontend/ui/settings.slint:1157
+#: rust/frontend/ui/settings.slint:1169
 msgid "Zaparoo Light"
 msgstr "Zaparoo Light"
 
-#: rust/frontend/ui/settings.slint:1158
+#: rust/frontend/ui/settings.slint:1170
 msgid "Classic Purple"
 msgstr "Classic Purple"
 
-#: rust/frontend/ui/settings.slint:1159
+#: rust/frontend/ui/settings.slint:1171
 msgid "True Black"
 msgstr "Úplne čierna"
 
-#: rust/frontend/ui/settings.slint:1160
+#: rust/frontend/ui/settings.slint:1172
 msgid "Amber Phosphor"
 msgstr "Amber Phosphor"
 
-#: rust/frontend/ui/settings.slint:1161
+#: rust/frontend/ui/settings.slint:1173
 msgid "Game Boy"
 msgstr "Game Boy"
 
-#: rust/frontend/ui/settings.slint:1162
+#: rust/frontend/ui/settings.slint:1174
 msgid "Green Phosphor"
 msgstr "Green Phosphor"
 
-#: rust/frontend/ui/settings.slint:1163
+#: rust/frontend/ui/settings.slint:1175
 msgid "Neo Geo"
 msgstr "Neo Geo"
 
-#: rust/frontend/ui/settings.slint:1164
+#: rust/frontend/ui/settings.slint:1176
 msgid "NES"
 msgstr "NES"
 
-#: rust/frontend/ui/settings.slint:1165
+#: rust/frontend/ui/settings.slint:1177
 msgid "Virtual Boy"
 msgstr "Virtual Boy"
 
-#: rust/frontend/ui/settings.slint:1166
+#: rust/frontend/ui/settings.slint:1178
 msgid "Dracula"
 msgstr "Dracula"
 
-#: rust/frontend/ui/settings.slint:1167
+#: rust/frontend/ui/settings.slint:1179
 msgid "Everforest"
 msgstr "Everforest"
 
-#: rust/frontend/ui/settings.slint:1168
+#: rust/frontend/ui/settings.slint:1180
 msgid "Gruvbox"
 msgstr "Gruvbox"
 
-#: rust/frontend/ui/settings.slint:1169
+#: rust/frontend/ui/settings.slint:1181
 msgid "Nord"
 msgstr "Nord"
 
-#: rust/frontend/ui/settings.slint:1170
+#: rust/frontend/ui/settings.slint:1182
 msgid "Oxocarbon"
 msgstr "Oxocarbon"
 
-#: rust/frontend/ui/settings.slint:1171
+#: rust/frontend/ui/settings.slint:1183
 msgid "Rosé Pine"
 msgstr "Rosé Pine"
 
-#: rust/frontend/ui/settings.slint:1172
+#: rust/frontend/ui/settings.slint:1184
 msgid "Solarized Dark"
 msgstr "Solarized Dark"
 
-#: rust/frontend/ui/settings.slint:1173
+#: rust/frontend/ui/settings.slint:1185
 msgid "Synthwave '84"
 msgstr "Synthwave '84"
 
-#: rust/frontend/ui/settings.slint:1174
+#: rust/frontend/ui/settings.slint:1186
 msgid "Flexoki Paper"
 msgstr "Flexoki Paper"
 
-#: rust/frontend/ui/settings.slint:1175
+#: rust/frontend/ui/settings.slint:1187
 msgid "Solarized Light"
 msgstr "Solarized Light"
 
-#: rust/frontend/ui/settings.slint:1176
+#: rust/frontend/ui/settings.slint:1188
 msgid "Zaparoo Dark"
 msgstr "Zaparoo Dark"
 
-#: rust/frontend/ui/settings.slint:1182
+#: rust/frontend/ui/settings.slint:1194
 msgid "1 minute"
 msgstr "1 minúta"
 
-#: rust/frontend/ui/settings.slint:1183
+#: rust/frontend/ui/settings.slint:1195
 msgid "2 minutes"
 msgstr "2 minúty"
 
-#: rust/frontend/ui/settings.slint:1184
+#: rust/frontend/ui/settings.slint:1196
 msgid "5 minutes"
 msgstr "5 minút"
 
-#: rust/frontend/ui/settings.slint:1185
+#: rust/frontend/ui/settings.slint:1197
 msgid "10 minutes"
 msgstr "10 minút"
 
-#: rust/frontend/ui/settings.slint:1192
+#: rust/frontend/ui/settings.slint:1204
 msgid "Spinning logo"
 msgstr "Otáčajúce sa logo"
 
-#: rust/frontend/ui/settings.slint:1194
+#: rust/frontend/ui/settings.slint:1206
 msgid "Cover wall"
 msgstr "Stena obalov"
 
-#: rust/frontend/ui/settings.slint:1195
+#: rust/frontend/ui/settings.slint:1207
 msgid "Artwork slideshow"
 msgstr "Prezentácia obrázkov"
 
-#: rust/frontend/ui/settings.slint:1196
+#: rust/frontend/ui/settings.slint:1208
 msgid "Game names"
 msgstr "Názvy hier"
 
-#: rust/frontend/ui/settings.slint:1197
+#: rust/frontend/ui/settings.slint:1209
 msgid "Paddle clock"
 msgstr "Hodiny s pálkami"
 
-#: rust/frontend/ui/settings.slint:1198
+#: rust/frontend/ui/settings.slint:1210
 msgid "Starfield"
 msgstr "Hviezdne pole"
 
-#: rust/frontend/ui/settings.slint:1199
+#: rust/frontend/ui/settings.slint:1211
 msgid "Flyby"
 msgstr "Prelet"
 
-#: rust/frontend/ui/settings.slint:1200
+#: rust/frontend/ui/settings.slint:1212
 msgid "Aquarium"
 msgstr "Akvárium"
 
-#: rust/frontend/ui/settings.slint:1201
+#: rust/frontend/ui/settings.slint:1213
 msgid "Polygons"
 msgstr "Mnohouholníky"
 
-#: rust/frontend/ui/settings.slint:1202
+#: rust/frontend/ui/settings.slint:1214
 msgid "Snakes"
 msgstr "Hady"
 
-#: rust/frontend/ui/settings.slint:1203
+#: rust/frontend/ui/settings.slint:1215
 msgid "Life"
 msgstr "Život"
 
-#: rust/frontend/ui/settings.slint:1204
+#: rust/frontend/ui/settings.slint:1216
 msgid "Maze"
 msgstr "Bludisko"
 
-#: rust/frontend/ui/settings.slint:1205
+#: rust/frontend/ui/settings.slint:1217
 msgid "Random"
 msgstr "Náhodne"
 
-#: rust/frontend/ui/settings.slint:1210
+#: rust/frontend/ui/settings.slint:1222
 msgid "Clock"
 msgstr "Hodiny"
 
-#: rust/frontend/ui/settings.slint:1211
+#: rust/frontend/ui/settings.slint:1223
 msgid "Game cover"
 msgstr "Obal hry"
 
-#: rust/frontend/ui/settings.slint:1212
+#: rust/frontend/ui/settings.slint:1224
 msgid "Logo"
 msgstr "Logo"
 
-#: rust/frontend/ui/settings.slint:1216
+#: rust/frontend/ui/settings.slint:1228
 msgid "Played games"
 msgstr "Hrané hry"
 
-#: rust/frontend/ui/settings.slint:1217
+#: rust/frontend/ui/settings.slint:1229
 msgid "Whole library"
 msgstr "Celá knižnica"
 
-#: rust/frontend/ui/settings.slint:1221
+#: rust/frontend/ui/settings.slint:1233
 msgid "Screenshots"
 msgstr "Snímky obrazovky"
 
-#: rust/frontend/ui/settings.slint:1222
+#: rust/frontend/ui/settings.slint:1234
 msgid "Title screens"
 msgstr "Titulné obrazovky"
 
-#: rust/frontend/ui/settings.slint:1225
+#: rust/frontend/ui/settings.slint:1237
 msgid "Marquees"
 msgstr "Marquee"
 
-#: rust/frontend/ui/settings.slint:1226
+#: rust/frontend/ui/settings.slint:1238
 msgid "Mixed"
 msgstr "Zmiešané"
 
-#: rust/frontend/ui/settings.slint:1357
+#: rust/frontend/ui/settings.slint:1369
 msgid "Finish setting up {}"
 msgstr "Dokončiť nastavenie {}"
 
-#: rust/frontend/ui/settings.slint:1358
+#: rust/frontend/ui/settings.slint:1370
 msgid "Can't open {}"
 msgstr "{} sa nedá otvoriť"
 
-#: rust/frontend/ui/settings.slint:1468
+#: rust/frontend/ui/settings.slint:1480
 msgid "Pro"
 msgstr "Pro"
 
-#: rust/frontend/ui/settings.slint:1495
+#: rust/frontend/ui/settings.slint:1507
 msgid "Linked as {}"
 msgstr "Prepojené ako {}"
 
-#: rust/frontend/ui/settings.slint:1497
+#: rust/frontend/ui/settings.slint:1509
 msgid "Logged in as {}"
 msgstr "Prihlásené ako {}"
 

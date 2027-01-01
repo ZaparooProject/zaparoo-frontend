@@ -47,9 +47,9 @@ mod generated {
 }
 use generated::{
     ActionStatus, AppCue, ControlKind, DeviceValue, DialogButton, DialogKind, DisabledReason,
-    EmptyReason, ErrorKind, GamesMode, HeaderLogo, HubTileSize, LogPhase, OnlineLinkPhase,
-    Orientation, PairFailure, PairPhase, PaneSide, RowKind, ScopeKind, Screen, SettingsPage,
-    SetupKind, SetupPicker, StatusKind, SystemsMode, VideoStandard,
+    EmptyReason, ErrorKind, GamesMode, HeaderLogo, LogPhase, OnlineLinkPhase, Orientation,
+    PairFailure, PairPhase, PaneSide, RowKind, ScopeKind, Screen, SettingsPage, SetupKind,
+    SetupPicker, StatusKind, SystemsMode, TileSize, VideoStandard,
 };
 use generated::{
     App, Backdrop, Brand, GlyphSource, GridCell, LetterBucket, MenuEntry, Sizing, Theme,
@@ -306,8 +306,14 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         .set_help_bar_enabled(std::env::var("ZAPAROO_SNAPSHOT_HELP_BAR").as_deref() != Ok("off"));
     // ZAPAROO_SNAPSHOT_HUB_SIZE=small|large renders another Hub tile size.
     app.global::<Sizing>()
-        .set_hub_tile_size(state_types::hub_tile_size(
+        .set_hub_tile_size(state_types::tile_size(
             &std::env::var("ZAPAROO_SNAPSHOT_HUB_SIZE").unwrap_or_default(),
+        ));
+    // ZAPAROO_SNAPSHOT_GRID_SIZE=small|large does the same for the system
+    // and game grids.
+    app.global::<Sizing>()
+        .set_grid_tile_size(state_types::tile_size(
+            &std::env::var("ZAPAROO_SNAPSHOT_GRID_SIZE").unwrap_or_default(),
         ));
     sizing::apply_scene(&app, sizing::Scene::of(&app, scene_w, scene_h, crt));
     fixture_saver(&app, screen);

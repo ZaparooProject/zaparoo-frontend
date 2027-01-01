@@ -13057,6 +13057,96 @@ fn the_hub_tile_size_repages_the_same_tiles_and_leaves_settings_alone() {
 }
 
 #[test]
+fn the_grid_tile_size_repages_systems_and_games_around_the_same_item() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_pages(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems_model.rows = (0..40)
+            .map(|i| zaparoo_app::systems::SystemRow {
+                id: format!("System{i}"),
+                name: format!("System {i}"),
+                cover_key: String::new(),
+                category: String::new(),
+                hidden: false,
+                zap_script: String::new(),
+                release_date: String::new(),
+                manufacturer: String::new(),
+                media_count: None,
+            })
+            .collect();
+        shared.systems_model.grid.set_item_count(40);
+        shared.systems_model.grid.set_current_index_immediate(17);
+        shared.games.loading = false;
+        shared.games.rows = game_rows("Game", 200).into();
+        shared.games.grid.set_item_count(200);
+        shared.games.grid.set_current_index_immediate(23);
+    }
+    let sizing = app.global::<Sizing>();
+    sizing.set_screen_width(1280.0);
+    sizing.set_screen_height(720.0);
+    crate::sizing::apply_scene(&app, crate::router::output_scene(&app));
+    crate::router::relayout(&ctx, &app);
+    let shell = app.global::<Shell>();
+    let systems = app.global::<SystemsView>();
+    let games = app.global::<crate::GamesView>();
+    let settings = app.global::<crate::SettingsView>();
+    let others = || {
+        crate::settings::open_page(&ctx, &app, SettingsPage::Root);
+        let hub = app.global::<HubView>();
+        (
+            (hub.get_columns(), hub.get_rows(), hub.get_cell_width()),
+            (settings.get_cell_width(), settings.get_cell_height()),
+        )
+    };
+    let before = others();
+    for (size, systems_shape, games_shape) in [
+        ("small", (5, 4), (7, 2)),
+        ("large", (3, 2), (4, 1)),
+        ("medium", (4, 3), (5, 2)),
+    ] {
+        shell.set_active_screen(Screen::Settings);
+        crate::settings::picker_selected(&ctx, &app, "gridTileSize", size);
+        crate::settings::open_page(&ctx, &app, SettingsPage::Browsing);
+        assert_eq!(settings_row(&app, "gridTileSize").value, size);
+        assert_eq!(others(), before, "{size} moved the Hub or Settings");
+
+        shell.set_active_screen(Screen::Systems);
+        crate::systems::render(&ctx, &app);
+        assert_eq!((systems.get_columns(), systems.get_rows()), systems_shape);
+        assert_eq!(
+            crate::router::lock(&ctx.shared)
+                .systems_model
+                .grid
+                .current_index(),
+            17,
+            "{size}"
+        );
+        assert_eq!(
+            systems.get_selected_local(),
+            17 % (systems_shape.0 * systems_shape.1),
+            "{size}"
+        );
+
+        shell.set_active_screen(Screen::Games);
+        crate::games::render(&ctx, &app);
+        assert_eq!((games.get_columns(), games.get_rows()), games_shape);
+        assert_eq!(
+            crate::router::lock(&ctx.shared).games.grid.current_index(),
+            23,
+            "{size}"
+        );
+        assert_eq!(
+            games.get_selected_local(),
+            23 % (games_shape.0 * games_shape.1),
+            "{size}"
+        );
+    }
+}
+
+#[test]
 fn the_hdmi_head_of_a_dual_head_pair_keeps_the_menu_list() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, window) = boot();

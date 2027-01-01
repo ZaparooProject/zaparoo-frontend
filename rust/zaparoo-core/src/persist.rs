@@ -852,9 +852,13 @@ pub struct SettingsState {
     pub detail_pane_side_portrait: String,
     /// How big the Hub's tiles are, and so how many a page holds:
     /// `"small"`, `"medium"` (default) or `"large"`
-    /// (`zaparoo_app::sizing::HubTileSize`).
-    #[serde(default = "default_hub_tile_size")]
+    /// (`zaparoo_app::sizing::TileSize`).
+    #[serde(default = "default_tile_size")]
     pub hub_tile_size: String,
+    /// How big the tiles of the system and game grids are, in the same
+    /// three sizes.
+    #[serde(default = "default_tile_size")]
+    pub grid_tile_size: String,
     /// When true, flips which physical button accepts vs cancels at the
     /// key->action dispatch seam (see the frontend's `input.rs`),
     /// compensating for a misconfigured OK/Cancel swap in `Main_MiSTer`'s own
@@ -964,7 +968,8 @@ impl Default for SettingsState {
             list_left_right: default_list_left_right(),
             detail_pane_side: default_detail_pane_side(),
             detail_pane_side_portrait: default_detail_pane_side_portrait(),
-            hub_tile_size: default_hub_tile_size(),
+            hub_tile_size: default_tile_size(),
+            grid_tile_size: default_tile_size(),
             swap_confirm_cancel: false,
             swap_options_view: false,
             region: default_region(),
@@ -1099,7 +1104,7 @@ fn default_detail_pane_side_portrait() -> String {
     "below".into()
 }
 
-fn default_hub_tile_size() -> String {
+fn default_tile_size() -> String {
     "medium".into()
 }
 
@@ -1694,6 +1699,7 @@ mod tests {
                 detail_pane_side: "left".into(),
                 detail_pane_side_portrait: "right".into(),
                 hub_tile_size: "small".into(),
+                grid_tile_size: "large".into(),
                 swap_confirm_cancel: true,
                 swap_options_view: true,
                 region: "us".into(),
@@ -2086,6 +2092,7 @@ resolution = "1920x1080"
         assert_eq!(state.settings.detail_pane_side, "right");
         assert_eq!(state.settings.detail_pane_side_portrait, "below");
         assert_eq!(state.settings.hub_tile_size, "medium");
+        assert_eq!(state.settings.grid_tile_size, "medium");
         assert!(state.settings.music_visualizer);
         assert_eq!(state.settings.music_visualizer_style, "bars");
         assert!(state.settings.music_track_name);

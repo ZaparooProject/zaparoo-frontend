@@ -591,12 +591,18 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_crt_margin_h => set_crt_margin_h,
         get_crt_margin_v => set_crt_margin_v,
     );
-    // The help bar setting is a sizing input, and the CRT head owns its
-    // own `Sizing`: copy it and re-solve that head's scene when it flips.
+    // The help bar and grid tile size settings are sizing inputs, and the CRT
+    // head owns its own `Sizing`: copy them and re-solve that head's scene
+    // when one changes. The Hub's tile size is not copied: the CRT shows the
+    // HDMI head's Hub page.
     let help_bar = primary.global::<crate::Sizing>().get_help_bar_enabled();
+    let grid_tile_size = primary.global::<crate::Sizing>().get_grid_tile_size();
     let crt_sizing = crt.global::<crate::Sizing>();
-    if crt_sizing.get_help_bar_enabled() != help_bar {
+    if crt_sizing.get_help_bar_enabled() != help_bar
+        || crt_sizing.get_grid_tile_size() != grid_tile_size
+    {
         crt_sizing.set_help_bar_enabled(help_bar);
+        crt_sizing.set_grid_tile_size(grid_tile_size);
         let scene = crate::sizing::Scene::of(
             crt,
             f64::from(crt_sizing.get_screen_width()),
@@ -1671,6 +1677,31 @@ mod tests {
         crate::sizing::set_crt_margins(&primary, zaparoo_core::config::CrtMargins::new(4, -3));
         sync(&primary, &crt);
         assert_eq!(margins(), (4, -3));
+        Ok(())
+    }
+
+    #[test]
+    fn the_crt_follows_the_grid_tile_size_with_its_own_shapes() -> Result<(), slint::PlatformError>
+    {
+        use crate::TileSize;
+        assert!(slint::platform::set_platform(Box::new(TestPlatform)).is_ok());
+        let primary = App::new()?;
+        let crt = App::new()?;
+        crt.global::<crate::Sizing>().set_screen_width(320.0);
+        crt.global::<crate::Sizing>().set_screen_height(216.0);
+        crate::sizing::apply_scene(&crt, crate::sizing::Scene::of(&crt, 320.0, 216.0, true));
+        for (size, systems, games) in [
+            (TileSize::Small, (4, 4), (5, 2)),
+            (TileSize::Large, (2, 2), (3, 1)),
+            (TileSize::Medium, (3, 3), (3, 2)),
+        ] {
+            primary.global::<crate::Sizing>().set_grid_tile_size(size);
+            sync_with_state(&primary, &crt, &mut SyncState::default());
+            let view = crt.global::<SystemsView>();
+            assert_eq!((view.get_columns(), view.get_rows()), systems, "{size:?}");
+            let view = crt.global::<GamesView>();
+            assert_eq!((view.get_columns(), view.get_rows()), games, "{size:?}");
+        }
         Ok(())
     }
 

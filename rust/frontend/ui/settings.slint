@@ -335,6 +335,7 @@ export global SettingsLabels {
         if (id == "runScraper") { return @tr("Update metadata…"); }
         if (id == "systemsLayout") { return @tr("Systems layout"); }
         if (id == "gamesLayout") { return @tr("Games layout"); }
+        if (id == "gridTileSize") { return @tr("Grid tile size"); }
         if (id == "mediaImageType") { return @tr("Preferred artwork"); }
         if (id == "showHidden") { return @tr("Show hidden items"); }
         if (id == "showOriginalFilenames") { return @tr("Show original filenames"); }
@@ -540,6 +541,7 @@ export global SettingsLabels {
         if (id == "runScraper") { return @tr("Adds artwork and details from the sources Core offers."); }
         if (id == "systemsLayout") { return @tr("Shows systems as a grid, a detailed list, or plain text."); }
         if (id == "gamesLayout") { return @tr("Shows game lists as a grid, a list, or large artwork."); }
+        if (id == "gridTileSize") { return @tr("Sets how big system and game tiles are and how many fit."); }
         if (id == "mediaImageType") { return @tr("Prefers an artwork type when games have multiple images."); }
         if (id == "showHidden") { return @tr("Shows hidden items so they can be unhidden."); }
         if (id == "showOriginalFilenames") { return @tr("Shows real filenames instead of cleaned-up display titles."); }
@@ -718,7 +720,7 @@ export global SettingsLabels {
             if (value == "image") { return @tr("Change image"); }
             return @tr("Change page");
         }
-        if (id == "hubTileSize") {
+        if (id == "hubTileSize" || id == "gridTileSize") {
             if (value == "small") { return @tr("Small"); }
             if (value == "large") { return @tr("Large"); }
             return @tr("Medium");

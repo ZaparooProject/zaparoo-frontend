@@ -141,18 +141,19 @@ impl InterfaceProfile {
     }
 }
 
-/// How big the Hub's tiles are (Settings > Appearance), and so how many a
-/// page holds. The choice is a page shape per tier (`hub_grid_shape`), never
-/// a tile dimension, so every size stays on whole pixels.
+/// How big a grid's tiles are, and so how many a page holds: one setting for
+/// the Hub (Settings > Appearance, `hub_grid_shape`) and one for the system and
+/// game grids (Settings > Browsing, `sized_grid_shape`). The choice is a page
+/// shape per scene, never a tile dimension, so every size stays on whole pixels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum HubTileSize {
+pub enum TileSize {
     Small,
     #[default]
     Medium,
     Large,
 }
 
-impl HubTileSize {
+impl TileSize {
     /// The `hub_tile_size` setting; anything unknown reads as medium.
     pub fn from_token(token: &str) -> Self {
         match token {
@@ -212,7 +213,9 @@ pub struct Inputs {
     /// height and every screen spends the room on content.
     pub help_bar: bool,
     /// The Hub tile size setting (Settings > Appearance).
-    pub hub_tile_size: HubTileSize,
+    pub hub_tile_size: TileSize,
+    /// The grid tile size setting (Settings > Browsing).
+    pub grid_tile_size: TileSize,
 }
 
 impl Default for Inputs {
@@ -230,7 +233,8 @@ impl Default for Inputs {
             help_bar_two_rows: false,
             menu_row: true,
             help_bar: true,
-            hub_tile_size: HubTileSize::Medium,
+            hub_tile_size: TileSize::Medium,
+            grid_tile_size: TileSize::Medium,
         }
     }
 }
@@ -526,10 +530,70 @@ pub fn declared_grid_shape(inputs: &Inputs, kind: GridKind) -> Option<GridShape>
     Some(shape.oriented(swap))
 }
 
+/// The page shape of a grid at the small and large tile sizes: a fixed table
+/// per scene class, like the Hub's. `None` at medium, which keeps the
+/// declared and scored shapes below.
+///
+/// A games tile pays for its name band in height, so box art is bounded by
+/// the rows: a third row would halve it, and only a single one makes it
+/// bigger. The small size therefore adds columns, and as few as keep a
+/// landscape box, which the column width bounds, readable. System tiles have
+/// no band and their logos are wide, so they change on both axes.
+///
+/// A window taller than it is wide takes the rotated shapes, whether or not
+/// the scene is a rotated one.
+fn sized_grid_shape(inputs: &Inputs, kind: GridKind) -> Option<GridShape> {
+    let tier = inputs.tier();
+    let portrait = inputs.screen_height > inputs.screen_width;
+    let shape = ScreenShape::of(&Inputs {
+        swap_percentage_axes: portrait,
+        ..*inputs
+    });
+    let narrow = shape == ScreenShape::Narrow;
+    // Every CRT mode declares one medium page whatever its tier.
+    let low = inputs.crt_native_path || tier == Tier::T240;
+    let [small, large] = match (kind, portrait) {
+        (GridKind::Games, false) if low => [(5, 2), (3, 1)],
+        (GridKind::Games, false) => match shape {
+            _ if tier == Tier::T480 => [(5, 2), (3, 1)],
+            ScreenShape::Narrow => [(6, 2), (3, 1)],
+            ScreenShape::Wide | ScreenShape::Medium => [(7, 2), (4, 1)],
+        },
+        (GridKind::Games, true) if low => [(3, 3), (2, 2)],
+        (GridKind::Games, true) => match shape {
+            _ if tier == Tier::T480 => [(4, 4), (2, 2)],
+            // An upright window's medium page is 3x3 already.
+            ScreenShape::Wide if inputs.swap_percentage_axes => [(4, 5), (3, 3)],
+            // Its medium page is already five rows.
+            _ if tier == Tier::T960 => [(4, 5), (2, 2)],
+            _ => [(4, 4), (2, 2)],
+        },
+        // A digital 240p page is 2x2 at medium, and nothing makes its logos
+        // bigger: they already fill the height of two rows.
+        (GridKind::Systems, false) if low && !inputs.crt_native_path => [(3, 3), (2, 2)],
+        (GridKind::Systems, false) if low => [(4, 4), (2, 2)],
+        // Three columns at medium, where three again would widen nothing.
+        (GridKind::Systems, false) if narrow && tier != Tier::T960 => [(4, 4), (2, 2)],
+        (GridKind::Systems, false) => [(5, 4), (3, 2)],
+        (GridKind::Systems, true) if low => [(3, 4), (1, 3)],
+        (GridKind::Systems, true) if narrow => [(3, 5), (1, 3)],
+        (GridKind::Systems, true) => [(3, 5), (1, 4)],
+    };
+    let (columns, rows) = match inputs.grid_tile_size {
+        TileSize::Small => small,
+        TileSize::Medium => return None,
+        TileSize::Large => large,
+    };
+    Some(GridShape::new(columns, rows))
+}
+
 /// Games page shape for a viewport. Comes from the logical viewport rather
 /// than from height-only breakpoints, so rotating the scene changes how many
 /// tiles fit without stretching the cards into a different shape.
 pub fn games_grid_shape(inputs: &Inputs, viewport_width: f64, viewport_height: f64) -> GridShape {
+    if let Some(shape) = sized_grid_shape(inputs, GridKind::Games) {
+        return shape;
+    }
     declared_grid_shape(inputs, GridKind::Games).unwrap_or_else(|| {
         select_grid_shape(viewport_width, viewport_height, &games_grid_config(inputs))
     })
@@ -537,8 +601,11 @@ pub fn games_grid_shape(inputs: &Inputs, viewport_width: f64, viewport_height: f
 
 /// Systems page shape for a viewport. System logos need more vertical capacity
 /// than the compact 240p landscape grid provides, so both rotated layouts use
-/// a fixed 2x3 page.
+/// a fixed 2x3 page at the medium size.
 pub fn systems_grid_shape(inputs: &Inputs, viewport_width: f64, viewport_height: f64) -> GridShape {
+    if let Some(shape) = sized_grid_shape(inputs, GridKind::Systems) {
+        return shape;
+    }
     if inputs.swap_percentage_axes {
         return GridShape::new(2, 3);
     }
@@ -587,9 +654,9 @@ pub fn hub_grid_shape(inputs: &Inputs) -> GridShape {
         },
     };
     let (columns, rows) = match inputs.hub_tile_size {
-        HubTileSize::Small => small,
-        HubTileSize::Medium => medium,
-        HubTileSize::Large => large,
+        TileSize::Small => small,
+        TileSize::Medium => medium,
+        TileSize::Large => large,
     };
     GridShape::new(columns, rows)
 }
@@ -712,7 +779,14 @@ pub fn games_grid_cover_source_size(
 /// own tier, then capped at the largest tier the viewport can actually
 /// express. Without the cap a CRT-native scene requests 512-wide decodes the
 /// framebuffer can never display, at roughly 1.1 MB of decoded cache each.
+///
+/// Measured on the medium grid whatever the grid tile size: the surfaces this
+/// serves are not grid tiles and do not change with it.
 pub fn detail_cover_source_size(inputs: &Inputs, viewport_width: f64, viewport_height: f64) -> i32 {
+    let inputs = &Inputs {
+        grid_tile_size: TileSize::Medium,
+        ..*inputs
+    };
     let doubled = snap_cover_tier(f64::from(
         games_grid_cover_box(inputs, viewport_width, viewport_height) * 2,
     ));
@@ -1140,7 +1214,7 @@ pub fn derive(inputs: &Inputs) -> Derived {
 #[cfg(test)]
 mod tests {
     use super::InterfaceProfile;
-    use super::{derive, tile_art_box, tile_art_pixels, Inputs, TileArt};
+    use super::{derive, tile_art_box, tile_art_pixels, GridKind, Inputs, Tier, TileArt, TileSize};
 
     #[test]
     fn tile_art_box_follows_the_tile_bands() {
@@ -1457,7 +1531,6 @@ mod tests {
 
     #[test]
     fn hub_tile_sizes_are_one_page_shape_per_scene_class() {
-        use super::HubTileSize;
         for scene in hub_scenes() {
             for profile in [InterfaceProfile::Standard, InterfaceProfile::Handheld] {
                 let at = format!(
@@ -1475,7 +1548,7 @@ mod tests {
                 };
                 let shapes = scene.shapes;
                 let mut last_area = 0;
-                for (size, shape) in [HubTileSize::Small, HubTileSize::Medium, HubTileSize::Large]
+                for (size, shape) in [TileSize::Small, TileSize::Medium, TileSize::Large]
                     .into_iter()
                     .zip(shapes)
                 {
@@ -1512,7 +1585,6 @@ mod tests {
     /// rotated screen, or a tenth of a level one, empty on each side.
     #[test]
     fn the_hub_grid_fills_the_width_it_has() {
-        use super::HubTileSize;
         for scene in hub_scenes() {
             // Wider than 16:9, 1280x960 and the low tiers' two rows keep
             // their margins.
@@ -1522,9 +1594,9 @@ mod tests {
                 continue;
             }
             for (size, limit) in [
-                (HubTileSize::Small, 0.075),
-                (HubTileSize::Medium, 0.08),
-                (HubTileSize::Large, 0.105),
+                (TileSize::Small, 0.075),
+                (TileSize::Medium, 0.08),
+                (TileSize::Large, 0.105),
             ] {
                 let d = derive(&Inputs {
                     screen_width: scene.width,
@@ -1573,13 +1645,252 @@ mod tests {
         assert!(crt.hub_tile_height > hdmi.hub_tile_height);
     }
 
-    #[test]
-    fn an_unknown_hub_tile_size_reads_as_medium() {
-        use super::HubTileSize;
-        for size in [HubTileSize::Small, HubTileSize::Medium, HubTileSize::Large] {
-            assert_eq!(HubTileSize::from_token(size.token()), size);
+    /// Small, medium and large page shapes.
+    type SizedShapes = [(i32, i32); 3];
+
+    /// Every class of scene the browse grids have shapes for: its size, whether
+    /// it is a CRT, and the games and systems shapes.
+    const GRID_SCENES: [((f64, f64), bool, SizedShapes, SizedShapes); 24] = {
+        const WIDE: SizedShapes = [(7, 2), (5, 2), (4, 1)];
+        const NARROW: SizedShapes = [(6, 2), (4, 2), (3, 1)];
+        const T480: SizedShapes = [(5, 2), (4, 2), (3, 1)];
+        const T240: SizedShapes = [(5, 2), (3, 2), (3, 1)];
+        const T240_ROTATED: SizedShapes = [(3, 3), (2, 3), (2, 2)];
+        const SYSTEMS: SizedShapes = [(5, 4), (4, 3), (3, 2)];
+        const SYSTEMS_NARROW: SizedShapes = [(4, 4), (3, 3), (2, 2)];
+        const SYSTEMS_ROTATED: SizedShapes = [(3, 5), (2, 3), (1, 4)];
+        const SYSTEMS_ROTATED_NARROW: SizedShapes = [(3, 5), (2, 3), (1, 3)];
+        const SYSTEMS_ROTATED_LOW: SizedShapes = [(3, 4), (2, 3), (1, 3)];
+        [
+            ((1920.0, 1080.0), false, WIDE, SYSTEMS),
+            ((1280.0, 720.0), false, WIDE, SYSTEMS),
+            ((960.0, 540.0), false, WIDE, SYSTEMS),
+            ((1280.0, 800.0), false, WIDE, SYSTEMS),
+            ((1280.0, 960.0), false, [(6, 2), (5, 2), (3, 1)], SYSTEMS),
+            ((1024.0, 768.0), false, NARROW, SYSTEMS_NARROW),
+            ((640.0, 480.0), false, T480, SYSTEMS_NARROW),
+            ((720.0, 480.0), false, T480, SYSTEMS),
+            ((320.0, 240.0), false, T240, [(3, 3), (2, 2), (2, 2)]),
+            ((320.0, 216.0), true, T240, SYSTEMS_NARROW),
+            ((424.0, 216.0), true, T240, SYSTEMS_NARROW),
+            ((640.0, 432.0), true, T240, SYSTEMS_NARROW),
+            ((708.0, 432.0), true, T240, SYSTEMS_NARROW),
+            ((1152.0, 648.0), true, T240, SYSTEMS_NARROW),
+            (
+                (1080.0, 1920.0),
+                false,
+                [(4, 5), (2, 5), (3, 3)],
+                SYSTEMS_ROTATED,
+            ),
+            (
+                (540.0, 960.0),
+                false,
+                [(4, 5), (2, 5), (3, 3)],
+                SYSTEMS_ROTATED,
+            ),
+            (
+                (900.0, 1600.0),
+                false,
+                [(4, 5), (3, 4), (3, 3)],
+                SYSTEMS_ROTATED,
+            ),
+            (
+                (800.0, 1280.0),
+                false,
+                [(4, 4), (3, 3), (2, 2)],
+                SYSTEMS_ROTATED,
+            ),
+            (
+                (960.0, 1280.0),
+                false,
+                [(4, 5), (2, 5), (2, 2)],
+                SYSTEMS_ROTATED_NARROW,
+            ),
+            (
+                (768.0, 1024.0),
+                false,
+                [(4, 4), (3, 3), (2, 2)],
+                SYSTEMS_ROTATED_NARROW,
+            ),
+            (
+                (480.0, 640.0),
+                false,
+                [(4, 4), (2, 4), (2, 2)],
+                SYSTEMS_ROTATED_NARROW,
+            ),
+            ((240.0, 320.0), false, T240_ROTATED, SYSTEMS_ROTATED_LOW),
+            ((216.0, 320.0), true, T240_ROTATED, SYSTEMS_ROTATED_LOW),
+            ((432.0, 640.0), true, T240_ROTATED, SYSTEMS_ROTATED_LOW),
+        ]
+    };
+
+    fn grid_scene((width, height): (f64, f64), crt: bool, size: TileSize) -> Inputs {
+        Inputs {
+            screen_width: width,
+            screen_height: height,
+            crt_native_path: crt,
+            bitmap_type: crt,
+            swap_percentage_axes: width < height,
+            grid_tile_size: size,
+            ..Inputs::default()
         }
-        assert_eq!(HubTileSize::from_token("huge"), HubTileSize::Medium);
-        assert_eq!(HubTileSize::from_token(""), HubTileSize::Medium);
+    }
+
+    /// The art box of a grid tile, laid out as the browse screens do.
+    fn grid_art(inputs: &Inputs, kind: GridKind) -> (i32, i32) {
+        use crate::layouts::{profile, Body, ThemeId, View};
+        let d = derive(inputs);
+        let (view, columns, rows) = match kind {
+            GridKind::Games => (View::GamesGrid, d.games_grid_columns, d.games_grid_rows),
+            GridKind::Systems => (
+                View::SystemsGrid,
+                d.systems_grid_columns,
+                d.systems_grid_rows,
+            ),
+        };
+        let profile = profile(ThemeId::current(inputs), view, inputs);
+        let Body::Grid { grid, footer } = profile.body else {
+            unreachable!("a grid view resolves to a grid body");
+        };
+        let top = d.header_bottom
+            + profile.status.top_margin
+            + profile.status.strip_height
+            + d.menu_row_block;
+        let bottom = if d.tier == Tier::T240 {
+            d.help_bar_height + footer.active_label_height
+        } else {
+            footer.grid_bottom_margin
+        };
+        let fit = crate::paged_grid::fit(
+            columns,
+            rows,
+            inputs.screen_width as i32,
+            inputs.screen_height as i32 - top - bottom,
+            None,
+            false,
+            &crate::paged_grid::Insets {
+                left: grid.left_inset,
+                right: grid.right_inset,
+                top: grid.top_inset,
+                bottom: grid.bottom_inset,
+                column_gap: grid.column_gap,
+                row_gap: grid.row_gap,
+            },
+        );
+        tile_art_box(
+            inputs,
+            fit.cell_width,
+            fit.cell_height,
+            TileArt {
+                compact_padding: false,
+                caption: kind == GridKind::Games,
+            },
+        )
+    }
+
+    const TILE_SIZES: [TileSize; 3] = [TileSize::Small, TileSize::Medium, TileSize::Large];
+
+    #[test]
+    fn grid_tile_sizes_are_one_page_shape_per_scene_class() {
+        for (scene, crt, games, systems) in GRID_SCENES {
+            for (index, size) in TILE_SIZES.into_iter().enumerate() {
+                let d = derive(&grid_scene(scene, crt, size));
+                let at = format!("{scene:?} crt={crt} {size:?}");
+                assert_eq!(
+                    (d.games_grid_columns, d.games_grid_rows),
+                    games[index],
+                    "games {at}"
+                );
+                assert_eq!(
+                    (d.systems_grid_columns, d.systems_grid_rows),
+                    systems[index],
+                    "systems {at}"
+                );
+            }
+        }
+    }
+
+    /// What a size is for: a larger one never draws art smaller, and Large draws
+    /// at least one shape of it bigger.
+    #[test]
+    fn a_larger_grid_size_never_draws_smaller_art() {
+        // Portrait and landscape boxes, then a tall, a typical and a wide logo.
+        for (kind, aspects) in [
+            (GridKind::Games, &[0.71, 1.43][..]),
+            (GridKind::Systems, &[1.8, 3.55, 5.2]),
+        ] {
+            for (scene, crt, ..) in GRID_SCENES {
+                let drawn = TILE_SIZES.map(|size| {
+                    let (w, h) = grid_art(&grid_scene(scene, crt, size), kind);
+                    assert!(w > 0 && h > 0, "{kind:?} {scene:?} {size:?} has no art");
+                    aspects
+                        .iter()
+                        .map(|aspect| f64::from(w).min(f64::from(h) * aspect))
+                        .collect::<Vec<_>>()
+                });
+                for (pair, step) in drawn.windows(2).zip(["medium", "large"]) {
+                    let at = format!("{kind:?} {scene:?} crt={crt} {step}: {pair:?}");
+                    // Rounding moves a box by under two pixels, and a 16:10
+                    // screen on its side gives up 3% of a tall logo for a
+                    // fourth row of wide ones at double the size.
+                    assert!(
+                        pair[0]
+                            .iter()
+                            .zip(&pair[1])
+                            .all(|(a, b)| *b >= a * 0.96 - 2.0),
+                        "{at}"
+                    );
+                    // The small size can cost a box nothing, where the rows
+                    // bound it. The large one has to earn its shorter page.
+                    let no_larger = kind == GridKind::Systems && scene == (320.0, 240.0);
+                    assert!(
+                        step == "medium"
+                            || no_larger
+                            || pair[0].iter().zip(&pair[1]).any(|(a, b)| *b > a + 2.0),
+                        "{at}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_tall_window_takes_the_rotated_grid_shapes() {
+        for (size, games, systems) in [
+            (TileSize::Small, (4, 4), (3, 5)),
+            (TileSize::Large, (2, 2), (1, 4)),
+        ] {
+            let d = derive(&Inputs {
+                swap_percentage_axes: false,
+                ..grid_scene((540.0, 960.0), false, size)
+            });
+            assert_eq!((d.games_grid_columns, d.games_grid_rows), games);
+            assert_eq!((d.systems_grid_columns, d.systems_grid_rows), systems);
+        }
+    }
+
+    #[test]
+    fn the_grid_size_leaves_the_detail_art_and_the_hub_alone() {
+        for (scene, crt, ..) in GRID_SCENES {
+            let of = |size| {
+                let inputs = grid_scene(scene, crt, size);
+                let d = derive(&inputs);
+                (
+                    super::detail_cover_source_size(&inputs, scene.0, scene.1),
+                    (d.hub_grid_columns, d.hub_grid_rows, d.hub_tile_size),
+                )
+            };
+            assert_eq!(of(TileSize::Small), of(TileSize::Medium), "{scene:?}");
+            assert_eq!(of(TileSize::Large), of(TileSize::Medium), "{scene:?}");
+        }
+    }
+
+    #[test]
+    fn an_unknown_tile_size_reads_as_medium() {
+        for size in [TileSize::Small, TileSize::Medium, TileSize::Large] {
+            assert_eq!(TileSize::from_token(size.token()), size);
+        }
+        assert_eq!(TileSize::from_token("huge"), TileSize::Medium);
+        assert_eq!(TileSize::from_token(""), TileSize::Medium);
     }
 }

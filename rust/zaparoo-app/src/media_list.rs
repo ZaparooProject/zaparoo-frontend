@@ -1939,7 +1939,8 @@ mod tests {
                     screen_height: 720.0,
                     menu_row: true,
                     help_bar: true,
-                    hub_tile_size: crate::sizing::HubTileSize::Medium,
+                    hub_tile_size: crate::sizing::TileSize::Medium,
+                    grid_tile_size: crate::sizing::TileSize::Medium,
                     ..crate::sizing::Inputs::default()
                 },
                 frame(),
@@ -2180,7 +2181,8 @@ mod tests {
             help_bar_two_rows: false,
             menu_row: true,
             help_bar: true,
-            hub_tile_size: crate::sizing::HubTileSize::Medium,
+            hub_tile_size: crate::sizing::TileSize::Medium,
+            grid_tile_size: crate::sizing::TileSize::Medium,
         };
         let profile =
             crate::layouts::profile(crate::layouts::ThemeId::Default, View::GamesList, &inputs);
@@ -2213,7 +2215,8 @@ mod tests {
             help_bar_two_rows: false,
             menu_row: true,
             help_bar: true,
-            hub_tile_size: crate::sizing::HubTileSize::Medium,
+            hub_tile_size: crate::sizing::TileSize::Medium,
+            grid_tile_size: crate::sizing::TileSize::Medium,
         };
         let profile =
             crate::layouts::profile(crate::layouts::ThemeId::Default, View::SystemsList, &inputs);
