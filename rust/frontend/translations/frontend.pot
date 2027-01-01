@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: frontend VERSION\n"
-"POT-Creation-Date: 2027-01-01 09:59+0000\n"
+"POT-Creation-Date: 2027-01-01 10:35+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -120,11 +120,11 @@ msgstr ""
 msgid "Saving…"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:191
-#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:607
-#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:607 rust/frontend/ui/chrome.slint:978
-#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:607 rust/frontend/ui/chrome.slint:978 rust/frontend/ui/settings.slint:120
-#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:191 rust/frontend/ui/chrome.slint:607 rust/frontend/ui/chrome.slint:978 rust/frontend/ui/settings.slint:120 rust/frontend/ui/settings.slint:1077
+#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:192
+#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:192 rust/frontend/ui/chrome.slint:608
+#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:192 rust/frontend/ui/chrome.slint:608 rust/frontend/ui/chrome.slint:979
+#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:192 rust/frontend/ui/chrome.slint:608 rust/frontend/ui/chrome.slint:979 rust/frontend/ui/settings.slint:120
+#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:192 rust/frontend/ui/chrome.slint:608 rust/frontend/ui/chrome.slint:979 rust/frontend/ui/settings.slint:120 rust/frontend/ui/settings.slint:1077
 msgid "{}%"
 msgstr ""
 
@@ -551,11 +551,11 @@ msgid "Extracting"
 msgstr ""
 
 #: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404
-#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:176
-#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1526
-#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1526 rust/frontend/ui/labels.slint:70
-#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1526 rust/frontend/ui/labels.slint:70 rust/frontend/ui/labels.slint:379
-#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:176 rust/frontend/ui/chrome.slint:1526 rust/frontend/ui/labels.slint:70 rust/frontend/ui/labels.slint:379 rust/frontend/ui/labels.slint:385
+#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:177
+#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1527
+#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1527 rust/frontend/ui/labels.slint:70
+#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1527 rust/frontend/ui/labels.slint:70 rust/frontend/ui/labels.slint:379
+#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1527 rust/frontend/ui/labels.slint:70 rust/frontend/ui/labels.slint:379 rust/frontend/ui/labels.slint:385
 msgid "Loading…"
 msgstr ""
 
@@ -1208,163 +1208,163 @@ msgid "Game"
 msgstr ""
 
 #: rust/frontend/ui/browse_list.slint:656
-#: rust/frontend/ui/browse_list.slint:656 rust/frontend/ui/chrome.slint:980
-#: rust/frontend/ui/browse_list.slint:656 rust/frontend/ui/chrome.slint:980 rust/frontend/ui/game_info.slint:361
-#: rust/frontend/ui/browse_list.slint:656 rust/frontend/ui/chrome.slint:980 rust/frontend/ui/game_info.slint:361
+#: rust/frontend/ui/browse_list.slint:656 rust/frontend/ui/chrome.slint:981
+#: rust/frontend/ui/browse_list.slint:656 rust/frontend/ui/chrome.slint:981 rust/frontend/ui/game_info.slint:361
+#: rust/frontend/ui/browse_list.slint:656 rust/frontend/ui/chrome.slint:981 rust/frontend/ui/game_info.slint:361
 msgid "{}/{}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:144
+#: rust/frontend/ui/chrome.slint:145
 msgid "Disconnected"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:145
+#: rust/frontend/ui/chrome.slint:146
 msgid "Reconnecting…"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:146 rust/frontend/ui/settings.slint:846
+#: rust/frontend/ui/chrome.slint:147 rust/frontend/ui/settings.slint:846
 msgid "Connecting…"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:148
+#: rust/frontend/ui/chrome.slint:149
 msgid "Core error"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:148
+#: rust/frontend/ui/chrome.slint:149
 msgid "Core error: {}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:150
+#: rust/frontend/ui/chrome.slint:151
 msgid "Finding games paused: game running"
 msgstr ""
 
 #. run; a bare "Finding games: " reads as broken.
-#: rust/frontend/ui/chrome.slint:154
+#: rust/frontend/ui/chrome.slint:155
 msgid "Finding games…"
 msgstr ""
 
 #. run; a bare "Finding games: " reads as broken.
-#: rust/frontend/ui/chrome.slint:154
+#: rust/frontend/ui/chrome.slint:155
 msgid "Finding games: {}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:157 rust/frontend/ui/settings.slint:99
+#: rust/frontend/ui/chrome.slint:158 rust/frontend/ui/settings.slint:99
 msgid "Finishing up…"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:157
+#: rust/frontend/ui/chrome.slint:158
 msgid "Finishing up: {}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:159
+#: rust/frontend/ui/chrome.slint:160
 msgid "Importing paused: game running"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:161
+#: rust/frontend/ui/chrome.slint:162
 msgid "Importing…"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:161
+#: rust/frontend/ui/chrome.slint:162
 msgid "Importing: {}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:163
+#: rust/frontend/ui/chrome.slint:164
 msgid "Found {} files"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:164
+#: rust/frontend/ui/chrome.slint:165
 msgid "Games updated"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:165
+#: rust/frontend/ui/chrome.slint:166
 msgid "Import failed: {}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:166
+#: rust/frontend/ui/chrome.slint:167
 msgid "Imported {} of {}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:167
+#: rust/frontend/ui/chrome.slint:168
 msgid "{} of playtime left"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:168
+#: rust/frontend/ui/chrome.slint:169
 msgid "Session limit reached"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:169
+#: rust/frontend/ui/chrome.slint:170
 msgid "Daily limit reached"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:171
+#: rust/frontend/ui/chrome.slint:172
 msgid "{} extra time added"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:173
+#: rust/frontend/ui/chrome.slint:174
 msgid "No session limit until midnight"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:178
+#: rust/frontend/ui/chrome.slint:179
 msgid "Token read"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:179
+#: rust/frontend/ui/chrome.slint:180
 msgid "Nothing started: game not found"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:180
+#: rust/frontend/ui/chrome.slint:181
 msgid "Nothing started: can't read this token"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:181
+#: rust/frontend/ui/chrome.slint:182
 msgid "Nothing started: not allowed"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:182
+#: rust/frontend/ui/chrome.slint:183
 msgid "Nothing started: choose a profile first"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:183
+#: rust/frontend/ui/chrome.slint:184
 msgid "Nothing started: playtime limit reached"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:184
+#: rust/frontend/ui/chrome.slint:185
 msgid "Nothing started: busy, try again"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:185
+#: rust/frontend/ui/chrome.slint:186
 msgid "Token is blank"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:186
+#: rust/frontend/ui/chrome.slint:187
 msgid "Nothing started"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:187
+#: rust/frontend/ui/chrome.slint:188
 msgid "Could not switch save files"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:983
+#: rust/frontend/ui/chrome.slint:984
 msgid "{}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1076
+#: rust/frontend/ui/chrome.slint:1077
 msgid "Page {} / {}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1077
+#: rust/frontend/ui/chrome.slint:1078
 msgid "Page {}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1523 rust/frontend/ui/music.slint:589
+#: rust/frontend/ui/chrome.slint:1524 rust/frontend/ui/music.slint:589
 msgid "Nothing here"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1525
+#: rust/frontend/ui/chrome.slint:1526
 msgid "Try again."
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1537
+#: rust/frontend/ui/chrome.slint:1538
 msgid "Failed to load"
 msgstr ""
 

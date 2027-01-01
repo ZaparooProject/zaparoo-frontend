@@ -1025,11 +1025,16 @@ pub fn derive(inputs: &Inputs) -> Derived {
     let header_height = 2 * header_row_height + header_stack_gap;
     let header_bottom = header_top_margin + header_height;
 
-    // The help bar's controller glyphs. The button art is pixel art on a
-    // 16 px grid, and the 240p tier draws it at that size: squeezed to the
-    // 4% the larger tiers give it, it is 9 px of grey blur. Above 240p the
-    // view sizes them from the height (`GlyphSource.side(pct-h(4))`).
-    let help_glyph_size = if is_240 { 11 } else { inputs.pct_h(4.0) };
+    // The help bar's controller glyphs: 11 px pixel art at 240p, where 4% of
+    // the height would squeeze the vectors to 9 px of blur, and 4% above it.
+    let help_glyph_size = if is_240 {
+        11
+    } else if inputs.interlaced_crt() {
+        // Under 16 px a glyph falls back to the 11 px art, half as tall here.
+        inputs.pct_h(4.0).max(16)
+    } else {
+        inputs.pct_h(4.0)
+    };
 
     let help_bar_height = help_bar_height(inputs, help_glyph_size);
 

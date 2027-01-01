@@ -40,9 +40,10 @@ export global GlyphSource {
         return Motion.zoom-by-size ? Math.round(length / 1px) * 1px : length;
     }
     // The help bar's controller glyphs: the 11 px of their pixel art on the
-    // 240p tier, whose bar Rust sizes around them; 4% of the height above it.
+    // 240p tier, whose bar Rust sizes around them; 4% of the height above it,
+    // and never under 16 px at 480i.
     public pure function help-side() -> length {
-        return Sizing.tier-240 ? Sizing.help-glyph-size : self.side(Sizing.pct-h(4));
+        return Sizing.tier-240 ? Sizing.help-glyph-size : self.side(Sizing.help-glyph-size);
     }
     // A scroll cue's side: 3% of the height, and on the bitmap-face scenes
     // never under the 7 px its pixel art needs to tell a filled arrow from
@@ -1315,7 +1316,7 @@ export component HelpBar inherits Rectangle {
 
     height: Sizing.help-bar-height;
 
-    property <length> entry-height: Math.max(Sizing.tier-240 ? Sizing.help-glyph-size : Sizing.pct-h(4), Sizing.font-body);
+    property <length> entry-height: Math.max(Sizing.help-glyph-size, Sizing.font-body);
     property <length> row-spacing: Sizing.pct-h(1);
     property <length> entry-gap: Sizing.pct-w(2);
     property <int> split-index: Math.ceil(root.entries.length / 2);
