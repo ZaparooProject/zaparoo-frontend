@@ -3,7 +3,7 @@
 
 use crate::collections::{Deck, DeckItem, DeckItemKind, DeckItemMedia, DecksResult};
 use crate::media_types::{
-    BrowseEntry, LauncherInfo, LaunchersResult, MediaBrowseResult, MediaHistoryEntry,
+    BrowseEntry, LauncherInfo, LauncherRuns, LaunchersResult, MediaBrowseResult, MediaHistoryEntry,
     MediaHistoryResult, MediaHistoryTopEntry, MediaHistoryTopResult, MediaItem,
     MediaRecommendedResult, MediaSearchResult, Pagination, RecommendedSection, SuggestedMedia,
     SuggestedReason, System, SystemInfo, SystemsResult, TagInfo,
@@ -240,14 +240,19 @@ fields!(SuggestedMedia {
 });
 fields!(RecommendedSection { kind, items });
 fields!(MediaRecommendedResult { sections });
+fields!(LauncherRuns { name, file });
 fields!(LauncherInfo {
     id,
+    name,
     system_id,
     system_name,
     groups,
     available,
     availability_reason,
     detected,
+    availability_code,
+    preferred,
+    runs,
     download_url
 });
 fields!(LaunchersResult { launchers });

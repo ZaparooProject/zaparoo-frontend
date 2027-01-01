@@ -727,7 +727,11 @@ Where this applies today:
 | Cloud backup snapshot | made by a newer Zaparoo | the row's detail column |
 
 A launcher picker row that is not ready is not disabled: it stays
-pickable on purpose and only folds its reason into its label.
+pickable on purpose and shows its reason in the detail column. The rows are
+the names Core gives the launchers, with the core or emulator each one runs
+in that column; Default shows the launcher it means now. A core's filename
+only adds to the name, so a row too narrow for both drops it
+(`ListRow.value-yields`) instead of shortening the name.
 
 The same honesty goes for a request Core refuses: name the cause when
 Core's answer gives one, and fall back to the network wording only for

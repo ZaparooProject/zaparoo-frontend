@@ -121,20 +121,20 @@ pub fn online_status_response() -> Value {
 pub fn launchers_response() -> Value {
     json!({
         "launchers": [
-            { "id": "nestopia",          "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["libretro"], "available": true },
-            { "id": "fceumm",           "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["libretro"], "available": true },
-            { "id": "snes9x",           "systemId": "SNES",       "systemName": "Super Nintendo",                "groups": ["libretro"], "available": true },
-            { "id": "bsnes",            "systemId": "SNES",       "systemName": "Super Nintendo",                "groups": ["libretro"], "available": true },
+            { "id": "nestopia", "name": "RetroArch (Nestopia)", "runs": {"name": "nestopia", "file": "nestopia_libretro.so"}, "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["libretro"], "available": true },
+            { "id": "fceumm", "name": "RetroArch (FCEUmm)", "runs": {"name": "fceumm", "file": "fceumm_libretro.so"}, "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["libretro"], "available": true },
+            { "id": "snes9x", "name": "RetroArch (SNES9x)", "runs": {"name": "snes9x", "file": "snes9x_libretro.so"}, "systemId": "SNES",       "systemName": "Super Nintendo",                "groups": ["libretro"], "available": true },
+            { "id": "bsnes", "name": "RetroArch (bsnes)", "runs": {"name": "bsnes", "file": "bsnes_libretro.so"}, "systemId": "SNES",       "systemName": "Super Nintendo",                "groups": ["libretro"], "available": true },
             { "id": "genesis-plus-gx",  "systemId": "Genesis",    "systemName": "Sega Genesis",                  "groups": ["libretro"], "available": true },
             { "id": "mupen64plus-next", "systemId": "Nintendo64", "systemName": "Nintendo 64",                   "groups": ["libretro"], "available": true },
             { "id": "gambatte",         "systemId": "Gameboy",    "systemName": "Game Boy",                      "groups": ["libretro"], "available": true },
-            { "id": "mgba",             "systemId": "GBA",        "systemName": "Game Boy Advance",              "groups": ["libretro"], "available": true },
+            { "id": "mgba", "name": "RetroArch (mGBA)", "runs": {"name": "mgba", "file": "mgba_libretro.so"}, "systemId": "GBA",        "systemName": "Game Boy Advance",              "groups": ["libretro"], "available": true },
             { "id": "mame",             "systemId": "MAME",       "systemName": "MAME",                          "groups": ["arcade"], "available": true },
             { "id": "fbneo",            "systemId": "NeoGeo",     "systemName": "Neo Geo",                       "groups": ["arcade"], "available": true },
-            { "id": "RANES",            "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["RetroAchievements"], "available": true },
-            { "id": "RASNES",           "systemId": "SNES",       "systemName": "Super Nintendo",                "groups": ["RetroAchievements"], "available": true },
-            { "id": "RAMegaDrive",      "systemId": "Genesis",    "systemName": "Sega Genesis",                  "groups": ["RetroAchievements"], "available": true },
-            { "id": "NESdb9",           "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["DB9"], "available": false, "detected": false, "availabilityReason": "core not installed: _Console/NES_db9" },
+            { "id": "RANES", "name": "RetroAchievements", "runs": {"name": "RANES", "file": "NES.rbf"}, "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["RetroAchievements"], "available": true },
+            { "id": "RASNES", "name": "RetroAchievements", "runs": {"name": "RASNES", "file": "SNES.rbf"}, "systemId": "SNES",       "systemName": "Super Nintendo",                "groups": ["RetroAchievements"], "available": true },
+            { "id": "RAMegaDrive", "name": "RetroAchievements", "runs": {"name": "RAMegaDrive", "file": "MegaDrive.rbf"}, "systemId": "Genesis",    "systemName": "Sega Genesis",                  "groups": ["RetroAchievements"], "available": true },
+            { "id": "NESdb9", "name": "DB9", "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["DB9"], "available": false, "availabilityCode": "launcher_component_missing", "availabilityReason": "the MiSTer core NES_DB9 is not installed" },
             { "id": "Dolphin",          "systemId": "GameCube",   "systemName": "Nintendo GameCube",             "groups": ["Dolphin"], "available": false, "detected": false, "availabilityReason": "app not installed", "downloadUrl": "https://dolphin-emu.org/download/" }
         ]
     })
@@ -1244,6 +1244,18 @@ pub fn media_meta_response(params: &Value) -> Value {
         }
         if disc_set_folder(&path).is_some_and(|folder| folder != path) {
             media["multiDisc"] = json!(true);
+        }
+        let launcher = launcher_override.clone().unwrap_or_else(|| system.clone());
+        if reference.get("includeLauncher") == Some(&Value::Bool(true)) {
+            let describe = |id: &str| {
+                json!({
+                    "id": id,
+                    "name": id,
+                    "runs": {"name": id, "file": format!("{id}_20260101.rbf")},
+                })
+            };
+            media["launcher"] = describe(&launcher);
+            media["defaultLauncher"] = describe(&system);
         }
         if let Some(launcher_override) = launcher_override {
             media["launcherOverride"] = json!(launcher_override);
