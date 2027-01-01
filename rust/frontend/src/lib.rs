@@ -852,12 +852,12 @@ fn run_application(
     let previous_display = {
         display_revert::detect_host();
         let crt = std::env::args().any(|a| a == "--crt");
-        let writable = config.fault.is_none();
-        match display_revert::startup(crt, &mut persisted.settings, |settings| {
-            // A config file with a fault in it is left alone, and nothing in
-            // it is in use.
-            !writable || settings::mirror_to_config(settings)
-        }) {
+        match display_revert::startup(
+            config.fault.is_none(),
+            crt,
+            &mut persisted.settings,
+            settings::mirror_to_config,
+        ) {
             display_revert::Startup::Continue => None,
             display_revert::Startup::Ask(previous) => Some(previous),
             // Main sets the output up again and starts a fresh process.

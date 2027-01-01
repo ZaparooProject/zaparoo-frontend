@@ -1946,7 +1946,8 @@ pub fn mirror_to_config(settings: &persist::SettingsState) -> bool {
 /// Persist the state file and mirror the durable half into
 /// `frontend.toml`.
 pub fn save(ctx: &Ctx, app: &App) {
-    if !try_save(ctx) {
+    // A config file with a fault in it has had its own warning.
+    if !try_save(ctx) && crate::router::config_writable(ctx) {
         crate::router::report_action_error(ctx, app, "setting", "");
     }
 }
@@ -1960,7 +1961,7 @@ pub fn try_save(ctx: &Ctx) -> bool {
     };
     persist::save(&snapshot);
     if !crate::router::config_writable(ctx) {
-        return true;
+        return false;
     }
     let mirror = mirror_of(&snapshot.settings);
     if let Err(e) = zaparoo_core::config::save_settings_mirror(&ctx.config_path, mirror) {

@@ -88,7 +88,8 @@ fn asking_after_a_change(rig: &Rig) {
     );
     assert_eq!(confirm(rig), crate::EXIT_MAIN_RELOAD);
     let mut settings = restarted(&rig.ctx.config_path);
-    let Startup::Ask(previous) = display_revert::startup(true, &mut settings, |_| true) else {
+    let Startup::Ask(previous) = display_revert::startup(true, true, &mut settings, |_| true)
+    else {
         panic!("the change must be asked about");
     };
     display_revert::ask(&rig.ctx, &rig.app, previous);
@@ -201,7 +202,7 @@ fn a_change_the_config_did_not_take_is_not_left_half_made() {
     );
     let exit = confirm(&rig);
     let mut settings = restarted(&config);
-    let outcome = display_revert::startup(true, &mut settings, |_| true);
+    let outcome = display_revert::startup(true, true, &mut settings, |_| true);
     let main = std::fs::read(rig.dir.path().join(CRT_STATE)).expect("CRT state");
     let drawn = zaparoo_core::config::crt_mode_id(&settings.crt_video_standard);
     assert!(
@@ -225,7 +226,7 @@ fn a_power_cut_halfway_through_a_change_is_recovered() {
     .expect("record");
     std::fs::write(rig.dir.path().join(CRT_STATE), [1, 2, 0]).expect("CRT state");
     let mut settings = restarted(config);
-    let outcome = display_revert::startup(true, &mut settings, |_| true);
+    let outcome = display_revert::startup(true, true, &mut settings, |_| true);
     let main = std::fs::read(rig.dir.path().join(CRT_STATE)).expect("CRT state");
     assert_eq!(
         main[1],
@@ -246,7 +247,7 @@ fn a_second_power_cut_during_the_restore_is_recovered() {
     };
     let recorded = Cell::new(false);
     // The power goes as the config file is about to be written.
-    let _ = display_revert::startup(true, &mut settings, |_| {
+    let _ = display_revert::startup(true, true, &mut settings, |_| {
         recorded.set(record.exists());
         true
     });
@@ -355,14 +356,14 @@ fn unanswered_after_a_power_cycle() -> (Rig, zaparoo_core::persist::SettingsStat
 fn a_restore_the_config_did_not_take_is_tried_again() {
     let (rig, mut settings) = unanswered_after_a_power_cycle();
     let crt = rig.dir.path().join(CRT_STATE);
-    let outcome = display_revert::startup(true, &mut settings, |_| false);
+    let outcome = display_revert::startup(true, true, &mut settings, |_| false);
     assert!(matches!(outcome, Startup::Continue), "{outcome:?}");
     assert!(rig.dir.path().join(RECORD).exists());
     // This run still matches what Main drew.
     assert_eq!(settings.crt_video_standard, "pal");
     assert_eq!(std::fs::read(&crt).expect("CRT state"), [1, 2, 0]);
 
-    let outcome = display_revert::startup(true, &mut settings, |_| true);
+    let outcome = display_revert::startup(true, true, &mut settings, |_| true);
     assert!(matches!(outcome, Startup::Reload), "{outcome:?}");
     assert!(!rig.dir.path().join(RECORD).exists());
     assert_eq!(settings.crt_video_standard, "ntsc");
@@ -381,7 +382,7 @@ fn a_restore_main_did_not_take_is_tried_again() {
         config.replace(settings.crt_video_standard.clone());
         true
     };
-    let outcome = display_revert::startup(true, &mut settings, save);
+    let outcome = display_revert::startup(true, true, &mut settings, save);
     assert!(matches!(outcome, Startup::Continue), "{outcome:?}");
     assert!(rig.dir.path().join(RECORD).exists());
     assert_eq!(settings.crt_video_standard, "pal");
@@ -392,7 +393,7 @@ fn a_restore_main_did_not_take_is_tried_again() {
     );
 
     std::fs::remove_dir(&hd).expect("unblock");
-    let outcome = display_revert::startup(true, &mut settings, save);
+    let outcome = display_revert::startup(true, true, &mut settings, save);
     assert!(matches!(outcome, Startup::Reload), "{outcome:?}");
     assert_eq!(*config.borrow(), "ntsc");
 }
@@ -418,4 +419,56 @@ fn a_keep_that_did_not_take_asks_again() {
     assert!(!display_revert::asking());
     wait(20_000);
     assert_eq!(exit(), crate::EXIT_NONE, "the kept picture was reverted");
+}
+
+/// The record cannot be deleted after its settings went back: reload onto
+/// them once, not on every start.
+#[test]
+fn a_restore_with_a_record_that_stays_reloads_once() {
+    let (rig, mut settings) = unanswered_after_a_power_cycle();
+    let folder = rig.dir.path();
+    let before = std::fs::read_to_string(folder.join(RECORD)).expect("record");
+    let outcome = display_revert::startup(true, true, &mut settings, |_| true);
+    assert!(matches!(outcome, Startup::Reload), "{outcome:?}");
+    std::fs::write(folder.join(RECORD), before).expect("the record is still there");
+    let outcome = display_revert::startup(true, true, &mut settings, |_| true);
+    assert!(matches!(outcome, Startup::Continue), "{outcome:?}");
+}
+
+/// The config file has a fault in it, so the frontend runs on defaults.
+#[test]
+fn a_config_that_did_not_load_leaves_the_record_alone() {
+    let (rig, mut pal) = unanswered_after_a_power_cycle();
+    let record = rig.dir.path().join(RECORD);
+    // Defaults that match the record, and ones that do not.
+    let mut ntsc = zaparoo_core::persist::SettingsState::default();
+    for settings in [&mut ntsc, &mut pal] {
+        let outcome = display_revert::startup(false, true, settings, |_| true);
+        assert!(matches!(outcome, Startup::Continue), "{outcome:?}");
+        assert!(record.exists());
+        assert_eq!(
+            std::fs::read(rig.dir.path().join(CRT_STATE)).expect("CRT state"),
+            [1, 2, 0]
+        );
+    }
+}
+
+/// A display change while the config file has a fault in it: nothing would
+/// remember the frontend's half.
+#[test]
+fn a_change_a_faulty_config_cannot_take_is_refused() {
+    let rig = rig();
+    lock(&rig.ctx.shared).config_fault = Some("frontend.toml".into());
+    crate::router::stage_restart(
+        &rig.ctx,
+        &rig.app,
+        PendingRestart::CrtStandard("pal".into()),
+    );
+    assert_eq!(confirm(&rig), crate::EXIT_NONE);
+    assert!(rig.app.global::<Overlays>().get_dialog_open());
+    assert_eq!(
+        std::fs::read(rig.dir.path().join(CRT_STATE)).expect("CRT state"),
+        [1, 0, 0]
+    );
+    assert!(!rig.dir.path().join(RECORD).exists());
 }

@@ -271,8 +271,11 @@ pub enum Startup {
 }
 
 /// Settle a display record before anything draws. `save` puts restored
-/// settings in the config file and says whether it took them.
+/// settings in the config file and says whether it took them. A config that
+/// did not load (`config_loaded`) says nothing about the settings in use and
+/// cannot take the old ones back, so the record waits for one that does.
 pub fn startup(
+    config_loaded: bool,
     crt_enabled: bool,
     settings: &mut SettingsState,
     save: impl Fn(&SettingsState) -> bool,
@@ -280,6 +283,9 @@ pub fn startup(
     let Some(dir) = host().config_dir else {
         return Startup::Continue;
     };
+    if !config_loaded {
+        return Startup::Continue;
+    }
     let Some(record) = read_record(&dir) else {
         return Startup::Continue;
     };
@@ -305,12 +311,10 @@ pub fn startup(
                 return Startup::Continue;
             }
             // Last, so a power cut above starts the restore over. A record
-            // that will not go must not reload on every start.
-            if forget() {
-                Startup::Reload
-            } else {
-                Startup::Continue
-            }
+            // that will not go is no loop: the next start finds its settings
+            // in use and discards it.
+            forget();
+            Startup::Reload
         }
     }
 }
@@ -512,7 +516,7 @@ mod tests {
         settings.crt_video_standard = "pal".into();
         settings.resolution = "1280x720".into();
         let saved = Cell::new(false);
-        let outcome = startup(true, &mut settings, |_| {
+        let outcome = startup(true, true, &mut settings, |_| {
             saved.set(true);
             true
         });
@@ -527,7 +531,9 @@ mod tests {
         assert_eq!(std::fs::read(dir.path().join(HD_STATE)).unwrap(), [0]);
         assert!(!dir.path().join(RECORD).exists());
         assert!(matches!(
-            startup(false, &mut settings, |_| panic!("nothing left to restore")),
+            startup(true, false, &mut settings, |_| panic!(
+                "nothing left to restore"
+            )),
             Startup::Continue
         ));
     }
@@ -538,12 +544,12 @@ mod tests {
         let mut settings = SettingsState::default();
         let before = settings_in_use(false, &settings);
         write_record(dir.path(), &boot_id().unwrap(), before.clone());
-        let outcome = startup(true, &mut settings, |_| panic!("nothing to save"));
+        let outcome = startup(true, true, &mut settings, |_| panic!("nothing to save"));
         assert!(matches!(outcome, Startup::Ask(previous) if previous == before));
         assert!(dir.path().join(RECORD).exists());
         // Switched back by hand: there is nothing to ask.
         assert!(matches!(
-            startup(false, &mut settings, |_| panic!("nothing to save")),
+            startup(true, false, &mut settings, |_| panic!("nothing to save")),
             Startup::Continue
         ));
         assert!(!dir.path().join(RECORD).exists());
@@ -565,7 +571,7 @@ mod tests {
             settings_in_use(false, &settings),
         );
         settings.resolution = "1280x720".into();
-        let outcome = startup(false, &mut settings, |_| panic!("nothing to save"));
+        let outcome = startup(true, false, &mut settings, |_| panic!("nothing to save"));
         assert!(matches!(outcome, Startup::Ask(_)), "{outcome:?}");
     }
 
