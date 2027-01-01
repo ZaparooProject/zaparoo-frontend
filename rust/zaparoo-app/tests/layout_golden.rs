@@ -80,6 +80,7 @@ fn parse(line: &str) -> Case {
             screen_width: num("screen_width"),
             screen_height: num("screen_height"),
             crt_native_path: flag("crt"),
+            crt_margin_v: 0,
             bitmap_type: false,
             swap_percentage_axes: flag("swap"),
             interface_profile: InterfaceProfile::Standard,

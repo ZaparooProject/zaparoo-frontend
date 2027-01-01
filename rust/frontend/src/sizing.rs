@@ -30,6 +30,8 @@ pub struct Scene {
     pub height: f64,
     /// CRT native path: action-safe canvas, 3x3 / 3x2 grids.
     pub crt: bool,
+    /// The user's vertical CRT margin, already taken off `height`.
+    pub crt_margin_v: i32,
     /// The 6x8 bitmap face is in use, so type quantizes to 8 or 16 px.
     pub bitmap_fonts: bool,
     /// Rotated (TATE) layout: percentage helpers read the other axis.
@@ -55,6 +57,7 @@ impl Scene {
             width,
             height,
             crt,
+            crt_margin_v: if crt { sizing.get_crt_margin_v() } else { 0 },
             bitmap_fonts: sizing.get_bitmap_fonts(),
             swap_axes: sizing.get_swap_axes(),
             handheld: sizing.get_handheld(),
@@ -70,6 +73,7 @@ impl Scene {
             screen_width: self.width,
             screen_height: self.height,
             crt_native_path: self.crt,
+            crt_margin_v: self.crt_margin_v,
             bitmap_type: self.bitmap_fonts,
             swap_percentage_axes: self.swap_axes,
             interface_profile: if self.handheld {

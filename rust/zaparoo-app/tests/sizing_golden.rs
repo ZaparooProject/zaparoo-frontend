@@ -71,6 +71,7 @@ fn inputs_of(row: &BTreeMap<&str, &str>) -> Inputs {
         screen_width: f64::from(int(row, "screen_width")),
         screen_height: f64::from(int(row, "screen_height")),
         crt_native_path: flag(row, "crt"),
+        crt_margin_v: 0,
         bitmap_type: flag(row, "bitmap"),
         swap_percentage_axes: flag(row, "swap"),
         // The fixtures name the profile outright; no golden row stands in
@@ -483,6 +484,8 @@ fn hub_shapes_follow_the_screen_where_the_fixture_did_not() {
         let want = match (rotated, aspect) {
             (false, _) if matches!(d.tier, Tier::T240 | Tier::T480) => (5, 3),
             (true, _) if d.tier == Tier::T240 => (3, 5),
+            // 480i is always 720x480, whatever its margins leave.
+            (true, _) if inputs.interlaced_crt() => (4, 5),
             (false, a) if a > 1.7 => (8, 3),
             (false, _) => (7, 3),
             (true, a) if a > 1.7 => (4, 6),
@@ -511,4 +514,41 @@ fn hub_shapes_follow_the_screen_where_the_fixture_did_not() {
         checked += 1;
     }
     assert_eq!(checked, 192, "fixture case count changed");
+}
+
+/// A vertical margin moves the scene's edges, never its tier: 480i keeps its
+/// type and its Hub page at every margin on offer.
+#[test]
+fn a_crt_margin_never_changes_the_tier() {
+    for (width, lines) in [(352, 240), (468, 288), (720, 480)] {
+        let unit = if lines == 480 { 2 } else { 1 };
+        for rotated in [false, true] {
+            let scene = |margin: i32| {
+                let high = f64::from(lines * 9 / 10 - 2 * unit * margin);
+                let wide = f64::from(width - 12);
+                Inputs {
+                    screen_width: if rotated { high } else { wide },
+                    screen_height: if rotated { wide } else { high },
+                    swap_percentage_axes: rotated,
+                    crt_native_path: true,
+                    crt_margin_v: margin,
+                    bitmap_type: true,
+                    ..Inputs::default()
+                }
+            };
+            let tuned = derive(&scene(0));
+            for margin in -12..=12 {
+                let inputs = scene(margin);
+                let d = derive(&inputs);
+                let at = format!("{lines} lines, rotated {rotated}, margin {margin}");
+                assert_eq!(d.tier, tuned.tier, "{at}");
+                assert_eq!(inputs.interlaced_crt(), lines == 480, "{at}");
+                assert_eq!(
+                    (d.hub_grid_columns, d.hub_grid_rows),
+                    (tuned.hub_grid_columns, tuned.hub_grid_rows),
+                    "{at}"
+                );
+            }
+        }
+    }
 }

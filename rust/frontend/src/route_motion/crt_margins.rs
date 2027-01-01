@@ -69,4 +69,17 @@ fn margins_move_the_layout_once_the_pattern_closes_and_are_saved() {
         (overlays.get_crt_margin_h(), overlays.get_crt_margin_v()),
         (2, -1)
     );
+
+    // Rotated, left and right still move the edges beside the viewer, which
+    // are the picture's top and bottom.
+    app.global::<Shell>()
+        .set_orientation(crate::Orientation::Cw);
+    press("context_menu");
+    press("context_menu");
+    press("left");
+    press("up");
+    assert_eq!(
+        (overlays.get_crt_margin_h(), overlays.get_crt_margin_v()),
+        (1, 0)
+    );
 }

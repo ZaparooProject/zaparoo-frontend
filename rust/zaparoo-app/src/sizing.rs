@@ -191,6 +191,9 @@ pub struct Inputs {
     /// Rendering path, not a geometry tier: a CRT scene exposes the
     /// action-safe canvas after 5% has been trimmed from each edge.
     pub crt_native_path: bool,
+    /// The user's room above and below a CRT scene, in 240-line pixels
+    /// (`zaparoo_core::config::CrtMargins`), already taken off the scene.
+    pub crt_margin_v: i32,
     /// The 6x8 bitmap face is in use, so type quantizes to 8 or 16 px.
     pub bitmap_type: bool,
     /// Rotated (TATE) layout: percentage helpers read the other axis.
@@ -220,6 +223,7 @@ impl Default for Inputs {
             screen_width: 640.0,
             screen_height: 480.0,
             crt_native_path: false,
+            crt_margin_v: 0,
             bitmap_type: false,
             swap_percentage_axes: false,
             interface_profile: InterfaceProfile::Standard,
@@ -281,10 +285,16 @@ impl Inputs {
     /// The framebuffer's resolution axis, recovered from a CRT scene's
     /// action-safe canvas. Keyed off the rendering path so a future 540p or
     /// 720p CRT mode is not demoted into a lower tier by the safe-area trim.
+    /// The user's margin is put back first, or it could move the scene to
+    /// another tier.
     pub fn resolution_height(&self) -> i32 {
         let effective = self.effective_height();
         if self.crt_native_path {
-            js_round(f64::from(effective) / 0.9) as i32
+            // A 480-line scene is at least 384 tall and a 288-line one at most
+            // 288; 480 lines draw each margin pixel twice.
+            let unit = if effective >= 320 { 2 } else { 1 };
+            let tuned = effective + 2 * unit * self.crt_margin_v;
+            js_round(f64::from(tuned) / 0.9) as i32
         } else {
             effective
         }
@@ -597,6 +607,11 @@ enum ScreenShape {
 
 impl ScreenShape {
     fn of(inputs: &Inputs) -> Self {
+        // 720x480 less the tuned safe area. The user's margins trim one axis
+        // more than the other, and must not reflow the page.
+        if inputs.interlaced_crt() {
+            return Self::Medium;
+        }
         let (width, height) = if inputs.swap_percentage_axes {
             (inputs.screen_height, inputs.screen_width)
         } else {

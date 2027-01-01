@@ -2043,11 +2043,16 @@ pub(crate) fn open_crt_calibration(ctx: &Ctx, app: &App) {
 fn crt_margin_action(ctx: &Ctx, app: &App, action: &str) -> bool {
     let overlays = app.global::<crate::Overlays>();
     let (mut h, mut v) = (overlays.get_crt_margin_h(), overlays.get_crt_margin_v());
+    // Rotated, the picture's sides are the screen's top and bottom.
+    let (across, down) = match app.global::<crate::Shell>().get_orientation() {
+        crate::Orientation::Cw | crate::Orientation::Ccw => (&mut v, &mut h),
+        crate::Orientation::Horizontal => (&mut h, &mut v),
+    };
     match action {
-        actions::LEFT => h += 1,
-        actions::RIGHT => h -= 1,
-        actions::UP => v -= 1,
-        actions::DOWN => v += 1,
+        actions::LEFT => *across += 1,
+        actions::RIGHT => *across -= 1,
+        actions::UP => *down -= 1,
+        actions::DOWN => *down += 1,
         _ => return false,
     }
     let margins = zaparoo_core::config::CrtMargins::new(h, v);
