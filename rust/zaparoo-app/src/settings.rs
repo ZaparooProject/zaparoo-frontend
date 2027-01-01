@@ -576,7 +576,8 @@ fn library_rows(inputs: &Inputs) -> Vec<Row> {
 }
 
 /// Browsing: how the browse screens lay out and label what they list.
-/// Layouts first, then what Left and Right do in the list a layout picks,
+/// Layouts first, then the tile size of the grids, what Left and Right do in
+/// the list a layout picks,
 /// the artwork, then what a list shows.
 /// The detail pane's side is one row with a choice per orientation: the
 /// row on show is the one the screen is using.
@@ -584,6 +585,7 @@ fn browsing_rows(inputs: &Inputs) -> Vec<Row> {
     vec![
         field("systemsLayout"),
         field("gamesLayout"),
+        field("gridTileSize"),
         field("listLeftRight"),
         field(if inputs.rotated {
             "detailPaneSidePortrait"
@@ -1035,8 +1037,9 @@ pub const LIST_LEFT_RIGHT: &[&str] = &["page", "image"];
 pub const DETAIL_PANE_SIDES: &[&str] = &["right", "left"];
 /// The same on a rotated screen, where the pane can also sit below.
 pub const DETAIL_PANE_SIDES_PORTRAIT: &[&str] = &["below", "right", "left"];
-/// The Hub's tile sizes; tokens read by `sizing::HubTileSize::from_token`.
-pub const HUB_TILE_SIZES: &[&str] = &["small", "medium", "large"];
+/// The tile sizes of the Hub and of the browse grids; tokens read by
+/// `sizing::TileSize::from_token`.
+pub const TILE_SIZES: &[&str] = &["small", "medium", "large"];
 pub const SYSTEM_LOGO_STYLES: &[&str] = &["tinted", "color"];
 pub const COLOR_INTENSITIES: &[&str] = &["subtle", "vivid"];
 pub const BUTTON_LAYOUTS: &[&str] = &[
@@ -1084,6 +1087,7 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "orientation" => ORIENTATIONS,
         "systemsLayout" => BROWSE_LAYOUTS,
         "gamesLayout" => GAMES_LAYOUTS,
+        "gridTileSize" => TILE_SIZES,
         "listLeftRight" => LIST_LEFT_RIGHT,
         "detailPaneSide" => DETAIL_PANE_SIDES,
         "detailPaneSidePortrait" => DETAIL_PANE_SIDES_PORTRAIT,
@@ -1111,7 +1115,7 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "screensaverGames" => crate::screensaver::GAMES,
         "screensaverArtwork" => crate::screensaver::ARTWORKS,
         id if crate::readers::options(id).is_some() => crate::readers::options(id)?,
-        "hubTileSize" => HUB_TILE_SIZES,
+        "hubTileSize" => TILE_SIZES,
         "screensaverTimeout" => {
             let mut values = SCREENSAVER_TIMEOUTS.to_vec();
             // A debug build can watch the screensaver arm immediately.
@@ -1693,9 +1697,9 @@ pub struct RootGrid {
 /// own columns. The Hub tile size setting is the Hub's alone and does not move
 /// the cap.
 pub fn root_grid(inputs: &crate::sizing::Inputs, rotated: bool, count: usize) -> RootGrid {
-    use crate::sizing::{derive, hub_fills_screen, less_hidden_bar, HubTileSize};
+    use crate::sizing::{derive, hub_fills_screen, less_hidden_bar, TileSize};
     let derived = derive(&crate::sizing::Inputs {
-        hub_tile_size: HubTileSize::Medium,
+        hub_tile_size: TileSize::Medium,
         ..*inputs
     });
     let profile = layouts::profile(ThemeId::current(inputs), View::GamesGrid, inputs);
@@ -2341,6 +2345,7 @@ mod tests {
             [
                 "systemsLayout",
                 "gamesLayout",
+                "gridTileSize",
                 "listLeftRight",
                 "detailPaneSide",
                 "mediaImageType",
@@ -2706,7 +2711,7 @@ mod tests {
         assert_eq!(control("hubTileSize"), Control::Picker);
         assert_eq!(
             options("hubTileSize", &Inputs::default()).unwrap(),
-            HUB_TILE_SIZES
+            TILE_SIZES
         );
     }
 

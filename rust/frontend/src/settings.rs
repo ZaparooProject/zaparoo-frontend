@@ -194,7 +194,10 @@ fn current_value(ctx: &Ctx, id: &str) -> String {
         "listLeftRight" => s.list_left_right.clone(),
         "detailPaneSide" => s.detail_pane_side.clone(),
         "detailPaneSidePortrait" => s.detail_pane_side_portrait.clone(),
-        "hubTileSize" => zaparoo_app::sizing::HubTileSize::from_token(&s.hub_tile_size)
+        "hubTileSize" => zaparoo_app::sizing::TileSize::from_token(&s.hub_tile_size)
+            .token()
+            .to_string(),
+        "gridTileSize" => zaparoo_app::sizing::TileSize::from_token(&s.grid_tile_size)
             .token()
             .to_string(),
         "gameBackground" => s.game_background.clone(),
@@ -1730,6 +1733,7 @@ pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
             "detailPaneSide" => s.detail_pane_side = value.to_string(),
             "detailPaneSidePortrait" => s.detail_pane_side_portrait = value.to_string(),
             "hubTileSize" => s.hub_tile_size = value.to_string(),
+            "gridTileSize" => s.grid_tile_size = value.to_string(),
             "startScreen" => s.start_screen = value.to_string(),
             "language" => {
                 s.language = value.to_string();
@@ -1837,7 +1841,13 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
             // Same push as the Menu row: the page shape is in the sizing
             // table.
             app.global::<crate::Sizing>()
-                .set_hub_tile_size(crate::state_types::hub_tile_size(value));
+                .set_hub_tile_size(crate::state_types::tile_size(value));
+            crate::sizing::apply_scene(app, crate::router::output_scene(app));
+            crate::router::relayout(ctx, app);
+        }
+        "gridTileSize" => {
+            app.global::<crate::Sizing>()
+                .set_grid_tile_size(crate::state_types::tile_size(value));
             crate::sizing::apply_scene(app, crate::router::output_scene(app));
             crate::router::relayout(ctx, app);
         }
@@ -1917,6 +1927,7 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
         detail_pane_side: &s.detail_pane_side,
         detail_pane_side_portrait: &s.detail_pane_side_portrait,
         hub_tile_size: &s.hub_tile_size,
+        grid_tile_size: &s.grid_tile_size,
         start_screen: &s.start_screen,
         swap_confirm_cancel: s.swap_confirm_cancel,
         swap_options_view: s.swap_options_view,

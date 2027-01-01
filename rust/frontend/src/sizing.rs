@@ -45,7 +45,9 @@ pub struct Scene {
     /// The help bar setting (Settings > Appearance).
     pub help_bar: bool,
     /// The Hub tile size setting (Settings > Appearance).
-    pub hub_tile_size: rules::HubTileSize,
+    pub hub_tile_size: rules::TileSize,
+    /// The grid tile size setting (Settings > Browsing).
+    pub grid_tile_size: rules::TileSize,
 }
 
 impl Scene {
@@ -64,7 +66,8 @@ impl Scene {
             help_bar_two_rows: sizing.get_help_bar_two_rows(),
             menu_row: sizing.get_menu_row_enabled() && !sizing.get_menu_row_blocked(),
             help_bar: sizing.get_help_bar_enabled(),
-            hub_tile_size: crate::state_types::hub_tile_size_rule(sizing.get_hub_tile_size()),
+            hub_tile_size: crate::state_types::tile_size_rule(sizing.get_hub_tile_size()),
+            grid_tile_size: crate::state_types::tile_size_rule(sizing.get_grid_tile_size()),
         }
     }
 
@@ -85,6 +88,7 @@ impl Scene {
             menu_row: self.menu_row,
             help_bar: self.help_bar,
             hub_tile_size: self.hub_tile_size,
+            grid_tile_size: self.grid_tile_size,
         }
     }
 }

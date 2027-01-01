@@ -499,6 +499,9 @@ fn merge_config_settings(
     if let Some(v) = &c.hub_tile_size {
         s.hub_tile_size.clone_from(v);
     }
+    if let Some(v) = &c.grid_tile_size {
+        s.grid_tile_size.clone_from(v);
+    }
     if let Some(v) = &c.start_screen {
         s.start_screen.clone_from(v);
     }
@@ -710,9 +713,9 @@ fn seed_display_globals(
     app.global::<Sizing>()
         .set_help_bar_enabled(persisted.settings.show_help_bar);
     app.global::<Sizing>()
-        .set_hub_tile_size(state_types::hub_tile_size(
-            &persisted.settings.hub_tile_size,
-        ));
+        .set_hub_tile_size(state_types::tile_size(&persisted.settings.hub_tile_size));
+    app.global::<Sizing>()
+        .set_grid_tile_size(state_types::tile_size(&persisted.settings.grid_tile_size));
     let embedded = cfg!(feature = "mister");
     let motion = app.global::<Motion>();
     motion.set_enabled(display::motion_enabled(
@@ -3209,6 +3212,7 @@ mod tests {
             detail_pane_side: "left".to_string(),
             detail_pane_side_portrait: "right".to_string(),
             hub_tile_size: "small".to_string(),
+            grid_tile_size: "large".to_string(),
             start_screen: "insert-card".to_string(),
             swap_confirm_cancel: true,
             swap_options_view: true,

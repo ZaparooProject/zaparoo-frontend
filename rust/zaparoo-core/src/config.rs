@@ -242,6 +242,7 @@ pub struct SettingsConfig {
     pub detail_pane_side: Option<String>,
     pub detail_pane_side_portrait: Option<String>,
     pub hub_tile_size: Option<String>,
+    pub grid_tile_size: Option<String>,
     pub swap_confirm_cancel: Option<bool>,
     pub swap_options_view: Option<bool>,
     /// Retired from Hub use (the Hub grid is a persisted `[[hub.items]]`
@@ -317,6 +318,7 @@ pub struct SettingsMirror<'a> {
     pub detail_pane_side: &'a str,
     pub detail_pane_side_portrait: &'a str,
     pub hub_tile_size: &'a str,
+    pub grid_tile_size: &'a str,
     pub swap_confirm_cancel: bool,
     pub swap_options_view: bool,
     pub region: &'a str,
@@ -537,6 +539,7 @@ struct RawSettings {
     detail_pane_side: Option<String>,
     detail_pane_side_portrait: Option<String>,
     hub_tile_size: Option<String>,
+    grid_tile_size: Option<String>,
     swap_confirm_cancel: Option<bool>,
     swap_options_view: Option<bool>,
     #[serde(default)]
@@ -751,6 +754,7 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         detail_pane_side: trim_opt(raw.detail_pane_side),
         detail_pane_side_portrait: trim_opt(raw.detail_pane_side_portrait),
         hub_tile_size: trim_opt(raw.hub_tile_size),
+        grid_tile_size: trim_opt(raw.grid_tile_size),
         swap_confirm_cancel: raw.swap_confirm_cancel,
         swap_options_view: raw.swap_options_view,
         hidden_categories: normalize_string_list(raw.hidden_categories),
@@ -1092,6 +1096,7 @@ pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(
     set_music_settings(settings, &mirror);
     set_detailed_list_settings(settings, &mirror);
     set_str(settings, "hub_tile_size", mirror.hub_tile_size.trim());
+    set_str(settings, "grid_tile_size", mirror.grid_tile_size.trim());
     set_bool(settings, "swap_confirm_cancel", mirror.swap_confirm_cancel);
     set_bool(settings, "swap_options_view", mirror.swap_options_view);
     set_str(settings, "region", mirror.region.trim());
@@ -1457,6 +1462,7 @@ mod tests {
             detail_pane_side: "right",
             detail_pane_side_portrait: "below",
             hub_tile_size: "medium",
+            grid_tile_size: "medium",
             swap_confirm_cancel: false,
             swap_options_view: false,
             region: "auto",
@@ -2133,6 +2139,7 @@ mod tests {
             detail_pane_side: "left",
             detail_pane_side_portrait: "right",
             hub_tile_size: "small",
+            grid_tile_size: "large",
             swap_confirm_cancel: true,
             swap_options_view: true,
             region: "us",
@@ -2206,6 +2213,7 @@ mod tests {
             Some("right")
         );
         assert_eq!(cfg.settings.hub_tile_size.as_deref(), Some("small"));
+        assert_eq!(cfg.settings.grid_tile_size.as_deref(), Some("large"));
         assert_eq!(cfg.settings.swap_confirm_cancel, Some(true));
         assert_eq!(cfg.settings.swap_options_view, Some(true));
         assert_eq!(cfg.settings.region.as_deref(), Some("us"));
@@ -2271,6 +2279,7 @@ mod tests {
                 detail_pane_side: "right",
                 detail_pane_side_portrait: "below",
                 hub_tile_size: "medium",
+                grid_tile_size: "medium",
                 swap_confirm_cancel: false,
                 swap_options_view: false,
                 region: "auto",
@@ -2359,6 +2368,7 @@ mod tests {
             detail_pane_side: "right",
             detail_pane_side_portrait: "below",
             hub_tile_size: "medium",
+            grid_tile_size: "medium",
             swap_confirm_cancel: false,
             swap_options_view: false,
             region: "auto",

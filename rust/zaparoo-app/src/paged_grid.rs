@@ -1497,4 +1497,20 @@ mod tests {
         assert!(!g.move_selection(0, -1));
         assert_eq!(g.current_index(), 0);
     }
+
+    /// The games grid's large size: Up and Down turn the page from the only
+    /// row, and Left and Right stay on it.
+    #[test]
+    fn a_page_of_one_row_turns_with_up_and_down() {
+        let mut grid = Grid::new(4, 1);
+        grid.set_item_count(10);
+        grid.set_current_index_immediate(1);
+        assert!(grid.move_selection(0, 1));
+        assert_eq!((grid.current_page(), grid.current_index()), (1, 5));
+        assert!(grid.move_selection(0, -1));
+        assert_eq!((grid.current_page(), grid.current_index()), (0, 1));
+        grid.set_current_index_immediate(3);
+        assert!(grid.move_selection(1, 0));
+        assert_eq!(grid.current_index(), 0);
+    }
 }

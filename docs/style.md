@@ -2229,7 +2229,8 @@ distinct from the grid's own height, since that height is itself derived FROM
 the fitted cell size, fitting against it would be circular). Systems and media
 grids use `declared_grid_shape`'s common resolution shapes with the adaptive
 scorer as fallback for nonstandard desktop/TATE scenes, and do not ask for
-square cells. `fit` floors uniform cell dimensions, then centers the
+square cells. That is their medium size; see "Browse grid density" for the
+other two. `fit` floors uniform cell dimensions, then centers the
 cells-plus-insets block against the full inset-to-inset width; odd remainders
 may differ by one pixel only.
 
@@ -2272,7 +2273,7 @@ A class is the tier and, above 480p, the shape of the screen held level: wide
 (16:9 and wider), medium (16:10 and 3:2) or narrow (4:3 and squarer).
 Settings > Appearance > Hub tile size picks the column of the table
 (`hub_tile_size` in `[settings]` in `frontend.toml`, `medium` by default,
-`zaparoo_app::sizing::HubTileSize`). A size is a page shape, never a tile
+`zaparoo_app::sizing::TileSize`). A size is a page shape, never a tile
 dimension:
 
 | Scene | Small | Medium | Large |
@@ -2301,6 +2302,54 @@ dual-head CRT keeps showing the HDMI head's page shape.
 A separate lever,
 `image-fit: cover` for game covers, remains set aside: it enlarges art
 but crops the top and bottom, where title art often sits.
+
+### Browse grid density
+
+Settings > Browsing > Grid tile size (`grid_tile_size` in `[settings]` in
+`frontend.toml`, `medium` by default) does for the system and game grids what
+Hub tile size does for the Hub. It is one setting for both, and it covers every
+screen on those grids: the system lists, Games, the flat lists, Decks and the
+file browser. Medium is the page described above. Small and Large are a fixed
+table (`sized_grid_shape` in `zaparoo_app::sizing`), by the same scene classes
+as the Hub's:
+
+| Games | Small | Medium | Large |
+|---|---|---|---|
+| Wide and medium, 540p and up | 7×2 | 5×2 | 4×1 |
+| Narrow, above 480p | 6×2 | 5×2 or 4×2 | 3×1 |
+| 480p | 5×2 | 4×2 | 3×1 |
+| 240p and every CRT mode | 5×2 | 3×2 | 3×1 |
+| Wide, rotated | 4×5 | 2×5 or 3×4 | 3×3 |
+| 1280×960, rotated | 4×5 | 2×5 | 2×2 |
+| Medium, narrow and 480p, rotated | 4×4 | 3×3 or 2×4 | 2×2 |
+| 240p and CRT, rotated | 3×3 | 2×3 | 2×2 |
+
+| Systems | Small | Medium | Large |
+|---|---|---|---|
+| Wide, medium and 1280×960 | 5×4 | 4×3 | 3×2 |
+| Narrow | 4×4 | 3×3 | 2×2 |
+| CRT | 4×4 | 3×3 | 2×2 |
+| 240p, not a CRT | 3×3 | 2×2 | 2×2 |
+| Wide and medium, rotated | 3×5 | 2×3 | 1×4 |
+| Narrow, rotated | 3×5 | 2×3 | 1×3 |
+| 240p and CRT, rotated | 3×4 | 2×3 | 1×3 |
+
+The level games table never takes a third row. A tile's name band and padding
+cost the same height at any size, so a third row halves the box art (97 to 44
+pixels at 540p). Small adds columns instead, and stops where a landscape box,
+which the column width bounds, would get too small: eight columns on a wide
+screen drew SNES boxes half as tall as today. For the same reason only a
+single row makes a cover bigger, so Large is one.
+
+The tables hold for the common sizes. The medium page of any other desktop
+window is scored to fit it and can already be as dense as the table's small
+page (5×3 games at 960×800), so there Small takes at least one more column than
+medium and no fewer rows, and Large no more columns or rows than medium. Under
+480 px a window can be too small for a larger page, and Large looks like Medium.
+
+The detail pane, Game Info and the showcase layouts keep the cover size of
+the medium grid (`detail_cover_source_size`). The CRT of a dual-head pair
+follows the setting with its own shapes.
 
 ### Screenshots and title screens keep their pixels
 
