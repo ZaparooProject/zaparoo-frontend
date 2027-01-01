@@ -1312,10 +1312,6 @@ fn run_application(
     steam_host::start(&config.core_endpoint);
     bind_status_events(&ctx, &app, &client);
     bind_core_state(&ctx, &app, &client);
-    #[cfg(feature = "mister")]
-    if ctx.is_mister {
-        kiosk::announce_to_main(&ctx);
-    }
     bind_history_changes(&ctx, &app, &client);
     bind_collection_changes(&ctx, &app, &client);
     core_ui::bind(&ctx, &app, &client);
