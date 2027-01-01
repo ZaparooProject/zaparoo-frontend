@@ -4726,7 +4726,7 @@ msgstr "Δείχνει τα παιχνίδια ως πλέγμα, λίστα ή 
 
 #: rust/frontend/ui/settings.slint:544
 msgid "Sets how big system and game tiles are and how many fit."
-msgstr "Ορίζει το μέγεθος των πλακιδίων συστημάτων και παιχνιδιών."
+msgstr "Ορίζει μέγεθος και πλήθος πλακιδίων συστημάτων και παιχνιδιών."
 
 #: rust/frontend/ui/settings.slint:545
 msgid "Prefers an artwork type when games have multiple images."

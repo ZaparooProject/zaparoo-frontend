@@ -2582,11 +2582,11 @@ msgstr "Ieșiți și reporniți Zaparoo Frontend?"
 
 #: rust/frontend/ui/labels.slint:590
 msgid "Keep this picture?"
-msgstr "Păstrezi această imagine?"
+msgstr "Păstrați această imagine?"
 
 #: rust/frontend/ui/labels.slint:591
 msgid "Turn on 540p output?"
-msgstr "Activezi ieșirea 540p?"
+msgstr "Activați ieșirea 540p?"
 
 #: rust/frontend/ui/labels.slint:592
 msgid "Welcome to Zaparoo Frontend"
@@ -4684,7 +4684,7 @@ msgstr "Setează ieșirea analogică NTSC, PAL sau 480i. Repornește frontendul.
 
 #: rust/frontend/ui/settings.slint:527
 msgid "Matches the shape of your CRT. Restarts the frontend."
-msgstr "Se potrivește cu forma CRT-ului tău. Repornește frontendul."
+msgstr "Se potrivește cu forma CRT-ului dvs. Repornește frontendul."
 
 #: rust/frontend/ui/settings.slint:528
 msgid "Outputs 540p (experimental). Restarts the frontend."
@@ -4752,7 +4752,7 @@ msgstr "Arată jocurile ca grilă, listă sau imagini mari."
 
 #: rust/frontend/ui/settings.slint:544
 msgid "Sets how big system and game tiles are and how many fit."
-msgstr "Setează mărimea dalelor de sisteme și jocuri."
+msgstr "Setează mărimea și numărul dalelor de sisteme și jocuri."
 
 #: rust/frontend/ui/settings.slint:545
 msgid "Prefers an artwork type when games have multiple images."

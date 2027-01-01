@@ -530,9 +530,8 @@ pub fn declared_grid_shape(inputs: &Inputs, kind: GridKind) -> Option<GridShape>
     Some(shape.oriented(swap))
 }
 
-/// The page shape of a grid at the small and large tile sizes: a fixed table
-/// per scene class, like the Hub's. `None` at medium, which keeps the
-/// declared and scored shapes below.
+/// The page shape of a grid at the scene's tile size, given its medium page:
+/// a fixed table per scene class for small and large, like the Hub's.
 ///
 /// A games tile pays for its name band in height, so box art is bounded by
 /// the rows: a third row would halve it, and only a single one makes it
@@ -542,7 +541,12 @@ pub fn declared_grid_shape(inputs: &Inputs, kind: GridKind) -> Option<GridShape>
 ///
 /// A window taller than it is wide takes the rotated shapes, whether or not
 /// the scene is a rotated one.
-fn sized_grid_shape(inputs: &Inputs, kind: GridKind) -> Option<GridShape> {
+///
+/// The medium page of an uncommon window is scored to fit it, and can already
+/// hold as many tiles as the table's small page, or as few as its large one.
+/// There the size steps away from medium instead, so it never goes the wrong
+/// way.
+fn sized_grid_shape(inputs: &Inputs, kind: GridKind, medium: GridShape) -> GridShape {
     let tier = inputs.tier();
     let portrait = inputs.screen_height > inputs.screen_width;
     let shape = ScreenShape::of(&Inputs {
@@ -579,43 +583,52 @@ fn sized_grid_shape(inputs: &Inputs, kind: GridKind) -> Option<GridShape> {
         (GridKind::Systems, true) if narrow => [(3, 5), (1, 3)],
         (GridKind::Systems, true) => [(3, 5), (1, 4)],
     };
-    let (columns, rows) = match inputs.grid_tile_size {
-        TileSize::Small => small,
-        TileSize::Medium => return None,
-        TileSize::Large => large,
-    };
-    Some(GridShape::new(columns, rows))
+    match inputs.grid_tile_size {
+        TileSize::Small => {
+            GridShape::new(small.0.max(medium.columns + 1), small.1.max(medium.rows))
+        }
+        TileSize::Medium => medium,
+        TileSize::Large => {
+            let fewer = large.0 * large.1 < medium.columns * medium.rows;
+            if portrait && fewer {
+                return GridShape::new(large.0, large.1);
+            }
+            let shape = GridShape::new(large.0.min(medium.columns), large.1.min(medium.rows));
+            if shape == medium && medium.rows > 2 {
+                GridShape::new(medium.columns, medium.rows - 1)
+            } else {
+                shape
+            }
+        }
+    }
 }
 
 /// Games page shape for a viewport. Comes from the logical viewport rather
 /// than from height-only breakpoints, so rotating the scene changes how many
 /// tiles fit without stretching the cards into a different shape.
 pub fn games_grid_shape(inputs: &Inputs, viewport_width: f64, viewport_height: f64) -> GridShape {
-    if let Some(shape) = sized_grid_shape(inputs, GridKind::Games) {
-        return shape;
-    }
-    declared_grid_shape(inputs, GridKind::Games).unwrap_or_else(|| {
+    let medium = declared_grid_shape(inputs, GridKind::Games).unwrap_or_else(|| {
         select_grid_shape(viewport_width, viewport_height, &games_grid_config(inputs))
-    })
+    });
+    sized_grid_shape(inputs, GridKind::Games, medium)
 }
 
 /// Systems page shape for a viewport. System logos need more vertical capacity
 /// than the compact 240p landscape grid provides, so both rotated layouts use
 /// a fixed 2x3 page at the medium size.
 pub fn systems_grid_shape(inputs: &Inputs, viewport_width: f64, viewport_height: f64) -> GridShape {
-    if let Some(shape) = sized_grid_shape(inputs, GridKind::Systems) {
-        return shape;
-    }
-    if inputs.swap_percentage_axes {
-        return GridShape::new(2, 3);
-    }
-    declared_grid_shape(inputs, GridKind::Systems).unwrap_or_else(|| {
-        select_grid_shape(
-            viewport_width,
-            viewport_height,
-            &systems_grid_config(inputs),
-        )
-    })
+    let medium = if inputs.swap_percentage_axes {
+        GridShape::new(2, 3)
+    } else {
+        declared_grid_shape(inputs, GridKind::Systems).unwrap_or_else(|| {
+            select_grid_shape(
+                viewport_width,
+                viewport_height,
+                &systems_grid_config(inputs),
+            )
+        })
+    };
+    sized_grid_shape(inputs, GridKind::Systems, medium)
 }
 
 /// Hub page shape. Deliberately a fixed table per scene class and tile size
@@ -1892,5 +1905,42 @@ mod tests {
         }
         assert_eq!(TileSize::from_token("huge"), TileSize::Medium);
         assert_eq!(TileSize::from_token(""), TileSize::Medium);
+    }
+
+    /// Away from the common sizes the medium page is scored to fit the window,
+    /// so small and large have to follow it rather than a table.
+    #[test]
+    fn grid_tile_sizes_stay_in_order_at_any_window_size() {
+        for (width, height) in (480..=2560)
+            .step_by(40)
+            .flat_map(|w| (480..=1600).step_by(40).map(move |h| (w, h)))
+            .filter(|(w, h)| w * 2 <= h * 5 && h * 2 <= w * 5)
+        {
+            let scene = (f64::from(width), f64::from(height));
+            for (kind, aspects) in [
+                (GridKind::Games, &[0.71, 1.43][..]),
+                (GridKind::Systems, &[1.8, 3.55, 5.2]),
+            ] {
+                let sizes = TILE_SIZES.map(|size| {
+                    let inputs = Inputs {
+                        swap_percentage_axes: false,
+                        ..grid_scene(scene, false, size)
+                    };
+                    let d = derive(&inputs);
+                    let tiles = match kind {
+                        GridKind::Games => d.games_grid_columns * d.games_grid_rows,
+                        GridKind::Systems => d.systems_grid_columns * d.systems_grid_rows,
+                    };
+                    (tiles, grid_art(&inputs, kind))
+                });
+                let at = format!("{kind:?} {width}x{height}: {sizes:?}");
+                let [(small, small_art), (medium, medium_art), (large, _)] = sizes;
+                assert!(small > medium && medium > large, "{at}");
+                for aspect in aspects {
+                    let drawn = |(w, h): (i32, i32)| f64::from(w).min(f64::from(h) * aspect);
+                    assert!(drawn(medium_art) >= drawn(small_art) * 0.96 - 2.0, "{at}");
+                }
+            }
+        }
     }
 }

@@ -2670,8 +2670,8 @@ msgstr "Deze instelling wordt pas actief na een herstart van de frontend."
 #: rust/frontend/ui/labels.slint:629
 msgid "Your old settings come back in {n} second."
 msgid_plural "Your old settings come back in {n} seconds."
-msgstr[0] "Je oude instellingen komen over {n} seconde terug."
-msgstr[1] "Je oude instellingen komen over {n} seconden terug."
+msgstr[0] "Uw oude instellingen komen over {n} seconde terug."
+msgstr[1] "Uw oude instellingen komen over {n} seconden terug."
 
 #: rust/frontend/ui/labels.slint:630
 msgid "Only for HD CRT TVs. Other TVs and monitors may lose the picture, and older ones can be damaged. Restarts the frontend."
@@ -4658,7 +4658,7 @@ msgstr "Stelt analoge uitvoer in op NTSC, PAL of 480i. Herstart de frontend."
 
 #: rust/frontend/ui/settings.slint:527
 msgid "Matches the shape of your CRT. Restarts the frontend."
-msgstr "Past bij de vorm van je CRT. Herstart de frontend."
+msgstr "Past bij de vorm van uw CRT. Herstart de frontend."
 
 #: rust/frontend/ui/settings.slint:528
 msgid "Outputs 540p (experimental). Restarts the frontend."
@@ -4726,7 +4726,7 @@ msgstr "Toont gamelijsten als raster, lijst of grote afbeeldingen."
 
 #: rust/frontend/ui/settings.slint:544
 msgid "Sets how big system and game tiles are and how many fit."
-msgstr "Bepaalt hoe groot systeem- en gametegels zijn."
+msgstr "Bepaalt het formaat en aantal van systeem- en gametegels."
 
 #: rust/frontend/ui/settings.slint:545
 msgid "Prefers an artwork type when games have multiple images."

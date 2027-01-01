@@ -4726,7 +4726,7 @@ msgstr "Affiche les jeux en grille, en liste ou en grandes images."
 
 #: rust/frontend/ui/settings.slint:544
 msgid "Sets how big system and game tiles are and how many fit."
-msgstr "Règle la taille des tuiles des systèmes et des jeux."
+msgstr "Règle la taille et le nombre de tuiles des systèmes et des jeux."
 
 #: rust/frontend/ui/settings.slint:545
 msgid "Prefers an artwork type when games have multiple images."

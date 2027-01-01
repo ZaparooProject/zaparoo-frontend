@@ -4726,7 +4726,7 @@ msgstr "Muestra los juegos en cuadrícula, lista o imágenes grandes."
 
 #: rust/frontend/ui/settings.slint:544
 msgid "Sets how big system and game tiles are and how many fit."
-msgstr "Define el tamaño de los mosaicos de sistemas y juegos."
+msgstr "Define el tamaño y la cantidad de mosaicos de sistemas y juegos."
 
 #: rust/frontend/ui/settings.slint:545
 msgid "Prefers an artwork type when games have multiple images."

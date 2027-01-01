@@ -4726,7 +4726,7 @@ msgstr "Jokoak sareta, zerrenda edo irudi handi gisa erakusten ditu."
 
 #: rust/frontend/ui/settings.slint:544
 msgid "Sets how big system and game tiles are and how many fit."
-msgstr "Sistemen eta jokoen lauzen tamaina ezartzen du."
+msgstr "Sistemen eta jokoen lauzen tamaina eta kopurua ezartzen ditu."
 
 #: rust/frontend/ui/settings.slint:545
 msgid "Prefers an artwork type when games have multiple images."

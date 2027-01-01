@@ -4726,7 +4726,7 @@ msgstr "Zeigt Spielelisten als Raster, Liste oder große Bilder."
 
 #: rust/frontend/ui/settings.slint:544
 msgid "Sets how big system and game tiles are and how many fit."
-msgstr "Legt fest, wie groß System- und Spielkacheln sind."
+msgstr "Legt Größe und Anzahl der System- und Spielkacheln fest."
 
 #: rust/frontend/ui/settings.slint:545
 msgid "Prefers an artwork type when games have multiple images."

@@ -2334,14 +2334,18 @@ as the Hub's:
 | Narrow, rotated | 3×5 | 2×3 | 1×3 |
 | 240p and CRT, rotated | 3×4 | 2×3 | 1×3 |
 
-A level games page never takes a third row. A tile's name band and padding
+The level games table never takes a third row. A tile's name band and padding
 cost the same height at any size, so a third row halves the box art (97 to 44
 pixels at 540p). Small adds columns instead, and stops where a landscape box,
 which the column width bounds, would get too small: eight columns on a wide
 screen drew SNES boxes half as tall as today. For the same reason only a
-single row makes a cover bigger, so Large is one. The Hub leaves a size out
-where only a single row would enlarge its tiles; a games row is worth having,
-because a cover reads better with every pixel it gets.
+single row makes a cover bigger, so Large is one.
+
+The tables hold for the common sizes. The medium page of any other desktop
+window is scored to fit it and can already be as dense as the table's small
+page (5×3 games at 960×800), so there Small takes at least one more column than
+medium and no fewer rows, and Large no more columns or rows than medium. Under
+480 px a window can be too small for a larger page, and Large looks like Medium.
 
 The detail pane, Game Info and the showcase layouts keep the cover size of
 the medium grid (`detail_cover_source_size`). The CRT of a dual-head pair

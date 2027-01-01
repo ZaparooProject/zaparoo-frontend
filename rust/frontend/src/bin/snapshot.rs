@@ -5698,14 +5698,17 @@ fn fixture_games(
         })
         .collect();
     // The `…-markers` screens focus the hidden game.
-    let selected = anchor_index.unwrap_or(if all_markers { 5 } else { 0 });
-    let label = cells[selected.min(cells.len() - 1)].clone();
-    if let Some(index) = anchor_index {
+    // A large grid tile size can leave the page shorter than the item asked for.
+    let selected = anchor_index
+        .unwrap_or(if all_markers { 5 } else { 0 })
+        .min(cells.len() - 1);
+    let label = cells[selected].clone();
+    if anchor_index.is_some() {
         let rect = zaparoo_app::paged_grid::cell_rect(
             &fit,
             &insets,
-            (index / columns.max(1) as usize) as i32,
-            (index % columns.max(1) as usize) as i32,
+            (selected / columns.max(1) as usize) as i32,
+            (selected % columns.max(1) as usize) as i32,
         );
         let overlays = app.global::<generated::Overlays>();
         overlays.set_context_anchor_x(rect.x as f32);

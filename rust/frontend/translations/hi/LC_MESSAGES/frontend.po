@@ -4726,7 +4726,7 @@ msgstr "गेम सूची को ग्रिड, सूची या ब�
 
 #: rust/frontend/ui/settings.slint:544
 msgid "Sets how big system and game tiles are and how many fit."
-msgstr "तय करता है कि सिस्टम और गेम टाइल कितनी बड़ी हों।"
+msgstr "सिस्टम और गेम टाइल का आकार और संख्या तय करता है।"
 
 #: rust/frontend/ui/settings.slint:545
 msgid "Prefers an artwork type when games have multiple images."
