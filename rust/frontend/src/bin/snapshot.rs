@@ -5961,7 +5961,10 @@ fn fixture_systems(app: &App, scene_w: f64, scene_h: f64, crt: bool, mode: Syste
                 chip("search_here", "search_here", ""),
             ]
         } else {
-            vec![chip("search_here", "search_here", "")]
+            vec![
+                chip("systems_sort", "systems_sort", "sort:manufacturer"),
+                chip("search_here", "search_here", ""),
+            ]
         })));
     let grid_y = derived.header_bottom
         + profile.status.top_margin
@@ -6012,7 +6015,9 @@ fn fixture_systems(app: &App, scene_w: f64, scene_h: f64, crt: bool, mode: Syste
     let view = app.global::<SystemsView>();
     view.set_mode(mode);
     view.set_favorites_total(if favorites { 87 } else { -1 });
-    view.set_label_count(if favorites || top { 12 } else { -1 });
+    view.set_label_count(if favorites || top { 12 } else { 247 });
+    view.set_label_maker("Example Corp".into());
+    view.set_label_year("1990".into());
     view.set_cells(slint::ModelRc::new(slint::VecModel::from(cells)));
     view.set_list_rows(slint::ModelRc::new(slint::VecModel::from(list_rows)));
     view.set_list_sel(2);
@@ -6039,6 +6044,10 @@ fn fixture_systems(app: &App, scene_w: f64, scene_h: f64, crt: bool, mode: Syste
         generated::DetailRow {
             key: "manufacturer".into(),
             value: "Example Corp".into(),
+        },
+        generated::DetailRow {
+            key: "games".into(),
+            value: "247".into(),
         },
     ])));
     view.set_category("Console".into());

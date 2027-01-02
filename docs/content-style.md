@@ -94,6 +94,11 @@ later opens on `Recently added`, since it is a queue, and the others on
 `Recently played` only for play history; never shorten either to
 `Recent`.
 
+A category's systems have their own `Sort`: `A-Z`, `Release date` (oldest
+first), `Manufacturer` and `Most games`. One choice covers every category
+and both layouts. A system without the value comes last, and ties read A
+to Z. Favorite systems stays A to Z and Top played keeps its ranking.
+
 `Group by` offers `None`, `System`, `Publisher`, `Developer`, `Genre`
 and `Year`, in that order. Grouping by a tag opens the list on its
 groups, each named by its value with its game count in the info line
