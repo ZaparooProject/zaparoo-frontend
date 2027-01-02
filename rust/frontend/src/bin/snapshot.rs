@@ -1121,37 +1121,36 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     if screen.ends_with("launcher-picker") {
         let ov = app.global::<generated::Overlays>();
         ov.set_list_title("title:change_launcher".into());
+        let row = |id: &str, name: &str, detail: &str, reason_key: &str| MenuEntry {
+            role: generated::MenuRole::default(),
+            detail_key: slint::SharedString::default(),
+            id: id.into(),
+            label: name.into(),
+            label_key: if id == "default" {
+                "launcher:default".into()
+            } else {
+                "".into()
+            },
+            enabled: reason_key.is_empty(),
+            reason_key: reason_key.into(),
+            detail: detail.into(),
+        };
         ov.set_list_entries(slint::ModelRc::new(slint::VecModel::from(vec![
-            MenuEntry {
-                role: generated::MenuRole::default(),
-                detail_key: slint::SharedString::default(),
-                id: "default".into(),
-                label: "".into(),
-                label_key: "launcher:default".into(),
-                enabled: true,
-                reason_key: "".into(),
-                detail: "".into(),
-            },
-            MenuEntry {
-                role: generated::MenuRole::default(),
-                detail_key: slint::SharedString::default(),
-                id: "RetroArch".into(),
-                label: "RetroArch".into(),
-                label_key: "".into(),
-                enabled: true,
-                reason_key: "".into(),
-                detail: "".into(),
-            },
-            MenuEntry {
-                role: generated::MenuRole::default(),
-                detail_key: slint::SharedString::default(),
-                id: "DuckStation".into(),
-                label: "DuckStation".into(),
-                label_key: "".into(),
-                enabled: false,
-                reason_key: "launcher:not_installed".into(),
-                detail: "".into(),
-            },
+            row("default", "", "RetroAchievements", ""),
+            row("PSX", "PlayStation", "PSX_20260807.rbf", ""),
+            row("2XPSX", "2x CPU", "PSX2XCPU_20260413.rbf", ""),
+            row("DualRAMPSX", "Dual RAM", "PSX_20261120.rbf", ""),
+            row("LLAPIPSX", "LLAPI", "PSX_LLAPI_20251206.rbf", ""),
+            row("PhysicalDiscPSX", "Physical disc", "PSX_20260807.rbf", ""),
+            row("RAPSX", "RetroAchievements", "PSX.rbf", ""),
+            row("SindenPSX", "Sinden", "PSX_Sinden_20240705.rbf", ""),
+            row("DB9PSX", "DB9", "", "launcher:not_installed"),
+            row(
+                "DB9DualRAMPSX",
+                "DB9 + Dual RAM",
+                "",
+                "launcher:not_installed",
+            ),
         ])));
         ov.set_list_index(1);
         ov.set_list_open(true);

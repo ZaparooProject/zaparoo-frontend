@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2027-01-01 23:30+0000\n"
+"POT-Creation-Date: 2027-01-02 01:50+0000\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -11,7 +11,7 @@ msgstr ""
 msgid "Version and license"
 msgstr "Version et licence"
 
-#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3913
+#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3918
 msgid "Zaparoo Frontend"
 msgstr "Zaparoo Frontend"
 
@@ -66,7 +66,7 @@ msgid "Full license texts in Settings > System > Credits."
 msgstr "Textes complets dans Réglages > Système > Crédits."
 
 #: rust/frontend/ui/app.slint:634 rust/frontend/ui/app.slint:646
-#: rust/frontend/ui/app.slint:3383 rust/frontend/ui/music.slint:319
+#: rust/frontend/ui/app.slint:3388 rust/frontend/ui/music.slint:319
 msgid "{} · {}"
 msgstr "{} · {}"
 
@@ -86,8 +86,8 @@ msgstr "Vos jeux apparaissent ici à mesure que Core les trouve."
 msgid "Update media database in Settings > Library."
 msgstr "Mettez à jour la base de données média dans Réglages > Bibliothèque."
 
-#: rust/frontend/ui/app.slint:1493 rust/frontend/ui/app.slint:3357
-#: rust/frontend/ui/app.slint:3948
+#: rust/frontend/ui/app.slint:1493 rust/frontend/ui/app.slint:3362
+#: rust/frontend/ui/app.slint:3953
 msgid "Top played"
 msgstr "Les plus joués"
 
@@ -102,7 +102,7 @@ msgid_plural "{n} games"
 msgstr[0] "{n} jeu"
 msgstr[1] "{n} jeux"
 
-#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/app.slint:3671
+#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/app.slint:3676
 msgid "Nothing played yet"
 msgstr "Aucun jeu joué pour l'instant"
 
@@ -110,408 +110,408 @@ msgstr "Aucun jeu joué pour l'instant"
 msgid "No systems in this category"
 msgstr "Aucun système dans cette catégorie"
 
-#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/labels.slint:552
+#: rust/frontend/ui/app.slint:1766 rust/frontend/ui/labels.slint:552
 msgid "Saving…"
 msgstr "Enregistrement…"
 
-#: rust/frontend/ui/app.slint:1772 rust/frontend/ui/chrome.slint:192
+#: rust/frontend/ui/app.slint:1775 rust/frontend/ui/chrome.slint:192
 #: rust/frontend/ui/chrome.slint:608 rust/frontend/ui/chrome.slint:979
 #: rust/frontend/ui/settings.slint:120 rust/frontend/ui/settings.slint:1079
 msgid "{}%"
 msgstr "{} %"
 
-#: rust/frontend/ui/app.slint:1883
+#: rust/frontend/ui/app.slint:1888
 msgid "{n}s left"
 msgid_plural "{n}s left"
 msgstr[0] "encore {n} s"
 msgstr[1] "encore {n} s"
 
-#: rust/frontend/ui/app.slint:1975 rust/frontend/ui/labels.slint:449
+#: rust/frontend/ui/app.slint:1980 rust/frontend/ui/labels.slint:449
 msgid "Go to…"
 msgstr "Aller à…"
 
 #. The status line in place of the grid, with the wait cue's hourglass.
-#: rust/frontend/ui/app.slint:1977
+#: rust/frontend/ui/app.slint:1982
 msgid "Loading sections…"
 msgstr "Chargement des sections…"
 
-#: rust/frontend/ui/app.slint:1978
+#: rust/frontend/ui/app.slint:1983
 msgid "Failed to load sections"
 msgstr "Échec du chargement des sections"
 
-#: rust/frontend/ui/app.slint:1978
+#: rust/frontend/ui/app.slint:1983
 msgid "No sections"
 msgstr "Aucune section"
 
-#: rust/frontend/ui/app.slint:2091
+#: rust/frontend/ui/app.slint:2096
 msgid "Could not write to this token"
 msgstr "Impossible d'écrire sur le badge"
 
-#: rust/frontend/ui/app.slint:2092
+#: rust/frontend/ui/app.slint:2097
 msgid "Hold a token on the reader"
 msgstr "Maintenez un badge sur le lecteur"
 
-#: rust/frontend/ui/app.slint:2116 rust/frontend/ui/app.slint:4277
-#: rust/frontend/ui/app.slint:4713 rust/frontend/ui/app.slint:4744
-#: rust/frontend/ui/app.slint:4770 rust/frontend/ui/app.slint:5018
-#: rust/frontend/ui/app.slint:5030 rust/frontend/ui/setup.slint:366
+#: rust/frontend/ui/app.slint:2121 rust/frontend/ui/app.slint:4282
+#: rust/frontend/ui/app.slint:4718 rust/frontend/ui/app.slint:4749
+#: rust/frontend/ui/app.slint:4775 rust/frontend/ui/app.slint:5023
+#: rust/frontend/ui/app.slint:5035 rust/frontend/ui/setup.slint:366
 msgid "Retry"
 msgstr "Réessayer"
 
-#: rust/frontend/ui/app.slint:2117 rust/frontend/ui/app.slint:4993
+#: rust/frontend/ui/app.slint:2122 rust/frontend/ui/app.slint:4998
 msgid "Skip"
 msgstr "Passer"
 
-#: rust/frontend/ui/app.slint:2118 rust/frontend/ui/app.slint:2952
-#: rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4203
-#: rust/frontend/ui/app.slint:4353 rust/frontend/ui/app.slint:4424
-#: rust/frontend/ui/app.slint:4442 rust/frontend/ui/app.slint:4496
-#: rust/frontend/ui/app.slint:4512 rust/frontend/ui/app.slint:4657
-#: rust/frontend/ui/app.slint:5041 rust/frontend/ui/settings.slint:654
+#: rust/frontend/ui/app.slint:2123 rust/frontend/ui/app.slint:2957
+#: rust/frontend/ui/app.slint:4069 rust/frontend/ui/app.slint:4208
+#: rust/frontend/ui/app.slint:4358 rust/frontend/ui/app.slint:4429
+#: rust/frontend/ui/app.slint:4447 rust/frontend/ui/app.slint:4501
+#: rust/frontend/ui/app.slint:4517 rust/frontend/ui/app.slint:4662
+#: rust/frontend/ui/app.slint:5046 rust/frontend/ui/settings.slint:654
 msgid "Cancel"
 msgstr "Annuler"
 
-#: rust/frontend/ui/app.slint:2152
+#: rust/frontend/ui/app.slint:2157
 msgid "Token {} of {}"
 msgstr "Badge {} sur {}"
 
-#: rust/frontend/ui/app.slint:2164
+#: rust/frontend/ui/app.slint:2169
 msgid "Check the token isn't locked."
 msgstr "Vérifiez que le badge n'est pas verrouillé."
 
-#: rust/frontend/ui/app.slint:2208 rust/frontend/ui/settings.slint:381
+#: rust/frontend/ui/app.slint:2213 rust/frontend/ui/settings.slint:381
 msgid "Pair a device"
 msgstr "Associer un appareil"
 
-#: rust/frontend/ui/app.slint:2240 rust/frontend/ui/settings.slint:892
+#: rust/frontend/ui/app.slint:2245 rust/frontend/ui/settings.slint:892
 msgid "Member"
 msgstr "Membre"
 
-#: rust/frontend/ui/app.slint:2240 rust/frontend/ui/settings.slint:891
+#: rust/frontend/ui/app.slint:2245 rust/frontend/ui/settings.slint:891
 msgid "Admin"
 msgstr "Admin"
 
-#: rust/frontend/ui/app.slint:2262 rust/frontend/ui/settings.slint:171
+#: rust/frontend/ui/app.slint:2267 rust/frontend/ui/settings.slint:171
 msgid "Can change settings and manage profiles."
 msgstr "Peut modifier les réglages et gérer les profils."
 
-#: rust/frontend/ui/app.slint:2263 rust/frontend/ui/settings.slint:172
+#: rust/frontend/ui/app.slint:2268 rust/frontend/ui/settings.slint:172
 msgid "Can play games and switch profiles, but not change settings."
 msgstr "Peut jouer et changer de profil, mais pas modifier les réglages."
 
-#: rust/frontend/ui/app.slint:2273 rust/frontend/ui/app.slint:2378
+#: rust/frontend/ui/app.slint:2278 rust/frontend/ui/app.slint:2383
 msgid "Starting…"
 msgstr "Démarrage…"
 
-#: rust/frontend/ui/app.slint:2295
+#: rust/frontend/ui/app.slint:2300
 msgid "Enter this PIN on the device you are pairing."
 msgstr "Saisissez ce code PIN sur l'appareil à associer."
 
-#: rust/frontend/ui/app.slint:2309 rust/frontend/ui/app.slint:2467
+#: rust/frontend/ui/app.slint:2314 rust/frontend/ui/app.slint:2472
 msgid "Expires in {n} minute"
 msgid_plural "Expires in {n} minutes"
 msgstr[0] "Expire dans {n} minute"
 msgstr[1] "Expire dans {n} minutes"
 
-#: rust/frontend/ui/app.slint:2310 rust/frontend/ui/app.slint:2468
+#: rust/frontend/ui/app.slint:2315 rust/frontend/ui/app.slint:2473
 msgid "Expires in {n} second"
 msgid_plural "Expires in {n} seconds"
 msgstr[0] "Expire dans {n} seconde"
 msgstr[1] "Expire dans {n} secondes"
 
-#: rust/frontend/ui/app.slint:2327
+#: rust/frontend/ui/app.slint:2332
 msgid "A device is now paired with Core."
 msgstr "Un appareil est maintenant associé à Core."
 
-#: rust/frontend/ui/app.slint:2328
+#: rust/frontend/ui/app.slint:2333
 msgid "{} is now paired with Core."
 msgstr "{} est maintenant associé à Core."
 
-#: rust/frontend/ui/app.slint:2342
+#: rust/frontend/ui/app.slint:2347
 msgid "The PIN expired before a device used it. Pair again for a new one."
 msgstr "Le code PIN a expiré avant d'être utilisé. Relancez l'association pour en obtenir un nouveau."
 
-#: rust/frontend/ui/app.slint:2364
+#: rust/frontend/ui/app.slint:2369
 msgid "Link Online account"
 msgstr "Lier le compte Online"
 
-#: rust/frontend/ui/app.slint:2388
+#: rust/frontend/ui/app.slint:2393
 msgid "This device is now linked to your Zaparoo Online account."
 msgstr "Cet appareil est maintenant lié à votre compte Zaparoo Online."
 
-#: rust/frontend/ui/app.slint:2389
+#: rust/frontend/ui/app.slint:2394
 msgid "The code expired before it was approved. Link again for a new one."
 msgstr "Le code a expiré avant d'être approuvé. Relancez la liaison pour en obtenir un nouveau."
 
-#: rust/frontend/ui/app.slint:2390
+#: rust/frontend/ui/app.slint:2395
 msgid "Linking failed. Check the network connection and try again."
 msgstr "Échec de la liaison. Vérifiez la connexion réseau et réessayez."
 
-#: rust/frontend/ui/app.slint:2404
+#: rust/frontend/ui/app.slint:2409
 msgid "Scan this code with your phone, or open the address below and enter the code."
 msgstr "Scannez ce code avec votre téléphone, ou ouvrez l'adresse ci-dessous et saisissez le code."
 
-#: rust/frontend/ui/app.slint:2417
+#: rust/frontend/ui/app.slint:2422
 msgid "Or press Accept to open it on this device."
 msgstr "Ou appuyez sur Valider pour l'ouvrir sur cet appareil."
 
-#: rust/frontend/ui/app.slint:2504 rust/frontend/ui/labels.slint:859
+#: rust/frontend/ui/app.slint:2509 rust/frontend/ui/labels.slint:859
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "Cet appareil n'est pas lié. Liez votre compte Zaparoo Online, puis réessayez."
 
-#: rust/frontend/ui/app.slint:2507 rust/frontend/ui/labels.slint:858
+#: rust/frontend/ui/app.slint:2512 rust/frontend/ui/labels.slint:858
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "La sauvegarde cloud nécessite un abonnement Zaparoo Warp actif."
 
-#: rust/frontend/ui/app.slint:2511
+#: rust/frontend/ui/app.slint:2516
 msgid "Could not load this. Try again."
 msgstr "Chargement impossible. Réessayez."
 
-#: rust/frontend/ui/app.slint:2513
+#: rust/frontend/ui/app.slint:2518
 msgid "Could not load this. Check the network connection and try again."
 msgstr "Chargement impossible. Vérifiez la connexion réseau et réessayez."
 
-#: rust/frontend/ui/app.slint:2516
+#: rust/frontend/ui/app.slint:2521
 msgid "Back up now"
 msgstr "Sauvegarder maintenant"
 
-#: rust/frontend/ui/app.slint:2517
+#: rust/frontend/ui/app.slint:2522
 msgid "Created"
 msgstr "Créé"
 
-#: rust/frontend/ui/app.slint:2518 rust/frontend/ui/app.slint:4664
+#: rust/frontend/ui/app.slint:2523 rust/frontend/ui/app.slint:4669
 msgid "Size"
 msgstr "Taille"
 
-#: rust/frontend/ui/app.slint:2519 rust/frontend/ui/settings.slint:842
+#: rust/frontend/ui/app.slint:2524 rust/frontend/ui/settings.slint:842
 msgid "Skipped"
 msgstr "Ignoré"
 
-#: rust/frontend/ui/app.slint:2520
+#: rust/frontend/ui/app.slint:2525
 msgid "Error"
 msgstr "Erreur"
 
-#: rust/frontend/ui/app.slint:2521 rust/frontend/ui/settings.slint:702
+#: rust/frontend/ui/app.slint:2526 rust/frontend/ui/settings.slint:702
 msgid "Zaparoo"
 msgstr "Zaparoo"
 
-#: rust/frontend/ui/app.slint:2522 rust/frontend/ui/labels.slint:189
+#: rust/frontend/ui/app.slint:2527 rust/frontend/ui/labels.slint:189
 #: rust/frontend/ui/settings.slint:195
 msgid "Settings"
 msgstr "Réglages"
 
-#: rust/frontend/ui/app.slint:2523
+#: rust/frontend/ui/app.slint:2528
 msgid "Inputs"
 msgstr "Commandes"
 
-#: rust/frontend/ui/app.slint:2524
+#: rust/frontend/ui/app.slint:2529
 msgid "Saves"
 msgstr "Sauvegardes"
 
-#: rust/frontend/ui/app.slint:2525
+#: rust/frontend/ui/app.slint:2530
 msgid "Save states"
 msgstr "États sauvegardés"
 
-#: rust/frontend/ui/app.slint:2526
+#: rust/frontend/ui/app.slint:2531
 msgid "Delete backup…"
 msgstr "Supprimer la sauvegarde…"
 
-#: rust/frontend/ui/app.slint:2530
+#: rust/frontend/ui/app.slint:2535
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "{n} fichier"
 msgstr[1] "{n} fichiers"
 
 #. Core names no files when it only knows the backup is partial.
-#: rust/frontend/ui/app.slint:2534
+#: rust/frontend/ui/app.slint:2539
 msgid "Some files"
 msgstr "Certains fichiers"
 
-#: rust/frontend/ui/app.slint:2538 rust/frontend/ui/settings.slint:1512
+#: rust/frontend/ui/app.slint:2543 rust/frontend/ui/settings.slint:1512
 msgid "{}, {}"
 msgstr "{}, {}"
 
-#: rust/frontend/ui/app.slint:2542
+#: rust/frontend/ui/app.slint:2547
 msgid "{}, needs a newer Zaparoo"
 msgstr "{}, nécessite un Zaparoo plus récent"
 
-#: rust/frontend/ui/app.slint:2543
+#: rust/frontend/ui/app.slint:2548
 msgid "{}, this device"
 msgstr "{}, cet appareil"
 
-#: rust/frontend/ui/app.slint:2550
+#: rust/frontend/ui/app.slint:2555
 msgid "Cloud backups"
 msgstr "Sauvegardes cloud"
 
-#: rust/frontend/ui/app.slint:2551 rust/frontend/ui/settings.slint:373
+#: rust/frontend/ui/app.slint:2556 rust/frontend/ui/settings.slint:373
 msgid "Local backups"
 msgstr "Sauvegardes locales"
 
-#: rust/frontend/ui/app.slint:2553
+#: rust/frontend/ui/app.slint:2558
 msgid "Remote activity"
 msgstr "Activité à distance"
 
-#: rust/frontend/ui/app.slint:2577
+#: rust/frontend/ui/app.slint:2582
 msgid "Backup paused while a game runs"
 msgstr "Sauvegarde en pause pendant le jeu"
 
-#: rust/frontend/ui/app.slint:2578
+#: rust/frontend/ui/app.slint:2583
 msgid "Backing up slowly while a game runs…"
 msgstr "Sauvegarde ralentie pendant le jeu…"
 
-#: rust/frontend/ui/app.slint:2579
+#: rust/frontend/ui/app.slint:2584
 msgid "Backing up…"
 msgstr "Sauvegarde…"
 
-#: rust/frontend/ui/app.slint:2581
+#: rust/frontend/ui/app.slint:2586
 msgid "Restore paused while a game runs"
 msgstr "Restauration en pause pendant le jeu"
 
-#: rust/frontend/ui/app.slint:2582
+#: rust/frontend/ui/app.slint:2587
 msgid "Restoring slowly while a game runs…"
 msgstr "Restauration ralentie pendant le jeu…"
 
-#: rust/frontend/ui/app.slint:2583
+#: rust/frontend/ui/app.slint:2588
 msgid "Restoring…"
 msgstr "Restauration…"
 
-#: rust/frontend/ui/app.slint:2584
+#: rust/frontend/ui/app.slint:2589
 msgid "Deleting…"
 msgstr "Suppression…"
 
-#: rust/frontend/ui/app.slint:2585
+#: rust/frontend/ui/app.slint:2590
 msgid "Loading backup…"
 msgstr "Chargement de la sauvegarde…"
 
-#: rust/frontend/ui/app.slint:2586
+#: rust/frontend/ui/app.slint:2591
 msgid "Loading backups…"
 msgstr "Chargement des sauvegardes…"
 
-#: rust/frontend/ui/app.slint:2587
+#: rust/frontend/ui/app.slint:2592
 msgid "Loading activity…"
 msgstr "Chargement de l'activité…"
 
-#: rust/frontend/ui/app.slint:2598
+#: rust/frontend/ui/app.slint:2603
 msgid "No cloud backups yet."
 msgstr "Aucune sauvegarde cloud pour l'instant."
 
-#: rust/frontend/ui/app.slint:2599
+#: rust/frontend/ui/app.slint:2604
 msgid "No local backups yet."
 msgstr "Aucune sauvegarde locale pour l'instant."
 
-#: rust/frontend/ui/app.slint:2600
+#: rust/frontend/ui/app.slint:2605
 msgid "Remote control hasn't been used yet."
 msgstr "Le contrôle à distance n'a pas encore été utilisé."
 
-#: rust/frontend/ui/app.slint:2659
+#: rust/frontend/ui/app.slint:2664
 msgid "Dual SDRAM"
 msgstr "Dual SDRAM"
 
-#: rust/frontend/ui/app.slint:2660
+#: rust/frontend/ui/app.slint:2665
 msgid "Kodi TV"
 msgstr "Kodi : TV"
 
-#: rust/frontend/ui/app.slint:2661
+#: rust/frontend/ui/app.slint:2666
 msgid "Kodi music"
 msgstr "Kodi : musique"
 
-#: rust/frontend/ui/app.slint:2662
+#: rust/frontend/ui/app.slint:2667
 msgid "MiSTer arcade"
 msgstr "Arcade MiSTer"
 
-#: rust/frontend/ui/app.slint:2663
+#: rust/frontend/ui/app.slint:2668
 msgid "Media players"
 msgstr "Lecteurs multimédias"
 
-#: rust/frontend/ui/app.slint:2664
+#: rust/frontend/ui/app.slint:2669
 msgid "Native"
 msgstr "Natif"
 
-#: rust/frontend/ui/app.slint:2665
+#: rust/frontend/ui/app.slint:2670
 msgid "Unstable"
 msgstr "Instable"
 
-#: rust/frontend/ui/app.slint:2666
+#: rust/frontend/ui/app.slint:2671
 msgid "Video"
 msgstr "Vidéo"
 
-#: rust/frontend/ui/app.slint:2670
+#: rust/frontend/ui/app.slint:2675
 msgid "Add…"
 msgstr "Ajouter…"
 
-#: rust/frontend/ui/app.slint:2671 rust/frontend/ui/app.slint:4044
-#: rust/frontend/ui/app.slint:4061 rust/frontend/ui/app.slint:4086
-#: rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4116
-#: rust/frontend/ui/app.slint:4133 rust/frontend/ui/app.slint:4148
-#: rust/frontend/ui/app.slint:4171 rust/frontend/ui/app.slint:4185
-#: rust/frontend/ui/app.slint:4208 rust/frontend/ui/app.slint:4307
-#: rust/frontend/ui/app.slint:4321 rust/frontend/ui/app.slint:4351
-#: rust/frontend/ui/app.slint:4379 rust/frontend/ui/app.slint:4399
-#: rust/frontend/ui/app.slint:4422 rust/frontend/ui/app.slint:4461
-#: rust/frontend/ui/app.slint:4482 rust/frontend/ui/app.slint:4556
-#: rust/frontend/ui/app.slint:4573 rust/frontend/ui/app.slint:4588
-#: rust/frontend/ui/app.slint:4648 rust/frontend/ui/app.slint:4673
-#: rust/frontend/ui/app.slint:4807 rust/frontend/ui/app.slint:4821
-#: rust/frontend/ui/app.slint:4841 rust/frontend/ui/app.slint:4859
-#: rust/frontend/ui/app.slint:4875 rust/frontend/ui/app.slint:4899
-#: rust/frontend/ui/app.slint:4911 rust/frontend/ui/app.slint:4962
-#: rust/frontend/ui/app.slint:4975 rust/frontend/ui/app.slint:4991
+#: rust/frontend/ui/app.slint:2676 rust/frontend/ui/app.slint:4049
+#: rust/frontend/ui/app.slint:4066 rust/frontend/ui/app.slint:4091
+#: rust/frontend/ui/app.slint:4106 rust/frontend/ui/app.slint:4121
+#: rust/frontend/ui/app.slint:4138 rust/frontend/ui/app.slint:4153
+#: rust/frontend/ui/app.slint:4176 rust/frontend/ui/app.slint:4190
+#: rust/frontend/ui/app.slint:4213 rust/frontend/ui/app.slint:4312
+#: rust/frontend/ui/app.slint:4326 rust/frontend/ui/app.slint:4356
+#: rust/frontend/ui/app.slint:4384 rust/frontend/ui/app.slint:4404
+#: rust/frontend/ui/app.slint:4427 rust/frontend/ui/app.slint:4466
+#: rust/frontend/ui/app.slint:4487 rust/frontend/ui/app.slint:4561
+#: rust/frontend/ui/app.slint:4578 rust/frontend/ui/app.slint:4593
+#: rust/frontend/ui/app.slint:4653 rust/frontend/ui/app.slint:4678
+#: rust/frontend/ui/app.slint:4812 rust/frontend/ui/app.slint:4826
+#: rust/frontend/ui/app.slint:4846 rust/frontend/ui/app.slint:4864
+#: rust/frontend/ui/app.slint:4880 rust/frontend/ui/app.slint:4904
+#: rust/frontend/ui/app.slint:4916 rust/frontend/ui/app.slint:4967
+#: rust/frontend/ui/app.slint:4980 rust/frontend/ui/app.slint:4996
 msgid "Move"
 msgstr "Déplacer"
 
-#: rust/frontend/ui/app.slint:2672 rust/frontend/ui/labels.slint:712
+#: rust/frontend/ui/app.slint:2677 rust/frontend/ui/labels.slint:712
 msgid "Remove"
 msgstr "Retirer"
 
-#: rust/frontend/ui/app.slint:2678
+#: rust/frontend/ui/app.slint:2683
 msgid "Group"
 msgstr "Groupe"
 
-#: rust/frontend/ui/app.slint:2678
+#: rust/frontend/ui/app.slint:2683
 msgid "Group, not installed"
 msgstr "Groupe, non installé"
 
-#: rust/frontend/ui/app.slint:2682 rust/frontend/ui/settings.slint:804
+#: rust/frontend/ui/app.slint:2687 rust/frontend/ui/settings.slint:804
 msgid "Not installed"
 msgstr "Non installé"
 
-#: rust/frontend/ui/app.slint:2682
+#: rust/frontend/ui/app.slint:2687
 msgid "{}, not installed"
 msgstr "{}, non installé"
 
-#: rust/frontend/ui/app.slint:2688 rust/frontend/ui/app.slint:4209
+#: rust/frontend/ui/app.slint:2693 rust/frontend/ui/app.slint:4214
 msgid "Add"
 msgstr "Ajouter"
 
-#: rust/frontend/ui/app.slint:2689 rust/frontend/ui/settings.slint:345
+#: rust/frontend/ui/app.slint:2694 rust/frontend/ui/settings.slint:345
 msgid "Launcher preference"
 msgstr "Préférence de lanceur"
 
-#: rust/frontend/ui/app.slint:2738 rust/frontend/ui/settings.slint:384
+#: rust/frontend/ui/app.slint:2743 rust/frontend/ui/settings.slint:384
 msgid "Documentation"
 msgstr "Documentation"
 
-#: rust/frontend/ui/app.slint:2738 rust/frontend/ui/labels.slint:392
+#: rust/frontend/ui/app.slint:2743 rust/frontend/ui/labels.slint:392
 msgid "Write with App"
 msgstr "Écrire avec l'App"
 
-#: rust/frontend/ui/app.slint:2757
+#: rust/frontend/ui/app.slint:2762
 msgid "Scan this code to open the Zaparoo Frontend guide on your phone."
 msgstr "Scannez ce code pour ouvrir le guide de Zaparoo Frontend sur votre téléphone."
 
-#: rust/frontend/ui/app.slint:2758
+#: rust/frontend/ui/app.slint:2763
 msgid "Scan this code with the Zaparoo App to write this game to a Zaparoo token."
 msgstr "Scannez ce code avec la Zaparoo App pour écrire ce jeu sur un badge Zaparoo."
 
-#: rust/frontend/ui/app.slint:2938
+#: rust/frontend/ui/app.slint:2943
 msgid "Downloading"
 msgstr "Téléchargement"
 
-#: rust/frontend/ui/app.slint:2939
+#: rust/frontend/ui/app.slint:2944
 msgid "Extracting"
 msgstr "Extraction"
 
-#: rust/frontend/ui/app.slint:2940 rust/frontend/ui/browse_list.slint:404
+#: rust/frontend/ui/app.slint:2945 rust/frontend/ui/browse_list.slint:404
 #: rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1555
 #: rust/frontend/ui/labels.slint:70 rust/frontend/ui/labels.slint:394
 #: rust/frontend/ui/labels.slint:400
@@ -519,399 +519,399 @@ msgid "Loading…"
 msgstr "Chargement…"
 
 #. The widest amount the row holds, so both sides keep one width.
-#: rust/frontend/ui/app.slint:2941 rust/frontend/ui/app.slint:2942
+#: rust/frontend/ui/app.slint:2946 rust/frontend/ui/app.slint:2947
 msgid "{} MB"
 msgstr "{} MB"
 
-#: rust/frontend/ui/app.slint:3355 rust/frontend/ui/app.slint:3942
+#: rust/frontend/ui/app.slint:3360 rust/frontend/ui/app.slint:3947
 #: rust/frontend/ui/labels.slint:183
 msgid "Decks"
 msgstr "Decks"
 
-#: rust/frontend/ui/app.slint:3358 rust/frontend/ui/app.slint:3947
+#: rust/frontend/ui/app.slint:3363 rust/frontend/ui/app.slint:3952
 #: rust/frontend/ui/settings.slint:74
 msgid "Recommended"
 msgstr "Recommandé"
 
-#: rust/frontend/ui/app.slint:3360 rust/frontend/ui/app.slint:3941
+#: rust/frontend/ui/app.slint:3365 rust/frontend/ui/app.slint:3946
 #: rust/frontend/ui/labels.slint:184
 msgid "Recently played"
 msgstr "Joués récemment"
 
-#: rust/frontend/ui/app.slint:3361 rust/frontend/ui/app.slint:3982
-#: rust/frontend/ui/app.slint:4095 rust/frontend/ui/app.slint:4557
+#: rust/frontend/ui/app.slint:3366 rust/frontend/ui/app.slint:3987
+#: rust/frontend/ui/app.slint:4100 rust/frontend/ui/app.slint:4562
 #: rust/frontend/ui/game_picker.slint:181 rust/frontend/ui/labels.slint:187
 msgid "Search"
 msgstr "Recherche"
 
-#: rust/frontend/ui/app.slint:3372
+#: rust/frontend/ui/app.slint:3377
 msgid "{n} deck"
 msgid_plural "{n} decks"
 msgstr[0] "{n} deck"
 msgstr[1] "{n} decks"
 
-#: rust/frontend/ui/app.slint:3375
+#: rust/frontend/ui/app.slint:3380
 msgid "{n} group"
 msgid_plural "{n} groups"
 msgstr[0] "{n} groupe"
 msgstr[1] "{n} groupes"
 
-#: rust/frontend/ui/app.slint:3377
+#: rust/frontend/ui/app.slint:3382
 msgid "{} games"
 msgstr "{0} jeux"
 
-#: rust/frontend/ui/app.slint:3539
+#: rust/frontend/ui/app.slint:3544
 msgid "Loading game…"
 msgstr "Chargement du jeu…"
 
-#: rust/frontend/ui/app.slint:3667
+#: rust/frontend/ui/app.slint:3672
 msgid "This deck is empty"
 msgstr "Ce deck est vide"
 
-#: rust/frontend/ui/app.slint:3668
+#: rust/frontend/ui/app.slint:3673
 msgid "No decks yet"
 msgstr "Aucun deck pour l'instant"
 
-#: rust/frontend/ui/app.slint:3669
+#: rust/frontend/ui/app.slint:3674
 msgid "Nothing to recommend yet"
 msgstr "Rien à recommander pour l'instant"
 
-#: rust/frontend/ui/app.slint:3672 rust/frontend/ui/search.slint:103
+#: rust/frontend/ui/app.slint:3677 rust/frontend/ui/search.slint:103
 msgid "No matches"
 msgstr "Aucun résultat"
 
-#: rust/frontend/ui/app.slint:3676 rust/frontend/ui/labels.slint:65
+#: rust/frontend/ui/app.slint:3681 rust/frontend/ui/labels.slint:65
 msgid "Loading deck…"
 msgstr "Chargement du deck…"
 
-#: rust/frontend/ui/app.slint:3677 rust/frontend/ui/labels.slint:64
+#: rust/frontend/ui/app.slint:3682 rust/frontend/ui/labels.slint:64
 msgid "Loading decks…"
 msgstr "Chargement des decks…"
 
-#: rust/frontend/ui/app.slint:3679 rust/frontend/ui/labels.slint:67
+#: rust/frontend/ui/app.slint:3684 rust/frontend/ui/labels.slint:67
 msgid "Loading top played…"
 msgstr "Chargement des plus joués…"
 
-#: rust/frontend/ui/app.slint:3680 rust/frontend/ui/labels.slint:69
+#: rust/frontend/ui/app.slint:3685 rust/frontend/ui/labels.slint:69
 msgid "Loading recommended…"
 msgstr "Chargement des recommandations…"
 
-#: rust/frontend/ui/app.slint:3681 rust/frontend/ui/labels.slint:62
+#: rust/frontend/ui/app.slint:3686 rust/frontend/ui/labels.slint:62
 msgid "Loading recently played…"
 msgstr "Chargement des jeux récents…"
 
-#: rust/frontend/ui/app.slint:3682 rust/frontend/ui/labels.slint:63
+#: rust/frontend/ui/app.slint:3687 rust/frontend/ui/labels.slint:63
 msgid "Searching…"
 msgstr "Recherche en cours…"
 
-#: rust/frontend/ui/app.slint:3682 rust/frontend/ui/labels.slint:60
+#: rust/frontend/ui/app.slint:3687 rust/frontend/ui/labels.slint:60
 msgid "Loading games…"
 msgstr "Chargement des jeux…"
 
-#: rust/frontend/ui/app.slint:3788
+#: rust/frontend/ui/app.slint:3793
 msgid "H {}  V {}"
 msgstr "H {}  V {}"
 
-#: rust/frontend/ui/app.slint:3790
+#: rust/frontend/ui/app.slint:3795
 msgid "H {}  V {}  W {}"
 msgstr "H {}  V {}  W {}"
 
-#: rust/frontend/ui/app.slint:3797
+#: rust/frontend/ui/app.slint:3802
 msgid "Arrows adjust margins"
 msgstr "Les flèches ajustent les marges"
 
-#: rust/frontend/ui/app.slint:3798
+#: rust/frontend/ui/app.slint:3803
 msgid "Left/Right adjust width"
 msgstr "Gauche/Droite ajustent la largeur"
 
-#: rust/frontend/ui/app.slint:3799
+#: rust/frontend/ui/app.slint:3804
 msgid "Arrows adjust position"
 msgstr "Les flèches ajustent la position"
 
-#: rust/frontend/ui/app.slint:3822
+#: rust/frontend/ui/app.slint:3827
 msgid "Adjust position"
 msgstr "Ajuster la position"
 
-#: rust/frontend/ui/app.slint:3823
+#: rust/frontend/ui/app.slint:3828
 msgid "Adjust margins"
 msgstr "Ajuster les marges"
 
-#: rust/frontend/ui/app.slint:3823
+#: rust/frontend/ui/app.slint:3828
 msgid "Adjust width"
 msgstr "Ajuster la largeur"
 
-#: rust/frontend/ui/app.slint:3830
+#: rust/frontend/ui/app.slint:3835
 msgid "Accept or Back saves"
 msgstr "Valider ou Retour enregistre"
 
-#: rust/frontend/ui/app.slint:3951 rust/frontend/ui/rename.slint:61
+#: rust/frontend/ui/app.slint:3956 rust/frontend/ui/rename.slint:61
 msgid "New deck"
 msgstr "Nouveau deck"
 
-#: rust/frontend/ui/app.slint:3952 rust/frontend/ui/rename.slint:62
+#: rust/frontend/ui/app.slint:3957 rust/frontend/ui/rename.slint:62
 msgid "Rename deck"
 msgstr "Renommer le deck"
 
-#: rust/frontend/ui/app.slint:3953 rust/frontend/ui/rename.slint:63
+#: rust/frontend/ui/app.slint:3958 rust/frontend/ui/rename.slint:63
 msgid "Rename profile"
 msgstr "Renommer le profil"
 
-#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/rename.slint:64
+#: rust/frontend/ui/app.slint:3959 rust/frontend/ui/rename.slint:64
 msgid "New profile"
 msgstr "Nouveau profil"
 
-#: rust/frontend/ui/app.slint:3955 rust/frontend/ui/rename.slint:65
+#: rust/frontend/ui/app.slint:3960 rust/frontend/ui/rename.slint:65
 msgid "MQTT reader"
 msgstr "Lecteur MQTT"
 
-#: rust/frontend/ui/app.slint:3956 rust/frontend/ui/rename.slint:66
+#: rust/frontend/ui/app.slint:3961 rust/frontend/ui/rename.slint:66
 msgid "File reader"
 msgstr "Lecteur de fichiers"
 
-#: rust/frontend/ui/app.slint:3957 rust/frontend/ui/rename.slint:67
+#: rust/frontend/ui/app.slint:3962 rust/frontend/ui/rename.slint:67
 msgid "Rename tile"
 msgstr "Renommer la tuile"
 
-#: rust/frontend/ui/app.slint:3961 rust/frontend/ui/file_browser.slint:96
+#: rust/frontend/ui/app.slint:3966 rust/frontend/ui/file_browser.slint:96
 msgid "Places"
 msgstr "Emplacements"
 
-#: rust/frontend/ui/app.slint:3965 rust/frontend/ui/game_picker.slint:94
+#: rust/frontend/ui/app.slint:3970 rust/frontend/ui/game_picker.slint:94
 msgid "Choose a game"
 msgstr "Choisir un jeu"
 
-#: rust/frontend/ui/app.slint:3967 rust/frontend/ui/profile_picker.slint:40
+#: rust/frontend/ui/app.slint:3972 rust/frontend/ui/profile_picker.slint:40
 msgid "Who is playing?"
 msgstr "Qui joue ?"
 
-#: rust/frontend/ui/app.slint:3969 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3974 rust/frontend/ui/hub_items.slint:65
 msgid "Settings pages"
 msgstr "Pages de réglages"
 
-#: rust/frontend/ui/app.slint:3969 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3974 rust/frontend/ui/hub_items.slint:65
 msgid "Add item"
 msgstr "Ajouter un élément"
 
-#: rust/frontend/ui/app.slint:3972 rust/frontend/ui/credits.slint:150
+#: rust/frontend/ui/app.slint:3977 rust/frontend/ui/credits.slint:150
 msgid "Credits"
 msgstr "Crédits"
 
-#: rust/frontend/ui/app.slint:3976 rust/frontend/ui/labels.slint:494
+#: rust/frontend/ui/app.slint:3981 rust/frontend/ui/labels.slint:494
 msgid "Browse music"
 msgstr "Parcourir la musique"
 
-#: rust/frontend/ui/app.slint:3978 rust/frontend/ui/music.slint:498
+#: rust/frontend/ui/app.slint:3983 rust/frontend/ui/music.slint:498
 msgid "Now playing"
 msgstr "Lecture en cours"
 
-#: rust/frontend/ui/app.slint:3978 rust/frontend/ui/labels.slint:193
+#: rust/frontend/ui/app.slint:3983 rust/frontend/ui/labels.slint:193
 #: rust/frontend/ui/settings.slint:235
 msgid "Background music"
 msgstr "Musique de fond"
 
-#: rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4567
+#: rust/frontend/ui/app.slint:4022 rust/frontend/ui/app.slint:4572
 msgid "View"
 msgstr "Afficher"
 
-#: rust/frontend/ui/app.slint:4018 rust/frontend/ui/app.slint:4288
-#: rust/frontend/ui/app.slint:5052 rust/frontend/ui/app.slint:5068
-#: rust/frontend/ui/app.slint:5103 rust/frontend/ui/game_info.slint:397
+#: rust/frontend/ui/app.slint:4023 rust/frontend/ui/app.slint:4293
+#: rust/frontend/ui/app.slint:5057 rust/frontend/ui/app.slint:5073
+#: rust/frontend/ui/app.slint:5108 rust/frontend/ui/game_info.slint:397
 #: rust/frontend/ui/music.slint:169
 msgid "Play"
 msgstr "Lire"
 
-#: rust/frontend/ui/app.slint:4019 rust/frontend/ui/app.slint:4111
-#: rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4713
-#: rust/frontend/ui/app.slint:4744 rust/frontend/ui/app.slint:4782
-#: rust/frontend/ui/app.slint:4800 rust/frontend/ui/app.slint:4941
-#: rust/frontend/ui/app.slint:4976 rust/frontend/ui/app.slint:5059
-#: rust/frontend/ui/app.slint:5076 rust/frontend/ui/app.slint:5094
-#: rust/frontend/ui/app.slint:5110
+#: rust/frontend/ui/app.slint:4024 rust/frontend/ui/app.slint:4116
+#: rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4718
+#: rust/frontend/ui/app.slint:4749 rust/frontend/ui/app.slint:4787
+#: rust/frontend/ui/app.slint:4805 rust/frontend/ui/app.slint:4946
+#: rust/frontend/ui/app.slint:4981 rust/frontend/ui/app.slint:5064
+#: rust/frontend/ui/app.slint:5081 rust/frontend/ui/app.slint:5099
+#: rust/frontend/ui/app.slint:5115
 msgid "Open"
 msgstr "Ouvrir"
 
-#: rust/frontend/ui/app.slint:4030
+#: rust/frontend/ui/app.slint:4035
 msgid "Page"
 msgstr "Page"
 
-#: rust/frontend/ui/app.slint:4033
+#: rust/frontend/ui/app.slint:4038
 msgid "Whole page"
 msgstr "Page entière"
 
-#: rust/frontend/ui/app.slint:4033
+#: rust/frontend/ui/app.slint:4038
 msgid "Fit width"
 msgstr "Ajuster à la largeur"
 
-#: rust/frontend/ui/app.slint:4038 rust/frontend/ui/app.slint:4041
-#: rust/frontend/ui/app.slint:4095 rust/frontend/ui/app.slint:4111
-#: rust/frontend/ui/app.slint:4149 rust/frontend/ui/app.slint:4215
-#: rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4352
-#: rust/frontend/ui/app.slint:4400 rust/frontend/ui/app.slint:4443
-#: rust/frontend/ui/app.slint:4476 rust/frontend/ui/app.slint:4674
-#: rust/frontend/ui/app.slint:4876 rust/frontend/ui/app.slint:4986
+#: rust/frontend/ui/app.slint:4043 rust/frontend/ui/app.slint:4046
+#: rust/frontend/ui/app.slint:4100 rust/frontend/ui/app.slint:4116
+#: rust/frontend/ui/app.slint:4154 rust/frontend/ui/app.slint:4220
+#: rust/frontend/ui/app.slint:4237 rust/frontend/ui/app.slint:4357
+#: rust/frontend/ui/app.slint:4405 rust/frontend/ui/app.slint:4448
+#: rust/frontend/ui/app.slint:4481 rust/frontend/ui/app.slint:4679
+#: rust/frontend/ui/app.slint:4881 rust/frontend/ui/app.slint:4991
 msgid "Select"
 msgstr "Sélectionner"
 
-#: rust/frontend/ui/app.slint:4041 rust/frontend/ui/app.slint:4066
-#: rust/frontend/ui/app.slint:4941
+#: rust/frontend/ui/app.slint:4046 rust/frontend/ui/app.slint:4071
+#: rust/frontend/ui/app.slint:4946
 msgid "Toggle"
 msgstr "Basculer"
 
-#: rust/frontend/ui/app.slint:4063 rust/frontend/ui/settings.slint:220
+#: rust/frontend/ui/app.slint:4068 rust/frontend/ui/settings.slint:220
 msgid "Start"
 msgstr "Démarrer"
 
-#: rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4216
-#: rust/frontend/ui/app.slint:4430 rust/frontend/ui/app.slint:4483
-#: rust/frontend/ui/app.slint:4493 rust/frontend/ui/app.slint:4568
-#: rust/frontend/ui/app.slint:4582 rust/frontend/ui/app.slint:4596
+#: rust/frontend/ui/app.slint:4070 rust/frontend/ui/app.slint:4221
+#: rust/frontend/ui/app.slint:4435 rust/frontend/ui/app.slint:4488
+#: rust/frontend/ui/app.slint:4498 rust/frontend/ui/app.slint:4573
+#: rust/frontend/ui/app.slint:4587 rust/frontend/ui/app.slint:4601
 msgid "Close"
 msgstr "Fermer"
 
-#: rust/frontend/ui/app.slint:4067
+#: rust/frontend/ui/app.slint:4072
 msgid "Info"
 msgstr "Infos"
 
-#: rust/frontend/ui/app.slint:4068 rust/frontend/ui/app.slint:4082
-#: rust/frontend/ui/app.slint:4096 rust/frontend/ui/app.slint:4112
-#: rust/frontend/ui/app.slint:4129 rust/frontend/ui/app.slint:4144
-#: rust/frontend/ui/app.slint:4167 rust/frontend/ui/app.slint:4181
-#: rust/frontend/ui/app.slint:4210 rust/frontend/ui/app.slint:4227
-#: rust/frontend/ui/app.slint:4240 rust/frontend/ui/app.slint:4278
-#: rust/frontend/ui/app.slint:4291 rust/frontend/ui/app.slint:4301
-#: rust/frontend/ui/app.slint:4316 rust/frontend/ui/app.slint:4332
-#: rust/frontend/ui/app.slint:4368 rust/frontend/ui/app.slint:4393
-#: rust/frontend/ui/app.slint:4456 rust/frontend/ui/app.slint:4465
-#: rust/frontend/ui/app.slint:4521 rust/frontend/ui/app.slint:4532
-#: rust/frontend/ui/app.slint:4546 rust/frontend/ui/app.slint:4558
-#: rust/frontend/ui/app.slint:4617 rust/frontend/ui/app.slint:4642
-#: rust/frontend/ui/app.slint:4675 rust/frontend/ui/app.slint:4701
-#: rust/frontend/ui/app.slint:4716 rust/frontend/ui/app.slint:4758
-#: rust/frontend/ui/app.slint:4772 rust/frontend/ui/app.slint:4785
-#: rust/frontend/ui/app.slint:4802 rust/frontend/ui/app.slint:4816
-#: rust/frontend/ui/app.slint:4830 rust/frontend/ui/app.slint:4842
-#: rust/frontend/ui/app.slint:4861 rust/frontend/ui/app.slint:4877
-#: rust/frontend/ui/app.slint:4901 rust/frontend/ui/app.slint:4913
-#: rust/frontend/ui/app.slint:4930 rust/frontend/ui/app.slint:4942
-#: rust/frontend/ui/app.slint:4953 rust/frontend/ui/app.slint:4964
-#: rust/frontend/ui/app.slint:4977 rust/frontend/ui/app.slint:5019
-#: rust/frontend/ui/app.slint:5032 rust/frontend/ui/app.slint:5061
-#: rust/frontend/ui/app.slint:5079 rust/frontend/ui/app.slint:5096
-#: rust/frontend/ui/app.slint:5113
+#: rust/frontend/ui/app.slint:4073 rust/frontend/ui/app.slint:4087
+#: rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4117
+#: rust/frontend/ui/app.slint:4134 rust/frontend/ui/app.slint:4149
+#: rust/frontend/ui/app.slint:4172 rust/frontend/ui/app.slint:4186
+#: rust/frontend/ui/app.slint:4215 rust/frontend/ui/app.slint:4232
+#: rust/frontend/ui/app.slint:4245 rust/frontend/ui/app.slint:4283
+#: rust/frontend/ui/app.slint:4296 rust/frontend/ui/app.slint:4306
+#: rust/frontend/ui/app.slint:4321 rust/frontend/ui/app.slint:4337
+#: rust/frontend/ui/app.slint:4373 rust/frontend/ui/app.slint:4398
+#: rust/frontend/ui/app.slint:4461 rust/frontend/ui/app.slint:4470
+#: rust/frontend/ui/app.slint:4526 rust/frontend/ui/app.slint:4537
+#: rust/frontend/ui/app.slint:4551 rust/frontend/ui/app.slint:4563
+#: rust/frontend/ui/app.slint:4622 rust/frontend/ui/app.slint:4647
+#: rust/frontend/ui/app.slint:4680 rust/frontend/ui/app.slint:4706
+#: rust/frontend/ui/app.slint:4721 rust/frontend/ui/app.slint:4763
+#: rust/frontend/ui/app.slint:4777 rust/frontend/ui/app.slint:4790
+#: rust/frontend/ui/app.slint:4807 rust/frontend/ui/app.slint:4821
+#: rust/frontend/ui/app.slint:4835 rust/frontend/ui/app.slint:4847
+#: rust/frontend/ui/app.slint:4866 rust/frontend/ui/app.slint:4882
+#: rust/frontend/ui/app.slint:4906 rust/frontend/ui/app.slint:4918
+#: rust/frontend/ui/app.slint:4935 rust/frontend/ui/app.slint:4947
+#: rust/frontend/ui/app.slint:4958 rust/frontend/ui/app.slint:4969
+#: rust/frontend/ui/app.slint:4982 rust/frontend/ui/app.slint:5024
+#: rust/frontend/ui/app.slint:5037 rust/frontend/ui/app.slint:5066
+#: rust/frontend/ui/app.slint:5084 rust/frontend/ui/app.slint:5101
+#: rust/frontend/ui/app.slint:5118
 msgid "Back"
 msgstr "Retour"
 
-#: rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4103
-#: rust/frontend/ui/app.slint:4151 rust/frontend/ui/app.slint:4187
+#: rust/frontend/ui/app.slint:4092 rust/frontend/ui/app.slint:4108
+#: rust/frontend/ui/app.slint:4156 rust/frontend/ui/app.slint:4192
 #: rust/frontend/ui/settings.slint:667
 msgid "Delete"
 msgstr "Supprimer"
 
-#: rust/frontend/ui/app.slint:4088 rust/frontend/ui/app.slint:4104
-#: rust/frontend/ui/app.slint:4152 rust/frontend/ui/app.slint:4188
+#: rust/frontend/ui/app.slint:4093 rust/frontend/ui/app.slint:4109
+#: rust/frontend/ui/app.slint:4157 rust/frontend/ui/app.slint:4193
 msgid "Space"
 msgstr "Espace"
 
-#: rust/frontend/ui/app.slint:4117 rust/frontend/ui/app.slint:4814
+#: rust/frontend/ui/app.slint:4122 rust/frontend/ui/app.slint:4819
 #: rust/frontend/ui/settings.slint:222
 msgid "Change"
 msgstr "Modifier"
 
-#: rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4150
+#: rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4155
 msgid "Create"
 msgstr "Créer"
 
-#: rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4150
+#: rust/frontend/ui/app.slint:4148 rust/frontend/ui/app.slint:4155
 msgid "Save"
 msgstr "Enregistrer"
 
-#: rust/frontend/ui/app.slint:4194 rust/frontend/ui/settings.slint:661
+#: rust/frontend/ui/app.slint:4199 rust/frontend/ui/settings.slint:661
 msgid "Log in"
 msgstr "Se connecter"
 
-#: rust/frontend/ui/app.slint:4194 rust/frontend/ui/music.slint:170
+#: rust/frontend/ui/app.slint:4199 rust/frontend/ui/music.slint:170
 msgid "Next"
 msgstr "Suivant"
 
-#: rust/frontend/ui/app.slint:4202 rust/frontend/ui/app.slint:4367
-#: rust/frontend/ui/app.slint:4508
+#: rust/frontend/ui/app.slint:4207 rust/frontend/ui/app.slint:4372
+#: rust/frontend/ui/app.slint:4513
 msgid "Done"
 msgstr "Terminé"
 
-#: rust/frontend/ui/app.slint:4226 rust/frontend/ui/app.slint:4239
-#: rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4324
-#: rust/frontend/ui/app.slint:4700 rust/frontend/ui/app.slint:4715
-#: rust/frontend/ui/app.slint:4733 rust/frontend/ui/app.slint:4746
-#: rust/frontend/ui/app.slint:4771 rust/frontend/ui/app.slint:5031
-#: rust/frontend/ui/app.slint:5078 rust/frontend/ui/app.slint:5112
+#: rust/frontend/ui/app.slint:4231 rust/frontend/ui/app.slint:4244
+#: rust/frontend/ui/app.slint:4314 rust/frontend/ui/app.slint:4329
+#: rust/frontend/ui/app.slint:4705 rust/frontend/ui/app.slint:4720
+#: rust/frontend/ui/app.slint:4738 rust/frontend/ui/app.slint:4751
+#: rust/frontend/ui/app.slint:4776 rust/frontend/ui/app.slint:5036
+#: rust/frontend/ui/app.slint:5083 rust/frontend/ui/app.slint:5117
 msgid "Menu"
 msgstr "Menu"
 
-#: rust/frontend/ui/app.slint:4289 rust/frontend/ui/app.slint:4699
-#: rust/frontend/ui/app.slint:4732 rust/frontend/ui/app.slint:4783
-#: rust/frontend/ui/app.slint:4801 rust/frontend/ui/app.slint:4886
-#: rust/frontend/ui/app.slint:5060 rust/frontend/ui/app.slint:5095
+#: rust/frontend/ui/app.slint:4294 rust/frontend/ui/app.slint:4704
+#: rust/frontend/ui/app.slint:4737 rust/frontend/ui/app.slint:4788
+#: rust/frontend/ui/app.slint:4806 rust/frontend/ui/app.slint:4891
+#: rust/frontend/ui/app.slint:5065 rust/frontend/ui/app.slint:5100
 #: rust/frontend/ui/labels.slint:507
 msgid "Options"
 msgstr "Options"
 
-#: rust/frontend/ui/app.slint:4300 rust/frontend/ui/music.slint:169
+#: rust/frontend/ui/app.slint:4305 rust/frontend/ui/music.slint:169
 msgid "Pause"
 msgstr "Pause"
 
-#: rust/frontend/ui/app.slint:4308 rust/frontend/ui/app.slint:4323
+#: rust/frontend/ui/app.slint:4313 rust/frontend/ui/app.slint:4328
 msgid "Track"
 msgstr "Piste"
 
-#: rust/frontend/ui/app.slint:4407 rust/frontend/ui/labels.slint:702
+#: rust/frontend/ui/app.slint:4412 rust/frontend/ui/labels.slint:702
 msgid "OK"
 msgstr "OK"
 
-#: rust/frontend/ui/app.slint:4442 rust/frontend/ui/app.slint:4502
-#: rust/frontend/ui/app.slint:4992
+#: rust/frontend/ui/app.slint:4447 rust/frontend/ui/app.slint:4507
+#: rust/frontend/ui/app.slint:4997
 msgid "Choose"
 msgstr "Choisir"
 
-#: rust/frontend/ui/app.slint:4517 rust/frontend/ui/app.slint:4566
-#: rust/frontend/ui/app.slint:4581 rust/frontend/ui/app.slint:5058
-#: rust/frontend/ui/app.slint:5075 rust/frontend/ui/settings.slint:293
+#: rust/frontend/ui/app.slint:4522 rust/frontend/ui/app.slint:4571
+#: rust/frontend/ui/app.slint:4586 rust/frontend/ui/app.slint:5063
+#: rust/frontend/ui/app.slint:5080 rust/frontend/ui/settings.slint:293
 msgid "Image"
 msgstr "Image"
 
-#: rust/frontend/ui/app.slint:4530 rust/frontend/ui/app.slint:4544
-#: rust/frontend/ui/app.slint:4932
+#: rust/frontend/ui/app.slint:4535 rust/frontend/ui/app.slint:4549
+#: rust/frontend/ui/app.slint:4937
 msgid "Scroll"
 msgstr "Défiler"
 
-#: rust/frontend/ui/app.slint:4641 rust/frontend/ui/app.slint:4662
+#: rust/frontend/ui/app.slint:4646 rust/frontend/ui/app.slint:4667
 msgid "Adjust"
 msgstr "Ajuster"
 
-#: rust/frontend/ui/app.slint:4663
+#: rust/frontend/ui/app.slint:4668
 msgid "Position"
 msgstr "Position"
 
-#: rust/frontend/ui/app.slint:4664
+#: rust/frontend/ui/app.slint:4669
 msgid "Margins"
 msgstr "Marges"
 
-#: rust/frontend/ui/app.slint:4688
+#: rust/frontend/ui/app.slint:4693
 msgid "Reposition"
 msgstr "Déplacer"
 
-#: rust/frontend/ui/app.slint:4689
+#: rust/frontend/ui/app.slint:4694
 msgid "Place"
 msgstr "Placer"
 
-#: rust/frontend/ui/app.slint:4885
+#: rust/frontend/ui/app.slint:4890
 msgid "Switch"
 msgstr "Changer"
 
-#: rust/frontend/ui/app.slint:5040
+#: rust/frontend/ui/app.slint:5045
 msgid "Drop"
 msgstr "Déposer"
 
-#: rust/frontend/ui/app.slint:5398
+#: rust/frontend/ui/app.slint:5403
 msgid "{0} game has no cover"
 msgid_plural "{0} games have no cover"
 msgstr[0] "{0} jeu n'a pas de jaquette"
@@ -6522,1684 +6522,1694 @@ msgctxt "tag-type"
 msgid "Launcher"
 msgstr "Lanceur"
 
-#: rust/frontend/ui/tag_names.slint:74
+#: rust/frontend/ui/tag_names.slint:68
+msgctxt "tag-type"
+msgid "Core"
+msgstr "Core"
+
+#: rust/frontend/ui/tag_names.slint:69
+msgctxt "tag-type"
+msgid "Emulator"
+msgstr "Émulateur"
+
+#: rust/frontend/ui/tag_names.slint:76
 msgctxt "tag-value"
 msgid "Revision {}"
 msgstr "Révision {}"
 
-#: rust/frontend/ui/tag_names.slint:76
+#: rust/frontend/ui/tag_names.slint:78
 msgctxt "tag-value"
 msgid "{n} player"
 msgid_plural "{n} players"
 msgstr[0] "{n} joueur"
 msgstr[1] "{n} joueurs"
 
-#: rust/frontend/ui/tag_names.slint:78
+#: rust/frontend/ui/tag_names.slint:80
 msgctxt "tag-value"
 msgid "{} players"
 msgstr "{} joueurs"
 
-#: rust/frontend/ui/tag_names.slint:80
+#: rust/frontend/ui/tag_names.slint:82
 msgctxt "tag-value"
 msgid "Unknown"
 msgstr "Inconnu"
 
-#: rust/frontend/ui/tag_names.slint:81
+#: rust/frontend/ui/tag_names.slint:83
 msgctxt "tag-value"
 msgid "{} {}"
 msgstr "{} {}"
 
-#: rust/frontend/ui/tag_names.slint:86
+#: rust/frontend/ui/tag_names.slint:88
 msgctxt "tag-value"
 msgid "Worldwide"
 msgstr "Monde"
 
-#: rust/frontend/ui/tag_names.slint:87
+#: rust/frontend/ui/tag_names.slint:89
 msgctxt "tag-value"
 msgid "United States"
 msgstr "États-Unis"
 
-#: rust/frontend/ui/tag_names.slint:88
+#: rust/frontend/ui/tag_names.slint:90
 msgctxt "tag-value"
 msgid "Europe"
 msgstr "Europe"
 
-#: rust/frontend/ui/tag_names.slint:89
+#: rust/frontend/ui/tag_names.slint:91
 msgctxt "tag-value"
 msgid "Japan"
 msgstr "Japon"
 
-#: rust/frontend/ui/tag_names.slint:90
+#: rust/frontend/ui/tag_names.slint:92
 msgctxt "tag-value"
 msgid "Australia"
 msgstr "Australie"
 
-#: rust/frontend/ui/tag_names.slint:91
+#: rust/frontend/ui/tag_names.slint:93
 msgctxt "tag-value"
 msgid "South Korea"
 msgstr "Corée du Sud"
 
-#: rust/frontend/ui/tag_names.slint:92
+#: rust/frontend/ui/tag_names.slint:94
 msgctxt "tag-value"
 msgid "China"
 msgstr "Chine"
 
-#: rust/frontend/ui/tag_names.slint:93
+#: rust/frontend/ui/tag_names.slint:95
 msgctxt "tag-value"
 msgid "Taiwan"
 msgstr "Taïwan"
 
-#: rust/frontend/ui/tag_names.slint:94
+#: rust/frontend/ui/tag_names.slint:96
 msgctxt "tag-value"
 msgid "Hong Kong"
 msgstr "Hong Kong"
 
-#: rust/frontend/ui/tag_names.slint:95
+#: rust/frontend/ui/tag_names.slint:97
 msgctxt "tag-value"
 msgid "Brazil"
 msgstr "Brésil"
 
-#: rust/frontend/ui/tag_names.slint:96
+#: rust/frontend/ui/tag_names.slint:98
 msgctxt "tag-value"
 msgid "Canada"
 msgstr "Canada"
 
-#: rust/frontend/ui/tag_names.slint:97
+#: rust/frontend/ui/tag_names.slint:99
 msgctxt "tag-value"
 msgid "United Kingdom"
 msgstr "Royaume-Uni"
 
-#: rust/frontend/ui/tag_names.slint:98
+#: rust/frontend/ui/tag_names.slint:100
 msgctxt "tag-value"
 msgid "France"
 msgstr "France"
 
-#: rust/frontend/ui/tag_names.slint:99
+#: rust/frontend/ui/tag_names.slint:101
 msgctxt "tag-value"
 msgid "Germany"
 msgstr "Allemagne"
 
-#: rust/frontend/ui/tag_names.slint:100
+#: rust/frontend/ui/tag_names.slint:102
 msgctxt "tag-value"
 msgid "Italy"
 msgstr "Italie"
 
-#: rust/frontend/ui/tag_names.slint:101
+#: rust/frontend/ui/tag_names.slint:103
 msgctxt "tag-value"
 msgid "Spain"
 msgstr "Espagne"
 
-#: rust/frontend/ui/tag_names.slint:102
+#: rust/frontend/ui/tag_names.slint:104
 msgctxt "tag-value"
 msgid "Scandinavia"
 msgstr "Scandinavie"
 
-#: rust/frontend/ui/tag_names.slint:103
+#: rust/frontend/ui/tag_names.slint:105
 msgctxt "tag-value"
 msgid "Asia"
 msgstr "Asie"
 
-#: rust/frontend/ui/tag_names.slint:104
+#: rust/frontend/ui/tag_names.slint:106
 msgctxt "tag-value"
 msgid "English"
 msgstr "Anglais"
 
-#: rust/frontend/ui/tag_names.slint:105
+#: rust/frontend/ui/tag_names.slint:107
 msgctxt "tag-value"
 msgid "French"
 msgstr "Français"
 
-#: rust/frontend/ui/tag_names.slint:106
+#: rust/frontend/ui/tag_names.slint:108
 msgctxt "tag-value"
 msgid "German"
 msgstr "Allemand"
 
-#: rust/frontend/ui/tag_names.slint:107
+#: rust/frontend/ui/tag_names.slint:109
 msgctxt "tag-value"
 msgid "Spanish"
 msgstr "Espagnol"
 
-#: rust/frontend/ui/tag_names.slint:108
+#: rust/frontend/ui/tag_names.slint:110
 msgctxt "tag-value"
 msgid "Italian"
 msgstr "Italien"
 
-#: rust/frontend/ui/tag_names.slint:109
+#: rust/frontend/ui/tag_names.slint:111
 msgctxt "tag-value"
 msgid "Japanese"
 msgstr "Japonais"
 
-#: rust/frontend/ui/tag_names.slint:110
+#: rust/frontend/ui/tag_names.slint:112
 msgctxt "tag-value"
 msgid "Korean"
 msgstr "Coréen"
 
-#: rust/frontend/ui/tag_names.slint:111
+#: rust/frontend/ui/tag_names.slint:113
 msgctxt "tag-value"
 msgid "Chinese"
 msgstr "Chinois"
 
-#: rust/frontend/ui/tag_names.slint:112
+#: rust/frontend/ui/tag_names.slint:114
 msgctxt "tag-value"
 msgid "Portuguese"
 msgstr "Portugais"
 
-#: rust/frontend/ui/tag_names.slint:113
+#: rust/frontend/ui/tag_names.slint:115
 msgctxt "tag-value"
 msgid "Dutch"
 msgstr "Néerlandais"
 
-#: rust/frontend/ui/tag_names.slint:114
+#: rust/frontend/ui/tag_names.slint:116
 msgctxt "tag-value"
 msgid "Swedish"
 msgstr "Suédois"
 
-#: rust/frontend/ui/tag_names.slint:115
+#: rust/frontend/ui/tag_names.slint:117
 msgctxt "tag-value"
 msgid "Norwegian"
 msgstr "Norvégien"
 
-#: rust/frontend/ui/tag_names.slint:116
+#: rust/frontend/ui/tag_names.slint:118
 msgctxt "tag-value"
 msgid "Danish"
 msgstr "Danois"
 
-#: rust/frontend/ui/tag_names.slint:117
+#: rust/frontend/ui/tag_names.slint:119
 msgctxt "tag-value"
 msgid "Finnish"
 msgstr "Finnois"
 
-#: rust/frontend/ui/tag_names.slint:118
+#: rust/frontend/ui/tag_names.slint:120
 msgctxt "tag-value"
 msgid "Polish"
 msgstr "Polonais"
 
-#: rust/frontend/ui/tag_names.slint:119
+#: rust/frontend/ui/tag_names.slint:121
 msgctxt "tag-value"
 msgid "Russian"
 msgstr "Russe"
 
-#: rust/frontend/ui/tag_names.slint:120
+#: rust/frontend/ui/tag_names.slint:122
 msgctxt "tag-value"
 msgid "Arabic"
 msgstr "Arabe"
 
-#: rust/frontend/ui/tag_names.slint:121
+#: rust/frontend/ui/tag_names.slint:123
 msgctxt "tag-value"
 msgid "English (US)"
 msgstr "Anglais (États-Unis)"
 
-#: rust/frontend/ui/tag_names.slint:122
+#: rust/frontend/ui/tag_names.slint:124
 msgctxt "tag-value"
 msgid "English (UK)"
 msgstr "Anglais (Royaume-Uni)"
 
-#: rust/frontend/ui/tag_names.slint:123
+#: rust/frontend/ui/tag_names.slint:125
 msgctxt "tag-value"
 msgid "Director's cut"
 msgstr "Director’s Cut"
 
-#: rust/frontend/ui/tag_names.slint:124
+#: rust/frontend/ui/tag_names.slint:126
 msgctxt "tag-value"
 msgid "Collector's edition"
 msgstr "Édition collector"
 
-#: rust/frontend/ui/tag_names.slint:125
+#: rust/frontend/ui/tag_names.slint:127
 msgctxt "tag-value"
 msgid "Limited edition"
 msgstr "Édition limitée"
 
-#: rust/frontend/ui/tag_names.slint:126
+#: rust/frontend/ui/tag_names.slint:128
 msgctxt "tag-value"
 msgid "Special edition"
 msgstr "Édition spéciale"
 
-#: rust/frontend/ui/tag_names.slint:127
+#: rust/frontend/ui/tag_names.slint:129
 msgctxt "tag-value"
 msgid "Deluxe edition"
 msgstr "Édition deluxe"
 
-#: rust/frontend/ui/tag_names.slint:128
+#: rust/frontend/ui/tag_names.slint:130
 msgctxt "tag-value"
 msgid "Ultimate edition"
 msgstr "Édition ultime"
 
-#: rust/frontend/ui/tag_names.slint:129
+#: rust/frontend/ui/tag_names.slint:131
 msgctxt "tag-value"
 msgid "Anniversary edition"
 msgstr "Édition anniversaire"
 
-#: rust/frontend/ui/tag_names.slint:130
+#: rust/frontend/ui/tag_names.slint:132
 msgctxt "tag-value"
 msgid "Remastered"
 msgstr "Remasterisé"
 
-#: rust/frontend/ui/tag_names.slint:131
+#: rust/frontend/ui/tag_names.slint:133
 msgctxt "tag-value"
 msgid "Remake"
 msgstr "Remake"
 
-#: rust/frontend/ui/tag_names.slint:132
+#: rust/frontend/ui/tag_names.slint:134
 msgctxt "tag-value"
 msgid "Remix"
 msgstr "Remix"
 
-#: rust/frontend/ui/tag_names.slint:133
+#: rust/frontend/ui/tag_names.slint:135
 msgctxt "tag-value"
 msgid "Complete edition"
 msgstr "Édition complète"
 
-#: rust/frontend/ui/tag_names.slint:134
+#: rust/frontend/ui/tag_names.slint:136
 msgctxt "tag-value"
 msgid "Game of the Year edition"
 msgstr "Édition Jeu de l’année"
 
-#: rust/frontend/ui/tag_names.slint:135
+#: rust/frontend/ui/tag_names.slint:137
 msgctxt "tag-value"
 msgid "Action"
 msgstr "Action"
 
-#: rust/frontend/ui/tag_names.slint:136
+#: rust/frontend/ui/tag_names.slint:138
 msgctxt "tag-value"
 msgid "Platformer"
 msgstr "Plateforme"
 
-#: rust/frontend/ui/tag_names.slint:137
+#: rust/frontend/ui/tag_names.slint:139
 msgctxt "tag-value"
 msgid "Maze"
 msgstr "Labyrinthe"
 
-#: rust/frontend/ui/tag_names.slint:138
+#: rust/frontend/ui/tag_names.slint:140
 msgctxt "tag-value"
 msgid "Block breaker"
 msgstr "Casse-briques"
 
-#: rust/frontend/ui/tag_names.slint:139
+#: rust/frontend/ui/tag_names.slint:141
 msgctxt "tag-value"
 msgid "Run and gun"
 msgstr "Run and gun"
 
-#: rust/frontend/ui/tag_names.slint:140
+#: rust/frontend/ui/tag_names.slint:142
 msgctxt "tag-value"
 msgid "Hack and slash"
 msgstr "Hack and slash"
 
-#: rust/frontend/ui/tag_names.slint:141
+#: rust/frontend/ui/tag_names.slint:143
 msgctxt "tag-value"
 msgid "Metroidvania"
 msgstr "Metroidvania"
 
-#: rust/frontend/ui/tag_names.slint:142
+#: rust/frontend/ui/tag_names.slint:144
 msgctxt "tag-value"
 msgid "Roguelite"
 msgstr "Roguelite"
 
-#: rust/frontend/ui/tag_names.slint:143
+#: rust/frontend/ui/tag_names.slint:145
 msgctxt "tag-value"
 msgid "Adventure"
 msgstr "Aventure"
 
-#: rust/frontend/ui/tag_names.slint:144
+#: rust/frontend/ui/tag_names.slint:146
 msgctxt "tag-value"
 msgid "Point and click"
 msgstr "Point and click"
 
-#: rust/frontend/ui/tag_names.slint:145
+#: rust/frontend/ui/tag_names.slint:147
 msgctxt "tag-value"
 msgid "Visual novel"
 msgstr "Visual novel"
 
-#: rust/frontend/ui/tag_names.slint:146
+#: rust/frontend/ui/tag_names.slint:148
 msgctxt "tag-value"
 msgid "Survival horror"
 msgstr "Survival horror"
 
-#: rust/frontend/ui/tag_names.slint:147
+#: rust/frontend/ui/tag_names.slint:149
 msgctxt "tag-value"
 msgid "Text adventure"
 msgstr "Aventure textuelle"
 
-#: rust/frontend/ui/tag_names.slint:148
+#: rust/frontend/ui/tag_names.slint:150
 msgctxt "tag-value"
 msgid "Board game"
 msgstr "Jeu de société"
 
-#: rust/frontend/ui/tag_names.slint:149
+#: rust/frontend/ui/tag_names.slint:151
 msgctxt "tag-value"
 msgid "Cards"
 msgstr "Cartes"
 
-#: rust/frontend/ui/tag_names.slint:150
+#: rust/frontend/ui/tag_names.slint:152
 msgctxt "tag-value"
 msgid "Hanafuda"
 msgstr "Hanafuda"
 
-#: rust/frontend/ui/tag_names.slint:151
+#: rust/frontend/ui/tag_names.slint:153
 msgctxt "tag-value"
 msgid "Chess"
 msgstr "Échecs"
 
-#: rust/frontend/ui/tag_names.slint:152
+#: rust/frontend/ui/tag_names.slint:154
 msgctxt "tag-value"
 msgid "Shogi"
 msgstr "Shogi"
 
-#: rust/frontend/ui/tag_names.slint:153
+#: rust/frontend/ui/tag_names.slint:155
 msgctxt "tag-value"
 msgid "Go"
 msgstr "Go"
 
-#: rust/frontend/ui/tag_names.slint:154
+#: rust/frontend/ui/tag_names.slint:156
 msgctxt "tag-value"
 msgid "Mahjong"
 msgstr "Mahjong"
 
-#: rust/frontend/ui/tag_names.slint:155
+#: rust/frontend/ui/tag_names.slint:157
 msgctxt "tag-value"
 msgid "Reversi"
 msgstr "Reversi"
 
-#: rust/frontend/ui/tag_names.slint:156
+#: rust/frontend/ui/tag_names.slint:158
 msgctxt "tag-value"
 msgid "Othello"
 msgstr "Othello"
 
-#: rust/frontend/ui/tag_names.slint:157
+#: rust/frontend/ui/tag_names.slint:159
 msgctxt "tag-value"
 msgid "Backgammon"
 msgstr "Backgammon"
 
-#: rust/frontend/ui/tag_names.slint:158
+#: rust/frontend/ui/tag_names.slint:160
 msgctxt "tag-value"
 msgid "Party game"
 msgstr "Party game"
 
-#: rust/frontend/ui/tag_names.slint:159
+#: rust/frontend/ui/tag_names.slint:161
 msgctxt "tag-value"
 msgid "Rock paper scissors"
 msgstr "Pierre-feuille-ciseaux"
 
-#: rust/frontend/ui/tag_names.slint:160
+#: rust/frontend/ui/tag_names.slint:162
 msgctxt "tag-value"
 msgid "Beat 'em up"
 msgstr "Beat 'em up"
 
-#: rust/frontend/ui/tag_names.slint:161
+#: rust/frontend/ui/tag_names.slint:163
 msgctxt "tag-value"
 msgid "Fighting"
 msgstr "Combat"
 
-#: rust/frontend/ui/tag_names.slint:162
+#: rust/frontend/ui/tag_names.slint:164
 msgctxt "tag-value"
 msgid "Melee fighting"
 msgstr "Combat au corps à corps"
 
-#: rust/frontend/ui/tag_names.slint:163
+#: rust/frontend/ui/tag_names.slint:165
 msgctxt "tag-value"
 msgid "Minigames"
 msgstr "Mini-jeux"
 
-#: rust/frontend/ui/tag_names.slint:164
+#: rust/frontend/ui/tag_names.slint:166
 msgctxt "tag-value"
 msgid "Parlor game"
 msgstr "Jeu de salle de jeux"
 
-#: rust/frontend/ui/tag_names.slint:165
+#: rust/frontend/ui/tag_names.slint:167
 msgctxt "tag-value"
 msgid "Pinball"
 msgstr "Flipper"
 
-#: rust/frontend/ui/tag_names.slint:166
+#: rust/frontend/ui/tag_names.slint:168
 msgctxt "tag-value"
 msgid "Jackpot"
 msgstr "Jackpot"
 
-#: rust/frontend/ui/tag_names.slint:167
+#: rust/frontend/ui/tag_names.slint:169
 msgctxt "tag-value"
 msgid "Pachinko"
 msgstr "Pachinko"
 
-#: rust/frontend/ui/tag_names.slint:168
+#: rust/frontend/ui/tag_names.slint:170
 msgctxt "tag-value"
 msgid "Darts"
 msgstr "Fléchettes"
 
-#: rust/frontend/ui/tag_names.slint:169
+#: rust/frontend/ui/tag_names.slint:171
 msgctxt "tag-value"
 msgid "Bowling"
 msgstr "Bowling"
 
-#: rust/frontend/ui/tag_names.slint:170
+#: rust/frontend/ui/tag_names.slint:172
 msgctxt "tag-value"
 msgid "Billiards"
 msgstr "Billard"
 
-#: rust/frontend/ui/tag_names.slint:171
+#: rust/frontend/ui/tag_names.slint:173
 msgctxt "tag-value"
 msgid "Whack-a-mole"
 msgstr "Jeu de la taupe"
 
-#: rust/frontend/ui/tag_names.slint:172
+#: rust/frontend/ui/tag_names.slint:174
 msgctxt "tag-value"
 msgid "Kiddie ride"
 msgstr "Manège pour enfants"
 
-#: rust/frontend/ui/tag_names.slint:173
+#: rust/frontend/ui/tag_names.slint:175
 msgctxt "tag-value"
 msgid "Mechanical game"
 msgstr "Jeu mécanique"
 
-#: rust/frontend/ui/tag_names.slint:174
+#: rust/frontend/ui/tag_names.slint:176
 msgctxt "tag-value"
 msgid "Quiz"
 msgstr "Quiz"
 
-#: rust/frontend/ui/tag_names.slint:175
+#: rust/frontend/ui/tag_names.slint:177
 msgctxt "tag-value"
 msgid "Racing"
 msgstr "Course"
 
-#: rust/frontend/ui/tag_names.slint:176
+#: rust/frontend/ui/tag_names.slint:178
 msgctxt "tag-value"
 msgid "Combat racing"
 msgstr "Course de combat"
 
-#: rust/frontend/ui/tag_names.slint:177
+#: rust/frontend/ui/tag_names.slint:179
 msgctxt "tag-value"
 msgid "Driving"
 msgstr "Conduite"
 
-#: rust/frontend/ui/tag_names.slint:178
+#: rust/frontend/ui/tag_names.slint:180
 msgctxt "tag-value"
 msgid "RPG"
 msgstr "RPG"
 
-#: rust/frontend/ui/tag_names.slint:179
+#: rust/frontend/ui/tag_names.slint:181
 msgctxt "tag-value"
 msgid "Action RPG"
 msgstr "Action-RPG"
 
-#: rust/frontend/ui/tag_names.slint:180
+#: rust/frontend/ui/tag_names.slint:182
 msgctxt "tag-value"
 msgid "JRPG"
 msgstr "JRPG"
 
-#: rust/frontend/ui/tag_names.slint:181
+#: rust/frontend/ui/tag_names.slint:183
 msgctxt "tag-value"
 msgid "Strategy RPG"
 msgstr "RPG tactique"
 
-#: rust/frontend/ui/tag_names.slint:182
+#: rust/frontend/ui/tag_names.slint:184
 msgctxt "tag-value"
 msgid "Dungeon crawler"
 msgstr "Dungeon crawler"
 
-#: rust/frontend/ui/tag_names.slint:183
+#: rust/frontend/ui/tag_names.slint:185
 msgctxt "tag-value"
 msgid "MMORPG"
 msgstr "MMORPG"
 
-#: rust/frontend/ui/tag_names.slint:184
+#: rust/frontend/ui/tag_names.slint:186
 msgctxt "tag-value"
 msgid "Rhythm"
 msgstr "Rythme"
 
-#: rust/frontend/ui/tag_names.slint:185
+#: rust/frontend/ui/tag_names.slint:187
 msgctxt "tag-value"
 msgid "Karaoke"
 msgstr "Karaoké"
 
-#: rust/frontend/ui/tag_names.slint:186
+#: rust/frontend/ui/tag_names.slint:188
 msgctxt "tag-value"
 msgid "Dance"
 msgstr "Danse"
 
-#: rust/frontend/ui/tag_names.slint:187
+#: rust/frontend/ui/tag_names.slint:189
 msgctxt "tag-value"
 msgid "Shoot 'em up"
 msgstr "Shoot 'em up"
 
-#: rust/frontend/ui/tag_names.slint:188
+#: rust/frontend/ui/tag_names.slint:190
 msgctxt "tag-value"
 msgid "Horizontal shooter"
 msgstr "Shoot 'em up horizontal"
 
-#: rust/frontend/ui/tag_names.slint:189
+#: rust/frontend/ui/tag_names.slint:191
 msgctxt "tag-value"
 msgid "Vertical shooter"
 msgstr "Shoot 'em up vertical"
 
-#: rust/frontend/ui/tag_names.slint:190
+#: rust/frontend/ui/tag_names.slint:192
 msgctxt "tag-value"
 msgid "Isometric shooter"
 msgstr "Shoot 'em up isométrique"
 
-#: rust/frontend/ui/tag_names.slint:191
+#: rust/frontend/ui/tag_names.slint:193
 msgctxt "tag-value"
 msgid "Bullet hell"
 msgstr "Bullet hell"
 
-#: rust/frontend/ui/tag_names.slint:192
+#: rust/frontend/ui/tag_names.slint:194
 msgctxt "tag-value"
 msgid "Shooter"
 msgstr "Jeu de tir"
 
-#: rust/frontend/ui/tag_names.slint:193
+#: rust/frontend/ui/tag_names.slint:195
 msgctxt "tag-value"
 msgid "Shooting gallery"
 msgstr "Stand de tir"
 
-#: rust/frontend/ui/tag_names.slint:194
+#: rust/frontend/ui/tag_names.slint:196
 msgctxt "tag-value"
 msgid "Rail shooter"
 msgstr "Rail shooter"
 
-#: rust/frontend/ui/tag_names.slint:195
+#: rust/frontend/ui/tag_names.slint:197
 msgctxt "tag-value"
 msgid "First-person shooter"
 msgstr "FPS"
 
-#: rust/frontend/ui/tag_names.slint:196
+#: rust/frontend/ui/tag_names.slint:198
 msgctxt "tag-value"
 msgid "Third-person shooter"
 msgstr "TPS"
 
-#: rust/frontend/ui/tag_names.slint:197
+#: rust/frontend/ui/tag_names.slint:199
 msgctxt "tag-value"
 msgid "Puzzle"
 msgstr "Réflexion"
 
-#: rust/frontend/ui/tag_names.slint:198
+#: rust/frontend/ui/tag_names.slint:200
 msgctxt "tag-value"
 msgid "Falling block puzzle"
 msgstr "Puzzle de blocs"
 
-#: rust/frontend/ui/tag_names.slint:199
+#: rust/frontend/ui/tag_names.slint:201
 msgctxt "tag-value"
 msgid "Logic puzzle"
 msgstr "Jeu de logique"
 
-#: rust/frontend/ui/tag_names.slint:200
+#: rust/frontend/ui/tag_names.slint:202
 msgctxt "tag-value"
 msgid "Simulation"
 msgstr "Simulation"
 
-#: rust/frontend/ui/tag_names.slint:201
+#: rust/frontend/ui/tag_names.slint:203
 msgctxt "tag-value"
 msgid "Strategy"
 msgstr "Stratégie"
 
-#: rust/frontend/ui/tag_names.slint:202
+#: rust/frontend/ui/tag_names.slint:204
 msgctxt "tag-value"
 msgid "Trading card game"
 msgstr "Jeu de cartes à collectionner"
 
-#: rust/frontend/ui/tag_names.slint:203
+#: rust/frontend/ui/tag_names.slint:205
 msgctxt "tag-value"
 msgid "Flight sim"
 msgstr "Simulation de vol"
 
-#: rust/frontend/ui/tag_names.slint:204
+#: rust/frontend/ui/tag_names.slint:206
 msgctxt "tag-value"
 msgid "Train sim"
 msgstr "Simulation ferroviaire"
 
-#: rust/frontend/ui/tag_names.slint:205
+#: rust/frontend/ui/tag_names.slint:207
 msgctxt "tag-value"
 msgid "Dating sim"
 msgstr "Simulation de drague"
 
-#: rust/frontend/ui/tag_names.slint:206
+#: rust/frontend/ui/tag_names.slint:208
 msgctxt "tag-value"
 msgid "Otome game"
 msgstr "Jeu otome"
 
-#: rust/frontend/ui/tag_names.slint:207
+#: rust/frontend/ui/tag_names.slint:209
 msgctxt "tag-value"
 msgid "Life sim"
 msgstr "Simulation de vie"
 
-#: rust/frontend/ui/tag_names.slint:208
+#: rust/frontend/ui/tag_names.slint:210
 msgctxt "tag-value"
 msgid "Farming sim"
 msgstr "Simulation agricole"
 
-#: rust/frontend/ui/tag_names.slint:209
+#: rust/frontend/ui/tag_names.slint:211
 msgctxt "tag-value"
 msgid "Pet sim"
 msgstr "Simulation d’animaux"
 
-#: rust/frontend/ui/tag_names.slint:210
+#: rust/frontend/ui/tag_names.slint:212
 msgctxt "tag-value"
 msgid "Fishing"
 msgstr "Pêche"
 
-#: rust/frontend/ui/tag_names.slint:211
+#: rust/frontend/ui/tag_names.slint:213
 msgctxt "tag-value"
 msgid "God game"
 msgstr "God game"
 
-#: rust/frontend/ui/tag_names.slint:212
+#: rust/frontend/ui/tag_names.slint:214
 msgctxt "tag-value"
 msgid "Horse racing sim"
 msgstr "Simulation hippique"
 
-#: rust/frontend/ui/tag_names.slint:213
+#: rust/frontend/ui/tag_names.slint:215
 msgctxt "tag-value"
 msgid "Building sim"
 msgstr "Jeu de construction"
 
-#: rust/frontend/ui/tag_names.slint:214
+#: rust/frontend/ui/tag_names.slint:216
 msgctxt "tag-value"
 msgid "Cooking"
 msgstr "Cuisine"
 
-#: rust/frontend/ui/tag_names.slint:215
+#: rust/frontend/ui/tag_names.slint:217
 msgctxt "tag-value"
 msgid "Sports"
 msgstr "Sport"
 
-#: rust/frontend/ui/tag_names.slint:216
+#: rust/frontend/ui/tag_names.slint:218
 msgctxt "tag-value"
 msgid "Soccer"
 msgstr "Football"
 
-#: rust/frontend/ui/tag_names.slint:217
+#: rust/frontend/ui/tag_names.slint:219
 msgctxt "tag-value"
 msgid "Basketball"
 msgstr "Basket-ball"
 
-#: rust/frontend/ui/tag_names.slint:218
+#: rust/frontend/ui/tag_names.slint:220
 msgctxt "tag-value"
 msgid "Baseball"
 msgstr "Baseball"
 
-#: rust/frontend/ui/tag_names.slint:219
+#: rust/frontend/ui/tag_names.slint:221
 msgctxt "tag-value"
 msgid "Volleyball"
 msgstr "Volley-ball"
 
-#: rust/frontend/ui/tag_names.slint:220
+#: rust/frontend/ui/tag_names.slint:222
 msgctxt "tag-value"
 msgid "Rugby"
 msgstr "Rugby"
 
-#: rust/frontend/ui/tag_names.slint:221
+#: rust/frontend/ui/tag_names.slint:223
 msgctxt "tag-value"
 msgid "Football"
 msgstr "Football américain"
 
-#: rust/frontend/ui/tag_names.slint:222
+#: rust/frontend/ui/tag_names.slint:224
 msgctxt "tag-value"
 msgid "Dodgeball"
 msgstr "Balle aux prisonniers"
 
-#: rust/frontend/ui/tag_names.slint:223
+#: rust/frontend/ui/tag_names.slint:225
 msgctxt "tag-value"
 msgid "Hockey"
 msgstr "Hockey"
 
-#: rust/frontend/ui/tag_names.slint:224
+#: rust/frontend/ui/tag_names.slint:226
 msgctxt "tag-value"
 msgid "Skiing"
 msgstr "Ski"
 
-#: rust/frontend/ui/tag_names.slint:225
+#: rust/frontend/ui/tag_names.slint:227
 msgctxt "tag-value"
 msgid "Skateboarding"
 msgstr "Skateboard"
 
-#: rust/frontend/ui/tag_names.slint:226
+#: rust/frontend/ui/tag_names.slint:228
 msgctxt "tag-value"
 msgid "Snowboarding"
 msgstr "Snowboard"
 
-#: rust/frontend/ui/tag_names.slint:227
+#: rust/frontend/ui/tag_names.slint:229
 msgctxt "tag-value"
 msgid "Tennis"
 msgstr "Tennis"
 
-#: rust/frontend/ui/tag_names.slint:228
+#: rust/frontend/ui/tag_names.slint:230
 msgctxt "tag-value"
 msgid "Table tennis"
 msgstr "Tennis de table"
 
-#: rust/frontend/ui/tag_names.slint:229
+#: rust/frontend/ui/tag_names.slint:231
 msgctxt "tag-value"
 msgid "Paddle tennis"
 msgstr "Padel"
 
-#: rust/frontend/ui/tag_names.slint:230
+#: rust/frontend/ui/tag_names.slint:232
 msgctxt "tag-value"
 msgid "Squash"
 msgstr "Squash"
 
-#: rust/frontend/ui/tag_names.slint:231
+#: rust/frontend/ui/tag_names.slint:233
 msgctxt "tag-value"
 msgid "Badminton"
 msgstr "Badminton"
 
-#: rust/frontend/ui/tag_names.slint:232
+#: rust/frontend/ui/tag_names.slint:234
 msgctxt "tag-value"
 msgid "Flying disc"
 msgstr "Frisbee"
 
-#: rust/frontend/ui/tag_names.slint:233
+#: rust/frontend/ui/tag_names.slint:235
 msgctxt "tag-value"
 msgid "Cycling"
 msgstr "Cyclisme"
 
-#: rust/frontend/ui/tag_names.slint:234
+#: rust/frontend/ui/tag_names.slint:236
 msgctxt "tag-value"
 msgid "Formula 1"
 msgstr "Formule 1"
 
-#: rust/frontend/ui/tag_names.slint:235
+#: rust/frontend/ui/tag_names.slint:237
 msgctxt "tag-value"
 msgid "Rally"
 msgstr "Rallye"
 
-#: rust/frontend/ui/tag_names.slint:236
+#: rust/frontend/ui/tag_names.slint:238
 msgctxt "tag-value"
 msgid "NASCAR"
 msgstr "NASCAR"
 
-#: rust/frontend/ui/tag_names.slint:237
+#: rust/frontend/ui/tag_names.slint:239
 msgctxt "tag-value"
 msgid "MotoGP"
 msgstr "MotoGP"
 
-#: rust/frontend/ui/tag_names.slint:238
+#: rust/frontend/ui/tag_names.slint:240
 msgctxt "tag-value"
 msgid "Motocross"
 msgstr "Motocross"
 
-#: rust/frontend/ui/tag_names.slint:239
+#: rust/frontend/ui/tag_names.slint:241
 msgctxt "tag-value"
 msgid "Karting"
 msgstr "Karting"
 
-#: rust/frontend/ui/tag_names.slint:240
+#: rust/frontend/ui/tag_names.slint:242
 msgctxt "tag-value"
 msgid "Jet ski"
 msgstr "Jet-ski"
 
-#: rust/frontend/ui/tag_names.slint:241
+#: rust/frontend/ui/tag_names.slint:243
 msgctxt "tag-value"
 msgid "Golf"
 msgstr "Golf"
 
-#: rust/frontend/ui/tag_names.slint:242
+#: rust/frontend/ui/tag_names.slint:244
 msgctxt "tag-value"
 msgid "Cricket"
 msgstr "Cricket"
 
-#: rust/frontend/ui/tag_names.slint:243
+#: rust/frontend/ui/tag_names.slint:245
 msgctxt "tag-value"
 msgid "Boxing"
 msgstr "Boxe"
 
-#: rust/frontend/ui/tag_names.slint:244
+#: rust/frontend/ui/tag_names.slint:246
 msgctxt "tag-value"
 msgid "Kickboxing"
 msgstr "Kick-boxing"
 
-#: rust/frontend/ui/tag_names.slint:245
+#: rust/frontend/ui/tag_names.slint:247
 msgctxt "tag-value"
 msgid "Wrestling"
 msgstr "Catch"
 
-#: rust/frontend/ui/tag_names.slint:246
+#: rust/frontend/ui/tag_names.slint:248
 msgctxt "tag-value"
 msgid "Sumo"
 msgstr "Sumo"
 
-#: rust/frontend/ui/tag_names.slint:247
+#: rust/frontend/ui/tag_names.slint:249
 msgctxt "tag-value"
 msgid "Karate"
 msgstr "Karaté"
 
-#: rust/frontend/ui/tag_names.slint:248
+#: rust/frontend/ui/tag_names.slint:250
 msgctxt "tag-value"
 msgid "Judo"
 msgstr "Judo"
 
-#: rust/frontend/ui/tag_names.slint:249
+#: rust/frontend/ui/tag_names.slint:251
 msgctxt "tag-value"
 msgid "Kendo"
 msgstr "Kendo"
 
-#: rust/frontend/ui/tag_names.slint:250
+#: rust/frontend/ui/tag_names.slint:252
 msgctxt "tag-value"
 msgid "Taekwondo"
 msgstr "Taekwondo"
 
-#: rust/frontend/ui/tag_names.slint:251
+#: rust/frontend/ui/tag_names.slint:253
 msgctxt "tag-value"
 msgid "MMA"
 msgstr "MMA"
 
-#: rust/frontend/ui/tag_names.slint:252
+#: rust/frontend/ui/tag_names.slint:254
 msgctxt "tag-value"
 msgid "Decathlon"
 msgstr "Décathlon"
 
-#: rust/frontend/ui/tag_names.slint:253
+#: rust/frontend/ui/tag_names.slint:255
 msgctxt "tag-value"
 msgid "Running"
 msgstr "Course à pied"
 
-#: rust/frontend/ui/tag_names.slint:254
+#: rust/frontend/ui/tag_names.slint:256
 msgctxt "tag-value"
 msgid "Archery"
 msgstr "Tir à l’arc"
 
-#: rust/frontend/ui/tag_names.slint:255
+#: rust/frontend/ui/tag_names.slint:257
 msgctxt "tag-value"
 msgid "Swimming"
 msgstr "Natation"
 
-#: rust/frontend/ui/tag_names.slint:256
+#: rust/frontend/ui/tag_names.slint:258
 msgctxt "tag-value"
 msgid "Rowing"
 msgstr "Aviron"
 
-#: rust/frontend/ui/tag_names.slint:257
+#: rust/frontend/ui/tag_names.slint:259
 msgctxt "tag-value"
 msgid "Kayaking"
 msgstr "Kayak"
 
-#: rust/frontend/ui/tag_names.slint:258
+#: rust/frontend/ui/tag_names.slint:260
 msgctxt "tag-value"
 msgid "Surfing"
 msgstr "Surf"
 
-#: rust/frontend/ui/tag_names.slint:259
+#: rust/frontend/ui/tag_names.slint:261
 msgctxt "tag-value"
 msgid "Not a game"
 msgstr "Pas un jeu"
 
-#: rust/frontend/ui/tag_names.slint:260
+#: rust/frontend/ui/tag_names.slint:262
 msgctxt "tag-value"
 msgid "Educational"
 msgstr "Éducatif"
 
-#: rust/frontend/ui/tag_names.slint:261
+#: rust/frontend/ui/tag_names.slint:263
 msgctxt "tag-value"
 msgid "Drawing"
 msgstr "Dessin"
 
-#: rust/frontend/ui/tag_names.slint:262
+#: rust/frontend/ui/tag_names.slint:264
 msgctxt "tag-value"
 msgid "Popcorn machine"
 msgstr "Machine à pop-corn"
 
-#: rust/frontend/ui/tag_names.slint:263
+#: rust/frontend/ui/tag_names.slint:265
 msgctxt "tag-value"
 msgid "Photo booth"
 msgstr "Cabine photo"
 
-#: rust/frontend/ui/tag_names.slint:264
+#: rust/frontend/ui/tag_names.slint:266
 msgctxt "tag-value"
 msgid "Redemption game"
 msgstr "Jeu à tickets"
 
-#: rust/frontend/ui/tag_names.slint:265
+#: rust/frontend/ui/tag_names.slint:267
 msgctxt "tag-value"
 msgid "Media"
 msgstr "Média"
 
-#: rust/frontend/ui/tag_names.slint:266
+#: rust/frontend/ui/tag_names.slint:268
 msgctxt "tag-value"
 msgid "Magazine"
 msgstr "Magazine"
 
-#: rust/frontend/ui/tag_names.slint:267
+#: rust/frontend/ui/tag_names.slint:269
 msgctxt "tag-value"
 msgid "Application"
 msgstr "Application"
 
-#: rust/frontend/ui/tag_names.slint:268
+#: rust/frontend/ui/tag_names.slint:270
 msgctxt "tag-value"
 msgid "Test program"
 msgstr "Programme de test"
 
-#: rust/frontend/ui/tag_names.slint:269
+#: rust/frontend/ui/tag_names.slint:271
 msgctxt "tag-value"
 msgid "SDK"
 msgstr "SDK"
 
-#: rust/frontend/ui/tag_names.slint:270
+#: rust/frontend/ui/tag_names.slint:272
 msgctxt "tag-value"
 msgid "Slideshow"
 msgstr "Diaporama"
 
-#: rust/frontend/ui/tag_names.slint:271
+#: rust/frontend/ui/tag_names.slint:273
 msgctxt "tag-value"
 msgid "Sound"
 msgstr "Son"
 
-#: rust/frontend/ui/tag_names.slint:272
+#: rust/frontend/ui/tag_names.slint:274
 msgctxt "tag-value"
 msgid "Management sim"
 msgstr "Jeu de gestion"
 
-#: rust/frontend/ui/tag_names.slint:273
+#: rust/frontend/ui/tag_names.slint:275
 msgctxt "tag-value"
 msgid "Roller skating"
 msgstr "Roller"
 
-#: rust/frontend/ui/tag_names.slint:274
+#: rust/frontend/ui/tag_names.slint:276
 msgctxt "tag-value"
 msgid "Versus"
 msgstr "Versus"
 
-#: rust/frontend/ui/tag_names.slint:275
+#: rust/frontend/ui/tag_names.slint:277
 msgctxt "tag-value"
 msgid "Co-op"
 msgstr "Coopératif"
 
-#: rust/frontend/ui/tag_names.slint:276
+#: rust/frontend/ui/tag_names.slint:278
 msgctxt "tag-value"
 msgid "Alternating"
 msgstr "Alterné"
 
-#: rust/frontend/ui/tag_names.slint:277
+#: rust/frontend/ui/tag_names.slint:279
 msgctxt "tag-value"
 msgid "Simultaneous"
 msgstr "Simultané"
 
-#: rust/frontend/ui/tag_names.slint:278
+#: rust/frontend/ui/tag_names.slint:280
 msgctxt "tag-value"
 msgid "MMO"
 msgstr "MMO"
 
-#: rust/frontend/ui/tag_names.slint:279
+#: rust/frontend/ui/tag_names.slint:281
 msgctxt "tag-value"
 msgid "Joystick"
 msgstr "Joystick"
 
-#: rust/frontend/ui/tag_names.slint:280
+#: rust/frontend/ui/tag_names.slint:282
 msgctxt "tag-value"
 msgid "2-way joystick (horizontal)"
 msgstr "Joystick 2 directions (horizontal)"
 
-#: rust/frontend/ui/tag_names.slint:281
+#: rust/frontend/ui/tag_names.slint:283
 msgctxt "tag-value"
 msgid "2-way joystick (vertical)"
 msgstr "Joystick 2 directions (vertical)"
 
-#: rust/frontend/ui/tag_names.slint:282
+#: rust/frontend/ui/tag_names.slint:284
 msgctxt "tag-value"
 msgid "{}-way joystick"
 msgstr "Joystick {} directions"
 
-#: rust/frontend/ui/tag_names.slint:283
+#: rust/frontend/ui/tag_names.slint:285
 msgctxt "tag-value"
 msgid "Double joystick"
 msgstr "Double joystick"
 
-#: rust/frontend/ui/tag_names.slint:284
+#: rust/frontend/ui/tag_names.slint:286
 msgctxt "tag-value"
 msgid "Rotary joystick"
 msgstr "Joystick rotatif"
 
-#: rust/frontend/ui/tag_names.slint:285
+#: rust/frontend/ui/tag_names.slint:287
 msgctxt "tag-value"
 msgid "Stick"
 msgstr "Stick"
 
-#: rust/frontend/ui/tag_names.slint:286
+#: rust/frontend/ui/tag_names.slint:288
 msgctxt "tag-value"
 msgid "Twin stick"
 msgstr "Double stick"
 
-#: rust/frontend/ui/tag_names.slint:287
+#: rust/frontend/ui/tag_names.slint:289
 msgctxt "tag-value"
 msgid "Trackball"
 msgstr "Trackball"
 
-#: rust/frontend/ui/tag_names.slint:288
+#: rust/frontend/ui/tag_names.slint:290
 msgctxt "tag-value"
 msgid "Paddle"
 msgstr "Paddle"
 
-#: rust/frontend/ui/tag_names.slint:289
+#: rust/frontend/ui/tag_names.slint:291
 msgctxt "tag-value"
 msgid "Spinner"
 msgstr "Spinner"
 
-#: rust/frontend/ui/tag_names.slint:290
+#: rust/frontend/ui/tag_names.slint:292
 msgctxt "tag-value"
 msgid "Steering wheel"
 msgstr "Volant"
 
-#: rust/frontend/ui/tag_names.slint:291
+#: rust/frontend/ui/tag_names.slint:293
 msgctxt "tag-value"
 msgid "Dial"
 msgstr "Molette"
 
-#: rust/frontend/ui/tag_names.slint:292
+#: rust/frontend/ui/tag_names.slint:294
 msgctxt "tag-value"
 msgid "Light gun"
 msgstr "Pistolet optique"
 
-#: rust/frontend/ui/tag_names.slint:293
+#: rust/frontend/ui/tag_names.slint:295
 msgctxt "tag-value"
 msgid "Optical"
 msgstr "Optique"
 
-#: rust/frontend/ui/tag_names.slint:294
+#: rust/frontend/ui/tag_names.slint:296
 msgctxt "tag-value"
 msgid "Positional"
 msgstr "Positionnel"
 
-#: rust/frontend/ui/tag_names.slint:295
+#: rust/frontend/ui/tag_names.slint:297
 msgctxt "tag-value"
 msgid "Positional: {}"
 msgstr "Positionnel : {}"
 
-#: rust/frontend/ui/tag_names.slint:296
+#: rust/frontend/ui/tag_names.slint:298
 msgctxt "tag-value"
 msgid "Buttons"
 msgstr "Boutons"
 
-#: rust/frontend/ui/tag_names.slint:297
+#: rust/frontend/ui/tag_names.slint:299
 msgctxt "tag-value"
 msgid "Buttons: {}"
 msgstr "Boutons : {}"
 
-#: rust/frontend/ui/tag_names.slint:298
+#: rust/frontend/ui/tag_names.slint:300
 msgctxt "tag-value"
 msgid "Pneumatic buttons"
 msgstr "Boutons pneumatiques"
 
-#: rust/frontend/ui/tag_names.slint:299
+#: rust/frontend/ui/tag_names.slint:301
 msgctxt "tag-value"
 msgid "Pedals"
 msgstr "Pédales"
 
-#: rust/frontend/ui/tag_names.slint:300
+#: rust/frontend/ui/tag_names.slint:302
 msgctxt "tag-value"
 msgid "Pedals: {}"
 msgstr "Pédales : {}"
 
-#: rust/frontend/ui/tag_names.slint:301
+#: rust/frontend/ui/tag_names.slint:303
 msgctxt "tag-value"
 msgid "Punch pad"
 msgstr "Cible de frappe"
 
-#: rust/frontend/ui/tag_names.slint:302
+#: rust/frontend/ui/tag_names.slint:304
 msgctxt "tag-value"
 msgid "Punch pads: {}"
 msgstr "Cibles de frappe : {}"
 
-#: rust/frontend/ui/tag_names.slint:303
+#: rust/frontend/ui/tag_names.slint:305
 msgctxt "tag-value"
 msgid "Motion controls"
 msgstr "Détection de mouvement"
 
-#: rust/frontend/ui/tag_names.slint:304
+#: rust/frontend/ui/tag_names.slint:306
 msgctxt "tag-value"
 msgid "Keyboard"
 msgstr "Clavier"
 
-#: rust/frontend/ui/tag_names.slint:305
+#: rust/frontend/ui/tag_names.slint:307
 msgctxt "tag-value"
 msgid "Mahjong panel"
 msgstr "Panneau de mahjong"
 
-#: rust/frontend/ui/tag_names.slint:306
+#: rust/frontend/ui/tag_names.slint:308
 msgctxt "tag-value"
 msgid "Touchscreen"
 msgstr "Écran tactile"
 
-#: rust/frontend/ui/tag_names.slint:307
+#: rust/frontend/ui/tag_names.slint:309
 msgctxt "tag-value"
 msgid "Resistive touchscreen"
 msgstr "Écran tactile résistif"
 
-#: rust/frontend/ui/tag_names.slint:308
+#: rust/frontend/ui/tag_names.slint:310
 msgctxt "tag-value"
 msgid "Capacitive touchscreen"
 msgstr "Écran tactile capacitif"
 
-#: rust/frontend/ui/tag_names.slint:309
+#: rust/frontend/ui/tag_names.slint:311
 msgctxt "tag-value"
 msgid "Accelerometer"
 msgstr "Accéléromètre"
 
-#: rust/frontend/ui/tag_names.slint:310
+#: rust/frontend/ui/tag_names.slint:312
 msgctxt "tag-value"
 msgid "Dance pad"
 msgstr "Tapis de danse"
 
-#: rust/frontend/ui/tag_names.slint:311
+#: rust/frontend/ui/tag_names.slint:313
 msgctxt "tag-value"
 msgid "Heart rate monitor"
 msgstr "Cardiofréquencemètre"
 
-#: rust/frontend/ui/tag_names.slint:312
+#: rust/frontend/ui/tag_names.slint:314
 msgctxt "tag-value"
 msgid "Backup save"
 msgstr "Sauvegarde"
 
-#: rust/frontend/ui/tag_names.slint:313
+#: rust/frontend/ui/tag_names.slint:315
 msgctxt "tag-value"
 msgid "Password"
 msgstr "Mot de passe"
 
-#: rust/frontend/ui/tag_names.slint:314
+#: rust/frontend/ui/tag_names.slint:316
 msgctxt "tag-value"
 msgid "Disc"
 msgstr "Disque"
 
-#: rust/frontend/ui/tag_names.slint:315
+#: rust/frontend/ui/tag_names.slint:317
 msgctxt "tag-value"
 msgid "Disk"
 msgstr "Disquette"
 
-#: rust/frontend/ui/tag_names.slint:316
+#: rust/frontend/ui/tag_names.slint:318
 msgctxt "tag-value"
 msgid "File"
 msgstr "Fichier"
 
-#: rust/frontend/ui/tag_names.slint:317
+#: rust/frontend/ui/tag_names.slint:319
 msgctxt "tag-value"
 msgid "Part"
 msgstr "Partie"
 
-#: rust/frontend/ui/tag_names.slint:318
+#: rust/frontend/ui/tag_names.slint:320
 msgctxt "tag-value"
 msgid "Side"
 msgstr "Face"
 
-#: rust/frontend/ui/tag_names.slint:319
+#: rust/frontend/ui/tag_names.slint:321
 msgctxt "tag-value"
 msgid "Side {}"
 msgstr "Face {}"
 
-#: rust/frontend/ui/tag_names.slint:320
+#: rust/frontend/ui/tag_names.slint:322
 msgctxt "tag-value"
 msgid "Tape"
 msgstr "Cassette"
 
-#: rust/frontend/ui/tag_names.slint:321
+#: rust/frontend/ui/tag_names.slint:323
 msgctxt "tag-value"
 msgid "Cartridge"
 msgstr "Cartouche"
 
-#: rust/frontend/ui/tag_names.slint:322
+#: rust/frontend/ui/tag_names.slint:324
 msgctxt "tag-value"
 msgid "Alpha"
 msgstr "Alpha"
 
-#: rust/frontend/ui/tag_names.slint:323
+#: rust/frontend/ui/tag_names.slint:325
 msgctxt "tag-value"
 msgid "Beta"
 msgstr "Bêta"
 
-#: rust/frontend/ui/tag_names.slint:324
+#: rust/frontend/ui/tag_names.slint:326
 msgctxt "tag-value"
 msgid "Prototype"
 msgstr "Prototype"
 
-#: rust/frontend/ui/tag_names.slint:325
+#: rust/frontend/ui/tag_names.slint:327
 msgctxt "tag-value"
 msgid "Demo"
 msgstr "Démo"
 
-#: rust/frontend/ui/tag_names.slint:326
+#: rust/frontend/ui/tag_names.slint:328
 msgctxt "tag-value"
 msgid "Auto demo"
 msgstr "Démo automatique"
 
-#: rust/frontend/ui/tag_names.slint:327
+#: rust/frontend/ui/tag_names.slint:329
 msgctxt "tag-value"
 msgid "Kiosk demo"
 msgstr "Démo de borne"
 
-#: rust/frontend/ui/tag_names.slint:328
+#: rust/frontend/ui/tag_names.slint:330
 msgctxt "tag-value"
 msgid "Playable demo"
 msgstr "Démo jouable"
 
-#: rust/frontend/ui/tag_names.slint:329
+#: rust/frontend/ui/tag_names.slint:331
 msgctxt "tag-value"
 msgid "Rolling demo"
 msgstr "Démo tournante"
 
-#: rust/frontend/ui/tag_names.slint:330
+#: rust/frontend/ui/tag_names.slint:332
 msgctxt "tag-value"
 msgid "Slideshow demo"
 msgstr "Démo diaporama"
 
-#: rust/frontend/ui/tag_names.slint:331
+#: rust/frontend/ui/tag_names.slint:333
 msgctxt "tag-value"
 msgid "Sample"
 msgstr "Échantillon"
 
-#: rust/frontend/ui/tag_names.slint:332
+#: rust/frontend/ui/tag_names.slint:334
 msgctxt "tag-value"
 msgid "Debug build"
 msgstr "Version de débogage"
 
-#: rust/frontend/ui/tag_names.slint:333
+#: rust/frontend/ui/tag_names.slint:335
 msgctxt "tag-value"
 msgid "Competition version"
 msgstr "Version de compétition"
 
-#: rust/frontend/ui/tag_names.slint:334
+#: rust/frontend/ui/tag_names.slint:336
 msgctxt "tag-value"
 msgid "Preview"
 msgstr "Aperçu"
 
-#: rust/frontend/ui/tag_names.slint:335
+#: rust/frontend/ui/tag_names.slint:337
 msgctxt "tag-value"
 msgid "Pre-release"
 msgstr "Préversion"
 
-#: rust/frontend/ui/tag_names.slint:336
+#: rust/frontend/ui/tag_names.slint:338
 msgctxt "tag-value"
 msgid "Final"
 msgstr "Finale"
 
-#: rust/frontend/ui/tag_names.slint:337
+#: rust/frontend/ui/tag_names.slint:339
 msgctxt "tag-value"
 msgid "Work in progress"
 msgstr "En cours de développement"
 
-#: rust/frontend/ui/tag_names.slint:338
+#: rust/frontend/ui/tag_names.slint:340
 msgctxt "tag-value"
 msgid "Unlicensed"
 msgstr "Sans licence"
 
-#: rust/frontend/ui/tag_names.slint:339
+#: rust/frontend/ui/tag_names.slint:341
 msgctxt "tag-value"
 msgid "Bootleg"
 msgstr "Bootleg"
 
-#: rust/frontend/ui/tag_names.slint:340
+#: rust/frontend/ui/tag_names.slint:342
 msgctxt "tag-value"
 msgid "Hack"
 msgstr "Hack"
 
-#: rust/frontend/ui/tag_names.slint:341
+#: rust/frontend/ui/tag_names.slint:343
 msgctxt "tag-value"
 msgid "Clone"
 msgstr "Clone"
 
-#: rust/frontend/ui/tag_names.slint:342
+#: rust/frontend/ui/tag_names.slint:344
 msgctxt "tag-value"
 msgid "Pirate"
 msgstr "Pirate"
 
-#: rust/frontend/ui/tag_names.slint:343
+#: rust/frontend/ui/tag_names.slint:345
 msgctxt "tag-value"
 msgid "Translation"
 msgstr "Traduction"
 
-#: rust/frontend/ui/tag_names.slint:344
+#: rust/frontend/ui/tag_names.slint:346
 msgctxt "tag-value"
 msgid "Old translation"
 msgstr "Ancienne traduction"
 
-#: rust/frontend/ui/tag_names.slint:345
+#: rust/frontend/ui/tag_names.slint:347
 msgctxt "tag-value"
 msgid "Aftermarket"
 msgstr "Aftermarket"
 
-#: rust/frontend/ui/tag_names.slint:346
+#: rust/frontend/ui/tag_names.slint:348
 msgctxt "tag-value"
 msgid "Homebrew"
 msgstr "Homebrew"
 
-#: rust/frontend/ui/tag_names.slint:347
+#: rust/frontend/ui/tag_names.slint:349
 msgctxt "tag-value"
 msgid "Unreleased"
 msgstr "Non commercialisé"
 
-#: rust/frontend/ui/tag_names.slint:348 rust/frontend/ui/tag_names.slint:379
+#: rust/frontend/ui/tag_names.slint:350 rust/frontend/ui/tag_names.slint:381
 msgctxt "tag-value"
 msgid "Public domain"
 msgstr "Domaine public"
 
-#: rust/frontend/ui/tag_names.slint:349
+#: rust/frontend/ui/tag_names.slint:351
 msgctxt "tag-value"
 msgid "Reissue"
 msgstr "Réédition"
 
-#: rust/frontend/ui/tag_names.slint:350
+#: rust/frontend/ui/tag_names.slint:352
 msgctxt "tag-value"
 msgid "Classics"
 msgstr "Classiques"
 
-#: rust/frontend/ui/tag_names.slint:351
+#: rust/frontend/ui/tag_names.slint:353
 msgctxt "tag-value"
 msgid "Promo"
 msgstr "Promo"
 
-#: rust/frontend/ui/tag_names.slint:352
+#: rust/frontend/ui/tag_names.slint:354
 msgctxt "tag-value"
 msgid "Not for resale"
 msgstr "Vente interdite"
 
-#: rust/frontend/ui/tag_names.slint:353
+#: rust/frontend/ui/tag_names.slint:355
 msgctxt "tag-value"
 msgid "Kiosk"
 msgstr "Borne"
 
-#: rust/frontend/ui/tag_names.slint:354
+#: rust/frontend/ui/tag_names.slint:356
 msgctxt "tag-value"
 msgid "Cracked"
 msgstr "Cracké"
 
-#: rust/frontend/ui/tag_names.slint:355
+#: rust/frontend/ui/tag_names.slint:357
 msgctxt "tag-value"
 msgid "Fixed"
 msgstr "Corrigé"
 
-#: rust/frontend/ui/tag_names.slint:356
+#: rust/frontend/ui/tag_names.slint:358
 msgctxt "tag-value"
 msgid "Hacked"
 msgstr "Hacké"
 
-#: rust/frontend/ui/tag_names.slint:357
+#: rust/frontend/ui/tag_names.slint:359
 msgctxt "tag-value"
 msgid "Modified"
 msgstr "Modifié"
 
-#: rust/frontend/ui/tag_names.slint:358
+#: rust/frontend/ui/tag_names.slint:360
 msgctxt "tag-value"
 msgid "Pirated"
 msgstr "Piraté"
 
-#: rust/frontend/ui/tag_names.slint:359
+#: rust/frontend/ui/tag_names.slint:361
 msgctxt "tag-value"
 msgid "Trained"
 msgstr "Avec trainer"
 
-#: rust/frontend/ui/tag_names.slint:360
+#: rust/frontend/ui/tag_names.slint:362
 msgctxt "tag-value"
 msgid "Translated"
 msgstr "Traduit"
 
-#: rust/frontend/ui/tag_names.slint:361
+#: rust/frontend/ui/tag_names.slint:363
 msgctxt "tag-value"
 msgid "Overdump"
 msgstr "Overdump"
 
-#: rust/frontend/ui/tag_names.slint:362
+#: rust/frontend/ui/tag_names.slint:364
 msgctxt "tag-value"
 msgid "Underdump"
 msgstr "Underdump"
 
-#: rust/frontend/ui/tag_names.slint:363
+#: rust/frontend/ui/tag_names.slint:365
 msgctxt "tag-value"
 msgid "Virus"
 msgstr "Virus"
 
-#: rust/frontend/ui/tag_names.slint:364
+#: rust/frontend/ui/tag_names.slint:366
 msgctxt "tag-value"
 msgid "Bad dump"
 msgstr "Dump défectueux"
 
-#: rust/frontend/ui/tag_names.slint:365 rust/frontend/ui/tag_names.slint:418
+#: rust/frontend/ui/tag_names.slint:367 rust/frontend/ui/tag_names.slint:420
 msgctxt "tag-value"
 msgid "Alternate"
 msgstr "Alternatif"
 
-#: rust/frontend/ui/tag_names.slint:366
+#: rust/frontend/ui/tag_names.slint:368
 msgctxt "tag-value"
 msgid "Verified"
 msgstr "Vérifié"
 
-#: rust/frontend/ui/tag_names.slint:367
+#: rust/frontend/ui/tag_names.slint:369
 msgctxt "tag-value"
 msgid "Pending"
 msgstr "En attente"
 
-#: rust/frontend/ui/tag_names.slint:368
+#: rust/frontend/ui/tag_names.slint:370
 msgctxt "tag-value"
 msgid "Bad checksum"
 msgstr "Somme de contrôle incorrecte"
 
-#: rust/frontend/ui/tag_names.slint:369
+#: rust/frontend/ui/tag_names.slint:371
 msgctxt "tag-value"
 msgid "Unknown checksum"
 msgstr "Somme de contrôle inconnue"
 
-#: rust/frontend/ui/tag_names.slint:370
+#: rust/frontend/ui/tag_names.slint:372
 msgctxt "tag-value"
 msgid "Intro added"
 msgstr "Intro ajoutée"
 
-#: rust/frontend/ui/tag_names.slint:371
+#: rust/frontend/ui/tag_names.slint:373
 msgctxt "tag-value"
 msgid "Intro removed"
 msgstr "Intro supprimée"
 
-#: rust/frontend/ui/tag_names.slint:372
+#: rust/frontend/ui/tag_names.slint:374
 msgctxt "tag-value"
 msgid "Does not boot"
 msgstr "Ne démarre pas"
 
-#: rust/frontend/ui/tag_names.slint:373
+#: rust/frontend/ui/tag_names.slint:375
 msgctxt "tag-value"
 msgid "Cardware"
 msgstr "Cardware"
 
-#: rust/frontend/ui/tag_names.slint:374
+#: rust/frontend/ui/tag_names.slint:376
 msgctxt "tag-value"
 msgid "Cardware (registered)"
 msgstr "Cardware (enregistré)"
 
-#: rust/frontend/ui/tag_names.slint:375
+#: rust/frontend/ui/tag_names.slint:377
 msgctxt "tag-value"
 msgid "Freeware"
 msgstr "Freeware"
 
-#: rust/frontend/ui/tag_names.slint:376
+#: rust/frontend/ui/tag_names.slint:378
 msgctxt "tag-value"
 msgid "Giftware"
 msgstr "Giftware"
 
-#: rust/frontend/ui/tag_names.slint:377
+#: rust/frontend/ui/tag_names.slint:379
 msgctxt "tag-value"
 msgid "Giftware (registered)"
 msgstr "Giftware (enregistré)"
 
-#: rust/frontend/ui/tag_names.slint:378
+#: rust/frontend/ui/tag_names.slint:380
 msgctxt "tag-value"
 msgid "Licenseware"
 msgstr "Licenceware"
 
-#: rust/frontend/ui/tag_names.slint:380
+#: rust/frontend/ui/tag_names.slint:382
 msgctxt "tag-value"
 msgid "Shareware"
 msgstr "Shareware"
 
-#: rust/frontend/ui/tag_names.slint:381
+#: rust/frontend/ui/tag_names.slint:383
 msgctxt "tag-value"
 msgid "Shareware (registered)"
 msgstr "Shareware (enregistré)"
 
-#: rust/frontend/ui/tag_names.slint:382
+#: rust/frontend/ui/tag_names.slint:384
 msgctxt "tag-value"
 msgid "First person"
 msgstr "Première personne"
 
-#: rust/frontend/ui/tag_names.slint:383
+#: rust/frontend/ui/tag_names.slint:385
 msgctxt "tag-value"
 msgid "Third person"
 msgstr "Troisième personne"
 
-#: rust/frontend/ui/tag_names.slint:384
+#: rust/frontend/ui/tag_names.slint:386
 msgctxt "tag-value"
 msgid "Top-down"
 msgstr "Vue de dessus"
 
-#: rust/frontend/ui/tag_names.slint:385
+#: rust/frontend/ui/tag_names.slint:387
 msgctxt "tag-value"
 msgid "Isometric"
 msgstr "Isométrique"
 
-#: rust/frontend/ui/tag_names.slint:386
+#: rust/frontend/ui/tag_names.slint:388
 msgctxt "tag-value"
 msgid "Fixed camera"
 msgstr "Caméra fixe"
 
-#: rust/frontend/ui/tag_names.slint:387
+#: rust/frontend/ui/tag_names.slint:389
 msgctxt "tag-value"
 msgid "Side-scrolling"
 msgstr "Défilement horizontal"
 
-#: rust/frontend/ui/tag_names.slint:388
+#: rust/frontend/ui/tag_names.slint:390
 msgctxt "tag-value"
 msgid "Vertical scrolling"
 msgstr "Défilement vertical"
 
-#: rust/frontend/ui/tag_names.slint:389
+#: rust/frontend/ui/tag_names.slint:391
 msgctxt "tag-value"
 msgid "Pixel art"
 msgstr "Pixel art"
 
-#: rust/frontend/ui/tag_names.slint:390
+#: rust/frontend/ui/tag_names.slint:392
 msgctxt "tag-value"
 msgid "Cel-shaded"
 msgstr "Cel-shading"
 
-#: rust/frontend/ui/tag_names.slint:391
+#: rust/frontend/ui/tag_names.slint:393
 msgctxt "tag-value"
 msgid "Vector"
 msgstr "Vectoriel"
 
-#: rust/frontend/ui/tag_names.slint:392
+#: rust/frontend/ui/tag_names.slint:394
 msgctxt "tag-value"
 msgid "Digitized"
 msgstr "Numérisé"
 
-#: rust/frontend/ui/tag_names.slint:393
+#: rust/frontend/ui/tag_names.slint:395
 msgctxt "tag-value"
 msgid "Hand-drawn"
 msgstr "Dessiné à la main"
 
-#: rust/frontend/ui/tag_names.slint:394
+#: rust/frontend/ui/tag_names.slint:396
 msgctxt "tag-value"
 msgid "Colorblind mode"
 msgstr "Mode daltonien"
 
-#: rust/frontend/ui/tag_names.slint:395
+#: rust/frontend/ui/tag_names.slint:397
 msgctxt "tag-value"
 msgid "High contrast"
 msgstr "Contraste élevé"
 
-#: rust/frontend/ui/tag_names.slint:396
+#: rust/frontend/ui/tag_names.slint:398
 msgctxt "tag-value"
 msgid "Adjustable text size"
 msgstr "Taille du texte réglable"
 
-#: rust/frontend/ui/tag_names.slint:397
+#: rust/frontend/ui/tag_names.slint:399
 msgctxt "tag-value"
 msgid "Subtitles"
 msgstr "Sous-titres"
 
-#: rust/frontend/ui/tag_names.slint:398
+#: rust/frontend/ui/tag_names.slint:400
 msgctxt "tag-value"
 msgid "Mono audio"
 msgstr "Audio mono"
 
-#: rust/frontend/ui/tag_names.slint:399
+#: rust/frontend/ui/tag_names.slint:401
 msgctxt "tag-value"
 msgid "Visual cues"
 msgstr "Indices visuels"
 
-#: rust/frontend/ui/tag_names.slint:400
+#: rust/frontend/ui/tag_names.slint:402
 msgctxt "tag-value"
 msgid "Remappable controls"
 msgstr "Commandes reconfigurables"
 
-#: rust/frontend/ui/tag_names.slint:401
+#: rust/frontend/ui/tag_names.slint:403
 msgctxt "tag-value"
 msgid "One-button mode"
 msgstr "Mode un bouton"
 
-#: rust/frontend/ui/tag_names.slint:402
+#: rust/frontend/ui/tag_names.slint:404
 msgctxt "tag-value"
 msgid "Upright"
 msgstr "Borne verticale"
 
-#: rust/frontend/ui/tag_names.slint:403
+#: rust/frontend/ui/tag_names.slint:405
 msgctxt "tag-value"
 msgid "Cocktail"
 msgstr "Table cocktail"
 
-#: rust/frontend/ui/tag_names.slint:404
+#: rust/frontend/ui/tag_names.slint:406
 msgctxt "tag-value"
 msgid "Cabaret"
 msgstr "Cabaret"
 
-#: rust/frontend/ui/tag_names.slint:405
+#: rust/frontend/ui/tag_names.slint:407
 msgctxt "tag-value"
 msgid "Sit-down"
 msgstr "Borne assise"
 
-#: rust/frontend/ui/tag_names.slint:406
+#: rust/frontend/ui/tag_names.slint:408
 msgctxt "tag-value"
 msgid "No protection"
 msgstr "Sans protection"
 
-#: rust/frontend/ui/tag_names.slint:407
+#: rust/frontend/ui/tag_names.slint:409
 msgctxt "tag-value"
 msgid "Encrypted"
 msgstr "Chiffré"
 
-#: rust/frontend/ui/tag_names.slint:408
+#: rust/frontend/ui/tag_names.slint:410
 msgctxt "tag-value"
 msgid "Decrypted"
 msgstr "Déchiffré"
 
-#: rust/frontend/ui/tag_names.slint:409
+#: rust/frontend/ui/tag_names.slint:411
 msgctxt "tag-value"
 msgid "Update"
 msgstr "Mise à jour"
 
-#: rust/frontend/ui/tag_names.slint:410
+#: rust/frontend/ui/tag_names.slint:412
 msgctxt "tag-value"
 msgid "Expansion"
 msgstr "Extension"
 
-#: rust/frontend/ui/tag_names.slint:411
+#: rust/frontend/ui/tag_names.slint:413
 msgctxt "tag-value"
 msgid "Theme"
 msgstr "Thème"
 
-#: rust/frontend/ui/tag_names.slint:412
+#: rust/frontend/ui/tag_names.slint:414
 msgctxt "tag-value"
 msgid "Avatar"
 msgstr "Avatar"
 
-#: rust/frontend/ui/tag_names.slint:413
+#: rust/frontend/ui/tag_names.slint:415
 msgctxt "tag-value"
 msgid "Manga/anime"
 msgstr "Manga/anime"
 
-#: rust/frontend/ui/tag_names.slint:414
+#: rust/frontend/ui/tag_names.slint:416
 msgctxt "tag-value"
 msgid "Movie"
 msgstr "Film"
 
-#: rust/frontend/ui/tag_names.slint:415
+#: rust/frontend/ui/tag_names.slint:417
 msgctxt "tag-value"
 msgid "Compilation"
 msgstr "Compilation"
 
-#: rust/frontend/ui/tag_names.slint:416
+#: rust/frontend/ui/tag_names.slint:418
 msgctxt "tag-value"
 msgid "Menu"
 msgstr "Menu"
 
-#: rust/frontend/ui/tag_names.slint:417
+#: rust/frontend/ui/tag_names.slint:419
 msgctxt "tag-value"
 msgid "Volume {}"
 msgstr "Volume {}"
