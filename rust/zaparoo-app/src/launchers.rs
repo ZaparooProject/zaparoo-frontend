@@ -5,20 +5,27 @@
 //! The "Change launcher" picker, shared by the system default and the
 //! per-media override: `Default` first, then the launchers Core offers
 //! for that system, then the stored choice when it is no longer one of
-//! them.
+//! them. The system's own launcher leads the others, and those that cannot
+//! be used now come last.
 
 /// The sentinel row that clears the stored choice.
 pub const DEFAULT_LAUNCHER_ID: &str = "__default__";
 
-/// One launcher's readiness, as far as the picker cares: enough to decide
-/// whether the row can currently be used, and roughly why not. Mirrors the
-/// `available`/`detected` fields of Core's `launchers` result.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// One launcher as the picker shows it: what it is, whether the row can
+/// currently be used, and roughly why not. Taken from Core's `launchers`
+/// result.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct LauncherReadiness {
     pub id: String,
+    pub name: String,
+    /// The core's filename or the emulator's name, empty when unknown.
+    pub runs: String,
+    /// The system's own launcher rather than an alternative to it.
+    pub own: bool,
     pub available: bool,
-    /// `None` means the platform never checks (unknown, not "missing").
-    pub detected: Option<bool>,
+    /// Core says it is not installed, rather than unavailable for some
+    /// other or unknown reason.
+    pub not_installed: bool,
     /// Group names this launcher belongs to. `systemDefaults.launcher` may
     /// name a group instead of a launcher id, matched against any member's
     /// groups - a stored group default must not read as a retired launcher
@@ -45,6 +52,11 @@ pub enum PickerReason {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PickerRow {
     pub id: String,
+    /// The launcher's own name; empty when `key` words the row alone.
+    pub name: String,
+    /// What the row leads to: the core or emulator it runs, or for Default
+    /// the launcher it means now. Empty when unknown or already said.
+    pub detail: String,
     /// "launcher:default", "launcher:current", or empty for a launcher
     /// that speaks for itself.
     pub key: &'static str,
@@ -53,26 +65,42 @@ pub struct PickerRow {
 }
 
 /// The rows for a launcher list and the currently stored choice
-/// (`None` or the sentinel meaning "no override"). A row stays even when
+/// (`None` or the sentinel meaning "no override"). `default_name` is the
+/// launcher Default means now, empty when that depends on the game. A row stays even when
 /// unavailable now — Core's own selection is the actual gate, and
 /// unavailable now doesn't mean unavailable once the user acts on it.
-pub fn picker_rows(launchers: &[LauncherReadiness], current: Option<&str>) -> Vec<PickerRow> {
+pub fn picker_rows(
+    launchers: &[LauncherReadiness],
+    current: Option<&str>,
+    default_name: &str,
+) -> Vec<PickerRow> {
     let mut rows = vec![PickerRow {
         id: DEFAULT_LAUNCHER_ID.to_string(),
+        name: String::new(),
+        detail: default_name.to_string(),
         key: "launcher:default",
         available: true,
         reason: PickerReason::None,
     }];
-    for launcher in launchers {
+    let mut ordered: Vec<&LauncherReadiness> = launchers.iter().collect();
+    ordered.sort_by_cached_key(|l| (!l.available, !l.own, l.name.to_lowercase()));
+    for launcher in ordered {
         let reason = if launcher.available {
             PickerReason::None
-        } else if launcher.detected == Some(false) {
+        } else if launcher.not_installed {
             PickerReason::NotInstalled
         } else {
             PickerReason::Unavailable
         };
+        let said = launcher.runs.eq_ignore_ascii_case(&launcher.name);
         rows.push(PickerRow {
             id: launcher.id.clone(),
+            name: launcher.name.clone(),
+            detail: if said || !launcher.available {
+                String::new()
+            } else {
+                launcher.runs.clone()
+            },
             key: "",
             available: launcher.available,
             reason,
@@ -89,6 +117,8 @@ pub fn picker_rows(launchers: &[LauncherReadiness], current: Option<&str>) -> Ve
         if !still_offered {
             rows.push(PickerRow {
                 id: current.to_string(),
+                name: current.to_string(),
+                detail: String::new(),
                 key: "launcher:current",
                 available: false,
                 reason: PickerReason::Unavailable,
@@ -122,9 +152,9 @@ mod tests {
     fn ready(id: &str) -> LauncherReadiness {
         LauncherReadiness {
             id: id.to_string(),
+            name: id.to_string(),
             available: true,
-            detected: None,
-            groups: Vec::new(),
+            ..LauncherReadiness::default()
         }
     }
 
@@ -134,7 +164,7 @@ mod tests {
 
     #[test]
     fn the_list_leads_with_default_then_the_system_launchers() {
-        let rows = picker_rows(&readiness(&["LauncherA", "LauncherB"]), None);
+        let rows = picker_rows(&readiness(&["LauncherA", "LauncherB"]), None, "");
         assert_eq!(rows.len(), 3);
         assert_eq!(rows[0].id, DEFAULT_LAUNCHER_ID);
         assert_eq!(rows[0].key, "launcher:default");
@@ -148,7 +178,7 @@ mod tests {
 
     #[test]
     fn a_stored_launcher_that_is_gone_keeps_its_own_row() {
-        let rows = picker_rows(&readiness(&["LauncherA"]), Some("Retired"));
+        let rows = picker_rows(&readiness(&["LauncherA"]), Some("Retired"), "");
         assert_eq!(rows.len(), 3);
         assert_eq!(rows[2].id, "Retired");
         assert_eq!(rows[2].key, "launcher:current");
@@ -156,7 +186,7 @@ mod tests {
         assert_eq!(rows[2].reason, PickerReason::Unavailable);
         assert_eq!(picker_index(&rows, Some("Retired")), 2);
         // One that is still offered gets no extra row.
-        let rows = picker_rows(&readiness(&["LauncherA"]), Some("LauncherA"));
+        let rows = picker_rows(&readiness(&["LauncherA"]), Some("LauncherA"), "");
         assert_eq!(rows.len(), 2);
         assert_eq!(picker_index(&rows, Some("LauncherA")), 1);
     }
@@ -170,20 +200,19 @@ mod tests {
 
     #[test]
     fn an_empty_current_reads_as_default() {
-        let rows = picker_rows(&readiness(&["LauncherA"]), Some(""));
+        let rows = picker_rows(&readiness(&["LauncherA"]), Some(""), "");
         assert_eq!(rows.len(), 2);
         assert_eq!(picker_index(&rows, Some("")), 0);
     }
 
     #[test]
-    fn an_undetected_launcher_is_marked_not_installed() {
+    fn a_missing_launcher_is_marked_not_installed() {
         let launchers = vec![LauncherReadiness {
-            id: "LauncherA".to_string(),
+            not_installed: true,
             available: false,
-            detected: Some(false),
-            groups: Vec::new(),
+            ..ready("LauncherA")
         }];
-        let rows = picker_rows(&launchers, None);
+        let rows = picker_rows(&launchers, None, "");
         assert!(!rows[1].available);
         assert_eq!(rows[1].reason, PickerReason::NotInstalled);
     }
@@ -195,12 +224,10 @@ mod tests {
         // must not read as a retired launcher when a libretro launcher is
         // still offered and available.
         let launchers = vec![LauncherReadiness {
-            id: "LauncherA".to_string(),
-            available: true,
-            detected: None,
             groups: vec!["libretro".to_string()],
+            ..ready("LauncherA")
         }];
-        let rows = picker_rows(&launchers, Some("libretro"));
+        let rows = picker_rows(&launchers, Some("libretro"), "");
         assert_eq!(
             rows.len(),
             2,
@@ -209,21 +236,53 @@ mod tests {
     }
 
     #[test]
-    fn an_unavailable_launcher_with_unknown_detection_is_generic() {
-        for detected in [None, Some(true)] {
-            let launchers = vec![LauncherReadiness {
-                id: "LauncherA".to_string(),
+    fn a_launcher_unavailable_for_another_reason_is_generic() {
+        let launchers = vec![LauncherReadiness {
+            available: false,
+            ..ready("LauncherA")
+        }];
+        let rows = picker_rows(&launchers, None, "");
+        assert!(!rows[1].available);
+        assert_eq!(rows[1].reason, PickerReason::Unavailable);
+    }
+
+    #[test]
+    fn rows_say_what_they_run_with_the_usable_ones_first() {
+        let launcher = |id: &str, name: &str, runs: &str| LauncherReadiness {
+            name: name.to_string(),
+            runs: runs.to_string(),
+            ..ready(id)
+        };
+        let launchers = vec![
+            LauncherReadiness {
                 available: false,
-                detected,
-                groups: Vec::new(),
-            }];
-            let rows = picker_rows(&launchers, None);
-            assert!(!rows[1].available);
-            assert_eq!(
-                rows[1].reason,
-                PickerReason::Unavailable,
-                "detected={detected:?}"
-            );
-        }
+                not_installed: true,
+                ..launcher("DB9PSX", "DB9", "PSX_20260807.rbf")
+            },
+            launcher("LLAPIPSX", "LLAPI", "PSX_LLAPI_20251206.rbf"),
+            launcher("DuckStation", "DuckStation", "duckstation"),
+            LauncherReadiness {
+                own: true,
+                ..launcher("PSX", "PlayStation", "PSX_20260807.rbf")
+            },
+        ];
+        let rows = picker_rows(&launchers, None, "RetroAchievements");
+        let shown: Vec<_> = rows
+            .iter()
+            .map(|row| (row.id.as_str(), row.name.as_str(), row.detail.as_str()))
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                (DEFAULT_LAUNCHER_ID, "", "RetroAchievements"),
+                ("PSX", "PlayStation", "PSX_20260807.rbf"),
+                // The emulator's name is not said twice.
+                ("DuckStation", "DuckStation", ""),
+                ("LLAPIPSX", "LLAPI", "PSX_LLAPI_20251206.rbf"),
+                // One that is not installed would run something else.
+                ("DB9PSX", "DB9", ""),
+            ]
+        );
+        assert_eq!(picker_index(&rows, Some("LLAPIPSX")), 3);
     }
 }

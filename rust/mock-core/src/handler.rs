@@ -1128,6 +1128,42 @@ mod tests {
     }
 
     #[test]
+    fn media_meta_names_the_launcher_the_settings_choose() {
+        let send = |method: &str, params: &str| {
+            parse(&dispatch(&format!(
+                r#"{{"jsonrpc":"2.0","id":"1","method":"{method}","params":{params}}}"#
+            )))
+        };
+        let default = |system: &str| {
+            let params =
+                format!(r#"{{"system":"{system}","path":"/games/a.bin","includeLauncher":true}}"#);
+            send("media.meta", &params)["result"]["media"]["defaultLauncher"].clone()
+        };
+        assert_eq!(default("SNES")["id"], "snes9x", "the system's default");
+        assert_eq!(default("SNES")["runs"]["file"], "snes9x_libretro.so");
+        assert_eq!(default("NES")["id"], "nestopia");
+
+        send(
+            "settings.update",
+            r#"{"launcherPreference":["DB9","RetroAchievements"]}"#,
+        );
+        assert_eq!(default("NES")["id"], "RANES", "DB9 is not installed");
+        assert_eq!(default("SNES")["id"], "snes9x", "a default comes first");
+        let launchers = send("launchers", "{}")["result"]["launchers"].clone();
+        let preferred: Vec<&str> = launchers
+            .as_array()
+            .expect("array")
+            .iter()
+            .filter(|l| l["preferred"] == true)
+            .filter_map(|l| l["id"].as_str())
+            .collect();
+        assert_eq!(preferred, ["RANES", "RASNES", "RAMegaDrive"]);
+
+        send("settings.update", r#"{"launcherPreference":[]}"#);
+        assert_eq!(default("NES")["id"], "nestopia");
+    }
+
+    #[test]
     fn media_meta_update_clear_removes_the_override() {
         let set = r#"{"jsonrpc":"2.0","id":"1","method":"media.meta.update","params":{"system":"SNES","path":"/games/clear.sfc","media":{"launcherOverride":"snes9x"}}}"#;
         dispatch(set);

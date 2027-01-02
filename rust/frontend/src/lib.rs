@@ -2759,7 +2759,7 @@ fn fetch_settings(ctx: &Arc<Ctx>, app: &App) {
                 core_settings::observe_settings(&mut shared, &result);
                 shared.system_defaults = result.system_defaults;
             }
-            launcher_prefs::observe(&ctx, result.launcher_preference);
+            launcher_prefs::observe(&ctx, result.launcher_preference.as_deref());
             let _ = weak.upgrade_in_event_loop(move |app| settings::refresh(&ctx, &app));
         }
     });

@@ -1759,6 +1759,9 @@ component ListModal inherits ModalShell {
     // Set while picking a settings value; see Overlays.list-setting-id.
     in property <string> setting-id;
     in property <bool> windowed;
+    // The values only add to the names, as the core each launcher runs does:
+    // see `ListRow.value-yields`. Why a row cannot act is always shown.
+    in property <bool> values-yield: false;
 
     pure function entry-name(entry: MenuEntry, i: int) -> string {
         if (Overlays.launcher-saving-visible && i == root.current-index) { return @tr("Saving…"); }
@@ -1806,6 +1809,7 @@ component ListModal inherits ModalShell {
             role: entry.role;
             name: root.entry-name(entry, i);
             value: root.entry-value(entry);
+            value-yields: root.values-yield && entry.enabled;
             swatch-id: root.setting-id == "colorScheme" ? entry.id : "";
             level: entry.role == MenuRole.slider ? entry.detail.to-float() : 0;
             enabled: entry.enabled;
@@ -1830,6 +1834,7 @@ component ListModal inherits ModalShell {
             role: cell.entry.role;
             name: root.entry-name(cell.entry, cell.i);
             value: root.entry-value(cell.entry);
+            value-yields: root.values-yield && cell.entry.enabled;
             level: cell.entry.role == MenuRole.slider ? cell.entry.detail.to-float() : 0;
             enabled: cell.entry.enabled;
             fill-top: vp.fill-top;
@@ -5402,6 +5407,7 @@ export component App inherits Window {
         entries: Overlays.list-entries;
         current-index: Overlays.list-index;
         windowed: Overlays.list-form;
+        values-yield: Overlays.list-title == "title:change_launcher";
     }
 
     if Overlays.letter-open: LetterJumpModal {

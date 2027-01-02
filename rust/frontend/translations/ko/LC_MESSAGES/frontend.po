@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2027-01-02 02:15+0000\n"
+"POT-Creation-Date: 2027-01-02 04:08+0000\n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -11,7 +11,7 @@ msgstr ""
 msgid "Version and license"
 msgstr "버전 및 라이선스"
 
-#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3914
+#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3919
 msgid "Zaparoo Frontend"
 msgstr "Zaparoo Frontend"
 
@@ -66,7 +66,7 @@ msgid "Full license texts in Settings > System > Credits."
 msgstr "라이선스 전문은 설정 > 시스템 > 크레딧에 있습니다."
 
 #: rust/frontend/ui/app.slint:634 rust/frontend/ui/app.slint:646
-#: rust/frontend/ui/app.slint:3384 rust/frontend/ui/music.slint:319
+#: rust/frontend/ui/app.slint:3389 rust/frontend/ui/music.slint:319
 msgid "{} · {}"
 msgstr "{} · {}"
 
@@ -86,8 +86,8 @@ msgstr "코어가 게임을 찾는 대로 여기에 표시됩니다."
 msgid "Update media database in Settings > Library."
 msgstr "설정 > 라이브러리에서 미디어 데이터베이스를 업데이트하세요."
 
-#: rust/frontend/ui/app.slint:1493 rust/frontend/ui/app.slint:3358
-#: rust/frontend/ui/app.slint:3949
+#: rust/frontend/ui/app.slint:1493 rust/frontend/ui/app.slint:3363
+#: rust/frontend/ui/app.slint:3954
 msgid "Top played"
 msgstr "많이 플레이한 게임"
 
@@ -101,7 +101,7 @@ msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "게임 {n}개"
 
-#: rust/frontend/ui/app.slint:1743 rust/frontend/ui/app.slint:3672
+#: rust/frontend/ui/app.slint:1743 rust/frontend/ui/app.slint:3677
 msgid "Nothing played yet"
 msgstr "아직 플레이한 항목이 없습니다"
 
@@ -109,404 +109,404 @@ msgstr "아직 플레이한 항목이 없습니다"
 msgid "No systems in this category"
 msgstr "이 카테고리에는 시스템이 없습니다"
 
-#: rust/frontend/ui/app.slint:1764 rust/frontend/ui/labels.slint:552
+#: rust/frontend/ui/app.slint:1767 rust/frontend/ui/labels.slint:552
 msgid "Saving…"
 msgstr "저장 중…"
 
-#: rust/frontend/ui/app.slint:1773 rust/frontend/ui/chrome.slint:192
+#: rust/frontend/ui/app.slint:1776 rust/frontend/ui/chrome.slint:192
 #: rust/frontend/ui/chrome.slint:608 rust/frontend/ui/chrome.slint:979
 #: rust/frontend/ui/settings.slint:120 rust/frontend/ui/settings.slint:1079
 msgid "{}%"
 msgstr "{}%"
 
-#: rust/frontend/ui/app.slint:1884
+#: rust/frontend/ui/app.slint:1889
 msgid "{n}s left"
 msgid_plural "{n}s left"
 msgstr[0] "{n}초 남음"
 
-#: rust/frontend/ui/app.slint:1976 rust/frontend/ui/labels.slint:449
+#: rust/frontend/ui/app.slint:1981 rust/frontend/ui/labels.slint:449
 msgid "Go to…"
 msgstr "바로 가기…"
 
 #. The status line in place of the grid, with the wait cue's hourglass.
-#: rust/frontend/ui/app.slint:1978
+#: rust/frontend/ui/app.slint:1983
 msgid "Loading sections…"
 msgstr "섹션 불러오는 중…"
 
-#: rust/frontend/ui/app.slint:1979
+#: rust/frontend/ui/app.slint:1984
 msgid "Failed to load sections"
 msgstr "섹션을 불러오지 못했습니다"
 
-#: rust/frontend/ui/app.slint:1979
+#: rust/frontend/ui/app.slint:1984
 msgid "No sections"
 msgstr "섹션 없음"
 
-#: rust/frontend/ui/app.slint:2092
+#: rust/frontend/ui/app.slint:2097
 msgid "Could not write to this token"
 msgstr "이 토큰에 쓰지 못했습니다"
 
-#: rust/frontend/ui/app.slint:2093
+#: rust/frontend/ui/app.slint:2098
 msgid "Hold a token on the reader"
 msgstr "토큰을 리더기에 대세요"
 
-#: rust/frontend/ui/app.slint:2117 rust/frontend/ui/app.slint:4278
-#: rust/frontend/ui/app.slint:4714 rust/frontend/ui/app.slint:4745
-#: rust/frontend/ui/app.slint:4771 rust/frontend/ui/app.slint:5019
-#: rust/frontend/ui/app.slint:5031 rust/frontend/ui/setup.slint:366
+#: rust/frontend/ui/app.slint:2122 rust/frontend/ui/app.slint:4283
+#: rust/frontend/ui/app.slint:4719 rust/frontend/ui/app.slint:4750
+#: rust/frontend/ui/app.slint:4776 rust/frontend/ui/app.slint:5024
+#: rust/frontend/ui/app.slint:5036 rust/frontend/ui/setup.slint:366
 msgid "Retry"
 msgstr "다시 시도"
 
-#: rust/frontend/ui/app.slint:2118 rust/frontend/ui/app.slint:4994
+#: rust/frontend/ui/app.slint:2123 rust/frontend/ui/app.slint:4999
 msgid "Skip"
 msgstr "건너뛰기"
 
-#: rust/frontend/ui/app.slint:2119 rust/frontend/ui/app.slint:2953
-#: rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4204
-#: rust/frontend/ui/app.slint:4354 rust/frontend/ui/app.slint:4425
-#: rust/frontend/ui/app.slint:4443 rust/frontend/ui/app.slint:4497
-#: rust/frontend/ui/app.slint:4513 rust/frontend/ui/app.slint:4658
-#: rust/frontend/ui/app.slint:5042 rust/frontend/ui/settings.slint:654
+#: rust/frontend/ui/app.slint:2124 rust/frontend/ui/app.slint:2958
+#: rust/frontend/ui/app.slint:4070 rust/frontend/ui/app.slint:4209
+#: rust/frontend/ui/app.slint:4359 rust/frontend/ui/app.slint:4430
+#: rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4502
+#: rust/frontend/ui/app.slint:4518 rust/frontend/ui/app.slint:4663
+#: rust/frontend/ui/app.slint:5047 rust/frontend/ui/settings.slint:654
 msgid "Cancel"
 msgstr "취소"
 
-#: rust/frontend/ui/app.slint:2153
+#: rust/frontend/ui/app.slint:2158
 msgid "Token {} of {}"
 msgstr "토큰 {} / {}"
 
-#: rust/frontend/ui/app.slint:2165
+#: rust/frontend/ui/app.slint:2170
 msgid "Check the token isn't locked."
 msgstr "토큰이 잠겨 있지 않은지 확인하세요."
 
-#: rust/frontend/ui/app.slint:2209 rust/frontend/ui/settings.slint:381
+#: rust/frontend/ui/app.slint:2214 rust/frontend/ui/settings.slint:381
 msgid "Pair a device"
 msgstr "기기 페어링"
 
-#: rust/frontend/ui/app.slint:2241 rust/frontend/ui/settings.slint:892
+#: rust/frontend/ui/app.slint:2246 rust/frontend/ui/settings.slint:892
 msgid "Member"
 msgstr "멤버"
 
-#: rust/frontend/ui/app.slint:2241 rust/frontend/ui/settings.slint:891
+#: rust/frontend/ui/app.slint:2246 rust/frontend/ui/settings.slint:891
 msgid "Admin"
 msgstr "관리자"
 
-#: rust/frontend/ui/app.slint:2263 rust/frontend/ui/settings.slint:171
+#: rust/frontend/ui/app.slint:2268 rust/frontend/ui/settings.slint:171
 msgid "Can change settings and manage profiles."
 msgstr "설정을 변경하고 프로필을 관리할 수 있습니다."
 
-#: rust/frontend/ui/app.slint:2264 rust/frontend/ui/settings.slint:172
+#: rust/frontend/ui/app.slint:2269 rust/frontend/ui/settings.slint:172
 msgid "Can play games and switch profiles, but not change settings."
 msgstr "게임을 플레이하고 프로필을 전환할 수 있지만 설정은 변경할 수 없습니다."
 
-#: rust/frontend/ui/app.slint:2274 rust/frontend/ui/app.slint:2379
+#: rust/frontend/ui/app.slint:2279 rust/frontend/ui/app.slint:2384
 msgid "Starting…"
 msgstr "시작하는 중…"
 
-#: rust/frontend/ui/app.slint:2296
+#: rust/frontend/ui/app.slint:2301
 msgid "Enter this PIN on the device you are pairing."
 msgstr "페어링할 기기에서 이 PIN을 입력하세요."
 
-#: rust/frontend/ui/app.slint:2310 rust/frontend/ui/app.slint:2468
+#: rust/frontend/ui/app.slint:2315 rust/frontend/ui/app.slint:2473
 msgid "Expires in {n} minute"
 msgid_plural "Expires in {n} minutes"
 msgstr[0] "{n}분 후 만료"
 
-#: rust/frontend/ui/app.slint:2311 rust/frontend/ui/app.slint:2469
+#: rust/frontend/ui/app.slint:2316 rust/frontend/ui/app.slint:2474
 msgid "Expires in {n} second"
 msgid_plural "Expires in {n} seconds"
 msgstr[0] "{n}초 후 만료"
 
-#: rust/frontend/ui/app.slint:2328
+#: rust/frontend/ui/app.slint:2333
 msgid "A device is now paired with Core."
 msgstr "기기가 코어와 페어링되었습니다."
 
-#: rust/frontend/ui/app.slint:2329
+#: rust/frontend/ui/app.slint:2334
 msgid "{} is now paired with Core."
 msgstr "{} 기기가 코어와 페어링되었습니다."
 
-#: rust/frontend/ui/app.slint:2343
+#: rust/frontend/ui/app.slint:2348
 msgid "The PIN expired before a device used it. Pair again for a new one."
 msgstr "기기에서 사용하기 전에 PIN이 만료되었습니다. 다시 페어링해 새 PIN을 받으세요."
 
-#: rust/frontend/ui/app.slint:2365
+#: rust/frontend/ui/app.slint:2370
 msgid "Link Online account"
 msgstr "온라인 계정 연동"
 
-#: rust/frontend/ui/app.slint:2389
+#: rust/frontend/ui/app.slint:2394
 msgid "This device is now linked to your Zaparoo Online account."
 msgstr "이 기기가 Zaparoo Online 계정에 연동되었습니다."
 
-#: rust/frontend/ui/app.slint:2390
+#: rust/frontend/ui/app.slint:2395
 msgid "The code expired before it was approved. Link again for a new one."
 msgstr "승인되기 전에 코드가 만료되었습니다. 다시 연동해 새 코드를 받으세요."
 
-#: rust/frontend/ui/app.slint:2391
+#: rust/frontend/ui/app.slint:2396
 msgid "Linking failed. Check the network connection and try again."
 msgstr "연동하지 못했습니다. 네트워크 연결을 확인하고 다시 시도하세요."
 
-#: rust/frontend/ui/app.slint:2405
+#: rust/frontend/ui/app.slint:2410
 msgid "Scan this code with your phone, or open the address below and enter the code."
 msgstr "휴대폰으로 이 코드를 스캔하거나, 아래 주소를 열어 코드를 입력하세요."
 
-#: rust/frontend/ui/app.slint:2418
+#: rust/frontend/ui/app.slint:2423
 msgid "Or press Accept to open it on this device."
 msgstr "또는 확인 버튼을 눌러 이 기기에서 여세요."
 
-#: rust/frontend/ui/app.slint:2505 rust/frontend/ui/labels.slint:859
+#: rust/frontend/ui/app.slint:2510 rust/frontend/ui/labels.slint:859
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "이 기기는 연동되어 있지 않습니다. Zaparoo Online 계정을 연동한 후 다시 시도하세요."
 
-#: rust/frontend/ui/app.slint:2508 rust/frontend/ui/labels.slint:858
+#: rust/frontend/ui/app.slint:2513 rust/frontend/ui/labels.slint:858
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "클라우드 백업을 사용하려면 Zaparoo Warp 구독이 활성화되어 있어야 합니다."
 
-#: rust/frontend/ui/app.slint:2512
+#: rust/frontend/ui/app.slint:2517
 msgid "Could not load this. Try again."
 msgstr "불러오지 못했습니다. 다시 시도하세요."
 
-#: rust/frontend/ui/app.slint:2514
+#: rust/frontend/ui/app.slint:2519
 msgid "Could not load this. Check the network connection and try again."
 msgstr "불러오지 못했습니다. 네트워크 연결을 확인하고 다시 시도하세요."
 
-#: rust/frontend/ui/app.slint:2517
+#: rust/frontend/ui/app.slint:2522
 msgid "Back up now"
 msgstr "지금 백업"
 
-#: rust/frontend/ui/app.slint:2518
+#: rust/frontend/ui/app.slint:2523
 msgid "Created"
 msgstr "생성됨"
 
-#: rust/frontend/ui/app.slint:2519 rust/frontend/ui/app.slint:4665
+#: rust/frontend/ui/app.slint:2524 rust/frontend/ui/app.slint:4670
 msgid "Size"
 msgstr "크기"
 
-#: rust/frontend/ui/app.slint:2520 rust/frontend/ui/settings.slint:842
+#: rust/frontend/ui/app.slint:2525 rust/frontend/ui/settings.slint:842
 msgid "Skipped"
 msgstr "건너뜀"
 
-#: rust/frontend/ui/app.slint:2521
+#: rust/frontend/ui/app.slint:2526
 msgid "Error"
 msgstr "오류"
 
-#: rust/frontend/ui/app.slint:2522 rust/frontend/ui/settings.slint:702
+#: rust/frontend/ui/app.slint:2527 rust/frontend/ui/settings.slint:702
 msgid "Zaparoo"
 msgstr "Zaparoo"
 
-#: rust/frontend/ui/app.slint:2523 rust/frontend/ui/labels.slint:189
+#: rust/frontend/ui/app.slint:2528 rust/frontend/ui/labels.slint:189
 #: rust/frontend/ui/settings.slint:195
 msgid "Settings"
 msgstr "설정"
 
-#: rust/frontend/ui/app.slint:2524
+#: rust/frontend/ui/app.slint:2529
 msgid "Inputs"
 msgstr "입력"
 
-#: rust/frontend/ui/app.slint:2525
+#: rust/frontend/ui/app.slint:2530
 msgid "Saves"
 msgstr "세이브"
 
-#: rust/frontend/ui/app.slint:2526
+#: rust/frontend/ui/app.slint:2531
 msgid "Save states"
 msgstr "상태 저장"
 
-#: rust/frontend/ui/app.slint:2527
+#: rust/frontend/ui/app.slint:2532
 msgid "Delete backup…"
 msgstr "백업 삭제…"
 
-#: rust/frontend/ui/app.slint:2531
+#: rust/frontend/ui/app.slint:2536
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "파일 {n}개"
 
 #. Core names no files when it only knows the backup is partial.
-#: rust/frontend/ui/app.slint:2535
+#: rust/frontend/ui/app.slint:2540
 msgid "Some files"
 msgstr "일부 파일"
 
-#: rust/frontend/ui/app.slint:2539 rust/frontend/ui/settings.slint:1512
+#: rust/frontend/ui/app.slint:2544 rust/frontend/ui/settings.slint:1512
 msgid "{}, {}"
 msgstr "{}, {}"
 
-#: rust/frontend/ui/app.slint:2543
+#: rust/frontend/ui/app.slint:2548
 msgid "{}, needs a newer Zaparoo"
 msgstr "{}, 최신 Zaparoo 필요"
 
-#: rust/frontend/ui/app.slint:2544
+#: rust/frontend/ui/app.slint:2549
 msgid "{}, this device"
 msgstr "{}, 이 기기"
 
-#: rust/frontend/ui/app.slint:2551
+#: rust/frontend/ui/app.slint:2556
 msgid "Cloud backups"
 msgstr "클라우드 백업"
 
-#: rust/frontend/ui/app.slint:2552 rust/frontend/ui/settings.slint:373
+#: rust/frontend/ui/app.slint:2557 rust/frontend/ui/settings.slint:373
 msgid "Local backups"
 msgstr "로컬 백업"
 
-#: rust/frontend/ui/app.slint:2554
+#: rust/frontend/ui/app.slint:2559
 msgid "Remote activity"
 msgstr "원격 활동"
 
-#: rust/frontend/ui/app.slint:2578
+#: rust/frontend/ui/app.slint:2583
 msgid "Backup paused while a game runs"
 msgstr "게임 실행 중에는 백업이 일시중지됩니다"
 
-#: rust/frontend/ui/app.slint:2579
+#: rust/frontend/ui/app.slint:2584
 msgid "Backing up slowly while a game runs…"
 msgstr "게임 실행 중이라 천천히 백업하는 중…"
 
-#: rust/frontend/ui/app.slint:2580
+#: rust/frontend/ui/app.slint:2585
 msgid "Backing up…"
 msgstr "백업 중…"
 
-#: rust/frontend/ui/app.slint:2582
+#: rust/frontend/ui/app.slint:2587
 msgid "Restore paused while a game runs"
 msgstr "게임 실행 중에는 복원이 일시중지됩니다"
 
-#: rust/frontend/ui/app.slint:2583
+#: rust/frontend/ui/app.slint:2588
 msgid "Restoring slowly while a game runs…"
 msgstr "게임 실행 중이라 천천히 복원하는 중…"
 
-#: rust/frontend/ui/app.slint:2584
+#: rust/frontend/ui/app.slint:2589
 msgid "Restoring…"
 msgstr "복원 중…"
 
-#: rust/frontend/ui/app.slint:2585
+#: rust/frontend/ui/app.slint:2590
 msgid "Deleting…"
 msgstr "삭제하는 중…"
 
-#: rust/frontend/ui/app.slint:2586
+#: rust/frontend/ui/app.slint:2591
 msgid "Loading backup…"
 msgstr "백업 불러오는 중…"
 
-#: rust/frontend/ui/app.slint:2587
+#: rust/frontend/ui/app.slint:2592
 msgid "Loading backups…"
 msgstr "백업 불러오는 중…"
 
-#: rust/frontend/ui/app.slint:2588
+#: rust/frontend/ui/app.slint:2593
 msgid "Loading activity…"
 msgstr "활동 불러오는 중…"
 
-#: rust/frontend/ui/app.slint:2599
+#: rust/frontend/ui/app.slint:2604
 msgid "No cloud backups yet."
 msgstr "아직 클라우드 백업이 없습니다."
 
-#: rust/frontend/ui/app.slint:2600
+#: rust/frontend/ui/app.slint:2605
 msgid "No local backups yet."
 msgstr "로컬 백업이 아직 없습니다."
 
-#: rust/frontend/ui/app.slint:2601
+#: rust/frontend/ui/app.slint:2606
 msgid "Remote control hasn't been used yet."
 msgstr "원격 제어를 아직 사용하지 않았습니다."
 
-#: rust/frontend/ui/app.slint:2660
+#: rust/frontend/ui/app.slint:2665
 msgid "Dual SDRAM"
 msgstr "Dual SDRAM"
 
-#: rust/frontend/ui/app.slint:2661
+#: rust/frontend/ui/app.slint:2666
 msgid "Kodi TV"
 msgstr "Kodi TV"
 
-#: rust/frontend/ui/app.slint:2662
+#: rust/frontend/ui/app.slint:2667
 msgid "Kodi music"
 msgstr "Kodi 음악"
 
-#: rust/frontend/ui/app.slint:2663
+#: rust/frontend/ui/app.slint:2668
 msgid "MiSTer arcade"
 msgstr "MiSTer 아케이드"
 
-#: rust/frontend/ui/app.slint:2664
+#: rust/frontend/ui/app.slint:2669
 msgid "Media players"
 msgstr "미디어 플레이어"
 
-#: rust/frontend/ui/app.slint:2665
+#: rust/frontend/ui/app.slint:2670
 msgid "Native"
 msgstr "네이티브"
 
-#: rust/frontend/ui/app.slint:2666
+#: rust/frontend/ui/app.slint:2671
 msgid "Unstable"
 msgstr "불안정 버전"
 
-#: rust/frontend/ui/app.slint:2667
+#: rust/frontend/ui/app.slint:2672
 msgid "Video"
 msgstr "비디오"
 
-#: rust/frontend/ui/app.slint:2671
+#: rust/frontend/ui/app.slint:2676
 msgid "Add…"
 msgstr "추가…"
 
-#: rust/frontend/ui/app.slint:2672 rust/frontend/ui/app.slint:4045
-#: rust/frontend/ui/app.slint:4062 rust/frontend/ui/app.slint:4087
-#: rust/frontend/ui/app.slint:4102 rust/frontend/ui/app.slint:4117
-#: rust/frontend/ui/app.slint:4134 rust/frontend/ui/app.slint:4149
-#: rust/frontend/ui/app.slint:4172 rust/frontend/ui/app.slint:4186
-#: rust/frontend/ui/app.slint:4209 rust/frontend/ui/app.slint:4308
-#: rust/frontend/ui/app.slint:4322 rust/frontend/ui/app.slint:4352
-#: rust/frontend/ui/app.slint:4380 rust/frontend/ui/app.slint:4400
-#: rust/frontend/ui/app.slint:4423 rust/frontend/ui/app.slint:4462
-#: rust/frontend/ui/app.slint:4483 rust/frontend/ui/app.slint:4557
-#: rust/frontend/ui/app.slint:4574 rust/frontend/ui/app.slint:4589
-#: rust/frontend/ui/app.slint:4649 rust/frontend/ui/app.slint:4674
-#: rust/frontend/ui/app.slint:4808 rust/frontend/ui/app.slint:4822
-#: rust/frontend/ui/app.slint:4842 rust/frontend/ui/app.slint:4860
-#: rust/frontend/ui/app.slint:4876 rust/frontend/ui/app.slint:4900
-#: rust/frontend/ui/app.slint:4912 rust/frontend/ui/app.slint:4963
-#: rust/frontend/ui/app.slint:4976 rust/frontend/ui/app.slint:4992
+#: rust/frontend/ui/app.slint:2677 rust/frontend/ui/app.slint:4050
+#: rust/frontend/ui/app.slint:4067 rust/frontend/ui/app.slint:4092
+#: rust/frontend/ui/app.slint:4107 rust/frontend/ui/app.slint:4122
+#: rust/frontend/ui/app.slint:4139 rust/frontend/ui/app.slint:4154
+#: rust/frontend/ui/app.slint:4177 rust/frontend/ui/app.slint:4191
+#: rust/frontend/ui/app.slint:4214 rust/frontend/ui/app.slint:4313
+#: rust/frontend/ui/app.slint:4327 rust/frontend/ui/app.slint:4357
+#: rust/frontend/ui/app.slint:4385 rust/frontend/ui/app.slint:4405
+#: rust/frontend/ui/app.slint:4428 rust/frontend/ui/app.slint:4467
+#: rust/frontend/ui/app.slint:4488 rust/frontend/ui/app.slint:4562
+#: rust/frontend/ui/app.slint:4579 rust/frontend/ui/app.slint:4594
+#: rust/frontend/ui/app.slint:4654 rust/frontend/ui/app.slint:4679
+#: rust/frontend/ui/app.slint:4813 rust/frontend/ui/app.slint:4827
+#: rust/frontend/ui/app.slint:4847 rust/frontend/ui/app.slint:4865
+#: rust/frontend/ui/app.slint:4881 rust/frontend/ui/app.slint:4905
+#: rust/frontend/ui/app.slint:4917 rust/frontend/ui/app.slint:4968
+#: rust/frontend/ui/app.slint:4981 rust/frontend/ui/app.slint:4997
 msgid "Move"
 msgstr "이동"
 
-#: rust/frontend/ui/app.slint:2673 rust/frontend/ui/labels.slint:712
+#: rust/frontend/ui/app.slint:2678 rust/frontend/ui/labels.slint:712
 msgid "Remove"
 msgstr "제거"
 
-#: rust/frontend/ui/app.slint:2679
+#: rust/frontend/ui/app.slint:2684
 msgid "Group"
 msgstr "그룹"
 
-#: rust/frontend/ui/app.slint:2679
+#: rust/frontend/ui/app.slint:2684
 msgid "Group, not installed"
 msgstr "그룹, 설치되지 않음"
 
-#: rust/frontend/ui/app.slint:2683 rust/frontend/ui/settings.slint:804
+#: rust/frontend/ui/app.slint:2688 rust/frontend/ui/settings.slint:804
 msgid "Not installed"
 msgstr "설치되지 않음"
 
-#: rust/frontend/ui/app.slint:2683
+#: rust/frontend/ui/app.slint:2688
 msgid "{}, not installed"
 msgstr "{}, 설치되지 않음"
 
-#: rust/frontend/ui/app.slint:2689 rust/frontend/ui/app.slint:4210
+#: rust/frontend/ui/app.slint:2694 rust/frontend/ui/app.slint:4215
 msgid "Add"
 msgstr "추가"
 
-#: rust/frontend/ui/app.slint:2690 rust/frontend/ui/settings.slint:345
+#: rust/frontend/ui/app.slint:2695 rust/frontend/ui/settings.slint:345
 msgid "Launcher preference"
 msgstr "선호 런처"
 
-#: rust/frontend/ui/app.slint:2739 rust/frontend/ui/settings.slint:384
+#: rust/frontend/ui/app.slint:2744 rust/frontend/ui/settings.slint:384
 msgid "Documentation"
 msgstr "설명서"
 
-#: rust/frontend/ui/app.slint:2739 rust/frontend/ui/labels.slint:392
+#: rust/frontend/ui/app.slint:2744 rust/frontend/ui/labels.slint:392
 msgid "Write with App"
 msgstr "앱으로 쓰기"
 
-#: rust/frontend/ui/app.slint:2758
+#: rust/frontend/ui/app.slint:2763
 msgid "Scan this code to open the Zaparoo Frontend guide on your phone."
 msgstr "이 코드를 스캔하면 휴대폰에서 Zaparoo Frontend 가이드가 열립니다."
 
-#: rust/frontend/ui/app.slint:2759
+#: rust/frontend/ui/app.slint:2764
 msgid "Scan this code with the Zaparoo App to write this game to a Zaparoo token."
 msgstr "Zaparoo App으로 이 코드를 스캔해 이 게임을 Zaparoo 토큰에 쓰세요."
 
-#: rust/frontend/ui/app.slint:2939
+#: rust/frontend/ui/app.slint:2944
 msgid "Downloading"
 msgstr "다운로드 중"
 
-#: rust/frontend/ui/app.slint:2940
+#: rust/frontend/ui/app.slint:2945
 msgid "Extracting"
 msgstr "압축 푸는 중"
 
-#: rust/frontend/ui/app.slint:2941 rust/frontend/ui/browse_list.slint:404
+#: rust/frontend/ui/app.slint:2946 rust/frontend/ui/browse_list.slint:404
 #: rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1558
 #: rust/frontend/ui/labels.slint:70 rust/frontend/ui/labels.slint:394
 #: rust/frontend/ui/labels.slint:400
@@ -514,397 +514,397 @@ msgid "Loading…"
 msgstr "불러오는 중…"
 
 #. The widest amount the row holds, so both sides keep one width.
-#: rust/frontend/ui/app.slint:2942 rust/frontend/ui/app.slint:2943
+#: rust/frontend/ui/app.slint:2947 rust/frontend/ui/app.slint:2948
 msgid "{} MB"
 msgstr "{} MB"
 
-#: rust/frontend/ui/app.slint:3356 rust/frontend/ui/app.slint:3943
+#: rust/frontend/ui/app.slint:3361 rust/frontend/ui/app.slint:3948
 #: rust/frontend/ui/labels.slint:183
 msgid "Decks"
 msgstr "덱"
 
-#: rust/frontend/ui/app.slint:3359 rust/frontend/ui/app.slint:3948
+#: rust/frontend/ui/app.slint:3364 rust/frontend/ui/app.slint:3953
 #: rust/frontend/ui/settings.slint:74
 msgid "Recommended"
 msgstr "권장"
 
-#: rust/frontend/ui/app.slint:3361 rust/frontend/ui/app.slint:3942
+#: rust/frontend/ui/app.slint:3366 rust/frontend/ui/app.slint:3947
 #: rust/frontend/ui/labels.slint:184
 msgid "Recently played"
 msgstr "최근 플레이"
 
-#: rust/frontend/ui/app.slint:3362 rust/frontend/ui/app.slint:3983
-#: rust/frontend/ui/app.slint:4096 rust/frontend/ui/app.slint:4558
+#: rust/frontend/ui/app.slint:3367 rust/frontend/ui/app.slint:3988
+#: rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4563
 #: rust/frontend/ui/game_picker.slint:181 rust/frontend/ui/labels.slint:187
 msgid "Search"
 msgstr "검색"
 
-#: rust/frontend/ui/app.slint:3373
+#: rust/frontend/ui/app.slint:3378
 msgid "{n} deck"
 msgid_plural "{n} decks"
 msgstr[0] "덱 {n}개"
 
-#: rust/frontend/ui/app.slint:3376
+#: rust/frontend/ui/app.slint:3381
 msgid "{n} group"
 msgid_plural "{n} groups"
 msgstr[0] "그룹 {n}개"
 
-#: rust/frontend/ui/app.slint:3378
+#: rust/frontend/ui/app.slint:3383
 msgid "{} games"
 msgstr "게임 {}개"
 
-#: rust/frontend/ui/app.slint:3540
+#: rust/frontend/ui/app.slint:3545
 msgid "Loading game…"
 msgstr "게임 불러오는 중…"
 
-#: rust/frontend/ui/app.slint:3668
+#: rust/frontend/ui/app.slint:3673
 msgid "This deck is empty"
 msgstr "이 덱은 비어 있습니다"
 
-#: rust/frontend/ui/app.slint:3669
+#: rust/frontend/ui/app.slint:3674
 msgid "No decks yet"
 msgstr "덱이 아직 없습니다"
 
-#: rust/frontend/ui/app.slint:3670
+#: rust/frontend/ui/app.slint:3675
 msgid "Nothing to recommend yet"
 msgstr "추천할 게임이 아직 없습니다"
 
-#: rust/frontend/ui/app.slint:3673 rust/frontend/ui/search.slint:103
+#: rust/frontend/ui/app.slint:3678 rust/frontend/ui/search.slint:103
 msgid "No matches"
 msgstr "일치 항목 없음"
 
-#: rust/frontend/ui/app.slint:3677 rust/frontend/ui/labels.slint:65
+#: rust/frontend/ui/app.slint:3682 rust/frontend/ui/labels.slint:65
 msgid "Loading deck…"
 msgstr "덱 불러오는 중…"
 
-#: rust/frontend/ui/app.slint:3678 rust/frontend/ui/labels.slint:64
+#: rust/frontend/ui/app.slint:3683 rust/frontend/ui/labels.slint:64
 msgid "Loading decks…"
 msgstr "덱 불러오는 중…"
 
-#: rust/frontend/ui/app.slint:3680 rust/frontend/ui/labels.slint:67
+#: rust/frontend/ui/app.slint:3685 rust/frontend/ui/labels.slint:67
 msgid "Loading top played…"
 msgstr "많이 플레이한 게임 불러오는 중…"
 
-#: rust/frontend/ui/app.slint:3681 rust/frontend/ui/labels.slint:69
+#: rust/frontend/ui/app.slint:3686 rust/frontend/ui/labels.slint:69
 msgid "Loading recommended…"
 msgstr "추천 게임 불러오는 중…"
 
-#: rust/frontend/ui/app.slint:3682 rust/frontend/ui/labels.slint:62
+#: rust/frontend/ui/app.slint:3687 rust/frontend/ui/labels.slint:62
 msgid "Loading recently played…"
 msgstr "최근 플레이 불러오는 중…"
 
-#: rust/frontend/ui/app.slint:3683 rust/frontend/ui/labels.slint:63
+#: rust/frontend/ui/app.slint:3688 rust/frontend/ui/labels.slint:63
 msgid "Searching…"
 msgstr "검색 중…"
 
-#: rust/frontend/ui/app.slint:3683 rust/frontend/ui/labels.slint:60
+#: rust/frontend/ui/app.slint:3688 rust/frontend/ui/labels.slint:60
 msgid "Loading games…"
 msgstr "게임 불러오는 중…"
 
-#: rust/frontend/ui/app.slint:3789
+#: rust/frontend/ui/app.slint:3794
 msgid "H {}  V {}"
 msgstr "H {}  V {}"
 
-#: rust/frontend/ui/app.slint:3791
+#: rust/frontend/ui/app.slint:3796
 msgid "H {}  V {}  W {}"
 msgstr "H {}  V {}  W {}"
 
-#: rust/frontend/ui/app.slint:3798
+#: rust/frontend/ui/app.slint:3803
 msgid "Arrows adjust margins"
 msgstr "방향키로 여백 조정"
 
-#: rust/frontend/ui/app.slint:3799
+#: rust/frontend/ui/app.slint:3804
 msgid "Left/Right adjust width"
 msgstr "좌우 키로 너비 조정"
 
-#: rust/frontend/ui/app.slint:3800
+#: rust/frontend/ui/app.slint:3805
 msgid "Arrows adjust position"
 msgstr "방향키로 위치 조정"
 
-#: rust/frontend/ui/app.slint:3823
+#: rust/frontend/ui/app.slint:3828
 msgid "Adjust position"
 msgstr "위치 조정"
 
-#: rust/frontend/ui/app.slint:3824
+#: rust/frontend/ui/app.slint:3829
 msgid "Adjust margins"
 msgstr "여백 조정"
 
-#: rust/frontend/ui/app.slint:3824
+#: rust/frontend/ui/app.slint:3829
 msgid "Adjust width"
 msgstr "너비 조정"
 
-#: rust/frontend/ui/app.slint:3831
+#: rust/frontend/ui/app.slint:3836
 msgid "Accept or Back saves"
 msgstr "확인 또는 뒤로 버튼으로 저장"
 
-#: rust/frontend/ui/app.slint:3952 rust/frontend/ui/rename.slint:61
+#: rust/frontend/ui/app.slint:3957 rust/frontend/ui/rename.slint:61
 msgid "New deck"
 msgstr "새 덱"
 
-#: rust/frontend/ui/app.slint:3953 rust/frontend/ui/rename.slint:62
+#: rust/frontend/ui/app.slint:3958 rust/frontend/ui/rename.slint:62
 msgid "Rename deck"
 msgstr "덱 이름 변경"
 
-#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/rename.slint:63
+#: rust/frontend/ui/app.slint:3959 rust/frontend/ui/rename.slint:63
 msgid "Rename profile"
 msgstr "프로필 이름 변경"
 
-#: rust/frontend/ui/app.slint:3955 rust/frontend/ui/rename.slint:64
+#: rust/frontend/ui/app.slint:3960 rust/frontend/ui/rename.slint:64
 msgid "New profile"
 msgstr "새 프로필"
 
-#: rust/frontend/ui/app.slint:3956 rust/frontend/ui/rename.slint:65
+#: rust/frontend/ui/app.slint:3961 rust/frontend/ui/rename.slint:65
 msgid "MQTT reader"
 msgstr "MQTT 리더기"
 
-#: rust/frontend/ui/app.slint:3957 rust/frontend/ui/rename.slint:66
+#: rust/frontend/ui/app.slint:3962 rust/frontend/ui/rename.slint:66
 msgid "File reader"
 msgstr "파일 리더기"
 
-#: rust/frontend/ui/app.slint:3958 rust/frontend/ui/rename.slint:67
+#: rust/frontend/ui/app.slint:3963 rust/frontend/ui/rename.slint:67
 msgid "Rename tile"
 msgstr "타일 이름 변경"
 
-#: rust/frontend/ui/app.slint:3962 rust/frontend/ui/file_browser.slint:96
+#: rust/frontend/ui/app.slint:3967 rust/frontend/ui/file_browser.slint:96
 msgid "Places"
 msgstr "위치"
 
-#: rust/frontend/ui/app.slint:3966 rust/frontend/ui/game_picker.slint:94
+#: rust/frontend/ui/app.slint:3971 rust/frontend/ui/game_picker.slint:94
 msgid "Choose a game"
 msgstr "게임 선택"
 
-#: rust/frontend/ui/app.slint:3968 rust/frontend/ui/profile_picker.slint:40
+#: rust/frontend/ui/app.slint:3973 rust/frontend/ui/profile_picker.slint:40
 msgid "Who is playing?"
 msgstr "누가 플레이하나요?"
 
-#: rust/frontend/ui/app.slint:3970 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3975 rust/frontend/ui/hub_items.slint:65
 msgid "Settings pages"
 msgstr "설정 페이지"
 
-#: rust/frontend/ui/app.slint:3970 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3975 rust/frontend/ui/hub_items.slint:65
 msgid "Add item"
 msgstr "항목 추가"
 
-#: rust/frontend/ui/app.slint:3973 rust/frontend/ui/credits.slint:150
+#: rust/frontend/ui/app.slint:3978 rust/frontend/ui/credits.slint:150
 msgid "Credits"
 msgstr "크레딧"
 
-#: rust/frontend/ui/app.slint:3977 rust/frontend/ui/labels.slint:494
+#: rust/frontend/ui/app.slint:3982 rust/frontend/ui/labels.slint:494
 msgid "Browse music"
 msgstr "음악 찾아보기"
 
-#: rust/frontend/ui/app.slint:3979 rust/frontend/ui/music.slint:498
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/music.slint:498
 msgid "Now playing"
 msgstr "재생 중"
 
-#: rust/frontend/ui/app.slint:3979 rust/frontend/ui/labels.slint:193
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/labels.slint:193
 #: rust/frontend/ui/settings.slint:235
 msgid "Background music"
 msgstr "배경 음악"
 
-#: rust/frontend/ui/app.slint:4018 rust/frontend/ui/app.slint:4568
+#: rust/frontend/ui/app.slint:4023 rust/frontend/ui/app.slint:4573
 msgid "View"
 msgstr "보기"
 
-#: rust/frontend/ui/app.slint:4019 rust/frontend/ui/app.slint:4289
-#: rust/frontend/ui/app.slint:5053 rust/frontend/ui/app.slint:5069
-#: rust/frontend/ui/app.slint:5104 rust/frontend/ui/game_info.slint:397
+#: rust/frontend/ui/app.slint:4024 rust/frontend/ui/app.slint:4294
+#: rust/frontend/ui/app.slint:5058 rust/frontend/ui/app.slint:5074
+#: rust/frontend/ui/app.slint:5109 rust/frontend/ui/game_info.slint:397
 #: rust/frontend/ui/music.slint:169
 msgid "Play"
 msgstr "재생"
 
-#: rust/frontend/ui/app.slint:4020 rust/frontend/ui/app.slint:4112
-#: rust/frontend/ui/app.slint:4233 rust/frontend/ui/app.slint:4714
-#: rust/frontend/ui/app.slint:4745 rust/frontend/ui/app.slint:4783
-#: rust/frontend/ui/app.slint:4801 rust/frontend/ui/app.slint:4942
-#: rust/frontend/ui/app.slint:4977 rust/frontend/ui/app.slint:5060
-#: rust/frontend/ui/app.slint:5077 rust/frontend/ui/app.slint:5095
-#: rust/frontend/ui/app.slint:5111
+#: rust/frontend/ui/app.slint:4025 rust/frontend/ui/app.slint:4117
+#: rust/frontend/ui/app.slint:4238 rust/frontend/ui/app.slint:4719
+#: rust/frontend/ui/app.slint:4750 rust/frontend/ui/app.slint:4788
+#: rust/frontend/ui/app.slint:4806 rust/frontend/ui/app.slint:4947
+#: rust/frontend/ui/app.slint:4982 rust/frontend/ui/app.slint:5065
+#: rust/frontend/ui/app.slint:5082 rust/frontend/ui/app.slint:5100
+#: rust/frontend/ui/app.slint:5116
 msgid "Open"
 msgstr "열기"
 
-#: rust/frontend/ui/app.slint:4031
+#: rust/frontend/ui/app.slint:4036
 msgid "Page"
 msgstr "페이지"
 
-#: rust/frontend/ui/app.slint:4034
+#: rust/frontend/ui/app.slint:4039
 msgid "Whole page"
 msgstr "전체 페이지"
 
-#: rust/frontend/ui/app.slint:4034
+#: rust/frontend/ui/app.slint:4039
 msgid "Fit width"
 msgstr "너비에 맞춤"
 
-#: rust/frontend/ui/app.slint:4039 rust/frontend/ui/app.slint:4042
-#: rust/frontend/ui/app.slint:4096 rust/frontend/ui/app.slint:4112
-#: rust/frontend/ui/app.slint:4150 rust/frontend/ui/app.slint:4216
-#: rust/frontend/ui/app.slint:4233 rust/frontend/ui/app.slint:4353
-#: rust/frontend/ui/app.slint:4401 rust/frontend/ui/app.slint:4444
-#: rust/frontend/ui/app.slint:4477 rust/frontend/ui/app.slint:4675
-#: rust/frontend/ui/app.slint:4877 rust/frontend/ui/app.slint:4987
+#: rust/frontend/ui/app.slint:4044 rust/frontend/ui/app.slint:4047
+#: rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4117
+#: rust/frontend/ui/app.slint:4155 rust/frontend/ui/app.slint:4221
+#: rust/frontend/ui/app.slint:4238 rust/frontend/ui/app.slint:4358
+#: rust/frontend/ui/app.slint:4406 rust/frontend/ui/app.slint:4449
+#: rust/frontend/ui/app.slint:4482 rust/frontend/ui/app.slint:4680
+#: rust/frontend/ui/app.slint:4882 rust/frontend/ui/app.slint:4992
 msgid "Select"
 msgstr "선택"
 
-#: rust/frontend/ui/app.slint:4042 rust/frontend/ui/app.slint:4067
-#: rust/frontend/ui/app.slint:4942
+#: rust/frontend/ui/app.slint:4047 rust/frontend/ui/app.slint:4072
+#: rust/frontend/ui/app.slint:4947
 msgid "Toggle"
 msgstr "전환"
 
-#: rust/frontend/ui/app.slint:4064 rust/frontend/ui/settings.slint:220
+#: rust/frontend/ui/app.slint:4069 rust/frontend/ui/settings.slint:220
 msgid "Start"
 msgstr "시작"
 
-#: rust/frontend/ui/app.slint:4066 rust/frontend/ui/app.slint:4217
-#: rust/frontend/ui/app.slint:4431 rust/frontend/ui/app.slint:4484
-#: rust/frontend/ui/app.slint:4494 rust/frontend/ui/app.slint:4569
-#: rust/frontend/ui/app.slint:4583 rust/frontend/ui/app.slint:4597
+#: rust/frontend/ui/app.slint:4071 rust/frontend/ui/app.slint:4222
+#: rust/frontend/ui/app.slint:4436 rust/frontend/ui/app.slint:4489
+#: rust/frontend/ui/app.slint:4499 rust/frontend/ui/app.slint:4574
+#: rust/frontend/ui/app.slint:4588 rust/frontend/ui/app.slint:4602
 msgid "Close"
 msgstr "닫기"
 
-#: rust/frontend/ui/app.slint:4068
+#: rust/frontend/ui/app.slint:4073
 msgid "Info"
 msgstr "정보"
 
-#: rust/frontend/ui/app.slint:4069 rust/frontend/ui/app.slint:4083
-#: rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4113
-#: rust/frontend/ui/app.slint:4130 rust/frontend/ui/app.slint:4145
-#: rust/frontend/ui/app.slint:4168 rust/frontend/ui/app.slint:4182
-#: rust/frontend/ui/app.slint:4211 rust/frontend/ui/app.slint:4228
-#: rust/frontend/ui/app.slint:4241 rust/frontend/ui/app.slint:4279
-#: rust/frontend/ui/app.slint:4292 rust/frontend/ui/app.slint:4302
-#: rust/frontend/ui/app.slint:4317 rust/frontend/ui/app.slint:4333
-#: rust/frontend/ui/app.slint:4369 rust/frontend/ui/app.slint:4394
-#: rust/frontend/ui/app.slint:4457 rust/frontend/ui/app.slint:4466
-#: rust/frontend/ui/app.slint:4522 rust/frontend/ui/app.slint:4533
-#: rust/frontend/ui/app.slint:4547 rust/frontend/ui/app.slint:4559
-#: rust/frontend/ui/app.slint:4618 rust/frontend/ui/app.slint:4643
-#: rust/frontend/ui/app.slint:4676 rust/frontend/ui/app.slint:4702
-#: rust/frontend/ui/app.slint:4717 rust/frontend/ui/app.slint:4759
-#: rust/frontend/ui/app.slint:4773 rust/frontend/ui/app.slint:4786
-#: rust/frontend/ui/app.slint:4803 rust/frontend/ui/app.slint:4817
-#: rust/frontend/ui/app.slint:4831 rust/frontend/ui/app.slint:4843
-#: rust/frontend/ui/app.slint:4862 rust/frontend/ui/app.slint:4878
-#: rust/frontend/ui/app.slint:4902 rust/frontend/ui/app.slint:4914
-#: rust/frontend/ui/app.slint:4931 rust/frontend/ui/app.slint:4943
-#: rust/frontend/ui/app.slint:4954 rust/frontend/ui/app.slint:4965
-#: rust/frontend/ui/app.slint:4978 rust/frontend/ui/app.slint:5020
-#: rust/frontend/ui/app.slint:5033 rust/frontend/ui/app.slint:5062
-#: rust/frontend/ui/app.slint:5080 rust/frontend/ui/app.slint:5097
-#: rust/frontend/ui/app.slint:5114
+#: rust/frontend/ui/app.slint:4074 rust/frontend/ui/app.slint:4088
+#: rust/frontend/ui/app.slint:4102 rust/frontend/ui/app.slint:4118
+#: rust/frontend/ui/app.slint:4135 rust/frontend/ui/app.slint:4150
+#: rust/frontend/ui/app.slint:4173 rust/frontend/ui/app.slint:4187
+#: rust/frontend/ui/app.slint:4216 rust/frontend/ui/app.slint:4233
+#: rust/frontend/ui/app.slint:4246 rust/frontend/ui/app.slint:4284
+#: rust/frontend/ui/app.slint:4297 rust/frontend/ui/app.slint:4307
+#: rust/frontend/ui/app.slint:4322 rust/frontend/ui/app.slint:4338
+#: rust/frontend/ui/app.slint:4374 rust/frontend/ui/app.slint:4399
+#: rust/frontend/ui/app.slint:4462 rust/frontend/ui/app.slint:4471
+#: rust/frontend/ui/app.slint:4527 rust/frontend/ui/app.slint:4538
+#: rust/frontend/ui/app.slint:4552 rust/frontend/ui/app.slint:4564
+#: rust/frontend/ui/app.slint:4623 rust/frontend/ui/app.slint:4648
+#: rust/frontend/ui/app.slint:4681 rust/frontend/ui/app.slint:4707
+#: rust/frontend/ui/app.slint:4722 rust/frontend/ui/app.slint:4764
+#: rust/frontend/ui/app.slint:4778 rust/frontend/ui/app.slint:4791
+#: rust/frontend/ui/app.slint:4808 rust/frontend/ui/app.slint:4822
+#: rust/frontend/ui/app.slint:4836 rust/frontend/ui/app.slint:4848
+#: rust/frontend/ui/app.slint:4867 rust/frontend/ui/app.slint:4883
+#: rust/frontend/ui/app.slint:4907 rust/frontend/ui/app.slint:4919
+#: rust/frontend/ui/app.slint:4936 rust/frontend/ui/app.slint:4948
+#: rust/frontend/ui/app.slint:4959 rust/frontend/ui/app.slint:4970
+#: rust/frontend/ui/app.slint:4983 rust/frontend/ui/app.slint:5025
+#: rust/frontend/ui/app.slint:5038 rust/frontend/ui/app.slint:5067
+#: rust/frontend/ui/app.slint:5085 rust/frontend/ui/app.slint:5102
+#: rust/frontend/ui/app.slint:5119
 msgid "Back"
 msgstr "뒤로"
 
-#: rust/frontend/ui/app.slint:4088 rust/frontend/ui/app.slint:4104
-#: rust/frontend/ui/app.slint:4152 rust/frontend/ui/app.slint:4188
+#: rust/frontend/ui/app.slint:4093 rust/frontend/ui/app.slint:4109
+#: rust/frontend/ui/app.slint:4157 rust/frontend/ui/app.slint:4193
 #: rust/frontend/ui/settings.slint:667
 msgid "Delete"
 msgstr "삭제"
 
-#: rust/frontend/ui/app.slint:4089 rust/frontend/ui/app.slint:4105
-#: rust/frontend/ui/app.slint:4153 rust/frontend/ui/app.slint:4189
+#: rust/frontend/ui/app.slint:4094 rust/frontend/ui/app.slint:4110
+#: rust/frontend/ui/app.slint:4158 rust/frontend/ui/app.slint:4194
 msgid "Space"
 msgstr "스페이스"
 
-#: rust/frontend/ui/app.slint:4118 rust/frontend/ui/app.slint:4815
+#: rust/frontend/ui/app.slint:4123 rust/frontend/ui/app.slint:4820
 #: rust/frontend/ui/settings.slint:222
 msgid "Change"
 msgstr "변경"
 
-#: rust/frontend/ui/app.slint:4144 rust/frontend/ui/app.slint:4151
+#: rust/frontend/ui/app.slint:4149 rust/frontend/ui/app.slint:4156
 msgid "Create"
 msgstr "만들기"
 
-#: rust/frontend/ui/app.slint:4144 rust/frontend/ui/app.slint:4151
+#: rust/frontend/ui/app.slint:4149 rust/frontend/ui/app.slint:4156
 msgid "Save"
 msgstr "저장"
 
-#: rust/frontend/ui/app.slint:4195 rust/frontend/ui/settings.slint:661
+#: rust/frontend/ui/app.slint:4200 rust/frontend/ui/settings.slint:661
 msgid "Log in"
 msgstr "로그인"
 
-#: rust/frontend/ui/app.slint:4195 rust/frontend/ui/music.slint:170
+#: rust/frontend/ui/app.slint:4200 rust/frontend/ui/music.slint:170
 msgid "Next"
 msgstr "다음"
 
-#: rust/frontend/ui/app.slint:4203 rust/frontend/ui/app.slint:4368
-#: rust/frontend/ui/app.slint:4509
+#: rust/frontend/ui/app.slint:4208 rust/frontend/ui/app.slint:4373
+#: rust/frontend/ui/app.slint:4514
 msgid "Done"
 msgstr "완료"
 
-#: rust/frontend/ui/app.slint:4227 rust/frontend/ui/app.slint:4240
-#: rust/frontend/ui/app.slint:4310 rust/frontend/ui/app.slint:4325
-#: rust/frontend/ui/app.slint:4701 rust/frontend/ui/app.slint:4716
-#: rust/frontend/ui/app.slint:4734 rust/frontend/ui/app.slint:4747
-#: rust/frontend/ui/app.slint:4772 rust/frontend/ui/app.slint:5032
-#: rust/frontend/ui/app.slint:5079 rust/frontend/ui/app.slint:5113
+#: rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4245
+#: rust/frontend/ui/app.slint:4315 rust/frontend/ui/app.slint:4330
+#: rust/frontend/ui/app.slint:4706 rust/frontend/ui/app.slint:4721
+#: rust/frontend/ui/app.slint:4739 rust/frontend/ui/app.slint:4752
+#: rust/frontend/ui/app.slint:4777 rust/frontend/ui/app.slint:5037
+#: rust/frontend/ui/app.slint:5084 rust/frontend/ui/app.slint:5118
 msgid "Menu"
 msgstr "메뉴"
 
-#: rust/frontend/ui/app.slint:4290 rust/frontend/ui/app.slint:4700
-#: rust/frontend/ui/app.slint:4733 rust/frontend/ui/app.slint:4784
-#: rust/frontend/ui/app.slint:4802 rust/frontend/ui/app.slint:4887
-#: rust/frontend/ui/app.slint:5061 rust/frontend/ui/app.slint:5096
+#: rust/frontend/ui/app.slint:4295 rust/frontend/ui/app.slint:4705
+#: rust/frontend/ui/app.slint:4738 rust/frontend/ui/app.slint:4789
+#: rust/frontend/ui/app.slint:4807 rust/frontend/ui/app.slint:4892
+#: rust/frontend/ui/app.slint:5066 rust/frontend/ui/app.slint:5101
 #: rust/frontend/ui/labels.slint:507
 msgid "Options"
 msgstr "옵션"
 
-#: rust/frontend/ui/app.slint:4301 rust/frontend/ui/music.slint:169
+#: rust/frontend/ui/app.slint:4306 rust/frontend/ui/music.slint:169
 msgid "Pause"
 msgstr "일시중지"
 
-#: rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4324
+#: rust/frontend/ui/app.slint:4314 rust/frontend/ui/app.slint:4329
 msgid "Track"
 msgstr "트랙"
 
-#: rust/frontend/ui/app.slint:4408 rust/frontend/ui/labels.slint:702
+#: rust/frontend/ui/app.slint:4413 rust/frontend/ui/labels.slint:702
 msgid "OK"
 msgstr "확인"
 
-#: rust/frontend/ui/app.slint:4443 rust/frontend/ui/app.slint:4503
-#: rust/frontend/ui/app.slint:4993
+#: rust/frontend/ui/app.slint:4448 rust/frontend/ui/app.slint:4508
+#: rust/frontend/ui/app.slint:4998
 msgid "Choose"
 msgstr "선택"
 
-#: rust/frontend/ui/app.slint:4518 rust/frontend/ui/app.slint:4567
-#: rust/frontend/ui/app.slint:4582 rust/frontend/ui/app.slint:5059
-#: rust/frontend/ui/app.slint:5076 rust/frontend/ui/settings.slint:293
+#: rust/frontend/ui/app.slint:4523 rust/frontend/ui/app.slint:4572
+#: rust/frontend/ui/app.slint:4587 rust/frontend/ui/app.slint:5064
+#: rust/frontend/ui/app.slint:5081 rust/frontend/ui/settings.slint:293
 msgid "Image"
 msgstr "이미지"
 
-#: rust/frontend/ui/app.slint:4531 rust/frontend/ui/app.slint:4545
-#: rust/frontend/ui/app.slint:4933
+#: rust/frontend/ui/app.slint:4536 rust/frontend/ui/app.slint:4550
+#: rust/frontend/ui/app.slint:4938
 msgid "Scroll"
 msgstr "스크롤"
 
-#: rust/frontend/ui/app.slint:4642 rust/frontend/ui/app.slint:4663
+#: rust/frontend/ui/app.slint:4647 rust/frontend/ui/app.slint:4668
 msgid "Adjust"
 msgstr "조정"
 
-#: rust/frontend/ui/app.slint:4664
+#: rust/frontend/ui/app.slint:4669
 msgid "Position"
 msgstr "위치"
 
-#: rust/frontend/ui/app.slint:4665
+#: rust/frontend/ui/app.slint:4670
 msgid "Margins"
 msgstr "여백"
 
-#: rust/frontend/ui/app.slint:4689
+#: rust/frontend/ui/app.slint:4694
 msgid "Reposition"
 msgstr "위치 변경"
 
-#: rust/frontend/ui/app.slint:4690
+#: rust/frontend/ui/app.slint:4695
 msgid "Place"
 msgstr "놓기"
 
-#: rust/frontend/ui/app.slint:4886
+#: rust/frontend/ui/app.slint:4891
 msgid "Switch"
 msgstr "전환"
 
-#: rust/frontend/ui/app.slint:5041
+#: rust/frontend/ui/app.slint:5046
 msgid "Drop"
 msgstr "놓기"
 
-#: rust/frontend/ui/app.slint:5399
+#: rust/frontend/ui/app.slint:5404
 msgid "{0} game has no cover"
 msgid_plural "{0} games have no cover"
 msgstr[0] "게임 {0}개에 커버가 없습니다"
@@ -6486,1683 +6486,1693 @@ msgctxt "tag-type"
 msgid "Launcher"
 msgstr "런처"
 
-#: rust/frontend/ui/tag_names.slint:74
+#: rust/frontend/ui/tag_names.slint:68
+msgctxt "tag-type"
+msgid "Core"
+msgstr "코어"
+
+#: rust/frontend/ui/tag_names.slint:69
+msgctxt "tag-type"
+msgid "Emulator"
+msgstr "에뮬레이터"
+
+#: rust/frontend/ui/tag_names.slint:76
 msgctxt "tag-value"
 msgid "Revision {}"
 msgstr "리비전 {}"
 
-#: rust/frontend/ui/tag_names.slint:76
+#: rust/frontend/ui/tag_names.slint:78
 msgctxt "tag-value"
 msgid "{n} player"
 msgid_plural "{n} players"
 msgstr[0] "{n}인용"
 
-#: rust/frontend/ui/tag_names.slint:78
+#: rust/frontend/ui/tag_names.slint:80
 msgctxt "tag-value"
 msgid "{} players"
 msgstr "{}인용"
 
-#: rust/frontend/ui/tag_names.slint:80
+#: rust/frontend/ui/tag_names.slint:82
 msgctxt "tag-value"
 msgid "Unknown"
 msgstr "알 수 없음"
 
-#: rust/frontend/ui/tag_names.slint:81
+#: rust/frontend/ui/tag_names.slint:83
 msgctxt "tag-value"
 msgid "{} {}"
 msgstr "{} {}"
 
-#: rust/frontend/ui/tag_names.slint:86
+#: rust/frontend/ui/tag_names.slint:88
 msgctxt "tag-value"
 msgid "Worldwide"
 msgstr "전 세계"
 
-#: rust/frontend/ui/tag_names.slint:87
+#: rust/frontend/ui/tag_names.slint:89
 msgctxt "tag-value"
 msgid "United States"
 msgstr "미국"
 
-#: rust/frontend/ui/tag_names.slint:88
+#: rust/frontend/ui/tag_names.slint:90
 msgctxt "tag-value"
 msgid "Europe"
 msgstr "유럽"
 
-#: rust/frontend/ui/tag_names.slint:89
+#: rust/frontend/ui/tag_names.slint:91
 msgctxt "tag-value"
 msgid "Japan"
 msgstr "일본"
 
-#: rust/frontend/ui/tag_names.slint:90
+#: rust/frontend/ui/tag_names.slint:92
 msgctxt "tag-value"
 msgid "Australia"
 msgstr "호주"
 
-#: rust/frontend/ui/tag_names.slint:91
+#: rust/frontend/ui/tag_names.slint:93
 msgctxt "tag-value"
 msgid "South Korea"
 msgstr "대한민국"
 
-#: rust/frontend/ui/tag_names.slint:92
+#: rust/frontend/ui/tag_names.slint:94
 msgctxt "tag-value"
 msgid "China"
 msgstr "중국"
 
-#: rust/frontend/ui/tag_names.slint:93
+#: rust/frontend/ui/tag_names.slint:95
 msgctxt "tag-value"
 msgid "Taiwan"
 msgstr "대만"
 
-#: rust/frontend/ui/tag_names.slint:94
+#: rust/frontend/ui/tag_names.slint:96
 msgctxt "tag-value"
 msgid "Hong Kong"
 msgstr "홍콩"
 
-#: rust/frontend/ui/tag_names.slint:95
+#: rust/frontend/ui/tag_names.slint:97
 msgctxt "tag-value"
 msgid "Brazil"
 msgstr "브라질"
 
-#: rust/frontend/ui/tag_names.slint:96
+#: rust/frontend/ui/tag_names.slint:98
 msgctxt "tag-value"
 msgid "Canada"
 msgstr "캐나다"
 
-#: rust/frontend/ui/tag_names.slint:97
+#: rust/frontend/ui/tag_names.slint:99
 msgctxt "tag-value"
 msgid "United Kingdom"
 msgstr "영국"
 
-#: rust/frontend/ui/tag_names.slint:98
+#: rust/frontend/ui/tag_names.slint:100
 msgctxt "tag-value"
 msgid "France"
 msgstr "프랑스"
 
-#: rust/frontend/ui/tag_names.slint:99
+#: rust/frontend/ui/tag_names.slint:101
 msgctxt "tag-value"
 msgid "Germany"
 msgstr "독일"
 
-#: rust/frontend/ui/tag_names.slint:100
+#: rust/frontend/ui/tag_names.slint:102
 msgctxt "tag-value"
 msgid "Italy"
 msgstr "이탈리아"
 
-#: rust/frontend/ui/tag_names.slint:101
+#: rust/frontend/ui/tag_names.slint:103
 msgctxt "tag-value"
 msgid "Spain"
 msgstr "스페인"
 
-#: rust/frontend/ui/tag_names.slint:102
+#: rust/frontend/ui/tag_names.slint:104
 msgctxt "tag-value"
 msgid "Scandinavia"
 msgstr "스칸디나비아"
 
-#: rust/frontend/ui/tag_names.slint:103
+#: rust/frontend/ui/tag_names.slint:105
 msgctxt "tag-value"
 msgid "Asia"
 msgstr "아시아"
 
-#: rust/frontend/ui/tag_names.slint:104
+#: rust/frontend/ui/tag_names.slint:106
 msgctxt "tag-value"
 msgid "English"
 msgstr "영어"
 
-#: rust/frontend/ui/tag_names.slint:105
+#: rust/frontend/ui/tag_names.slint:107
 msgctxt "tag-value"
 msgid "French"
 msgstr "프랑스어"
 
-#: rust/frontend/ui/tag_names.slint:106
+#: rust/frontend/ui/tag_names.slint:108
 msgctxt "tag-value"
 msgid "German"
 msgstr "독일어"
 
-#: rust/frontend/ui/tag_names.slint:107
+#: rust/frontend/ui/tag_names.slint:109
 msgctxt "tag-value"
 msgid "Spanish"
 msgstr "스페인어"
 
-#: rust/frontend/ui/tag_names.slint:108
+#: rust/frontend/ui/tag_names.slint:110
 msgctxt "tag-value"
 msgid "Italian"
 msgstr "이탈리아어"
 
-#: rust/frontend/ui/tag_names.slint:109
+#: rust/frontend/ui/tag_names.slint:111
 msgctxt "tag-value"
 msgid "Japanese"
 msgstr "일본어"
 
-#: rust/frontend/ui/tag_names.slint:110
+#: rust/frontend/ui/tag_names.slint:112
 msgctxt "tag-value"
 msgid "Korean"
 msgstr "한국어"
 
-#: rust/frontend/ui/tag_names.slint:111
+#: rust/frontend/ui/tag_names.slint:113
 msgctxt "tag-value"
 msgid "Chinese"
 msgstr "중국어"
 
-#: rust/frontend/ui/tag_names.slint:112
+#: rust/frontend/ui/tag_names.slint:114
 msgctxt "tag-value"
 msgid "Portuguese"
 msgstr "포르투갈어"
 
-#: rust/frontend/ui/tag_names.slint:113
+#: rust/frontend/ui/tag_names.slint:115
 msgctxt "tag-value"
 msgid "Dutch"
 msgstr "네덜란드어"
 
-#: rust/frontend/ui/tag_names.slint:114
+#: rust/frontend/ui/tag_names.slint:116
 msgctxt "tag-value"
 msgid "Swedish"
 msgstr "스웨덴어"
 
-#: rust/frontend/ui/tag_names.slint:115
+#: rust/frontend/ui/tag_names.slint:117
 msgctxt "tag-value"
 msgid "Norwegian"
 msgstr "노르웨이어"
 
-#: rust/frontend/ui/tag_names.slint:116
+#: rust/frontend/ui/tag_names.slint:118
 msgctxt "tag-value"
 msgid "Danish"
 msgstr "덴마크어"
 
-#: rust/frontend/ui/tag_names.slint:117
+#: rust/frontend/ui/tag_names.slint:119
 msgctxt "tag-value"
 msgid "Finnish"
 msgstr "핀란드어"
 
-#: rust/frontend/ui/tag_names.slint:118
+#: rust/frontend/ui/tag_names.slint:120
 msgctxt "tag-value"
 msgid "Polish"
 msgstr "폴란드어"
 
-#: rust/frontend/ui/tag_names.slint:119
+#: rust/frontend/ui/tag_names.slint:121
 msgctxt "tag-value"
 msgid "Russian"
 msgstr "러시아어"
 
-#: rust/frontend/ui/tag_names.slint:120
+#: rust/frontend/ui/tag_names.slint:122
 msgctxt "tag-value"
 msgid "Arabic"
 msgstr "아랍어"
 
-#: rust/frontend/ui/tag_names.slint:121
+#: rust/frontend/ui/tag_names.slint:123
 msgctxt "tag-value"
 msgid "English (US)"
 msgstr "영어(미국)"
 
-#: rust/frontend/ui/tag_names.slint:122
+#: rust/frontend/ui/tag_names.slint:124
 msgctxt "tag-value"
 msgid "English (UK)"
 msgstr "영어(영국)"
 
-#: rust/frontend/ui/tag_names.slint:123
+#: rust/frontend/ui/tag_names.slint:125
 msgctxt "tag-value"
 msgid "Director's cut"
 msgstr "디렉터스 컷"
 
-#: rust/frontend/ui/tag_names.slint:124
+#: rust/frontend/ui/tag_names.slint:126
 msgctxt "tag-value"
 msgid "Collector's edition"
 msgstr "컬렉터스 에디션"
 
-#: rust/frontend/ui/tag_names.slint:125
+#: rust/frontend/ui/tag_names.slint:127
 msgctxt "tag-value"
 msgid "Limited edition"
 msgstr "한정판"
 
-#: rust/frontend/ui/tag_names.slint:126
+#: rust/frontend/ui/tag_names.slint:128
 msgctxt "tag-value"
 msgid "Special edition"
 msgstr "스페셜 에디션"
 
-#: rust/frontend/ui/tag_names.slint:127
+#: rust/frontend/ui/tag_names.slint:129
 msgctxt "tag-value"
 msgid "Deluxe edition"
 msgstr "디럭스 에디션"
 
-#: rust/frontend/ui/tag_names.slint:128
+#: rust/frontend/ui/tag_names.slint:130
 msgctxt "tag-value"
 msgid "Ultimate edition"
 msgstr "얼티밋 에디션"
 
-#: rust/frontend/ui/tag_names.slint:129
+#: rust/frontend/ui/tag_names.slint:131
 msgctxt "tag-value"
 msgid "Anniversary edition"
 msgstr "애니버서리 에디션"
 
-#: rust/frontend/ui/tag_names.slint:130
+#: rust/frontend/ui/tag_names.slint:132
 msgctxt "tag-value"
 msgid "Remastered"
 msgstr "리마스터"
 
-#: rust/frontend/ui/tag_names.slint:131
+#: rust/frontend/ui/tag_names.slint:133
 msgctxt "tag-value"
 msgid "Remake"
 msgstr "리메이크"
 
-#: rust/frontend/ui/tag_names.slint:132
+#: rust/frontend/ui/tag_names.slint:134
 msgctxt "tag-value"
 msgid "Remix"
 msgstr "리믹스"
 
-#: rust/frontend/ui/tag_names.slint:133
+#: rust/frontend/ui/tag_names.slint:135
 msgctxt "tag-value"
 msgid "Complete edition"
 msgstr "컴플리트 에디션"
 
-#: rust/frontend/ui/tag_names.slint:134
+#: rust/frontend/ui/tag_names.slint:136
 msgctxt "tag-value"
 msgid "Game of the Year edition"
 msgstr "올해의 게임 에디션"
 
-#: rust/frontend/ui/tag_names.slint:135
+#: rust/frontend/ui/tag_names.slint:137
 msgctxt "tag-value"
 msgid "Action"
 msgstr "액션"
 
-#: rust/frontend/ui/tag_names.slint:136
+#: rust/frontend/ui/tag_names.slint:138
 msgctxt "tag-value"
 msgid "Platformer"
 msgstr "플랫포머"
 
-#: rust/frontend/ui/tag_names.slint:137
+#: rust/frontend/ui/tag_names.slint:139
 msgctxt "tag-value"
 msgid "Maze"
 msgstr "미로"
 
-#: rust/frontend/ui/tag_names.slint:138
+#: rust/frontend/ui/tag_names.slint:140
 msgctxt "tag-value"
 msgid "Block breaker"
 msgstr "벽돌깨기"
 
-#: rust/frontend/ui/tag_names.slint:139
+#: rust/frontend/ui/tag_names.slint:141
 msgctxt "tag-value"
 msgid "Run and gun"
 msgstr "런앤건"
 
-#: rust/frontend/ui/tag_names.slint:140
+#: rust/frontend/ui/tag_names.slint:142
 msgctxt "tag-value"
 msgid "Hack and slash"
 msgstr "핵 앤 슬래시"
 
-#: rust/frontend/ui/tag_names.slint:141
+#: rust/frontend/ui/tag_names.slint:143
 msgctxt "tag-value"
 msgid "Metroidvania"
 msgstr "메트로배니아"
 
-#: rust/frontend/ui/tag_names.slint:142
+#: rust/frontend/ui/tag_names.slint:144
 msgctxt "tag-value"
 msgid "Roguelite"
 msgstr "로그라이트"
 
-#: rust/frontend/ui/tag_names.slint:143
+#: rust/frontend/ui/tag_names.slint:145
 msgctxt "tag-value"
 msgid "Adventure"
 msgstr "어드벤처"
 
-#: rust/frontend/ui/tag_names.slint:144
+#: rust/frontend/ui/tag_names.slint:146
 msgctxt "tag-value"
 msgid "Point and click"
 msgstr "포인트 앤 클릭"
 
-#: rust/frontend/ui/tag_names.slint:145
+#: rust/frontend/ui/tag_names.slint:147
 msgctxt "tag-value"
 msgid "Visual novel"
 msgstr "비주얼 노벨"
 
-#: rust/frontend/ui/tag_names.slint:146
+#: rust/frontend/ui/tag_names.slint:148
 msgctxt "tag-value"
 msgid "Survival horror"
 msgstr "서바이벌 호러"
 
-#: rust/frontend/ui/tag_names.slint:147
+#: rust/frontend/ui/tag_names.slint:149
 msgctxt "tag-value"
 msgid "Text adventure"
 msgstr "텍스트 어드벤처"
 
-#: rust/frontend/ui/tag_names.slint:148
+#: rust/frontend/ui/tag_names.slint:150
 msgctxt "tag-value"
 msgid "Board game"
 msgstr "보드게임"
 
-#: rust/frontend/ui/tag_names.slint:149
+#: rust/frontend/ui/tag_names.slint:151
 msgctxt "tag-value"
 msgid "Cards"
 msgstr "카드"
 
-#: rust/frontend/ui/tag_names.slint:150
+#: rust/frontend/ui/tag_names.slint:152
 msgctxt "tag-value"
 msgid "Hanafuda"
 msgstr "화투"
 
-#: rust/frontend/ui/tag_names.slint:151
+#: rust/frontend/ui/tag_names.slint:153
 msgctxt "tag-value"
 msgid "Chess"
 msgstr "체스"
 
-#: rust/frontend/ui/tag_names.slint:152
+#: rust/frontend/ui/tag_names.slint:154
 msgctxt "tag-value"
 msgid "Shogi"
 msgstr "쇼기"
 
-#: rust/frontend/ui/tag_names.slint:153
+#: rust/frontend/ui/tag_names.slint:155
 msgctxt "tag-value"
 msgid "Go"
 msgstr "바둑"
 
-#: rust/frontend/ui/tag_names.slint:154
+#: rust/frontend/ui/tag_names.slint:156
 msgctxt "tag-value"
 msgid "Mahjong"
 msgstr "마작"
 
-#: rust/frontend/ui/tag_names.slint:155
+#: rust/frontend/ui/tag_names.slint:157
 msgctxt "tag-value"
 msgid "Reversi"
 msgstr "리버시"
 
-#: rust/frontend/ui/tag_names.slint:156
+#: rust/frontend/ui/tag_names.slint:158
 msgctxt "tag-value"
 msgid "Othello"
 msgstr "오델로"
 
-#: rust/frontend/ui/tag_names.slint:157
+#: rust/frontend/ui/tag_names.slint:159
 msgctxt "tag-value"
 msgid "Backgammon"
 msgstr "백개먼"
 
-#: rust/frontend/ui/tag_names.slint:158
+#: rust/frontend/ui/tag_names.slint:160
 msgctxt "tag-value"
 msgid "Party game"
 msgstr "파티 게임"
 
-#: rust/frontend/ui/tag_names.slint:159
+#: rust/frontend/ui/tag_names.slint:161
 msgctxt "tag-value"
 msgid "Rock paper scissors"
 msgstr "가위바위보"
 
-#: rust/frontend/ui/tag_names.slint:160
+#: rust/frontend/ui/tag_names.slint:162
 msgctxt "tag-value"
 msgid "Beat 'em up"
 msgstr "벨트스크롤 액션"
 
-#: rust/frontend/ui/tag_names.slint:161
+#: rust/frontend/ui/tag_names.slint:163
 msgctxt "tag-value"
 msgid "Fighting"
 msgstr "대전 격투"
 
-#: rust/frontend/ui/tag_names.slint:162
+#: rust/frontend/ui/tag_names.slint:164
 msgctxt "tag-value"
 msgid "Melee fighting"
 msgstr "근접 격투"
 
-#: rust/frontend/ui/tag_names.slint:163
+#: rust/frontend/ui/tag_names.slint:165
 msgctxt "tag-value"
 msgid "Minigames"
 msgstr "미니게임"
 
-#: rust/frontend/ui/tag_names.slint:164
+#: rust/frontend/ui/tag_names.slint:166
 msgctxt "tag-value"
 msgid "Parlor game"
 msgstr "오락실 게임"
 
-#: rust/frontend/ui/tag_names.slint:165
+#: rust/frontend/ui/tag_names.slint:167
 msgctxt "tag-value"
 msgid "Pinball"
 msgstr "핀볼"
 
-#: rust/frontend/ui/tag_names.slint:166
+#: rust/frontend/ui/tag_names.slint:168
 msgctxt "tag-value"
 msgid "Jackpot"
 msgstr "잭팟"
 
-#: rust/frontend/ui/tag_names.slint:167
+#: rust/frontend/ui/tag_names.slint:169
 msgctxt "tag-value"
 msgid "Pachinko"
 msgstr "파친코"
 
-#: rust/frontend/ui/tag_names.slint:168
+#: rust/frontend/ui/tag_names.slint:170
 msgctxt "tag-value"
 msgid "Darts"
 msgstr "다트"
 
-#: rust/frontend/ui/tag_names.slint:169
+#: rust/frontend/ui/tag_names.slint:171
 msgctxt "tag-value"
 msgid "Bowling"
 msgstr "볼링"
 
-#: rust/frontend/ui/tag_names.slint:170
+#: rust/frontend/ui/tag_names.slint:172
 msgctxt "tag-value"
 msgid "Billiards"
 msgstr "당구"
 
-#: rust/frontend/ui/tag_names.slint:171
+#: rust/frontend/ui/tag_names.slint:173
 msgctxt "tag-value"
 msgid "Whack-a-mole"
 msgstr "두더지 잡기"
 
-#: rust/frontend/ui/tag_names.slint:172
+#: rust/frontend/ui/tag_names.slint:174
 msgctxt "tag-value"
 msgid "Kiddie ride"
 msgstr "어린이 놀이기구"
 
-#: rust/frontend/ui/tag_names.slint:173
+#: rust/frontend/ui/tag_names.slint:175
 msgctxt "tag-value"
 msgid "Mechanical game"
 msgstr "기계식 게임"
 
-#: rust/frontend/ui/tag_names.slint:174
+#: rust/frontend/ui/tag_names.slint:176
 msgctxt "tag-value"
 msgid "Quiz"
 msgstr "퀴즈"
 
-#: rust/frontend/ui/tag_names.slint:175
+#: rust/frontend/ui/tag_names.slint:177
 msgctxt "tag-value"
 msgid "Racing"
 msgstr "레이싱"
 
-#: rust/frontend/ui/tag_names.slint:176
+#: rust/frontend/ui/tag_names.slint:178
 msgctxt "tag-value"
 msgid "Combat racing"
 msgstr "컴뱃 레이싱"
 
-#: rust/frontend/ui/tag_names.slint:177
+#: rust/frontend/ui/tag_names.slint:179
 msgctxt "tag-value"
 msgid "Driving"
 msgstr "드라이빙"
 
-#: rust/frontend/ui/tag_names.slint:178
+#: rust/frontend/ui/tag_names.slint:180
 msgctxt "tag-value"
 msgid "RPG"
 msgstr "RPG"
 
-#: rust/frontend/ui/tag_names.slint:179
+#: rust/frontend/ui/tag_names.slint:181
 msgctxt "tag-value"
 msgid "Action RPG"
 msgstr "액션 RPG"
 
-#: rust/frontend/ui/tag_names.slint:180
+#: rust/frontend/ui/tag_names.slint:182
 msgctxt "tag-value"
 msgid "JRPG"
 msgstr "JRPG"
 
-#: rust/frontend/ui/tag_names.slint:181
+#: rust/frontend/ui/tag_names.slint:183
 msgctxt "tag-value"
 msgid "Strategy RPG"
 msgstr "전략 RPG"
 
-#: rust/frontend/ui/tag_names.slint:182
+#: rust/frontend/ui/tag_names.slint:184
 msgctxt "tag-value"
 msgid "Dungeon crawler"
 msgstr "던전 크롤러"
 
-#: rust/frontend/ui/tag_names.slint:183
+#: rust/frontend/ui/tag_names.slint:185
 msgctxt "tag-value"
 msgid "MMORPG"
 msgstr "MMORPG"
 
-#: rust/frontend/ui/tag_names.slint:184
+#: rust/frontend/ui/tag_names.slint:186
 msgctxt "tag-value"
 msgid "Rhythm"
 msgstr "리듬"
 
-#: rust/frontend/ui/tag_names.slint:185
+#: rust/frontend/ui/tag_names.slint:187
 msgctxt "tag-value"
 msgid "Karaoke"
 msgstr "노래방"
 
-#: rust/frontend/ui/tag_names.slint:186
+#: rust/frontend/ui/tag_names.slint:188
 msgctxt "tag-value"
 msgid "Dance"
 msgstr "댄스"
 
-#: rust/frontend/ui/tag_names.slint:187
+#: rust/frontend/ui/tag_names.slint:189
 msgctxt "tag-value"
 msgid "Shoot 'em up"
 msgstr "슈팅"
 
-#: rust/frontend/ui/tag_names.slint:188
+#: rust/frontend/ui/tag_names.slint:190
 msgctxt "tag-value"
 msgid "Horizontal shooter"
 msgstr "횡스크롤 슈팅"
 
-#: rust/frontend/ui/tag_names.slint:189
+#: rust/frontend/ui/tag_names.slint:191
 msgctxt "tag-value"
 msgid "Vertical shooter"
 msgstr "종스크롤 슈팅"
 
-#: rust/frontend/ui/tag_names.slint:190
+#: rust/frontend/ui/tag_names.slint:192
 msgctxt "tag-value"
 msgid "Isometric shooter"
 msgstr "쿼터뷰 슈팅"
 
-#: rust/frontend/ui/tag_names.slint:191
+#: rust/frontend/ui/tag_names.slint:193
 msgctxt "tag-value"
 msgid "Bullet hell"
 msgstr "탄막 슈팅"
 
-#: rust/frontend/ui/tag_names.slint:192
+#: rust/frontend/ui/tag_names.slint:194
 msgctxt "tag-value"
 msgid "Shooter"
 msgstr "슈터"
 
-#: rust/frontend/ui/tag_names.slint:193
+#: rust/frontend/ui/tag_names.slint:195
 msgctxt "tag-value"
 msgid "Shooting gallery"
 msgstr "사격장"
 
-#: rust/frontend/ui/tag_names.slint:194
+#: rust/frontend/ui/tag_names.slint:196
 msgctxt "tag-value"
 msgid "Rail shooter"
 msgstr "레일 슈터"
 
-#: rust/frontend/ui/tag_names.slint:195
+#: rust/frontend/ui/tag_names.slint:197
 msgctxt "tag-value"
 msgid "First-person shooter"
 msgstr "FPS"
 
-#: rust/frontend/ui/tag_names.slint:196
+#: rust/frontend/ui/tag_names.slint:198
 msgctxt "tag-value"
 msgid "Third-person shooter"
 msgstr "TPS"
 
-#: rust/frontend/ui/tag_names.slint:197
+#: rust/frontend/ui/tag_names.slint:199
 msgctxt "tag-value"
 msgid "Puzzle"
 msgstr "퍼즐"
 
-#: rust/frontend/ui/tag_names.slint:198
+#: rust/frontend/ui/tag_names.slint:200
 msgctxt "tag-value"
 msgid "Falling block puzzle"
 msgstr "낙하 퍼즐"
 
-#: rust/frontend/ui/tag_names.slint:199
+#: rust/frontend/ui/tag_names.slint:201
 msgctxt "tag-value"
 msgid "Logic puzzle"
 msgstr "두뇌 퍼즐"
 
-#: rust/frontend/ui/tag_names.slint:200
+#: rust/frontend/ui/tag_names.slint:202
 msgctxt "tag-value"
 msgid "Simulation"
 msgstr "시뮬레이션"
 
-#: rust/frontend/ui/tag_names.slint:201
+#: rust/frontend/ui/tag_names.slint:203
 msgctxt "tag-value"
 msgid "Strategy"
 msgstr "전략"
 
-#: rust/frontend/ui/tag_names.slint:202
+#: rust/frontend/ui/tag_names.slint:204
 msgctxt "tag-value"
 msgid "Trading card game"
 msgstr "카드 게임"
 
-#: rust/frontend/ui/tag_names.slint:203
+#: rust/frontend/ui/tag_names.slint:205
 msgctxt "tag-value"
 msgid "Flight sim"
 msgstr "비행 시뮬레이션"
 
-#: rust/frontend/ui/tag_names.slint:204
+#: rust/frontend/ui/tag_names.slint:206
 msgctxt "tag-value"
 msgid "Train sim"
 msgstr "철도 시뮬레이션"
 
-#: rust/frontend/ui/tag_names.slint:205
+#: rust/frontend/ui/tag_names.slint:207
 msgctxt "tag-value"
 msgid "Dating sim"
 msgstr "연애 시뮬레이션"
 
-#: rust/frontend/ui/tag_names.slint:206
+#: rust/frontend/ui/tag_names.slint:208
 msgctxt "tag-value"
 msgid "Otome game"
 msgstr "오토메 게임"
 
-#: rust/frontend/ui/tag_names.slint:207
+#: rust/frontend/ui/tag_names.slint:209
 msgctxt "tag-value"
 msgid "Life sim"
 msgstr "생활 시뮬레이션"
 
-#: rust/frontend/ui/tag_names.slint:208
+#: rust/frontend/ui/tag_names.slint:210
 msgctxt "tag-value"
 msgid "Farming sim"
 msgstr "농장 시뮬레이션"
 
-#: rust/frontend/ui/tag_names.slint:209
+#: rust/frontend/ui/tag_names.slint:211
 msgctxt "tag-value"
 msgid "Pet sim"
 msgstr "펫 육성"
 
-#: rust/frontend/ui/tag_names.slint:210
+#: rust/frontend/ui/tag_names.slint:212
 msgctxt "tag-value"
 msgid "Fishing"
 msgstr "낚시"
 
-#: rust/frontend/ui/tag_names.slint:211
+#: rust/frontend/ui/tag_names.slint:213
 msgctxt "tag-value"
 msgid "God game"
 msgstr "갓 게임"
 
-#: rust/frontend/ui/tag_names.slint:212
+#: rust/frontend/ui/tag_names.slint:214
 msgctxt "tag-value"
 msgid "Horse racing sim"
 msgstr "경마 시뮬레이션"
 
-#: rust/frontend/ui/tag_names.slint:213
+#: rust/frontend/ui/tag_names.slint:215
 msgctxt "tag-value"
 msgid "Building sim"
 msgstr "건설 시뮬레이션"
 
-#: rust/frontend/ui/tag_names.slint:214
+#: rust/frontend/ui/tag_names.slint:216
 msgctxt "tag-value"
 msgid "Cooking"
 msgstr "요리"
 
-#: rust/frontend/ui/tag_names.slint:215
+#: rust/frontend/ui/tag_names.slint:217
 msgctxt "tag-value"
 msgid "Sports"
 msgstr "스포츠"
 
-#: rust/frontend/ui/tag_names.slint:216
+#: rust/frontend/ui/tag_names.slint:218
 msgctxt "tag-value"
 msgid "Soccer"
 msgstr "축구"
 
-#: rust/frontend/ui/tag_names.slint:217
+#: rust/frontend/ui/tag_names.slint:219
 msgctxt "tag-value"
 msgid "Basketball"
 msgstr "농구"
 
-#: rust/frontend/ui/tag_names.slint:218
+#: rust/frontend/ui/tag_names.slint:220
 msgctxt "tag-value"
 msgid "Baseball"
 msgstr "야구"
 
-#: rust/frontend/ui/tag_names.slint:219
+#: rust/frontend/ui/tag_names.slint:221
 msgctxt "tag-value"
 msgid "Volleyball"
 msgstr "배구"
 
-#: rust/frontend/ui/tag_names.slint:220
+#: rust/frontend/ui/tag_names.slint:222
 msgctxt "tag-value"
 msgid "Rugby"
 msgstr "럭비"
 
-#: rust/frontend/ui/tag_names.slint:221
+#: rust/frontend/ui/tag_names.slint:223
 msgctxt "tag-value"
 msgid "Football"
 msgstr "미식축구"
 
-#: rust/frontend/ui/tag_names.slint:222
+#: rust/frontend/ui/tag_names.slint:224
 msgctxt "tag-value"
 msgid "Dodgeball"
 msgstr "피구"
 
-#: rust/frontend/ui/tag_names.slint:223
+#: rust/frontend/ui/tag_names.slint:225
 msgctxt "tag-value"
 msgid "Hockey"
 msgstr "하키"
 
-#: rust/frontend/ui/tag_names.slint:224
+#: rust/frontend/ui/tag_names.slint:226
 msgctxt "tag-value"
 msgid "Skiing"
 msgstr "스키"
 
-#: rust/frontend/ui/tag_names.slint:225
+#: rust/frontend/ui/tag_names.slint:227
 msgctxt "tag-value"
 msgid "Skateboarding"
 msgstr "스케이트보드"
 
-#: rust/frontend/ui/tag_names.slint:226
+#: rust/frontend/ui/tag_names.slint:228
 msgctxt "tag-value"
 msgid "Snowboarding"
 msgstr "스노보드"
 
-#: rust/frontend/ui/tag_names.slint:227
+#: rust/frontend/ui/tag_names.slint:229
 msgctxt "tag-value"
 msgid "Tennis"
 msgstr "테니스"
 
-#: rust/frontend/ui/tag_names.slint:228
+#: rust/frontend/ui/tag_names.slint:230
 msgctxt "tag-value"
 msgid "Table tennis"
 msgstr "탁구"
 
-#: rust/frontend/ui/tag_names.slint:229
+#: rust/frontend/ui/tag_names.slint:231
 msgctxt "tag-value"
 msgid "Paddle tennis"
 msgstr "패들 테니스"
 
-#: rust/frontend/ui/tag_names.slint:230
+#: rust/frontend/ui/tag_names.slint:232
 msgctxt "tag-value"
 msgid "Squash"
 msgstr "스쿼시"
 
-#: rust/frontend/ui/tag_names.slint:231
+#: rust/frontend/ui/tag_names.slint:233
 msgctxt "tag-value"
 msgid "Badminton"
 msgstr "배드민턴"
 
-#: rust/frontend/ui/tag_names.slint:232
+#: rust/frontend/ui/tag_names.slint:234
 msgctxt "tag-value"
 msgid "Flying disc"
 msgstr "플라잉 디스크"
 
-#: rust/frontend/ui/tag_names.slint:233
+#: rust/frontend/ui/tag_names.slint:235
 msgctxt "tag-value"
 msgid "Cycling"
 msgstr "사이클"
 
-#: rust/frontend/ui/tag_names.slint:234
+#: rust/frontend/ui/tag_names.slint:236
 msgctxt "tag-value"
 msgid "Formula 1"
 msgstr "F1"
 
-#: rust/frontend/ui/tag_names.slint:235
+#: rust/frontend/ui/tag_names.slint:237
 msgctxt "tag-value"
 msgid "Rally"
 msgstr "랠리"
 
-#: rust/frontend/ui/tag_names.slint:236
+#: rust/frontend/ui/tag_names.slint:238
 msgctxt "tag-value"
 msgid "NASCAR"
 msgstr "NASCAR"
 
-#: rust/frontend/ui/tag_names.slint:237
+#: rust/frontend/ui/tag_names.slint:239
 msgctxt "tag-value"
 msgid "MotoGP"
 msgstr "MotoGP"
 
-#: rust/frontend/ui/tag_names.slint:238
+#: rust/frontend/ui/tag_names.slint:240
 msgctxt "tag-value"
 msgid "Motocross"
 msgstr "모토크로스"
 
-#: rust/frontend/ui/tag_names.slint:239
+#: rust/frontend/ui/tag_names.slint:241
 msgctxt "tag-value"
 msgid "Karting"
 msgstr "카트"
 
-#: rust/frontend/ui/tag_names.slint:240
+#: rust/frontend/ui/tag_names.slint:242
 msgctxt "tag-value"
 msgid "Jet ski"
 msgstr "제트스키"
 
-#: rust/frontend/ui/tag_names.slint:241
+#: rust/frontend/ui/tag_names.slint:243
 msgctxt "tag-value"
 msgid "Golf"
 msgstr "골프"
 
-#: rust/frontend/ui/tag_names.slint:242
+#: rust/frontend/ui/tag_names.slint:244
 msgctxt "tag-value"
 msgid "Cricket"
 msgstr "크리켓"
 
-#: rust/frontend/ui/tag_names.slint:243
+#: rust/frontend/ui/tag_names.slint:245
 msgctxt "tag-value"
 msgid "Boxing"
 msgstr "복싱"
 
-#: rust/frontend/ui/tag_names.slint:244
+#: rust/frontend/ui/tag_names.slint:246
 msgctxt "tag-value"
 msgid "Kickboxing"
 msgstr "킥복싱"
 
-#: rust/frontend/ui/tag_names.slint:245
+#: rust/frontend/ui/tag_names.slint:247
 msgctxt "tag-value"
 msgid "Wrestling"
 msgstr "프로레슬링"
 
-#: rust/frontend/ui/tag_names.slint:246
+#: rust/frontend/ui/tag_names.slint:248
 msgctxt "tag-value"
 msgid "Sumo"
 msgstr "스모"
 
-#: rust/frontend/ui/tag_names.slint:247
+#: rust/frontend/ui/tag_names.slint:249
 msgctxt "tag-value"
 msgid "Karate"
 msgstr "가라테"
 
-#: rust/frontend/ui/tag_names.slint:248
+#: rust/frontend/ui/tag_names.slint:250
 msgctxt "tag-value"
 msgid "Judo"
 msgstr "유도"
 
-#: rust/frontend/ui/tag_names.slint:249
+#: rust/frontend/ui/tag_names.slint:251
 msgctxt "tag-value"
 msgid "Kendo"
 msgstr "검도"
 
-#: rust/frontend/ui/tag_names.slint:250
+#: rust/frontend/ui/tag_names.slint:252
 msgctxt "tag-value"
 msgid "Taekwondo"
 msgstr "태권도"
 
-#: rust/frontend/ui/tag_names.slint:251
+#: rust/frontend/ui/tag_names.slint:253
 msgctxt "tag-value"
 msgid "MMA"
 msgstr "종합격투기"
 
-#: rust/frontend/ui/tag_names.slint:252
+#: rust/frontend/ui/tag_names.slint:254
 msgctxt "tag-value"
 msgid "Decathlon"
 msgstr "10종 경기"
 
-#: rust/frontend/ui/tag_names.slint:253
+#: rust/frontend/ui/tag_names.slint:255
 msgctxt "tag-value"
 msgid "Running"
 msgstr "달리기"
 
-#: rust/frontend/ui/tag_names.slint:254
+#: rust/frontend/ui/tag_names.slint:256
 msgctxt "tag-value"
 msgid "Archery"
 msgstr "양궁"
 
-#: rust/frontend/ui/tag_names.slint:255
+#: rust/frontend/ui/tag_names.slint:257
 msgctxt "tag-value"
 msgid "Swimming"
 msgstr "수영"
 
-#: rust/frontend/ui/tag_names.slint:256
+#: rust/frontend/ui/tag_names.slint:258
 msgctxt "tag-value"
 msgid "Rowing"
 msgstr "조정"
 
-#: rust/frontend/ui/tag_names.slint:257
+#: rust/frontend/ui/tag_names.slint:259
 msgctxt "tag-value"
 msgid "Kayaking"
 msgstr "카약"
 
-#: rust/frontend/ui/tag_names.slint:258
+#: rust/frontend/ui/tag_names.slint:260
 msgctxt "tag-value"
 msgid "Surfing"
 msgstr "서핑"
 
-#: rust/frontend/ui/tag_names.slint:259
+#: rust/frontend/ui/tag_names.slint:261
 msgctxt "tag-value"
 msgid "Not a game"
 msgstr "게임 아님"
 
-#: rust/frontend/ui/tag_names.slint:260
+#: rust/frontend/ui/tag_names.slint:262
 msgctxt "tag-value"
 msgid "Educational"
 msgstr "교육"
 
-#: rust/frontend/ui/tag_names.slint:261
+#: rust/frontend/ui/tag_names.slint:263
 msgctxt "tag-value"
 msgid "Drawing"
 msgstr "그림 그리기"
 
-#: rust/frontend/ui/tag_names.slint:262
+#: rust/frontend/ui/tag_names.slint:264
 msgctxt "tag-value"
 msgid "Popcorn machine"
 msgstr "팝콘 머신"
 
-#: rust/frontend/ui/tag_names.slint:263
+#: rust/frontend/ui/tag_names.slint:265
 msgctxt "tag-value"
 msgid "Photo booth"
 msgstr "스티커 사진"
 
-#: rust/frontend/ui/tag_names.slint:264
+#: rust/frontend/ui/tag_names.slint:266
 msgctxt "tag-value"
 msgid "Redemption game"
 msgstr "리뎀션 게임"
 
-#: rust/frontend/ui/tag_names.slint:265
+#: rust/frontend/ui/tag_names.slint:267
 msgctxt "tag-value"
 msgid "Media"
 msgstr "미디어"
 
-#: rust/frontend/ui/tag_names.slint:266
+#: rust/frontend/ui/tag_names.slint:268
 msgctxt "tag-value"
 msgid "Magazine"
 msgstr "매거진"
 
-#: rust/frontend/ui/tag_names.slint:267
+#: rust/frontend/ui/tag_names.slint:269
 msgctxt "tag-value"
 msgid "Application"
 msgstr "애플리케이션"
 
-#: rust/frontend/ui/tag_names.slint:268
+#: rust/frontend/ui/tag_names.slint:270
 msgctxt "tag-value"
 msgid "Test program"
 msgstr "테스트 프로그램"
 
-#: rust/frontend/ui/tag_names.slint:269
+#: rust/frontend/ui/tag_names.slint:271
 msgctxt "tag-value"
 msgid "SDK"
 msgstr "SDK"
 
-#: rust/frontend/ui/tag_names.slint:270
+#: rust/frontend/ui/tag_names.slint:272
 msgctxt "tag-value"
 msgid "Slideshow"
 msgstr "슬라이드쇼"
 
-#: rust/frontend/ui/tag_names.slint:271
+#: rust/frontend/ui/tag_names.slint:273
 msgctxt "tag-value"
 msgid "Sound"
 msgstr "사운드"
 
-#: rust/frontend/ui/tag_names.slint:272
+#: rust/frontend/ui/tag_names.slint:274
 msgctxt "tag-value"
 msgid "Management sim"
 msgstr "경영 시뮬레이션"
 
-#: rust/frontend/ui/tag_names.slint:273
+#: rust/frontend/ui/tag_names.slint:275
 msgctxt "tag-value"
 msgid "Roller skating"
 msgstr "롤러스케이트"
 
-#: rust/frontend/ui/tag_names.slint:274
+#: rust/frontend/ui/tag_names.slint:276
 msgctxt "tag-value"
 msgid "Versus"
 msgstr "대전"
 
-#: rust/frontend/ui/tag_names.slint:275
+#: rust/frontend/ui/tag_names.slint:277
 msgctxt "tag-value"
 msgid "Co-op"
 msgstr "협동"
 
-#: rust/frontend/ui/tag_names.slint:276
+#: rust/frontend/ui/tag_names.slint:278
 msgctxt "tag-value"
 msgid "Alternating"
 msgstr "교대 플레이"
 
-#: rust/frontend/ui/tag_names.slint:277
+#: rust/frontend/ui/tag_names.slint:279
 msgctxt "tag-value"
 msgid "Simultaneous"
 msgstr "동시 플레이"
 
-#: rust/frontend/ui/tag_names.slint:278
+#: rust/frontend/ui/tag_names.slint:280
 msgctxt "tag-value"
 msgid "MMO"
 msgstr "MMO"
 
-#: rust/frontend/ui/tag_names.slint:279
+#: rust/frontend/ui/tag_names.slint:281
 msgctxt "tag-value"
 msgid "Joystick"
 msgstr "조이스틱"
 
-#: rust/frontend/ui/tag_names.slint:280
+#: rust/frontend/ui/tag_names.slint:282
 msgctxt "tag-value"
 msgid "2-way joystick (horizontal)"
 msgstr "2방향 조이스틱(좌우)"
 
-#: rust/frontend/ui/tag_names.slint:281
+#: rust/frontend/ui/tag_names.slint:283
 msgctxt "tag-value"
 msgid "2-way joystick (vertical)"
 msgstr "2방향 조이스틱(상하)"
 
-#: rust/frontend/ui/tag_names.slint:282
+#: rust/frontend/ui/tag_names.slint:284
 msgctxt "tag-value"
 msgid "{}-way joystick"
 msgstr "{}방향 조이스틱"
 
-#: rust/frontend/ui/tag_names.slint:283
+#: rust/frontend/ui/tag_names.slint:285
 msgctxt "tag-value"
 msgid "Double joystick"
 msgstr "더블 조이스틱"
 
-#: rust/frontend/ui/tag_names.slint:284
+#: rust/frontend/ui/tag_names.slint:286
 msgctxt "tag-value"
 msgid "Rotary joystick"
 msgstr "로터리 조이스틱"
 
-#: rust/frontend/ui/tag_names.slint:285
+#: rust/frontend/ui/tag_names.slint:287
 msgctxt "tag-value"
 msgid "Stick"
 msgstr "스틱"
 
-#: rust/frontend/ui/tag_names.slint:286
+#: rust/frontend/ui/tag_names.slint:288
 msgctxt "tag-value"
 msgid "Twin stick"
 msgstr "트윈 스틱"
 
-#: rust/frontend/ui/tag_names.slint:287
+#: rust/frontend/ui/tag_names.slint:289
 msgctxt "tag-value"
 msgid "Trackball"
 msgstr "트랙볼"
 
-#: rust/frontend/ui/tag_names.slint:288
+#: rust/frontend/ui/tag_names.slint:290
 msgctxt "tag-value"
 msgid "Paddle"
 msgstr "패들"
 
-#: rust/frontend/ui/tag_names.slint:289
+#: rust/frontend/ui/tag_names.slint:291
 msgctxt "tag-value"
 msgid "Spinner"
 msgstr "스피너"
 
-#: rust/frontend/ui/tag_names.slint:290
+#: rust/frontend/ui/tag_names.slint:292
 msgctxt "tag-value"
 msgid "Steering wheel"
 msgstr "스티어링 휠"
 
-#: rust/frontend/ui/tag_names.slint:291
+#: rust/frontend/ui/tag_names.slint:293
 msgctxt "tag-value"
 msgid "Dial"
 msgstr "다이얼"
 
-#: rust/frontend/ui/tag_names.slint:292
+#: rust/frontend/ui/tag_names.slint:294
 msgctxt "tag-value"
 msgid "Light gun"
 msgstr "라이트건"
 
-#: rust/frontend/ui/tag_names.slint:293
+#: rust/frontend/ui/tag_names.slint:295
 msgctxt "tag-value"
 msgid "Optical"
 msgstr "광학식"
 
-#: rust/frontend/ui/tag_names.slint:294
+#: rust/frontend/ui/tag_names.slint:296
 msgctxt "tag-value"
 msgid "Positional"
 msgstr "포지셔널"
 
-#: rust/frontend/ui/tag_names.slint:295
+#: rust/frontend/ui/tag_names.slint:297
 msgctxt "tag-value"
 msgid "Positional: {}"
 msgstr "포지셔널: {}"
 
-#: rust/frontend/ui/tag_names.slint:296
+#: rust/frontend/ui/tag_names.slint:298
 msgctxt "tag-value"
 msgid "Buttons"
 msgstr "버튼"
 
-#: rust/frontend/ui/tag_names.slint:297
+#: rust/frontend/ui/tag_names.slint:299
 msgctxt "tag-value"
 msgid "Buttons: {}"
 msgstr "버튼: {}"
 
-#: rust/frontend/ui/tag_names.slint:298
+#: rust/frontend/ui/tag_names.slint:300
 msgctxt "tag-value"
 msgid "Pneumatic buttons"
 msgstr "공압식 버튼"
 
-#: rust/frontend/ui/tag_names.slint:299
+#: rust/frontend/ui/tag_names.slint:301
 msgctxt "tag-value"
 msgid "Pedals"
 msgstr "페달"
 
-#: rust/frontend/ui/tag_names.slint:300
+#: rust/frontend/ui/tag_names.slint:302
 msgctxt "tag-value"
 msgid "Pedals: {}"
 msgstr "페달: {}"
 
-#: rust/frontend/ui/tag_names.slint:301
+#: rust/frontend/ui/tag_names.slint:303
 msgctxt "tag-value"
 msgid "Punch pad"
 msgstr "펀치 패드"
 
-#: rust/frontend/ui/tag_names.slint:302
+#: rust/frontend/ui/tag_names.slint:304
 msgctxt "tag-value"
 msgid "Punch pads: {}"
 msgstr "펀치 패드: {}"
 
-#: rust/frontend/ui/tag_names.slint:303
+#: rust/frontend/ui/tag_names.slint:305
 msgctxt "tag-value"
 msgid "Motion controls"
 msgstr "모션 컨트롤"
 
-#: rust/frontend/ui/tag_names.slint:304
+#: rust/frontend/ui/tag_names.slint:306
 msgctxt "tag-value"
 msgid "Keyboard"
 msgstr "키보드"
 
-#: rust/frontend/ui/tag_names.slint:305
+#: rust/frontend/ui/tag_names.slint:307
 msgctxt "tag-value"
 msgid "Mahjong panel"
 msgstr "마작 패널"
 
-#: rust/frontend/ui/tag_names.slint:306
+#: rust/frontend/ui/tag_names.slint:308
 msgctxt "tag-value"
 msgid "Touchscreen"
 msgstr "터치스크린"
 
-#: rust/frontend/ui/tag_names.slint:307
+#: rust/frontend/ui/tag_names.slint:309
 msgctxt "tag-value"
 msgid "Resistive touchscreen"
 msgstr "감압식 터치스크린"
 
-#: rust/frontend/ui/tag_names.slint:308
+#: rust/frontend/ui/tag_names.slint:310
 msgctxt "tag-value"
 msgid "Capacitive touchscreen"
 msgstr "정전식 터치스크린"
 
-#: rust/frontend/ui/tag_names.slint:309
+#: rust/frontend/ui/tag_names.slint:311
 msgctxt "tag-value"
 msgid "Accelerometer"
 msgstr "가속도계"
 
-#: rust/frontend/ui/tag_names.slint:310
+#: rust/frontend/ui/tag_names.slint:312
 msgctxt "tag-value"
 msgid "Dance pad"
 msgstr "댄스 패드"
 
-#: rust/frontend/ui/tag_names.slint:311
+#: rust/frontend/ui/tag_names.slint:313
 msgctxt "tag-value"
 msgid "Heart rate monitor"
 msgstr "심박계"
 
-#: rust/frontend/ui/tag_names.slint:312
+#: rust/frontend/ui/tag_names.slint:314
 msgctxt "tag-value"
 msgid "Backup save"
 msgstr "백업 저장"
 
-#: rust/frontend/ui/tag_names.slint:313
+#: rust/frontend/ui/tag_names.slint:315
 msgctxt "tag-value"
 msgid "Password"
 msgstr "패스워드"
 
-#: rust/frontend/ui/tag_names.slint:314
+#: rust/frontend/ui/tag_names.slint:316
 msgctxt "tag-value"
 msgid "Disc"
 msgstr "디스크"
 
-#: rust/frontend/ui/tag_names.slint:315
+#: rust/frontend/ui/tag_names.slint:317
 msgctxt "tag-value"
 msgid "Disk"
 msgstr "플로피 디스크"
 
-#: rust/frontend/ui/tag_names.slint:316
+#: rust/frontend/ui/tag_names.slint:318
 msgctxt "tag-value"
 msgid "File"
 msgstr "파일"
 
-#: rust/frontend/ui/tag_names.slint:317
+#: rust/frontend/ui/tag_names.slint:319
 msgctxt "tag-value"
 msgid "Part"
 msgstr "파트"
 
-#: rust/frontend/ui/tag_names.slint:318
+#: rust/frontend/ui/tag_names.slint:320
 msgctxt "tag-value"
 msgid "Side"
 msgstr "면"
 
-#: rust/frontend/ui/tag_names.slint:319
+#: rust/frontend/ui/tag_names.slint:321
 msgctxt "tag-value"
 msgid "Side {}"
 msgstr "{}면"
 
-#: rust/frontend/ui/tag_names.slint:320
+#: rust/frontend/ui/tag_names.slint:322
 msgctxt "tag-value"
 msgid "Tape"
 msgstr "테이프"
 
-#: rust/frontend/ui/tag_names.slint:321
+#: rust/frontend/ui/tag_names.slint:323
 msgctxt "tag-value"
 msgid "Cartridge"
 msgstr "카트리지"
 
-#: rust/frontend/ui/tag_names.slint:322
+#: rust/frontend/ui/tag_names.slint:324
 msgctxt "tag-value"
 msgid "Alpha"
 msgstr "알파"
 
-#: rust/frontend/ui/tag_names.slint:323
+#: rust/frontend/ui/tag_names.slint:325
 msgctxt "tag-value"
 msgid "Beta"
 msgstr "베타"
 
-#: rust/frontend/ui/tag_names.slint:324
+#: rust/frontend/ui/tag_names.slint:326
 msgctxt "tag-value"
 msgid "Prototype"
 msgstr "프로토타입"
 
-#: rust/frontend/ui/tag_names.slint:325
+#: rust/frontend/ui/tag_names.slint:327
 msgctxt "tag-value"
 msgid "Demo"
 msgstr "데모"
 
-#: rust/frontend/ui/tag_names.slint:326
+#: rust/frontend/ui/tag_names.slint:328
 msgctxt "tag-value"
 msgid "Auto demo"
 msgstr "자동 데모"
 
-#: rust/frontend/ui/tag_names.slint:327
+#: rust/frontend/ui/tag_names.slint:329
 msgctxt "tag-value"
 msgid "Kiosk demo"
 msgstr "키오스크 데모"
 
-#: rust/frontend/ui/tag_names.slint:328
+#: rust/frontend/ui/tag_names.slint:330
 msgctxt "tag-value"
 msgid "Playable demo"
 msgstr "플레이 가능 데모"
 
-#: rust/frontend/ui/tag_names.slint:329
+#: rust/frontend/ui/tag_names.slint:331
 msgctxt "tag-value"
 msgid "Rolling demo"
 msgstr "롤링 데모"
 
-#: rust/frontend/ui/tag_names.slint:330
+#: rust/frontend/ui/tag_names.slint:332
 msgctxt "tag-value"
 msgid "Slideshow demo"
 msgstr "슬라이드쇼 데모"
 
-#: rust/frontend/ui/tag_names.slint:331
+#: rust/frontend/ui/tag_names.slint:333
 msgctxt "tag-value"
 msgid "Sample"
 msgstr "샘플"
 
-#: rust/frontend/ui/tag_names.slint:332
+#: rust/frontend/ui/tag_names.slint:334
 msgctxt "tag-value"
 msgid "Debug build"
 msgstr "디버그 버전"
 
-#: rust/frontend/ui/tag_names.slint:333
+#: rust/frontend/ui/tag_names.slint:335
 msgctxt "tag-value"
 msgid "Competition version"
 msgstr "대회용 버전"
 
-#: rust/frontend/ui/tag_names.slint:334
+#: rust/frontend/ui/tag_names.slint:336
 msgctxt "tag-value"
 msgid "Preview"
 msgstr "프리뷰"
 
-#: rust/frontend/ui/tag_names.slint:335
+#: rust/frontend/ui/tag_names.slint:337
 msgctxt "tag-value"
 msgid "Pre-release"
 msgstr "프리릴리스"
 
-#: rust/frontend/ui/tag_names.slint:336
+#: rust/frontend/ui/tag_names.slint:338
 msgctxt "tag-value"
 msgid "Final"
 msgstr "최종"
 
-#: rust/frontend/ui/tag_names.slint:337
+#: rust/frontend/ui/tag_names.slint:339
 msgctxt "tag-value"
 msgid "Work in progress"
 msgstr "개발 중"
 
-#: rust/frontend/ui/tag_names.slint:338
+#: rust/frontend/ui/tag_names.slint:340
 msgctxt "tag-value"
 msgid "Unlicensed"
 msgstr "비라이선스"
 
-#: rust/frontend/ui/tag_names.slint:339
+#: rust/frontend/ui/tag_names.slint:341
 msgctxt "tag-value"
 msgid "Bootleg"
 msgstr "부틀렉"
 
-#: rust/frontend/ui/tag_names.slint:340
+#: rust/frontend/ui/tag_names.slint:342
 msgctxt "tag-value"
 msgid "Hack"
 msgstr "핵"
 
-#: rust/frontend/ui/tag_names.slint:341
+#: rust/frontend/ui/tag_names.slint:343
 msgctxt "tag-value"
 msgid "Clone"
 msgstr "클론"
 
-#: rust/frontend/ui/tag_names.slint:342
+#: rust/frontend/ui/tag_names.slint:344
 msgctxt "tag-value"
 msgid "Pirate"
 msgstr "해적판"
 
-#: rust/frontend/ui/tag_names.slint:343
+#: rust/frontend/ui/tag_names.slint:345
 msgctxt "tag-value"
 msgid "Translation"
 msgstr "번역"
 
-#: rust/frontend/ui/tag_names.slint:344
+#: rust/frontend/ui/tag_names.slint:346
 msgctxt "tag-value"
 msgid "Old translation"
 msgstr "구 번역"
 
-#: rust/frontend/ui/tag_names.slint:345
+#: rust/frontend/ui/tag_names.slint:347
 msgctxt "tag-value"
 msgid "Aftermarket"
 msgstr "애프터마켓"
 
-#: rust/frontend/ui/tag_names.slint:346
+#: rust/frontend/ui/tag_names.slint:348
 msgctxt "tag-value"
 msgid "Homebrew"
 msgstr "홈브루"
 
-#: rust/frontend/ui/tag_names.slint:347
+#: rust/frontend/ui/tag_names.slint:349
 msgctxt "tag-value"
 msgid "Unreleased"
 msgstr "미발매"
 
-#: rust/frontend/ui/tag_names.slint:348 rust/frontend/ui/tag_names.slint:379
+#: rust/frontend/ui/tag_names.slint:350 rust/frontend/ui/tag_names.slint:381
 msgctxt "tag-value"
 msgid "Public domain"
 msgstr "퍼블릭 도메인"
 
-#: rust/frontend/ui/tag_names.slint:349
+#: rust/frontend/ui/tag_names.slint:351
 msgctxt "tag-value"
 msgid "Reissue"
 msgstr "재발매"
 
-#: rust/frontend/ui/tag_names.slint:350
+#: rust/frontend/ui/tag_names.slint:352
 msgctxt "tag-value"
 msgid "Classics"
 msgstr "클래식"
 
-#: rust/frontend/ui/tag_names.slint:351
+#: rust/frontend/ui/tag_names.slint:353
 msgctxt "tag-value"
 msgid "Promo"
 msgstr "프로모션"
 
-#: rust/frontend/ui/tag_names.slint:352
+#: rust/frontend/ui/tag_names.slint:354
 msgctxt "tag-value"
 msgid "Not for resale"
 msgstr "비매품"
 
-#: rust/frontend/ui/tag_names.slint:353
+#: rust/frontend/ui/tag_names.slint:355
 msgctxt "tag-value"
 msgid "Kiosk"
 msgstr "키오스크"
 
-#: rust/frontend/ui/tag_names.slint:354
+#: rust/frontend/ui/tag_names.slint:356
 msgctxt "tag-value"
 msgid "Cracked"
 msgstr "크랙됨"
 
-#: rust/frontend/ui/tag_names.slint:355
+#: rust/frontend/ui/tag_names.slint:357
 msgctxt "tag-value"
 msgid "Fixed"
 msgstr "수정됨"
 
-#: rust/frontend/ui/tag_names.slint:356
+#: rust/frontend/ui/tag_names.slint:358
 msgctxt "tag-value"
 msgid "Hacked"
 msgstr "해킹됨"
 
-#: rust/frontend/ui/tag_names.slint:357
+#: rust/frontend/ui/tag_names.slint:359
 msgctxt "tag-value"
 msgid "Modified"
 msgstr "변경됨"
 
-#: rust/frontend/ui/tag_names.slint:358
+#: rust/frontend/ui/tag_names.slint:360
 msgctxt "tag-value"
 msgid "Pirated"
 msgstr "불법 복제됨"
 
-#: rust/frontend/ui/tag_names.slint:359
+#: rust/frontend/ui/tag_names.slint:361
 msgctxt "tag-value"
 msgid "Trained"
 msgstr "트레이너 포함"
 
-#: rust/frontend/ui/tag_names.slint:360
+#: rust/frontend/ui/tag_names.slint:362
 msgctxt "tag-value"
 msgid "Translated"
 msgstr "번역됨"
 
-#: rust/frontend/ui/tag_names.slint:361
+#: rust/frontend/ui/tag_names.slint:363
 msgctxt "tag-value"
 msgid "Overdump"
 msgstr "오버덤프"
 
-#: rust/frontend/ui/tag_names.slint:362
+#: rust/frontend/ui/tag_names.slint:364
 msgctxt "tag-value"
 msgid "Underdump"
 msgstr "언더덤프"
 
-#: rust/frontend/ui/tag_names.slint:363
+#: rust/frontend/ui/tag_names.slint:365
 msgctxt "tag-value"
 msgid "Virus"
 msgstr "바이러스"
 
-#: rust/frontend/ui/tag_names.slint:364
+#: rust/frontend/ui/tag_names.slint:366
 msgctxt "tag-value"
 msgid "Bad dump"
 msgstr "불량 덤프"
 
-#: rust/frontend/ui/tag_names.slint:365 rust/frontend/ui/tag_names.slint:418
+#: rust/frontend/ui/tag_names.slint:367 rust/frontend/ui/tag_names.slint:420
 msgctxt "tag-value"
 msgid "Alternate"
 msgstr "대체 버전"
 
-#: rust/frontend/ui/tag_names.slint:366
+#: rust/frontend/ui/tag_names.slint:368
 msgctxt "tag-value"
 msgid "Verified"
 msgstr "검증됨"
 
-#: rust/frontend/ui/tag_names.slint:367
+#: rust/frontend/ui/tag_names.slint:369
 msgctxt "tag-value"
 msgid "Pending"
 msgstr "보류 중"
 
-#: rust/frontend/ui/tag_names.slint:368
+#: rust/frontend/ui/tag_names.slint:370
 msgctxt "tag-value"
 msgid "Bad checksum"
 msgstr "체크섬 오류"
 
-#: rust/frontend/ui/tag_names.slint:369
+#: rust/frontend/ui/tag_names.slint:371
 msgctxt "tag-value"
 msgid "Unknown checksum"
 msgstr "체크섬 알 수 없음"
 
-#: rust/frontend/ui/tag_names.slint:370
+#: rust/frontend/ui/tag_names.slint:372
 msgctxt "tag-value"
 msgid "Intro added"
 msgstr "인트로 추가됨"
 
-#: rust/frontend/ui/tag_names.slint:371
+#: rust/frontend/ui/tag_names.slint:373
 msgctxt "tag-value"
 msgid "Intro removed"
 msgstr "인트로 제거됨"
 
-#: rust/frontend/ui/tag_names.slint:372
+#: rust/frontend/ui/tag_names.slint:374
 msgctxt "tag-value"
 msgid "Does not boot"
 msgstr "부팅 불가"
 
-#: rust/frontend/ui/tag_names.slint:373
+#: rust/frontend/ui/tag_names.slint:375
 msgctxt "tag-value"
 msgid "Cardware"
 msgstr "카드웨어"
 
-#: rust/frontend/ui/tag_names.slint:374
+#: rust/frontend/ui/tag_names.slint:376
 msgctxt "tag-value"
 msgid "Cardware (registered)"
 msgstr "카드웨어(등록판)"
 
-#: rust/frontend/ui/tag_names.slint:375
+#: rust/frontend/ui/tag_names.slint:377
 msgctxt "tag-value"
 msgid "Freeware"
 msgstr "프리웨어"
 
-#: rust/frontend/ui/tag_names.slint:376
+#: rust/frontend/ui/tag_names.slint:378
 msgctxt "tag-value"
 msgid "Giftware"
 msgstr "기프트웨어"
 
-#: rust/frontend/ui/tag_names.slint:377
+#: rust/frontend/ui/tag_names.slint:379
 msgctxt "tag-value"
 msgid "Giftware (registered)"
 msgstr "기프트웨어(등록판)"
 
-#: rust/frontend/ui/tag_names.slint:378
+#: rust/frontend/ui/tag_names.slint:380
 msgctxt "tag-value"
 msgid "Licenseware"
 msgstr "라이선스웨어"
 
-#: rust/frontend/ui/tag_names.slint:380
+#: rust/frontend/ui/tag_names.slint:382
 msgctxt "tag-value"
 msgid "Shareware"
 msgstr "셰어웨어"
 
-#: rust/frontend/ui/tag_names.slint:381
+#: rust/frontend/ui/tag_names.slint:383
 msgctxt "tag-value"
 msgid "Shareware (registered)"
 msgstr "셰어웨어(등록판)"
 
-#: rust/frontend/ui/tag_names.slint:382
+#: rust/frontend/ui/tag_names.slint:384
 msgctxt "tag-value"
 msgid "First person"
 msgstr "1인칭"
 
-#: rust/frontend/ui/tag_names.slint:383
+#: rust/frontend/ui/tag_names.slint:385
 msgctxt "tag-value"
 msgid "Third person"
 msgstr "3인칭"
 
-#: rust/frontend/ui/tag_names.slint:384
+#: rust/frontend/ui/tag_names.slint:386
 msgctxt "tag-value"
 msgid "Top-down"
 msgstr "탑다운"
 
-#: rust/frontend/ui/tag_names.slint:385
+#: rust/frontend/ui/tag_names.slint:387
 msgctxt "tag-value"
 msgid "Isometric"
 msgstr "쿼터뷰"
 
-#: rust/frontend/ui/tag_names.slint:386
+#: rust/frontend/ui/tag_names.slint:388
 msgctxt "tag-value"
 msgid "Fixed camera"
 msgstr "고정 카메라"
 
-#: rust/frontend/ui/tag_names.slint:387
+#: rust/frontend/ui/tag_names.slint:389
 msgctxt "tag-value"
 msgid "Side-scrolling"
 msgstr "횡스크롤"
 
-#: rust/frontend/ui/tag_names.slint:388
+#: rust/frontend/ui/tag_names.slint:390
 msgctxt "tag-value"
 msgid "Vertical scrolling"
 msgstr "종스크롤"
 
-#: rust/frontend/ui/tag_names.slint:389
+#: rust/frontend/ui/tag_names.slint:391
 msgctxt "tag-value"
 msgid "Pixel art"
 msgstr "픽셀 아트"
 
-#: rust/frontend/ui/tag_names.slint:390
+#: rust/frontend/ui/tag_names.slint:392
 msgctxt "tag-value"
 msgid "Cel-shaded"
 msgstr "셀 셰이딩"
 
-#: rust/frontend/ui/tag_names.slint:391
+#: rust/frontend/ui/tag_names.slint:393
 msgctxt "tag-value"
 msgid "Vector"
 msgstr "벡터"
 
-#: rust/frontend/ui/tag_names.slint:392
+#: rust/frontend/ui/tag_names.slint:394
 msgctxt "tag-value"
 msgid "Digitized"
 msgstr "디지타이즈"
 
-#: rust/frontend/ui/tag_names.slint:393
+#: rust/frontend/ui/tag_names.slint:395
 msgctxt "tag-value"
 msgid "Hand-drawn"
 msgstr "손그림"
 
-#: rust/frontend/ui/tag_names.slint:394
+#: rust/frontend/ui/tag_names.slint:396
 msgctxt "tag-value"
 msgid "Colorblind mode"
 msgstr "색각 이상 모드"
 
-#: rust/frontend/ui/tag_names.slint:395
+#: rust/frontend/ui/tag_names.slint:397
 msgctxt "tag-value"
 msgid "High contrast"
 msgstr "고대비"
 
-#: rust/frontend/ui/tag_names.slint:396
+#: rust/frontend/ui/tag_names.slint:398
 msgctxt "tag-value"
 msgid "Adjustable text size"
 msgstr "글자 크기 조절"
 
-#: rust/frontend/ui/tag_names.slint:397
+#: rust/frontend/ui/tag_names.slint:399
 msgctxt "tag-value"
 msgid "Subtitles"
 msgstr "자막"
 
-#: rust/frontend/ui/tag_names.slint:398
+#: rust/frontend/ui/tag_names.slint:400
 msgctxt "tag-value"
 msgid "Mono audio"
 msgstr "모노 오디오"
 
-#: rust/frontend/ui/tag_names.slint:399
+#: rust/frontend/ui/tag_names.slint:401
 msgctxt "tag-value"
 msgid "Visual cues"
 msgstr "시각적 신호"
 
-#: rust/frontend/ui/tag_names.slint:400
+#: rust/frontend/ui/tag_names.slint:402
 msgctxt "tag-value"
 msgid "Remappable controls"
 msgstr "조작 재설정"
 
-#: rust/frontend/ui/tag_names.slint:401
+#: rust/frontend/ui/tag_names.slint:403
 msgctxt "tag-value"
 msgid "One-button mode"
 msgstr "원 버튼 모드"
 
-#: rust/frontend/ui/tag_names.slint:402
+#: rust/frontend/ui/tag_names.slint:404
 msgctxt "tag-value"
 msgid "Upright"
 msgstr "업라이트"
 
-#: rust/frontend/ui/tag_names.slint:403
+#: rust/frontend/ui/tag_names.slint:405
 msgctxt "tag-value"
 msgid "Cocktail"
 msgstr "칵테일 테이블"
 
-#: rust/frontend/ui/tag_names.slint:404
+#: rust/frontend/ui/tag_names.slint:406
 msgctxt "tag-value"
 msgid "Cabaret"
 msgstr "카바레"
 
-#: rust/frontend/ui/tag_names.slint:405
+#: rust/frontend/ui/tag_names.slint:407
 msgctxt "tag-value"
 msgid "Sit-down"
 msgstr "착석형"
 
-#: rust/frontend/ui/tag_names.slint:406
+#: rust/frontend/ui/tag_names.slint:408
 msgctxt "tag-value"
 msgid "No protection"
 msgstr "보호 없음"
 
-#: rust/frontend/ui/tag_names.slint:407
+#: rust/frontend/ui/tag_names.slint:409
 msgctxt "tag-value"
 msgid "Encrypted"
 msgstr "암호화됨"
 
-#: rust/frontend/ui/tag_names.slint:408
+#: rust/frontend/ui/tag_names.slint:410
 msgctxt "tag-value"
 msgid "Decrypted"
 msgstr "복호화됨"
 
-#: rust/frontend/ui/tag_names.slint:409
+#: rust/frontend/ui/tag_names.slint:411
 msgctxt "tag-value"
 msgid "Update"
 msgstr "업데이트"
 
-#: rust/frontend/ui/tag_names.slint:410
+#: rust/frontend/ui/tag_names.slint:412
 msgctxt "tag-value"
 msgid "Expansion"
 msgstr "확장팩"
 
-#: rust/frontend/ui/tag_names.slint:411
+#: rust/frontend/ui/tag_names.slint:413
 msgctxt "tag-value"
 msgid "Theme"
 msgstr "테마"
 
-#: rust/frontend/ui/tag_names.slint:412
+#: rust/frontend/ui/tag_names.slint:414
 msgctxt "tag-value"
 msgid "Avatar"
 msgstr "아바타"
 
-#: rust/frontend/ui/tag_names.slint:413
+#: rust/frontend/ui/tag_names.slint:415
 msgctxt "tag-value"
 msgid "Manga/anime"
 msgstr "만화/애니메이션"
 
-#: rust/frontend/ui/tag_names.slint:414
+#: rust/frontend/ui/tag_names.slint:416
 msgctxt "tag-value"
 msgid "Movie"
 msgstr "영화"
 
-#: rust/frontend/ui/tag_names.slint:415
+#: rust/frontend/ui/tag_names.slint:417
 msgctxt "tag-value"
 msgid "Compilation"
 msgstr "합본"
 
-#: rust/frontend/ui/tag_names.slint:416
+#: rust/frontend/ui/tag_names.slint:418
 msgctxt "tag-value"
 msgid "Menu"
 msgstr "메뉴"
 
-#: rust/frontend/ui/tag_names.slint:417
+#: rust/frontend/ui/tag_names.slint:419
 msgctxt "tag-value"
 msgid "Volume {}"
 msgstr "Vol. {}"
