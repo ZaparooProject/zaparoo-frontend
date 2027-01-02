@@ -168,7 +168,8 @@ struct Got {
 struct Slot {
     id: u64,
     parts: [Option<Got>; PARTS],
-    /// The row cover's width on screen, easing to the real one.
+    /// The room the row leaves for the cover, easing to its real width. The
+    /// cover itself is never squeezed into it: that looks like a card turning.
     wide: Option<f32>,
 }
 
@@ -549,21 +550,22 @@ impl Shelf {
         })
     }
 
-    /// The width of a row cover now.
+    /// The room the row leaves for a cover now.
     pub fn wide(&self, i: usize) -> f32 {
         self.slots
             .get(&i)
             .and_then(|s| s.wide)
             .unwrap_or_else(|| self.real_wide(i))
     }
-    fn real_wide(&self, i: usize) -> f32 {
+    /// The width a row cover is drawn at.
+    pub fn real_wide(&self, i: usize) -> f32 {
         match self.cover(i) {
             Some(Art::Row { rest, .. }) => rest.w as f32,
             _ => self.style.as_ref().map_or(8.0, |s| s.layout.cover.1 * 0.72),
         }
     }
 
-    /// Eases covers to their real width. True while anything near `at` is
+    /// Eases the room covers have to their real width. True while anything near `at` is
     /// still coming up.
     pub fn stir(&mut self, at: f64, reach: f32, ms: f32) -> bool {
         let row = self.view() == Some(View::Row);
@@ -673,6 +675,20 @@ fn make(sheet: &mut Option<Sheet>, style: &Style, job: &Job) -> Option<Art> {
         }
         card
     };
+    // An icon or other cut-out art is set into a card of its own, so it
+    // reads as one of the covers. Made here, off the drawing thread: the
+    // view draws the result like any opaque cover.
+    let on_card = |b: &SharedPixelBuffer<Rgba8Pixel>| {
+        let p = picture(b);
+        if !p.is_cut_out() {
+            return None;
+        }
+        let p = art::trimmed(p);
+        let margin = p.w.max(p.h) / 7;
+        let mut card = Picture::card(p.w + 2 * margin, p.h + 2 * margin, style.card, style.edge);
+        card.overlay(&p);
+        Some(card)
+    };
     let over_card = |b: &SharedPixelBuffer<Rgba8Pixel>| {
         // Art with see-through parts stands on the card's color.
         let p = picture(b);
@@ -686,7 +702,7 @@ fn make(sheet: &mut Option<Sheet>, style: &Style, job: &Job) -> Option<Art> {
     Some(match job.part {
         Part::Cover => {
             let src = match &job.source {
-                Source::Image(_, b) => over_card(b),
+                Source::Image(_, b) => on_card(b).unwrap_or_else(|| over_card(b)),
                 _ if l.space.view == View::Wheel => return Some(Art::Small(Cover::default())),
                 _ => named(l.cover.1 * 0.72, l.cover.1),
             };
@@ -887,6 +903,44 @@ pub(super) mod tests {
         assert!(swapped, "new art went unnoticed");
         // It does not come up from dark a second time.
         assert_eq!(shelf.rise(30, Part::Cover), 32);
+    }
+
+    #[test]
+    fn a_row_cover_lands_in_its_own_shape_while_the_others_make_room() {
+        let style = style(View::Row, 1280, 960);
+        let layout = style.layout;
+        let mut shelf = Shelf::new(|| {});
+        shelf.restyle(style);
+        shelf.feed(row(1));
+        assert!(finish(&mut shelf, 30, 0.0));
+        let places = |shelf: &Shelf| {
+            let all = super::super::view::row_places(&layout, 30.0, 60, shelf);
+            let at = |i: usize| all.iter().find(|p| p.0 == i).map(|p| (p.1, p.2));
+            at(30).zip(at(31))
+        };
+        for i in [30, 31] {
+            let real = shelf.real_wide(i);
+            assert!(shelf
+                .slots
+                .get_mut(&i)
+                .map(|s| s.wide = Some(real))
+                .is_some());
+        }
+        let settled = places(&shelf);
+        for i in [30, 31] {
+            let half = shelf.real_wide(i) / 2.0;
+            assert!(shelf
+                .slots
+                .get_mut(&i)
+                .map(|s| s.wide = Some(half))
+                .is_some());
+        }
+        let landing = places(&shelf);
+        let (Some((mid, next)), Some((mid0, next0))) = (settled, landing) else {
+            unreachable!("both covers are on screen");
+        };
+        assert_eq!((mid0.1, next0.1), (mid.1, next.1), "drawn at full width");
+        assert!(next0.0 < next.0, "its neighbor is still moving over");
     }
 
     #[test]

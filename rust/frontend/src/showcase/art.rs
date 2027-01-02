@@ -44,6 +44,13 @@ impl Picture {
         self.w == 0 || self.h == 0
     }
 
+    /// Whether enough of it is see-through to be a shape of its own, and
+    /// not a cover with a soft or rounded edge.
+    pub fn is_cut_out(&self) -> bool {
+        let clear = self.px.iter().filter(|p| **p >> 24 < 128).count();
+        clear * 50 > self.px.len()
+    }
+
     /// A plain card with an edge, for art that is not there.
     pub fn card(w: usize, h: usize, fill: [u8; 3], edge: [u8; 3]) -> Self {
         let (w, h) = (w.max(2), h.max(2));
@@ -475,6 +482,21 @@ mod tests {
             let (mean, most) = compare(&ours, theirs.as_raw());
             assert!(mean < 1.0 && most <= 4, "{w}x{h}: mean {mean}, most {most}");
         }
+    }
+
+    #[test]
+    fn only_art_with_a_shape_of_its_own_is_cut_out() {
+        let of = |clear: fn(usize, usize) -> bool| {
+            let px = (0..100 * 100)
+                .flat_map(|i| [200, 200, 200, if clear(i % 100, i / 100) { 0 } else { 255 }])
+                .collect::<Vec<u8>>();
+            Picture::from_rgba(&px, 100, 100).is_cut_out()
+        };
+        let round = |x: usize, y: usize| x.abs_diff(50).pow(2) + y.abs_diff(50).pow(2) > 2500;
+        assert!(of(round), "a round icon");
+        assert!(!of(|_, _| false), "a cover");
+        let notch = |x: usize, y: usize| x.min(99 - x) + y.min(99 - y) < 4;
+        assert!(!of(notch), "a cover with soft corners");
     }
 
     #[test]
