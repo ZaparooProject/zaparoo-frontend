@@ -80,7 +80,7 @@ pub(crate) fn row_places(
     let far = l.reach().max(3.0) * 1.6;
     near(pos, far, total)
         .into_iter()
-        .map(|(i, _)| (i, l.center() + mid(i) - m, shelf.wide(i)))
+        .map(|(i, _)| (i, l.center() + mid(i) - m, shelf.real_wide(i)))
         .filter(|(_, x, w)| x + w >= 0.0 && x - w <= sw)
         .collect()
 }
@@ -104,7 +104,6 @@ fn row<'a>(
         };
         let f = (1.0 - (i as f64 - pos).abs() as f32).max(0.0);
         let k = zoom(i, pos);
-        let easing = (wide - rest.w as f32).abs() > 0.4;
         let (w, h) = (
             (wide * k).round() as i32,
             (rest.h as f32 * k).round() as i32,
@@ -113,9 +112,9 @@ fn row<'a>(
         let y = (l.middle - h as f32 / 2.0).round() as i32;
         let up = shelf.rise(i, Part::Cover);
         v.push(Item::shade(x + l.ring + 1, y + l.ring + 3, w, h, 14));
-        v.push(if f <= 0.0 && !easing {
+        v.push(if f <= 0.0 {
             Item::copy(rest, x, y, up)
-        } else if f >= 1.0 && !easing {
+        } else if f >= 1.0 {
             Item::copy(focus, x, y, up)
         } else {
             Item::scaled(focus, x, y, w, h, (23 + (9.0 * f) as u32) * up / 32)

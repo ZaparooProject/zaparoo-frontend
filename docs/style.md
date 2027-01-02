@@ -2305,7 +2305,7 @@ dimension:
 | Wide, 540p and up | 11×4 | 8×3 | 5×2 |
 | Medium, 540p and up | 10×4 | 7×3 | 5×2 |
 | Narrow, 540p and up | 9×4 | 7×3 | 5×2 |
-| 1280×960 | 6×4 | 5×3 | 4×2 |
+| 1280×960 | 6×4 | 6×3 | 4×2 |
 | 480p | 6×4 | 5×3 | 4×2 |
 | 240p | 6×4 | 5×3 | 4×2 |
 | Wide, rotated | 6×9 | 4×6 | 3×4 |
@@ -2792,6 +2792,16 @@ A game without a cover gets a plain card with its name, and a folder or deck
 its icon above the name. On the wheel, a name stands in for a missing logo
 (upright under the bitmap face, which cannot be turned), and the box art,
 large over a dark blur of itself, for a missing screenshot.
+
+Art with a shape of its own, an app's icon above all, is trimmed and set into
+the middle of that same card with a margin round it, so it reads as one of the
+covers. The card is made once, with the art, off the drawing thread
+(`showcase/shelf.rs`): what is drawn is always an opaque picture, so see-through
+art costs no frame anything.
+
+In the row a cover appears at once in its own shape, coming up from dark, and
+only the room around it eases to its width as its neighbors move over. Easing
+the cover's own width instead squeezes the art, which reads as a card turning.
 
 ### Focus zoom on tiles
 

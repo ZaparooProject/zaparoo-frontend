@@ -337,6 +337,9 @@ crate still owns all UI, navigation and input semantics.
   It sets the help bar's glyphs and returns the actions for the pad's
   labelled A, B, X and Y buttons, so a host that reads buttons by label
   binds options and view to the faces the bar draws.
+- `Input::deactivated` is the host hiding its window. The saver goes then, not
+  on `Input::activated`: the last frame drawn is the first one shown when the
+  window comes back.
 - `host::trim_memory` drops every decoded cover when the system asks the
   app to use less memory. Tiles on screen keep their copy; anything else is
   fetched again when next shown, and screens re-resolve their art on the
