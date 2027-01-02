@@ -626,7 +626,8 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
   file browser, Update, the RetroAchievements login and the Game picker; Quit,
   the device's power (Restart, Shut down, Sleep), Hub layout edits (Add item,
   Move, Remove, Change icon, Add to Hub), deck
-  edits, card writing, the collection flags and the music settings rows.
+  edits, changes to saved tags, card writing, the collection flags and the
+  music settings rows.
   Every list a menu shows goes through `kiosk::retain`, and every entry
   point checks the lock as well, so a stale binding or hotkey cannot reach
   one. Switch profile opens the profile picker in place of Settings, and

@@ -119,7 +119,8 @@ fn drop_system(list: &mut Vec<SavedTags>, index: usize, system: &str) {
 }
 
 /// Write `system`'s set `name` holding `tags`, in the place of the one
-/// called `old` when there is one. Any other set of that name makes way.
+/// called `old` when there is one. Any other set of that name makes way. A
+/// set that is already so stays as it is, shared with other systems or not.
 fn write(
     list: &[SavedTags],
     system: &str,
@@ -136,19 +137,32 @@ fn write(
     let at = next
         .iter()
         .position(|e| e.covers(system) && e.is_named(old));
-    match at {
-        Some(index) if next[index].systems.len() == 1 => next[index] = entry.clone(),
-        Some(index) => {
-            drop_system(&mut next, index, system);
-            next.insert(index + 1, entry.clone());
+    let place = match at {
+        Some(index) if next[index].name == entry.name && same_tags(&next[index].tags, tags) => {
+            index
         }
-        None => next.push(entry.clone()),
-    }
-    while let Some(index) = next
-        .iter()
-        .position(|e| *e != entry && e.covers(system) && e.is_named(name))
-    {
-        drop_system(&mut next, index, system);
+        Some(index) => {
+            let count = next.len();
+            drop_system(&mut next, index, system);
+            // After what the other systems keep, or where the set was.
+            let place = if next.len() == count {
+                index + 1
+            } else {
+                index
+            };
+            next.insert(place, entry);
+            place
+        }
+        None => {
+            next.push(entry);
+            next.len() - 1
+        }
+    };
+    // From the end, so that dropping one leaves the places still to come.
+    for index in (0..next.len()).rev() {
+        if index != place && next[index].covers(system) && next[index].is_named(name) {
+            drop_system(&mut next, index, system);
+        }
     }
     next
 }
@@ -320,6 +334,54 @@ mod tests {
         assert_eq!(
             delete(&list, "SNES", "rpgs").unwrap_or_default(),
             [set("RPGs", &["Genesis"], &["genre:rpg"])]
+        );
+    }
+
+    #[test]
+    fn a_system_listed_twice_counts_once() {
+        let list = [set("RPGs", &["Arcade", "arcade"], &["genre:rpg"])];
+        assert_eq!(
+            rename(&list, "Arcade", "RPGs", "Long ones").unwrap_or_default(),
+            [set("Long ones", &["Arcade"], &["genre:rpg"])]
+        );
+        let list = [set("RPGs", &["Arcade", "SNES", "arcade"], &["genre:rpg"])];
+        assert_eq!(
+            rename(&list, "Arcade", "RPGs", "Long ones").unwrap_or_default(),
+            [
+                set("RPGs", &["SNES"], &["genre:rpg"]),
+                set("Long ones", &["Arcade"], &["genre:rpg"]),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_name_taken_from_a_set_with_the_same_tags_is_used_once() {
+        let list = [
+            set("A", &["Arcade"], &["genre:rpg"]),
+            set("B", &["Arcade"], &["genre:rpg"]),
+        ];
+        for (old, name) in [("B", "A"), ("A", "B")] {
+            assert_eq!(
+                rename(&list, "Arcade", old, name).unwrap_or_default(),
+                [set(name, &["Arcade"], &["genre:rpg"])]
+            );
+        }
+    }
+
+    #[test]
+    fn saving_what_is_already_there_changes_nothing() {
+        let list = [set(
+            "RPGs",
+            &["SNES", "Genesis"],
+            &["genre:rpg", "players:1"],
+        )];
+        assert_eq!(
+            rename(&list, "SNES", "RPGs", " RPGs ").unwrap_or_default(),
+            list
+        );
+        assert_eq!(
+            save(&list, "SNES", "RPGs", &strings(&["players:1", "genre:rpg"])).unwrap_or_default(),
+            list
         );
     }
 

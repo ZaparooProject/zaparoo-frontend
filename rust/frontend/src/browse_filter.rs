@@ -931,12 +931,16 @@ pub(crate) fn can_name(shared: &Shared, system: &str, what: &crate::rename::Tags
 }
 
 /// Write the saved tags to `frontend.toml`, and use them once they are
-/// there. None changes nothing. False when they could not be written.
+/// there. None, or the list as it is, changes nothing. False when they could
+/// not be written.
 fn store_saved(ctx: &Ctx, app: &App, next: Option<Vec<SavedTags>>) -> bool {
     let Some(next) = next else {
         return true;
     };
     let before = lock(&ctx.shared).saved_tags.clone();
+    if next == before {
+        return true;
+    }
     let saved = if crate::router::config_writable(ctx) {
         zaparoo_core::config::save_saved_tags(
             &ctx.config_path,

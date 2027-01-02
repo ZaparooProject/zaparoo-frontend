@@ -508,11 +508,16 @@ tags = ["~genre:sports", "~genre:racing"]
 - `systems`: the ids of the systems that list it. A change made from one of
   several systems is that system's alone; the others keep the tags as they
   were.
-- `tags`: tags the Tags page offers, as `type:value`. Two or more of one type
-  each start with `~` and match any of them; different types must all match.
+- `tags`: tags of the kinds the Tags page lists, as `type:value`. Two or more
+  of one type each start with `~` and match any of them; different types must
+  all match.
 
-An entry with a missing key, a repeated name, or tags the Tags page does not
-offer is skipped and noted in the log. It stays in the file.
+An entry is skipped and noted in the log when a key is missing, empty or of
+the wrong type, when an earlier entry for one of its systems has its name, or
+when it holds a tag of a kind the Tags page does not list. It stays in the
+file.
+
+In kiosk mode saved tags can be used but not changed.
 
 ## Menu sounds
 
@@ -594,7 +599,8 @@ character that is not valid UTF-8 replaced by `�`; the next time the frontend
 saves a setting it rewrites the file as UTF-8 and keeps the original beside it
 as `frontend.toml.bak`.
 
-A file that is not valid TOML, or that gives a key the wrong type of value, is
-not loaded at all. The frontend starts on its defaults, shows an alert naming
+A file that is not valid TOML, or that gives a key the wrong type of value
+(except inside a `[[saved_tags]]` entry, which is skipped on its own), is not
+loaded at all. The frontend starts on its defaults, shows an alert naming
 the file, and writes nothing to it until it is fixed or removed and the
 frontend is restarted. The log names the line.
