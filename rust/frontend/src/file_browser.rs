@@ -19,6 +19,7 @@
 
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use zaparoo_app::file_browser::{self as rules, EntryKind, Mode, Place, PlaceKind, Platform, Up};
+use zaparoo_app::game_edit::{Field, ImageKind};
 use zaparoo_app::icon_library;
 use zaparoo_app::media_list::{self as list_rules, SelectionPersist, StandIn};
 use zaparoo_app::paged_grid::Grid;
@@ -54,9 +55,18 @@ pub enum Purpose {
     Background,
     /// Settings > Appearance > Logo image: one image.
     HeaderLogo,
+    /// An image of the game Game Info shows, from its Edit page, where the
+    /// browser returns. Nothing of it is saved: the saved screen stays the
+    /// one behind Game Info.
+    GameImage(ImageKind),
 }
 
 impl Purpose {
+    /// Whether a relaunch comes back to a browser opened for this.
+    fn restored(&self) -> bool {
+        !matches!(self, Self::GameImage(_))
+    }
+
     /// The purpose a browser in `mode` was opened for: the mode is what
     /// the persisted state records.
     fn for_mode(mode: Mode, target: HubTarget) -> Self {
@@ -912,7 +922,8 @@ fn land(ctx: &Ctx, app: &App, ticket: u64, landing: Landing, seat: &Seat) {
         // Cancelled, or another route has the screen.
         return;
     }
-    {
+    let opening = shell.get_active_screen() != crate::Screen::FileBrowser;
+    let game_image = {
         let mut shared = lock(&ctx.shared);
         let model = &mut shared.file_browser;
         if model.ticket != ticket {
@@ -937,7 +948,16 @@ fn land(ctx: &Ctx, app: &App, ticket: u64, landing: Landing, seat: &Seat) {
                 .unwrap_or(0),
         };
         model.grid.set_current_index_immediate(index);
-        shared.persist.active_screen = crate::Screen::FileBrowser.token().to_string();
+        let restored = model.purpose.as_ref().is_none_or(Purpose::restored);
+        if restored {
+            shared.persist.active_screen = crate::Screen::FileBrowser.token().to_string();
+        }
+        !restored
+    };
+    if opening && game_image {
+        // Game Info stayed up until there was something to show in its
+        // place.
+        crate::game_info::go_away(ctx, app);
     }
     write_selection(&mut lock(&ctx.shared));
     crate::router::save_persist(&ctx.shared);
@@ -1074,6 +1094,30 @@ pub(crate) fn open_deck_cover(ctx: &Ctx, app: &App, deck_id: &str, source: crate
     start_core(ctx, app, CoreDir::Places, Seat::First);
 }
 
+/// An image for the game Game Info shows: Core's image files, as for a
+/// deck's cover. Game Info stays up until they are listed.
+pub(crate) fn open_game_image(ctx: &Ctx, app: &App, kind: ImageKind) {
+    {
+        let mut shared = lock(&ctx.shared);
+        shared.file_browser = Model {
+            purpose: Some(Purpose::GameImage(kind)),
+            mode: Mode::CoreImages,
+            ticket: shared.file_browser.ticket,
+            ..Model::default()
+        };
+    }
+    start_core(ctx, app, CoreDir::Places, Seat::First);
+}
+
+/// Back before the browser opened: what it was reading is not wanted.
+pub(crate) fn call_off(ctx: &Ctx) {
+    let mut shared = lock(&ctx.shared);
+    let model = &mut shared.file_browser;
+    model.task.cancel();
+    model.ticket = model.ticket.wrapping_add(1);
+    model.purpose = None;
+}
+
 /// Cold start on the browser: the same tile or deck, folder and entry. A
 /// tile that moved restores the Hub; a folder that is gone restores Places.
 /// A deck's cover returns to the Hub after, as the screen it was opened
@@ -1153,6 +1197,9 @@ fn selection_key(model: &Model) -> String {
 
 fn write_selection(shared: &mut Shared) {
     let model = &shared.file_browser;
+    if !model.purpose.as_ref().is_none_or(Purpose::restored) {
+        return;
+    }
     let selected = selection_key(model);
     let dir = model.dir.clone().unwrap_or_default();
     let mode = model.mode.as_str().to_string();
@@ -1902,8 +1949,15 @@ fn close(ctx: &Ctx) -> Option<Purpose> {
         let mut shared = lock(&ctx.shared);
         shared.file_browser.task.cancel();
         shared.file_browser.page.expire();
-        shared.persist.active_screen = crate::Screen::Hub.token().to_string();
-        shared.persist.file_browser = FileBrowserState::default();
+        let restored = shared
+            .file_browser
+            .purpose
+            .as_ref()
+            .is_none_or(Purpose::restored);
+        if restored {
+            shared.persist.active_screen = crate::Screen::Hub.token().to_string();
+            shared.persist.file_browser = FileBrowserState::default();
+        }
         shared.file_browser.rows.clear();
         shared.file_browser.purpose.take()
     };
@@ -1935,6 +1989,9 @@ fn show_opener(ctx: &Ctx, app: &App, purpose: Option<Purpose>) {
             };
             crate::router::save_persist(&ctx.shared);
             crate::settings::show_return(ctx, app, crate::SettingsPage::Appearance, row);
+        }
+        Some(Purpose::GameImage(kind)) => {
+            crate::game_edit::come_back(ctx, app, Field::Image(kind), None);
         }
         Some(Purpose::HubFolder(_) | Purpose::DeckCover(..)) | None => {
             crate::router::return_to_hub(ctx, app);
@@ -2014,6 +2071,19 @@ fn pick(ctx: &Ctx, app: &App, row: &Row) {
                     "file browser: the image is under none of Core's roots"
                 );
             }
+        }
+        Some(Purpose::GameImage(kind)) => {
+            let image = {
+                let shared = lock(&ctx.shared);
+                rules::split_root(&shared.file_browser.core_roots, path)
+                    .map(|(root, under)| (root.to_string(), under))
+            };
+            leave(ctx, app);
+            if let Some((root, under)) = image {
+                let change = crate::game_edit::Change::Image(kind, root, under);
+                crate::game_edit::commit(ctx, app, change);
+            }
+            return;
         }
         None => {}
     }
@@ -2124,7 +2194,13 @@ fn open_menu(ctx: &Ctx, app: &App) {
     let entries = match purpose {
         Some(Purpose::HubIcon(_)) => vec![crate::router::menu_row("file_default_icon")],
         Some(Purpose::Background) => vec![crate::router::menu_row("file_no_background")],
-        Some(Purpose::HubFolder(_) | Purpose::DeckCover(..) | Purpose::HeaderLogo) | None => return,
+        Some(
+            Purpose::HubFolder(_)
+            | Purpose::DeckCover(..)
+            | Purpose::HeaderLogo
+            | Purpose::GameImage(_),
+        )
+        | None => return,
     };
     crate::router::present_file_browser_menu(ctx, app, entries);
 }

@@ -185,15 +185,28 @@ pub fn catalog_systems(systems: &[SystemInfo]) -> Vec<CatalogSystem> {
 }
 
 /// The rows a category shows right now. An arcade system counts its
-/// vertical games while the TATE filter is on.
+/// vertical games while the TATE filter is on, and every system only the
+/// chosen deck's while the Hub is filtered by one.
 pub fn project(shared: &Shared, category: &str) -> Vec<SystemRow> {
     let mut systems = catalog_systems(&shared.systems);
+    if let Some(deck) = crate::deck_filter::scope(shared) {
+        // The deck's counts are already narrowed to vertical games.
+        systems.retain(|system| deck.has_system(&system.id));
+        for system in &mut systems {
+            system.media_count = Some(deck.count(&system.id));
+        }
+        return rows_of(shared, &systems, category);
+    }
     for system in &mut systems {
         system.media_count =
             crate::tate::count(shared, &system.id, &system.category, system.media_count);
     }
+    rows_of(shared, &systems, category)
+}
+
+fn rows_of(shared: &Shared, systems: &[CatalogSystem], category: &str) -> Vec<SystemRow> {
     let mut rows = rules::rows_for_category(
-        &systems,
+        systems,
         category,
         &shared.hidden_system_ids,
         shared.show_hidden,
@@ -1834,7 +1847,10 @@ pub(crate) fn system_action(ctx: &Ctx, app: &App, id: &str, row: &SystemRow) {
         }
         "launch_system" => crate::router::launch(ctx, app, row.launch_text(), &row.name),
         "launch_random_system" => {
-            if let Some(text) = rules::random_launch_text(std::slice::from_ref(&row.id)) {
+            if let Some(mut text) = rules::random_launch_text(std::slice::from_ref(&row.id)) {
+                if let Some(deck_id) = crate::deck_filter::active(&lock(&ctx.shared)) {
+                    text = zaparoo_app::deck_filter::random_launch_text(&text, deck_id);
+                }
                 crate::router::launch(ctx, app, text, &row.name);
             }
         }

@@ -28,6 +28,25 @@ pub fn write_url(zapscript: &str) -> String {
     format!("https://zaparoo.app/write?v={}", percent_encode(zapscript))
 }
 
+/// The zaparoo.app deep-link that opens the App's own editor on a game.
+/// Everything is behind the `#`, which a device without the App never sends
+/// to the website. `device` is Core's device ID, empty when Core would not
+/// say; the game is its media ID, or its system and path without one.
+pub fn edit_url(device: &str, media_id: Option<i64>, system: &str, path: &str) -> String {
+    let game = media_id.map_or_else(
+        || format!("s={}&p={}", percent_encode(system), percent_encode(path)),
+        |id| format!("m={id}"),
+    );
+    if device.is_empty() {
+        format!("https://zaparoo.app/edit#{game}")
+    } else {
+        format!(
+            "https://zaparoo.app/edit#d={}&{game}",
+            percent_encode(device)
+        )
+    }
+}
+
 /// The two code colors, as `Theme` currently holds them.
 pub type CodeColors = (slint::Color, slint::Color);
 
@@ -124,6 +143,18 @@ mod tests {
         assert_eq!(
             write_url("**launch.system:snes"),
             "https://zaparoo.app/write?v=**launch.system%3Asnes"
+        );
+    }
+
+    #[test]
+    fn edit_url_keeps_the_game_behind_the_fragment() {
+        assert_eq!(
+            edit_url("ab-12", Some(42), "SNES", "/roms/x.sfc"),
+            "https://zaparoo.app/edit#d=ab-12&m=42"
+        );
+        assert_eq!(
+            edit_url("", None, "SNES", "/roms/Q&A #1.sfc"),
+            "https://zaparoo.app/edit#s=SNES&p=%2Froms%2FQ%26A%20%231.sfc"
         );
     }
 

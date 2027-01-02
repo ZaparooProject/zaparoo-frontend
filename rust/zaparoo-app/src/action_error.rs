@@ -12,7 +12,7 @@ use std::collections::VecDeque;
 
 /// Every kind the alert vocabulary knows. An unknown kind still shows,
 /// with the generic copy.
-pub const KINDS: [&str; 34] = [
+pub const KINDS: [&str; 35] = [
     "launch",
     "launch_repair",
     "favorite",
@@ -21,6 +21,7 @@ pub const KINDS: [&str; 34] = [
     "deck_update",
     "deck_create",
     "media_busy",
+    "game_edit",
     "add_to_hub",
     "save_to_hub",
     "media_index",

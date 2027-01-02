@@ -66,8 +66,14 @@ rust/frontend/  [frontend library and binary; Slint UI]
   ├── src/manual.rs      : a game's manual as a page of Game Info: fetched
   │                        through `media.asset`, rendered a page at a time
   │                        by hayro on a worker thread, memory only
+  ├── src/game_edit.rs   : Edit in Game Info: the game's fields, a checklist
+  │                        and the code for the App, in the panel's place.
+  │                        Saved through `media.meta.update`; text is typed
+  │                        on the Rename screen and an image picked in the
+  │                        file browser, which both come back to it
   ├── src/tag_utils.rs   : compact tag tokens for inline metadata
-  ├── src/qr.rs          : QR matrix for the write deep-link and doc links
+  ├── src/qr.rs          : QR matrix for the write and edit deep-links and
+  │                        doc links
   ├── src/{input,actions,gamepad}.rs
   │                        key path, keyboard bindings, desktop gamepads
   ├── src/status.rs      : header status-line driver over the ladder
@@ -445,7 +451,7 @@ Two files, chosen by what the value is, not by which screen owns it:
 
 | | `state.toml` (`zaparoo_core::persist`) | `frontend.toml` (`zaparoo_core::config`) |
 |---|---|---|
-| Holds | Where the user is: active screen, selection, scroll, focus, drafts, recent searches, a browse filter, the image type the detailed list was stepped to | What the user chose: settings, a list's sort and grouping, layouts, anything picked from a menu to keep |
+| Holds | Where the user is: active screen, selection, scroll, focus, drafts, recent searches, a browse filter, the image type the detailed list was stepped to | What the user chose: settings, a list's sort and grouping, layouts, the Hub's deck filter, anything picked from a menu to keep |
 | On MiSTer | `/tmp/zaparoo/state.toml`: survives a kill and relaunch, wiped by a power cycle | `/media/fat/zaparoo/frontend.toml` on the SD card |
 | Read | Before the first frame | At startup by `merge_config_settings`, which overrides the state snapshot |
 | Written | By the drivers, debounced | When the choice changes, through a format-preserving edit |
@@ -543,11 +549,30 @@ half-filled list.
 - Some places are never restored as they were. The RetroAchievements login
   screen comes back as Settings. The Game picker ("Choose a game") never writes
   itself as the saved screen, so a kill while it is open comes back to the
-  screen that opened it. The profile picker is never the saved screen either. Settings keeps only the Readers, Profiles and System
+  screen that opened it. The keyboard and the file browser don't either while
+  they type or pick one of a game's details for Game Info, so a kill there
+  comes back to the screen behind Game Info, without the draft. The profile
+  picker is never the saved screen either. Settings keeps only the Readers, Profiles and System
   pages' row (`persist.settings_page`); a page under one of them, gated ones
   included (Mappings, a reader, a profile's edit page), is kept as the row on
   that page that opens it, so an admin unlock, which lives in memory only, is
   never restored. Any other Settings page comes back at the Settings root.
+
+### Editing a game's details
+
+Core keeps what the user sets by hand and sends no notification for it, so
+the frontend refreshes itself after its own edit (`game_edit::changed`): the
+stored lists, the detail pane, the covers when an image changed, and the open
+panel, from the answer to `media.meta.update`. An edit made in the App while
+its code is on screen is found by reading `media.meta` again when the code
+closes. So are the values Core imports again after a reset, when that import
+ends: until then a reset field can be empty.
+
+The code opens `https://zaparoo.app/edit#d=<device>&m=<media id>`. A game
+without a media ID, such as a Hub tile's, is `s=<system>&p=<path>` instead.
+Everything is behind the `#`, so a device without the App never sends it to
+the website. `d` is Core's device ID (`device.endpoints`), left out when Core
+does not give it, and the App then uses the device it is on.
 
 ### Core UI events
 
@@ -702,7 +727,9 @@ matching games from that folder down, one row a game
 (`media.browse` and `media.browse.index` with `recursive`).
 `games::browse_filter` decides it once for the first page, the restore by
 path, every later page and the letters, and it is part of the browse cache
-key. The vertical filter on its own keeps the folders, and a live folder is
+key. The deck the Hub is filtered by adds its `user:deck:` tag to the same
+request, with or without a tag filter, and a list asked for before the deck
+changed is asked for again. The vertical filter on its own keeps the folders, and a live folder is
 never filtered. A Core too old to know the option ignores it and answers with
 folders and the folder's own matches, which the list shows as they come.
 

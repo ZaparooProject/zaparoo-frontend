@@ -10,6 +10,7 @@
 import { Theme, Sizing, Layout } from "theme.slint";
 import { TopStatusStrip } from "chrome.slint";
 import { KeyKind, RenamePurpose } from "state_types.slint";
+import { TagNames } from "tag_names.slint";
 import { KeyCell, OnScreenKeyboard, TextField } from "keyboard.slint";
 
 export global RenameView {
@@ -29,6 +30,9 @@ export global RenameView {
     // The kind of key under the focus, for the help bar.
     in-out property <KeyKind> key-kind: KeyKind.char;
     in-out property <RenamePurpose> purpose: RenamePurpose.tile;
+    // One of a game's details is being typed, from Edit in Game Info.
+    out property <bool> game: root.purpose == RenamePurpose.game-name || root.purpose == RenamePurpose.game-year
+        || root.purpose == RenamePurpose.game-developer || root.purpose == RenamePurpose.game-publisher;
 }
 
 export global RenameInput {
@@ -66,6 +70,7 @@ export component RenameScreen inherits Rectangle {
             : RenameView.purpose == RenamePurpose.new-profile ? @tr("New profile")
             : RenameView.purpose == RenamePurpose.reader-address ? @tr("MQTT reader")
             : RenameView.purpose == RenamePurpose.reader-path ? @tr("File reader")
+            : RenameView.game ? @tr("Edit details")
             : @tr("Rename tile");
         show-page-counter: false;
         visible: Layout.top-strip-visible;
@@ -78,6 +83,9 @@ export component RenameScreen inherits Rectangle {
         height: root.field-h;
         label: RenameView.purpose == RenamePurpose.reader-address ? @tr("Broker and topic")
             : RenameView.purpose == RenamePurpose.reader-path ? @tr("Path")
+            : RenameView.purpose == RenamePurpose.game-year ? TagNames.label("year")
+            : RenameView.purpose == RenamePurpose.game-developer ? TagNames.label("developer")
+            : RenameView.purpose == RenamePurpose.game-publisher ? TagNames.label("publisher")
             : @tr("Name");
         before: RenameView.before;
         at: RenameView.at;

@@ -148,6 +148,7 @@ pub fn sync(ctx: &Ctx, app: &App) {
 /// counts follow, and a list behind the change reloads under the new rule.
 pub fn changed(ctx: &Ctx, app: &App) {
     sync(ctx, app);
+    crate::deck_filter::sync(ctx, app);
     crate::systems::reproject(ctx, app);
     crate::games::refresh_visibility(ctx, app);
 }

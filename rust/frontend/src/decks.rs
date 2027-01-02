@@ -65,7 +65,7 @@ fn pick_deck<'a>(
 }
 
 /// The deck's name, for menus and errors.
-fn name_of(shared: &Shared, deck_id: &str) -> String {
+pub(crate) fn name_of(shared: &Shared, deck_id: &str) -> String {
     find(shared, deck_id)
         .map(|deck| deck.name.clone())
         .unwrap_or_default()
@@ -106,6 +106,7 @@ fn list_landed(ctx: &Ctx, app: &App, listed: Vec<Deck>) {
         }
         shared.decks.list = Some(listed);
     }
+    crate::deck_filter::decks_listed(ctx, app);
     crate::hub::rebuild(ctx, app);
     // The Decks screen on show refills from the new list in place.
     let shell = app.global::<crate::Shell>();
@@ -131,6 +132,7 @@ pub(crate) fn changed(ctx: &Ctx, app: &App, changed: &DecksChanged) {
     for tag in deck_tags(id) {
         ctx.store.invalidate(&tag);
     }
+    crate::deck_filter::deck_changed(ctx, app, &changed.deck_id);
     let open = {
         let shared = lock(&ctx.shared);
         shared.games.mode == crate::GamesMode::Deck
@@ -320,6 +322,9 @@ fn page_rows(shared: &Shared, deck_id: &str, with_play: bool) -> Vec<crate::Menu
     if with_play && input.has_items {
         rows.push(menu_row("play_deck"));
     }
+    if let Some(key) = menu::deck_filter_key(&input) {
+        rows.push(crate::router::menu_row_keyed("deck_filter", key, ""));
+    }
     rows.push(crate::router::menu_row_keyed(
         "deck_hub",
         if input.on_hub {
@@ -381,10 +386,12 @@ fn input(shared: &Shared, deck_id: &str, tile: bool) -> menu::DeckInput {
         .layout
         .target_position("collection", deck_id, "", "", "", "")
         .is_some();
+    let filtering = crate::deck_filter::is_active(shared, deck_id);
     find(shared, deck_id).map_or(
         menu::DeckInput {
             on_hub,
             tile,
+            filtering,
             ..menu::DeckInput::default()
         },
         |deck| menu::DeckInput {
@@ -394,6 +401,7 @@ fn input(shared: &Shared, deck_id: &str, tile: bool) -> menu::DeckInput {
             on_hub,
             tile,
             has_nfc: shared.has_nfc,
+            filtering,
         },
     )
 }
@@ -423,6 +431,7 @@ fn deck_action(ctx: &Ctx, app: &App, id: &str, deck_id: &str, source: crate::Scr
                 crate::games::render(ctx, app);
             }
         }
+        "deck_filter" => crate::deck_filter::toggle(ctx, app, deck_id),
         "deck_rename" => crate::rename::open_deck_rename(ctx, app, deck_id, &name, source),
         "deck_cover_choose" => crate::file_browser::open_deck_cover(ctx, app, deck_id, source),
         "deck_cover_remove" => set_cover(ctx, app, deck_id, DeckCover::None),
