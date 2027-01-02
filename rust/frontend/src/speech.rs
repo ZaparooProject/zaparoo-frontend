@@ -633,10 +633,45 @@ fn compose(ctx: &Ctx, app: &App, spoken: &SpokenLine) -> (rules::Line, (i32, i32
             line.value = row.value.to_string();
         }
     }
+    if line.surface.starts_with("info:") && info.get_focus() == 0 {
+        line.description = [line.description, details(app)]
+            .into_iter()
+            .filter(|text| !text.is_empty())
+            .collect::<Vec<_>>()
+            .join(". ");
+    }
+    let update = app.global::<crate::UpdateView>();
+    if line.surface.starts_with("Update:") && update.get_info_open() {
+        line.body = update
+            .get_info_databases()
+            .iter()
+            .map(|name| name.to_string())
+            .collect::<Vec<_>>()
+            .join(", ");
+    }
     if line.surface == "Credits:Reading" {
         line.body = reading(app);
     }
     (line, place)
+}
+
+/// The rows of Game Info that never take the focus, said as it opens: the
+/// others are said when the focus comes to them.
+fn details(app: &App) -> String {
+    let info = app.global::<crate::GameInfoView>();
+    if info.get_manual_state() != crate::ManualState::Closed
+        || info.get_viewer_open()
+        || info.get_values_open()
+    {
+        return String::new();
+    }
+    let names = app.global::<crate::TagNames>();
+    info.get_info_rows()
+        .iter()
+        .filter(|row| row.kind != crate::RowKind::Header && row.stop < 0 && !row.value.is_empty())
+        .map(|row| format!("{}, {}", names.invoke_label(row.key), row.value))
+        .collect::<Vec<_>>()
+        .join(". ")
 }
 
 /// The start of the license on the reading page. The whole of one can take

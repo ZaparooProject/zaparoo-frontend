@@ -65,6 +65,20 @@ export global SpeechLabels {
     public pure function favorite() -> string { return @tr("favorite"); }
     public pure function folder() -> string { return @tr("folder"); }
     public pure function hidden() -> string { return @tr("hidden"); }
+    public pure function locked() -> string { return @tr("locked"); }
+    public pure function low-battery() -> string { return @tr("low battery"); }
+    public pure function collapsed() -> string { return @tr("collapsed"); }
+    public pure function expanded() -> string { return @tr("expanded"); }
+    public pure function versions(count: int) -> string {
+        return @tr("{n} other version" | "{n} other versions" % count);
+    }
+    // `time` is a length of time, such as "3h 5m".
+    public pure function played(time: string) -> string { return @tr("Played for {}", time); }
+    public pure function filter(text: string) -> string { return @tr("Filter: {}", text); }
+    // Two things to say of one item; either can be missing.
+    public pure function also(first: string, second: string) -> string {
+        return first == "" ? second : (second == "" ? first : @tr("{}, {}", first, second));
+    }
     public pure function playing() -> string { return @tr("playing"); }
     public pure function held() -> string { return @tr("moving"); }
     public pure function to-top() -> string { return @tr("Back to top"); }

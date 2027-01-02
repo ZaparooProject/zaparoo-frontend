@@ -115,6 +115,8 @@ export global SettingsLabels {
     }
     // What a controller card says beside its battery bar. A pad that
     // reports only a level says it with the bar alone.
+    // The badge on a row that needs Zaparoo Pro.
+    public pure function premium() -> string { return @tr("Pro"); }
     public pure function card-reading(value: DeviceValue, percent: int) -> string {
         if (value == DeviceValue.wired) { return @tr("Wired"); }
         if (value == DeviceValue.percent || value == DeviceValue.charging-percent) { return @tr("{}%", percent); }
@@ -1552,7 +1554,7 @@ export component SettingsRowView inherits Rectangle {
         badge-text := Text {
             x: Sizing.snap((parent.width - self.width) / 2);
             y: Sizing.snap((parent.height - self.height) / 2);
-            text: @tr("Pro");
+            text: SettingsLabels.premium();
             color: root.focused ? root.fill-color : Theme.on-accent;
             font-size: Sizing.font-caption;
             font-weight: FontWeight.medium;

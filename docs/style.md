@@ -727,7 +727,11 @@ Where this applies today:
 | Cloud backup snapshot | made by a newer Zaparoo | the row's detail column |
 
 A launcher picker row that is not ready is not disabled: it stays
-pickable on purpose and only folds its reason into its label.
+pickable on purpose and shows its reason in the detail column. The rows are
+the names Core gives the launchers, with the core or emulator each one runs
+in that column; Default shows the launcher it means now. A core's filename
+only adds to the name, so a row too narrow for both drops it
+(`ListRow.value-yields`) instead of shortening the name.
 
 The same honesty goes for a request Core refuses: name the cause when
 Core's answer gives one, and fall back to the network wording only for
@@ -1234,7 +1238,7 @@ is anchored to it. Menu (West) acts on the screen. Above the 240p tier a
 screen's page actions are a row of chips on the page, so they can be seen
 before anyone thinks to look for them; Menu puts focus on the row. At 240p
 there is no room for the row, and Menu opens the same actions as the Menu
-list; where there is only one (Systems' Search here), Menu runs it. Rules and their tests: `zaparoo_app::page_bar`.
+list. Rules and their tests: `zaparoo_app::page_bar`.
 
 The row can be turned off: Settings > Appearance > Show Menu row
 (`show_menu_row` in the persisted settings and `[settings]` in
@@ -1247,7 +1251,7 @@ once, through the same relayout a scene change runs.
 |---|---|---|
 | Hub | Search, Add item | Reset layout, Settings, Restart, Shut down, Sleep, Quit (the power rows only where Core offers them) |
 | Games | Go to, Tags [value], Search here | |
-| Systems | Search here | |
+| Systems | Sort [value], Search here | |
 | Favorites | Sort [value], Group by [value], Random game, Search here | Back to Hub |
 | Favorite systems | Group by [value], Search here | |
 | Search results | Edit search, Save to Hub / Remove from Hub | |
@@ -2208,6 +2212,17 @@ Where it shows:
 - **Grids**: the footer under the grid, as one centered run. A line with
   nothing but a name is the plain centered title, so the alignment never
   changes with the content; only the run grows.
+- **Systems**: a category's grid has no icons to show, so its footer says
+  the focused system's maker, release year and game count as dim text
+  (`Nintendo · 1990 · 247 games`, `Labels.system-facts`), after `Hidden`
+  when it is. Facts Core does not have are left out, and so is a count of
+  zero. The maker is never shown at 240p. At every size a fact is shown
+  whole or not at all (`ActiveLabel.whole-tags`): where the line does not
+  fit beside the name, the maker goes first (`short-tags`), then the count
+  (`least-tags`, which keeps only `Hidden` for a hidden system), then the
+  rest. The same facts are rows in the list's detail pane. Favorite systems
+  and Top played show only their own game count under the grid, cut short
+  where it does not fit, and no count in the detail pane.
 - **List with detail pane**: rows show the heart only; the pane adds one
   row each for Collections, Versions, Play time, Owner (with the lock)
   and Hidden, only those that apply.

@@ -4945,6 +4945,12 @@ pub fn render(ctx: &Ctx, app: &App) {
     view.set_activate_pulse(model.activate_pulse);
     view.set_release_pulse(model.release_pulse);
     view.set_info(crate::state_types::info_data(&info_line(model.current())));
+    view.set_label_system(SharedString::from(
+        model
+            .current()
+            .filter(|_| labelled_mode(model.mode))
+            .map_or("", top_label),
+    ));
     view.set_focused_opens(
         model
             .current()

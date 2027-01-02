@@ -135,6 +135,8 @@ mod similar;
 mod sizing;
 mod sounds;
 mod speech;
+#[cfg(test)]
+mod spoken_coverage;
 mod stand_in;
 mod start_screen;
 mod state_types;
@@ -563,6 +565,16 @@ fn merge_screensaver_settings(
     if let Some(v) = &c.screensaver_artwork {
         s.screensaver_artwork.clone_from(v);
     }
+}
+
+/// The order of a category's systems the user chose; A to Z without one.
+fn systems_sort(config: &zaparoo_core::config::Config) -> zaparoo_app::systems::SystemSort {
+    config
+        .settings
+        .systems_sort
+        .as_deref()
+        .and_then(zaparoo_app::systems::SystemSort::from_token)
+        .unwrap_or_default()
 }
 
 /// The other lists' order and grouping, which only the config keeps.
@@ -1196,6 +1208,7 @@ fn run_application(
             config.settings.hidden_categories.clone(),
             config.settings.hidden_system_ids.clone(),
             config.settings.favorites_sort.clone().unwrap_or_default(),
+            systems_sort(&config),
             platform_paths::config_file_path(),
         ))),
     });
@@ -2776,7 +2789,7 @@ fn fetch_settings(ctx: &Arc<Ctx>, app: &App) {
                 core_settings::observe_settings(&mut shared, &result);
                 shared.system_defaults = result.system_defaults;
             }
-            launcher_prefs::observe(&ctx, result.launcher_preference);
+            launcher_prefs::observe(&ctx, result.launcher_preference.as_deref());
             let _ = weak.upgrade_in_event_loop(move |app| settings::refresh(&ctx, &app));
         }
     });

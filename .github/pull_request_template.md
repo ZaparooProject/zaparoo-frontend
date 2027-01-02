@@ -23,4 +23,5 @@
 - [ ] If this touches animation or overlays, I kept the software renderer's dirty region small (see `docs/slint-gotchas.md`)
 - [ ] If this could affect the MiSTer build, I considered ARM32 implications (see `docs/architecture.md`)
 - [ ] If this adds user-visible strings, they are wrapped in `@tr()` and `just tr-extract` was run
+- [ ] If this shows something new on screen, the screen reader says it (see `docs/content-style.md`, "Spoken text")
 - [ ] I have signed the [CLA](../.github/CLA.md) (first-time contributors only)

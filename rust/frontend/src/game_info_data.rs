@@ -110,8 +110,8 @@ pub fn rows(meta: &MediaMeta, path: &str) -> Vec<(String, String)> {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct InfoRow {
     pub header: bool,
-    /// The tag type, or `system`, `tags`, `path`, `launcher`; for a
-    /// heading, `details` or `technical`.
+    /// The tag type, or `system`, `tags`, `path`, `launcher`, `core`,
+    /// `emulator`; for a heading, `details` or `technical`.
     pub kind: String,
     pub values: Vec<zaparoo_app::game_details::Value>,
     pub text: String,
@@ -193,7 +193,11 @@ pub fn info_rows(
     } else {
         meta.path.as_str()
     };
-    let launcher = meta.launcher_override.as_deref().unwrap_or_default();
+    // An older Core names only a launcher the user chose for the game.
+    let (launcher, runs) = match &meta.launcher {
+        Some(launcher) => (launcher.display_name(), launcher.runs.as_ref()),
+        None => (meta.launcher_override.as_deref().unwrap_or_default(), None),
+    };
     if !details.technical.is_empty() || !path.trim().is_empty() || !launcher.trim().is_empty() {
         rows.push(InfoRow::header("technical"));
         rows.extend(
@@ -207,6 +211,13 @@ pub fn info_rows(
         }
         if !launcher.trim().is_empty() {
             rows.push(InfoRow::text("launcher", launcher));
+        }
+        if let Some(runs) = runs {
+            if !runs.file.trim().is_empty() {
+                rows.push(InfoRow::text("core", &runs.file));
+            } else if !runs.name.trim().is_empty() && !runs.name.eq_ignore_ascii_case(launcher) {
+                rows.push(InfoRow::text("emulator", &runs.name));
+            }
         }
     }
     rows
@@ -357,5 +368,60 @@ mod tests {
         meta.properties
             .insert("property:image".into(), property(""));
         assert_eq!(image_types(&meta), ["image", "screenshot"]);
+    }
+
+    #[test]
+    fn the_launcher_row_is_cores_choice_and_names_what_it_runs_once() {
+        use zaparoo_core::media_types::{LauncherRuns, MediaMetaLauncher};
+        let shown = |launcher: Option<MediaMetaLauncher>| {
+            let meta = MediaMeta {
+                launcher_override: Some("Chosen".into()),
+                launcher,
+                ..Default::default()
+            };
+            info_rows(&meta, &details(&meta), "")
+                .into_iter()
+                .filter(|row| !row.header)
+                .map(|row| (row.kind, row.text))
+                .collect::<Vec<_>>()
+        };
+        let runs = |shown_as: &str, name: &str, file: &str| {
+            Some(MediaMetaLauncher {
+                id: "AnyID".into(),
+                name: shown_as.into(),
+                runs: Some(LauncherRuns {
+                    name: name.into(),
+                    file: file.into(),
+                }),
+            })
+        };
+        let row = |kind: &str, text: &str| (kind.to_string(), text.to_string());
+
+        assert_eq!(
+            shown(runs("SNES", "SNES", "SNES_20250605.rbf")),
+            vec![row("launcher", "SNES"), row("core", "SNES_20250605.rbf")]
+        );
+        assert_eq!(
+            shown(runs("EmuDeck", "Dolphin", "")),
+            vec![row("launcher", "EmuDeck"), row("emulator", "Dolphin")]
+        );
+        assert_eq!(
+            shown(runs("PCSX2", "PCSX2", "")),
+            vec![row("launcher", "PCSX2")],
+            "the same name is not shown twice"
+        );
+        assert_eq!(
+            shown(Some(MediaMetaLauncher {
+                id: "SNES".into(),
+                ..Default::default()
+            })),
+            vec![row("launcher", "SNES")],
+            "a launcher Core sends no name for goes by its ID"
+        );
+        assert_eq!(
+            shown(None),
+            vec![row("launcher", "Chosen")],
+            "an older Core"
+        );
     }
 }

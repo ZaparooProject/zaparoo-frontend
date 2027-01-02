@@ -131,6 +131,14 @@ private `_` recipe. Container builds write to `rust/target/docker/`.
   translators can reorder values. Rust publishes stable keys and values; the
   `.slint` side composes the sentence. Run `just tr-extract` after any `@tr`
   edit. See `docs/translations.md`.
+- Say what you draw. The screen reader says only what `SpokenWords`
+  (`ui/app.slint`) words by hand, so a new screen, panel, icon, badge, state
+  or fact on an old screen needs its words there in the same change.
+  `rust/frontend/src/spoken_coverage.rs` fails for what is neither said nor
+  listed in its `SILENT` with a reason; do not list something there to get past
+  the test. It cannot see a sentence written straight into a view: put that in
+  a function both the view and `SpokenWords` call. See
+  `docs/content-style.md` → "Spoken text".
 - After editing Rust or `.slint` files, run `just lint`. Run `just test` when
   the change can affect runtime behavior.
 - Keep user-visible state persistent, in the right file. MiSTer's wrapper can
@@ -360,7 +368,9 @@ When adding a new screen or routing path, follow this contract:
    directional moves (selection persist is debounced 250 ms and flushed on
    Accept, Back and hold release).
 
-6. **A cold start shows the curtain, then the restored screen.** Nothing
+6. **It speaks.** Give the screen its arm in `SpokenWords` and its entries in
+   `route_motion/speech.rs`, at the same place in the input order.
+7. **A cold start shows the curtain, then the restored screen.** Nothing
    else is ever painted in between. The one exception is a fresh start with
    Settings > Profiles > Choose profile at startup on: the curtain lifts onto
    the profile picker, and the saved screen comes after the pick as a

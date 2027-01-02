@@ -299,6 +299,7 @@ impl Offer {
 pub fn readable(text: &str) -> Option<String> {
     let mut out = String::with_capacity(text.len());
     let (mut known, mut unknown) = (0usize, 0usize);
+    let text = text.replace("<1m", "less than 1m");
     for c in text.chars() {
         match c {
             ' '..='~' => {
@@ -413,6 +414,19 @@ const NUMERALS: &[(&str, &str)] = &[
     ("XVI", "16"),
 ];
 
+/// A length of time as the menus write it: 3h, 5m.
+fn time(word: &str) -> Option<String> {
+    let (digits, unit) = match word.strip_suffix('h') {
+        Some(digits) => (digits, "hour"),
+        None => (word.strip_suffix('m')?, "minute"),
+    };
+    let count: u32 = digits.parse().ok()?;
+    Some(format!(
+        "{count} {unit}{}",
+        if count == 1 { "" } else { "s" }
+    ))
+}
+
 /// Word by word: spell, count, and close up the gaps.
 fn words(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -439,6 +453,7 @@ fn words(text: &str) -> String {
             let digits = core.contains(',') && core.chars().all(|c| c.is_ascii_digit() || c == ',');
             digits.then(|| core.replace(',', ""))
         });
+        let said = said.or_else(|| time(core));
         match said {
             Some(said) => {
                 let _ = write!(out, "{}", word.replacen(core, &said, 1));
@@ -725,6 +740,8 @@ mod tests {
         assert_eq!(read("412 of 1,863"), "412 of 1863");
         assert_eq!(read("Mega Man X"), "Mega Man X");
         assert_eq!(read("Games · SNES"), "Games, S N E S");
+        assert_eq!(read("Played for 3h 1m"), "Played for 3 hours 1 minute");
+        assert_eq!(read("Played for <1m"), "Played for less than 1 minute");
         assert_eq!(read(""), "");
         assert_eq!(readable("ゼルダの伝説"), None);
         assert_eq!(readable("Тетрис"), None);

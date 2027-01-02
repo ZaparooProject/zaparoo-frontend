@@ -58,6 +58,12 @@ export global ControllersView {
     in-out property <length> row-height: 0px;
     in-out property <int> visible-rows: 0;
     in-out property <length> paired-y: 0px;
+
+    public pure function how-to-pair() -> string {
+        return @tr("Put your controller in pairing mode. It shows up here.");
+    }
+    public pure function none-text() -> string { return @tr("No controllers connected"); }
+    public pure function more-text() -> string { return @tr("+{n} more" | "+{n} more" % self.overflow); }
 }
 
 // A battery drawn as an outline with its charge inside and a nub on the
@@ -242,7 +248,7 @@ export component ControllersPanel inherits Rectangle {
         y: Sizing.snap(ControllersView.slots-y + (ControllersView.slot-height - self.height) / 2);
         width: Math.max(0px, parent.width - 2 * Sizing.pct-w(2));
         overflow: elide;
-        text: @tr("No controllers connected");
+        text: ControllersView.none-text();
         color: Theme.text-label;
         font-size: Sizing.font-body;
     }
@@ -255,7 +261,7 @@ export component ControllersPanel inherits Rectangle {
         height: ControllersView.visible-rows * root.row-h - (self.y - ControllersView.list-y);
         wrap: word-wrap;
         overflow: elide;
-        text: @tr("Put your controller in pairing mode. It shows up here.");
+        text: ControllersView.how-to-pair();
         color: Theme.text-label;
         font-size: Sizing.font-body;
     }
@@ -270,7 +276,7 @@ export component ControllersPanel inherits Rectangle {
     if ControllersView.overflow > 0: Text {
         x: parent.width - self.width - Sizing.pct-w(2);
         y: ControllersView.status-y + Sizing.pct-h(1.5);
-        text: @tr("+{n} more" | "+{n} more" % ControllersView.overflow);
+        text: ControllersView.more-text();
         color: Theme.text-label;
         font-size: Sizing.font-body;
     }

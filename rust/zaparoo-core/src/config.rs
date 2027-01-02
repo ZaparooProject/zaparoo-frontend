@@ -198,6 +198,7 @@ pub struct SettingsConfig {
     pub systems_browse_layout: Option<String>,
     pub games_browse_layout: Option<String>,
     pub favorites_sort: Option<String>,
+    pub systems_sort: Option<String>,
     pub system_logo_style: Option<String>,
     pub color_scheme: Option<String>,
     pub color_intensity: Option<String>,
@@ -504,6 +505,7 @@ struct RawSettings {
     systems_browse_layout: Option<String>,
     games_browse_layout: Option<String>,
     favorites_sort: Option<String>,
+    systems_sort: Option<String>,
     system_logo_style: Option<String>,
     color_scheme: Option<String>,
     color_intensity: Option<String>,
@@ -723,6 +725,7 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         games_browse_layout: trim_opt(raw.games_browse_layout)
             .or_else(|| trim_opt(raw.browse_layout)),
         favorites_sort: trim_opt(raw.favorites_sort),
+        systems_sort: trim_opt(raw.systems_sort),
         system_logo_style: trim_opt(raw.system_logo_style),
         color_scheme: trim_opt(raw.color_scheme),
         color_intensity: trim_opt(raw.color_intensity),
@@ -1141,6 +1144,13 @@ pub fn save_favorites_sort(path: &Path, sort: &str) -> Result<(), String> {
     save_optional_setting(path, "favorites_sort", sort)
 }
 
+/// Persist the order of a category's systems into `frontend.toml`.
+///
+/// Empty restores the default order and removes the optional key.
+pub fn save_systems_sort(path: &Path, sort: &str) -> Result<(), String> {
+    save_optional_setting(path, "systems_sort", sort)
+}
+
 /// The `[settings]` keys that keep the other lists' order and grouping.
 pub const LIST_VIEW_KEYS: [&str; 7] = [
     "liked_sort",
@@ -1429,8 +1439,8 @@ mod tests {
 
     use super::{
         backup_path, load_config, save_artwork_choice, save_favorites_sort,
-        save_hidden_browse_prefs, save_list_view, save_notice_ack, save_settings_mirror, Config,
-        ConfigFault, SettingsMirror,
+        save_hidden_browse_prefs, save_list_view, save_notice_ack, save_settings_mirror,
+        save_systems_sort, Config, ConfigFault, SettingsMirror,
     };
     use std::io::Write;
 
@@ -1832,6 +1842,21 @@ mod tests {
         save_favorites_sort(f.path(), "").expect("save default sort");
         let cfg = load_config(f.path());
         assert_eq!(cfg.settings.favorites_sort, None);
+    }
+
+    #[test]
+    fn save_systems_sort_keeps_other_settings_and_removes_default() {
+        let _env = env_guard();
+        let f = write_tmp("[settings]\nfavorites_sort = \"name\"\n");
+        save_systems_sort(f.path(), "manufacturer").expect("save systems sort");
+        let cfg = load_config(f.path());
+        assert_eq!(cfg.settings.systems_sort.as_deref(), Some("manufacturer"));
+        assert_eq!(cfg.settings.favorites_sort.as_deref(), Some("name"));
+
+        save_systems_sort(f.path(), "").expect("save default systems sort");
+        let cfg = load_config(f.path());
+        assert_eq!(cfg.settings.systems_sort, None);
+        assert_eq!(cfg.settings.favorites_sort.as_deref(), Some("name"));
     }
 
     #[test]

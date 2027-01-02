@@ -93,6 +93,23 @@ pub(crate) const MOCK_SYSTEMS: &[(&str, &str, &str)] = &[
     ("NeoGeo", "Neo Geo", "Arcade"),
 ];
 
+/// A system's release date and maker. MAME has neither, like a system Core
+/// knows nothing more about.
+fn system_metadata(id: &str) -> Option<(&'static str, &'static str)> {
+    Some(match id {
+        "NES" => ("1983-07-15", "Nintendo"),
+        "SNES" => ("1990-11-21", "Nintendo"),
+        "Genesis" => ("1988-10-29", "Sega"),
+        "Nintendo64" => ("1996-06-23", "Nintendo"),
+        "Gameboy" => ("1989-04-21", "Nintendo"),
+        "GameboyColor" => ("1998-10-21", "Nintendo"),
+        "GBA" => ("2001-03-21", "Nintendo"),
+        "NDS" => ("2004-11-21", "Nintendo"),
+        "NeoGeo" => ("1990-04-26", "SNK"),
+        _ => return None,
+    })
+}
+
 #[derive(Clone)]
 struct SystemDefaultFixture {
     system: String,
@@ -118,23 +135,98 @@ pub fn online_status_response() -> Value {
     })
 }
 
+/// The launchers, with the one the launcher preference picks for each system
+/// marked as Core marks it.
 pub fn launchers_response() -> Value {
+    let mut response = launcher_fixtures();
+    let preference = launcher_preference().clone();
+    if let Some(launchers) = response["launchers"].as_array_mut() {
+        let systems: HashSet<String> = launchers
+            .iter()
+            .filter_map(|l| l["systemId"].as_str().map(str::to_string))
+            .collect();
+        for system in systems {
+            let picked = preference.iter().find_map(|entry| {
+                launchers.iter().position(|l| {
+                    l["systemId"] == *system
+                        && l["available"] == true
+                        && launcher_answers_to(l, entry)
+                })
+            });
+            if let Some(picked) = picked {
+                launchers[picked]["preferred"] = json!(true);
+            }
+        }
+    }
+    response
+}
+
+/// Whether a launcher's ID or one of its groups is `name`, in any case.
+fn launcher_answers_to(launcher: &Value, name: &str) -> bool {
+    let is = |value: &Value| value.as_str().is_some_and(|v| v.eq_ignore_ascii_case(name));
+    is(&launcher["id"])
+        || launcher["groups"]
+            .as_array()
+            .is_some_and(|groups| groups.iter().any(is))
+}
+
+/// The launcher a game of `system` starts with when it has no override: the
+/// system's default, then the preferred one, then its first. A system without
+/// launchers here goes by its own ID.
+fn default_launcher(system: &str, launchers: &[Value]) -> String {
+    let configured = system_defaults().lock().ok().and_then(|defaults| {
+        defaults
+            .iter()
+            .find(|d| d.system == system && !d.launcher.is_empty())
+            .map(|d| d.launcher.clone())
+    });
+    let usable = || {
+        launchers
+            .iter()
+            .filter(|l| l["systemId"] == *system && l["available"] == true)
+    };
+    let found = match &configured {
+        Some(name) => usable().find(|l| launcher_answers_to(l, name)),
+        None => usable()
+            .find(|l| l["preferred"] == true)
+            .or_else(|| usable().next()),
+    };
+    found
+        .and_then(|l| l["id"].as_str().map(str::to_string))
+        .or(configured)
+        .unwrap_or_else(|| system.to_string())
+}
+
+/// What `media.meta` says about a launcher.
+fn describe_launcher(id: &str, launchers: &[Value]) -> Value {
+    let known = launchers.iter().find(|l| l["id"] == *id);
+    let mut out = json!({
+        "id": id,
+        "name": known.and_then(|l| l["name"].as_str()).unwrap_or(id),
+    });
+    if let Some(runs) = known.and_then(|l| l.get("runs")) {
+        out["runs"] = runs.clone();
+    }
+    out
+}
+
+fn launcher_fixtures() -> Value {
     json!({
         "launchers": [
-            { "id": "nestopia",          "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["libretro"], "available": true },
-            { "id": "fceumm",           "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["libretro"], "available": true },
-            { "id": "snes9x",           "systemId": "SNES",       "systemName": "Super Nintendo",                "groups": ["libretro"], "available": true },
-            { "id": "bsnes",            "systemId": "SNES",       "systemName": "Super Nintendo",                "groups": ["libretro"], "available": true },
+            { "id": "nestopia", "name": "RetroArch (Nestopia)", "runs": {"name": "nestopia", "file": "nestopia_libretro.so"}, "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["libretro"], "available": true },
+            { "id": "fceumm", "name": "RetroArch (FCEUmm)", "runs": {"name": "fceumm", "file": "fceumm_libretro.so"}, "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["libretro"], "available": true },
+            { "id": "snes9x", "name": "RetroArch (SNES9x)", "runs": {"name": "snes9x", "file": "snes9x_libretro.so"}, "systemId": "SNES",       "systemName": "Super Nintendo",                "groups": ["libretro"], "available": true },
+            { "id": "bsnes", "name": "RetroArch (bsnes)", "runs": {"name": "bsnes", "file": "bsnes_libretro.so"}, "systemId": "SNES",       "systemName": "Super Nintendo",                "groups": ["libretro"], "available": true },
             { "id": "genesis-plus-gx",  "systemId": "Genesis",    "systemName": "Sega Genesis",                  "groups": ["libretro"], "available": true },
             { "id": "mupen64plus-next", "systemId": "Nintendo64", "systemName": "Nintendo 64",                   "groups": ["libretro"], "available": true },
             { "id": "gambatte",         "systemId": "Gameboy",    "systemName": "Game Boy",                      "groups": ["libretro"], "available": true },
-            { "id": "mgba",             "systemId": "GBA",        "systemName": "Game Boy Advance",              "groups": ["libretro"], "available": true },
+            { "id": "mgba", "name": "RetroArch (mGBA)", "runs": {"name": "mgba", "file": "mgba_libretro.so"}, "systemId": "GBA",        "systemName": "Game Boy Advance",              "groups": ["libretro"], "available": true },
             { "id": "mame",             "systemId": "MAME",       "systemName": "MAME",                          "groups": ["arcade"], "available": true },
             { "id": "fbneo",            "systemId": "NeoGeo",     "systemName": "Neo Geo",                       "groups": ["arcade"], "available": true },
-            { "id": "RANES",            "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["RetroAchievements"], "available": true },
-            { "id": "RASNES",           "systemId": "SNES",       "systemName": "Super Nintendo",                "groups": ["RetroAchievements"], "available": true },
-            { "id": "RAMegaDrive",      "systemId": "Genesis",    "systemName": "Sega Genesis",                  "groups": ["RetroAchievements"], "available": true },
-            { "id": "NESdb9",           "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["DB9"], "available": false, "detected": false, "availabilityReason": "core not installed: _Console/NES_db9" },
+            { "id": "RANES", "name": "RetroAchievements", "runs": {"name": "RANES", "file": "NES.rbf"}, "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["RetroAchievements"], "available": true },
+            { "id": "RASNES", "name": "RetroAchievements", "runs": {"name": "RASNES", "file": "SNES.rbf"}, "systemId": "SNES",       "systemName": "Super Nintendo",                "groups": ["RetroAchievements"], "available": true },
+            { "id": "RAMegaDrive", "name": "RetroAchievements", "runs": {"name": "RAMegaDrive", "file": "MegaDrive.rbf"}, "systemId": "Genesis",    "systemName": "Sega Genesis",                  "groups": ["RetroAchievements"], "available": true },
+            { "id": "NESdb9", "name": "DB9", "systemId": "NES",        "systemName": "Nintendo Entertainment System", "groups": ["DB9"], "available": false, "availabilityCode": "launcher_component_missing", "availabilityReason": "the MiSTer core NES_DB9 is not installed" },
             { "id": "Dolphin",          "systemId": "GameCube",   "systemName": "Nintendo GameCube",             "groups": ["Dolphin"], "available": false, "detected": false, "availabilityReason": "app not installed", "downloadUrl": "https://dolphin-emu.org/download/" }
         ]
     })
@@ -220,17 +312,7 @@ fn validate_launcher_preference(next: &[String]) -> Result<(), String> {
         if stored.iter().any(|s| s.eq_ignore_ascii_case(entry)) {
             continue;
         }
-        let names = known.iter().any(|launcher| {
-            launcher["id"]
-                .as_str()
-                .is_some_and(|id| id.eq_ignore_ascii_case(entry))
-                || launcher["groups"].as_array().is_some_and(|groups| {
-                    groups
-                        .iter()
-                        .filter_map(Value::as_str)
-                        .any(|g| g.eq_ignore_ascii_case(entry))
-                })
-        });
+        let names = known.iter().any(|l| launcher_answers_to(l, entry));
         if !names {
             return Err(format!("unknown launcher {entry:?} in launcherPreference"));
         }
@@ -423,12 +505,17 @@ fn systems_response_for_count(params: &Value, indexed_systems: usize) -> Value {
             if !tags.is_empty() && media_count == 0 {
                 return None;
             }
-            Some(json!({
+            let mut system = json!({
                 "id": id,
                 "name": name,
                 "category": category,
                 "mediaCount": media_count,
-            }))
+            });
+            if let Some((date, maker)) = system_metadata(id) {
+                system["releaseDate"] = date.into();
+                system["manufacturer"] = maker.into();
+            }
+            Some(system)
         })
         .collect::<Vec<_>>();
     json!({ "systems": systems })
@@ -1244,6 +1331,16 @@ pub fn media_meta_response(params: &Value) -> Value {
         }
         if disc_set_folder(&path).is_some_and(|folder| folder != path) {
             media["multiDisc"] = json!(true);
+        }
+        if reference.get("includeLauncher") == Some(&Value::Bool(true)) {
+            let response = launchers_response();
+            let launchers = response["launchers"]
+                .as_array()
+                .map_or(&[][..], Vec::as_slice);
+            let default = default_launcher(&system, launchers);
+            let launcher = launcher_override.as_deref().unwrap_or(&default);
+            media["launcher"] = describe_launcher(launcher, launchers);
+            media["defaultLauncher"] = describe_launcher(&default, launchers);
         }
         if let Some(launcher_override) = launcher_override {
             media["launcherOverride"] = json!(launcher_override);

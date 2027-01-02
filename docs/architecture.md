@@ -262,7 +262,21 @@ already in the queue is turned down in the same pass that adds the speech.
 
 Holding both shoulders for two seconds turns it on or off anywhere
 (`input.rs`). A PIN and a password are never in a `SpokenLine`, only how many
-characters are in. `route_motion/speech.rs` fails for a screen with no words.
+characters are in.
+
+Words are written by hand for each screen, so the tests guard them:
+
+- `spoken_coverage.rs` reads the `.slint` files and follows `SpokenWords`
+  through every function it calls. It fails for a text, a closed state, an
+  open panel, a fact of the focused item or a row's field that is never
+  reached, until it is said or listed in `SILENT` with a reason. It fails for
+  a reason no longer needed, and for a screen or panel missing from the lists
+  below.
+- `route_motion/speech.rs` opens every screen and panel and listens. Its
+  `match` over `Screen` does not build without a new screen.
+
+Neither sees a sentence written straight into a view, or judges the words.
+`docs/content-style.md` ("Spoken text") has the rules for both.
 
 ## Hosted library
 

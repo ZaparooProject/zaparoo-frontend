@@ -261,6 +261,7 @@ fn panels_with_a_view() -> Vec<Panel> {
                     &[DialogButton::No, DialogButton::Yes],
                     0,
                 );
+                app.global::<crate::Overlays>().set_dialog_open(true);
             },
             "button",
         ),
@@ -325,6 +326,39 @@ fn panels_with_a_view() -> Vec<Panel> {
                 view.set_modal_open(true);
             },
             "Sonic",
+        ),
+        (
+            "game info values",
+            |app| {
+                let view = app.global::<crate::GameInfoView>();
+                view.set_values(ModelRc::new(VecModel::from(vec!["Platform".into()])));
+                view.set_modal_open(true);
+                view.set_values_open(true);
+            },
+            "Platform",
+        ),
+        (
+            "game info image",
+            |app| {
+                let view = app.global::<crate::GameInfoView>();
+                view.set_image_count(3);
+                view.set_modal_open(true);
+                view.set_viewer_open(true);
+            },
+            "1 of 3",
+        ),
+        (
+            "update file",
+            |app| {
+                let view = app.global::<crate::UpdateView>();
+                view.set_info_row(crate::UpdateRow {
+                    label: "menu.rbf".into(),
+                    ..Default::default()
+                });
+                view.set_info_open(true);
+                app.global::<Shell>().set_active_screen(Screen::Update);
+            },
+            "menu.rbf",
         ),
     ]
 }
@@ -431,7 +465,146 @@ fn shut(app: &App) {
     app.global::<crate::PinView>().set_open(false);
     app.global::<crate::LogUploadView>().set_open(false);
     app.global::<crate::SetupModalView>().set_open(false);
-    app.global::<crate::GameInfoView>().set_modal_open(false);
+    let info = app.global::<crate::GameInfoView>();
+    info.set_modal_open(false);
+    info.set_values_open(false);
+    info.set_viewer_open(false);
+    app.global::<crate::UpdateView>().set_info_open(false);
+    app.global::<Shell>().set_active_screen(Screen::Hub);
+}
+
+/// The icons of the info line have words, and its figures say what of.
+#[test]
+fn a_game_says_its_icons() {
+    let room = room(true);
+    let view = room.app.global::<crate::GamesView>();
+    let game = crate::InfoLineData {
+        name: "Sonic".into(),
+        favorite: true,
+        play_later: true,
+        locked: true,
+        owner: "Sam".into(),
+        versions: 2,
+        has_play_time: true,
+        hours: 3,
+        minutes: 5,
+        item_count: -1,
+        game_count: -1,
+        ..Default::default()
+    };
+    view.set_info(game.clone());
+    view.set_label_system("Mega Drive".into());
+    view.set_filter_text("Platform".into());
+    view.set_filter_values(1);
+    room.app
+        .global::<Shell>()
+        .set_active_screen(Screen::Favorites);
+    let said = room.heard().join(" ");
+    for part in [
+        "Filter: Platform",
+        "Sonic | Mega Drive | favorite, Play later, locked, By Sam",
+        "2 other versions, Played for 3 hours 5 minutes",
+    ] {
+        assert!(said.contains(part), "no {part}: {said}");
+    }
+    // Only the change is news.
+    view.set_info(crate::InfoLineData {
+        liked: true,
+        ..game
+    });
+    let said = room.heard().join(" ");
+    assert!(said.contains("favorite, Liked, Play later"), "{said}");
+    assert!(!said.contains("Sonic"), "{said}");
+}
+
+/// The cards on the Controllers page never take the focus.
+#[test]
+fn the_controllers_page_says_what_is_connected() {
+    let room = room(true);
+    crate::settings::enter(&room.ctx, &room.app, EntryMode::Fresh);
+    let view = room.app.global::<crate::ControllersView>();
+    let settings = room.app.global::<crate::SettingsView>();
+    settings.set_page(SettingsPage::Controllers);
+    room.app
+        .global::<Shell>()
+        .set_active_screen(Screen::Settings);
+    view.set_connected(0);
+    let said = room.heard().join(" ");
+    assert!(said.contains("No controllers connected"), "{said}");
+    view.set_slots(ModelRc::new(VecModel::from(vec![
+        crate::ControllerSlot {
+            filled: true,
+            name: "Pad One".into(),
+            reading: crate::DeviceValue::Percent,
+            percent: 80,
+            ..Default::default()
+        },
+        crate::ControllerSlot::default(),
+        crate::ControllerSlot {
+            filled: true,
+            reading: crate::DeviceValue::Percent,
+            percent: 5,
+            low: true,
+            ..Default::default()
+        },
+    ])));
+    view.set_connected(2);
+    let said = room.heard().join(" ");
+    let pads = "Pad One, 80%, Controller 3, 5%, low battery";
+    assert!(said.contains(pads), "{said}");
+}
+
+/// The Update screen's filters take the focus as its rows do.
+#[test]
+fn the_update_screen_says_its_filters_and_folders() {
+    let room = room(true);
+    let view = room.app.global::<crate::UpdateView>();
+    view.set_rows(ModelRc::new(VecModel::from(vec![crate::UpdateRow {
+        kind: crate::UpdateRowKind::Folder,
+        label: "_Console".into(),
+        collapsed: true,
+        ..Default::default()
+    }])));
+    view.set_filter_visible(true);
+    view.set_filter_focused(true);
+    view.set_filter_focus(crate::UpdateFilter::Updated);
+    view.set_filter(crate::UpdateFilter::Updated);
+    room.app.global::<Shell>().set_active_screen(Screen::Update);
+    let said = room.heard().join(" ");
+    assert!(said.contains("Updated | button | chosen"), "{said}");
+    view.set_filter_focused(false);
+    view.set_focused_row(0);
+    let said = room.heard().join(" ");
+    assert!(said.contains("Console | collapsed"), "{said}");
+}
+
+/// Game Info reads the rows that never take the focus as it opens.
+#[test]
+fn game_info_reads_its_details() {
+    let room = room(true);
+    let view = room.app.global::<crate::GameInfoView>();
+    let row = |key: &str, value: &str, stop| crate::InfoRow {
+        kind: RowKind::Field,
+        key: key.into(),
+        value: value.into(),
+        stop,
+    };
+    view.set_info_rows(ModelRc::new(VecModel::from(vec![
+        row("system", "Mega Drive", -1),
+        row("genre", "Platform", 1),
+        row("core", "Genesis_20240101.rbf", -1),
+    ])));
+    view.set_modal_name("Sonic".into());
+    view.set_play_stop(0);
+    view.set_focus(0);
+    view.set_modal_open(true);
+    let said = room.heard().join(" ");
+    assert!(said.contains("System, Mega Drive. Core, Genesis"), "{said}");
+    assert!(!said.contains("Platform"), "{said}");
+    view.set_focus(1);
+    let said = room.heard().join(" ");
+    assert!(said.contains("Platform"), "{said}");
+    assert!(!said.contains("Mega Drive"), "{said}");
 }
 
 #[test]
@@ -480,6 +653,39 @@ fn a_password_and_a_pin_are_never_spoken() {
         heard.extend(room.heard());
     }
     assert!(heard.iter().any(|said| said.contains('4')), "{heard:?}");
+}
+
+/// The Systems screen says what it shows of a system: how many games it has,
+/// then who made it and when. A list of systems shows only its own count.
+#[test]
+fn a_system_says_its_facts() {
+    let room = room(true);
+    let shell = room.app.global::<Shell>();
+    let view = room.app.global::<SystemsView>();
+    view.set_count(40);
+    view.set_current_index(2);
+    view.set_label_name("Focused thing".into());
+    view.set_label_maker("Example Corp".into());
+    view.set_label_year("1990".into());
+    view.set_label_count(247);
+    shell.set_active_screen(Screen::Systems);
+    let said = room.heard().join(" ");
+    for part in [
+        "Focused thing",
+        "247 games",
+        "3 of 40",
+        "Example Corp, 1990",
+    ] {
+        assert!(said.contains(part), "no {part}: {said}");
+    }
+    shell.set_active_screen(Screen::FavoriteSystems);
+    view.set_label_count(0);
+    let said = room.heard().join(" ");
+    assert!(said.contains("0 games"), "{said}");
+    assert!(!said.contains("Example Corp"), "{said}");
+    shell.set_active_screen(Screen::Systems);
+    let said = room.heard().join(" ");
+    assert!(!said.contains("0 games"), "{said}");
 }
 
 /// A move says the item alone, and going around says so. The strip of

@@ -107,6 +107,7 @@ fn rig() -> Rig {
             vec![],
             vec![],
             String::new(),
+            zaparoo_app::systems::SystemSort::default(),
             std::path::PathBuf::new(),
         ))),
         clock_twelve_hour: Arc::new(std::sync::atomic::AtomicBool::new(false)),

@@ -446,7 +446,12 @@ export global SystemsView {
     // Focused row caption and its hidden flag (the worded reason).
     in-out property <string> label-name: "";
     in-out property <bool> label-hidden: false;
-    // Favorites in the focused system; -1 when unknown.
+    // Who made the focused system and the year it came out; empty when
+    // Core does not say.
+    in-out property <string> label-maker: "";
+    in-out property <string> label-year: "";
+    // Games in the focused system, or its games in the list on show; -1
+    // when unknown.
     in-out property <int> label-count: -1;
     in-out property <int> activate-pulse: 0;
     in-out property <int> release-pulse: 0;
@@ -731,6 +736,9 @@ export global GamesView {
     // The focused item's info line: the grid's footer, the detail pane's
     // fact rows and a text list's focused row all show it.
     in-out property <InfoLineData> info: { item-count: -1, game-count: -1 };
+    // The focused game's system in a list of several, which its tile names
+    // over the art and only the screen reader takes from here.
+    in-out property <string> label-system: "";
     in-out property <int> activate-pulse: 0;
     in-out property <int> release-pulse: 0;
     // Folder changes reuse the mounted strip horizontally; page changes move vertically.
@@ -1903,7 +1911,12 @@ component SystemsScreen inherits Rectangle {
             ? (SystemsView.label-count >= 0 ? @tr("{n} game" | "{n} games" % SystemsView.label-count) : "")
             : (root.favorites
                 ? (SystemsView.label-count >= 0 ? Labels.list-count(Shell.active-list, SystemsView.label-count) : "")
-                : (SystemsView.label-hidden ? @tr("Hidden") : ""));
+                : Labels.system-facts(SystemsView.label-hidden, Sizing.tier-240 ? "" : SystemsView.label-maker, SystemsView.label-year, SystemsView.label-count));
+        whole-tags: !root.top-played && !root.favorites;
+        short-tags: root.top-played || root.favorites ? ""
+            : Labels.system-facts(SystemsView.label-hidden, "", SystemsView.label-year, SystemsView.label-count);
+        least-tags: root.top-played || root.favorites ? ""
+            : Labels.system-facts(SystemsView.label-hidden, "", SystemsView.label-hidden ? "" : SystemsView.label-year, 0);
         visible: !root.gate-hide && !PageBar.focused;
     }
 
@@ -1958,6 +1971,9 @@ component ListModal inherits ModalShell {
     // Set while picking a settings value; see Overlays.list-setting-id.
     in property <string> setting-id;
     in property <bool> windowed;
+    // The values only add to the names, as the core each launcher runs does:
+    // see `ListRow.value-yields`. Why a row cannot act is always shown.
+    in property <bool> values-yield: false;
 
     property <bool> on-toggle: root.current-index >= 0 && root.current-index < root.entries.length
         && (root.entries[root.current-index].role == MenuRole.toggle-off
@@ -1989,6 +2005,7 @@ component ListModal inherits ModalShell {
             role: entry.role;
             name: PanelLabels.list-name(entry, i);
             value: PanelLabels.list-value(entry);
+            value-yields: root.values-yield && entry.enabled;
             swatch-id: root.setting-id == "colorScheme" ? entry.id : "";
             level: entry.role == MenuRole.slider ? entry.detail.to-float() : 0;
             enabled: entry.enabled;
@@ -2013,6 +2030,7 @@ component ListModal inherits ModalShell {
             role: cell.entry.role;
             name: PanelLabels.list-name(cell.entry, cell.i);
             value: PanelLabels.list-value(cell.entry);
+            value-yields: root.values-yield && cell.entry.enabled;
             level: cell.entry.role == MenuRole.slider ? cell.entry.detail.to-float() : 0;
             enabled: cell.entry.enabled;
             fill-top: vp.fill-top;
@@ -3887,7 +3905,9 @@ component CrtCalibrationPattern inherits Rectangle {
 // What is on screen and has the focus, in the words the screens draw, for
 // the screen reader (`src/speech.rs`). One function per surface, asked in the
 // order `router::route_action` hands out input, as `sounds::triggers` does.
-// A new screen or panel gets its words here: `speech` tests walk them all.
+// Nothing is said by itself: a new screen, panel or fact on an old screen gets
+// its words here, or `src/spoken_coverage.rs` fails (docs/content-style.md,
+// "Spoken text").
 component SpokenWords {
     in property <string> screen-title;
     in property <string> cue;
@@ -3903,7 +3923,7 @@ component SpokenWords {
     pure function setting(row: SettingsRow, title: string, index: int, count: int) -> SpokenLine {
         return {
             title: title,
-            name: SettingsLabels.row-name(row),
+            name: SpeechLabels.also(SettingsLabels.row-name(row), row.premium ? SettingsLabels.premium() : ""),
             role: SpeechLabels.control(row.control),
             value: row.control == ControlKind.toggle ? SpeechLabels.on-off(row.checked)
                 : row.control == ControlKind.action ? SettingsLabels.setup-value(row)
@@ -3926,6 +3946,7 @@ component SpokenWords {
             name: row.label-key == "" ? (row.custom-name == "" ? row.name : row.custom-name)
                 : Labels.hub-tile(row.label-key, row.name, row.custom-name),
             value: row.check != RowCheck.none ? SpeechLabels.checked(row.check == RowCheck.on)
+                : row.disabled ? SpeechLabels.unavailable()
                 : row.now-playing ? SpeechLabels.playing()
                 : row.opens ? SpeechLabels.folder()
                 : row.favorite ? SpeechLabels.favorite()
@@ -4269,8 +4290,12 @@ component SpokenWords {
                 title: root.screen-title,
                 name: SystemsView.label-name,
                 value: SystemsView.label-hidden ? SpeechLabels.hidden() : "",
-                status: SystemsView.label-count >= 0 ? @tr("{n} game" | "{n} games" % SystemsView.label-count) : "",
+                status: SystemsView.label-count > 0 || (SystemsView.label-count == 0 && screen != Screen.systems)
+                    ? @tr("{n} game" | "{n} games" % SystemsView.label-count) : "",
                 position: SpeechLabels.position(SystemsView.current-index, SystemsView.count),
+                // Said on the screen that shows them, at 240p too, where
+                // the line under the grid has no room for the maker.
+                description: screen == Screen.systems ? SpeechLabels.also(SystemsView.label-maker, SystemsView.label-year) : "",
             };
         }
         if (screen == Screen.settings) { return root.settings(); }
@@ -4341,15 +4366,51 @@ component SpokenWords {
         if (screen == Screen.none) { return root.nothing; }
         return {
             title: GamesView.shown-title(),
+            body: root.filter(),
             name: GamesView.info.name,
-            role: GamesView.moving ? SpeechLabels.held() : "",
-            value: GamesView.focused-opens ? SpeechLabels.folder()
-                : GamesView.info.favorite ? SpeechLabels.favorite()
-                : GamesView.info.hidden ? SpeechLabels.hidden() : "",
+            role: GamesView.moving ? SpeechLabels.held() : GamesView.label-system,
+            value: SpeechLabels.also(GamesView.focused-opens ? SpeechLabels.folder() : "", root.marks(GamesView.info)),
             position: GamesView.total-known ? SpeechLabels.position(GamesView.current-index, GamesView.total-items)
                 : GamesView.current-index + 1,
-            description: InfoLabels.trailing(GamesView.info),
+            description: SpeechLabels.also(InfoLabels.trailing(GamesView.info), root.record(GamesView.info)),
         };
+    }
+    // The icons of the info line, in its order.
+    pure function marks(info: InfoLineData) -> string {
+        return SpeechLabels.also(
+            SpeechLabels.also(
+                SpeechLabels.also(info.favorite ? SpeechLabels.favorite() : "", info.liked ? Labels.list-title(UserFlag.like) : ""),
+                SpeechLabels.also(info.disliked ? Labels.list-title(UserFlag.dislike) : "",
+                    info.play-later ? Labels.list-title(UserFlag.play-later) : "")),
+            SpeechLabels.also(
+                SpeechLabels.also(info.locked ? SpeechLabels.locked() : "", info.owner != "" ? @tr("By {}", info.owner) : ""),
+                info.hidden ? SpeechLabels.hidden() : ""));
+    }
+    // The info line's numbers, which are only an icon and a figure there.
+    pure function record(info: InfoLineData) -> string {
+        return SpeechLabels.also(info.versions > 0 ? SpeechLabels.versions(info.versions) : "",
+            info.has-play-time ? SpeechLabels.played(Labels.play-time(info.hours, info.minutes)) : "");
+    }
+    // What narrows the list on show.
+    pure function filter() -> string {
+        let line = Labels.filter-line(GamesView.filter-vertical, GamesView.filter-values, GamesView.filter-text);
+        return line == "" ? "" : SpeechLabels.filter(line);
+    }
+    // The connected controllers are cards that never take the focus.
+    pure function pad(index: int) -> string {
+        if (index >= ControllersView.slots.length || !ControllersView.slots[index].filled) { return ""; }
+        let pad = ControllersView.slots[index];
+        return SpeechLabels.also(
+            SpeechLabels.also(SettingsLabels.device-name(pad.name, pad.tail, index + 1),
+                SettingsLabels.card-reading(pad.reading, pad.percent)),
+            pad.charging && pad.reading != DeviceValue.charging ? SettingsLabels.card-reading(DeviceValue.charging, 0)
+                : pad.low ? SpeechLabels.low-battery() : "");
+    }
+    pure function pads() -> string {
+        if (ControllersView.connected == 0) { return ControllersView.none-text(); }
+        return SpeechLabels.also(
+            SpeechLabels.also(SpeechLabels.also(root.pad(0), root.pad(1)), SpeechLabels.also(root.pad(2), root.pad(3))),
+            ControllersView.overflow > 0 ? ControllersView.more-text() : "");
     }
     pure function settings() -> SpokenLine {
         let index = SettingsView.index;
@@ -4361,8 +4422,13 @@ component SpokenWords {
                 position: SpeechLabels.position(index, SettingsView.cells.length),
             };
         }
-        return root.setting-at(SettingsView.rows, index, SettingsLabels.page-title(SettingsView.page),
+        let row = root.setting-at(SettingsView.rows, index, SettingsLabels.page-title(SettingsView.page),
             SettingsView.field-index, SettingsView.field-count);
+        if (SettingsView.page != SettingsPage.controllers) { return row; }
+        return {
+            title: row.title, body: root.pads(), name: row.name, role: row.role, value: row.value,
+            position: row.position, status: row.status, description: row.description,
+        };
     }
     pure function search() -> SpokenLine {
         let typed = SearchView.before + SearchView.at + SearchView.after;
@@ -4451,20 +4517,61 @@ component SpokenWords {
         return FirstStartView.page != FirstStartPage.welcome && FirstStartView.job == FirstStartJob.games
             ? "" : FirstStartLabels.body();
     }
+    pure function update-row-name(row: UpdateRow) -> string {
+        return row.label != "" ? row.label : row.database;
+    }
+    pure function update-counts(counts: UpdateCounts) -> string {
+        return SpeechLabels.also(
+            SpeechLabels.also(
+                counts.installed > 0 ? @tr("{}: {}", @tr("Installed"), counts.installed) : "",
+                counts.updated > 0 ? @tr("{}: {}", @tr("Updated"), counts.updated) : ""),
+            SpeechLabels.also(
+                counts.removed > 0 ? @tr("{}: {}", @tr("Removed"), counts.removed) : "",
+                counts.failed > 0 ? @tr("{}: {}", @tr("Failed"), counts.failed) : ""));
+    }
+    pure function update-message() -> string {
+        let index = UpdateView.membership-index;
+        if (index < 0 || index >= UpdateView.membership.length) { return ""; }
+        let message = UpdateView.membership[index];
+        return SpeechLabels.also(message.topic, message.message);
+    }
+    pure function update-row-status(status: UpdateRowStatus) -> string {
+        return status == UpdateRowStatus.installed ? @tr("Installed")
+            : status == UpdateRowStatus.updated ? @tr("Updated")
+            : status == UpdateRowStatus.removed ? @tr("Removed")
+            : status == UpdateRowStatus.failed ? @tr("Failed") : "";
+    }
     // The module that draws this screen words it too; these are the parts
     // its interface names.
     pure function update() -> SpokenLine {
-        let row = UpdateView.focused-row;
-        if (row >= 0 && row < UpdateView.rows.length) {
+        if (UpdateView.info-open) {
+            return {
+                title: root.update-row-name(UpdateView.info-row),
+                value: root.update-row-status(UpdateView.info-row.status),
+                description: UpdateView.info-row.reason,
+            };
+        }
+        if (UpdateView.filter-visible && UpdateView.filter-focused) {
             return {
                 title: @tr("Update"),
-                name: UpdateView.rows[row].label != "" ? UpdateView.rows[row].label : UpdateView.rows[row].database,
-                value: UpdateView.rows[row].status == UpdateRowStatus.installed ? @tr("Installed")
-                    : UpdateView.rows[row].status == UpdateRowStatus.updated ? @tr("Updated")
-                    : UpdateView.rows[row].status == UpdateRowStatus.removed ? @tr("Removed")
-                    : UpdateView.rows[row].status == UpdateRowStatus.failed ? @tr("Failed") : "",
+                name: UpdateView.filter-focus == UpdateFilter.installed ? @tr("Installed")
+                    : UpdateView.filter-focus == UpdateFilter.updated ? @tr("Updated")
+                    : UpdateView.filter-focus == UpdateFilter.removed ? @tr("Removed")
+                    : UpdateView.filter-focus == UpdateFilter.failed ? @tr("Failed") : @tr("All"),
+                role: SpeechLabels.button-role(),
+                value: UpdateView.filter == UpdateView.filter-focus ? SpeechLabels.chosen() : "",
+            };
+        }
+        let row = UpdateView.focused-row;
+        if (row >= 0 && row < UpdateView.rows.length) {
+            let at = UpdateView.rows[row];
+            return {
+                title: @tr("Update"),
+                name: root.update-row-name(at),
+                value: SpeechLabels.also(at.kind != UpdateRowKind.folder ? ""
+                    : at.collapsed ? SpeechLabels.collapsed() : SpeechLabels.expanded(), root.update-row-status(at.status)),
                 position: SpeechLabels.position(row, UpdateView.row-count),
-                description: UpdateView.rows[row].reason,
+                description: at.reason,
             };
         }
         let at = UpdateView.button-focus;
@@ -4478,8 +4585,10 @@ component SpokenWords {
                 : UpdateView.outcome == UpdateOutcome.failed || UpdateView.outcome == UpdateOutcome.linux-failed
                     || UpdateView.outcome == UpdateOutcome.unavailable ? @tr("The update failed")
                 : UpdateView.outcome == UpdateOutcome.up-to-date ? @tr("Everything is up to date")
-                : UpdateView.outcome == UpdateOutcome.complete-with-errors ? @tr("Updated, with some errors")
-                : @tr("Update finished"),
+                : SpeechLabels.also(
+                    SpeechLabels.also(UpdateView.outcome == UpdateOutcome.complete-with-errors
+                        ? @tr("Updated, with some errors") : @tr("Update finished"), root.update-counts(UpdateView.counts)),
+                    root.update-message()),
             name: !has ? ""
                 : UpdateView.buttons[at] == UpdateButton.start ? @tr("Start")
                 : UpdateView.buttons[at] == UpdateButton.back ? @tr("Back")
@@ -4532,7 +4641,9 @@ component SpokenWords {
             return RaLoginView.status == RaLoginStatus.verifying ? @tr("Logging in…") : RaLoginView.status-text();
         }
         if (screen == Screen.settings && SettingsView.page == SettingsPage.controllers) {
-            return ControllersView.can-pair ? SettingsLabels.pair-search(ControllersView.search) : "";
+            if (!ControllersView.can-pair) { return ""; }
+            return ControllersView.search == PairSearch.searching && SettingsView.rows.length <= 1
+                ? ControllersView.how-to-pair() : SettingsLabels.pair-search(ControllersView.search);
         }
         if (screen == Screen.hub) {
             return HubView.hub-error != "" ? HubView.hub-error
@@ -6126,6 +6237,7 @@ export component App inherits Window {
         entries: Overlays.list-entries;
         current-index: Overlays.list-index;
         windowed: Overlays.list-form;
+        values-yield: Overlays.list-title == "title:change_launcher";
     }
 
     if Overlays.letter-open: LetterJumpModal {

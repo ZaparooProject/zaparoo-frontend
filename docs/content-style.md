@@ -94,6 +94,12 @@ later opens on `Recently added`, since it is a queue, and the others on
 `Recently played` only for play history; never shorten either to
 `Recent`.
 
+A category's systems have their own `Sort`: `A-Z`, `Release date` (oldest
+year first; the month and day are not compared), `Manufacturer` and `Most
+games`. One choice covers every category and both layouts. A system
+without the value comes last, and ties read A to Z. Favorite systems stays
+A to Z and Top played keeps its ranking.
+
 `Group by` offers `None`, `System`, `Publisher`, `Developer`, `Genre`
 and `Year`, in that order. Grouping by a tag opens the list on its
 groups, each named by its value with its game count in the info line
@@ -341,9 +347,24 @@ lengthening a menu row further.
 
 ## Spoken text
 
-Every new screen and overlay gets an arm in `SpokenWords` (`ui/app.slint`), at
-its place in the input order. A root screen also gets one in
-`route_motion/speech.rs`, whose `match` does not build without it.
+Nothing speaks by itself: what a person sees is said only once `SpokenWords`
+(`ui/app.slint`) words it. This goes for a new fact on an old screen as much as
+for a new screen.
+
+- **A new screen or panel** gets an arm in `SpokenWords`, at its place in the
+  input order, and an entry in `route_motion/speech.rs` (`seed` and `SCREENS`
+  for a screen, `panels()` for a panel).
+- **A new fact, icon, badge or state** goes into the arm of the screen that
+  shows it, with a test that hears it when it is more than one property read.
+- **Text that is always on a screen**, such as an instruction or an empty
+  list's line, goes in a function that both the view and `SpokenWords` call.
+  Written straight into the view, no test can see that it is silent.
+- **Anything left out on purpose** is listed in `SILENT`
+  (`spoken_coverage.rs`) with the reason a listener does not need it. Being
+  hard to word is not a reason.
+
+`spoken_coverage.rs` fails for a property or a row's field that is drawn and
+neither said nor listed there.
 
 - Reuse the function or label that draws the text. Do not write a second
   sentence that says the same thing.
