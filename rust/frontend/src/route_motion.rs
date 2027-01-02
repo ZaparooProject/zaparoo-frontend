@@ -6504,6 +6504,206 @@ fn a_finger_scrolls_a_list_and_the_selection_rides_its_edge() {
     assert_eq!(view.get_list_scroll_top(), top);
 }
 
+/// Put a real finger on the window, move it or lift it.
+fn finger(app: &App, x: f32, y: f32, phase: i_slint_core::input::TouchPhase) {
+    use i_slint_core::platform::InternalEvent;
+    app.window()
+        .dispatch_event(slint::platform::WindowEvent::internal(
+            InternalEvent::Touch {
+                id: 1,
+                position: i_slint_core::lengths::LogicalPoint::new(x, y),
+                phase,
+            },
+        ));
+}
+
+/// Drag from `from` to `to` in small steps. It ends at rest, so the lift is
+/// no flick.
+fn drag(window: &Rc<MinimalSoftwareWindow>, app: &App, x: f32, from: f32, to: f32) {
+    use i_slint_core::input::TouchPhase;
+    finger(app, x, from, TouchPhase::Started);
+    let steps = ((to - from).abs() / 2.0).ceil().max(1.0) as u32;
+    for step in 1..=steps {
+        advance(TICK_MS);
+        let y = from + (to - from) * step as f32 / steps as f32;
+        finger(app, x, y, TouchPhase::Moved);
+        frame(window);
+    }
+    advance(200);
+    finger(app, x, to, TouchPhase::Moved);
+    finger(app, x, to, TouchPhase::Ended);
+}
+
+/// A seated list of games with a touch screen, and its row stride in pixels.
+fn finger_list(
+    window: &Rc<MinimalSoftwareWindow>,
+    app: &App,
+    ctx: &std::sync::Arc<crate::router::Ctx>,
+) -> f32 {
+    crate::sizing::apply_scene(
+        app,
+        crate::sizing::Scene::of(app, f64::from(W), f64::from(H), false),
+    );
+    crate::games::bind_input(ctx, app);
+    app.global::<crate::TouchInput>().set_available(true);
+    app.global::<Shell>().set_boot_complete(true);
+    app.global::<Shell>().set_boot_curtain(false);
+    app.global::<Shell>().set_mouse_enabled(true);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.settings.games_browse_layout = "list".into();
+        shared.persist.settings.mouse_enabled = true;
+        shared.persist.games.list_top_at_level = vec![0];
+        shared.games.rows = game_rows("Game", 60).into();
+        shared.games.grid.set_item_count(60);
+        shared.games.grid.set_current_index_immediate(0);
+        shared.games.focus_armed = true;
+    }
+    app.global::<Shell>().set_active_screen(Screen::Games);
+    app.global::<Shell>().set_browse_list_layout(true);
+    crate::router::refresh_layout(app);
+    crate::games::render(ctx, app);
+    settle(window);
+    let visible = app.global::<crate::GamesView>().get_list_visible();
+    H as f32 * 0.75 / visible as f32
+}
+
+/// The buttons take a list back from a finger, also one whose flick still
+/// glides, and the next finger starts from where they left it.
+#[test]
+fn the_buttons_and_a_finger_hand_a_list_to_each_other() {
+    use i_slint_core::input::TouchPhase;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let ctx = std::sync::Arc::new(ctx);
+    let stride = finger_list(&window, &app, &ctx);
+    let view = app.global::<crate::GamesView>();
+    let visible = view.get_list_visible();
+    let (x, low, high) = (W as f32 * 0.2, H as f32 * 0.7, H as f32 * 0.3);
+
+    drag(&window, &app, x, low, low - 2.0 * stride);
+    advance(1000);
+    settle(&window);
+    let rested = view.get_list_scroll_top();
+    assert!(rested > 0, "the list followed the finger");
+
+    // The buttons scroll it on by one; a finger that drags it back to where
+    // the last one left it is heard.
+    for _ in 0..visible {
+        crate::games::handle_action(&ctx, &app, "down");
+        settle(&window);
+    }
+    let pressed = view.get_list_scroll_top();
+    assert!(pressed > rested);
+    drag(
+        &window,
+        &app,
+        x,
+        high,
+        high + (pressed - rested) as f32 * stride,
+    );
+    advance(1000);
+    settle(&window);
+    assert!(
+        view.get_list_scroll_top() < pressed,
+        "the list stays where the finger put it"
+    );
+
+    // A flick glides on after the lift, until a button moves the list.
+    finger(&app, x, low, TouchPhase::Started);
+    for step in 1..=6 {
+        advance(8);
+        finger(&app, x, low - step as f32 * 10.0, TouchPhase::Moved);
+    }
+    finger(&app, x, low - 60.0, TouchPhase::Ended);
+    advance(TICK_MS);
+    frame(&window);
+    crate::games::jump_to_item(&ctx, &app, 0);
+    frame(&window);
+    settle(&window);
+    advance(1000);
+    settle(&window);
+    assert_eq!(view.get_list_scroll_top(), 0, "the flick let go");
+}
+
+/// A flick into rows still loading lands on them where the finger left the
+/// list, not with the selection at the other edge.
+#[test]
+fn a_finger_that_outruns_the_rows_lands_where_it_stopped() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let ctx = std::sync::Arc::new(ctx);
+    crate::games::bind_input(&ctx, &app);
+    let ticket = seat_position_list(&ctx, &app, "list", "");
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.settings.mouse_enabled = true;
+        shared.games.loading_more = false;
+    }
+    let view = app.global::<crate::GamesView>();
+    app.global::<crate::GamesInput>()
+        .invoke_panned(60, view.get_list_visible());
+    assert!(crate::router::lock(&ctx.shared).games.landing.is_some());
+    crate::games::on_positional_page(
+        &ctx,
+        &app,
+        ticket,
+        50,
+        Ok(position_page(50..100, Some("next"), None, None, 1000)),
+    );
+    assert_eq!(view.get_list_scroll_top(), 60);
+    assert!(crate::router::lock(&ctx.shared).input.pan_top().is_none());
+}
+
+/// The rows of a menu move under the finger that scrolls them, so a stretch
+/// is measured on the window: one row in for every row's height of travel.
+#[test]
+fn a_swipe_scrolls_a_menu_as_far_as_the_finger_went() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    app.global::<Shell>().set_active_screen(Screen::None);
+    app.global::<Shell>().set_mouse_enabled(true);
+    app.global::<crate::TouchInput>().set_available(true);
+    let ov = app.global::<crate::Overlays>();
+    ov.set_context_entries(ModelRc::new(VecModel::from(
+        (0..40)
+            .map(|i| crate::MenuEntry {
+                role: crate::MenuRole::default(),
+                detail_key: SharedString::default(),
+                id: format!("row{i}").into(),
+                label: format!("Row {i}").into(),
+                label_key: "".into(),
+                enabled: true,
+                reason_key: "".into(),
+                detail: "".into(),
+            })
+            .collect::<Vec<_>>(),
+    )));
+    ov.set_context_open(true);
+    settle(&window);
+    let focused = Rc::new(RefCell::new(Vec::new()));
+    let seen = focused.clone();
+    let weak = app.as_weak();
+    app.global::<crate::ContextInput>()
+        .on_row_hovered(move |index| {
+            seen.borrow_mut().push(index);
+            if let Some(app) = weak.upgrade() {
+                app.global::<crate::Overlays>().set_context_index(index);
+            }
+        });
+    // The panel is in the corner, with seven rows on screen.
+    drag(&window, &app, 30.0, 64.0, 2.0);
+    let steps = focused.borrow().clone();
+    let scrolled: Vec<i32> = steps.iter().copied().filter(|index| *index > 6).collect();
+    assert_eq!(
+        scrolled,
+        [7, 8, 9, 10, 11],
+        "a row for every row's height: {steps:?}"
+    );
+}
+
 /// A long options menu holds still while the focus moves among the rows it
 /// shows: a finger that presses one must still be on it when it lifts.
 #[test]

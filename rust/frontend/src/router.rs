@@ -3983,6 +3983,7 @@ pub fn bind_context_input(ctx: &Arc<Ctx>, app: &App) {
 pub(crate) fn pointer_list_allowed(ctx: &Ctx, app: &App) -> bool {
     !app.global::<crate::Shell>().get_transitioning()
         && !crate::input::modal_open(app)
+        && !crate::press_feedback::pending(app)
         && lock(&ctx.shared).persist.settings.mouse_enabled
 }
 

@@ -1972,8 +1972,9 @@ pub fn bind_input(ctx: &std::sync::Arc<Ctx>, app: &App) {
                 {
                     let mut shared = lock(&ctx.shared);
                     let last = shared.systems_model.rows.len().saturating_sub(1);
-                    let grid = &mut shared.systems_model.grid;
-                    grid.set_current_index_immediate(index.min(last));
+                    let model = &mut shared.systems_model;
+                    model.focus_armed = true;
+                    model.grid.set_current_index_immediate(index.min(last));
                     remember_list_top(&mut shared, &app);
                 }
                 persist_selection(&ctx);

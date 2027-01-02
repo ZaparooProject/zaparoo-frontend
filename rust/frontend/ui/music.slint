@@ -569,6 +569,7 @@ export component MusicScreen inherits Rectangle {
         row-hovered(i) => { MusicInput.hovered(i); }
         row-clicked(i) => { MusicInput.clicked(i); }
         row-right-clicked(i) => { MusicInput.row-right-clicked(i); }
+        row-options: true;
         wheel(delta) => { MusicInput.wheel(delta); }
     }
 

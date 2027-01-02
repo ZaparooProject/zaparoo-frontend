@@ -463,7 +463,7 @@ export global SystemsView {
     // Input-only gate while the latch presenter animates cached RGB565
     // endpoints. It deliberately has no visual binding in Slint.
     in-out property <bool> cached-transition: false;
-    // Detailed list: the window Rust centers on the selection, its row
+    // Detailed list: the window Rust keeps the selection in, its row
     // metrics and cues, and the detail pane (logo, name, metadata).
     in-out property <int> current-index: 0;
     in-out property <int> list-count: 0;
@@ -1431,6 +1431,7 @@ component HubScreen inherits Rectangle {
             cell-hovered(i) => { HubInput.cell-hovered(i); }
             cell-clicked(i) => { HubInput.cell-clicked(i); }
             cell-right-clicked(i) => { HubInput.cell-right-clicked(i); }
+            cell-options: true;
             wheel(delta) => { HubInput.wheel(delta); }
         }
         PagedGridView {
@@ -1593,6 +1594,7 @@ component SystemsScreen inherits Rectangle {
             cell-hovered(i) => { SystemsInput.cell-hovered(i); }
             cell-clicked(i) => { SystemsInput.cell-clicked(i); }
             cell-right-clicked(i) => { SystemsInput.cell-right-clicked(i); }
+            cell-options: true;
             wheel(delta) => { SystemsInput.wheel(delta); }
         }
         PagedGridView {
@@ -1668,6 +1670,7 @@ component SystemsScreen inherits Rectangle {
         row-hovered(i) => { SystemsInput.cell-hovered(i); }
         row-clicked(i) => { SystemsInput.cell-clicked(i); }
         row-right-clicked(i) => { SystemsInput.cell-right-clicked(i); }
+        row-options: true;
         wheel(delta) => { SystemsInput.wheel(delta); }
     }
 
@@ -1696,6 +1699,7 @@ component SystemsScreen inherits Rectangle {
         row-hovered(i) => { SystemsInput.cell-hovered(i); }
         row-clicked(i) => { SystemsInput.cell-clicked(i); }
         row-right-clicked(i) => { SystemsInput.cell-right-clicked(i); }
+        row-options: true;
         wheel(delta) => { SystemsInput.wheel(delta); }
     }
 
@@ -1813,9 +1817,11 @@ component ListModal inherits ModalShell {
     content-height: vp.height;
 
     // A heading is never current, so a swipe that reaches one goes on past.
+    // The row under the first one brings it into view.
     function swipe-to(index: int, way: int) {
         Overlays.pointer-choice(PressOwner.list,
-            index >= 0 && index < root.entries.length && root.entries[index].role == MenuRole.header ? index + way : index, false);
+            index >= 0 && index < root.entries.length && root.entries[index].role == MenuRole.header
+                ? (index == 0 ? 1 : index + way) : index, false);
     }
     vp := ListViewport {
         x: root.pad;
@@ -3538,6 +3544,7 @@ component GamesScreen inherits Rectangle {
             cell-hovered(i) => { GamesInput.cell-hovered(i); }
             cell-clicked(i) => { GamesInput.cell-clicked(i); }
             cell-right-clicked(i) => { GamesInput.cell-right-clicked(i); }
+            cell-options: true;
             wheel(delta) => { GamesInput.wheel(delta); }
         }
         PagedGridView {
@@ -3620,6 +3627,7 @@ component GamesScreen inherits Rectangle {
         row-hovered(i) => { GamesInput.cell-hovered(i); }
         row-clicked(i) => { GamesInput.cell-clicked(i); }
         row-right-clicked(i) => { GamesInput.cell-right-clicked(i); }
+        row-options: true;
         wheel(delta) => { GamesInput.wheel(delta); }
     }
 
@@ -3651,6 +3659,7 @@ component GamesScreen inherits Rectangle {
         row-hovered(i) => { GamesInput.cell-hovered(i); }
         row-clicked(i) => { GamesInput.cell-clicked(i); }
         row-right-clicked(i) => { GamesInput.cell-right-clicked(i); }
+        row-options: true;
         wheel(delta) => { GamesInput.wheel(delta); }
     }
 

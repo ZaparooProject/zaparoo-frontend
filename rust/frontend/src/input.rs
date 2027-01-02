@@ -160,14 +160,6 @@ impl InputModel {
         self.test_ms = Some(self.now_ms() + milliseconds);
     }
 
-    /// How a browse list follows a selection that just moved `rows` rows:
-    /// whether it glides, and the linear glide's length in milliseconds (0
-    /// for the eased glide of a tap). A held key that steps one row glides
-    /// at constant speed for a quarter longer than its repeat interval, so
-    /// the list is still moving when the next repeat lands and never falls
-    /// more than a row behind; that holds at every tier. A held step that
-    /// jumps a page or a letter cuts. For a driver that already holds the
-    /// shared state.
     pub(crate) fn pan_top(&self) -> Option<usize> {
         self.pan_top
     }
@@ -176,6 +168,14 @@ impl InputModel {
         self.pan_top = top;
     }
 
+    /// How a browse list follows a selection that just moved `rows` rows:
+    /// whether it glides, and the linear glide's length in milliseconds (0
+    /// for the eased glide of a tap). A held key that steps one row glides
+    /// at constant speed for a quarter longer than its repeat interval, so
+    /// the list is still moving when the next repeat lands and never falls
+    /// more than a row behind; that holds at every tier. A held step that
+    /// jumps a page or a letter cuts. For a driver that already holds the
+    /// shared state.
     pub(crate) fn list_follow(&self, rows: usize) -> (bool, i32) {
         if !self.dispatching_repeat {
             return (true, 0);

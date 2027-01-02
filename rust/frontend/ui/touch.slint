@@ -4,8 +4,8 @@
 
 import { Sizing } from "theme.slint";
 
-// What the build's input can do. Rust sets it once at startup; the MiSTer
-// has no touch screen, so its views build none of what reads this.
+// What the build's input can do. Rust sets it once at startup. The MiSTer has
+// no touch screen, so its views leave out the layers that scroll.
 export global TouchInput {
     in-out property <bool> available: false;
     // A finger just swiped or held. Where it lifts is not where it points:
@@ -32,6 +32,7 @@ export component TapArea inherits TouchArea {
     property <length> slop: Sizing.pct-h(1.5);
     property <length> from-x;
     property <length> from-y;
+    property <int> way;
     property <bool> touching: false;
     // This area saw the press. A swipe that turns the page builds new tiles
     // under the finger, and the one it lifts from is sent the release alone.
@@ -41,8 +42,12 @@ export component TapArea inherits TouchArea {
     property <bool> swipe-done: false;
     property <bool> lifted: false;
 
+    // Where the pointer is in the window. A row that carries this area moves
+    // as its list scrolls, so its own coordinates do not measure a finger.
+    pure function at-x() -> length { return root.absolute-position.x + root.mouse-x; }
+    pure function at-y() -> length { return root.absolute-position.y + root.mouse-y; }
     pure function strayed() -> bool {
-        return Math.abs(root.mouse-x - root.from-x) > root.slop || Math.abs(root.mouse-y - root.from-y) > root.slop;
+        return Math.abs(root.at-x() - root.from-x) > root.slop || Math.abs(root.at-y() - root.from-y) > root.slop;
     }
     pure function holds-pointer() -> bool {
         return root.mouse-x >= 0 && root.mouse-x <= root.width && root.mouse-y >= 0 && root.mouse-y <= root.height;
@@ -68,8 +73,8 @@ export component TapArea inherits TouchArea {
     }
     pointer-event(event) => {
         if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
-            root.from-x = self.mouse-x;
-            root.from-y = self.mouse-y;
+            root.from-x = root.at-x();
+            root.from-y = root.at-y();
             root.armed = true;
             root.spent = false;
             root.swipe-done = false;
@@ -101,12 +106,21 @@ export component TapArea inherits TouchArea {
                 root.spent = true;
                 TouchInput.passing = true;
             }
-            if (Math.abs(self.mouse-x - root.from-x) >= root.swipe-span || Math.abs(self.mouse-y - root.from-y) >= root.swipe-span) {
+            if (Math.abs(root.at-x() - root.from-x) >= root.swipe-span || Math.abs(root.at-y() - root.from-y) >= root.swipe-span) {
                 root.swipe-done = !root.swipe-repeats;
-                root.swiped((Math.abs(self.mouse-x - root.from-x) > Math.abs(self.mouse-y - root.from-y)
-                    ? self.mouse-x < root.from-x : self.mouse-y < root.from-y) ? 1 : -1);
-                root.from-x = self.mouse-x;
-                root.from-y = self.mouse-y;
+                // The next stretch starts where this one ended, not where the
+                // finger has got to: a fast one covers more than a stretch
+                // between two reports, and the rest still counts.
+                if (Math.abs(root.at-x() - root.from-x) > Math.abs(root.at-y() - root.from-y)) {
+                    root.way = root.at-x() < root.from-x ? 1 : -1;
+                    root.from-x -= root.way * root.swipe-span;
+                    root.from-y = root.at-y();
+                } else {
+                    root.way = root.at-y() < root.from-y ? 1 : -1;
+                    root.from-y -= root.way * root.swipe-span;
+                    root.from-x = root.at-x();
+                }
+                root.swiped(root.way);
             }
         }
     }

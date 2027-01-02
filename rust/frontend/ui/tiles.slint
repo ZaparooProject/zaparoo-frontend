@@ -696,6 +696,8 @@ export component PagedGridView inherits Rectangle {
     callback cell-hovered(int);
     callback cell-clicked(int);
     callback cell-right-clicked(int);
+    // See `BrowseList.row-options`.
+    in property <bool> cell-options: false;
     callback wheel(int);
 
     property <int> selected-col: Math.mod(Math.max(0, root.selected-local), Math.max(1, root.columns));
@@ -818,6 +820,7 @@ export component PagedGridView inherits Rectangle {
         }
 
         TapArea {
+            holds: root.cell-options;
             enabled: !(root.skip-empty-cells && cell.is-empty);
             mouse-cursor: pointer;
             changed has-hover => {

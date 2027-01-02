@@ -619,6 +619,8 @@ pub struct Landing {
     pub direction: PageDirection,
     /// A jump lands without a page turn.
     pub jump: bool,
+    /// The top row of a list a finger scrolled here, which it lands with.
+    pub top: Option<usize>,
 }
 
 /// The screen's model: rows, cursor, fetch state and the transient cues.
@@ -3369,6 +3371,9 @@ pub(crate) fn on_positional_page(
         crate::router::transition_to_screen(app, token, 1);
         crate::folder_motion::start(ctx, app);
     }
+    lock(&ctx.shared)
+        .input
+        .set_pan_top(landed.and_then(|landing| landing.top));
     match landed {
         Some(landing) if landing.jump => {
             persist_now(ctx);
@@ -3384,6 +3389,7 @@ pub(crate) fn on_positional_page(
         }
         None => render(ctx, app),
     }
+    lock(&ctx.shared).input.set_pan_top(None);
     schedule_detail(ctx, app, false);
     drain_load_requests(ctx, app);
     // The next fetch has started, or there was none after all.
@@ -3445,6 +3451,7 @@ fn wait_for_rows(
         index,
         direction,
         jump,
+        top: shared.input.pan_top(),
     });
     model.jump_loading = jump;
     true
