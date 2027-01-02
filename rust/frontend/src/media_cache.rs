@@ -497,6 +497,15 @@ impl MediaCache {
         lock_inner(&self.inner).map.contains_key(key)
     }
 
+    /// True when the key has an image in memory that `clear` has not since
+    /// marked out of date.
+    fn is_current(&self, key: &MediaKey) -> bool {
+        lock_inner(&self.inner)
+            .map
+            .get(key)
+            .is_some_and(|entry| !entry.stale)
+    }
+
     /// The browse view's current covers that Core delivered as files, the
     /// most recently painted first, with the file each one came from.
     pub(crate) fn wanted_local_paths(&self, limit: usize) -> Vec<(MediaKey, String)> {
@@ -908,8 +917,8 @@ async fn fetch_one(
         }
     }
     // A key can be enqueued, then satisfied by a seed before we get to
-    // it.
-    if cache.is_cached(&key) {
+    // it. Art `clear` marked out of date is still to be fetched.
+    if cache.is_current(&key) {
         cache.forget_queued(&key);
         return;
     }
@@ -1431,6 +1440,10 @@ mod tests {
         cache.clear();
 
         assert!(cache.get(&key(1)).is_some(), "the old art stays on screen");
+        assert!(
+            !cache.is_current(&key(1)),
+            "its fetch is not skipped as already done"
+        );
         cache.enqueue(key(1));
         assert_eq!(pending(&cache), vec![1]);
         assert_eq!(pop(&cache), Some(key(1)));

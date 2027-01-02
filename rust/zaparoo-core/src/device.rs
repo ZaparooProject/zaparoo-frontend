@@ -156,6 +156,15 @@ pub struct Controllers {
     pub items: Vec<Controller>,
 }
 
+/// `device.endpoints`: who the device Core runs on is. Only its ID is
+/// read, the one the Zaparoo App saves a device under.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeviceEndpoints {
+    #[serde(default)]
+    pub device_id: String,
+}
+
 /// `device.status`: the sections the frontend reads. Any section may be
 /// `null` (unsupported, or no reading yet).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]

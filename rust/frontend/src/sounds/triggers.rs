@@ -492,6 +492,13 @@ fn menu_focus(app: &App, ov: &crate::Overlays<'_>) -> Option<Focus> {
     let info = app.global::<crate::GameInfoView>();
     if info.get_modal_open() {
         let manual = info.get_manual_state();
+        let edit = app.global::<crate::GameEditView>();
+        if edit.get_page() != crate::GameEditPage::Closed {
+            return Some(at(
+                format!("info:edit:{:?}:{:?}", edit.get_page(), edit.get_item()),
+                edit.get_index(),
+            ));
+        }
         return Some(if manual != crate::ManualState::Closed {
             at("info:manual", info.get_manual_page())
         } else if info.get_viewer_open() {

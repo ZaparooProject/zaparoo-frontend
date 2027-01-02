@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 
 use serde::{Deserialize, Deserializer, Serialize};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 /// Serde helper: deserializes `null` as the type's `Default` instead of
 /// failing. Used on `Vec<T>` fields where Core may emit `null` for an empty
@@ -275,7 +275,7 @@ pub struct System {
 /// block. Core deliberately omits the static-asset enrichment here
 /// (`MediaMetaSystemResponse` is DB-only), so we keep the type distinct
 /// from `System` to make that contract visible.
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MediaMetaSystemRef {
     #[serde(default)]
@@ -1206,11 +1206,8 @@ impl MediaMetaParams {
     }
 }
 
-/// Parameters for `media.meta.update`. Identifies the media row the same
-/// way as `MediaMetaParams`; `media.launcher_override` is deliberately not
-/// `skip_serializing_if`-guarded, since Core requires the key present in
-/// every request (`null` to clear a stored override, a launcher ID to set
-/// one) and rejects a request that omits it entirely.
+/// Parameters for `media.meta.update`. Identifies the media row by
+/// `media_id` or by `(system, path)`, never both.
 #[derive(Debug, Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MediaMetaUpdateParams {
@@ -1224,6 +1221,7 @@ pub struct MediaMetaUpdateParams {
 }
 
 impl MediaMetaUpdateParams {
+    /// Sets the game's launcher, or clears it with `None`.
     pub fn for_media(
         system: impl Into<String>,
         path: impl Into<String>,
@@ -1233,15 +1231,61 @@ impl MediaMetaUpdateParams {
             media_id: None,
             system: system.into(),
             path: path.into(),
-            media: MediaMetaUpdatePatch { launcher_override },
+            media: MediaMetaUpdatePatch {
+                launcher_override: Some(launcher_override),
+                ..MediaMetaUpdatePatch::default()
+            },
+        }
+    }
+
+    /// `media` applied to the row `media_id` names, or `(system, path)`
+    /// when it has none.
+    pub fn for_row(
+        media_id: Option<i64>,
+        system: impl Into<String>,
+        path: impl Into<String>,
+        media: MediaMetaUpdatePatch,
+    ) -> Self {
+        let (system, path) = if media_id.is_some() {
+            (String::new(), String::new())
+        } else {
+            (system.into(), path.into())
+        };
+        Self {
+            media_id,
+            system,
+            path,
+            media,
         }
     }
 }
 
-#[derive(Debug, Clone, Default, Serialize)]
+/// What a `media.meta.update` changes. An absent field is left as it is;
+/// `Some(None)` is sent as `null` and resets it; so does a `None` in a map.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MediaMetaUpdatePatch {
-    pub launcher_override: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub launcher_override: Option<Option<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<Option<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<Option<String>>,
+    /// Tag type to the full set of values the title carries for it.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub tags: BTreeMap<String, Option<Vec<String>>>,
+    /// Image kind (`boxart`) to where its picture comes from.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub images: BTreeMap<String, Option<MediaImageSource>>,
+}
+
+/// An image for `media.meta.update`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum MediaImageSource {
+    /// One picked with `files.browse`: its root's id and its path under
+    /// that root.
+    Browse { root: String, path: String },
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -1250,7 +1294,7 @@ pub struct MediaMetaResult {
     pub media: MediaMeta,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MediaMeta {
     #[serde(default)]
@@ -1285,6 +1329,9 @@ pub struct MediaMeta {
     /// Core omits the field entirely in that case.
     #[serde(default)]
     pub launcher_override: Option<String>,
+    /// The images the user set by hand, as `images.<kind>`.
+    #[serde(default, deserialize_with = "deserialize_null_default")]
+    pub user_edited: Vec<String>,
     /// The launcher a launch of this media would use now. `None` unless the
     /// request asked for it, when no launcher takes the media, and from Core
     /// builds that predate the field.
@@ -1298,7 +1345,7 @@ pub struct MediaMeta {
     pub title: MediaMetaTitle,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
 pub struct MediaMetaLauncher {
     #[serde(default)]
     pub id: String,
@@ -1343,7 +1390,7 @@ pub struct LauncherRuns {
     pub file: String,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MediaMetaTitle {
     #[serde(default)]
@@ -1368,12 +1415,16 @@ pub struct MediaMetaTitle {
     pub properties: HashMap<String, MediaMetaProperty>,
     #[serde(default, deserialize_with = "deserialize_null_default")]
     pub available_image_types: Vec<String>,
+    /// The fields the user set by hand: `name`, `description` and
+    /// `tags.<type>`.
+    #[serde(default, deserialize_with = "deserialize_null_default")]
+    pub user_edited: Vec<String>,
 }
 
 /// One scraped property attached to a media row or title. Binary
 /// payloads are not included in `media.meta`; use `media.image` for
 /// image bytes. `blob_size` is present when Core has binary metadata.
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MediaMetaProperty {
     #[serde(default)]
@@ -1816,7 +1867,7 @@ pub struct MediaControlParams {
     pub slot: String,
     /// Core types control arguments as strings (`seconds: "10"`).
     #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
-    pub args: std::collections::BTreeMap<String, String>,
+    pub args: BTreeMap<String, String>,
 }
 
 /// `playlists.update`: change an open playlist's order or repeat mode
@@ -2809,12 +2860,13 @@ mod tests {
         LaunchersResult, LogDownloadResult, MediaBrowseIndexParams, MediaBrowseIndexResult,
         MediaBrowseParams, MediaBrowseResult, MediaHistoryEntry, MediaHistoryLatestResult,
         MediaHistoryParams, MediaHistoryResult, MediaImageParams, MediaImageResult,
-        MediaIndexParams, MediaItem, MediaLookupParams, MediaLookupResult, MediaMetaParams,
-        MediaMetaResult, MediaMetaUpdateParams, MediaResult, MediaScrapeParams, MediaScrapeScope,
-        MediaSearchParams, MediaSearchResult, MediaVersionsParams, MediaVersionsResult, ReaderInfo,
-        ReadersResult, ScrapersResult, ScrapingStatusResponse, SettingsResult, SystemDefault,
-        SystemsParams, SystemsResult, TagInfo, TokensHistoryResult, TokensResult,
-        UpdateSettingsParams, VersionResult, MEDIA_IMAGE_DELIVERY_LOCAL_PATH,
+        MediaImageSource, MediaIndexParams, MediaItem, MediaLookupParams, MediaLookupResult,
+        MediaMetaParams, MediaMetaResult, MediaMetaUpdateParams, MediaMetaUpdatePatch, MediaResult,
+        MediaScrapeParams, MediaScrapeScope, MediaSearchParams, MediaSearchResult,
+        MediaVersionsParams, MediaVersionsResult, ReaderInfo, ReadersResult, ScrapersResult,
+        ScrapingStatusResponse, SettingsResult, SystemDefault, SystemsParams, SystemsResult,
+        TagInfo, TokensHistoryResult, TokensResult, UpdateSettingsParams, VersionResult,
+        MEDIA_IMAGE_DELIVERY_LOCAL_PATH,
     };
 
     #[test]
@@ -4052,9 +4104,8 @@ mod tests {
     fn media_meta_update_params_clear_serialises_explicit_null() {
         let params = MediaMetaUpdateParams::for_media("SNES", "/roms/snes/x.sfc", None);
         let json = serde_json::to_value(&params).expect("serialise");
-        // Core rejects an update request that omits `launcherOverride`
-        // entirely, so the key must round-trip as an explicit `null`, not
-        // be dropped by a `skip_serializing_if`.
+        // Core reads an absent `launcherOverride` as "leave it", so clearing
+        // one has to send an explicit `null`.
         assert_eq!(
             json,
             serde_json::json!({
@@ -4063,6 +4114,85 @@ mod tests {
                 "media": {"launcherOverride": null}
             })
         );
+    }
+
+    #[test]
+    fn a_details_edit_sends_only_its_field() {
+        let patch = MediaMetaUpdatePatch {
+            name: Some(Some("My Game".into())),
+            ..MediaMetaUpdatePatch::default()
+        };
+        let json = serde_json::to_value(MediaMetaUpdateParams::for_row(
+            Some(42),
+            "SNES",
+            "/x.sfc",
+            patch,
+        ))
+        .expect("serialise");
+        // Above all no `launcherOverride`: a `null` there would clear the
+        // launcher the user chose for the game.
+        assert_eq!(
+            json,
+            serde_json::json!({"mediaId": 42, "media": {"name": "My Game"}})
+        );
+    }
+
+    #[test]
+    fn a_details_edit_sends_sets_and_resets() {
+        let patch = MediaMetaUpdatePatch {
+            description: Some(None),
+            tags: [
+                ("genre".to_string(), Some(vec!["rpg".to_string()])),
+                ("players".to_string(), Some(Vec::new())),
+                ("year".to_string(), None),
+            ]
+            .into(),
+            images: [
+                (
+                    "boxart".to_string(),
+                    Some(MediaImageSource::Browse {
+                        root: "sd".into(),
+                        path: "covers/x.png".into(),
+                    }),
+                ),
+                ("wheel".to_string(), None),
+            ]
+            .into(),
+            ..MediaMetaUpdatePatch::default()
+        };
+        let json = serde_json::to_value(MediaMetaUpdateParams::for_row(
+            None, "SNES", "/x.sfc", patch,
+        ))
+        .expect("serialise");
+        assert_eq!(
+            json,
+            serde_json::json!({
+                "system": "SNES",
+                "path": "/x.sfc",
+                "media": {
+                    "description": null,
+                    "tags": {"genre": ["rpg"], "players": [], "year": null},
+                    "images": {
+                        "boxart": {"kind": "browse", "root": "sd", "path": "covers/x.png"},
+                        "wheel": null
+                    }
+                }
+            })
+        );
+    }
+
+    #[test]
+    fn media_meta_lists_what_the_user_edited() {
+        let result: MediaMetaResult = serde_json::from_value(serde_json::json!({
+            "media": {
+                "path": "/x.sfc", "parentDir": "/", "isMissing": false,
+                "userEdited": ["images.boxart"],
+                "title": {"name": "X", "userEdited": ["name", "tags.year"]}
+            }
+        }))
+        .expect("parses");
+        assert_eq!(result.media.user_edited, ["images.boxart"]);
+        assert_eq!(result.media.title.user_edited, ["name", "tags.year"]);
     }
 
     #[test]

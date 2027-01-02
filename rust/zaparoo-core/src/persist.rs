@@ -234,6 +234,12 @@ pub struct HubState {
     /// any state.toml predating this field, which is exactly the
     /// fallback-to-`selected_row`/`selected_action` case above.
     pub selected_item: String,
+    /// The deck the Hub, the Systems screen and a system's games are
+    /// filtered by, or empty for the whole library. Chosen to keep, so it
+    /// lives in `frontend.toml` (`deck_filter`), which survives a power
+    /// cycle on `MiSTer`, and is never written here.
+    #[serde(skip)]
+    pub deck_filter: String,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -1568,6 +1574,7 @@ mod tests {
                 selected_row: 1,
                 selected_action: "settings".into(),
                 selected_item: "action:settings".into(),
+                deck_filter: String::new(),
             },
             systems: SystemsState {
                 system_id: "NES".into(),
@@ -1969,6 +1976,7 @@ resolution = "1920x1080"
                                 selected_row: 0,
                                 selected_action: String::new(),
                                 selected_item: String::new(),
+                                deck_filter: String::new(),
                             },
                             systems: SystemsState {
                                 system_id: format!("sys-{i}-{j}"),

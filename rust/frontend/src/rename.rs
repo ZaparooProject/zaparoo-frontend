@@ -15,8 +15,12 @@
 // kill mid-name comes back to it, and leaving it then goes to the Hub, as
 // the screen it was opened from is not restored behind it. A system's saved
 // tags are named the same way, from its Tags page.
+//
+// Edit in Game Info types a game's details here too. Nothing of that is
+// kept: the saved screen stays the one behind Game Info.
 
 use slint::ComponentHandle;
+use zaparoo_app::game_edit::Field;
 use zaparoo_app::keyboard::{Edge, Key, Layer, Layers, Shift};
 use zaparoo_app::text_entry::{self as rules, TILE_NAME_MAX_CHARS};
 use zaparoo_core::input_actions::actions;
@@ -114,6 +118,8 @@ pub struct Model {
     /// Set while the screen types a Settings value: a profile's name, a
     /// reader's address or path.
     text: Option<TextKind>,
+    /// Set while the screen types one of a game's details.
+    game_field: Option<Field>,
 }
 
 impl Default for Model {
@@ -126,11 +132,15 @@ impl Default for Model {
             new_deck: None,
             tags: None,
             text: None,
+            game_field: None,
         }
     }
 }
 
 fn can_save(model: &Model) -> bool {
+    if let Some(field) = model.game_field {
+        return zaparoo_app::game_edit::can_save(field, model.keyboard.text());
+    }
     model.has_default || !model.keyboard.text().trim().is_empty()
 }
 
@@ -157,7 +167,13 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
         TagsName::Save => crate::RenamePurpose::SaveTags,
         TagsName::Rename(_) => crate::RenamePurpose::RenameTags,
     });
-    view.set_purpose(tags.unwrap_or(
+    let detail = model.game_field.map(|field| match field {
+        Field::Year => crate::RenamePurpose::GameYear,
+        Field::Developer => crate::RenamePurpose::GameDeveloper,
+        Field::Publisher => crate::RenamePurpose::GamePublisher,
+        _ => crate::RenamePurpose::GameName,
+    });
+    view.set_purpose(tags.or(detail).unwrap_or(
         match (&model.text, model.new_deck.as_ref().map(|deck| &deck.name)) {
             (Some(TextKind::ProfileName(_)), _) => crate::RenamePurpose::ProfileName,
             (Some(TextKind::NewProfile), _) => crate::RenamePurpose::NewProfile,
@@ -174,6 +190,9 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
 fn persist_draft(ctx: &Ctx) {
     {
         let mut shared = lock(&ctx.shared);
+        if shared.rename.game_field.is_some() {
+            return;
+        }
         let draft = shared.rename.keyboard.text().to_string();
         let caret = shared.rename.keyboard.caret();
         shared.persist.rename.draft = draft;
@@ -376,6 +395,37 @@ pub(crate) fn open_text(ctx: &Ctx, app: &App, kind: TextKind, initial: &str) {
     show(ctx, app);
 }
 
+/// Type one of the details of the game Game Info shows. Save and Back both
+/// return there, on the field.
+pub(crate) fn open_game_field(ctx: &Ctx, app: &App, field: Field) {
+    let Some(max) = field.typed() else { return };
+    {
+        let mut shared = lock(&ctx.shared);
+        let Some(subject) = crate::game_info::subject(&shared) else {
+            return;
+        };
+        let mut model = Model {
+            keyboard: Keyboard::new(Layers::Full, max),
+            game_field: Some(field),
+            ..Model::default()
+        };
+        model
+            .keyboard
+            .set_text(&crate::game_edit::typed_value(&subject.meta, field));
+        shared.rename = model;
+    }
+    crate::game_info::go_away(ctx, app);
+    render(ctx, app);
+    crate::router::transition_to_screen(app, crate::Screen::Rename, 1);
+}
+
+/// Leave a game's detail: with its text on Save, without on Back.
+fn leave_game_field(ctx: &Ctx, app: &App, field: Field, text: Option<String>) {
+    lock(&ctx.shared).rename = Model::default();
+    let change = text.map(|text| crate::game_edit::Change::Text(field, text));
+    crate::game_edit::come_back(ctx, app, field, change);
+}
+
 /// Leave a Settings value's entry: with its text on Save, without on Back.
 fn leave_text(ctx: &Ctx, app: &App, kind: &TextKind, text: Option<String>) {
     {
@@ -534,6 +584,11 @@ fn create_deck(ctx: &Ctx, app: &App, new_deck: &NewDeck, name: String) {
 
 /// Back to the Hub on the tile, saved or not.
 fn leave(ctx: &Ctx, app: &App) {
+    let field = lock(&ctx.shared).rename.game_field;
+    if let Some(field) = field {
+        leave_game_field(ctx, app, field, None);
+        return;
+    }
     let text = lock(&ctx.shared).rename.text.clone();
     if let Some(kind) = text {
         leave_text(ctx, app, &kind, None);
@@ -559,6 +614,21 @@ fn leave(ctx: &Ctx, app: &App) {
 }
 
 fn save(ctx: &Ctx, app: &App) {
+    let detail = {
+        let shared = lock(&ctx.shared);
+        let model = &shared.rename;
+        model
+            .game_field
+            .map(|field| (field, can_save(model), model.keyboard.text().to_string()))
+    };
+    if let Some((field, valid, text)) = detail {
+        if valid {
+            leave_game_field(ctx, app, field, Some(text));
+        } else {
+            render(ctx, app);
+        }
+        return;
+    }
     let text = {
         let shared = lock(&ctx.shared);
         shared

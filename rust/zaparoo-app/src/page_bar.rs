@@ -69,6 +69,9 @@ pub enum Chip {
     /// The Search screen, searching everything. The Hub's own way in
     /// from any page, wherever the Search tile sits.
     Search,
+    /// The deck the Hub is filtered by, named; it opens the list that ends
+    /// the filter. The adapter shows it only while a deck is chosen.
+    DeckFilter,
     /// The Hub's Add item picker.
     AddItem,
     /// The rare actions, as the Menu list titled "More".
@@ -106,6 +109,7 @@ impl Chip {
             Self::EditSearch => "edit_search",
             Self::AddToHub => "add_to_hub",
             Self::Search => "hub_search",
+            Self::DeckFilter => "hub_deck_filter",
             Self::AddItem => "hub_add",
             Self::More => "more",
             Self::NewDeck => "new_deck",
@@ -124,7 +128,7 @@ impl Chip {
 /// last and only where there is something rare to put in it.
 pub fn chips(surface: Surface) -> &'static [Chip] {
     match surface {
-        Surface::Hub => &[Chip::Search, Chip::AddItem, Chip::More],
+        Surface::Hub => &[Chip::Search, Chip::DeckFilter, Chip::AddItem, Chip::More],
         Surface::Games => &[Chip::GoTo, Chip::Filter, Chip::SearchHere],
         Surface::Systems => &[Chip::SystemsSort, Chip::SearchHere],
         Surface::Favorites => &[
@@ -163,6 +167,7 @@ pub fn more_rows(surface: Surface) -> &'static [&'static str] {
         Surface::Favorites => &["back_to_hub"],
         // The adapter drops the rows the deck on screen cannot take.
         Surface::Deck => &[
+            "deck_filter",
             "deck_hub",
             "deck_rename",
             "deck_cover_choose",

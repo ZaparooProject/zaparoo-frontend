@@ -460,23 +460,30 @@ fn launcher_overrides() -> &'static Mutex<HashMap<(String, String), String>> {
     LAUNCHER_OVERRIDES.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-/// Derive the `(system, path)` identity `media.meta`/`media.meta.update`
-/// share for one media ref -- a `mediaId`-only ref falls back to the same
-/// synthetic `/mock/media/<id>` path `media_for` already uses, and an
-/// absent `system` falls back to `"Mock"`, so both call sites agree on the
-/// same key regardless of which ref shape the caller sent.
+/// The `(system, path)` identity a media ref stands for, whichever way the
+/// caller sent it: a `mediaId` is a library game's position, from 1, and a
+/// launcher-relative path is its canonical one. An id the library does not
+/// hold gets a synthetic `/mock/media/<id>` path, and an absent `system`
+/// is `"Mock"`.
 fn media_ref_key(reference: &Value) -> (String, String) {
-    let media_id = reference.get("mediaId").and_then(Value::as_i64);
-    let system = reference
-        .get("system")
-        .and_then(Value::as_str)
-        .unwrap_or("Mock")
-        .to_string();
-    let path = reference.get("path").and_then(Value::as_str).map_or_else(
-        || format!("/mock/media/{}", media_id.unwrap_or_default()),
-        str::to_string,
-    );
-    (system, path)
+    let system = reference.get("system").and_then(Value::as_str);
+    let Some(path) = reference.get("path").and_then(Value::as_str) else {
+        let id = reference.get("mediaId").and_then(Value::as_i64);
+        let id = id.unwrap_or_default();
+        return usize::try_from(id - 1)
+            .ok()
+            .and_then(library_entry)
+            .map_or_else(
+                || (system.unwrap_or("Mock").into(), format!("/mock/media/{id}")),
+                |(_, system, path)| (system.into(), path),
+            );
+    };
+    let system = system.unwrap_or("Mock");
+    let path = match path.strip_prefix(&format!("{system}/")) {
+        Some(rest) => format!("/mock/games/{system}/{rest}"),
+        None => path.to_string(),
+    };
+    (system.to_string(), path)
 }
 
 pub fn systems_response(params: &Value) -> Value {
@@ -798,7 +805,7 @@ fn matching_media_rows(path_prefix: &str, systems: &[&str], filters: &[&str]) ->
         .filter(|(_, (_, _, system))| systems.is_empty() || systems.contains(system))
         .filter_map(|(index, (name, file, system))| {
             let mut row = json!({
-                "name": name,
+                "name": listed_name(name, system, file),
                 "path": format!("{path_prefix}/{file}"),
                 "type": "media",
                 "systemId": system,
@@ -1296,12 +1303,6 @@ fn is_relative_browse_path(path: &str) -> bool {
 pub fn media_meta_response(params: &Value) -> Value {
     fn media_for(reference: &Value) -> Value {
         let (system, path) = media_ref_key(reference);
-        // Core accepts the launcher-relative shape and answers with the
-        // canonical path.
-        let path = match path.strip_prefix(&format!("{system}/")) {
-            Some(rest) => format!("/mock/games/{system}/{rest}"),
-            None => path,
-        };
         let file = path.rsplit('/').next().unwrap_or_default().to_string();
         let name = path
             .rsplit('/')
@@ -1367,6 +1368,7 @@ pub fn media_meta_response(params: &Value) -> Value {
         if let Some(launcher_override) = launcher_override {
             media["launcherOverride"] = json!(launcher_override);
         }
+        apply_edits(&mut media, &edits_of(&system, &path));
         media
     }
 
@@ -1386,12 +1388,125 @@ pub fn media_meta_response(params: &Value) -> Value {
 /// launchers for the row's system, then returns the same shape
 /// `media.meta` would (via `media_meta_response`) so the caller sees its
 /// own write reflected immediately.
+/// The user's own details of a game: one flat key per field, as
+/// `userEdited` names it, and the value sent for it.
+type DetailEdits = std::collections::BTreeMap<String, Value>;
+
+static DETAIL_EDITS: OnceLock<Mutex<HashMap<(String, String), DetailEdits>>> = OnceLock::new();
+
+fn detail_edits() -> &'static Mutex<HashMap<(String, String), DetailEdits>> {
+    DETAIL_EDITS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// What the user set by hand on the game at `system`/`path`.
+fn edits_of(system: &str, path: &str) -> DetailEdits {
+    detail_edits()
+        .lock()
+        .ok()
+        .and_then(|edits| edits.get(&(system.to_string(), path.to_string())).cloned())
+        .unwrap_or_default()
+}
+
+/// The name a list shows for a library game: the user's own, or its own.
+fn listed_name(name: &str, system: &str, file: &str) -> String {
+    edits_of(system, &format!("/mock/games/{system}/{file}"))
+        .get("name")
+        .and_then(Value::as_str)
+        .unwrap_or(name)
+        .to_string()
+}
+
+/// Replace the tags of every kind the user set by hand.
+fn edit_tags(tags: &mut Vec<Value>, edits: &DetailEdits) {
+    for (key, value) in edits {
+        let Some(kind) = key.strip_prefix("tags.") else {
+            continue;
+        };
+        tags.retain(|tag| tag["type"] != kind);
+        tags.extend(
+            value
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|tag| json!({"type": kind, "tag": tag})),
+        );
+    }
+}
+
+/// The detail fields of a `media.meta.update` patch under their
+/// `userEdited` keys.
+fn patch_fields(patch: &Value) -> DetailEdits {
+    let mut fields = DetailEdits::new();
+    for key in ["name", "description"] {
+        if let Some(value) = patch.get(key) {
+            fields.insert(key.to_string(), value.clone());
+        }
+    }
+    for group in ["tags", "images"] {
+        for (kind, value) in patch
+            .get(group)
+            .and_then(Value::as_object)
+            .into_iter()
+            .flatten()
+        {
+            fields.insert(format!("{group}.{kind}"), value.clone());
+        }
+    }
+    fields
+}
+
+fn apply_edits(media: &mut Value, edits: &DetailEdits) {
+    let mut of_title = Vec::new();
+    let mut of_media = Vec::new();
+    if let Some(tags) = media["title"]["tags"].as_array_mut() {
+        edit_tags(tags, edits);
+    }
+    for (key, value) in edits {
+        if let Some(kind) = key.strip_prefix("images.") {
+            media["properties"][format!("property:image-{kind}")] = json!({"contentType": ""});
+            if let Some(kinds) = media["availableImageTypes"].as_array_mut() {
+                kinds.push(json!(kind));
+            }
+            of_media.push(key);
+            continue;
+        }
+        let title = &mut media["title"];
+        if key == "description" {
+            title["properties"]["property:description"]["text"] = value.clone();
+        } else if key == "name" {
+            title["name"] = value.clone();
+        }
+        of_title.push(key);
+    }
+    // Core leaves the list out when it is empty.
+    if !of_title.is_empty() {
+        media["title"]["userEdited"] = json!(of_title);
+    }
+    if !of_media.is_empty() {
+        media["userEdited"] = json!(of_media);
+    }
+}
+
 pub fn media_meta_update_response(params: &Value) -> Result<Value, String> {
     let key = media_ref_key(params);
-    let Some(field) = params
-        .get("media")
-        .and_then(|media| media.get("launcherOverride"))
-    else {
+    let patch = params.get("media").cloned().unwrap_or_default();
+    let fields = patch_fields(&patch);
+    if !fields.is_empty() {
+        if let Ok(mut edits) = detail_edits().lock() {
+            let edits = edits.entry(key.clone()).or_default();
+            for (field, value) in fields {
+                if value.is_null() {
+                    edits.remove(&field);
+                } else {
+                    edits.insert(field, value);
+                }
+            }
+        }
+        if patch.get("launcherOverride").is_none() {
+            return Ok(media_meta_response(params));
+        }
+    }
+    let Some(field) = patch.get("launcherOverride") else {
         return Err("no supported media updates provided".to_string());
     };
     if field.is_null() {
@@ -1514,7 +1629,7 @@ pub fn media_history_latest_response() -> Value {
         "entry": {
             "systemId": system,
             "systemName": system_display_for(system),
-            "mediaName": name,
+            "mediaName": listed_name(name, system, file),
             "mediaPath": format!("/mock/games/{system}/{file}"),
             "relativePath": format!("{system}/{file}"),
             "launcherId": system,
@@ -1574,7 +1689,7 @@ pub fn media_history_response(params: &Value) -> Value {
             let mut entry = json!({
                 "systemId": system,
                 "systemName": system_display_for(system),
-                "mediaName": name,
+                "mediaName": listed_name(name, system, file),
                 "mediaPath": format!("/mock/games/{system}/{file}"),
                 "relativePath": format!("{system}/{file}"),
                 "zapScript": format!("@{system}/{file}"),
@@ -1648,7 +1763,7 @@ pub fn media_history_top_response(params: &Value) -> Value {
                 "mediaId": index + 1,
                 "systemId": system,
                 "systemName": system_display_for(system),
-                "mediaName": name,
+                "mediaName": listed_name(name, system, file),
                 "mediaPath": format!("/mock/games/{system}/{file}"),
                 "relativePath": format!("{system}/{file}"),
                 "zapScript": format!("@{system}/{file}"),
@@ -1729,7 +1844,7 @@ pub fn media_artwork_random_response(params: &Value) -> Result<Value, String> {
             json!({
                 "mediaId": index + 1,
                 "system": { "id": system, "name": system_name, "category": category },
-                "name": name,
+                "name": listed_name(name, system, file),
                 "path": format!("/mock/games/{system}/{file}"),
                 "imageTypes": types,
             })
@@ -1791,7 +1906,7 @@ fn games_for_systems<'a>(systems: &'a [&'a str]) -> impl Iterator<Item = Value> 
             }
             let (system_name, category) = system_meta(system);
             let mut item = json!({
-                "name": name,
+                "name": listed_name(name, system, file),
                 "path": format!("/mock/games/{system}/{file}"),
                 "relativePath": format!("{system}/{file}"),
                 "zapScript": format!("@{system}/{file}"),
@@ -1853,7 +1968,7 @@ pub fn media_versions_response(params: &Value) -> Result<Value, String> {
             let (system_name, category) = system_meta(system);
             let mut item = json!({
                 "mediaId": index + 1,
-                "name": name,
+                "name": listed_name(name, system, file),
                 "path": format!("/mock/games/{system}/{file}"),
                 "relativePath": format!("{system}/{file}"),
                 "zapScript": format!("@{system}/{file}"),
@@ -1883,7 +1998,7 @@ fn media_object(index: usize) -> Value {
     let (system_name, category) = system_meta(system);
     let mut item = json!({
         "mediaId": index + 1,
-        "name": name,
+        "name": listed_name(name, system, file),
         "path": format!("/mock/games/{system}/{file}"),
         "relativePath": format!("{system}/{file}"),
         "zapScript": format!("@{system}/{file}"),
@@ -2058,6 +2173,7 @@ fn tags_for(index: usize, file: &str, system: &str) -> Value {
     if index % 5 != 4 {
         tags.push(json!({ "tag": PUBLISHERS[index % PUBLISHERS.len()], "type": "publisher" }));
     }
+    edit_tags(&mut tags, &edits_of(system, &path));
     Value::Array(tags)
 }
 
@@ -2424,6 +2540,20 @@ fn mock_manual_pdf(name: &str) -> Vec<u8> {
     out
 }
 
+/// The image the user picked for the kind a `media.image` request prefers.
+/// Every game has art of every kind here, so that is the first one named.
+fn picked_image(params: &Value) -> Option<Value> {
+    let (system, path) = media_ref_key(params);
+    let kind = params["imageTypes"][0].as_str()?;
+    let mut source = edits_of(&system, &path).remove(&format!("images.{kind}"))?;
+    if let Some(max_size) = params.get("maxSize") {
+        source["maxSize"] = max_size.clone();
+    }
+    let mut image = crate::files::image(&source).ok()?;
+    image["typeTag"] = json!(format!("property:image-{kind}"));
+    Some(image)
+}
+
 pub fn media_image_response(params: &Value) -> Result<Value, String> {
     use base64::Engine as _;
     let media_id = params.get("mediaId").and_then(Value::as_i64);
@@ -2434,6 +2564,9 @@ pub fn media_image_response(params: &Value) -> Result<Value, String> {
     }
     if media_id.is_some() && (!system.is_empty() || !path.is_empty()) {
         return Err("invalid params: mediaId cannot be mixed with system/path".into());
+    }
+    if let Some(image) = picked_image(params) {
+        return Ok(image);
     }
     let max_size = params
         .get("maxSize")

@@ -9117,6 +9117,184 @@ fn fresh_shortcuts_keep_their_target_and_cancel_keeps_the_source() {
     }
 }
 
+/// Core's answer for a list with `games` of the deck's games.
+fn deck_page(games: usize) -> zaparoo_core::media_types::MediaBrowseResult {
+    position_page(0..games, None, Some(0), None, games)
+}
+
+/// Core drops the deck the Hub is filtered by.
+fn delete_filtered_deck(ctx: &crate::router::Ctx, app: &App) {
+    crate::router::lock(&ctx.shared).decks.list = Some(Vec::new());
+    crate::deck_filter::decks_listed(ctx, app);
+}
+
+#[test]
+fn a_deck_deleted_on_the_way_to_a_screen_stays_cleared_after_cancel() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = navigation_catalog();
+        shared.persist.active_screen = "hub".into();
+        shared.persist.hub.deck_filter = "abc".into();
+    }
+    crate::games::enter_from_hub(&ctx, &app, &navigation_catalog()[8]);
+    assert!(crate::navigation::active());
+    delete_filtered_deck(&ctx, &app);
+    assert!(crate::navigation::cancel(&ctx, &app));
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.persist.hub.deck_filter, "");
+}
+
+#[test]
+fn a_browse_answer_for_a_deck_no_longer_filtered_by_is_asked_again() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = navigation_catalog();
+        shared.persist.active_screen = "hub".into();
+        shared.persist.hub.deck_filter = "abc".into();
+    }
+    crate::games::enter_from_hub(&ctx, &app, &navigation_catalog()[8]);
+    let ticket = crate::router::lock(&ctx.shared).games.ticket;
+    delete_filtered_deck(&ctx, &app);
+    crate::games::on_browse_ready(&ctx, &app, ticket, &deck_page(3), true, true, false);
+    let next = {
+        let shared = crate::router::lock(&ctx.shared);
+        assert!(shared.games.loading && shared.games.rows.is_empty());
+        assert_eq!(shared.games.narrowing, None);
+        shared.games.ticket
+    };
+    assert_ne!(next, ticket);
+    assert!(crate::navigation::active(), "the route still waits");
+    // The whole library's answer lands as any other.
+    crate::games::apply_fill(&ctx, &app, next, navigation_rows(), None, None, true);
+    assert!(!crate::navigation::active());
+    assert!(!crate::router::lock(&ctx.shared).games.rows.is_empty());
+}
+
+/// A deck with one game per path, all on `System08`.
+fn deck_scope(paths: &[&str]) -> zaparoo_app::deck_filter::Scope {
+    let count = u32::try_from(paths.len()).unwrap_or(u32::MAX);
+    zaparoo_app::deck_filter::Scope::new(
+        [("System08", "Console", count)],
+        Some(
+            paths
+                .iter()
+                .map(|path| ("System08".into(), (*path).into()))
+                .collect(),
+        ),
+    )
+}
+
+#[test]
+fn a_deck_edited_on_the_way_to_a_screen_refills_the_list_a_cancel_returns_to() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = navigation_catalog();
+        shared.persist.active_screen = "hub".into();
+        shared.persist.hub.deck_filter = "abc".into();
+    }
+    crate::deck_filter::land(&ctx, &app, deck_scope(&["/a", "/b"]));
+    crate::games::enter_from_hub(&ctx, &app, &navigation_catalog()[8]);
+    let ticket = crate::router::lock(&ctx.shared).games.ticket;
+    crate::games::on_browse_ready(&ctx, &app, ticket, &deck_page(3), true, true, false);
+    settle(&window);
+    assert_eq!(
+        app.global::<Shell>().get_active_screen(),
+        Screen::Games,
+        "an answer for the deck as it is lands"
+    );
+
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        assert!(
+            crate::games::go_to_available(&shared),
+            "a deck's games have letters"
+        );
+        let path = shared.games.browse_path.clone();
+        shared.letter_scope = Some(("System08".into(), path));
+        shared.letter_buckets = vec![zaparoo_core::media_types::BrowseIndexGroup::default()];
+    }
+
+    // The same deck again changes nothing; without one of its games it does,
+    // and the letters go with the old list.
+    for (paths, stale) in [(&["/a", "/b"][..], false), (&["/a"][..], true)] {
+        crate::navigation::stage(&ctx, &app);
+        crate::deck_filter::land(&ctx, &app, deck_scope(paths));
+        assert!(crate::navigation::cancel(&ctx, &app));
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.games.loading, stale, "{paths:?}");
+        assert_eq!(shared.letter_buckets.is_empty(), stale, "{paths:?}");
+    }
+}
+
+#[test]
+fn resetting_a_filtered_hub_leaves_focus_on_a_tile() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.all_categories = vec!["Arcade".into(), "Computer".into(), "Console".into()];
+        shared.persist.hub.deck_filter = "abc".into();
+    }
+    crate::deck_filter::land(&ctx, &app, deck_scope(&["/a"]));
+    settle(&window);
+    let mut hidden = 0;
+    for index in 0..6 {
+        crate::router::lock(&ctx.shared)
+            .hub
+            .grid
+            .set_current_index_immediate(index);
+        crate::hub::page_menu_accept(&ctx, &app, "hub_reset");
+        let shared = crate::router::lock(&ctx.shared);
+        hidden += usize::from(shared.hub.entries[index].is_empty());
+        let current = shared.hub.grid.current_index();
+        assert!(!shared.hub.entries[current].is_empty(), "from {index}");
+    }
+    assert!(hidden > 0, "the reset layout hides a tile");
+}
+
+#[test]
+fn a_restored_folder_without_deck_games_opens_the_system_instead() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = navigation_catalog();
+        shared.persist.hub.deck_filter = "abc".into();
+        shared.persist.games.system_id = "System08".into();
+        shared.persist.games.path_stack = vec![String::new(), "/other-folder".into()];
+        shared.persist.games.selected_at_level = vec!["/other-folder".into(), String::new()];
+        shared.persist.games.list_top_at_level = vec![0, 0];
+    }
+    crate::games::enter_restored(&ctx, &app, &navigation_catalog()[8]);
+    let ticket = {
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.games.browse_path, "/other-folder");
+        shared.games.ticket
+    };
+    // A late answer to an older request changes nothing.
+    crate::games::on_browse_ready(&ctx, &app, ticket - 1, &deck_page(0), false, true, false);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).games.browse_path,
+        "/other-folder"
+    );
+    crate::games::on_browse_ready(&ctx, &app, ticket, &deck_page(0), false, true, false);
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.games.browse_path, "");
+    assert!(shared.games.loading && shared.games.ticket != ticket);
+}
+
 #[test]
 fn about_starts_at_top_only_on_fresh_entry_and_back_keeps_settings_focus() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
@@ -14165,21 +14343,22 @@ fn game_info_moves_focus_over_what_acts_and_a_tag_searches_and_comes_back() {
         [
             ("details".into(), String::new(), -1),
             ("system".into(), "Nintendo".into(), -1),
-            ("developer".into(), "Square".into(), 2),
-            ("genre".into(), "RPG, JRPG".into(), 3),
+            ("developer".into(), "Square".into(), 3),
+            ("genre".into(), "RPG, JRPG".into(), 4),
             ("technical".into(), String::new(), -1),
             ("path".into(), "/g/Game 0.nes".into(), -1),
         ]
     );
-    // The art, the description, then the rows that search.
+    // The art, Edit, the description, then the rows that search.
     assert_eq!(info.get_focus(), 0);
     assert_eq!(info.get_image_stop(), 0);
     assert_eq!(info.get_manual_stop(), -1);
-    assert_eq!(info.get_description_stop(), 1);
-    for _ in 0..3 {
+    assert_eq!(info.get_edit_stop(), 1);
+    assert_eq!(info.get_description_stop(), 2);
+    for _ in 0..4 {
         crate::router::handle_action(&ctx, &app, "down");
     }
-    assert_eq!(info.get_focus(), 3, "on Genre");
+    assert_eq!(info.get_focus(), 4, "on Genre");
     // Two values: A lists them; Back returns to the row.
     crate::router::handle_action(&ctx, &app, "accept");
     assert!(info.get_values_open());
@@ -14187,11 +14366,11 @@ fn game_info_moves_focus_over_what_acts_and_a_tag_searches_and_comes_back() {
     crate::router::handle_action(&ctx, &app, "cancel");
     assert!(!info.get_values_open());
     assert!(info.get_modal_open());
-    assert_eq!(info.get_focus(), 3);
+    assert_eq!(info.get_focus(), 4);
 
     // One value: A searches the game's system for it.
     crate::router::handle_action(&ctx, &app, "up");
-    assert_eq!(info.get_focus(), 2, "on Developer");
+    assert_eq!(info.get_focus(), 3, "on Developer");
     crate::router::handle_action(&ctx, &app, "accept");
     advance(zaparoo_app::input::PRESS_FEEDBACK_MS);
     assert!(!info.get_modal_open());
@@ -14221,7 +14400,312 @@ fn game_info_moves_focus_over_what_acts_and_a_tag_searches_and_comes_back() {
         info.get_scroll_snap(),
         "the reopened panel cuts to its focus"
     );
-    assert_eq!(info.get_focus(), 2, "back on the row it searched from");
+    assert_eq!(info.get_focus(), 3, "back on the row it searched from");
+}
+
+/// Game Info open on the list's first game, described as Core would.
+fn edit_scene(
+    app: &App,
+    ctx: &crate::router::Ctx,
+) -> (crate::games::GameRow, zaparoo_core::media_types::MediaMeta) {
+    use zaparoo_core::media_types::{MediaMeta, TagInfo};
+    let row = seat_visibility_list(ctx, app, GamesMode::Browse);
+    let mut meta = MediaMeta {
+        path: row.path.clone(),
+        available_image_types: vec!["boxart".into(), "screenshot".into()],
+        ..Default::default()
+    };
+    meta.title.name = "Game 0".into();
+    meta.title.tags = vec![TagInfo {
+        tag_type: "developer".into(),
+        tag: "square".into(),
+        label: "Square".into(),
+        count: 0,
+    }];
+    meta.launcher = Some(zaparoo_core::media_types::MediaMetaLauncher {
+        id: "SNES".into(),
+        ..Default::default()
+    });
+    crate::game_info::open(ctx, app, &row);
+    crate::game_info::land_for_test(ctx, app, &meta);
+    (row, meta)
+}
+
+/// Accept, held through its press.
+fn press(ctx: &crate::router::Ctx, app: &App) {
+    crate::router::handle_action(ctx, app, "accept");
+    advance(zaparoo_app::input::PRESS_FEEDBACK_MS);
+}
+
+/// The row Edit has focus on.
+fn focused_detail(app: &App) -> Option<crate::GameEditItem> {
+    let edit = app.global::<crate::GameEditView>();
+    edit.get_rows()
+        .row_data(usize::try_from(edit.get_index()).unwrap_or(0))
+        .map(|row| row.item)
+}
+
+#[test]
+fn edit_types_a_detail_on_the_keyboard_and_comes_back_to_its_row() {
+    use crate::{GameEditItem, GameEditPage};
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    edit_scene(&app, &ctx);
+    settle(&window);
+    let shell = app.global::<Shell>();
+    let info = app.global::<crate::GameInfoView>();
+    let edit = app.global::<crate::GameEditView>();
+    let saved_screen = {
+        let shared = crate::router::lock(&ctx.shared);
+        shared.persist.active_screen.clone()
+    };
+    let focused = || focused_detail(&app);
+
+    crate::router::handle_action(&ctx, &app, "down");
+    assert_eq!(info.get_focus(), info.get_edit_stop());
+    press(&ctx, &app);
+    assert_eq!(edit.get_page(), GameEditPage::Fields);
+    assert!(info.get_modal_open(), "in the panel's place, not over it");
+    assert_eq!(focused(), Some(GameEditItem::WithApp));
+    // Down passes over the heading.
+    crate::router::handle_action(&ctx, &app, "down");
+    assert_eq!(focused(), Some(GameEditItem::Name));
+    for _ in 0..2 {
+        crate::router::handle_action(&ctx, &app, "down");
+    }
+    assert_eq!(focused(), Some(GameEditItem::Developer));
+    // An action row draws no value.
+    assert!(
+        edit.get_rows()
+            .iter()
+            .any(|row| row.item == GameEditItem::Developer
+                && row.role == crate::MenuRole::Submenu
+                && row.value == "Square"),
+        "a detail nobody edited still shows its value"
+    );
+
+    // The keyboard opens on the name Core shows, not on its tag.
+    press(&ctx, &app);
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Rename);
+    assert!(!info.get_modal_open());
+    let rename = app.global::<crate::RenameView>();
+    assert_eq!(rename.get_purpose(), crate::RenamePurpose::GameDeveloper);
+    assert_eq!(rename.get_before(), "Square");
+    crate::rename::type_char(&ctx, &app, 's');
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(
+            shared.persist.active_screen, saved_screen,
+            "a relaunch returns to the list, not to a detail half typed"
+        );
+        assert!(shared.persist.rename.draft.is_empty());
+    }
+
+    // Back: the list, Game Info and the page, all in one turn.
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Games);
+    assert!(info.get_modal_open() && !info.get_loading());
+    assert_eq!(edit.get_page(), GameEditPage::Fields);
+    assert_eq!(focused(), Some(GameEditItem::Developer));
+}
+
+#[test]
+fn edit_shows_what_core_saved_and_which_row_is_saving() {
+    use crate::{GameEditItem, GameEditPage};
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let (row, mut meta) = edit_scene(&app, &ctx);
+    settle(&window);
+    let info = app.global::<crate::GameInfoView>();
+    let edit = app.global::<crate::GameEditView>();
+    let focused = || focused_detail(&app);
+    crate::router::handle_action(&ctx, &app, "down");
+    press(&ctx, &app);
+    for _ in 0..3 {
+        crate::router::handle_action(&ctx, &app, "down");
+    }
+    assert_eq!(focused(), Some(GameEditItem::Developer));
+
+    // Core answers an edit: the page, the panel and the list follow.
+    meta.title.name = "My name".into();
+    meta.title.user_edited = vec!["name".into()];
+    // Core leaves the launcher out of this answer.
+    meta.launcher = None;
+    crate::game_edit::answer_for_test(&ctx, &app, &meta, None);
+    assert!(
+        info.get_info_rows()
+            .iter()
+            .any(|row| row.key == "launcher" && row.value == "SNES"),
+        "an edit keeps the launcher row"
+    );
+    assert_eq!(
+        focused(),
+        Some(GameEditItem::Developer),
+        "focus stays on its row"
+    );
+    let name = edit
+        .get_rows()
+        .iter()
+        .find(|row| row.item == GameEditItem::Name);
+    assert!(name.is_some_and(|row| row.edited && row.value == "My name"));
+    assert_eq!(info.get_modal_name(), "My name");
+    assert_eq!(
+        crate::router::lock(&ctx.shared)
+            .games
+            .rows
+            .iter()
+            .find(|r| r.path == row.path)
+            .map(|r| r.name.clone()),
+        Some("My name".to_string())
+    );
+
+    // An edited field offers Reset too, on a page of its own.
+    for _ in 0..2 {
+        crate::router::handle_action(&ctx, &app, "up");
+    }
+    press(&ctx, &app);
+    assert_eq!(edit.get_page(), GameEditPage::Actions);
+    assert_eq!(edit.get_rows().row_count(), 2);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert_eq!(edit.get_page(), GameEditPage::Fields);
+    assert_eq!(focused(), Some(GameEditItem::Name));
+
+    // The row says so while Core saves it, and takes no second change.
+    crate::game_edit::commit(
+        &ctx,
+        &app,
+        crate::game_edit::Change::Text(zaparoo_app::game_edit::Field::Name, "Other".into()),
+    );
+    let saving: Vec<_> = edit
+        .get_rows()
+        .iter()
+        .filter(|row| row.saving)
+        .map(|row| row.item)
+        .collect();
+    assert_eq!(saving, [GameEditItem::Name]);
+    assert!(edit.get_saving(), "and the help bar offers no Select");
+    press(&ctx, &app);
+    assert_eq!(edit.get_page(), GameEditPage::Fields);
+
+    // Back leaves the page for the panel, on Edit.
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert_eq!(edit.get_page(), GameEditPage::Closed);
+    assert!(info.get_modal_open());
+    assert_eq!(info.get_focus(), info.get_edit_stop());
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert!(!info.get_modal_open());
+}
+
+#[test]
+fn edit_picks_an_image_and_keeps_game_info_up_until_the_browser_is_ready() {
+    use crate::{GameEditItem, GameEditPage};
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let (_row, mut meta) = edit_scene(&app, &ctx);
+    settle(&window);
+    let shell = app.global::<Shell>();
+    let info = app.global::<crate::GameInfoView>();
+    let edit = app.global::<crate::GameEditView>();
+    let roots = files_listing(serde_json::json!({
+        "total": 1, "truncated": false,
+        "entries": [
+            { "name": "SD card", "path": "", "isDir": true, "size": 0,
+              "modified": "2026-01-01T00:00:00Z", "root": "r-fat", "rootPath": "/media/fat" }
+        ]
+    }));
+    let saved_browser = crate::router::lock(&ctx.shared)
+        .persist
+        .file_browser
+        .clone();
+    crate::game_edit::open(
+        &ctx,
+        &app,
+        Some(zaparoo_app::game_edit::Field::Image(
+            zaparoo_app::game_edit::ImageKind::Screenshot,
+        )),
+    );
+
+    // Back while Core lists its folders calls the browser off.
+    press(&ctx, &app);
+    assert!(shell.get_transitioning());
+    assert!(info.get_modal_open(), "nothing to show yet");
+    crate::router::handle_action(&ctx, &app, "down");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert!(!shell.get_transitioning());
+    assert_eq!(edit.get_page(), GameEditPage::Fields);
+
+    press(&ctx, &app);
+    crate::file_browser::land_core_images_now(&ctx, &app, &roots, None, "");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::FileBrowser);
+    assert!(!info.get_modal_open());
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.persist.file_browser, saved_browser);
+        assert_ne!(shared.persist.active_screen, Screen::FileBrowser.token());
+    }
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Games);
+    assert_eq!(edit.get_page(), GameEditPage::Fields);
+    let index = usize::try_from(edit.get_index()).unwrap_or(0);
+    assert_eq!(
+        edit.get_rows().row_data(index).map(|row| row.item),
+        Some(GameEditItem::Screenshot)
+    );
+
+    // The new image is the one the panel shows.
+    meta.user_edited = vec!["images.screenshot".into()];
+    crate::game_edit::answer_for_test(&ctx, &app, &meta, Some("screenshot"));
+    assert_eq!(info.get_image_kind(), "screenshot");
+}
+
+#[test]
+fn a_late_answer_to_a_closed_edit_leaves_the_next_panel_alone() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let (row, mut meta) = edit_scene(&app, &ctx);
+    settle(&window);
+    let info = app.global::<crate::GameInfoView>();
+    let late = crate::game_info::subject(&crate::router::lock(&ctx.shared));
+    assert!(late.is_some());
+    crate::game_info::close(&ctx, &app);
+    crate::game_info::open(&ctx, &app, &row);
+    crate::game_info::land_for_test(&ctx, &app, &meta);
+    meta.title.name = "Late".into();
+    if let Some(late) = late {
+        crate::game_edit::changed(&ctx, &app, &late, &meta, false, None);
+    }
+    assert_eq!(info.get_modal_name(), "Game 0");
+    assert_eq!(
+        crate::router::lock(&ctx.shared)
+            .games
+            .rows
+            .iter()
+            .find(|r| r.path == row.path)
+            .map(|r| r.name.clone()),
+        Some("Late".to_string()),
+        "the list still follows it"
+    );
+}
+
+#[test]
+fn the_kiosk_lock_takes_edit_out_of_game_info() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let (_row, meta) = edit_scene(&app, &ctx);
+    let info = app.global::<crate::GameInfoView>();
+    assert!(info.get_edit_stop() >= 0);
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(true);
+    crate::game_info::land_for_test(&ctx, &app, &meta);
+    assert_eq!(info.get_edit_stop(), -1);
 }
 
 #[test]
@@ -14242,8 +14726,9 @@ fn edit_search_on_a_tag_search_keeps_its_way_back_to_game_info() {
     crate::game_info::open(&ctx, &app, &row);
     crate::game_info::land_for_test(&ctx, &app, &meta);
     settle(&window);
-    // Developer is the one stop: A searches the game's system for it.
-    assert_eq!(info.get_focus(), 0);
+    // Developer, under Edit: A searches the game's system for it.
+    crate::router::handle_action(&ctx, &app, "down");
+    assert_eq!(info.get_focus(), 1);
     crate::router::handle_action(&ctx, &app, "accept");
     advance(zaparoo_app::input::PRESS_FEEDBACK_MS);
     let ticket = crate::router::lock(&ctx.shared).games.ticket;
@@ -14263,7 +14748,7 @@ fn edit_search_on_a_tag_search_keeps_its_way_back_to_game_info() {
     crate::router::handle_action(&ctx, &app, "cancel");
     assert_eq!(shell.get_active_screen(), Screen::Games);
     assert!(info.get_modal_open());
-    assert_eq!(info.get_focus(), 0);
+    assert_eq!(info.get_focus(), 1);
 }
 
 #[test]
@@ -17646,6 +18131,47 @@ fn a_settings_restore_outlives_a_catalog_that_beats_cores_lock_answer() {
     }
 }
 
+/// A start waiting for Core's word on the lock and for what the deck the
+/// Hub is filtered by holds shows nothing until both are in, whichever is
+/// first.
+#[test]
+fn a_start_waits_for_the_lock_and_the_deck_filter_in_either_order() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    for deck_first in [false, true] {
+        let (app, window, _runtime, ctx) = cold_start("settings");
+        let shell = app.global::<Shell>();
+        shell.set_boot_complete(true);
+        crate::router::lock(&ctx.shared).persist.hub.deck_filter = "abc".into();
+        crate::kiosk::seed_locked(&ctx, &app);
+        crate::restore_screens(&ctx, &app);
+        crate::hub::set_resume(
+            &ctx,
+            &app,
+            crate::hub::Resume {
+                requested: true,
+                ..Default::default()
+            },
+        );
+        for deck in [deck_first, !deck_first] {
+            settle(&window);
+            assert!(shell.get_boot_curtain(), "deck first: {deck_first}");
+            if deck {
+                crate::deck_filter::land(&ctx, &app, deck_scope(&["/a"]));
+            } else {
+                crate::kiosk::store(
+                    &ctx,
+                    &app,
+                    zaparoo_core::profile_types::KioskState::default(),
+                );
+            }
+        }
+        advance(1);
+        settle(&window);
+        assert!(!shell.get_boot_curtain(), "deck first: {deck_first}");
+        assert_eq!(shell.get_active_screen(), Screen::Settings);
+    }
+}
+
 /// A Core that never says whether the device is locked lifts the curtain
 /// onto the Hub, and an answer after that routes nowhere.
 #[test]
@@ -18479,6 +19005,14 @@ fn a_tag_filter_asks_for_one_flat_list_and_vertical_alone_keeps_folders() {
         let case = format!("{filter:?} vertical {vertical} live {live}");
         assert_eq!(request.recursive, recursive, "{case}");
         assert_eq!(request.tags.len(), tags, "{case}: {:?}", request.tags);
+
+        // The deck the Hub is filtered by narrows whatever else is asked for.
+        shared.persist.hub.deck_filter = "abc".into();
+        let in_deck = crate::games::browse_filter(&shared);
+        assert_eq!(in_deck.recursive, !live, "{case} in a deck");
+        assert_eq!(in_deck.tags.len(), tags + 1, "{case} in a deck");
+        assert!(in_deck.tags.contains(&"user:deck:abc".to_string()));
+        shared.persist.hub.deck_filter.clear();
     }
 }
 
