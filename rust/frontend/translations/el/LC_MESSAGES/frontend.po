@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2027-01-02 09:13+0000\n"
+"POT-Creation-Date: 2027-01-02 10:21+0000\n"
 "Language: el\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -126,7 +126,7 @@ msgid_plural "{n}s left"
 msgstr[0] "απομένει {n} δ"
 msgstr[1] "απομένουν {n} δ"
 
-#: rust/frontend/ui/app.slint:1983 rust/frontend/ui/labels.slint:449
+#: rust/frontend/ui/app.slint:1983 rust/frontend/ui/labels.slint:453
 msgid "Go to…"
 msgstr "Μετάβαση σε…"
 
@@ -255,11 +255,11 @@ msgstr "Σαρώστε αυτόν τον κωδικό ή ανοίξτε την �
 msgid "Or press Accept to open it on this device."
 msgstr "Ή πατήστε Αποδοχή για άνοιγμα σε αυτή τη συσκευή."
 
-#: rust/frontend/ui/app.slint:2512 rust/frontend/ui/labels.slint:871
+#: rust/frontend/ui/app.slint:2512 rust/frontend/ui/labels.slint:875
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "Αυτή η συσκευή δεν είναι συνδεδεμένη. Συνδέστε τον λογαριασμό σας Zaparoo Online και δοκιμάστε ξανά."
 
-#: rust/frontend/ui/app.slint:2515 rust/frontend/ui/labels.slint:870
+#: rust/frontend/ui/app.slint:2515 rust/frontend/ui/labels.slint:874
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "Το αντίγραφο στο cloud απαιτεί ενεργή συνδρομή Zaparoo Warp."
 
@@ -460,7 +460,7 @@ msgstr "Προσθήκη…"
 msgid "Move"
 msgstr "Μετακίνηση"
 
-#: rust/frontend/ui/app.slint:2680 rust/frontend/ui/labels.slint:722
+#: rust/frontend/ui/app.slint:2680 rust/frontend/ui/labels.slint:726
 msgid "Remove"
 msgstr "Αφαίρεση"
 
@@ -709,7 +709,7 @@ msgstr "Προσθήκη στοιχείου"
 msgid "Credits"
 msgstr "Συντελεστές"
 
-#: rust/frontend/ui/app.slint:3987 rust/frontend/ui/labels.slint:502
+#: rust/frontend/ui/app.slint:3987 rust/frontend/ui/labels.slint:506
 msgid "Browse music"
 msgstr "Περιήγηση στη μουσική"
 
@@ -821,7 +821,7 @@ msgstr "Πίσω"
 
 #: rust/frontend/ui/app.slint:4099 rust/frontend/ui/app.slint:4115
 #: rust/frontend/ui/app.slint:4163 rust/frontend/ui/app.slint:4199
-#: rust/frontend/ui/labels.slint:466
+#: rust/frontend/ui/labels.slint:470
 msgid "Delete"
 msgstr "Διαγραφή"
 
@@ -869,7 +869,7 @@ msgstr "Μενού"
 #: rust/frontend/ui/app.slint:4760 rust/frontend/ui/app.slint:4811
 #: rust/frontend/ui/app.slint:4829 rust/frontend/ui/app.slint:4914
 #: rust/frontend/ui/app.slint:5088 rust/frontend/ui/app.slint:5123
-#: rust/frontend/ui/labels.slint:515
+#: rust/frontend/ui/labels.slint:519
 msgid "Options"
 msgstr "Επιλογές"
 
@@ -881,7 +881,7 @@ msgstr "Παύση"
 msgid "Track"
 msgstr "Κομμάτι"
 
-#: rust/frontend/ui/app.slint:4419 rust/frontend/ui/labels.slint:712
+#: rust/frontend/ui/app.slint:4419 rust/frontend/ui/labels.slint:716
 msgid "OK"
 msgstr "OK"
 
@@ -936,7 +936,7 @@ msgstr[0] "{0} παιχνίδι δεν έχει εξώφυλλο"
 msgstr[1] "{0} παιχνίδια δεν έχουν εξώφυλλο"
 
 #: rust/frontend/ui/browse_list.slint:30 rust/frontend/ui/labels.slint:202
-#: rust/frontend/ui/labels.slint:539 rust/frontend/ui/settings.slint:242
+#: rust/frontend/ui/labels.slint:543 rust/frontend/ui/settings.slint:242
 msgid "System"
 msgstr "Σύστημα"
 
@@ -1297,7 +1297,7 @@ msgstr "Ας βρούμε τα παιχνίδια σας"
 msgid "Choose your games folder, with a folder inside for each system."
 msgstr "Επιλέξτε τον φάκελο παιχνιδιών, με έναν φάκελο ανά σύστημα."
 
-#: rust/frontend/ui/first_start.slint:159 rust/frontend/ui/labels.slint:720
+#: rust/frontend/ui/first_start.slint:159 rust/frontend/ui/labels.slint:724
 msgid "Choose folder"
 msgstr "Επιλογή φακέλου"
 
@@ -1370,7 +1370,7 @@ msgstr "Τροποποιημένο: {}"
 msgid "Scan this code with the Zaparoo App to edit this game."
 msgstr "Σαρώστε αυτόν τον κωδικό με το Zaparoo App για να επεξεργαστείτε αυτό το παιχνίδι."
 
-#: rust/frontend/ui/game_info.slint:268 rust/frontend/ui/labels.slint:559
+#: rust/frontend/ui/game_info.slint:268 rust/frontend/ui/labels.slint:563
 msgid "Loading details…"
 msgstr "Φόρτωση λεπτομερειών…"
 
@@ -1640,7 +1640,7 @@ msgstr "Λειτουργίες"
 msgid "Categories"
 msgstr "Κατηγορίες"
 
-#: rust/frontend/ui/labels.slint:136 rust/frontend/ui/labels.slint:498
+#: rust/frontend/ui/labels.slint:136 rust/frontend/ui/labels.slint:502
 msgid "More"
 msgstr "Περισσότερα"
 
@@ -1716,11 +1716,11 @@ msgstr "Περιηγηθείτε στα συστήματα αυτής της κ�
 msgid "Open this Settings page from the Hub."
 msgstr "Ανοίξτε αυτή τη σελίδα ρυθμίσεων από το Hub."
 
-#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:710
+#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:714
 msgid "Yes"
 msgstr "Ναι"
 
-#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:711
+#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:715
 msgid "No"
 msgstr "Όχι"
 
@@ -1752,7 +1752,7 @@ msgstr "Φορητά"
 msgid "Software"
 msgstr "Λογισμικό"
 
-#: rust/frontend/ui/labels.slint:175 rust/frontend/ui/labels.slint:455
+#: rust/frontend/ui/labels.slint:175 rust/frontend/ui/labels.slint:459
 msgid "Other"
 msgstr "Άλλα"
 
@@ -1966,7 +1966,7 @@ msgstr "Μπάρες"
 msgid "Mirror"
 msgstr "Καθρέφτης"
 
-#: rust/frontend/ui/labels.slint:301 rust/frontend/ui/labels.slint:467
+#: rust/frontend/ui/labels.slint:301 rust/frontend/ui/labels.slint:471
 msgid "Any"
 msgstr "Οποιαδήποτε"
 
@@ -1990,27 +1990,27 @@ msgstr "Είσοδος"
 msgid "Arcade board"
 msgstr "Πλακέτα arcade"
 
-#: rust/frontend/ui/labels.slint:329 rust/frontend/ui/labels.slint:538
+#: rust/frontend/ui/labels.slint:329 rust/frontend/ui/labels.slint:542
 msgid "Tags"
 msgstr "Ετικέτες"
 
-#: rust/frontend/ui/labels.slint:330 rust/frontend/ui/labels.slint:514
+#: rust/frontend/ui/labels.slint:330 rust/frontend/ui/labels.slint:518
 msgid "Volume"
 msgstr "Ένταση"
 
-#: rust/frontend/ui/labels.slint:331 rust/frontend/ui/labels.slint:505
+#: rust/frontend/ui/labels.slint:331 rust/frontend/ui/labels.slint:509
 msgid "Play on startup"
 msgstr "Αναπαραγωγή στην εκκίνηση"
 
-#: rust/frontend/ui/labels.slint:332 rust/frontend/ui/labels.slint:506
+#: rust/frontend/ui/labels.slint:332 rust/frontend/ui/labels.slint:510
 msgid "Pause during games"
 msgstr "Παύση κατά τα παιχνίδια"
 
-#: rust/frontend/ui/labels.slint:333 rust/frontend/ui/labels.slint:507
+#: rust/frontend/ui/labels.slint:333 rust/frontend/ui/labels.slint:511
 msgid "Show track name"
 msgstr "Εμφάνιση ονόματος κομματιού"
 
-#: rust/frontend/ui/labels.slint:334 rust/frontend/ui/labels.slint:508
+#: rust/frontend/ui/labels.slint:334 rust/frontend/ui/labels.slint:512
 msgid "Visualizer"
 msgstr "Οπτικοποίηση"
 
@@ -2018,11 +2018,11 @@ msgstr "Οπτικοποίηση"
 msgid "Visualizer style"
 msgstr "Στυλ οπτικοποίησης"
 
-#: rust/frontend/ui/labels.slint:336 rust/frontend/ui/labels.slint:540
+#: rust/frontend/ui/labels.slint:336 rust/frontend/ui/labels.slint:544
 msgid "Sort"
 msgstr "Ταξινόμηση"
 
-#: rust/frontend/ui/labels.slint:337 rust/frontend/ui/labels.slint:541
+#: rust/frontend/ui/labels.slint:337 rust/frontend/ui/labels.slint:545
 msgid "Group by"
 msgstr "Ομαδοποίηση"
 
@@ -2134,11 +2134,11 @@ msgstr "Προσθήκη σε συλλογή"
 msgid "New deck…"
 msgstr "Νέα συλλογή…"
 
-#: rust/frontend/ui/labels.slint:389 rust/frontend/ui/labels.slint:542
+#: rust/frontend/ui/labels.slint:389 rust/frontend/ui/labels.slint:546
 msgid "Change launcher"
 msgstr "Αλλαγή εκκινητή"
 
-#: rust/frontend/ui/labels.slint:390 rust/frontend/ui/labels.slint:543
+#: rust/frontend/ui/labels.slint:390 rust/frontend/ui/labels.slint:547
 msgid "Preferred artwork"
 msgstr "Προτιμώμενη εικόνα"
 
@@ -2226,7 +2226,7 @@ msgstr "Αποθήκευση στο Hub"
 msgid "Remove from Hub"
 msgstr "Αφαίρεση από το Hub"
 
-#: rust/frontend/ui/labels.slint:417 rust/frontend/ui/labels.slint:448
+#: rust/frontend/ui/labels.slint:417 rust/frontend/ui/labels.slint:452
 msgid "Update metadata"
 msgstr "Ενημέρωση μεταδεδομένων"
 
@@ -2259,591 +2259,607 @@ msgid "Play deck"
 msgstr "Αναπαραγωγή συλλογής"
 
 #: rust/frontend/ui/labels.slint:427
+msgid "Filter Hub by deck"
+msgstr "Φιλτράρισμα Hub ανά συλλογή"
+
+#: rust/frontend/ui/labels.slint:429
+msgid "Deck"
+msgstr "Συλλογή"
+
+#: rust/frontend/ui/labels.slint:429
+msgid "Deck: {}"
+msgstr "Συλλογή: {}"
+
+#: rust/frontend/ui/labels.slint:430
+msgid "Clear deck filter"
+msgstr "Εκκαθάριση φίλτρου συλλογής"
+
+#: rust/frontend/ui/labels.slint:431
 msgid "Rename deck…"
 msgstr "Μετονομασία συλλογής…"
 
-#: rust/frontend/ui/labels.slint:428
+#: rust/frontend/ui/labels.slint:432
 msgid "Choose cover image…"
 msgstr "Επιλογή εικόνας εξωφύλλου…"
 
-#: rust/frontend/ui/labels.slint:429
+#: rust/frontend/ui/labels.slint:433
 msgid "Remove cover"
 msgstr "Αφαίρεση εξωφύλλου"
 
-#: rust/frontend/ui/labels.slint:430
+#: rust/frontend/ui/labels.slint:434
 msgid "Delete deck"
 msgstr "Διαγραφή συλλογής"
 
-#: rust/frontend/ui/labels.slint:432
+#: rust/frontend/ui/labels.slint:436
 msgid "Forget"
 msgstr "Διαγραφή από τη μνήμη"
 
-#: rust/frontend/ui/labels.slint:433
+#: rust/frontend/ui/labels.slint:437
 msgid "Use as deck cover"
 msgstr "Χρήση ως εξώφυλλο συλλογής"
 
-#: rust/frontend/ui/labels.slint:434
+#: rust/frontend/ui/labels.slint:438
 msgid "Move in deck"
 msgstr "Μετακίνηση στη συλλογή"
 
-#: rust/frontend/ui/labels.slint:435
+#: rust/frontend/ui/labels.slint:439
 msgid "Remove from deck"
 msgstr "Αφαίρεση από τη συλλογή"
 
-#: rust/frontend/ui/labels.slint:437
+#: rust/frontend/ui/labels.slint:441
 msgid "Hide game"
 msgstr "Απόκρυψη παιχνιδιού"
 
-#: rust/frontend/ui/labels.slint:438
+#: rust/frontend/ui/labels.slint:442
 msgid "Unhide game"
 msgstr "Επανεμφάνιση παιχνιδιού"
 
-#: rust/frontend/ui/labels.slint:439
+#: rust/frontend/ui/labels.slint:443
 msgid "Hide system"
 msgstr "Απόκρυψη συστήματος"
 
-#: rust/frontend/ui/labels.slint:440
+#: rust/frontend/ui/labels.slint:444
 msgid "Unhide system"
 msgstr "Επανεμφάνιση συστήματος"
 
-#: rust/frontend/ui/labels.slint:441
+#: rust/frontend/ui/labels.slint:445
 msgid "Hide folder"
 msgstr "Απόκρυψη φακέλου"
 
-#: rust/frontend/ui/labels.slint:442
+#: rust/frontend/ui/labels.slint:446
 msgid "Unhide folder"
 msgstr "Επανεμφάνιση φακέλου"
 
-#: rust/frontend/ui/labels.slint:444
+#: rust/frontend/ui/labels.slint:448
 msgid "Launch system"
 msgstr "Εκκίνηση συστήματος"
 
-#: rust/frontend/ui/labels.slint:445
+#: rust/frontend/ui/labels.slint:449
 msgid "Random game"
 msgstr "Τυχαίο παιχνίδι"
 
-#: rust/frontend/ui/labels.slint:446
+#: rust/frontend/ui/labels.slint:450
 msgid "Random favorite game"
 msgstr "Τυχαίο αγαπημένο παιχνίδι"
 
-#: rust/frontend/ui/labels.slint:447 rust/frontend/ui/settings.slint:202
+#: rust/frontend/ui/labels.slint:451 rust/frontend/ui/settings.slint:202
 msgid "Update media database"
 msgstr "Ενημέρωση βάσης δεδομένων"
 
-#: rust/frontend/ui/labels.slint:451
+#: rust/frontend/ui/labels.slint:455
 msgid "Search here…"
 msgstr "Αναζήτηση εδώ…"
 
-#: rust/frontend/ui/labels.slint:452
+#: rust/frontend/ui/labels.slint:456
 msgid "Edit search…"
 msgstr "Επεξεργασία αναζήτησης…"
 
-#: rust/frontend/ui/labels.slint:453 rust/frontend/ui/search.slint:96
+#: rust/frontend/ui/labels.slint:457 rust/frontend/ui/search.slint:96
 msgid "All systems"
 msgstr "Όλα τα συστήματα"
 
-#: rust/frontend/ui/labels.slint:454
+#: rust/frontend/ui/labels.slint:458
 msgid "Recent"
 msgstr "Πρόσφατα"
 
-#: rust/frontend/ui/labels.slint:457
+#: rust/frontend/ui/labels.slint:461
 msgid "Tags: {}"
 msgstr "Ετικέτες: {}"
 
-#: rust/frontend/ui/labels.slint:458
+#: rust/frontend/ui/labels.slint:462
 msgid "Clear tags"
 msgstr "Εκκαθάριση ετικετών"
 
-#: rust/frontend/ui/labels.slint:460
+#: rust/frontend/ui/labels.slint:464
 msgid "Saved tags"
 msgstr "Αποθηκευμένες ετικέτες"
 
-#: rust/frontend/ui/labels.slint:461
+#: rust/frontend/ui/labels.slint:465
 msgid "Choose tags"
 msgstr "Επιλογή ετικετών"
 
-#: rust/frontend/ui/labels.slint:463
+#: rust/frontend/ui/labels.slint:467
 msgid "Save tags…"
 msgstr "Αποθήκευση ετικετών…"
 
-#: rust/frontend/ui/labels.slint:464
+#: rust/frontend/ui/labels.slint:468
 msgid "Manage saved tags"
 msgstr "Διαχείριση αποθηκευμένων ετικετών"
 
-#: rust/frontend/ui/labels.slint:465
+#: rust/frontend/ui/labels.slint:469
 msgid "Rename…"
 msgstr "Μετονομασία…"
 
-#: rust/frontend/ui/labels.slint:468
+#: rust/frontend/ui/labels.slint:472
 msgid "Loading tags…"
 msgstr "Φόρτωση ετικετών…"
 
-#: rust/frontend/ui/labels.slint:471
+#: rust/frontend/ui/labels.slint:475
 msgid "Failed to load tags"
 msgstr "Αποτυχία φόρτωσης ετικετών"
 
-#: rust/frontend/ui/labels.slint:472
+#: rust/frontend/ui/labels.slint:476
 msgid "No tags available"
 msgstr "Δεν υπάρχουν διαθέσιμες ετικέτες"
 
-#: rust/frontend/ui/labels.slint:475
+#: rust/frontend/ui/labels.slint:479
 msgid "Search…"
 msgstr "Αναζήτηση…"
 
-#: rust/frontend/ui/labels.slint:476
+#: rust/frontend/ui/labels.slint:480
 msgid "Add item…"
 msgstr "Προσθήκη στοιχείου…"
 
-#: rust/frontend/ui/labels.slint:477
+#: rust/frontend/ui/labels.slint:481
 msgid "Move tile"
 msgstr "Μετακίνηση πλακιδίου"
 
-#: rust/frontend/ui/labels.slint:478
+#: rust/frontend/ui/labels.slint:482
 msgid "Rename tile…"
 msgstr "Μετονομασία πλακιδίου…"
 
-#: rust/frontend/ui/labels.slint:479
+#: rust/frontend/ui/labels.slint:483
 msgid "Change tile icon…"
 msgstr "Αλλαγή εικονιδίου πλακιδίου…"
 
-#: rust/frontend/ui/labels.slint:481
+#: rust/frontend/ui/labels.slint:485
 msgid "Use default icon"
 msgstr "Χρήση προεπιλεγμένου εικονιδίου"
 
-#: rust/frontend/ui/labels.slint:482
+#: rust/frontend/ui/labels.slint:486
 msgid "No background image"
 msgstr "Χωρίς εικόνα φόντου"
 
-#: rust/frontend/ui/labels.slint:484
+#: rust/frontend/ui/labels.slint:488
 msgid "Add this folder"
 msgstr "Προσθήκη αυτού του φακέλου"
 
-#: rust/frontend/ui/labels.slint:486
+#: rust/frontend/ui/labels.slint:490
 msgid "Use this folder"
 msgstr "Χρήση αυτού του φακέλου"
 
-#: rust/frontend/ui/labels.slint:487
+#: rust/frontend/ui/labels.slint:491
 msgid "Reset layout"
 msgstr "Επαναφορά διάταξης"
 
-#: rust/frontend/ui/labels.slint:490
+#: rust/frontend/ui/labels.slint:494
 msgid "Restart"
 msgstr "Επανεκκίνηση"
 
-#: rust/frontend/ui/labels.slint:491
+#: rust/frontend/ui/labels.slint:495
 msgid "Shut down"
 msgstr "Τερματισμός"
 
-#: rust/frontend/ui/labels.slint:492
+#: rust/frontend/ui/labels.slint:496
 msgid "Sleep"
 msgstr "Αναστολή"
 
-#: rust/frontend/ui/labels.slint:493
+#: rust/frontend/ui/labels.slint:497
 msgid "Quit"
 msgstr "Έξοδος"
 
-#: rust/frontend/ui/labels.slint:495
+#: rust/frontend/ui/labels.slint:499
 msgid "Unlock…"
 msgstr "Ξεκλείδωμα…"
 
-#: rust/frontend/ui/labels.slint:496
+#: rust/frontend/ui/labels.slint:500
 msgid "Lock now"
 msgstr "Κλείδωμα τώρα"
 
-#: rust/frontend/ui/labels.slint:497
+#: rust/frontend/ui/labels.slint:501
 msgid "Back to Hub"
 msgstr "Πίσω στο Hub"
 
-#: rust/frontend/ui/labels.slint:501
+#: rust/frontend/ui/labels.slint:505
 msgid "Show playlist"
 msgstr "Εμφάνιση λίστας αναπαραγωγής"
 
-#: rust/frontend/ui/labels.slint:503
+#: rust/frontend/ui/labels.slint:507
 msgid "Stop"
 msgstr "Διακοπή"
 
-#: rust/frontend/ui/labels.slint:504
+#: rust/frontend/ui/labels.slint:508
 msgid "Volume: {}%"
 msgstr "Ένταση: {}%"
 
-#: rust/frontend/ui/labels.slint:509
+#: rust/frontend/ui/labels.slint:513
 msgid "Visualizer: {}"
 msgstr "Οπτικοποίηση: {}"
 
-#: rust/frontend/ui/labels.slint:510
+#: rust/frontend/ui/labels.slint:514
 msgid "Play folder"
 msgstr "Αναπαραγωγή φακέλου"
 
-#: rust/frontend/ui/labels.slint:511
+#: rust/frontend/ui/labels.slint:515
 msgid "Shuffle folder"
 msgstr "Τυχαία αναπαραγωγή φακέλου"
 
-#: rust/frontend/ui/labels.slint:512
+#: rust/frontend/ui/labels.slint:516
 msgid "Play all"
 msgstr "Αναπαραγωγή όλων"
 
-#: rust/frontend/ui/labels.slint:513
+#: rust/frontend/ui/labels.slint:517
 msgid "Shuffle all"
 msgstr "Τυχαία αναπαραγωγή όλων"
 
-#: rust/frontend/ui/labels.slint:519
+#: rust/frontend/ui/labels.slint:523
 msgid "Sort: {}"
 msgstr "Ταξινόμηση: {}"
 
-#: rust/frontend/ui/labels.slint:520
+#: rust/frontend/ui/labels.slint:524
 msgid "Group by: {}"
 msgstr "Ομαδοποίηση: {}"
 
-#: rust/frontend/ui/labels.slint:529
+#: rust/frontend/ui/labels.slint:533
 msgid "Current: {}"
 msgstr "Τρέχων: {}"
 
-#: rust/frontend/ui/labels.slint:532
+#: rust/frontend/ui/labels.slint:536
 msgid "Default ({})"
 msgstr "Προεπιλογή ({})"
 
-#: rust/frontend/ui/labels.slint:532 rust/frontend/ui/settings.slint:673
+#: rust/frontend/ui/labels.slint:536 rust/frontend/ui/settings.slint:673
 #: rust/frontend/ui/settings.slint:745 rust/frontend/ui/settings.slint:756
 #: rust/frontend/ui/settings.slint:1242
 msgid "Automatic"
 msgstr "Αυτόματα"
 
-#: rust/frontend/ui/labels.slint:553
+#: rust/frontend/ui/labels.slint:557
 msgid "Launching…"
 msgstr "Εκκίνηση…"
 
-#: rust/frontend/ui/labels.slint:554
+#: rust/frontend/ui/labels.slint:558
 msgid "Launching {}…"
 msgstr "Εκκίνηση {}…"
 
-#: rust/frontend/ui/labels.slint:556
+#: rust/frontend/ui/labels.slint:560
 msgid "Loading more…"
 msgstr "Φόρτωση περισσότερων…"
 
-#: rust/frontend/ui/labels.slint:557
+#: rust/frontend/ui/labels.slint:561
 msgid "Loading {} of {}…"
 msgstr "Φόρτωση {} από {}…"
 
-#: rust/frontend/ui/labels.slint:558
+#: rust/frontend/ui/labels.slint:562
 msgid "Loading launchers…"
 msgstr "Φόρτωση εκκινητών…"
 
-#: rust/frontend/ui/labels.slint:562
+#: rust/frontend/ui/labels.slint:566
 msgid "Cancelling…"
 msgstr "Ακύρωση…"
 
-#: rust/frontend/ui/labels.slint:563
+#: rust/frontend/ui/labels.slint:567
 msgid "Unlinking…"
 msgstr "Αποσύνδεση…"
 
-#: rust/frontend/ui/labels.slint:564
+#: rust/frontend/ui/labels.slint:568
 msgid "Added to Hub"
 msgstr "Προστέθηκε στο Hub"
 
-#: rust/frontend/ui/labels.slint:565
+#: rust/frontend/ui/labels.slint:569
 msgid "Saved to Hub"
 msgstr "Αποθηκεύτηκε στο Hub"
 
-#: rust/frontend/ui/labels.slint:566
+#: rust/frontend/ui/labels.slint:570
 msgid "Removed from Hub"
 msgstr "Αφαιρέθηκε από το Hub"
 
-#: rust/frontend/ui/labels.slint:567
+#: rust/frontend/ui/labels.slint:571
 msgid "Token written"
 msgstr "Το token γράφτηκε"
 
-#: rust/frontend/ui/labels.slint:575
+#: rust/frontend/ui/labels.slint:579
 msgid "Something needs attention"
 msgstr "Κάτι χρειάζεται προσοχή"
 
-#: rust/frontend/ui/labels.slint:576
+#: rust/frontend/ui/labels.slint:580
 msgid "{n} thing needs attention"
 msgid_plural "{n} things need attention"
 msgstr[0] "{n} θέμα χρειάζεται προσοχή"
 msgstr[1] "{n} θέματα χρειάζονται προσοχή"
 
-#: rust/frontend/ui/labels.slint:579
+#: rust/frontend/ui/labels.slint:583
 msgid "No recent games"
 msgstr "Δεν υπάρχουν πρόσφατα παιχνίδια"
 
-#: rust/frontend/ui/labels.slint:580
+#: rust/frontend/ui/labels.slint:584
 msgid "No internet connection"
 msgstr "Δεν υπάρχει σύνδεση στο διαδίκτυο"
 
-#: rust/frontend/ui/labels.slint:581 rust/frontend/ui/settings.slint:850
+#: rust/frontend/ui/labels.slint:585 rust/frontend/ui/settings.slint:850
 msgid "Not available"
 msgstr "Μη διαθέσιμο"
 
-#: rust/frontend/ui/labels.slint:582
+#: rust/frontend/ui/labels.slint:586
 msgid "Deck not found"
 msgstr "Η συλλογή δεν βρέθηκε"
 
-#: rust/frontend/ui/labels.slint:589
+#: rust/frontend/ui/labels.slint:593
 msgid "not installed"
 msgstr "μη εγκατεστημένος"
 
-#: rust/frontend/ui/labels.slint:590
+#: rust/frontend/ui/labels.slint:594
 msgid "unavailable"
 msgstr "μη διαθέσιμος"
 
-#: rust/frontend/ui/labels.slint:591
+#: rust/frontend/ui/labels.slint:595
 msgid "not supported"
 msgstr "δεν υποστηρίζεται"
 
-#: rust/frontend/ui/labels.slint:592
+#: rust/frontend/ui/labels.slint:596
 msgid "no playlist"
 msgstr "χωρίς λίστα αναπαραγωγής"
 
-#: rust/frontend/ui/labels.slint:593
+#: rust/frontend/ui/labels.slint:597
 msgid "nothing playing"
 msgstr "δεν παίζει τίποτα"
 
-#: rust/frontend/ui/labels.slint:594
+#: rust/frontend/ui/labels.slint:598
 msgid "no tracks here"
 msgstr "δεν υπάρχουν κομμάτια εδώ"
 
-#: rust/frontend/ui/labels.slint:595
+#: rust/frontend/ui/labels.slint:599
 msgid "loading"
 msgstr "φόρτωση"
 
-#: rust/frontend/ui/labels.slint:596
+#: rust/frontend/ui/labels.slint:600
 msgid "tag limit reached"
 msgstr "συμπληρώθηκε το όριο ετικετών"
 
-#: rust/frontend/ui/labels.slint:597
+#: rust/frontend/ui/labels.slint:601
 msgid "Core did not answer"
 msgstr "Το Core δεν απάντησε"
 
-#: rust/frontend/ui/labels.slint:598
+#: rust/frontend/ui/labels.slint:602
 msgid "Auto-detect readers is off"
 msgstr "Η αυτόματη ανίχνευση αναγνωστών είναι ανενεργή"
 
-#: rust/frontend/ui/labels.slint:599
+#: rust/frontend/ui/labels.slint:603
 msgid "this type cannot be found automatically"
 msgstr "αυτός ο τύπος δεν βρίσκεται αυτόματα"
 
 #. Core words its own confirmations; they read as Core sent them.
-#: rust/frontend/ui/labels.slint:610
+#: rust/frontend/ui/labels.slint:614
 msgid "Confirm"
 msgstr "Επιβεβαίωση"
 
-#: rust/frontend/ui/labels.slint:611
+#: rust/frontend/ui/labels.slint:615
 msgid "Quit Zaparoo Frontend?"
 msgstr "Έξοδος από το Zaparoo Frontend;"
 
-#: rust/frontend/ui/labels.slint:612
+#: rust/frontend/ui/labels.slint:616
 msgid "Game still running"
 msgstr "Το παιχνίδι εκτελείται ακόμα"
 
-#: rust/frontend/ui/labels.slint:613
+#: rust/frontend/ui/labels.slint:617
 msgid "Quit and restart Zaparoo Frontend?"
 msgstr "Έξοδος και επανεκκίνηση του Zaparoo Frontend;"
 
-#: rust/frontend/ui/labels.slint:614
+#: rust/frontend/ui/labels.slint:618
 msgid "Keep this picture?"
 msgstr "Διατήρηση αυτής της εικόνας;"
 
-#: rust/frontend/ui/labels.slint:615
+#: rust/frontend/ui/labels.slint:619
 msgid "Turn on 540p output?"
 msgstr "Ενεργοποίηση εξόδου 540p;"
 
-#: rust/frontend/ui/labels.slint:616
+#: rust/frontend/ui/labels.slint:620
 msgid "Welcome to Zaparoo Frontend"
 msgstr "Καλώς ήρθατε στο Zaparoo Frontend"
 
-#: rust/frontend/ui/labels.slint:617
+#: rust/frontend/ui/labels.slint:621
 msgid "Update Zaparoo Core"
 msgstr "Ενημέρωση Zaparoo Core"
 
-#: rust/frontend/ui/labels.slint:618
+#: rust/frontend/ui/labels.slint:622
 msgid "First-time setup"
 msgstr "Αρχική ρύθμιση"
 
-#: rust/frontend/ui/labels.slint:619
+#: rust/frontend/ui/labels.slint:623
 msgid "Where are your games?"
 msgstr "Πού είναι τα παιχνίδια σας;"
 
-#: rust/frontend/ui/labels.slint:620
+#: rust/frontend/ui/labels.slint:624
 msgid "Track your playtime?"
 msgstr "Καταγραφή χρόνου παιχνιδιού;"
 
-#: rust/frontend/ui/labels.slint:622
+#: rust/frontend/ui/labels.slint:626
 msgid "{} needs an emulator"
 msgstr "Το {} χρειάζεται εξομοιωτή"
 
-#: rust/frontend/ui/labels.slint:623 rust/frontend/ui/settings.slint:1010
+#: rust/frontend/ui/labels.slint:627 rust/frontend/ui/settings.slint:1010
 msgid "{} needs a core"
 msgstr "Το {} χρειάζεται core"
 
-#: rust/frontend/ui/labels.slint:624
+#: rust/frontend/ui/labels.slint:628
 msgid "Unlink Online account?"
 msgstr "Αποσύνδεση λογαριασμού Online;"
 
-#: rust/frontend/ui/labels.slint:625
+#: rust/frontend/ui/labels.slint:629
 msgid "Log out of RetroAchievements?"
 msgstr "Αποσύνδεση από το RetroAchievements;"
 
-#: rust/frontend/ui/labels.slint:626
+#: rust/frontend/ui/labels.slint:630
 msgid "Restore this backup?"
 msgstr "Επαναφορά αυτού του αντιγράφου;"
 
-#: rust/frontend/ui/labels.slint:627
+#: rust/frontend/ui/labels.slint:631
 msgid "Delete this backup?"
 msgstr "Διαγραφή αυτού του αντιγράφου;"
 
-#: rust/frontend/ui/labels.slint:628
+#: rust/frontend/ui/labels.slint:632
 msgid "Stop update?"
 msgstr "Διακοπή ενημέρωσης;"
 
-#: rust/frontend/ui/labels.slint:629
+#: rust/frontend/ui/labels.slint:633
 msgid "Delete deck?"
 msgstr "Διαγραφή συλλογής;"
 
-#: rust/frontend/ui/labels.slint:630
+#: rust/frontend/ui/labels.slint:634
 msgid "Delete saved tags?"
 msgstr "Διαγραφή αποθηκευμένων ετικετών;"
 
-#: rust/frontend/ui/labels.slint:631
+#: rust/frontend/ui/labels.slint:635
 msgid "Forget controller?"
 msgstr "Διαγραφή χειριστηρίου από τη μνήμη;"
 
-#: rust/frontend/ui/labels.slint:632
+#: rust/frontend/ui/labels.slint:636
 msgid "Support Zaparoo"
 msgstr "Υποστηρίξτε το Zaparoo"
 
-#: rust/frontend/ui/labels.slint:633
+#: rust/frontend/ui/labels.slint:637
 msgid "Restart device?"
 msgstr "Επανεκκίνηση συσκευής;"
 
-#: rust/frontend/ui/labels.slint:634
+#: rust/frontend/ui/labels.slint:638
 msgid "Shut down device?"
 msgstr "Τερματισμός συσκευής;"
 
-#: rust/frontend/ui/labels.slint:635
+#: rust/frontend/ui/labels.slint:639
 msgid "Unpair device?"
 msgstr "Κατάργηση ζεύξης συσκευής;"
 
-#: rust/frontend/ui/labels.slint:636
+#: rust/frontend/ui/labels.slint:640
 msgid "Delete profile?"
 msgstr "Διαγραφή προφίλ;"
 
-#: rust/frontend/ui/labels.slint:637
+#: rust/frontend/ui/labels.slint:641
 msgid "Delete mapping?"
 msgstr "Διαγραφή αντιστοίχισης;"
 
-#: rust/frontend/ui/labels.slint:638
+#: rust/frontend/ui/labels.slint:642
 msgid "This token is blank"
 msgstr "Αυτό το token είναι κενό"
 
-#: rust/frontend/ui/labels.slint:647
+#: rust/frontend/ui/labels.slint:651
 msgid "Are you sure you want to exit?"
 msgstr "Είστε σίγουροι ότι θέλετε να βγείτε;"
 
-#: rust/frontend/ui/labels.slint:648
+#: rust/frontend/ui/labels.slint:652
 msgid "Close the running game before exiting Zaparoo Frontend."
 msgstr "Κλείστε το παιχνίδι που εκτελείται πριν βγείτε από το Zaparoo Frontend."
 
-#: rust/frontend/ui/labels.slint:650
+#: rust/frontend/ui/labels.slint:654
 msgid "Any running game will close. Unsaved progress may be lost."
 msgstr "Το παιχνίδι που εκτελείται θα κλείσει. Μη αποθηκευμένη πρόοδος μπορεί να χαθεί."
 
-#: rust/frontend/ui/labels.slint:652
+#: rust/frontend/ui/labels.slint:656
 msgid "This setting needs a frontend restart to take effect."
 msgstr "Αυτή η ρύθμιση απαιτεί επανεκκίνηση του frontend για να εφαρμοστεί."
 
-#: rust/frontend/ui/labels.slint:654
+#: rust/frontend/ui/labels.slint:658
 msgid "Your old settings come back in {n} second."
 msgid_plural "Your old settings come back in {n} seconds."
 msgstr[0] "Οι παλιές ρυθμίσεις επανέρχονται σε {n} δευτερόλεπτο."
 msgstr[1] "Οι παλιές ρυθμίσεις επανέρχονται σε {n} δευτερόλεπτα."
 
-#: rust/frontend/ui/labels.slint:655
+#: rust/frontend/ui/labels.slint:659
 msgid "Only for HD CRT TVs. Other TVs and monitors may lose the picture, and older ones can be damaged. Restarts the frontend."
 msgstr "Μόνο για τηλεοράσεις HD CRT. Άλλες τηλεοράσεις και οθόνες μπορεί να χάσουν την εικόνα και οι παλαιότερες να πάθουν ζημιά. Επανεκκινεί το frontend."
 
-#: rust/frontend/ui/labels.slint:656
+#: rust/frontend/ui/labels.slint:660
 msgid "Choose your games folder, with a folder inside for each system, such as gb, psx and snes. Android opens its own folder picker, so you may need to touch the screen."
 msgstr "Επιλέξτε τον φάκελο παιχνιδιών, με έναν φάκελο ανά σύστημα, όπως gb, psx και snes. Το Android ανοίγει τη δική του επιλογή φακέλου, οπότε ίσως χρειαστεί να αγγίξετε την οθόνη."
 
-#: rust/frontend/ui/labels.slint:657
+#: rust/frontend/ui/labels.slint:661
 msgid "Zaparoo can record how long you play each game. Android calls this Usage Access. Zaparoo uses it to see when a game you started is on screen. On the next screen, choose Zaparoo and turn it on."
 msgstr "Το Zaparoo μπορεί να καταγράφει πόση ώρα παίζετε κάθε παιχνίδι. Το Android το ονομάζει Πρόσβαση χρήσης. Το Zaparoo το χρησιμοποιεί για να δει πότε ένα παιχνίδι που ξεκινήσατε είναι στην οθόνη. Στην επόμενη οθόνη, επιλέξτε Zaparoo και ενεργοποιήστε το."
 
-#: rust/frontend/ui/labels.slint:658
+#: rust/frontend/ui/labels.slint:662
 msgid "Removing this folder hides its games. Choosing it again brings back their favorites and history."
 msgstr "Η αφαίρεση αυτού του φακέλου κρύβει τα παιχνίδια του. Αν τον επιλέξετε ξανά, επιστρέφουν τα αγαπημένα και το ιστορικό τους."
 
-#: rust/frontend/ui/labels.slint:660
+#: rust/frontend/ui/labels.slint:664
 msgid "{} can play these games. Install it from its official page, then come back."
 msgstr "Το {} μπορεί να παίξει αυτά τα παιχνίδια. Εγκαταστήστε το από την επίσημη σελίδα του και επιστρέψτε."
 
-#: rust/frontend/ui/labels.slint:661
+#: rust/frontend/ui/labels.slint:665
 msgid "{0} can play these games, but has no core for {1}. Download one in {0}, then come back."
 msgstr "Το {0} μπορεί να παίξει αυτά τα παιχνίδια, αλλά δεν έχει core για το {1}. Κατεβάστε ένα στο {0} και επιστρέψτε."
 
-#: rust/frontend/ui/labels.slint:662
+#: rust/frontend/ui/labels.slint:666
 msgid "This device stops backing up and syncing with your Zaparoo Online account. Local play history stays on this device."
 msgstr "Αυτή η συσκευή θα σταματήσει να δημιουργεί αντίγραφα και να συγχρονίζεται με τον λογαριασμό σας Zaparoo Online. Το τοπικό ιστορικό παιχνιδιού παραμένει σε αυτή τη συσκευή."
 
-#: rust/frontend/ui/labels.slint:663
+#: rust/frontend/ui/labels.slint:667
 msgid "This replaces this device's settings and data with the backup from {}. Zaparoo restarts when it finishes."
 msgstr "Οι ρυθμίσεις και τα δεδομένα αυτής της συσκευής θα αντικατασταθούν με το αντίγραφο από {}. Το Zaparoo θα επανεκκινηθεί μόλις ολοκληρωθεί."
 
-#: rust/frontend/ui/labels.slint:664
+#: rust/frontend/ui/labels.slint:668
 msgid "The local backup from {} is deleted from this device. This cannot be undone."
 msgstr "Το τοπικό αντίγραφο από {} θα διαγραφεί από αυτή τη συσκευή. Η ενέργεια δεν αναιρείται."
 
-#: rust/frontend/ui/labels.slint:665
+#: rust/frontend/ui/labels.slint:669
 msgid "An update is still running. Leaving this screen stops it."
 msgstr "Μια ενημέρωση εκτελείται ακόμα. Αν φύγετε από αυτή την οθόνη, θα διακοπεί."
 
-#: rust/frontend/ui/labels.slint:666
+#: rust/frontend/ui/labels.slint:670
 msgid "Games stop earning achievements until you log in again."
 msgstr "Τα παιχνίδια δεν θα δίνουν επιτεύγματα μέχρι να συνδεθείτε ξανά."
 
-#: rust/frontend/ui/labels.slint:667
+#: rust/frontend/ui/labels.slint:671
 msgid "{} will be deleted. Your games stay. This cannot be undone."
 msgstr "Το {} θα διαγραφεί. Τα παιχνίδια σας μένουν. Η ενέργεια δεν αναιρείται."
 
-#: rust/frontend/ui/labels.slint:668
+#: rust/frontend/ui/labels.slint:672
 msgid "{} will be deleted. Your games keep their tags. This cannot be undone."
 msgstr "Το {} θα διαγραφεί. Τα παιχνίδια σας κρατούν τις ετικέτες τους. Η ενέργεια δεν αναιρείται."
 
 #. `arg` is the address tail that tells two of the same name apart.
-#: rust/frontend/ui/labels.slint:671
+#: rust/frontend/ui/labels.slint:675
 msgid "{} has to be paired again before it can connect."
 msgstr "Το {} πρέπει να γίνει ξανά ζεύξη για να συνδεθεί."
 
 #. `arg` is the address tail that tells two of the same name apart.
-#: rust/frontend/ui/labels.slint:671 rust/frontend/ui/settings.slint:131
+#: rust/frontend/ui/labels.slint:675 rust/frontend/ui/settings.slint:131
 msgid "{} ({})"
 msgstr "{} ({})"
 
-#: rust/frontend/ui/labels.slint:674
+#: rust/frontend/ui/labels.slint:678
 msgid "{} cannot control Zaparoo until you pair it again."
 msgstr "Το {} δεν θα μπορεί να ελέγχει το Zaparoo μέχρι να κάνετε ξανά ζεύξη."
 
-#: rust/frontend/ui/labels.slint:675
+#: rust/frontend/ui/labels.slint:679
 msgid "{} is deleted. This cannot be undone."
 msgstr "Το {} θα διαγραφεί. Η ενέργεια δεν αναιρείται."
 
-#: rust/frontend/ui/labels.slint:679
+#: rust/frontend/ui/labels.slint:683
 msgid "The token will do what's written on it again."
 msgstr "Το token θα κάνει ξανά ό,τι είναι γραμμένο πάνω του."
 
-#: rust/frontend/ui/labels.slint:680
+#: rust/frontend/ui/labels.slint:684
 msgid "Scanning its token will no longer start {}."
 msgstr "Η σάρωση του token δεν θα ξεκινά πλέον το {}."
 
-#: rust/frontend/ui/labels.slint:685
+#: rust/frontend/ui/labels.slint:689
 msgid "Write a game to it?"
 msgstr "Εγγραφή παιχνιδιού σε αυτό;"
 
-#: rust/frontend/ui/labels.slint:686
+#: rust/frontend/ui/labels.slint:690
 msgid "Write {} to it, or choose another game."
 msgstr "Γράψτε το {} σε αυτό ή επιλέξτε άλλο παιχνίδι."
 
-#: rust/frontend/ui/labels.slint:691
+#: rust/frontend/ui/labels.slint:695
 msgid ""
 "Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
 "\n"
@@ -2853,7 +2869,7 @@ msgstr ""
 "\n"
 "Για να αλλάξετε ή να κρύψετε το λογότυπο, υποστηρίξτε το έργο αγοράζοντας το Zaparoo Pro στο Zaparoo App ή με συνδρομή Zaparoo Warp στο Zaparoo Online. Η συσκευή θα το εφαρμόσει στον επόμενο έλεγχο με το Zaparoo Online."
 
-#: rust/frontend/ui/labels.slint:692
+#: rust/frontend/ui/labels.slint:696
 msgid ""
 "Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
 "\n"
@@ -2863,7 +2879,7 @@ msgstr ""
 "\n"
 "Για να αλλάξετε ή να κρύψετε το λογότυπο, υποστηρίξτε το έργο αγοράζοντας το Zaparoo Pro στο Zaparoo App ή με συνδρομή Zaparoo Warp στο Zaparoo Online, και μετά συνδέστε αυτή τη συσκευή με τον λογαριασμό σας."
 
-#: rust/frontend/ui/labels.slint:695
+#: rust/frontend/ui/labels.slint:699
 msgid ""
 "Copyright 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.\n"
 "\n"
@@ -2887,559 +2903,559 @@ msgstr ""
 "Δημιουργήθηκε από\n"
 "Andrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo"
 
-#: rust/frontend/ui/labels.slint:698
+#: rust/frontend/ui/labels.slint:702
 msgid "This frontend needs Zaparoo Core {} or newer. You're running {}. Some features may not work until you update."
 msgstr "Αυτό το frontend απαιτεί Zaparoo Core {} ή νεότερο. Χρησιμοποιείτε το {}. Ορισμένες λειτουργίες ίσως δεν δουλεύουν μέχρι να κάνετε ενημέρωση."
 
-#: rust/frontend/ui/labels.slint:701
+#: rust/frontend/ui/labels.slint:705
 msgid "Start a media database update to find your games. It runs in the background, and systems appear as they are indexed."
 msgstr "Ξεκινήστε μια ενημέρωση της βάσης δεδομένων για να βρεθούν τα παιχνίδια σας. Εκτελείται στο παρασκήνιο και τα συστήματα εμφανίζονται καθώς ευρετηριάζονται."
 
-#: rust/frontend/ui/labels.slint:715
+#: rust/frontend/ui/labels.slint:719
 msgid "I understand"
 msgstr "Κατανοώ"
 
-#: rust/frontend/ui/labels.slint:716
+#: rust/frontend/ui/labels.slint:720
 msgid "Start media update"
 msgstr "Έναρξη ενημέρωσης"
 
-#: rust/frontend/ui/labels.slint:717 rust/frontend/ui/settings.slint:363
+#: rust/frontend/ui/labels.slint:721 rust/frontend/ui/settings.slint:363
 msgid "Link account"
 msgstr "Σύνδεση λογαριασμού"
 
-#: rust/frontend/ui/labels.slint:718
+#: rust/frontend/ui/labels.slint:722
 msgid "Write game"
 msgstr "Εγγραφή παιχνιδιού"
 
-#: rust/frontend/ui/labels.slint:721
+#: rust/frontend/ui/labels.slint:725
 msgid "Choose again"
 msgstr "Νέα επιλογή"
 
-#: rust/frontend/ui/labels.slint:723
+#: rust/frontend/ui/labels.slint:727
 msgid "Open settings"
 msgstr "Άνοιγμα ρυθμίσεων"
 
-#: rust/frontend/ui/labels.slint:724
+#: rust/frontend/ui/labels.slint:728
 msgid "Not now"
 msgstr "Όχι τώρα"
 
-#: rust/frontend/ui/labels.slint:725
+#: rust/frontend/ui/labels.slint:729
 msgid "Get it"
 msgstr "Απόκτηση"
 
-#: rust/frontend/ui/labels.slint:726
+#: rust/frontend/ui/labels.slint:730
 msgid "Revert"
 msgstr "Επαναφορά"
 
-#: rust/frontend/ui/labels.slint:727
+#: rust/frontend/ui/labels.slint:731
 msgid "Keep"
 msgstr "Διατήρηση"
 
-#: rust/frontend/ui/labels.slint:735
+#: rust/frontend/ui/labels.slint:739
 msgid "Launch failed"
 msgstr "Η εκκίνηση απέτυχε"
 
-#: rust/frontend/ui/labels.slint:736
+#: rust/frontend/ui/labels.slint:740
 msgid "Favorite update failed"
 msgstr "Η ενημέρωση αγαπημένου απέτυχε"
 
-#: rust/frontend/ui/labels.slint:737
+#: rust/frontend/ui/labels.slint:741
 msgid "Collection update failed"
 msgstr "Η συλλογή δεν ενημερώθηκε"
 
-#: rust/frontend/ui/labels.slint:738
+#: rust/frontend/ui/labels.slint:742
 msgid "Deck list unavailable"
 msgstr "Η λίστα συλλογών δεν είναι διαθέσιμη"
 
-#: rust/frontend/ui/labels.slint:739
+#: rust/frontend/ui/labels.slint:743
 msgid "Deck update failed"
 msgstr "Η συλλογή δεν ενημερώθηκε"
 
-#: rust/frontend/ui/labels.slint:740
+#: rust/frontend/ui/labels.slint:744
 msgid "Deck not created"
 msgstr "Η συλλογή δεν δημιουργήθηκε"
 
-#: rust/frontend/ui/labels.slint:741
+#: rust/frontend/ui/labels.slint:745
 msgid "Could not hide or unhide"
 msgstr "Η απόκρυψη ή εμφάνιση απέτυχε"
 
-#: rust/frontend/ui/labels.slint:742
+#: rust/frontend/ui/labels.slint:746
 msgid "Media database is busy"
 msgstr "Η βάση δεδομένων είναι απασχολημένη"
 
-#: rust/frontend/ui/labels.slint:743
+#: rust/frontend/ui/labels.slint:747
 msgid "Edit failed"
 msgstr "Η επεξεργασία απέτυχε"
 
-#: rust/frontend/ui/labels.slint:744
+#: rust/frontend/ui/labels.slint:748
 msgid "Add to Hub failed"
 msgstr "Η προσθήκη στο Hub απέτυχε"
 
-#: rust/frontend/ui/labels.slint:745
+#: rust/frontend/ui/labels.slint:749
 msgid "Save to Hub failed"
 msgstr "Η αποθήκευση στο Hub απέτυχε"
 
-#: rust/frontend/ui/labels.slint:746
+#: rust/frontend/ui/labels.slint:750
 msgid "Media update failed"
 msgstr "Η ενημέρωση βάσης δεδομένων απέτυχε"
 
-#: rust/frontend/ui/labels.slint:747
+#: rust/frontend/ui/labels.slint:751
 msgid "Update metadata failed"
 msgstr "Η ενημέρωση μεταδεδομένων απέτυχε"
 
-#: rust/frontend/ui/labels.slint:748
+#: rust/frontend/ui/labels.slint:752
 msgid "Could not load sources"
 msgstr "Δεν φορτώθηκαν οι πηγές"
 
-#: rust/frontend/ui/labels.slint:749
+#: rust/frontend/ui/labels.slint:753
 msgid "Cancel failed"
 msgstr "Η ακύρωση απέτυχε"
 
-#: rust/frontend/ui/labels.slint:750
+#: rust/frontend/ui/labels.slint:754
 msgid "Launcher update failed"
 msgstr "Η αλλαγή εκκινητή απέτυχε"
 
-#: rust/frontend/ui/labels.slint:751
+#: rust/frontend/ui/labels.slint:755
 msgid "Could not load discs"
 msgstr "Δεν φορτώθηκαν οι δίσκοι"
 
-#: rust/frontend/ui/labels.slint:752
+#: rust/frontend/ui/labels.slint:756
 msgid "Could not load versions"
 msgstr "Δεν φορτώθηκαν οι εκδόσεις"
 
-#: rust/frontend/ui/labels.slint:753
+#: rust/frontend/ui/labels.slint:757
 msgid "Similar games unavailable"
 msgstr "Παρόμοια παιχνίδια μη διαθέσιμα"
 
-#: rust/frontend/ui/labels.slint:754
+#: rust/frontend/ui/labels.slint:758
 msgid "QR code failed"
 msgstr "Αποτυχία κωδικού QR"
 
-#: rust/frontend/ui/labels.slint:755
+#: rust/frontend/ui/labels.slint:759
 msgid "Token write failed"
 msgstr "Η εγγραφή token απέτυχε"
 
-#: rust/frontend/ui/labels.slint:756
+#: rust/frontend/ui/labels.slint:760
 msgid "Image picker failed"
 msgstr "Αποτυχία επιλογέα εικόνων"
 
-#: rust/frontend/ui/labels.slint:757
+#: rust/frontend/ui/labels.slint:761
 msgid "Setting not saved"
 msgstr "Η ρύθμιση δεν αποθηκεύτηκε"
 
-#: rust/frontend/ui/labels.slint:758
+#: rust/frontend/ui/labels.slint:762
 msgid "Extra time not added"
 msgstr "Ο επιπλέον χρόνος δεν προστέθηκε"
 
-#: rust/frontend/ui/labels.slint:760
+#: rust/frontend/ui/labels.slint:764
 msgid "Mapping not removed"
 msgstr "Η αντιστοίχιση δεν αφαιρέθηκε"
 
-#: rust/frontend/ui/labels.slint:760
+#: rust/frontend/ui/labels.slint:764
 msgid "Mapping not saved"
 msgstr "Η αντιστοίχιση δεν αποθηκεύτηκε"
 
-#: rust/frontend/ui/labels.slint:762
+#: rust/frontend/ui/labels.slint:766
 msgid "Music control failed"
 msgstr "Ο έλεγχος μουσικής απέτυχε"
 
-#: rust/frontend/ui/labels.slint:763
+#: rust/frontend/ui/labels.slint:767
 msgid "Pairing could not start"
 msgstr "Η ζεύξη δεν ξεκίνησε"
 
-#: rust/frontend/ui/labels.slint:764
+#: rust/frontend/ui/labels.slint:768
 msgid "Bluetooth request failed"
 msgstr "Το αίτημα Bluetooth απέτυχε"
 
-#: rust/frontend/ui/labels.slint:765
+#: rust/frontend/ui/labels.slint:769
 msgid "Online account unavailable"
 msgstr "Λογαριασμός Online μη διαθέσιμος"
 
-#: rust/frontend/ui/labels.slint:766
+#: rust/frontend/ui/labels.slint:770
 msgid "Cloud backup failed"
 msgstr "Το αντίγραφο στο cloud απέτυχε"
 
-#: rust/frontend/ui/labels.slint:767
+#: rust/frontend/ui/labels.slint:771
 msgid "Backup not deleted"
 msgstr "Το αντίγραφο δεν διαγράφηκε"
 
-#: rust/frontend/ui/labels.slint:768
+#: rust/frontend/ui/labels.slint:772
 msgid "Config file not loaded"
 msgstr "Οι ρυθμίσεις δεν φορτώθηκαν"
 
-#: rust/frontend/ui/labels.slint:769
+#: rust/frontend/ui/labels.slint:773
 msgid "Not allowed"
 msgstr "Δεν επιτρέπεται"
 
-#: rust/frontend/ui/labels.slint:770
+#: rust/frontend/ui/labels.slint:774
 msgid "Page not opened"
 msgstr "Η σελίδα δεν άνοιξε"
 
-#: rust/frontend/ui/labels.slint:771
+#: rust/frontend/ui/labels.slint:775
 msgid "Folder not removed"
 msgstr "Ο φάκελος δεν αφαιρέθηκε"
 
-#: rust/frontend/ui/labels.slint:773
+#: rust/frontend/ui/labels.slint:777
 msgid "Device is busy"
 msgstr "Η συσκευή είναι απασχολημένη"
 
-#: rust/frontend/ui/labels.slint:774
+#: rust/frontend/ui/labels.slint:778
 msgid "Device not shut down"
 msgstr "Η συσκευή δεν τερματίστηκε"
 
-#: rust/frontend/ui/labels.slint:775
+#: rust/frontend/ui/labels.slint:779
 msgid "Device not put to sleep"
 msgstr "Η συσκευή δεν μπήκε σε αναστολή"
 
-#: rust/frontend/ui/labels.slint:776
+#: rust/frontend/ui/labels.slint:780
 msgid "Device not restarted"
 msgstr "Η συσκευή δεν επανεκκινήθηκε"
 
-#: rust/frontend/ui/labels.slint:778
+#: rust/frontend/ui/labels.slint:782
 msgid "Action failed"
 msgstr "Η ενέργεια απέτυχε"
 
-#: rust/frontend/ui/labels.slint:785
+#: rust/frontend/ui/labels.slint:789
 msgid "Could not start this item. Try again."
 msgstr "Δεν ήταν δυνατή η εκκίνηση αυτού του στοιχείου. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:786
+#: rust/frontend/ui/labels.slint:790
 msgid "Could not start {}. Try again."
 msgstr "Δεν ήταν δυνατή η εκκίνηση: {}. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:791
+#: rust/frontend/ui/labels.slint:795
 msgid "Downloads are off while this device is locked."
 msgstr "Οι λήψεις είναι ανενεργές όσο η συσκευή είναι κλειδωμένη."
 
-#: rust/frontend/ui/labels.slint:792
+#: rust/frontend/ui/labels.slint:796
 msgid "{} can't play {} while this device is locked."
 msgstr "Το {} δεν μπορεί να παίξει {} όσο η συσκευή είναι κλειδωμένη."
 
-#: rust/frontend/ui/labels.slint:793
+#: rust/frontend/ui/labels.slint:797
 msgid "This game can't be played while this device is locked."
 msgstr "Αυτό το παιχνίδι δεν παίζεται όσο η συσκευή είναι κλειδωμένη."
 
-#: rust/frontend/ui/labels.slint:798
+#: rust/frontend/ui/labels.slint:802
 msgid "Could not update this favorite. Try again."
 msgstr "Δεν ήταν δυνατή η ενημέρωση αυτού του αγαπημένου. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:800
+#: rust/frontend/ui/labels.slint:804
 msgid "Could not update the collections of this game. Try again."
 msgstr "Δεν ήταν δυνατή η αλλαγή των συλλογών αυτού του παιχνιδιού. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:801
+#: rust/frontend/ui/labels.slint:805
 msgid "Could not update the collections of {}. Try again."
 msgstr "Δεν ήταν δυνατή η αλλαγή των συλλογών του {}. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:803
+#: rust/frontend/ui/labels.slint:807
 msgid "Could not load your decks. Try again."
 msgstr "Δεν ήταν δυνατή η φόρτωση των συλλογών σας. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:805
+#: rust/frontend/ui/labels.slint:809
 msgid "Could not update this deck. Try again."
 msgstr "Δεν ήταν δυνατή η ενημέρωση αυτής της συλλογής. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:806
+#: rust/frontend/ui/labels.slint:810
 msgid "Could not update {}. Try again."
 msgstr "Δεν ήταν δυνατή η ενημέρωση του {}. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:809
+#: rust/frontend/ui/labels.slint:813
 msgid "Could not create the deck. Try again."
 msgstr "Δεν ήταν δυνατή η δημιουργία της συλλογής. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:810
+#: rust/frontend/ui/labels.slint:814
 msgid "Could not create {}. Try again."
 msgstr "Δεν ήταν δυνατή η δημιουργία του {}. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:812
+#: rust/frontend/ui/labels.slint:816
 msgid "Could not hide or unhide this game. Try again."
 msgstr "Δεν ήταν δυνατή η απόκρυψη ή επανεμφάνιση αυτού του παιχνιδιού. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:814
+#: rust/frontend/ui/labels.slint:818
 msgid "Zaparoo Core is updating the media database. Try again when it finishes."
 msgstr "Το Zaparoo Core ενημερώνει τη βάση δεδομένων. Δοκιμάστε ξανά όταν ολοκληρώσει."
 
-#: rust/frontend/ui/labels.slint:815
+#: rust/frontend/ui/labels.slint:819
 msgid "Could not save your change. Try again."
 msgstr "Δεν ήταν δυνατή η αποθήκευση της αλλαγής σας. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:817
+#: rust/frontend/ui/labels.slint:821
 msgid "Could not add this item to the Hub. Try again."
 msgstr "Δεν ήταν δυνατή η προσθήκη αυτού του στοιχείου στο Hub. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:818
+#: rust/frontend/ui/labels.slint:822
 msgid "Could not add {} to the Hub. Try again."
 msgstr "Δεν ήταν δυνατή η προσθήκη στο Hub: {}. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:821
+#: rust/frontend/ui/labels.slint:825
 msgid "Could not save this search to the Hub. Try again."
 msgstr "Δεν ήταν δυνατή η αποθήκευση αυτής της αναζήτησης στο Hub. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:822
+#: rust/frontend/ui/labels.slint:826
 msgid "Could not save {} to the Hub. Try again."
 msgstr "Δεν ήταν δυνατή η αποθήκευση στο Hub: {}. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:824
+#: rust/frontend/ui/labels.slint:828
 msgid "Could not start the media database update. Try again."
 msgstr "Δεν ήταν δυνατή η έναρξη ενημέρωσης της βάσης δεδομένων. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:825
+#: rust/frontend/ui/labels.slint:829
 msgid "Could not start updating metadata. Try again."
 msgstr "Δεν ήταν δυνατή η έναρξη ενημέρωσης μεταδεδομένων. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:826
+#: rust/frontend/ui/labels.slint:830
 msgid "Could not load the list of metadata sources. Try again."
 msgstr "Δεν ήταν δυνατή η φόρτωση της λίστας πηγών μεταδεδομένων. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:827
+#: rust/frontend/ui/labels.slint:831
 msgid "Could not stop the update. Try again."
 msgstr "Δεν ήταν δυνατή η διακοπή της ενημέρωσης. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:828
+#: rust/frontend/ui/labels.slint:832
 msgid "Could not change the launcher. Try again."
 msgstr "Δεν ήταν δυνατή η αλλαγή εκκινητή. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:829
+#: rust/frontend/ui/labels.slint:833
 msgid "Could not list the discs of this game. Try again."
 msgstr "Δεν ήταν δυνατή η εμφάνιση των δίσκων αυτού του παιχνιδιού. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:830
+#: rust/frontend/ui/labels.slint:834
 msgid "Could not list the versions of this game. Try again."
 msgstr "Δεν ήταν δυνατή η φόρτωση των εκδόσεων αυτού του παιχνιδιού. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:831
+#: rust/frontend/ui/labels.slint:835
 msgid "Could not find games like this one. Try again."
 msgstr "Δεν ήταν δυνατή η εύρεση παρόμοιων παιχνιδιών. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:832
+#: rust/frontend/ui/labels.slint:836
 msgid "Could not create the QR code for this item."
 msgstr "Δεν ήταν δυνατή η δημιουργία κωδικού QR για αυτό το στοιχείο."
 
-#: rust/frontend/ui/labels.slint:833
+#: rust/frontend/ui/labels.slint:837
 msgid "Could not write to this token. Check that it is writable and try again."
 msgstr "Δεν ήταν δυνατή η εγγραφή σε αυτό το token. Ελέγξτε ότι είναι εγγράψιμο και δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:834
+#: rust/frontend/ui/labels.slint:838
 msgid "Could not open an image picker, or the image chosen could not be read."
 msgstr "Δεν ήταν δυνατό να ανοίξει ο επιλογέας εικόνων ή να διαβαστεί η επιλεγμένη εικόνα."
 
-#: rust/frontend/ui/labels.slint:835
+#: rust/frontend/ui/labels.slint:839
 msgid "Could not save this setting. Try again."
 msgstr "Δεν ήταν δυνατή η αποθήκευση αυτής της ρύθμισης. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:836
+#: rust/frontend/ui/labels.slint:840
 msgid "Could not add extra time. Try again."
 msgstr "Δεν ήταν δυνατή η προσθήκη επιπλέον χρόνου. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:839
+#: rust/frontend/ui/labels.slint:843
 msgid "Could not remove this mapping. Try again."
 msgstr "Δεν ήταν δυνατή η αφαίρεση αυτής της αντιστοίχισης. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:840
+#: rust/frontend/ui/labels.slint:844
 msgid "Could not save this mapping. Try again."
 msgstr "Δεν ήταν δυνατή η αποθήκευση αυτής της αντιστοίχισης. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:843
+#: rust/frontend/ui/labels.slint:847
 msgid "This folder has no tracks of its own."
 msgstr "Αυτός ο φάκελος δεν έχει δικά του κομμάτια."
 
-#: rust/frontend/ui/labels.slint:844
+#: rust/frontend/ui/labels.slint:848
 msgid "Could not read this folder. Try again."
 msgstr "Δεν ήταν δυνατή η ανάγνωση αυτού του φακέλου. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:845
+#: rust/frontend/ui/labels.slint:849
 msgid "Could not control the music. Try again."
 msgstr "Δεν ήταν δυνατός ο έλεγχος της μουσικής. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:849
+#: rust/frontend/ui/labels.slint:853
 msgid "A pairing is already in progress. Finish it or wait for its PIN to expire."
 msgstr "Μια ζεύξη είναι ήδη σε εξέλιξη. Ολοκληρώστε την ή περιμένετε να λήξει το PIN της."
 
-#: rust/frontend/ui/labels.slint:850
+#: rust/frontend/ui/labels.slint:854
 msgid "This device has reached its limit of paired devices. Unpair one first."
 msgstr "Αυτή η συσκευή έφτασε το όριο συσκευών σε ζεύξη. Καταργήστε πρώτα μία."
 
-#: rust/frontend/ui/labels.slint:851
+#: rust/frontend/ui/labels.slint:855
 msgid "Could not start pairing. Try again."
 msgstr "Δεν ήταν δυνατή η έναρξη ζεύξης. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:855
+#: rust/frontend/ui/labels.slint:859
 msgid "A backup or restore is running. Try again when it finishes."
 msgstr "Εκτελείται δημιουργία αντιγράφου ή επαναφορά. Δοκιμάστε ξανά όταν τελειώσει."
 
-#: rust/frontend/ui/labels.slint:856
+#: rust/frontend/ui/labels.slint:860
 msgid "Could not shut down this device. Try again."
 msgstr "Δεν ήταν δυνατός ο τερματισμός αυτής της συσκευής. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:857
+#: rust/frontend/ui/labels.slint:861
 msgid "Could not put this device to sleep. Try again."
 msgstr "Δεν ήταν δυνατή η αναστολή αυτής της συσκευής. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:858
+#: rust/frontend/ui/labels.slint:862
 msgid "Could not restart this device. Try again."
 msgstr "Δεν ήταν δυνατή η επανεκκίνηση αυτής της συσκευής. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:862
+#: rust/frontend/ui/labels.slint:866
 msgid "Could not forget this controller. Try again."
 msgstr "Δεν ήταν δυνατή η διαγραφή αυτού του χειριστηρίου από τη μνήμη. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:863
+#: rust/frontend/ui/labels.slint:867
 msgid "Could not search for controllers. Try again."
 msgstr "Δεν ήταν δυνατή η αναζήτηση χειριστηρίων. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:865
+#: rust/frontend/ui/labels.slint:869
 msgid "Core could not reach or update your Zaparoo Online account. Check the network connection and try again."
 msgstr "Το Core δεν μπόρεσε να επικοινωνήσει με τον λογαριασμό σας Zaparoo Online ή να τον ενημερώσει. Ελέγξτε τη σύνδεση δικτύου και δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:869
+#: rust/frontend/ui/labels.slint:873
 msgid "A backup was uploaded recently. Wait a few minutes, then try again."
 msgstr "Ένα αντίγραφο ανέβηκε πρόσφατα. Περιμένετε λίγα λεπτά και δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:872
+#: rust/frontend/ui/labels.slint:876
 msgid "Your cloud backup storage is full."
 msgstr "Ο χώρος αντιγράφων σας στο cloud είναι γεμάτος."
 
-#: rust/frontend/ui/labels.slint:873
+#: rust/frontend/ui/labels.slint:877
 msgid "Zaparoo is busy with another backup or request. Wait for it to finish, then try again."
 msgstr "Το Zaparoo είναι απασχολημένο με άλλο αντίγραφο ή αίτημα. Περιμένετε να ολοκληρωθεί και δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:874
+#: rust/frontend/ui/labels.slint:878
 msgid "Stop the game that is running, then try again."
 msgstr "Σταματήστε το παιχνίδι που εκτελείται και δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:875
+#: rust/frontend/ui/labels.slint:879
 msgid "Restart Zaparoo to finish the previous restore, then try again."
 msgstr "Επανεκκινήστε το Zaparoo για να ολοκληρωθεί η προηγούμενη επαναφορά και δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:876
+#: rust/frontend/ui/labels.slint:880
 msgid "This backup was made by a newer Zaparoo. Update Zaparoo, then try again."
 msgstr "Αυτό το αντίγραφο δημιουργήθηκε από νεότερο Zaparoo. Ενημερώστε το Zaparoo και δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:877
+#: rust/frontend/ui/labels.slint:881
 msgid "Free some storage space on this device, then try again."
 msgstr "Ελευθερώστε χώρο αποθήκευσης σε αυτή τη συσκευή και δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:878
+#: rust/frontend/ui/labels.slint:882
 msgid "Could not finish the cloud backup. Check the network connection and try again."
 msgstr "Δεν ήταν δυνατή η ολοκλήρωση του αντιγράφου στο cloud. Ελέγξτε τη σύνδεση δικτύου και δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:880
+#: rust/frontend/ui/labels.slint:884
 msgid "Could not delete this backup. Try again."
 msgstr "Δεν ήταν δυνατή η διαγραφή αυτού του αντιγράφου. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:882
+#: rust/frontend/ui/labels.slint:886
 msgid "{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart."
 msgstr "Δεν ήταν δυνατή η ανάγνωση του {}, οπότε χρησιμοποιούνται οι προεπιλογές και οι αλλαγές δεν θα αποθηκευτούν. Διορθώστε ή αφαιρέστε το αρχείο και κάντε επανεκκίνηση."
 
-#: rust/frontend/ui/labels.slint:883
+#: rust/frontend/ui/labels.slint:887
 msgid "Could not remove this folder. Try again."
 msgstr "Δεν ήταν δυνατή η αφαίρεση αυτού του φακέλου. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:885
+#: rust/frontend/ui/labels.slint:889
 msgid "Could not open a web browser. The page is {}"
 msgstr "Δεν ήταν δυνατό το άνοιγμα προγράμματος περιήγησης. Η σελίδα είναι {}"
 
-#: rust/frontend/ui/labels.slint:886
+#: rust/frontend/ui/labels.slint:890
 msgid "The action could not be completed. Try again."
 msgstr "Δεν ήταν δυνατή η ολοκλήρωση της ενέργειας. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:898
+#: rust/frontend/ui/labels.slint:902
 msgid "This launcher isn't installed."
 msgstr "Αυτός ο εκκινητής δεν είναι εγκατεστημένος."
 
-#: rust/frontend/ui/labels.slint:899
+#: rust/frontend/ui/labels.slint:903
 msgid "{} isn't installed."
 msgstr "Το {} δεν είναι εγκατεστημένο."
 
-#: rust/frontend/ui/labels.slint:902
+#: rust/frontend/ui/labels.slint:906
 msgid "This launcher is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "Αυτός ο εκκινητής είναι εγκατεστημένος αλλά δεν ανοίγει. Ίσως είναι απενεργοποιημένος ή χρειάζεται επανεγκατάσταση."
 
-#: rust/frontend/ui/labels.slint:903
+#: rust/frontend/ui/labels.slint:907
 msgid "{} is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "Το {} είναι εγκατεστημένο αλλά δεν ανοίγει. Ίσως είναι απενεργοποιημένο ή χρειάζεται επανεγκατάσταση."
 
-#: rust/frontend/ui/labels.slint:906
+#: rust/frontend/ui/labels.slint:910
 msgid "This launcher's plugin for this system isn't installed."
 msgstr "Το πρόσθετο αυτού του εκκινητή για αυτό το σύστημα δεν είναι εγκατεστημένο."
 
-#: rust/frontend/ui/labels.slint:907
+#: rust/frontend/ui/labels.slint:911
 msgid "{}'s plugin for this system isn't installed."
 msgstr "Το πρόσθετο του {} για αυτό το σύστημα δεν είναι εγκατεστημένο."
 
-#: rust/frontend/ui/labels.slint:908
+#: rust/frontend/ui/labels.slint:912
 msgid "{}'s {} plugin isn't installed."
 msgstr "Το πρόσθετο {1} του {0} δεν είναι εγκατεστημένο."
 
-#: rust/frontend/ui/labels.slint:911
+#: rust/frontend/ui/labels.slint:915
 msgid "This version of the launcher can't play this. Install a different version."
 msgstr "Αυτή η έκδοση του εκκινητή δεν μπορεί να το παίξει. Εγκαταστήστε άλλη έκδοση."
 
-#: rust/frontend/ui/labels.slint:912
+#: rust/frontend/ui/labels.slint:916
 msgid "This version of {} can't play this. Install a different version."
 msgstr "Αυτή η έκδοση του {} δεν μπορεί να το παίξει. Εγκαταστήστε άλλη έκδοση."
 
-#: rust/frontend/ui/labels.slint:915
+#: rust/frontend/ui/labels.slint:919
 msgid "This launcher can't play this media."
 msgstr "Αυτός ο εκκινητής δεν μπορεί να αναπαραγάγει αυτό το μέσο."
 
-#: rust/frontend/ui/labels.slint:916
+#: rust/frontend/ui/labels.slint:920
 msgid "{} can't play this media."
 msgstr "Το {} δεν μπορεί να αναπαραγάγει αυτό το μέσο."
 
-#: rust/frontend/ui/labels.slint:919
+#: rust/frontend/ui/labels.slint:923
 msgid "This launcher can't start this with the options it was given."
 msgstr "Αυτός ο εκκινητής δεν μπορεί να το ξεκινήσει με αυτές τις επιλογές."
 
-#: rust/frontend/ui/labels.slint:920
+#: rust/frontend/ui/labels.slint:924
 msgid "{} can't start this with the options it was given."
 msgstr "Το {} δεν μπορεί να το ξεκινήσει με αυτές τις επιλογές."
 
-#: rust/frontend/ui/labels.slint:923
+#: rust/frontend/ui/labels.slint:927
 msgid "This launcher doesn't have the storage permission it needs."
 msgstr "Αυτός ο εκκινητής δεν έχει την άδεια αποθηκευτικού χώρου που χρειάζεται."
 
-#: rust/frontend/ui/labels.slint:924
+#: rust/frontend/ui/labels.slint:928
 msgid "{} doesn't have the storage permission it needs."
 msgstr "Το {} δεν έχει την άδεια αποθηκευτικού χώρου που χρειάζεται."
 
-#: rust/frontend/ui/labels.slint:927
+#: rust/frontend/ui/labels.slint:931
 msgid "This launcher can't read media from where it's stored."
 msgstr "Αυτός ο εκκινητής δεν μπορεί να διαβάσει το μέσο από τη θέση όπου είναι αποθηκευμένο."
 
-#: rust/frontend/ui/labels.slint:928
+#: rust/frontend/ui/labels.slint:932
 msgid "{} can't read media from where it's stored."
 msgstr "Το {} δεν μπορεί να διαβάσει το μέσο από τη θέση όπου είναι αποθηκευμένο."
 
-#: rust/frontend/ui/labels.slint:930
+#: rust/frontend/ui/labels.slint:934
 msgid "The storage holding this media isn't available."
 msgstr "Ο αποθηκευτικός χώρος αυτού του μέσου δεν είναι διαθέσιμος."
 
-#: rust/frontend/ui/labels.slint:931
+#: rust/frontend/ui/labels.slint:935
 msgid "Could not find or open this game."
 msgstr "Δεν ήταν δυνατή η εύρεση ή το άνοιγμα αυτού του παιχνιδιού."
 
-#: rust/frontend/ui/labels.slint:932
+#: rust/frontend/ui/labels.slint:936
 msgid "Zaparoo can't open this game's folder any more. Choose it again in Settings > Set up Zaparoo."
 msgstr "Το Zaparoo δεν μπορεί πλέον να ανοίξει τον φάκελο αυτού του παιχνιδιού. Επιλέξτε τον ξανά στις Ρυθμίσεις > Ρύθμιση του Zaparoo."
 
-#: rust/frontend/ui/labels.slint:933
+#: rust/frontend/ui/labels.slint:937
 msgid "This device isn't responding to Zaparoo. Try again."
 msgstr "Αυτή η συσκευή δεν ανταποκρίνεται στο Zaparoo. Δοκιμάστε ξανά."
 
-#: rust/frontend/ui/labels.slint:934
+#: rust/frontend/ui/labels.slint:938
 msgid "Return to Zaparoo before launching this."
 msgstr "Επιστρέψτε στο Zaparoo πριν από την εκκίνηση."
 
-#: rust/frontend/ui/labels.slint:935
+#: rust/frontend/ui/labels.slint:939
 msgid "The launch was cancelled before it started."
 msgstr "Η εκκίνηση ακυρώθηκε πριν ξεκινήσει."
 
-#: rust/frontend/ui/labels.slint:936
+#: rust/frontend/ui/labels.slint:940
 msgid "Zaparoo couldn't tell if the game started."
 msgstr "Το Zaparoo δεν μπόρεσε να δει αν ξεκίνησε το παιχνίδι."
 
-#: rust/frontend/ui/labels.slint:937
+#: rust/frontend/ui/labels.slint:941
 msgid "This device didn't let the game start."
 msgstr "Αυτή η συσκευή δεν άφησε το παιχνίδι να ξεκινήσει."
 

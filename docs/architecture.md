@@ -451,7 +451,7 @@ Two files, chosen by what the value is, not by which screen owns it:
 
 | | `state.toml` (`zaparoo_core::persist`) | `frontend.toml` (`zaparoo_core::config`) |
 |---|---|---|
-| Holds | Where the user is: active screen, selection, scroll, focus, drafts, recent searches, a browse filter, the image type the detailed list was stepped to | What the user chose: settings, a list's sort and grouping, layouts, anything picked from a menu to keep |
+| Holds | Where the user is: active screen, selection, scroll, focus, drafts, recent searches, a browse filter, the image type the detailed list was stepped to | What the user chose: settings, a list's sort and grouping, layouts, the Hub's deck filter, anything picked from a menu to keep |
 | On MiSTer | `/tmp/zaparoo/state.toml`: survives a kill and relaunch, wiped by a power cycle | `/media/fat/zaparoo/frontend.toml` on the SD card |
 | Read | Before the first frame | At startup by `merge_config_settings`, which overrides the state snapshot |
 | Written | By the drivers, debounced | When the choice changes, through a format-preserving edit |
@@ -727,7 +727,9 @@ matching games from that folder down, one row a game
 (`media.browse` and `media.browse.index` with `recursive`).
 `games::browse_filter` decides it once for the first page, the restore by
 path, every later page and the letters, and it is part of the browse cache
-key. The vertical filter on its own keeps the folders, and a live folder is
+key. The deck the Hub is filtered by adds its `user:deck:` tag to the same
+request, with or without a tag filter, and a list asked for before the deck
+changed is asked for again. The vertical filter on its own keeps the folders, and a live folder is
 never filtered. A Core too old to know the option ignores it and answers with
 folders and the folder's own matches, which the list shows as they come.
 
