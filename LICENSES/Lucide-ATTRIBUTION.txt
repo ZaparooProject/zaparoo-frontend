@@ -35,6 +35,7 @@ attribute on the SVG root):
   resources/images/icons/RefreshCw.svg
   resources/images/icons/Script.svg
   resources/images/icons/Setup.svg
+  resources/images/icons/Speaker.svg (volume-2)
   resources/images/icons/Shapes.svg
   resources/images/icons/Sparkles.svg
   resources/images/icons/PlayOutline.svg

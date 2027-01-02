@@ -74,7 +74,11 @@ kms = [
     # For `fontconfig-dlopen`: every face ships in the binary, so the image
     # does not have to carry libfontconfig.
     "dep:fontique",
+    "voice",
 ]
+# The screen reader with a voice of our own, for the builds no other one
+# reaches. Desktop builds leave it to the system's, a host to its own.
+voice = ["dep:flite-rs"]
 # The gilrs pad reader, for builds where no other process reports pads.
 gamepad = ["dep:gilrs"]
 # The computer's own audio output, for the menu sounds. The MiSTer build
@@ -97,6 +101,7 @@ mister = [
     "dep:i-slint-renderer-software",
     "dep:libc",
     "dep:fontique",
+    "voice",
 ]
 # Desktop build plus the software renderer, for the snapshot bin.
 snapshot = ["desktop", "slint/renderer-software", "dep:i-slint-core"]
@@ -151,6 +156,9 @@ gilrs = { version = "0.11", optional = true }
 # Menu sounds on desktop and kms builds. ALSA only: it reaches every sound
 # server on Linux, and libasound is there wherever sound is.
 cpal = { version = "0.18.2", optional = true }
+# The screen reader's voice: Flite in Rust, with its 16 kHz diphone voice
+# compiled in. `slt` sounds better but is too slow for a press on MiSTer.
+flite-rs = { version = "=0.3.1", default-features = false, features = ["kal16"], optional = true }
 # Same version Slint 1.18 and winit resolve; adds no crate to the lock.
 raw-window-handle = { version = "0.6", optional = true }
 # Same version Slint 1.18 resolves; only here to turn on `fontconfig-dlopen`

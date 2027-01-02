@@ -642,7 +642,9 @@ impl Affine<'_> {
         let (lw, lh) = (self.level.w, self.level.h);
         for d in dst {
             let (ui, vi) = ((u >> 16) as usize, (v >> 16) as usize);
-            if ui + 1 < lw && vi + 1 < lh {
+            // Rounding can put a sample just before the first pixel, which is
+            // a huge number here: compared as it is, since adding to it wraps.
+            if ui < lw - 1 && vi < lh - 1 {
                 let t = &self.level.px[vi * lw + ui..];
                 let (p, q, r, s) = (t[0], t[1], t[lw], t[lw + 1]);
                 if (p | q | r | s) != 0 {
@@ -1154,6 +1156,7 @@ impl Helper {
 mod tests {
     use super::super::art::{self, Picture};
     use super::Item;
+    use zaparoo_app::showcase::View;
 
     /// A name in the bitmap face has ink up to its last column.
     #[test]
@@ -1171,5 +1174,41 @@ mod tests {
         item.soft(12, a, &mut row[a as usize..b as usize]);
         let drawn: Vec<usize> = (0..40).filter(|x| row[*x] == 0xffff).collect();
         assert_eq!(drawn, (16..25).collect::<Vec<_>>());
+    }
+
+    /// Wherever a name stands on the wheel, its samples stay inside it.
+    #[test]
+    fn a_turning_logo_never_reads_outside_itself() {
+        let l = super::super::shelf::tests::style(View::Wheel, 960, 540).layout;
+        let width = l.space.width;
+        let mut row = vec![0_u16; width as usize];
+        // Each of these once had a sample round to just before the logo.
+        for (w, h, d) in [
+            (180, 64, 2.061_868_2),
+            (217, 30, 1.555_072_8),
+            (252, 47, 1.550_237_7),
+            (103, 31, -1.237_115_3),
+        ] {
+            let ink = Picture {
+                w,
+                h,
+                px: vec![u32::MAX; w * h],
+            };
+            let logo = art::logo(&ink, l.logo.0, l.logo.1);
+            let (lw, lh) = (logo.w as f32, logo.h as f32);
+            let fit = (l.logo.0 / lw).min(l.logo.1 / lh);
+            for d in (-300..=300).map(|i| i as f32 / 100.0).chain([d]) {
+                let spoke = l.spoke(d);
+                let z = fit * spoke.scale;
+                let item = Item::logo(&logo, spoke.x, spoke.y, lw * z, lh * z, spoke.angle, 1.0);
+                for y in item.y..item.y + item.h {
+                    let (a, b) = item.runs(y).soft[0];
+                    let (a, b) = (a.clamp(0, width), b.clamp(0, width));
+                    if a < b {
+                        item.soft(y, a, &mut row[a as usize..b as usize]);
+                    }
+                }
+            }
+        }
     }
 }

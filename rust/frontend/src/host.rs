@@ -17,6 +17,7 @@ pub use zaparoo_core::transport::Transport;
 
 pub use crate::log_upload::{LogUploader, UploadRequest};
 pub use crate::sounds::SoundPlayer;
+pub use crate::speech::{HostVoice, Spoken};
 
 use crate::router::Ctx;
 use crate::App;
@@ -134,6 +135,20 @@ impl Input {
         self.app.upgrade_in_event_loop(move |app| {
             ctx.folders.configure(request);
             crate::settings::refresh(&ctx, &app);
+        })
+    }
+
+    /// Offer the host's voice for the screen reader, or withdraw it with
+    /// `None`. Without one Settings > Screen reader, the first start's row
+    /// and the shortcut are not there. The host says each [`Spoken`] in the
+    /// language it names, and drops everything when told to stop.
+    pub fn configure_speaker(&self, voice: Option<HostVoice>) -> Result<(), slint::EventLoopError> {
+        let ctx = self.ctx.clone();
+        self.app.upgrade_in_event_loop(move |app| {
+            ctx.speech.configure(voice);
+            crate::speech::apply(&ctx, &app);
+            crate::settings::refresh(&ctx, &app);
+            crate::first_start::voice_offered(&ctx, &app);
         })
     }
 

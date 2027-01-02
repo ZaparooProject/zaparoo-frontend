@@ -136,6 +136,9 @@ mod showcase;
 mod similar;
 mod sizing;
 mod sounds;
+mod speech;
+#[cfg(test)]
+mod spoken_coverage;
 mod stand_in;
 mod start_screen;
 mod state_types;
@@ -269,8 +272,7 @@ pub(crate) fn apply_language(setting: &str) {
         setting.to_string()
     };
     let requested = requested.replace('-', "_");
-    let base = requested.split('_').next().unwrap_or_default().to_string();
-    for candidate in [requested.as_str(), base.as_str()] {
+    for candidate in zaparoo_app::settings::catalog_candidates(&requested) {
         if !candidate.is_empty() && slint::select_bundled_translation(candidate).is_ok() {
             fonts::set_han_preference(candidate);
             tracing::info!(language = candidate, setting, "translation selected");
@@ -468,6 +470,17 @@ fn merge_config_settings(
     s.reduce_motion = c.reduce_motion.unwrap_or(s.reduce_motion);
     if let Some(v) = &c.menu_sounds {
         s.menu_sounds.clone_from(v);
+    }
+    s.screen_reader = c.screen_reader.unwrap_or(s.screen_reader);
+    for (saved, setting) in [
+        (&c.speech_speed, &mut s.speech_speed),
+        (&c.speech_pitch, &mut s.speech_pitch),
+        (&c.speech_volume, &mut s.speech_volume),
+        (&c.speech_detail, &mut s.speech_detail),
+    ] {
+        if let Some(v) = saved {
+            setting.clone_from(v);
+        }
     }
     s.choose_profile_at_startup = c
         .choose_profile_at_startup
@@ -915,6 +928,18 @@ fn run_application(
     persisted.active_screen = start
         .opens_on(&persisted.active_screen, relaunched)
         .to_string();
+    // Main's saved lock, for the first frame: Core has yet to answer.
+    #[cfg(feature = "mister")]
+    let main_locked = kiosk::saved_by_main();
+    #[cfg(not(feature = "mister"))]
+    let main_locked = false;
+    // Until the notice is accepted the frontend opens on the language and
+    // the screen reader, which need nothing from Core: no screen to restore,
+    // no curtain and no Hub before them.
+    let language_first = !config.notice.commercial_ack && !start.replaces_hub() && !main_locked;
+    if language_first {
+        persisted.active_screen = Screen::Hub.token().to_string();
+    }
     let restore_pending = restores_screen(&persisted.active_screen);
     // The cold-launch curtain covers every Core-dependent restore until
     // the restored screen is complete, so nothing is shown in between.
@@ -923,21 +948,18 @@ fn run_application(
     // optimistically and fills in when Core answers. Filtered by a deck, it
     // waits for what the deck holds: `frontend.toml` keeps the filter through
     // the power cycle that wiped the saved state.
-    let boot_curtain = boot_curtain_for(
-        &persisted.active_screen,
-        has_saved_state || !persisted.hub.deck_filter.is_empty(),
-    );
+    let boot_curtain = !language_first
+        && boot_curtain_for(
+            &persisted.active_screen,
+            has_saved_state || !persisted.hub.deck_filter.is_empty(),
+        );
     // "Who is playing?" on a fresh start. The curtain holds until Core has
     // said who there is.
-    let picker_owed = zaparoo_app::profile_picker::may_show(
-        persisted.settings.choose_profile_at_startup,
-        fresh_start,
-    );
-    // Main's saved lock, for the first frame: Core has yet to answer.
-    #[cfg(feature = "mister")]
-    let main_locked = kiosk::saved_by_main();
-    #[cfg(not(feature = "mister"))]
-    let main_locked = false;
+    let picker_owed = !language_first
+        && zaparoo_app::profile_picker::may_show(
+            persisted.settings.choose_profile_at_startup,
+            fresh_start,
+        );
     // Settings, About and Credits wait for Core's word on the lock too.
     let boot_curtain = boot_curtain || picker_owed || (main_locked && restore_pending);
 
@@ -1163,6 +1185,7 @@ fn run_application(
     let sounds = sounds::Sounds::open(sound_level, sound_files);
     #[cfg(feature = "hosted")]
     let sounds = sounds::Sounds::hosted(options.sounds.clone(), sound_level, sound_files);
+    let speech = speech::Speech::new(&sounds);
     let ctx = Arc::new(Ctx {
         folders: folder_picker::Model::default(),
         images: image_picker::Model::default(),
@@ -1186,6 +1209,7 @@ fn run_application(
         #[cfg(feature = "hosted")]
         log_uploader: options.log_upload.clone(),
         sounds,
+        speech,
         framebuffer_size: ui_framebuffer_size,
         shared: Arc::new(Mutex::new(Shared::new(
             persisted,
@@ -1348,6 +1372,7 @@ fn run_application(
     profile_picker::bind(&ctx, &app);
     start_screen::bind(&ctx, &app, config.insert_card_image.as_deref());
     music::bind(&ctx, &app);
+    speech::bind(&ctx, &app);
     settings::bind_input(&ctx, &app);
     media_setup::bind_input(&ctx, &app);
     game_info::bind(&ctx, &app);
@@ -1366,6 +1391,9 @@ fn run_application(
         profile_picker::owe(&mut lock(&ctx.shared));
     } else {
         let _ = restore_core_independent(&ctx, &app);
+    }
+    if language_first {
+        first_start::open_setup(&ctx, &app, true);
     }
     {
         let ctx = ctx.clone();
@@ -1690,6 +1718,7 @@ fn set_dormant(ctx: &Ctx, app: &App, dormant: bool) {
     ctx.dormant.send_replace(dormant);
     ctx.logos.suspend(dormant);
     ctx.sounds.suspend(dormant);
+    speech::apply(ctx, app);
     #[cfg(feature = "kms")]
     kms::follow_dormant(dormant);
     if dormant {
@@ -2289,6 +2318,17 @@ pub(crate) fn effective_language(setting: &str) -> String {
         system_locale()
     } else {
         setting.to_string()
+    }
+}
+
+/// The language the interface is in, as a tag: what [`effective_language`]
+/// asks for where there is a catalog for it, English where there is none.
+pub(crate) fn interface_language(setting: &str) -> String {
+    let requested = effective_language(setting).replace('-', "_");
+    if zaparoo_app::settings::has_catalog(&requested) {
+        requested
+    } else {
+        "en".to_string()
     }
 }
 
@@ -2973,6 +3013,20 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_catalog_list_is_what_the_binary_holds() {
+        let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("translations");
+        let mut found: Vec<String> = std::fs::read_dir(folder)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter(|entry| entry.path().is_dir())
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .collect();
+        found.sort_unstable();
+        assert_eq!(found, zaparoo_app::settings::CATALOGS);
+    }
+
+    #[test]
     fn every_core_dependent_start_with_saved_state_opens_behind_the_curtain() {
         for screen in [
             "systems",
@@ -3218,6 +3272,11 @@ mod tests {
             mouse_enabled: false,
             reduce_motion: true,
             menu_sounds: "loud".to_string(),
+            screen_reader: true,
+            speech_speed: "faster".to_string(),
+            speech_pitch: "high".to_string(),
+            speech_volume: "quiet".to_string(),
+            speech_detail: "short".to_string(),
             choose_profile_at_startup: true,
             show_menu_row: false,
             show_help_bar: false,

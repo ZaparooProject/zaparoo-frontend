@@ -11,6 +11,7 @@
 mod device;
 mod triggers;
 
+pub(crate) use triggers::focus_key;
 pub(crate) use triggers::{
     accepting, before_accept, during, expect, opening, paging, press_of, settle, while_accepting,
 };
@@ -47,6 +48,19 @@ pub(crate) trait Output {
     fn run(&mut self) -> Result<Option<Duration>, String>;
     /// Fall silent at once and let go of the device.
     fn stop(&mut self);
+    /// Add to what is being said.
+    #[cfg(feature = "voice")]
+    fn say(&mut self, _speech: &[Frame]) -> Result<(), String> {
+        Ok(())
+    }
+    /// Stop talking at once; menu sounds play on.
+    #[cfg(feature = "voice")]
+    fn hush(&mut self) {}
+    /// Frames of speech still to play.
+    #[cfg(feature = "voice")]
+    fn speech_left(&self) -> usize {
+        0
+    }
 }
 
 /// Plays menu sounds for an embedding host: called on the sound thread with
@@ -93,6 +107,35 @@ enum Message {
     Level(Level),
     Joining,
     Stop,
+    /// More of an utterance, by its number.
+    #[cfg(feature = "voice")]
+    Speech(u64, Vec<Frame>),
+    #[cfg(feature = "voice")]
+    Hush,
+}
+
+/// What the speech thread and the sound thread share: which utterance is
+/// wanted, and how much speech has yet to be heard.
+#[cfg(feature = "voice")]
+#[derive(Debug, Default)]
+pub(crate) struct Spoken {
+    utterance: std::sync::atomic::AtomicU64,
+    /// Frames on their way to the sound thread.
+    coming: std::sync::atomic::AtomicUsize,
+    /// Frames the output has and has not played.
+    playing: std::sync::atomic::AtomicUsize,
+}
+
+#[cfg(feature = "voice")]
+impl Spoken {
+    pub(crate) fn wanted(&self, utterance: u64) -> bool {
+        self.utterance.load(Ordering::Acquire) == utterance
+    }
+
+    /// Frames handed over and not played yet.
+    pub(crate) fn waiting(&self) -> usize {
+        self.coming.load(Ordering::Acquire) + self.playing.load(Ordering::Acquire)
+    }
 }
 
 #[derive(Debug)]
@@ -110,6 +153,11 @@ struct Inner {
     way: Way,
     level: Mutex<Level>,
     suspended: AtomicBool,
+    #[cfg(feature = "voice")]
+    spoken: Arc<Spoken>,
+    /// The screen reader is on.
+    #[cfg(feature = "voice")]
+    speaks: AtomicBool,
 }
 
 /// The frontend's menu sounds. Cheap to clone; all clones are one player.
@@ -122,7 +170,48 @@ impl Sounds {
             way,
             level: Mutex::new(level),
             suspended: AtomicBool::new(false),
+            #[cfg(feature = "voice")]
+            spoken: Arc::default(),
+            #[cfg(feature = "voice")]
+            speaks: AtomicBool::new(false),
         }))
+    }
+
+    /// The screen reader was turned on or off.
+    #[cfg(feature = "voice")]
+    pub(crate) fn speaks(&self, on: bool) {
+        self.0.speaks.store(on, Ordering::Relaxed);
+    }
+
+    /// Stop talking, and number the next utterance: pieces of any other are
+    /// dropped wherever they have got to.
+    #[cfg(feature = "voice")]
+    pub(crate) fn hush(&self) -> u64 {
+        let next = self.0.spoken.utterance.fetch_add(1, Ordering::AcqRel) + 1;
+        if let Way::Worker(tx) = &self.0.way {
+            let _ = tx.send(Message::Hush);
+        }
+        next
+    }
+
+    /// Add to an utterance. The menu sounds' level does not touch it.
+    #[cfg(feature = "voice")]
+    pub(crate) fn say(&self, utterance: u64, speech: Vec<Frame>) {
+        if self.0.suspended.load(Ordering::Relaxed) || !self.0.spoken.wanted(utterance) {
+            return;
+        }
+        if let Way::Worker(tx) = &self.0.way {
+            self.0
+                .spoken
+                .coming
+                .fetch_add(speech.len(), Ordering::AcqRel);
+            let _ = tx.send(Message::Speech(utterance, speech));
+        }
+    }
+
+    #[cfg(feature = "voice")]
+    pub(crate) fn spoken(&self) -> Arc<Spoken> {
+        self.0.spoken.clone()
     }
 
     /// No way to play anything.
@@ -151,11 +240,23 @@ impl Sounds {
         output: impl FnOnce() -> Box<dyn Output> + Send + 'static,
     ) -> Self {
         let (tx, rx) = mpsc::channel();
+        let sounds = Self::with(Way::Worker(tx), level);
+        #[cfg(feature = "voice")]
+        let spoken = sounds.spoken();
         let started = std::thread::Builder::new()
             .name("menu-sounds".into())
-            .spawn(move || work(&rx, level, &files, output().as_mut()));
+            .spawn(move || {
+                work(
+                    &rx,
+                    level,
+                    &files,
+                    output().as_mut(),
+                    #[cfg(feature = "voice")]
+                    &spoken,
+                );
+            });
         match started {
-            Ok(_) => Self::with(Way::Worker(tx), level),
+            Ok(_) => sounds,
             Err(e) => {
                 tracing::warn!("menu sounds are off: no thread for them: {e}");
                 Self::none()
@@ -212,7 +313,11 @@ impl Sounds {
     /// Core's music is playing, so the next sound has to join it: an output
     /// that must prepare for that does it now rather than on a press.
     pub fn music_playing(&self) {
-        if let (true, Way::Worker(tx)) = (self.audible(), &self.0.way) {
+        #[cfg(feature = "voice")]
+        let joins = self.audible() || self.0.speaks.load(Ordering::Relaxed);
+        #[cfg(not(feature = "voice"))]
+        let joins = self.audible();
+        if let (true, Way::Worker(tx)) = (joins, &self.0.way) {
             let _ = tx.send(Message::Joining);
         }
     }
@@ -316,7 +421,13 @@ fn at_level(sounds: &[(Sound, Vec<Frame>)], level: Level) -> HashMap<Sound, Arc<
 }
 
 /// The sound thread. It sleeps in `recv` unless something is playing.
-fn work(rx: &mpsc::Receiver<Message>, level: Level, files: &Files, output: &mut dyn Output) {
+fn work(
+    rx: &mpsc::Receiver<Message>,
+    level: Level,
+    files: &Files,
+    output: &mut dyn Output,
+    #[cfg(feature = "voice")] spoken: &Spoken,
+) {
     let sounds = files.load_all();
     let mut ready = at_level(&sounds, level);
     let mut wait: Option<Duration> = None;
@@ -344,13 +455,28 @@ fn work(rx: &mpsc::Receiver<Message>, level: Level, files: &Files, output: &mut 
                     }
                 }
                 Message::Level(level) => {
-                    ready = at_level(&sounds, level);
-                    if level == Level::Off {
+                    // Off cuts short what is playing, unless that would cut
+                    // off speech too.
+                    #[cfg(feature = "voice")]
+                    let talking = output.speech_left() > 0;
+                    #[cfg(not(feature = "voice"))]
+                    let talking = false;
+                    if level == Level::Off && !talking {
                         output.stop();
                     }
+                    ready = at_level(&sounds, level);
                 }
                 Message::Joining => output.joining(),
                 Message::Stop => output.stop(),
+                #[cfg(feature = "voice")]
+                Message::Speech(utterance, speech) => {
+                    spoken.coming.fetch_sub(speech.len(), Ordering::AcqRel);
+                    if spoken.wanted(utterance) {
+                        result = result.and(output.say(&speech));
+                    }
+                }
+                #[cfg(feature = "voice")]
+                Message::Hush => output.hush(),
             }
         }
         match result.and_then(|()| output.run()) {
@@ -365,6 +491,10 @@ fn work(rx: &mpsc::Receiver<Message>, level: Level, files: &Files, output: &mut 
                 wait = None;
             }
         }
+        #[cfg(feature = "voice")]
+        spoken
+            .playing
+            .store(output.speech_left(), Ordering::Release);
     }
 }
 

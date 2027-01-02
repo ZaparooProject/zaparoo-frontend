@@ -4602,18 +4602,24 @@ fn fixture_controllers(app: &App, inputs: &zaparoo_app::sizing::Inputs, none_con
     view.set_slots(slint::ModelRc::new(slint::VecModel::from(slots)));
 }
 
-/// The first start: "first-start" is its welcome, "-ready" the page after a
-/// folder is chosen, "-choices" the same with everything turned on, two
-/// folders and an app to finish, "-sources" the list of cover sources.
+/// The first start: "first-start" is its welcome on a host with folders to
+/// give, "-find" the same where Core looks by itself, "-language" the page
+/// it opens on, "-ready" the page after a folder is chosen, "-none" the same
+/// with no games found, "-choices" with everything turned on, two folders
+/// and an app to finish, "-sources" the list of cover sources.
 #[allow(clippy::too_many_lines, reason = "one page, one fixture")]
 fn fixture_first_start(app: &App, screen: &str) {
     use generated::{FirstStartJob, FirstStartPage, SetupTone as Tone};
     let view = app.global::<generated::FirstStartView>();
-    if screen.ends_with("first-start") {
+    let find = screen.ends_with("find");
+    view.set_folders(!find);
+    if screen.ends_with("first-start") || find {
         view.set_page(FirstStartPage::Welcome);
         view.set_index(0);
         return;
     }
+    let language = screen.ends_with("language");
+    let none = screen.ends_with("none");
     let on = screen.ends_with("choices");
     let row = |id: &str, glyph: &str, control: ControlKind, tone: Tone, name: &str| {
         generated::SettingsRow {
@@ -4660,6 +4666,42 @@ fn fixture_first_start(app: &App, screen: &str) {
             "",
         ),
     ];
+    if none {
+        rows.truncate(2);
+        rows.remove(0);
+    }
+    let mut leading = vec![row(
+        "language",
+        "icons/Language",
+        ControlKind::Picker,
+        Tone::Optional,
+        "",
+    )];
+    let mut reader = row(
+        "startScreenReader",
+        "icons/Speaker",
+        ControlKind::Navigate,
+        Tone::Optional,
+        "",
+    );
+    reader.value = if on { "on" } else { "off" }.into();
+    leading.push(reader);
+    if language {
+        // Before anything is set up: no folder, and no covers chosen.
+        leading.push(row(
+            "startFindGames",
+            "icons/Search",
+            ControlKind::Action,
+            Tone::Optional,
+            "",
+        ));
+        rows.truncate(2);
+        rows.remove(0);
+        rows[0].value = "off".into();
+        rows.splice(0..0, leading);
+    } else {
+        rows.extend(leading);
+    }
     if on {
         rows.insert(
             0,
@@ -4677,9 +4719,19 @@ fn fixture_first_start(app: &App, screen: &str) {
     } else {
         rows.len()
     };
-    view.set_page(FirstStartPage::Ready);
+    view.set_page(if language {
+        FirstStartPage::Setup
+    } else {
+        FirstStartPage::Ready
+    });
     view.set_index(i32::try_from(focus).unwrap_or(0));
     view.set_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+    if language || none {
+        view.set_job(FirstStartJob::None);
+        view.set_nothing_found(none);
+        view.set_games("0".into());
+        return;
+    }
     view.set_job(if on {
         FirstStartJob::Covers
     } else {
@@ -4962,6 +5014,7 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     // nothing found yet, and what to do. "…-paired" the page that row
     // opens.
     let controls = screen.contains("settings-page-controls");
+    let spoken_page = screen.contains("settings-page-accessibility");
     let controllers_page = screen.contains("settings-page-controllers");
     let saver_page = screen.contains("settings-page-screensaver");
     // "settings-page-display" is a MiSTer's: the display rows only it has.
@@ -5088,6 +5141,8 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         SettingsPage::Appearance
     } else if controls {
         SettingsPage::Controls
+    } else if spoken_page {
+        SettingsPage::Accessibility
     } else if controllers_page {
         SettingsPage::Controllers
     } else if paired_page {
@@ -5164,6 +5219,7 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         menu_sounds: true,
         background_active: appearance,
         background_custom: appearance,
+        screen_reader: spoken_page,
         controllers_listed: controls || controllers_page,
         can_pair_controllers: controls || controllers_page || paired_page,
         bluetooth_found: if controllers_page && !nothing_found {

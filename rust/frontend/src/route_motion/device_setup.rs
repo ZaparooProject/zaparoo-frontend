@@ -629,8 +629,11 @@ fn a_first_folder_brings_games_and_covers_and_holds_nobody_up() {
 
     rig.give_folders(vec![setup_folder(1, "ROMs")]);
     assert_eq!(view.get_page(), crate::FirstStartPage::Ready);
-    assert_eq!(rig.first_rows(), ["startAddFolder", "startCovers"]);
-    assert_eq!(view.get_index(), 2, "on Start playing");
+    assert_eq!(
+        rig.first_rows(),
+        ["startAddFolder", "startCovers", "language"]
+    );
+    assert_eq!(view.get_index(), 3, "on Start playing");
     assert!(pump(&rig.window, 5000, || core.asked().len() == 2));
     assert_eq!(core.asked(), ["index", "scrape libretro-thumbnails"]);
     assert!(pump(&rig.window, 3000, || view.get_job()
@@ -664,6 +667,7 @@ fn a_problem_found_later_does_not_move_the_focus() {
     let rig = first_start_rig(port);
     rig.give_folders(vec![setup_folder(1, "ROMs")]);
     rig.press("up");
+    rig.press("up");
     assert_eq!(rig.first_start().get_index(), 1);
     let mut lost = setup_folder(1, "ROMs");
     lost.readable = false;
@@ -671,9 +675,67 @@ fn a_problem_found_later_does_not_move_the_focus() {
     crate::settings::refresh(&rig.ctx, &rig.app);
     assert_eq!(
         rig.first_rows(),
-        ["startLostFolder", "startAddFolder", "startCovers"]
+        [
+            "startLostFolder",
+            "startAddFolder",
+            "startCovers",
+            "language"
+        ]
     );
     assert_eq!(rig.first_start().get_index(), 2, "still on Covers");
+}
+
+/// The last folder is removed while the page is up: it can be chosen again.
+#[test]
+fn a_page_left_without_a_folder_offers_to_choose_one() {
+    let (l, port) = listener();
+    let _core = FakeCore::start(l).queueing();
+    let rig = first_start_rig(port);
+    rig.give_folders(vec![setup_folder(1, "ROMs")]);
+    assert_eq!(rig.first_rows()[0], "startAddFolder");
+    rig.ctx.folders.set_folders(vec![]);
+    crate::settings::refresh(&rig.ctx, &rig.app);
+    assert_eq!(
+        rig.first_start().get_page(),
+        crate::FirstStartPage::Ready,
+        "still the page to leave from"
+    );
+    assert_eq!(
+        rig.first_rows(),
+        ["pageSetupFolders", "startCovers", "language"]
+    );
+}
+
+/// The search comes and goes while a page of Settings covers the one that
+/// asked for it: coming back, it is over.
+#[test]
+fn a_search_that_ends_under_settings_is_over() {
+    let (l, port) = listener();
+    let core = FakeCore::start(l).queueing();
+    let mut rig = rig(port, vec![]);
+    rig.ctx.folders = crate::folder_picker::Model::default();
+    crate::router::lock(&rig.ctx.shared).systems.clear();
+    assert!(pump(&rig.window, 5000, || rig.seeded()));
+    crate::first_start::open_setup(&rig.ctx, &rig.app, true);
+    rig.press("down");
+    rig.press("down");
+    rig.press("accept");
+    let value = || {
+        let rows = rig.first_start().get_rows();
+        rows.iter()
+            .find(|row| row.id == "startFindGames")
+            .map(|row| row.value.to_string())
+    };
+    assert_eq!(value().as_deref(), Some("finding"));
+    crate::router::transition_to_screen(&rig.app, Screen::Settings, 1);
+    let looking = || crate::router::media_state(&rig.ctx).indexing;
+    assert!(pump(&rig.window, 5000, looking));
+    core.finish();
+    assert!(pump(&rig.window, 5000, || !looking()));
+    crate::router::transition_to_screen(&rig.app, Screen::FirstStart, -1);
+    crate::first_start::refresh(&rig.ctx, &rig.app);
+    assert_eq!(value().as_deref(), Some("none"));
+    assert_eq!(rig.first_start().get_job(), crate::FirstStartJob::None);
 }
 
 /// No covers: what is coming in stops, and a folder added later brings only
@@ -686,6 +748,7 @@ fn covers_can_be_turned_off() {
     rig.give_folders(vec![setup_folder(1, "ROMs")]);
     assert!(pump(&rig.window, 5000, || core.asked().len() == 2));
     let overlays = rig.app.global::<crate::Overlays>();
+    rig.press("up");
     rig.press("up");
     rig.press("accept");
     assert!(pump(&rig.window, 5000, || overlays.get_list_open()));
@@ -733,6 +796,7 @@ fn a_source_with_an_account_signs_in_on_the_way() {
         }
         crate::ra_login::submit_for_test(&rig.ctx, &rig.app);
     };
+    rig.press("up");
     rig.press("up");
     choose();
     let login = rig.app.global::<crate::RaLoginView>();
@@ -792,9 +856,9 @@ fn back_from_a_problems_page_returns_to_the_first_start() {
     let mut lost = setup_folder(1, "ROMs");
     lost.readable = false;
     rig.give_folders(vec![lost]);
-    rig.press("up");
-    rig.press("up");
-    rig.press("up");
+    for _ in 0..4 {
+        rig.press("up");
+    }
     rig.press("accept");
     pump(&rig.window, 300, || false);
     assert_eq!(rig.screen(), Screen::Settings);
@@ -847,13 +911,13 @@ fn a_solved_problem_leaves_the_focus_on_start_playing() {
     let mut lost = setup_folder(1, "ROMs");
     lost.readable = false;
     rig.give_folders(vec![lost]);
-    for _ in 0..3 {
+    for _ in 0..4 {
         rig.press("up");
     }
     assert_eq!(rig.first_start().get_index(), 0);
     rig.ctx.folders.set_folders(vec![setup_folder(1, "ROMs")]);
     crate::settings::refresh(&rig.ctx, &rig.app);
-    assert_eq!(rig.first_start().get_index(), 2);
+    assert_eq!(rig.first_start().get_index(), 3);
     rig.press("accept");
     pump(&rig.window, 300, || false);
     assert_eq!(rig.screen(), Screen::Hub);
@@ -869,7 +933,7 @@ fn a_held_back_does_not_leave_a_way_back_to_the_first_start() {
     let mut lost = setup_folder(1, "ROMs");
     lost.readable = false;
     rig.give_folders(vec![lost]);
-    for _ in 0..3 {
+    for _ in 0..4 {
         rig.press("up");
     }
     rig.press("accept");

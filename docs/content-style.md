@@ -346,3 +346,44 @@ lengthening a menu row further.
    a noun phrase or an instruction.
 5. Sentence case, and reuse an existing picker's value vocabulary
    (`Automatic`, not a new synonym) wherever the same concept recurs.
+6. What does it say aloud? A new screen, panel or control needs spoken text as
+   well as drawn text, which is the next section.
+
+## Spoken text
+
+Nothing speaks by itself: what a person sees is said only once `SpokenWords`
+(`ui/app.slint`) words it. This goes for a new fact on an old screen as much as
+for a new screen.
+
+- **A new screen or panel** gets an arm in `SpokenWords`, at its place in the
+  input order, and an entry in `route_motion/speech.rs` (`seed` and `SCREENS`
+  for a screen, `panels()` for a panel).
+- **A new fact, icon, badge or state** goes into the arm of the screen that
+  shows it, with a test that hears it when it is more than one property read.
+- **Text that is always on a screen**, such as an instruction or an empty
+  list's line, goes in a function that both the view and `SpokenWords` call.
+  Written straight into the view, no test can see that it is silent.
+- **Anything left out on purpose** is listed in `SILENT`
+  (`spoken_coverage.rs`) with the reason a listener does not need it. Being
+  hard to word is not a reason.
+
+`spoken_coverage.rs` fails for a property or a row's field that is drawn and
+neither said nor listed there.
+
+- Reuse the function or label that draws the text. Do not write a second
+  sentence that says the same thing.
+- Fill the parts in, and let `zaparoo_app::speech` put them in order: title,
+  body, name, control type, value, position, description. Name what has the
+  focus first; explain last.
+- Say the control type for settings and buttons, never for each game.
+- Say a state that is only drawn: a favorite's heart, a check mark, a dimmed
+  row, a badge.
+- Say a code one character at a time (`spelled`), and text being typed through
+  `typed`.
+- Never put a PIN or a password in a `SpokenLine`. Say how many characters are
+  in.
+- End a notice of something under way with an ellipsis (`Loading games…`). The
+  built-in voice drops one that is over before its turn comes.
+- Progress is not read step by step. Its start and its end are news.
+- A symbol or an abbreviation that is clear to the eye may not be to the ear:
+  listen to it, and add the word to `readable` if the voice gets it wrong.

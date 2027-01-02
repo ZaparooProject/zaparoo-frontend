@@ -64,27 +64,32 @@ export global GameEditView {
         if (item == GameEditItem.titleshot) { return Labels.image-type("titleshot"); }
         return Labels.image-type("wheel");
     }
+    public pure function row-name(row: GameEditRow) -> string {
+        if (row.text != "") { return row.text; }
+        if (row.action == GameEditAction.change) { return @tr("Change"); }
+        if (row.action == GameEditAction.with-app) { return @tr("Edit with App"); }
+        if (row.action == GameEditAction.reset) { return @tr("Reset"); }
+        return self.item-name(row.item);
+    }
+    public pure function row-value(row: GameEditRow) -> string {
+        if (row.saving) { return @tr("Saving…"); }
+        if (!row.edited) { return row.value; }
+        return row.value == "" ? @tr("Edited") : @tr("Edited: {}", row.value);
+    }
+    public pure function title() -> string {
+        return self.page == GameEditPage.fields ? @tr("Edit details")
+            : self.page == GameEditPage.with-app ? @tr("Edit with App")
+            : self.item-name(self.item);
+    }
+    public pure function app-text() -> string {
+        return @tr("Scan this code with the Zaparoo App to edit this game.");
+    }
 }
 
 export component GameEditModal inherits ModalShell {
     property <bool> with-app: GameEditView.page == GameEditPage.with-app;
 
-    pure function row-name(row: GameEditRow) -> string {
-        if (row.text != "") { return row.text; }
-        if (row.action == GameEditAction.change) { return @tr("Change"); }
-        if (row.action == GameEditAction.with-app) { return @tr("Edit with App"); }
-        if (row.action == GameEditAction.reset) { return @tr("Reset"); }
-        return GameEditView.item-name(row.item);
-    }
-    pure function row-value(row: GameEditRow) -> string {
-        if (row.saving) { return @tr("Saving…"); }
-        if (!row.edited) { return row.value; }
-        return row.value == "" ? @tr("Edited") : @tr("Edited: {}", row.value);
-    }
-
-    title: GameEditView.page == GameEditPage.fields ? @tr("Edit details")
-        : root.with-app ? @tr("Edit with App")
-        : GameEditView.item-name(GameEditView.item);
+    title: GameEditView.title();
     panel-width: ListPanel.width;
     content-height: root.with-app ? Math.ceil(code.preferred-height / 1px) * 1px
         : GameEditView.waiting ? wait.height : vp.height;
@@ -121,8 +126,8 @@ export component GameEditModal inherits ModalShell {
             width: vp.width;
             height: vp.row-h;
             role: cell.entry.role;
-            name: root.row-name(cell.entry);
-            value: root.row-value(cell.entry);
+            name: GameEditView.row-name(cell.entry);
+            value: GameEditView.row-value(cell.entry);
             fill-top: vp.fill-top;
             fill-bottom: vp.fill-bottom;
             fill: vp.fill;
@@ -169,7 +174,7 @@ export component GameEditModal inherits ModalShell {
                 x: Sizing.snap((parent.width - self.width) / 2);
                 y: 0px;
                 width: Math.min(Math.ceil(self.preferred-width / 1px) * 1px, parent.width);
-                text: @tr("Scan this code with the Zaparoo App to edit this game.");
+                text: GameEditView.app-text();
                 color: Theme.text-primary;
                 font-size: Sizing.font-caption;
                 wrap: word-wrap;

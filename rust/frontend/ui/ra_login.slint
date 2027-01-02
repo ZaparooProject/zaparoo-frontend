@@ -35,6 +35,10 @@ export global RaLoginView {
     // The kind of key under the focus, for the help bar.
     in-out property <KeyKind> key-kind: KeyKind.char;
 
+    public pure function field() -> string {
+        return RaLoginView.key-only ? @tr("API key")
+            : RaLoginView.step == RaLoginStep.password ? @tr("Password") : @tr("Username");
+    }
     public pure function status-text() -> string {
         if (RaLoginView.status == RaLoginStatus.wrong-credentials) {
             return RaLoginView.key-only ? @tr("That key didn't work.") : @tr("Wrong username or password.");
@@ -84,8 +88,7 @@ export component RaLoginScreen inherits Rectangle {
         y: root.top;
         width: root.keys-w;
         height: root.field-h;
-        label: RaLoginView.key-only ? @tr("API key")
-            : RaLoginView.step == RaLoginStep.password ? @tr("Password") : @tr("Username");
+        label: RaLoginView.field();
         before: RaLoginView.before;
         at: RaLoginView.at;
         after: RaLoginView.after;
