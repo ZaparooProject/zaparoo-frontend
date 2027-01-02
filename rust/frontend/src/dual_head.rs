@@ -1040,6 +1040,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
     let source = primary.global::<crate::RenameView>();
     let target = crt.global::<crate::RenameView>();
     copy_properties!(source, target;
+        get_purpose => set_purpose,
         get_before => set_before,
         get_at => set_at,
         get_after => set_after,
@@ -1335,6 +1336,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_rows => set_rows,
         get_index => set_index,
         get_waiting => set_waiting,
+        get_saving => set_saving,
         get_qr_modules => set_qr_modules,
     );
     let code = source.get_qr();
@@ -1603,11 +1605,19 @@ mod tests {
             target.get_dialog_buttons().row_data(0),
             Some(crate::DialogButton::Retry)
         );
+        primary
+            .global::<crate::RenameView>()
+            .set_purpose(crate::RenamePurpose::GameYear);
         source.set_dialog_kind(crate::DialogKind::FirstRun);
         source.set_dialog_buttons(ModelRc::new(VecModel::from(vec![
             crate::DialogButton::StartMediaUpdate,
         ])));
         sync_with_state(&primary, &crt, &mut state);
+        assert_eq!(
+            crt.global::<crate::RenameView>().get_purpose(),
+            crate::RenamePurpose::GameYear,
+            "the keyboard names the same field on both heads"
+        );
         assert_eq!(target.get_dialog_kind(), crate::DialogKind::FirstRun);
         assert_eq!(
             target.get_dialog_buttons().row_data(0),

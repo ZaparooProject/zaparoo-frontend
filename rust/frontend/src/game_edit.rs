@@ -299,7 +299,7 @@ fn action_row(action: Action) -> GameEditRow {
 
 /// Show the open page as it now stands.
 fn render(ctx: &Ctx, app: &App) {
-    let Some((page, rows, index, waiting, field)) = ({
+    let Some((page, rows, index, waiting, saving, field)) = ({
         let shared = lock(&ctx.shared);
         let model = &shared.game_info.edit;
         let subject = crate::game_info::subject(&shared);
@@ -340,7 +340,7 @@ fn render(ctx: &Ctx, app: &App) {
                 Page::WithApp => (Vec::<GameEditRow>::new(), 0, None),
             };
             let waiting = matches!(page, Page::Values(_)) && model.choices.is_none();
-            (page, rows, index, waiting, field)
+            (page, rows, index, waiting, model.saving.is_some(), field)
         })
     }) else {
         return;
@@ -350,6 +350,7 @@ fn render(ctx: &Ctx, app: &App) {
         view.set_item(item(field));
     }
     view.set_waiting(waiting);
+    view.set_saving(saving);
     view.set_rows(ModelRc::new(VecModel::from(rows)));
     view.set_index(i32::try_from(index).unwrap_or(0));
     view.set_page(match page {

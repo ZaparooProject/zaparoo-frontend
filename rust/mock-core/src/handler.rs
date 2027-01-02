@@ -1107,13 +1107,13 @@ mod tests {
 
     #[test]
     fn media_meta_preserves_batch_order() {
-        let req = r#"{"jsonrpc":"2.0","id":"1","method":"media.meta","params":{"items":[{"system":"NES","path":"/games/first.nes"},{"mediaId":42}]}}"#;
+        let req = r#"{"jsonrpc":"2.0","id":"1","method":"media.meta","params":{"items":[{"system":"NES","path":"/games/first.nes"},{"mediaId":9000}]}}"#;
         let resp = parse(&dispatch(req));
         let items = resp["result"]["items"].as_array().expect("items");
         assert_eq!(items.len(), 2);
         assert_eq!(items[0]["media"]["path"], "/games/first.nes");
         assert_eq!(items[0]["media"]["title"]["system"]["id"], "NES");
-        assert_eq!(items[1]["media"]["path"], "/mock/media/42");
+        assert_eq!(items[1]["media"]["path"], "/mock/media/9000");
     }
 
     #[test]
@@ -1201,6 +1201,61 @@ mod tests {
         assert_eq!(reset["media"]["title"]["name"], "Edited");
         assert_eq!(reset["media"]["title"]["tags"][0]["tag"], "1994");
         assert_eq!(reset["media"].get("userEdited"), None);
+    }
+
+    #[test]
+    fn an_edited_game_reads_the_same_from_every_list() {
+        use crate::fixtures;
+        let played = fixtures::media_history_top_response(&json!({}));
+        let game = played["entries"][0].clone();
+        let (id, system) = (&game["mediaId"], &game["systemId"]);
+        let path = &game["mediaPath"];
+        let edit = |media: Value| {
+            fixtures::media_meta_update_response(&json!({ "mediaId": id, "media": media }))
+                .expect("edit accepted")
+        };
+        let image = |kind: &str| {
+            fixtures::media_image_response(
+                &json!({ "system": system, "path": path, "imageTypes": [kind], "maxSize": 64 }),
+            )
+            .expect("image")["data"]
+                .clone()
+        };
+        let row = |tags: Value| {
+            fixtures::media_search_response(&json!({
+                "systems": [system], "tags": tags, "maxResults": 1000
+            }))
+            .expect("search")["results"]
+                .as_array()
+                .expect("results")
+                .iter()
+                .find(|row| row["path"] == *path)
+                .cloned()
+        };
+        let before = row(json!([])).expect("the game is listed");
+        let art = image("boxart");
+
+        edit(json!({
+            "name": "My name",
+            "tags": {"developer": ["Tose"]},
+            "images": {"boxart": {"kind": "browse", "root": crate::files::ROOT_ID, "path": "arcade.png"}}
+        }));
+        let by_path = fixtures::media_meta_response(&json!({ "system": system, "path": path }));
+        assert_eq!(by_path["media"]["title"]["name"], "My name");
+        let listed = row(json!(["developer:Tose"])).expect("found by its new developer");
+        assert_eq!(listed["name"], "My name");
+        assert_eq!(
+            fixtures::media_history_top_response(&json!({}))["entries"][0]["mediaName"],
+            "My name"
+        );
+        assert_ne!(image("boxart"), art, "the picked image is served");
+        assert_eq!(image("screenshot"), art, "the other kinds are as they were");
+
+        edit(json!({
+            "name": null, "tags": {"developer": null}, "images": {"boxart": null}
+        }));
+        assert_eq!(row(json!([])), Some(before));
+        assert_eq!(image("boxart"), art);
     }
 
     #[test]

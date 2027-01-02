@@ -4565,6 +4565,12 @@ export component App inherits Window {
             if (GameEditView.page == GameEditPage.with-app || GameEditView.rows.length == 0) {
                 return [{ buttons: ["ButtonB"], label: @tr("Back") }];
             }
+            if (GameEditView.saving) {
+                return [
+                    { buttons: ["DpadUp", "DpadDown"], label: @tr("Move") },
+                    { buttons: ["ButtonB"], label: @tr("Back") },
+                ];
+            }
             return [
                 { buttons: ["DpadUp", "DpadDown"], label: @tr("Move") },
                 { buttons: ["ButtonA"], label: @tr("Select") },

@@ -37,6 +37,8 @@ export global GameEditView {
     in-out property <int> index: 0;
     // Core has not answered with the checklist yet.
     in-out property <bool> waiting: false;
+    // Core has not answered with a change yet, and takes no other until then.
+    in-out property <bool> saving: false;
     in-out property <image> qr;
     // 0 until Core has said which device it is.
     in-out property <int> qr-modules: 0;

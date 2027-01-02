@@ -14280,6 +14280,7 @@ fn edit_shows_what_core_saved_and_which_row_is_saving() {
         .map(|row| row.item)
         .collect();
     assert_eq!(saving, [GameEditItem::Name]);
+    assert!(edit.get_saving(), "and the help bar offers no Select");
     press(&ctx, &app);
     assert_eq!(edit.get_page(), GameEditPage::Fields);
 

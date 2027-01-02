@@ -4073,7 +4073,7 @@ fn fixture_game_edit(app: &App, screen: &str) {
         saving: false,
         role,
     };
-    let (page, rows, index) = if screen.ends_with("actions") {
+    let (page, mut rows, index) = if screen.ends_with("actions") {
         view.set_item(GameEditItem::Name);
         let action = |action| GameEditRow {
             action,
@@ -4147,6 +4147,12 @@ fn fixture_game_edit(app: &App, screen: &str) {
             if screen.ends_with("end") { 11 } else { 2 },
         )
     };
+    // `…-saving`: Core has not answered with the new name yet.
+    let saving = screen.ends_with("saving");
+    view.set_saving(saving);
+    for row in &mut rows {
+        row.saving = saving && row.item == GameEditItem::Name;
+    }
     view.set_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
     view.set_index(index);
     view.set_page(page);
