@@ -3956,6 +3956,8 @@ export component App inherits Window {
         if (Shell.active-screen == Screen.rename) {
             return RenameView.purpose == RenamePurpose.new-deck ? @tr("New deck")
                 : RenameView.purpose == RenamePurpose.rename-deck ? @tr("Rename deck")
+                : RenameView.purpose == RenamePurpose.save-tags ? @tr("Save tags")
+                : RenameView.purpose == RenamePurpose.rename-tags ? @tr("Rename saved tags")
                 : RenameView.purpose == RenamePurpose.profile-name ? @tr("Rename profile")
                 : RenameView.purpose == RenamePurpose.new-profile ? @tr("New profile")
                 : RenameView.purpose == RenamePurpose.reader-address ? @tr("MQTT reader")

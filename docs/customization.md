@@ -482,6 +482,38 @@ exactly as written, however low its contrast. A scheme is saved as
 default scheme is used. An entry with a missing field, an invalid color or a
 repeated name is skipped and noted in the log.
 
+## Saved tags
+
+A system's Tags page can save the chosen tags under a name and apply them
+again with one press. "Save tags…" on that page writes them to
+`frontend.toml`, and "Manage saved tags" renames and deletes them or adds
+them to the Hub as a [saved search](#saved-searches). They can also be
+written by hand:
+
+```toml
+[[saved_tags]]
+name = "Shmups"
+systems = ["Arcade"]
+tags = ["genre:shmup", "players:1"]
+
+[[saved_tags]]
+name = "Sports and racing"
+systems = ["SNES", "Genesis"]
+tags = ["~genre:sports", "~genre:racing"]
+```
+
+- `name`: shown on the Tags page and, while the tags are in use, in place of
+  them. A name is used once per system, whatever its case. Saving under a
+  name that is taken replaces those tags.
+- `systems`: the ids of the systems that list it. A change made from one of
+  several systems is that system's alone; the others keep the tags as they
+  were.
+- `tags`: tags the Tags page offers, as `type:value`. Two or more of one type
+  each start with `~` and match any of them; different types must all match.
+
+An entry with a missing key, a repeated name, or tags the Tags page does not
+offer is skipped and noted in the log. It stays in the file.
+
 ## Menu sounds
 
 Settings > Appearance > Menu sounds sets how loud the interface's own sounds

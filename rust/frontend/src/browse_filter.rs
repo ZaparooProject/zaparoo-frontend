@@ -9,16 +9,23 @@
 // it is made and Back leaves; the owner refills once, when the picker closes. A
 // browse filter is saved per system, a search's tags with the search. The
 // category and value rules live in `zaparoo_app::browse_filter`.
+//
+// A system's page leads with its saved tags: named sets kept in
+// `frontend.toml`, each applied with one press. Two more pages manage them,
+// and the name keyboard (`rename.rs`) names them. Their rules live in
+// `zaparoo_app::saved_tags`.
 
 use slint::{ComponentHandle, ModelRc, VecModel};
 use zaparoo_app::browse_filter::{self as rules, Category, FilterTag, Group};
+use zaparoo_app::saved_tags::{self, SavedTags};
 use zaparoo_core::client::ClientError;
 use zaparoo_core::collections::{Deck, DecksParams};
+use zaparoo_core::config::SavedTagsConfig;
 use zaparoo_core::media_types::{MediaTagsParams, MediaTagsResult, TagInfo};
 
 use crate::router::{
-    lock, menu_action, menu_row, menu_row_full, menu_row_keyed, menu_value, with_role, Ctx,
-    ListContext, Shared,
+    lock, menu_action, menu_header, menu_row, menu_row_full, menu_row_keyed, menu_value, with_role,
+    Ctx, ListContext, Shared,
 };
 use crate::App;
 
@@ -62,6 +69,8 @@ pub struct Model {
     groups: Vec<Group>,
     load: Load,
     baseline: Vec<String>,
+    /// The set the Delete dialog is asking about: its system and name.
+    pending_delete: Option<(String, String)>,
 }
 
 /// The active filter for the system on screen, as `media.browse` tags.
@@ -189,9 +198,13 @@ fn label_for(groups: &[Group], tag: &str) -> Option<String> {
         .map(|v| v.label.clone())
 }
 
-/// "Platformer +1": the header and View menu cue. None without a filter.
+/// The header and View menu cue: the name the tags are saved under, or
+/// "Platformer +1". None without a filter.
 pub(crate) fn summary(shared: &Shared) -> Option<String> {
     let tags = active_tags(shared);
+    if let Some(saved) = active_saved(shared) {
+        return Some(saved.name.clone());
+    }
     rules::summary(&tags, |tag| label_for(groups(shared), tag))
 }
 
@@ -369,7 +382,52 @@ fn selected_label(shared: &Shared, category: Category) -> String {
     }
 }
 
+/// A category's row on the categories page.
+fn category_row(category: Category) -> String {
+    format!("cat:{}", category.id())
+}
+
+/// The categories page: the system's saved tags, the categories or why
+/// there are none, and the actions at the foot. The saved tags need nothing
+/// from Core, so they are there from the start.
 fn category_rows(shared: &Shared) -> Vec<crate::MenuEntry> {
+    let active = active_saved(shared).map(|saved| saved.name.as_str());
+    let mut rows: Vec<crate::MenuEntry> = saved_sets(shared)
+        .map(|saved| {
+            let row = named_row(saved);
+            if active == Some(saved.name.as_str()) {
+                with_role(row, crate::MenuRole::Chosen)
+            } else {
+                row
+            }
+        })
+        .collect();
+    let any_saved = !rows.is_empty();
+    if any_saved {
+        rows.insert(0, menu_header("section:saved_tags", ""));
+        rows.push(menu_header("section:choose_tags", ""));
+    }
+    rows.extend(choice_rows(shared));
+    // The actions, set apart at the foot.
+    let held = held_tags(shared);
+    if shared.filter.target == Target::Browse {
+        if !held.is_empty() && active.is_none() {
+            rows.push(menu_action(SAVE_ROW));
+        }
+        if any_saved {
+            rows.push(menu_action(MANAGE_ROW));
+        }
+    }
+    if !held.is_empty() {
+        rows.push(menu_action("filter_clear"));
+    }
+    let kiosk = crate::kiosk::now(shared);
+    crate::kiosk::retain(kiosk, &mut rows);
+    rows
+}
+
+/// The categories, or the one row that says why there are none.
+fn choice_rows(shared: &Shared) -> Vec<crate::MenuEntry> {
     let groups = picker_groups(shared);
     if groups.is_empty() {
         let key = match shared.filter.load {
@@ -381,25 +439,20 @@ fn category_rows(shared: &Shared) -> Vec<crate::MenuEntry> {
         };
         return vec![menu_row_full("none", key, "", false, "")];
     }
-    let mut rows: Vec<crate::MenuEntry> = groups
+    groups
         .iter()
         .map(|g| {
             let id = g.category.id();
             let chosen = selected_label(shared, g.category);
             menu_value(
-                &format!("cat:{id}"),
+                &category_row(g.category),
                 &format!("title:filter_cat:{id}"),
                 "",
                 &chosen,
                 if chosen.is_empty() { "filter:any" } else { "" },
             )
         })
-        .collect();
-    // The one action, set apart at the foot.
-    if !held_tags(shared).is_empty() {
-        rows.push(menu_action("filter_clear"));
-    }
-    rows
+        .collect()
 }
 
 /// `Any`, chosen while nothing is ticked, then a checkbox for every value
@@ -458,17 +511,34 @@ fn present(
     crate::router::present_form_list(ctx, app, context, title, rows, index);
 }
 
-/// Redraw the categories page's rows where it is the page on screen.
+/// Redraw the categories page's rows where it is the page on screen. The
+/// focus stays on its row, as the categories land above the foot.
 fn refresh_categories(ctx: &Ctx, app: &App) {
     let on_categories = matches!(
         lock(&ctx.shared).list_context,
         ListContext::FilterCategories
     );
-    if on_categories && app.global::<crate::Overlays>().get_list_open() {
+    let overlays = app.global::<crate::Overlays>();
+    if on_categories && overlays.get_list_open() {
+        let focused = usize::try_from(overlays.get_list_index())
+            .ok()
+            .and_then(|index| slint::Model::row_data(&overlays.get_list_entries(), index))
+            .map(|row| row.id);
         let rows = category_rows(&lock(&ctx.shared));
-        app.global::<crate::Overlays>()
-            .set_list_entries(ModelRc::new(VecModel::from(rows)));
+        let index = rows
+            .iter()
+            .position(|row| Some(&row.id) == focused.as_ref())
+            .unwrap_or_else(|| first_row(&rows));
+        overlays.set_list_entries(ModelRc::new(VecModel::from(rows)));
+        overlays.set_list_index(i32::try_from(index).unwrap_or(0));
     }
+}
+
+/// The first row that is not a header.
+fn first_row(rows: &[crate::MenuEntry]) -> usize {
+    rows.iter()
+        .position(|row| row.role != crate::MenuRole::Header)
+        .unwrap_or(0)
 }
 
 /// Start the loading row's wait when the page opens on tags still in
@@ -501,18 +571,20 @@ fn arm_loading_row(ctx: &Ctx, app: &App) {
     lock(&ctx.shared).filter.row_wait = Some(wait);
 }
 
-/// The categories page, with `focus` pre-selected (the category just left).
-fn present_categories(ctx: &Ctx, app: &App, focus: Option<Category>) {
+/// The categories page, with the row `focus` pre-selected (the page just
+/// left). Otherwise the saved tags in use, then the first row.
+fn present_categories(ctx: &Ctx, app: &App, focus: Option<&str>) {
     arm_loading_row(ctx, app);
     let (rows, index) = {
         let shared = lock(&ctx.shared);
         let rows = category_rows(&shared);
         let index = focus
-            .and_then(|c| {
-                let id = format!("cat:{}", c.id());
-                rows.iter().position(|r| r.id == id.as_str())
+            .and_then(|id| rows.iter().position(|row| row.id == id))
+            .or_else(|| {
+                rows.iter()
+                    .position(|row| row.role == crate::MenuRole::Chosen)
             })
-            .unwrap_or(0);
+            .unwrap_or_else(|| first_row(&rows));
         (rows, index)
     };
     present(
@@ -614,6 +686,13 @@ pub(crate) fn accept(ctx: &Ctx, app: &App, context: &ListContext, id: &str) {
             if id == "filter_clear" {
                 clear_selection(ctx);
                 close(ctx, app);
+            } else if id == SAVE_ROW {
+                name_tags(ctx, app, crate::rename::TagsName::Save, "");
+            } else if id == MANAGE_ROW {
+                present_saved(ctx, app, None);
+            } else if let Some(name) = id.strip_prefix(SAVED_PREFIX) {
+                use_saved(ctx, name);
+                close(ctx, app);
             } else if let Some(category) = id.strip_prefix("cat:").and_then(Category::from_id) {
                 present_values(ctx, app, category);
             }
@@ -623,25 +702,34 @@ pub(crate) fn accept(ctx: &Ctx, app: &App, context: &ListContext, id: &str) {
         ListContext::FilterValues(category) => {
             if id == "any" {
                 clear_category(ctx, *category);
-                present_categories(ctx, app, Some(*category));
+                present_categories(ctx, app, Some(&category_row(*category)));
             } else if let Some(value) = id.strip_prefix("v:") {
                 if toggle_value(ctx, *category, value) {
                     refresh_values(ctx, app, *category);
                 }
             }
         }
+        ListContext::SavedTags => {
+            if let Some(name) = id.strip_prefix(SAVED_PREFIX) {
+                present_saved_entry(ctx, app, name);
+            }
+        }
+        ListContext::SavedTagsEntry(name) => saved_action(ctx, app, name, id),
         _ => {}
     }
 }
 
-/// Back on a picker page: from a category's values to the categories, from
-/// the categories out of the picker, keeping what was picked. `close_all`
-/// (the View button) leaves from either page.
+/// Back on a picker page: from a category's values or the saved tags to the
+/// categories, from one saved set to the list of them, from the categories
+/// out of the picker, keeping what was picked. `close_all` (the View
+/// button) leaves from any page.
 pub(crate) fn back(ctx: &Ctx, app: &App, context: &ListContext, close_all: bool) {
     match context {
         ListContext::FilterValues(category) if !close_all => {
-            present_categories(ctx, app, Some(*category));
+            present_categories(ctx, app, Some(&category_row(*category)));
         }
+        ListContext::SavedTags if !close_all => present_categories(ctx, app, Some(MANAGE_ROW)),
+        ListContext::SavedTagsEntry(name) if !close_all => present_saved(ctx, app, Some(name)),
         _ => close(ctx, app),
     }
 }
@@ -649,6 +737,249 @@ pub(crate) fn back(ctx: &Ctx, app: &App, context: &ListContext, close_all: bool)
 fn close(ctx: &Ctx, app: &App) {
     app.global::<crate::Overlays>().set_list_open(false);
     apply(ctx, app);
+}
+
+/// "Save tags…" at the foot of the categories page.
+const SAVE_ROW: &str = "tags_save";
+/// "Manage saved tags" beside it.
+const MANAGE_ROW: &str = "tags_manage";
+/// Leads the id of a saved set's row; its name follows.
+const SAVED_PREFIX: &str = "saved:";
+
+/// The saved tags the picker offers: the system's on screen, and none on
+/// the Search screen, whose searches are saved to the Hub.
+fn saved_sets(shared: &Shared) -> impl Iterator<Item = &SavedTags> {
+    let list = match shared.filter.target {
+        Target::Browse => shared.saved_tags.as_slice(),
+        Target::Search => &[],
+    };
+    saved_tags::of_system(list, &shared.games.system_id)
+}
+
+/// The saved set the system's filter is, if it is one.
+fn active_saved(shared: &Shared) -> Option<&SavedTags> {
+    saved_tags::matching(
+        &shared.saved_tags,
+        &shared.games.system_id,
+        &active_tags(shared),
+    )
+}
+
+/// A saved set's row, by the name the user gave it.
+fn named_row(saved: &SavedTags) -> crate::MenuEntry {
+    menu_row_keyed(
+        &format!("{SAVED_PREFIX}{}", saved.name),
+        "name:saved_tags",
+        &saved.name,
+    )
+}
+
+/// Make the saved set `name` the system's filter.
+fn use_saved(ctx: &Ctx, name: &str) {
+    let mut shared = lock(&ctx.shared);
+    let tags = saved_tags::find(&shared.saved_tags, &shared.games.system_id, name)
+        .map(|saved| rules::normalize(&saved.tags));
+    if let Some(tags) = tags {
+        set_picker_tags(&mut shared, tags);
+    }
+}
+
+/// "Manage saved tags": the system's sets, with `focus` pre-selected.
+fn present_saved(ctx: &Ctx, app: &App, focus: Option<&str>) {
+    let (rows, index) = {
+        let shared = lock(&ctx.shared);
+        let rows: Vec<crate::MenuEntry> = saved_sets(&shared)
+            .map(|saved| with_role(named_row(saved), crate::MenuRole::Submenu))
+            .collect();
+        let index = focus
+            .and_then(|name| rows.iter().position(|row| row.label == name))
+            .unwrap_or(0);
+        (rows, index)
+    };
+    present(
+        ctx,
+        app,
+        ListContext::SavedTags,
+        "title:saved_tags",
+        rows,
+        index,
+    );
+}
+
+/// What can be done with the saved set `name`.
+fn present_saved_entry(ctx: &Ctx, app: &App, name: &str) {
+    let on_hub = {
+        let shared = lock(&ctx.shared);
+        let system = one_system(&shared.games.system_id);
+        let Some(saved) = saved_tags::find(&shared.saved_tags, &shared.games.system_id, name)
+        else {
+            return;
+        };
+        crate::hub::has_search(&shared, "", &system, &saved.tags, "")
+    };
+    let hub_key = if on_hub { "hub:remove" } else { "add_to_hub" };
+    present(
+        ctx,
+        app,
+        ListContext::SavedTagsEntry(name.to_string()),
+        "name:saved_tags",
+        vec![
+            menu_row("saved_rename"),
+            menu_row_keyed("saved_hub", hub_key, ""),
+            menu_row("saved_delete"),
+        ],
+        0,
+    );
+    app.global::<crate::Overlays>().set_list_arg(name.into());
+}
+
+/// A pick on a saved set's page. Each leaves the picker.
+fn saved_action(ctx: &Ctx, app: &App, name: &str, id: &str) {
+    match id {
+        "saved_rename" => {
+            let old = name.to_string();
+            name_tags(ctx, app, crate::rename::TagsName::Rename(old), name);
+        }
+        // The same tile a search of the system for these tags makes.
+        "saved_hub" => {
+            close(ctx, app);
+            let saved = {
+                let shared = lock(&ctx.shared);
+                let system = shared.games.system_id.clone();
+                saved_tags::find(&shared.saved_tags, &system, name)
+                    .map(|saved| (one_system(&system), saved.clone()))
+            };
+            if let Some((system, saved)) = saved {
+                crate::hub::toggle_search(ctx, app, "", &system, &saved.tags, "", &saved.name);
+            }
+        }
+        "saved_delete" => {
+            close(ctx, app);
+            {
+                let mut shared = lock(&ctx.shared);
+                let system = shared.games.system_id.clone();
+                shared.filter.pending_delete = Some((system, name.to_string()));
+            }
+            crate::router::open_dialog(
+                app,
+                crate::DialogKind::DeleteTags,
+                name,
+                "",
+                &[crate::DialogButton::No, crate::DialogButton::Yes],
+                0,
+            );
+        }
+        _ => {}
+    }
+}
+
+/// The Delete saved tags dialog closed. The filter stays as it is: only its
+/// name is gone.
+pub(crate) fn delete_answered(ctx: &Ctx, app: &App, confirmed: bool) {
+    let pending = lock(&ctx.shared).filter.pending_delete.take();
+    let Some((system, name)) = pending.filter(|_| confirmed) else {
+        return;
+    };
+    let next = saved_tags::delete(&lock(&ctx.shared).saved_tags, &system, &name);
+    store_saved(ctx, app, next);
+    crate::games::render(ctx, app);
+}
+
+/// Name the tags on the keyboard. What was ticked is applied when it
+/// closes, so no list loads behind it.
+fn name_tags(ctx: &Ctx, app: &App, what: crate::rename::TagsName, initial: &str) {
+    app.global::<crate::Overlays>().set_list_open(false);
+    let system = lock(&ctx.shared).games.system_id.clone();
+    crate::rename::open_tags_name(ctx, app, &system, what, initial);
+}
+
+/// Save on the name keyboard: keep `system`'s tags as `name`, or give the
+/// saved set its new one. False when the file could not be written.
+pub(crate) fn named(
+    ctx: &Ctx,
+    app: &App,
+    system: &str,
+    what: &crate::rename::TagsName,
+    name: &str,
+) -> bool {
+    let next = {
+        let shared = lock(&ctx.shared);
+        match what {
+            crate::rename::TagsName::Save => {
+                let tags = rules::normalize(shared.persist.games.filter_for(system));
+                saved_tags::save(&shared.saved_tags, system, name, &tags)
+            }
+            crate::rename::TagsName::Rename(old) => {
+                saved_tags::rename(&shared.saved_tags, system, old, name)
+            }
+        }
+    };
+    store_saved(ctx, app, next)
+}
+
+/// Whether there is still something for the keyboard to name after a
+/// relaunch.
+pub(crate) fn can_name(shared: &Shared, system: &str, what: &crate::rename::TagsName) -> bool {
+    match what {
+        crate::rename::TagsName::Save => {
+            !rules::normalize(shared.persist.games.filter_for(system)).is_empty()
+        }
+        crate::rename::TagsName::Rename(old) => {
+            saved_tags::find(&shared.saved_tags, system, old).is_some()
+        }
+    }
+}
+
+/// Write the saved tags to `frontend.toml`, and use them once they are
+/// there. None changes nothing. False when they could not be written.
+fn store_saved(ctx: &Ctx, app: &App, next: Option<Vec<SavedTags>>) -> bool {
+    let Some(next) = next else {
+        return true;
+    };
+    let before = lock(&ctx.shared).saved_tags.clone();
+    let saved = if crate::router::config_writable(ctx) {
+        zaparoo_core::config::save_saved_tags(
+            &ctx.config_path,
+            &to_config(&before),
+            &to_config(&next),
+        )
+    } else {
+        Err("the config file did not load".to_string())
+    };
+    if let Err(e) = saved {
+        tracing::warn!("could not save the saved tags: {e}");
+        crate::router::report_action_error(ctx, app, "setting", "");
+        return false;
+    }
+    lock(&ctx.shared).saved_tags = next;
+    true
+}
+
+fn to_config(list: &[SavedTags]) -> Vec<SavedTagsConfig> {
+    list.iter()
+        .map(|saved| SavedTagsConfig {
+            name: saved.name.clone(),
+            systems: saved.systems.clone(),
+            tags: saved.tags.clone(),
+        })
+        .collect()
+}
+
+/// The `[[saved_tags]]` entries that can be used; the rest are logged.
+pub(crate) fn saved_from_config(entries: Vec<SavedTagsConfig>) -> Vec<SavedTags> {
+    let entries = entries
+        .into_iter()
+        .map(|entry| SavedTags {
+            name: entry.name,
+            systems: entry.systems,
+            tags: entry.tags,
+        })
+        .collect();
+    let (list, skips) = saved_tags::usable(entries);
+    for skip in skips {
+        tracing::warn!("{skip}; skipped");
+    }
+    list
 }
 
 /// Left and Right, or the shoulder buttons, page a long list of values.
@@ -718,15 +1049,16 @@ mod tests {
 
         let active = shared_with(vec![genre_group()], &["genre:rpg"]);
         let rows = category_rows(&active);
-        assert_eq!(ids(&rows), ["cat:genre", "filter_clear"]);
+        assert_eq!(ids(&rows), ["cat:genre", "tags_save", "filter_clear"]);
         assert_eq!(
             (rows[0].detail.as_str(), rows[0].detail_key.as_str()),
             ("rpg", "")
         );
         assert_eq!(rows[0].label_key, "title:filter_cat:genre");
-        // Clear is an action set apart from the categories, not one of them.
+        // The actions are set apart from the categories, not among them.
         assert_eq!(rows[0].role, crate::MenuRole::Option);
         assert_eq!(rows[1].role, crate::MenuRole::Action);
+        assert_eq!(rows[2].role, crate::MenuRole::Action);
     }
 
     #[test]

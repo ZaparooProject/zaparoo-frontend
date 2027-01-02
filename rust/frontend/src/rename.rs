@@ -13,7 +13,8 @@
 // existing one being renamed. Create or Save returns to the screen it was
 // opened from. That draft is kept too, with the deck or game it is for; a
 // kill mid-name comes back to it, and leaving it then goes to the Hub, as
-// the screen it was opened from is not restored behind it.
+// the screen it was opened from is not restored behind it. A system's saved
+// tags are named the same way, from its Tags page.
 
 use slint::ComponentHandle;
 use zaparoo_app::keyboard::{Edge, Key, Layer, Layers, Shift};
@@ -48,6 +49,55 @@ pub(crate) struct NewDeck {
     pub source: crate::Screen,
 }
 
+/// `persist.rename.purpose` while a system's tags are being saved; the
+/// system follows.
+const PURPOSE_SAVE_TAGS: &str = "save_tags:";
+/// The same while saved tags are being renamed; the system, a colon and
+/// their name follow.
+const PURPOSE_RENAME_TAGS: &str = "rename_tags:";
+
+/// What a name for saved tags is for.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum TagsName {
+    /// The system's filter, to save.
+    Save,
+    /// The saved set that has this name.
+    Rename(String),
+}
+
+/// Saved tags being named, and where to go back to.
+#[derive(Debug, Clone)]
+struct NamedTags {
+    what: TagsName,
+    system: String,
+    source: crate::Screen,
+}
+
+impl NamedTags {
+    fn purpose(&self) -> String {
+        match &self.what {
+            TagsName::Save => format!("{PURPOSE_SAVE_TAGS}{}", self.system),
+            TagsName::Rename(old) => format!("{PURPOSE_RENAME_TAGS}{}:{old}", self.system),
+        }
+    }
+
+    /// The tags a saved purpose names. The screen it was opened from is
+    /// not restored behind it, so it goes back to the Hub.
+    fn parse(purpose: &str) -> Option<Self> {
+        let (what, system) = if let Some(system) = purpose.strip_prefix(PURPOSE_SAVE_TAGS) {
+            (TagsName::Save, system)
+        } else {
+            let (system, old) = purpose.strip_prefix(PURPOSE_RENAME_TAGS)?.split_once(':')?;
+            (TagsName::Rename(old.to_string()), system)
+        };
+        Some(Self {
+            what,
+            system: system.to_string(),
+            source: crate::Screen::Hub,
+        })
+    }
+}
+
 #[derive(Debug)]
 pub struct Model {
     keyboard: Keyboard,
@@ -59,6 +109,8 @@ pub struct Model {
     has_default: bool,
     /// Set while the screen names a new deck rather than a tile.
     new_deck: Option<NewDeck>,
+    /// Set while the screen names saved tags.
+    tags: Option<NamedTags>,
     /// Set while the screen types a Settings value: a profile's name, a
     /// reader's address or path.
     text: Option<TextKind>,
@@ -72,6 +124,7 @@ impl Default for Model {
             default_name: String::new(),
             has_default: true,
             new_deck: None,
+            tags: None,
             text: None,
         }
     }
@@ -100,7 +153,11 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
     view.set_key_kind(model.keyboard.key_kind());
     view.set_pressed_key(model.flash.index());
     view.set_can_save(can_save(model));
-    view.set_purpose(
+    let tags = model.tags.as_ref().map(|tags| match tags.what {
+        TagsName::Save => crate::RenamePurpose::SaveTags,
+        TagsName::Rename(_) => crate::RenamePurpose::RenameTags,
+    });
+    view.set_purpose(tags.unwrap_or(
         match (&model.text, model.new_deck.as_ref().map(|deck| &deck.name)) {
             (Some(TextKind::ProfileName(_)), _) => crate::RenamePurpose::ProfileName,
             (Some(TextKind::NewProfile), _) => crate::RenamePurpose::NewProfile,
@@ -110,7 +167,7 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
             (None, Some(DeckName::Rename(_))) => crate::RenamePurpose::RenameDeck,
             (None, None) => crate::RenamePurpose::Tile,
         },
-    );
+    ));
 }
 
 /// Keep the draft on disk, so a kill mid-edit restores it.
@@ -224,6 +281,71 @@ fn open_deck_name(ctx: &Ctx, app: &App, name: DeckName, initial: &str, source: c
     show(ctx, app);
 }
 
+/// "Save tags…" and a saved set's "Rename…": the name they go by in
+/// `system`.
+pub(crate) fn open_tags_name(ctx: &Ctx, app: &App, system: &str, what: TagsName, initial: &str) {
+    let tags = NamedTags {
+        what,
+        system: system.to_string(),
+        source: app.global::<crate::Shell>().get_active_screen(),
+    };
+    show_tags_name(ctx, app, tags, initial, None);
+}
+
+fn show_tags_name(ctx: &Ctx, app: &App, tags: NamedTags, text: &str, caret: Option<usize>) {
+    {
+        let mut shared = lock(&ctx.shared);
+        let purpose = tags.purpose();
+        let mut model = Model {
+            keyboard: Keyboard::new(Layers::Full, zaparoo_app::saved_tags::NAME_MAX_CHARS),
+            has_default: false,
+            tags: Some(tags),
+            ..Model::default()
+        };
+        model.keyboard.set_text(text);
+        if let Some(caret) = caret {
+            model.keyboard.set_caret(caret);
+        }
+        shared.persist.rename = RenameState {
+            purpose,
+            draft: model.keyboard.text().to_string(),
+            caret: model.keyboard.caret(),
+            ..RenameState::default()
+        };
+        shared.rename = model;
+    }
+    show(ctx, app);
+}
+
+/// Saved tags' name, as it was being typed when the frontend went away. The
+/// Hub when what it was for is gone.
+fn restore_tags_name(ctx: &Ctx, app: &App, tags: NamedTags, saved: &RenameState) {
+    let known = crate::browse_filter::can_name(&lock(&ctx.shared), &tags.system, &tags.what);
+    if known {
+        show_tags_name(ctx, app, tags, &saved.draft, Some(saved.caret));
+        return;
+    }
+    {
+        let mut shared = lock(&ctx.shared);
+        shared.persist.rename = RenameState::default();
+        shared.persist.active_screen = crate::Screen::Hub.token().to_string();
+    }
+    crate::router::save_persist(&ctx.shared);
+}
+
+/// Leave the name of saved tags: kept as `name` on Save, as it was on Back.
+/// Ticks made on the Tags page before it are applied now.
+fn leave_tags_name(ctx: &Ctx, app: &App, tags: &NamedTags, name: Option<&str>) {
+    leave_to(ctx, app, tags.source);
+    if let Some(name) = name {
+        crate::browse_filter::named(ctx, app, &tags.system, &tags.what, name);
+    }
+    if tags.source == crate::Screen::Games {
+        crate::games::render(ctx, app);
+        crate::browse_filter::apply(ctx, app);
+    }
+}
+
 /// Type a Settings value: a profile's name, or where a reader being added
 /// is. Save and Back hand the text to `core_settings::text_entered`.
 pub(crate) fn open_text(ctx: &Ctx, app: &App, kind: TextKind, initial: &str) {
@@ -280,6 +402,10 @@ pub(crate) fn restore(ctx: &Ctx, app: &App) {
         }
         crate::router::save_persist(&ctx.shared);
         crate::core_settings::restore_text(ctx, app, &kind);
+        return;
+    }
+    if let Some(tags) = NamedTags::parse(&saved.purpose) {
+        restore_tags_name(ctx, app, tags, &saved);
         return;
     }
     if saved.purpose == PURPOSE_NEW_DECK || saved.purpose == PURPOSE_RENAME_DECK {
@@ -345,8 +471,8 @@ fn restore_new_deck(ctx: &Ctx, app: &App, saved: &RenameState) {
     show(ctx, app);
 }
 
-/// Back to the screen a new deck was named from, created or not.
-fn leave_new_deck(ctx: &Ctx, app: &App, source: crate::Screen) {
+/// Back to the screen a new deck or saved tags were named from, made or not.
+fn leave_to(ctx: &Ctx, app: &App, source: crate::Screen) {
     {
         let mut shared = lock(&ctx.shared);
         shared.rename = Model::default();
@@ -374,7 +500,7 @@ fn create_deck(ctx: &Ctx, app: &App, new_deck: &NewDeck, name: String) {
     let game = match &new_deck.name {
         DeckName::Rename(deck_id) => {
             crate::decks::rename(ctx, app, deck_id, &name);
-            leave_new_deck(ctx, app, new_deck.source);
+            leave_to(ctx, app, new_deck.source);
             return;
         }
         DeckName::New(game) => game,
@@ -403,7 +529,7 @@ fn create_deck(ctx: &Ctx, app: &App, new_deck: &NewDeck, name: String) {
             }
         });
     });
-    leave_new_deck(ctx, app, new_deck.source);
+    leave_to(ctx, app, new_deck.source);
 }
 
 /// Back to the Hub on the tile, saved or not.
@@ -413,9 +539,14 @@ fn leave(ctx: &Ctx, app: &App) {
         leave_text(ctx, app, &kind, None);
         return;
     }
+    let tags = lock(&ctx.shared).rename.tags.clone();
+    if let Some(tags) = tags {
+        leave_tags_name(ctx, app, &tags, None);
+        return;
+    }
     let new_deck = lock(&ctx.shared).rename.new_deck.clone();
     if let Some(new_deck) = new_deck {
-        leave_new_deck(ctx, app, new_deck.source);
+        leave_to(ctx, app, new_deck.source);
         return;
     }
     let target = {
@@ -441,6 +572,22 @@ fn save(ctx: &Ctx, app: &App) {
             render(ctx, app);
         } else {
             leave_text(ctx, app, &kind, Some(value));
+        }
+        return;
+    }
+    let tags = {
+        let shared = lock(&ctx.shared);
+        shared
+            .rename
+            .tags
+            .clone()
+            .map(|tags| (tags, shared.rename.keyboard.text().trim().to_string()))
+    };
+    if let Some((tags, name)) = tags {
+        if name.is_empty() {
+            render(ctx, app);
+        } else {
+            leave_tags_name(ctx, app, &tags, Some(&name));
         }
         return;
     }
