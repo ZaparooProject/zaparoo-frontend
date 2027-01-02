@@ -4969,11 +4969,7 @@ pub fn render(ctx: &Ctx, app: &App) {
             .filter(|_| labelled_mode(model.mode))
             .map_or("", top_label),
     ));
-    view.set_focused_opens(
-        model
-            .current()
-            .is_some_and(|row| row.entry_type.is_folder()),
-    );
+    view.set_focused_opens(model.current().is_some_and(GameRow::is_dir));
 
     // Detailed list: the window around the centered slot.
     let paging = rules::list_paging(

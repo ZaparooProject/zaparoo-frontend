@@ -263,6 +263,12 @@ pub fn notice(text: &str) -> Option<Say> {
     })
 }
 
+/// Whether a notice is only true until the wait it tells of is over, such as
+/// "Loading games…". An ellipsis says so (docs/content-style.md).
+pub fn is_wait(text: &str) -> bool {
+    text.trim_end().ends_with('…')
+}
+
 /// The first start's offer to turn speech on: said, said once more when
 /// nothing was pressed, and over with the first press.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -706,6 +712,8 @@ mod tests {
     fn notices_wait_and_presses_do_not() {
         assert!(!notice("40 games").unwrap().interrupt);
         assert_eq!(notice("  "), None);
+        assert!(is_wait("Loading games…"));
+        assert!(!is_wait("40 games"));
         let mut speaker = Speaker::default();
         assert!(speaker.line(setting("Quiet"), "", false).unwrap().interrupt);
     }

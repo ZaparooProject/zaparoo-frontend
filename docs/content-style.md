@@ -379,6 +379,8 @@ neither said nor listed there.
   `typed`.
 - Never put a PIN or a password in a `SpokenLine`. Say how many characters are
   in.
+- End a notice of something under way with an ellipsis (`Loading games…`). The
+  built-in voice drops one that is over before its turn comes.
 - Progress is not read step by step. Its start and its end are news.
 - A symbol or an abbreviation that is clear to the eye may not be to the ear:
   listen to it, and add the word to `readable` if the voice gets it wrong.

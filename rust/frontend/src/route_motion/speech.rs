@@ -244,6 +244,7 @@ type Panel = (&'static str, fn(&App), &'static str);
 /// Everything that opens over a screen, with something to say.
 fn panels() -> Vec<Panel> {
     let mut panels = panels_with_a_view();
+    panels.extend(inner_panels());
     panels.extend(overlays());
     panels
 }
@@ -327,6 +328,11 @@ fn panels_with_a_view() -> Vec<Panel> {
             },
             "Sonic",
         ),
+    ]
+}
+
+fn inner_panels() -> Vec<Panel> {
+    vec![
         (
             "game info values",
             |app| {
@@ -590,6 +596,7 @@ fn game_info_reads_its_details() {
         stop,
     };
     view.set_info_rows(ModelRc::new(VecModel::from(vec![
+        row("path", "/games/sonic.md", -1),
         row("system", "Mega Drive", -1),
         row("genre", "Platform", 1),
         row("core", "Genesis_20240101.rbf", -1),
@@ -600,6 +607,7 @@ fn game_info_reads_its_details() {
     view.set_modal_open(true);
     let said = room.heard().join(" ");
     assert!(said.contains("System, Mega Drive. Core, Genesis"), "{said}");
+    assert!(said.contains(". Path, /games/sonic.md |"), "{said}");
     assert!(!said.contains("Platform"), "{said}");
     view.set_focus(1);
     let said = room.heard().join(" ");

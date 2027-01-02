@@ -688,7 +688,7 @@ export global GamesView {
             : (self.mode == GamesMode.recents ? @tr("Loading recently played…")
             : (self.mode == GamesMode.search ? @tr("Searching…") : @tr("Loading games…")));
     }
-    // The focused row is a folder.
+    // Accept browses into the focused row: a folder that is not one game.
     in-out property <bool> focused-opens: false;
     // Whether Options opens a menu on the focused row; the help bar offers
     // it only then.

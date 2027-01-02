@@ -176,6 +176,22 @@ impl Speech {
         }
     }
 
+    /// What was being waited for has come: a notice of it that is still
+    /// behind something else is not said.
+    #[cfg_attr(
+        not(feature = "voice"),
+        allow(
+            clippy::unused_self,
+            reason = "only the built-in voice has a queue here"
+        )
+    )]
+    fn waited(&self) {
+        #[cfg(feature = "voice")]
+        if let Way::BuiltIn(voice) = &*self.0 {
+            voice.waited();
+        }
+    }
+
     /// Have the voice ready, or let go of what it holds once it is done.
     fn ready(&self, on: bool) {
         match (&*self.0, on) {
@@ -548,6 +564,7 @@ fn news(ctx: &Ctx, app: &App, text: &SharedString) {
     let kind = (!text.is_empty() && *text == status.invoke_label()).then(|| status.get_kind());
     let fresh = with(|state| {
         state.news.stop();
+        ctx.speech.waited();
         // A job's line changes with every system it reaches. Its start and
         // its end are the news.
         let fresh =
@@ -633,7 +650,8 @@ fn compose(ctx: &Ctx, app: &App, spoken: &SpokenLine) -> (rules::Line, (i32, i32
             line.value = row.value.to_string();
         }
     }
-    if line.surface.starts_with("info:") && info.get_focus() == 0 {
+    // It opens on Play, or on its first item.
+    if line.surface.starts_with("info:") && info.get_focus() == info.get_play_stop().max(0) {
         line.description = [line.description, details(app)]
             .into_iter()
             .filter(|text| !text.is_empty())
@@ -666,9 +684,14 @@ fn details(app: &App) -> String {
         return String::new();
     }
     let names = app.global::<crate::TagNames>();
-    info.get_info_rows()
+    let mut rows: Vec<_> = info
+        .get_info_rows()
         .iter()
         .filter(|row| row.kind != crate::RowKind::Header && row.stop < 0 && !row.value.is_empty())
+        .collect();
+    // A path is long and the least use, so a press can cut it off.
+    rows.sort_by_key(|row| row.key == "path");
+    rows.into_iter()
         .map(|row| format!("{}, {}", names.invoke_label(row.key), row.value))
         .collect::<Vec<_>>()
         .join(". ")
@@ -746,6 +769,7 @@ fn deliver(ctx: &Ctx, app: &App, say: &Say) {
                 gain: rules::gain(&volume),
             },
             say.interrupt,
+            !say.interrupt && say.parts.iter().any(|part| rules::is_wait(part)),
         ),
         Way::Host(voice) => {
             let voice = voice.lock().unwrap_or_else(PoisonError::into_inner).clone();
@@ -848,7 +872,7 @@ mod built_in {
     use crate::sounds::Sounds;
     use flite_rs::{Engine, Flow};
     use std::sync::atomic::{AtomicU64, Ordering};
-    use std::sync::{mpsc, Mutex, PoisonError};
+    use std::sync::{mpsc, Arc, Mutex, PoisonError};
     use std::time::Duration;
     use zaparoo_app::sounds::{Frame, Resampler, RATE};
 
@@ -866,6 +890,8 @@ mod built_in {
     enum Job {
         Say {
             utterance: u64,
+            /// A notice of this wait, and of no use after it.
+            wait: Option<u64>,
             parts: Vec<String>,
             sound: Sound,
         },
@@ -876,6 +902,8 @@ mod built_in {
         sounds: Sounds,
         jobs: Mutex<Option<mpsc::Sender<Job>>>,
         utterance: AtomicU64,
+        /// Counts the waits that are over.
+        waits: Arc<AtomicU64>,
     }
 
     impl Voice {
@@ -884,6 +912,7 @@ mod built_in {
                 sounds,
                 jobs: Mutex::new(None),
                 utterance: AtomicU64::new(0),
+                waits: Arc::default(),
             }
         }
 
@@ -904,12 +933,17 @@ mod built_in {
             }
         }
 
-        pub(super) fn say(&self, parts: Vec<String>, sound: Sound, interrupt: bool) {
+        pub(super) fn waited(&self) {
+            self.waits.fetch_add(1, Ordering::AcqRel);
+        }
+
+        pub(super) fn say(&self, parts: Vec<String>, sound: Sound, interrupt: bool, wait: bool) {
             if interrupt {
                 self.stop();
             }
             self.send(Job::Say {
                 utterance: self.utterance.load(Ordering::Acquire),
+                wait: wait.then(|| self.waits.load(Ordering::Acquire)),
                 parts,
                 sound,
             });
@@ -919,12 +953,12 @@ mod built_in {
             let mut jobs = self.jobs.lock().unwrap_or_else(PoisonError::into_inner);
             let tx = jobs.get_or_insert_with(|| {
                 let (tx, rx) = mpsc::channel();
-                let sounds = self.sounds.clone();
+                let (sounds, waits) = (self.sounds.clone(), self.waits.clone());
                 let started = std::thread::Builder::new()
                     .name("speech".to_string())
                     .spawn(move || {
                         crate::cpu::spare_time();
-                        work(&rx, &sounds);
+                        work(&rx, &sounds, &waits);
                     });
                 if let Err(e) = started {
                     tracing::warn!("no speech: {e}");
@@ -948,7 +982,7 @@ mod built_in {
         }
     }
 
-    fn work(rx: &mpsc::Receiver<Job>, sounds: &Sounds) {
+    fn work(rx: &mpsc::Receiver<Job>, sounds: &Sounds, waits: &AtomicU64) {
         let mut voice = None;
         while let Ok(job) = rx.recv() {
             match job {
@@ -956,9 +990,13 @@ mod built_in {
                 Job::Ready(false) => voice = None,
                 Job::Say {
                     utterance,
+                    wait,
                     parts,
                     sound,
                 } => {
+                    if wait.is_some_and(|wait| !still(wait, utterance, sounds, waits)) {
+                        continue;
+                    }
                     voice = voice.or_else(engine);
                     if let Some(voice) = &mut voice {
                         tune(voice, sound);
@@ -966,6 +1004,21 @@ mod built_in {
                     }
                 }
             }
+        }
+    }
+
+    /// Holds the notice of a wait until what comes before it has been heard.
+    /// False once the wait is over or something else is to be said.
+    fn still(wait: u64, utterance: u64, sounds: &Sounds, waits: &AtomicU64) -> bool {
+        let spoken = sounds.spoken();
+        loop {
+            if waits.load(Ordering::Acquire) != wait || !spoken.wanted(utterance) {
+                return false;
+            }
+            if spoken.waiting() == 0 {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(20));
         }
     }
 
