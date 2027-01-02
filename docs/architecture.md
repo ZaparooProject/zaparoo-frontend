@@ -51,7 +51,8 @@ rust/frontend/  [frontend library and binary; Slint UI]
   │                        what a press did, sounds/device.rs is the
   │                        computer's audio output and mister/audio.rs the
   │                        MiSTer's
-  ├── src/browse_filter.rs : the tags picker, for Games and Search
+  ├── src/browse_filter.rs : the tags picker, for Games and Search, and a
+  │                        system's saved tags
   ├── src/{game_info,media_setup,log_upload,launchers,card_write}.rs
   │                        modal drivers
   ├── src/context_page.rs : a page of the context menu: Manage and Write to
@@ -128,6 +129,8 @@ rust/zaparoo-app/  [toolkit-free product rules]
                                     Edit tile pages
   keyboard, search, browse_filter : key layout and text editing, the Search
                                     screen's focus and count rules, tag filters
+  saved_tags                      : a system's named sets of tags: which apply,
+                                    saving, renaming and deleting
   form_list, system_picker        : cursor rules for sectioned lists, and the
                                     system list grouped by manufacturer
   music                           : the music player's controls, commands,
@@ -648,7 +651,8 @@ Zaparoo. The rules are in `zaparoo_app::kiosk`, the adapter in
   file browser, Update, the RetroAchievements login and the Game picker; Quit,
   the device's power (Restart, Shut down, Sleep), Hub layout edits (Add item,
   Move, Remove, Change icon, Add to Hub), deck
-  edits, card writing, the collection flags and the music settings rows.
+  edits, changes to saved tags, card writing, the collection flags and the
+  music settings rows.
   Every list a menu shows goes through `kiosk::retain`, and every entry
   point checks the lock as well, so a stale binding or hotkey cannot reach
   one. Switch profile opens the profile picker in place of Settings, and
@@ -704,7 +708,7 @@ in `zaparoo_app::tate`, the adapter in `rust/frontend/src/tate.rs`.
 - **One decision per fill.** The games driver decides once when a fill
   starts (`GamesModel.vertical`), and every later page, positional fetch
   and letter index of that fill reads the same answer through
-  `games::browse_tags`, so a list never mixes filtered and unfiltered pages.
+  `games::browse_filter`, so a list never mixes filtered and unfiltered pages.
 - **Visible.** The filter line counts Vertical as its first value
   ("Vertical", "Vertical +1"), in the header strip, the CRT footer and the
   Search screen's tags field. An arcade system with no vertical games (a
@@ -715,6 +719,26 @@ in `zaparoo_app::tate`, the adapter in `rust/frontend/src/tate.rs`.
   vertical count, used by the Systems screen and Search's system picker;
   Favorite systems asks with its list tag alongside. Turning the setting or
   the orientation reloads the lists on screen and behind Settings.
+
+## Tag filters and saved tags
+
+A tag filter on a system or folder asks Core for one flat list of the
+matching games from that folder down, one row a game
+(`media.browse` and `media.browse.index` with `recursive`).
+`games::browse_filter` decides it once for the first page, the restore by
+path, every later page and the letters, and it is part of the browse cache
+key. The vertical filter on its own keeps the folders, and a live folder is
+never filtered. A Core too old to know the option ignores it and answers with
+folders and the folder's own matches, which the list shows as they come.
+
+The active filter of each system is where the user is, so it lives in
+`state.toml`. A saved set of tags is what the user chose, so it lives in
+`frontend.toml` as `[[saved_tags]]` (`zaparoo_core::config::SavedTagsConfig`).
+Which entries a system lists, when one is in use and what saving over a name
+does are `zaparoo_app::saved_tags`. `save_saved_tags` edits only the entries
+that changed and leaves one it could not use as the user wrote it. The name
+keyboard is the rename screen; its `RenameState.purpose` carries the system
+and, for a rename, the old name, so a relaunch comes back to the draft.
 
 ## Runtime vs Platform
 

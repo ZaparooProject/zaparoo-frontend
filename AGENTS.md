@@ -282,7 +282,8 @@ update rules, in short:
 | `rust/frontend/src/page_motion.rs`, `browse_motion.rs` | The page turn every paged grid shares; the browse lists' row window, glide and fast-scroll rail |
 | `rust/frontend/src/navigation.rs`, `folder_motion.rs`, `route_motion.rs` | Deferred routes that keep the source until the destination is ready; motion tests on a stepped clock |
 | `rust/frontend/src/{hub,systems,games,settings,about,credits}.rs` | Per-screen drivers (Credits reads the embedded `LICENSE.txt` through `zaparoo_app::credits`) |
-| `rust/frontend/src/{rename,file_browser}.rs` | Rename tile (shared keyboard) and the reusable file browser with its image-preview mode |
+| `rust/frontend/src/browse_filter.rs` | The tags picker of Games and Search, and a system's saved tags (`[[saved_tags]]` in `frontend.toml`; rules in `zaparoo_app::{browse_filter,saved_tags}`). A tag filter lists games flat through Core's `recursive`, decided once in `games::browse_filter` |
+| `rust/frontend/src/{rename,file_browser}.rs` | Rename tile (shared keyboard, which also names decks and saved tags) and the reusable file browser with its image-preview mode |
 | `rust/frontend/src/{music,music_layout}.rs` | The music player for Core's music slots, background and native audio on primary (player and library pages, the once-a-second clock while music plays, the level visualizer) and its geometry, shared with the CRT mirror and snapshots |
 | `rust/frontend/src/{launcher_prefs,retro_achievements,ra_login}.rs` | Core's global launcher preference modal; `MiSTer_RA`'s cfg and install check; the RetroAchievements login screen (masked password, checked with RetroAchievements before saving) |
 | `rust/frontend/src/{first_start,device_setup,cover_sources}.rs` | The first start of a host with folders to give; Settings > Set up Zaparoo; the covers panel and its sources |

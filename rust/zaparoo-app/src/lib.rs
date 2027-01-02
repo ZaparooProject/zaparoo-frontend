@@ -77,6 +77,7 @@ pub mod profile_picker;
 pub mod readers;
 pub mod retro_achievements;
 pub mod row_store;
+pub mod saved_tags;
 pub mod screensaver;
 pub mod search;
 pub mod settings;

@@ -538,6 +538,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         }
     }
     if screen.ends_with("filter-picker")
+        || screen.ends_with("filter-saved")
         || screen.ends_with("filter-values")
         || screen.ends_with("system-picker")
     {
@@ -628,17 +629,35 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
                     value,
                 )
             };
-            (
-                "title:filter",
-                vec![
-                    chosen("genre", "Platformer +1"),
-                    any("year"),
-                    chosen("players", "2"),
-                    any("region"),
-                    row("filter_clear", "filter_clear", "", "", "", MenuRole::Action),
-                ],
-                0,
-            )
+            // "filter-saved" leads with a system's saved tags, one in use.
+            let saved_page = screen.ends_with("filter-saved");
+            let header = |key: &str| row("", key, "", "", "", MenuRole::Header);
+            let action = |id: &str| row(id, id, "", "", "", MenuRole::Action);
+            let mut rows = Vec::new();
+            if saved_page {
+                let saved = |name: &str, role: MenuRole| {
+                    row("saved", "name:saved_tags", name, "", "", role)
+                };
+                rows.extend([
+                    header("section:saved_tags"),
+                    saved("Couch platformers", MenuRole::Chosen),
+                    saved("Shmups for the cabinet", MenuRole::Option),
+                    header("section:choose_tags"),
+                ]);
+            }
+            rows.extend([
+                chosen("genre", "Platformer +1"),
+                any("year"),
+                chosen("players", "2"),
+                any("region"),
+            ]);
+            if saved_page {
+                rows.push(action("tags_manage"));
+            } else {
+                rows.push(action("tags_save"));
+            }
+            rows.push(action("filter_clear"));
+            ("title:filter", rows, i32::from(saved_page))
         };
         ov.set_list_title(title.into());
         ov.set_list_form(true);

@@ -482,6 +482,43 @@ exactly as written, however low its contrast. A scheme is saved as
 default scheme is used. An entry with a missing field, an invalid color or a
 repeated name is skipped and noted in the log.
 
+## Saved tags
+
+A system's Tags page can save the chosen tags under a name and apply them
+again with one press. "Save tags…" on that page writes them to
+`frontend.toml`, and "Manage saved tags" renames and deletes them or adds
+them to the Hub as a [saved search](#saved-searches). They can also be
+written by hand:
+
+```toml
+[[saved_tags]]
+name = "Shmups"
+systems = ["Arcade"]
+tags = ["genre:shmup", "players:1"]
+
+[[saved_tags]]
+name = "Sports and racing"
+systems = ["SNES", "Genesis"]
+tags = ["~genre:sports", "~genre:racing"]
+```
+
+- `name`: shown on the Tags page and, while the tags are in use, in place of
+  them. A name is used once per system, whatever its case. Saving under a
+  name that is taken replaces those tags.
+- `systems`: the ids of the systems that list it. A change made from one of
+  several systems is that system's alone; the others keep the tags as they
+  were.
+- `tags`: tags of the kinds the Tags page lists, as `type:value`. Two or more
+  of one type each start with `~` and match any of them; different types must
+  all match.
+
+An entry is skipped and noted in the log when a key is missing, empty or of
+the wrong type, when an earlier entry for one of its systems has its name, or
+when it holds a tag of a kind the Tags page does not list. It stays in the
+file.
+
+In kiosk mode saved tags can be used but not changed.
+
 ## Menu sounds
 
 Settings > Appearance > Menu sounds sets how loud the interface's own sounds
@@ -562,7 +599,8 @@ character that is not valid UTF-8 replaced by `�`; the next time the frontend
 saves a setting it rewrites the file as UTF-8 and keeps the original beside it
 as `frontend.toml.bak`.
 
-A file that is not valid TOML, or that gives a key the wrong type of value, is
-not loaded at all. The frontend starts on its defaults, shows an alert naming
+A file that is not valid TOML, or that gives a key the wrong type of value
+(except inside a `[[saved_tags]]` entry, which is skipped on its own), is not
+loaded at all. The frontend starts on its defaults, shows an alert naming
 the file, and writes nothing to it until it is fixed or removed and the
 frontend is restarted. The log names the line.
