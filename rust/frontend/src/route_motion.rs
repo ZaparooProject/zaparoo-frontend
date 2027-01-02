@@ -6459,6 +6459,162 @@ fn mouse_setting_blocks_picker_clicks_but_not_enabled_selection() {
 }
 
 #[test]
+fn a_finger_scrolls_a_list_and_the_selection_rides_its_edge() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let ctx = std::sync::Arc::new(ctx);
+    crate::games::bind_input(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.settings.games_browse_layout = "list".into();
+        shared.persist.settings.mouse_enabled = true;
+        shared.persist.games.list_top_at_level = vec![0];
+        shared.games.rows = game_rows("Game", 40).into();
+        shared.games.grid.set_item_count(40);
+        shared.games.grid.set_current_index_immediate(3);
+        shared.games.focus_armed = true;
+    }
+    app.global::<Shell>().set_active_screen(Screen::Games);
+    app.global::<Shell>().set_browse_list_layout(true);
+    crate::router::refresh_layout(&app);
+    crate::games::render(&ctx, &app);
+    settle(&window);
+    let view = app.global::<crate::GamesView>();
+    let input = app.global::<crate::GamesInput>();
+    let visible = view.get_list_visible();
+    let selected = || view.get_list_view_top() + view.get_list_sel();
+    assert_eq!(view.get_list_count(), 40);
+
+    input.invoke_panned(2, visible);
+    assert_eq!((view.get_list_scroll_top(), selected()), (2, 3));
+    input.invoke_panned(10, visible);
+    assert_eq!((view.get_list_scroll_top(), selected()), (10, 10));
+    input.invoke_panned(4, visible);
+    assert_eq!(
+        (view.get_list_scroll_top(), selected()),
+        (4, (4 + visible - 1).min(10))
+    );
+    input.invoke_panned(39, visible);
+    assert_eq!(view.get_list_scroll_top(), 40 - visible, "no empty rows");
+
+    // The buttons carry on from where the finger left the list.
+    let top = view.get_list_scroll_top();
+    crate::games::handle_action(&ctx, &app, "up");
+    assert_eq!(view.get_list_scroll_top(), top);
+}
+
+/// A long options menu holds still while the focus moves among the rows it
+/// shows: a finger that presses one must still be on it when it lifts.
+#[test]
+fn a_scrolled_options_menu_stays_put_under_a_press() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    app.global::<Shell>().set_active_screen(Screen::None);
+    app.global::<crate::Theme>()
+        .set_selection_fill(slint::Color::from_rgb_u8(255, 0, 255));
+    let ov = app.global::<crate::Overlays>();
+    ov.set_context_entries(ModelRc::new(VecModel::from(
+        (0..40)
+            .map(|i| crate::MenuEntry {
+                role: crate::MenuRole::default(),
+                detail_key: SharedString::default(),
+                id: format!("row{i}").into(),
+                label: format!("Row {i}").into(),
+                label_key: "".into(),
+                enabled: true,
+                reason_key: "".into(),
+                detail: "".into(),
+            })
+            .collect::<Vec<_>>(),
+    )));
+    ov.set_context_open(true);
+    let fill_top = |index| {
+        ov.set_context_index(index);
+        settle(&window);
+        pixels(&window)
+            .iter()
+            .position(|pixel| pixel.0 == 0xf81f)
+            .map(|at| at as u32 / W)
+    };
+    let last = fill_top(39);
+    let above = fill_top(37);
+    assert!(last.is_some() && above.is_some());
+    assert!(above < last, "the focus moved, not the rows");
+    assert_eq!(fill_top(39), last);
+    assert!(fill_top(0) < above, "the first row brings the top back");
+}
+
+/// A swipe that turns the page builds new tiles under the finger, and the
+/// one it lifts from gets a release with no press. That opened its game.
+#[test]
+fn a_release_taps_only_what_was_pressed() {
+    use slint::platform::{PointerEventButton, WindowEvent};
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    app.global::<Shell>().set_active_screen(Screen::None);
+    app.global::<Shell>().set_mouse_enabled(true);
+    let ov = app.global::<crate::Overlays>();
+    ov.set_context_entries(ModelRc::new(VecModel::from(vec![crate::MenuEntry {
+        role: crate::MenuRole::default(),
+        detail_key: SharedString::default(),
+        id: "one".into(),
+        label: "One".into(),
+        label_key: "".into(),
+        enabled: true,
+        reason_key: "".into(),
+        detail: "".into(),
+    }])));
+    ov.set_context_open(true);
+    settle(&window);
+    let input = app.global::<crate::ContextInput>();
+    let (hovers, taps) = (Rc::new(Cell::new(0)), Rc::new(Cell::new(0)));
+    let (hovered, tapped) = (hovers.clone(), taps.clone());
+    input.on_row_hovered(move |_| hovered.set(hovered.get() + 1));
+    input.on_row_clicked(move |_| tapped.set(tapped.get() + 1));
+    let move_to = |position| {
+        app.window()
+            .dispatch_event(WindowEvent::PointerMoved { position });
+        frame(&window);
+    };
+    // The panel sits wherever its anchor puts it: find the row by its hover.
+    let on_row = (0..H)
+        .step_by(12)
+        .flat_map(|y| (0..W).step_by(24).map(move |x| (x, y)))
+        .map(|(x, y)| slint::LogicalPosition::new(x as f32, y as f32))
+        .find(|position| {
+            move_to(*position);
+            hovers.get() > 0
+        });
+    let Some(on_row) = on_row else {
+        unreachable!("the menu row is on screen");
+    };
+    let press = |position| {
+        app.window().dispatch_event(WindowEvent::PointerPressed {
+            position,
+            button: PointerEventButton::Left,
+        });
+    };
+    let release = |position| {
+        app.window().dispatch_event(WindowEvent::PointerReleased {
+            position,
+            button: PointerEventButton::Left,
+        });
+    };
+    release(on_row);
+    assert_eq!(taps.get(), 0, "nothing was pressed");
+    press(on_row);
+    let off_row = slint::LogicalPosition::new(1.0, 1.0);
+    move_to(off_row);
+    release(off_row);
+    assert_eq!(taps.get(), 0, "the pointer left the row first");
+    move_to(on_row);
+    press(on_row);
+    release(on_row);
+    assert_eq!(taps.get(), 1);
+}
+
+#[test]
 fn letter_picker_routes_vertical_wrap_without_moving_the_background() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, window) = boot();
@@ -6895,6 +7051,59 @@ fn ring_left(image: &[Rgb565Pixel]) -> usize {
         .map(|(x, _)| x)
         .min()
         .unwrap_or(W as usize)
+}
+
+/// The window used to center on whatever a pointer touched, so a tap picked
+/// the system that slid in under the finger.
+#[test]
+fn a_touched_setup_picker_keeps_its_rows_where_they_are() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let ctx = std::sync::Arc::new(ctx);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = (0..80)
+            .map(|index| zaparoo_core::media_types::SystemInfo {
+                id: format!("System{index:02}"),
+                name: format!("System {index:02}"),
+                ..Default::default()
+            })
+            .collect();
+        shared.setup.open = true;
+        shared.setup.picker = Some(zaparoo_app::media_setup::FormRow::Systems);
+        shared.setup.picker_index = 40;
+    }
+    crate::media_setup::render(&ctx, &app);
+    crate::media_setup::bind_input(&ctx, &app);
+    let view = app.global::<crate::SetupModalView>();
+    let input = app.global::<crate::SetupInput>();
+    let index = || crate::router::lock(&ctx.shared).setup.picker_index;
+    let (top, first) = (view.get_picker_top(), view.get_picker_first());
+    // The last row on screen, by its published slot.
+    let last = top + view.get_picker_visible() - 1;
+    input.invoke_picker_hovered(last - first);
+    assert_eq!(i32::try_from(index()), Ok(last));
+    assert_eq!(view.get_picker_top(), top, "the rows did not move");
+
+    input.invoke_picker_swiped(-1);
+    assert_eq!(view.get_picker_top(), top - 1);
+    assert_eq!(
+        i32::try_from(index()),
+        Ok(last - 1),
+        "the cursor rides the edge"
+    );
+    input.invoke_picker_swiped(1);
+    assert_eq!(view.get_picker_top(), top);
+    assert_eq!(
+        i32::try_from(index()),
+        Ok(last - 1),
+        "and stays while it shows"
+    );
+    for _ in 0..100 {
+        input.invoke_picker_swiped(-1);
+    }
+    assert_eq!((view.get_picker_top(), view.get_has_above()), (0, false));
 }
 
 #[test]

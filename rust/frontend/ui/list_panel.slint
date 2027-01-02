@@ -18,6 +18,7 @@ import { GlyphSource, ScrollCue, Divider, CheckBox } from "chrome.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip } from "focus.slint";
 import { ToggleSwitch, SegmentedTrack } from "settings.slint";
 import { MenuRole } from "state_types.slint";
+import { TapArea, SwipeArea, TouchInput } from "touch.slint";
 
 // Every list panel's width: wide enough for a name and its value side by
 // side, a fixed share of the screen rather than the width of the longest
@@ -222,6 +223,8 @@ export component ListRow inherits Rectangle {
     callback clicked();
     // A click on a slider row: -1 steps down, +1 up.
     callback slid(int);
+    // A finger dragged the list a row: 1 on to the next, -1 back.
+    callback swiped(int);
 
     property <bool> lit: root.fill-bottom > root.y && root.fill-top < root.y + root.height;
 
@@ -259,10 +262,15 @@ export component ListRow inherits Rectangle {
             weight: FontWeight.medium;
         }
     }
-    if root.role != MenuRole.header: TouchArea {
+    if root.role != MenuRole.header: TapArea {
+        holds: false;
+        // Each row's worth of travel brings the next row in.
+        swipe-span: root.height;
+        swipe-repeats: true;
+        swiped(way) => { root.swiped(way); }
         mouse-cursor: pointer;
-        changed has-hover => { if (self.has-hover) { root.hovered(); } }
-        clicked => {
+        changed has-hover => { if (self.has-hover && !TouchInput.passing) { root.hovered(); } }
+        tapped => {
             if (root.role == MenuRole.slider) {
                 if (root.enabled) { root.slid(self.mouse-x < body.track-mid ? -1 : 1); }
             } else {
@@ -279,6 +287,8 @@ export component ListRow inherits Rectangle {
 // given the fill values. With `glide` the window slides to its new place;
 // a windowed list, which builds only the rows on screen, snaps instead.
 export component ListViewport inherits Rectangle {
+    // A swipe on a row, or between two. The list answers by focusing `beyond`.
+    callback swiped(int);
     in property <int> count;
     in property <int> current;
     // A change of list (a new page of the panel) starts at the top.
@@ -309,6 +319,14 @@ export component ListViewport inherits Rectangle {
     out property <color> fill: sel.fill;
     out property <color> content: sel.content;
     out property <color> content-muted: sel.content-muted;
+
+    // The row a swipe brings in: the one past the edge it comes from, or
+    // the current one when that end is on screen already.
+    public pure function beyond(way: int) -> int {
+        return way > 0
+            ? (root.top + root.visible-rows < root.count ? root.top + root.visible-rows : root.current)
+            : (root.top > 0 ? root.top - 1 : root.current);
+    }
 
     function reveal-current() {
         root.top = Math.max(0, Math.min(Math.max(0, root.count - root.visible-rows),
@@ -355,6 +373,11 @@ export component ListViewport inherits Rectangle {
         height: root.viewport-h;
         clip: true;
 
+        if TouchInput.available: SwipeArea {
+            swipe-span: root.row-h;
+            swipe-repeats: true;
+            swiped(way) => { root.swiped(way); }
+        }
         Rectangle {
             y: root.glide ? root.top * root.stride - list-scroll.offset : 0px;
             height: parent.height;

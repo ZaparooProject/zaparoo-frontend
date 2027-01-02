@@ -19,8 +19,10 @@ export { PressFeedback }
 import { DetailRow, MetaLabels, BrowseList, BrowseListDetailView } from "browse_list.slint";
 import { InfoLineData, InfoLineLabel } from "info_line.slint";
 import { Showcase } from "showcase_view.slint";
+import { TapArea, SwipeArea, TouchInput } from "touch.slint";
 import { ShowcaseView, ShowcaseSheet } from "showcase.slint";
 export { Showcase, ShowcaseSheet }
+export { TouchInput }
 import { SettingsRow, SettingsLabels, SettingsRowView } from "settings.slint";
 import { Saver, SaverSprite, ScreensaverOverlay } from "screensaver.slint";
 export { Saver, SaverSprite }
@@ -464,6 +466,7 @@ export global SystemsView {
     // Detailed list: the window Rust centers on the selection, its row
     // metrics and cues, and the detail pane (logo, name, metadata).
     in-out property <int> current-index: 0;
+    in-out property <int> list-count: 0;
     in-out property <int> list-scroll-top: 0;
     // How the list follows the selection; see `BrowseList.glide`. The step
     // is in milliseconds, 0 for a tap's eased glide.
@@ -502,6 +505,8 @@ export global SystemsInput {
     callback cell-clicked(int);
     callback cell-right-clicked(int);
     callback page-requested(int);
+    // A finger scrolled the list: its new top row, and how many show.
+    callback panned(int, int);
     callback wheel(int);
 }
 
@@ -577,6 +582,7 @@ export global SetupInput {
     callback row-clicked(int);
     callback picker-hovered(int);
     callback picker-clicked(int);
+    callback picker-swiped(int);
 }
 
 // The log uploader panel.
@@ -598,6 +604,8 @@ export global SettingsInput {
     callback cell-clicked(int);
     callback row-hovered(int);
     callback row-clicked(int);
+    // A finger dragged the page a row: 1 on to the next, -1 back.
+    callback row-swiped(int);
     callback page-requested(int);
 }
 
@@ -716,6 +724,7 @@ export global GamesView {
     in-out property <string> rail-letter: "";
     in-out property <float> rail-fraction: 0;
     // Detailed list: one overscan row on either side of the minimal viewport.
+    in-out property <int> list-count: 0;
     in-out property <int> list-scroll-top: 0;
     // How the list follows the selection; see `BrowseList.glide`. The step
     // is in milliseconds, 0 for a tap's eased glide.
@@ -759,6 +768,8 @@ export global GamesInput {
     callback cell-clicked(int);
     callback cell-right-clicked(int);
     callback page-requested(int);
+    // A finger scrolled the list: its new top row, and how many show.
+    callback panned(int, int);
     callback wheel(int);
     // The list detail pane's painted art box, in pixels.
     callback detail-art-box(int, int);
@@ -1121,6 +1132,12 @@ component SettingsScreen inherits Rectangle {
             clip: true;
             visible: !root.controllers;
 
+        if TouchInput.available: SwipeArea {
+            swipe-span: Sizing.pct-h(7);
+            swipe-repeats: true;
+            swiped(way) => { SettingsInput.row-swiped(way); }
+        }
+
         // The fill and the rows hang off one scrolled parent, positioned
         // against where the band is going to settle rather than against
         // the offset that is still moving. So the cursor animates only the
@@ -1192,13 +1209,17 @@ component SettingsScreen inherits Rectangle {
                 }
             }
 
-            TouchArea {
+            TapArea {
                 enabled: row.kind == RowKind.field && row.enabled;
+                holds: false;
+                swipe-span: Sizing.pct-h(7);
+                swipe-repeats: true;
+                swiped(way) => { SettingsInput.row-swiped(way); }
                 mouse-cursor: pointer;
                 changed has-hover => {
-                    if (self.has-hover) { SettingsInput.row-hovered(i); }
+                    if (self.has-hover && !TouchInput.passing) { SettingsInput.row-hovered(i); }
                 }
-                clicked => { SettingsInput.row-clicked(i); }
+                tapped => { SettingsInput.row-clicked(i); }
             }
         }
         }
@@ -1625,6 +1646,8 @@ component SystemsScreen inherits Rectangle {
         glide: SystemsView.list-glide;
         step: SystemsView.list-step-ms * 1ms;
         scroll-top: SystemsView.list-scroll-top;
+        count: SystemsView.list-count;
+        panned(top, shown) => { SystemsInput.panned(top, shown); }
         scope: StateTokens.systems(SystemsView.mode) + ":" + SystemsView.category;
         selected: SystemsView.list-sel;
         focus-ready: SystemsView.focus-ready && !PageBar.focused;
@@ -1661,6 +1684,8 @@ component SystemsScreen inherits Rectangle {
         glide: SystemsView.list-glide;
         step: SystemsView.list-step-ms * 1ms;
         scroll-top: SystemsView.list-scroll-top;
+        count: SystemsView.list-count;
+        panned(top, shown) => { SystemsInput.panned(top, shown); }
         scope: StateTokens.systems(SystemsView.mode) + ":" + SystemsView.category;
         selected: SystemsView.list-sel;
         focus-ready: SystemsView.focus-ready;
@@ -1787,6 +1812,11 @@ component ListModal inherits ModalShell {
     panel-width: ListPanel.width;
     content-height: vp.height;
 
+    // A heading is never current, so a swipe that reaches one goes on past.
+    function swipe-to(index: int, way: int) {
+        Overlays.pointer-choice(PressOwner.list,
+            index >= 0 && index < root.entries.length && root.entries[index].role == MenuRole.header ? index + way : index, false);
+    }
     vp := ListViewport {
         x: root.pad;
         y: root.content-y;
@@ -1795,6 +1825,7 @@ component ListModal inherits ModalShell {
         current: root.current-index;
         scope: root.title-text + ":" + root.setting-id;
         glide: !root.windowed;
+        swiped(way) => { root.swipe-to(vp.beyond(way), way); }
         press-held: PressFeedback.active(PressOwner.list, root.current-index);
         flash-enabled: !root.on-toggle;
         current-under-header: root.windowed && root.current-index > 0
@@ -1820,6 +1851,7 @@ component ListModal inherits ModalShell {
             content-muted: vp.content-muted;
             hovered => { Overlays.pointer-choice(PressOwner.list, i, false); }
             clicked => { Overlays.pointer-choice(PressOwner.list, i, true); }
+            swiped(way) => { vp.swiped(way); }
             slid(direction) => { Overlays.pointer-choice(PressOwner.list, i, false); Overlays.slider-step(direction); }
         }
         // Windowed: one row per slot, holding whichever entry is there.
@@ -1844,6 +1876,7 @@ component ListModal inherits ModalShell {
             content-muted: vp.content-muted;
             hovered => { Overlays.pointer-choice(PressOwner.list, cell.i, false); }
             clicked => { Overlays.pointer-choice(PressOwner.list, cell.i, true); }
+            swiped(way) => { vp.swiped(way); }
             slid(direction) => { Overlays.pointer-choice(PressOwner.list, cell.i, false); Overlays.slider-step(direction); }
         }
     }
@@ -1927,6 +1960,7 @@ component CorePickerModal inherits ModalShell {
         count: root.count;
         current: CoreUiView.index;
         scope: CoreUiView.title;
+        swiped(way) => { Overlays.pointer-choice(PressOwner.core-picker, vp.beyond(way), false); }
         press-held: PressFeedback.active(PressOwner.core-picker, CoreUiView.index);
 
         for row[i] in CoreUiView.rows: ListRow {
@@ -1943,6 +1977,7 @@ component CorePickerModal inherits ModalShell {
             content-muted: vp.content-muted;
             hovered => { Overlays.pointer-choice(PressOwner.core-picker, i, false); }
             clicked => { Overlays.pointer-choice(PressOwner.core-picker, i, true); }
+            swiped(way) => { vp.swiped(way); }
         }
     }
 }
@@ -2616,6 +2651,7 @@ component OnlineListModal inherits ModalShell {
         current: root.current-index;
         scope: "online-list:" + (root.backups ? "backups" : root.local ? "local" : root.details ? "local-details" : "activity");
         max-viewport: Sizing.pct-h(46);
+        swiped(way) => { Overlays.pointer-choice(PressOwner.online-list, vp.beyond(way), false); }
         press-held: PressFeedback.active(PressOwner.online-list, root.current-index);
 
         for row[i] in root.entries: ListRow {
@@ -2636,6 +2672,7 @@ component OnlineListModal inherits ModalShell {
             content-muted: vp.content-muted;
             hovered => { Overlays.pointer-choice(PressOwner.online-list, i, false); }
             clicked => { Overlays.pointer-choice(PressOwner.online-list, i, true); }
+            swiped(way) => { vp.swiped(way); }
         }
     }
 }
@@ -2704,6 +2741,7 @@ component LauncherPrefsModal inherits ModalShell {
         current: root.current-index;
         scope: "launcher-prefs:" + StateTokens.launcher-prefs-page(Overlays.launcher-prefs-page);
         max-viewport: Sizing.pct-h(46);
+        swiped(way) => { Overlays.pointer-choice(PressOwner.launcher-prefs, vp.beyond(way), false); }
         press-held: PressFeedback.active(PressOwner.launcher-prefs, root.current-index);
 
         for row[i] in root.entries: ListRow {
@@ -2725,6 +2763,7 @@ component LauncherPrefsModal inherits ModalShell {
             content-muted: vp.content-muted;
             hovered => { Overlays.pointer-choice(PressOwner.launcher-prefs, i, false); }
             clicked => { Overlays.pointer-choice(PressOwner.launcher-prefs, i, true); }
+            swiped(way) => { vp.swiped(way); }
         }
     }
 }
@@ -3048,6 +3087,8 @@ component CoreDownloadModal inherits ModalShell {
 // scrim, one repaint on open - no animation over the grid.
 component ContextMenu inherits Rectangle {
     in property <[MenuEntry]> entries;
+    // Each page of the menu starts from its own top.
+    in property <ContextPage> page;
     in property <int> current-index;
     in property <length> anchor-x;
     in property <length> anchor-y;
@@ -3140,11 +3181,33 @@ component ContextMenu inherits Rectangle {
     property <length> arrow-band: root.scrollable ? root.arrow + Sizing.pct-h(0.5) : 0px;
     property <length> viewport-h: Math.max(0px,
         root.panel-h - 2 * root.pad - root.strip-band - 2 * root.arrow-band);
-    // Keep the focused row in view.
-    property <length> row-bottom: (root.current-index + 1) * root.row-h
-        + root.current-index * root.row-sp;
-    property <length> scroll: Math.max(0px, Math.min(root.row-bottom - root.viewport-h,
-        root.rows-h - root.viewport-h));
+    property <length> row-step: root.row-h + root.row-sp;
+    property <length> scroll-end: Math.max(0px, root.rows-h - root.viewport-h);
+    // The rows stay put until the focus crosses an edge, as in every picker:
+    // a row pressed in a scrolled menu must not move from under the finger.
+    property <length> scroll: 0px;
+    function reveal-current() {
+        root.scroll = Math.max(0px, Math.min(root.scroll-end, root.current-index < 0 ? root.scroll
+            : Math.min(root.current-index * root.row-step,
+                Math.max(root.scroll, root.current-index * root.row-step + root.row-h - root.viewport-h))));
+    }
+    changed current-index => { root.reveal-current(); }
+    changed scroll-end => { root.reveal-current(); }
+    changed page => { root.scroll = 0px; root.reveal-current(); }
+    init => {
+        root.reveal-current();
+        context-scroll.snap();
+        sel.snap();
+    }
+    // A swipe focuses the next row past the edge it scrolls from.
+    function swipe(way: int) {
+        if (way > 0 && root.scroll < root.scroll-end) {
+            ContextInput.row-hovered(Math.min(root.entries.length - 1,
+                Math.floor((root.scroll + root.viewport-h + root.row-sp) / root.row-step + 0.01)));
+        } else if (way < 0 && root.scroll > 0px) {
+            ContextInput.row-hovered(Math.max(0, Math.ceil(root.scroll / root.row-step - 0.01) - 1));
+        }
+    }
 
     // Measured off the hole, not the layout rect: the gap should read from
     // the tile's painted edge, which is where the zoom put it.
@@ -3201,6 +3264,11 @@ component ContextMenu inherits Rectangle {
         border-radius: root.panel-radius;
         clip: true;
 
+        if TouchInput.available: SwipeArea {
+            swipe-span: root.row-h;
+            swipe-repeats: true;
+            swiped(way) => { root.swipe(way); }
+        }
         for button[i] in root.strip: Rectangle {
             property <bool> focused: i == root.strip-index;
             property <length> icon: GlyphSource.side(root.strip-button * 60%);
@@ -3247,7 +3315,7 @@ component ContextMenu inherits Rectangle {
             y: parent.height - root.pad - root.arrow;
             width: root.arrow;
             glyph: "icons/ScrollDown";
-            live: root.scroll < root.rows-h - root.viewport-h;
+            live: root.scroll < root.scroll-end;
         }
 
         // The rows glide under the cues instead of jumping; the fill
@@ -3322,12 +3390,16 @@ component ContextMenu inherits Rectangle {
                 }
             }
 
-            TouchArea {
+            TapArea {
                 mouse-cursor: pointer;
+                holds: false;
+                swipe-span: root.row-h;
+                swipe-repeats: true;
                 changed has-hover => {
-                    if (self.has-hover) { ContextInput.row-hovered(i); }
+                    if (self.has-hover && !TouchInput.passing) { ContextInput.row-hovered(i); }
                 }
-                clicked => { ContextInput.row-clicked(i); }
+                tapped => { ContextInput.row-clicked(i); }
+                swiped(way) => { root.swipe(way); }
             }
         }
         }
@@ -3519,6 +3591,8 @@ component GamesScreen inherits Rectangle {
         glide: GamesView.list-glide;
         step: GamesView.list-step-ms * 1ms;
         scroll-top: GamesView.list-scroll-top;
+        count: GamesView.list-count;
+        panned(top, shown) => { GamesInput.panned(top, shown); }
         scope: StateTokens.games(GamesView.mode) + ":" + GamesView.title;
         selected: GamesView.list-sel;
         held: GamesView.moving;
@@ -3562,6 +3636,8 @@ component GamesScreen inherits Rectangle {
         glide: GamesView.list-glide;
         step: GamesView.list-step-ms * 1ms;
         scroll-top: GamesView.list-scroll-top;
+        count: GamesView.list-count;
+        panned(top, shown) => { GamesInput.panned(top, shown); }
         scope: StateTokens.games(GamesView.mode) + ":" + GamesView.title;
         selected: GamesView.list-sel;
         held: GamesView.moving;
@@ -5386,10 +5462,12 @@ export component App inherits Window {
         row-clicked(i) => { SetupInput.row-clicked(i); }
         picker-hovered(i) => { SetupInput.picker-hovered(i); }
         picker-clicked(i) => { SetupInput.picker-clicked(i); }
+        picker-swiped(way) => { SetupInput.picker-swiped(way); }
     }
 
     if Overlays.context-open: ContextMenu {
         entries: Overlays.context-entries;
+        page: Overlays.context-page;
         current-index: Overlays.context-index;
         strip: Overlays.context-page == ContextPage.root ? Overlays.context-strip : [];
         strip-index: Overlays.context-strip-index;

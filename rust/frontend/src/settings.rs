@@ -2101,6 +2101,36 @@ pub fn bind_input(ctx: &Arc<Ctx>, app: &App) {
             );
         }
     });
+    {
+        let ctx = ctx.clone();
+        let weak = app.as_weak();
+        input.on_row_swiped(move |way| {
+            use slint::Model as _;
+            let Some(app) = weak.upgrade() else {
+                return;
+            };
+            let view = app.global::<SettingsView>();
+            let spans: Vec<(f32, f32)> = view
+                .get_rows()
+                .iter()
+                .map(|row| (row.y_offset, row.height))
+                .collect();
+            let (_, rows, _) = page_rows_now(&ctx, &app);
+            let geometry = page_geometry(&app);
+            let next = rules::swiped_to(
+                &spans,
+                |index| rows.get(index).is_some_and(|row| row.is_navigable()),
+                view.get_scroll(),
+                way,
+                geometry.rows_viewport as f32,
+                geometry.pad as f32,
+            );
+            // Unlike a hover, a swipe moves the page under the cursor.
+            if next.is_some_and(|index| focus(&ctx, &app, index)) {
+                render(&ctx, &app);
+            }
+        });
+    }
     for (hover, accept) in [(true, false), (false, true)] {
         let ctx = ctx.clone();
         let weak = app.as_weak();

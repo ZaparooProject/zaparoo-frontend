@@ -6,6 +6,7 @@
 import { Theme, Sizing, Motion } from "theme.slint";
 import { GlyphSource } from "chrome.slint";
 import { Showcase } from "showcase_view.slint";
+import { TapArea } from "touch.slint";
 import { InfoLineData, InfoLabels, InfoFacts } from "info_line.slint";
 
 // Fills the window behind the screen's own chrome.
@@ -18,15 +19,15 @@ export component ShowcaseView inherits Rectangle {
         source: Showcase.picture;
         image-fit: fill;
     }
-    TouchArea {
-        clicked => {
+    TapArea {
+        swipe-repeats: true;
+        tapped => {
             Showcase.clicked(self.mouse-x + self.absolute-position.x, self.mouse-y + self.absolute-position.y);
         }
-        pointer-event(event) => {
-            if (event.button == PointerEventButton.right && event.kind == PointerEventKind.up) {
-                Showcase.right-clicked(self.mouse-x + self.absolute-position.x, self.mouse-y + self.absolute-position.y);
-            }
+        secondary => {
+            Showcase.right-clicked(self.mouse-x + self.absolute-position.x, self.mouse-y + self.absolute-position.y);
         }
+        swiped(way) => { Showcase.wheel(way); }
         scroll-event(event) => {
             Showcase.wheel(event.delta-y > 0 ? -1 : 1);
             accept

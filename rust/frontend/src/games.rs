@@ -7484,6 +7484,31 @@ pub fn bind_input(ctx: &Arc<Ctx>, app: &App) {
             }
         }
     };
+    {
+        let ctx = ctx.clone();
+        let weak = app.as_weak();
+        input.on_panned(move |top, shown| {
+            let Some(app) = weak.upgrade() else {
+                return;
+            };
+            if !(crate::router::pointer_list_allowed(&ctx, &app)
+                && !gate_hide(&ctx, &app)
+                && !crate::decks::moving(&ctx))
+            {
+                return;
+            }
+            crate::browse_motion::pan(&ctx, &app.global::<GamesView>(), top, shown, |index| {
+                let current = lock(&ctx.shared).games.grid.current_index();
+                let delta = index as i64 - current as i64;
+                if delta == 0 {
+                    persist_current(&ctx);
+                    render(&ctx, &app);
+                } else {
+                    list_move(&ctx, &app, delta);
+                }
+            });
+        });
+    }
     input.on_wheel(paging(ctx, app, page(ctx.clone(), app.as_weak())));
     input.on_page_requested(paging(ctx, app, page(ctx.clone(), app.as_weak())));
 }

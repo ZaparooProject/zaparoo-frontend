@@ -14,6 +14,7 @@ import { BrowseList } from "browse_list.slint";
 export global ProfilePickerView {
     in-out property <[GridCell]> list-rows;
     in-out property <int> list-view-top: 0;
+    in-out property <int> list-count: 0;
     in-out property <int> list-scroll-top: 0;
     in-out property <int> list-sel: -1;
     in-out property <bool> list-glide: true;
@@ -28,6 +29,8 @@ export global ProfilePickerView {
 export global ProfilePickerInput {
     callback row-hovered(int);
     callback row-clicked(int);
+    // A finger scrolled the list: its new top row, and how many show.
+    callback panned(int, int);
     callback wheel(int);
 }
 
@@ -62,6 +65,8 @@ export component ProfilePickerScreen inherits Rectangle {
         glide: ProfilePickerView.list-glide;
         step: ProfilePickerView.list-step-ms * 1ms;
         scroll-top: ProfilePickerView.list-scroll-top;
+        count: ProfilePickerView.list-count;
+        panned(top, shown) => { ProfilePickerInput.panned(top, shown); }
         scope: "profile-picker";
         selected: ProfilePickerView.list-sel;
         focus-ready: true;

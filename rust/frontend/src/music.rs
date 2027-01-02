@@ -2755,6 +2755,36 @@ fn point_control(ctx: &Ctx, index: i32) -> bool {
     true
 }
 
+/// A finger scrolling the library or the playlist.
+fn bind_pan(ctx: &Ctx, app: &App) {
+    let input = app.global::<MusicInput>();
+    let ctx = ctx.clone();
+    let weak = app.as_weak();
+    input.on_panned(move |top, shown| {
+        let Some(app) = weak.upgrade() else {
+            return;
+        };
+        if !pointer_allowed(&ctx, &app) {
+            return;
+        }
+        crate::browse_motion::pan(&ctx, &app.global::<MusicView>(), top, shown, |index| {
+            let current = {
+                let shared = lock(&ctx.shared);
+                match shared.music.page {
+                    Page::Playlist => shared.music.row,
+                    _ => shared.music.index,
+                }
+            };
+            let delta = index as i64 - current as i64;
+            if delta == 0 {
+                render(&ctx, &app);
+            } else {
+                list_move(&ctx, &app, delta);
+            }
+        });
+    });
+}
+
 /// Wire the view's pointer callbacks and the live music slots.
 pub fn bind(ctx: &Ctx, app: &App) {
     bind_visualizer(ctx, app);
@@ -2852,6 +2882,7 @@ pub fn bind(ctx: &Ctx, app: &App) {
             handle_action(&ctx, &app, action);
         }
     };
+    bind_pan(ctx, app);
     input.on_wheel(paging(ctx, app, page(ctx.clone(), app.as_weak())));
     input.on_page_requested(paging(ctx, app, page(ctx.clone(), app.as_weak())));
     bind_media(ctx, app);

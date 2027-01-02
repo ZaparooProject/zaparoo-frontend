@@ -80,6 +80,7 @@ pub(crate) trait ListView {
     fn list_selected(&self) -> usize;
     fn put_list_follow(&self, glide: bool, step_ms: i32);
     fn put_list_window(&self, sel: usize, view_top: usize, scroll_top: usize);
+    fn put_list_count(&self, count: usize);
 }
 
 macro_rules! list_view {
@@ -104,6 +105,9 @@ macro_rules! list_view {
                     self.set_list_view_top(i32::try_from(view_top).unwrap_or(0));
                     self.set_list_scroll_top(i32::try_from(scroll_top).unwrap_or(0));
                 }
+                fn put_list_count(&self, count: usize) {
+                    self.set_list_count(i32::try_from(count).unwrap_or(i32::MAX));
+                }
             }
         )+
     };
@@ -120,6 +124,27 @@ list_view!(
     PickerGamesView,
     ProfilePickerView
 );
+
+/// A finger scrolled a list until `top` led it, with `shown` rows on screen.
+/// The selection stays where it is while that is on screen, and otherwise
+/// rides the edge it would have left by. `select` moves it there and renders
+/// even when it has not moved: every list publishes a new window from it.
+pub(crate) fn pan(
+    ctx: &crate::router::Ctx,
+    view: &impl ListView,
+    top: i32,
+    shown: i32,
+    select: impl FnOnce(usize),
+) {
+    let top = usize::try_from(top).unwrap_or(0);
+    let last = top + usize::try_from(shown).unwrap_or(1).max(1) - 1;
+    let target = view.list_selected().clamp(top, last);
+    crate::router::lock(&ctx.shared)
+        .input
+        .set_pan_top(Some(top));
+    select(target);
+    crate::router::lock(&ctx.shared).input.set_pan_top(None);
+}
 
 /// Publish a browse list's window around `current`: the rows on screen
 /// plus a page either side, so a glide to the next row or the next page
@@ -165,6 +190,7 @@ pub(crate) fn publish_list_window(
     previous: usize,
     window: impl FnOnce(usize, usize) -> (usize, Vec<crate::GridCell>),
 ) -> usize {
+    let previous = input.pan_top().unwrap_or(previous);
     let scroll_top = window_top(current, count, visible, previous);
     let wanted_top = scroll_top.saturating_sub(visible);
     let (top, cells) = window(wanted_top, scroll_top - wanted_top + 2 * visible);
@@ -174,6 +200,7 @@ pub(crate) fn publish_list_window(
         view.put_list_follow(glide, step_ms);
     }
     crate::view_model::publish_cells(&view.list_rows(), cells, |rows| view.put_list_rows(rows));
+    view.put_list_count(count);
     view.put_list_window(current.saturating_sub(top), top, scroll_top);
     scroll_top
 }

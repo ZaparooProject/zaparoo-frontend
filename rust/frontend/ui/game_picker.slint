@@ -19,6 +19,7 @@ import { KeyCell, OnScreenKeyboard, TextField } from "keyboard.slint";
 export global PickerSourcesView {
     in-out property <[GridCell]> list-rows;
     in-out property <int> list-view-top: 0;
+    in-out property <int> list-count: 0;
     in-out property <int> list-scroll-top: 0;
     in-out property <int> list-sel: -1;
     in-out property <bool> list-glide: true;
@@ -29,6 +30,7 @@ export global PickerSourcesView {
 export global PickerGamesView {
     in-out property <[GridCell]> list-rows;
     in-out property <int> list-view-top: 0;
+    in-out property <int> list-count: 0;
     in-out property <int> list-scroll-top: 0;
     in-out property <int> list-sel: -1;
     in-out property <bool> list-glide: true;
@@ -75,6 +77,10 @@ export global GamePickerInput {
     callback game-clicked(int);
     callback key-hovered(int);
     callback key-clicked(int);
+    // A finger scrolled the list: its new top row, and how many show.
+    callback sources-panned(int, int);
+    // A finger scrolled the list: its new top row, and how many show.
+    callback games-panned(int, int);
     callback wheel(int);
 }
 
@@ -116,6 +122,8 @@ export component GamePickerScreen inherits Rectangle {
         glide: PickerSourcesView.list-glide;
         step: PickerSourcesView.list-step-ms * 1ms;
         scroll-top: PickerSourcesView.list-scroll-top;
+        count: PickerSourcesView.list-count;
+        panned(top, shown) => { GamePickerInput.sources-panned(top, shown); }
         scope: "picker-sources";
         selected: PickerSourcesView.list-sel;
         focus-ready: GamePickerView.pane == PickerPane.sources;
@@ -138,6 +146,8 @@ export component GamePickerScreen inherits Rectangle {
         glide: PickerGamesView.list-glide;
         step: PickerGamesView.list-step-ms * 1ms;
         scroll-top: PickerGamesView.list-scroll-top;
+        count: PickerGamesView.list-count;
+        panned(top, shown) => { GamePickerInput.games-panned(top, shown); }
         scope: "picker-games";
         selected: GamePickerView.pane == PickerPane.games ? PickerGamesView.list-sel : -1;
         focus-ready: GamePickerView.pane == PickerPane.games;

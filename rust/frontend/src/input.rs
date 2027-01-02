@@ -49,6 +49,8 @@ enum Rejected {
 /// fire on the event loop with nothing else to hang it from.
 #[derive(Debug, Clone)]
 pub struct InputModel {
+    /// The top row a finger is scrolling a list to, while that list follows.
+    pan_top: Option<usize>,
     hold: rules::Hold,
     guard: rules::DuplicateGuard,
     // Some desktop backends omit the repeat flag. Physical release, not a
@@ -100,6 +102,7 @@ fn steady_glide_ms(interval: u64) -> i32 {
 impl InputModel {
     pub fn new() -> Self {
         Self {
+            pan_top: None,
             hold: rules::Hold::new(),
             guard: rules::DuplicateGuard::new(),
             pressed_keys: std::collections::HashSet::new(),
@@ -165,6 +168,14 @@ impl InputModel {
     /// more than a row behind; that holds at every tier. A held step that
     /// jumps a page or a letter cuts. For a driver that already holds the
     /// shared state.
+    pub(crate) fn pan_top(&self) -> Option<usize> {
+        self.pan_top
+    }
+
+    pub(crate) fn set_pan_top(&mut self, top: Option<usize>) {
+        self.pan_top = top;
+    }
+
     pub(crate) fn list_follow(&self, rows: usize) -> (bool, i32) {
         if !self.dispatching_repeat {
             return (true, 0);

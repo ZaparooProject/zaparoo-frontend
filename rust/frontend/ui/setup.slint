@@ -11,6 +11,7 @@ import { GlyphSource, ScrollCue, Divider, CheckBox, ModalShell, QrPlate, WaitCue
 import { SelectionCursor, SelectionClip, ScrollOffset } from "focus.slint";
 import { SettingsRow, SettingsLabels, SettingsRowView } from "settings.slint";
 import { PressableSurface } from "tiles.slint";
+import { TapArea, SwipeArea, TouchInput } from "touch.slint";
 import { SetupKind, SetupPicker, ScopeKind, LogPhase, ControlKind, StateTokens } from "state_types.slint";
 
 // One row of the picker page: the same (kind, name) pair the form's own
@@ -83,6 +84,7 @@ export component SetupModal inherits ModalShell {
     callback row-clicked(int);
     callback picker-hovered(int);
     callback picker-clicked(int);
+    callback picker-swiped(int);
 
     property <length> row-gap: Sizing.pct-h(1.5);
     property <length> picker-row-h: Sizing.pct-h(7);
@@ -196,6 +198,11 @@ export component SetupModal inherits ModalShell {
             height: root.picker-viewport-h;
             clip: true;
 
+            if TouchInput.available: SwipeArea {
+                swipe-span: root.picker-stride;
+                swipe-repeats: true;
+                swiped(way) => { root.picker-swiped(way); }
+            }
             Rectangle {
             y: root.picker-top * root.picker-stride - picker-scroll.offset;
             height: parent.height;
@@ -258,12 +265,16 @@ export component SetupModal inherits ModalShell {
                     }
                 }
 
-                if !heading: TouchArea {
+                if !heading: TapArea {
                     mouse-cursor: pointer;
+                    holds: false;
+                    swipe-span: root.picker-stride;
+                    swipe-repeats: true;
+                    swiped(way) => { root.picker-swiped(way); }
                     changed has-hover => {
-                        if (self.has-hover) { root.picker-hovered(i); }
+                        if (self.has-hover && !TouchInput.passing) { root.picker-hovered(i); }
                     }
-                    clicked => { root.picker-clicked(i); }
+                    tapped => { root.picker-clicked(i); }
                 }
             }
             }

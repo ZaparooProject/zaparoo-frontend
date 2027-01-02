@@ -47,6 +47,10 @@ pub struct SetupModel {
     /// Which page the panel shows: None is the form.
     pub picker: Option<FormRow>,
     pub picker_index: usize,
+    /// The window's top row while a pointer has the page, which holds the
+    /// rows still: one that is pressed must not move from under a finger.
+    /// The buttons let go of it and center the cursor again.
+    pub picker_hold: Option<usize>,
     /// Scrapers Core reported, once the list has answered.
     pub scrapers: Vec<ScraperInfo>,
     /// The Source row is waiting on that list, and whether it says so yet.
@@ -71,6 +75,7 @@ impl SetupModel {
             rescrape: false,
             picker: None,
             picker_index: 0,
+            picker_hold: None,
             scrapers: Vec::new(),
             sources_wait: None,
             sources_loading: false,
@@ -269,21 +274,38 @@ pub fn render(ctx: &Ctx, app: &App) {
     } else {
         0
     });
-    publish_picker_window(&view, &entries, model.picker_index);
+    let top = picker_top(model, entries.len());
+    publish_picker_window(&view, &entries, model.picker_index, top);
 }
 
-/// Publish the picker's window of rows around `picker_index`.
+fn picker_visible(len: usize) -> usize {
+    PICKER_WINDOW.min(len.max(1))
+}
+
+/// The first row of the picker's window.
+fn picker_top(model: &SetupModel, len: usize) -> usize {
+    let visible = picker_visible(len);
+    model
+        .picker_hold
+        .map(|top| top.min(len.saturating_sub(visible)))
+        .filter(|top| (*top..top + visible).contains(&model.picker_index))
+        .unwrap_or_else(|| {
+            zaparoo_app::media_list::list_view_top(model.picker_index, len, visible, None)
+        })
+}
+
+/// Publish the picker's window of rows from `top`.
 fn publish_picker_window(
     view: &SetupModalView<'_>,
     entries: &[SetupPickerRow],
     picker_index: usize,
+    top: usize,
 ) {
     // Window the rows around the cursor, like the browse list does, with a
     // few slots either side of the viewport so the window can glide to its
     // next position. A slot past either end of the list stays empty, which
     // keeps the slot count fixed.
-    let visible = PICKER_WINDOW.min(entries.len().max(1));
-    let top = zaparoo_app::media_list::list_view_top(picker_index, entries.len(), visible, None);
+    let visible = picker_visible(entries.len());
     let rows: Vec<SetupPickerRow> = (0..visible + 2 * PICKER_OVERSCAN)
         .map(|slot| {
             (top + slot)
@@ -335,6 +357,7 @@ pub fn open(ctx: &Ctx, app: &App, kind: Kind, scope: rules::Scope) {
         model.rescrape = false;
         model.picker = None;
         model.picker_index = 0;
+        model.picker_hold = None;
         if model.scraper.is_empty() {
             model.scraper = persisted;
         }
@@ -498,6 +521,7 @@ pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
                 let mut shared = lock(&ctx.shared);
                 let roles = picker_roles(&shared, page);
                 let index = shared.setup.picker_index;
+                shared.setup.picker_hold = None;
                 shared.setup.picker_index = match action {
                     actions::UP => form_list::step(&roles, index, false),
                     actions::DOWN => form_list::step(&roles, index, true),
@@ -592,6 +616,7 @@ fn open_picker(ctx: &Ctx, app: &App, page: FormRow) {
         let model = &mut shared.setup;
         model.picker = Some(page);
         model.picker_index = seat;
+        model.picker_hold = None;
     }
     render(ctx, app);
 }
@@ -866,6 +891,17 @@ pub fn bind_input(ctx: &Arc<Ctx>, app: &App) {
     {
         let ctx = ctx.clone();
         let weak = app.as_weak();
+        input.on_picker_swiped(move |way| {
+            if let Some(app) = weak.upgrade() {
+                if !crate::press_feedback::pending(&app) {
+                    swipe_picker(&ctx, &app, way);
+                }
+            }
+        });
+    }
+    {
+        let ctx = ctx.clone();
+        let weak = app.as_weak();
         input.on_picker_clicked(move |i| {
             let Some(app) = weak.upgrade() else {
                 return;
@@ -892,9 +928,7 @@ fn focus_picker(ctx: &Ctx, app: &App, local: i32) -> bool {
             FormRow::Source => shared.setup.scrapers.len(),
             _ => scope_entries(&shared).len(),
         };
-        let visible = PICKER_WINDOW.min(len.max(1));
-        let top =
-            zaparoo_app::media_list::list_view_top(shared.setup.picker_index, len, visible, None);
+        let top = picker_top(&shared.setup, len);
         // `local` is a published slot; the first holds the row a few
         // above the viewport's top.
         let Some(index) = (top + local).checked_sub(PICKER_OVERSCAN) else {
@@ -906,7 +940,40 @@ fn focus_picker(ctx: &Ctx, app: &App, local: i32) -> bool {
             return false;
         }
         shared.setup.picker_index = index;
+        shared.setup.picker_hold = Some(top);
     }
     render(ctx, app);
     true
+}
+
+/// A swipe moves the picker's window one row. The cursor stays where it is
+/// while that is on screen, else it rides the edge.
+fn swipe_picker(ctx: &Ctx, app: &App, way: i32) {
+    {
+        let mut shared = lock(&ctx.shared);
+        let Some(page) = shared.setup.picker else {
+            return;
+        };
+        let roles = picker_roles(&shared, page);
+        let visible = picker_visible(roles.len());
+        let top = picker_top(&shared.setup, roles.len());
+        let moved = if way < 0 {
+            top.saturating_sub(1)
+        } else {
+            (top + 1).min(roles.len().saturating_sub(visible))
+        };
+        if moved == top {
+            return;
+        }
+        let index = shared.setup.picker_index;
+        shared.setup.picker_index = if index < moved {
+            zaparoo_app::form_list::nearest(&roles, moved, true)
+        } else if index >= moved + visible {
+            zaparoo_app::form_list::nearest(&roles, moved + visible - 1, false)
+        } else {
+            index
+        };
+        shared.setup.picker_hold = Some(moved);
+    }
+    render(ctx, app);
 }

@@ -14,6 +14,7 @@ import { Labels } from "labels.slint";
 import { Wordmark } from "wordmark.slint";
 import { FocusCursor, TileDisplacement } from "focus.slint";
 import { RowCheck } from "state_types.slint";
+import { TapArea, SwipeArea, TouchInput } from "touch.slint";
 
 // One grid cell, as Rust projects it. Art is either a glyph key the
 // rasterizer serves tinted (`categories/...`, `icons/...`), a raster
@@ -737,6 +738,10 @@ export component PagedGridView inherits Rectangle {
         width: root.width;
         height: root.height;
 
+    if TouchInput.available: SwipeArea {
+        swiped(way) => { root.wheel(way); }
+    }
+
     // Two passes: every unselected tile, then the selected one on top so
     // its ring stays whole at the cell boundaries (`z` is static in
     // Slint, so the layering is done by draw order).
@@ -812,21 +817,15 @@ export component PagedGridView inherits Rectangle {
             card-radius: root.card-radius;
         }
 
-        TouchArea {
+        TapArea {
             enabled: !(root.skip-empty-cells && cell.is-empty);
             mouse-cursor: pointer;
             changed has-hover => {
-                if (self.has-hover) { root.cell-hovered(i); }
+                if (self.has-hover && !TouchInput.passing) { root.cell-hovered(i); }
             }
-            pointer-event(event) => {
-                if (event.kind == PointerEventKind.up) {
-                    if (event.button == PointerEventButton.right) {
-                        root.cell-right-clicked(i);
-                    } else if (event.button == PointerEventButton.left) {
-                        root.cell-clicked(i);
-                    }
-                }
-            }
+            tapped => { root.cell-clicked(i); }
+            secondary => { root.cell-right-clicked(i); }
+            swiped(way) => { root.wheel(way); }
             scroll-event(event) => {
                 if (event.delta-y != 0) {
                     root.wheel(event.delta-y < 0 ? 1 : -1);

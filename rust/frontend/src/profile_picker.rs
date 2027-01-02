@@ -647,6 +647,33 @@ pub fn bind(ctx: &Ctx, app: &App) {
             crate::sounds::accepting(ctx, app, || pick_focused(ctx, app));
         }
     }));
+    {
+        let ctx = ctx.clone();
+        let weak = app.as_weak();
+        input.on_panned(move |top, shown| {
+            let Some(app) = weak.upgrade() else {
+                return;
+            };
+            if !pointer_allowed(&ctx, &app) {
+                return;
+            }
+            crate::browse_motion::pan(
+                &ctx,
+                &app.global::<ProfilePickerView>(),
+                top,
+                shown,
+                |index| {
+                    let current = lock(&ctx.shared).profile_picker.index;
+                    let delta = index as i64 - current as i64;
+                    if delta == 0 {
+                        render(&ctx, &app);
+                    } else {
+                        move_by(&ctx, &app, delta);
+                    }
+                },
+            );
+        });
+    }
     input.on_wheel(on(|ctx, app, delta| {
         crate::sounds::during(ctx, app, Some(zaparoo_app::sounds::Press::Move), || {
             move_by(ctx, app, i64::from(delta.signum()));

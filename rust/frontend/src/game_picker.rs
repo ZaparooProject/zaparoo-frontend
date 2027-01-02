@@ -899,6 +899,60 @@ pub fn bind(ctx: &Ctx, app: &App) {
             keyboard_action(ctx, app, actions::ACCEPT);
         });
     }));
+    {
+        let ctx = ctx.clone();
+        let weak = app.as_weak();
+        input.on_games_panned(move |top, shown| {
+            let Some(app) = weak.upgrade() else {
+                return;
+            };
+            if !pointer_allowed(&ctx, &app) {
+                return;
+            }
+            crate::browse_motion::pan(
+                &ctx,
+                &app.global::<PickerGamesView>(),
+                top,
+                shown,
+                |index| {
+                    let current = lock(&ctx.shared).game_picker.game_index;
+                    let delta = index as i64 - current as i64;
+                    if delta == 0 {
+                        render(&ctx, &app);
+                    } else {
+                        move_game(&ctx, &app, delta);
+                    }
+                },
+            );
+        });
+    }
+    {
+        let ctx = ctx.clone();
+        let weak = app.as_weak();
+        input.on_sources_panned(move |top, shown| {
+            let Some(app) = weak.upgrade() else {
+                return;
+            };
+            if !pointer_allowed(&ctx, &app) {
+                return;
+            }
+            crate::browse_motion::pan(
+                &ctx,
+                &app.global::<PickerSourcesView>(),
+                top,
+                shown,
+                |index| {
+                    let current = lock(&ctx.shared).game_picker.source_index;
+                    let delta = index as i64 - current as i64;
+                    if delta == 0 {
+                        render(&ctx, &app);
+                    } else {
+                        move_source(&ctx, &app, delta);
+                    }
+                },
+            );
+        });
+    }
     input.on_wheel(on(|ctx, app, delta| {
         let pane = lock(&ctx.shared).game_picker.pane;
         let delta = i64::from(delta.signum());

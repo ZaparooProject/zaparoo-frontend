@@ -1669,6 +1669,26 @@ pub fn band_extent(rows: &[(f32, f32)], index: usize, viewport: f32, lip: f32) -
     }
 }
 
+/// The row a swipe focuses: the nearest whose place scrolls the band past
+/// `scroll`, on for `way` 1 and back for -1. `None` when that end is
+/// showing already.
+pub fn swiped_to(
+    rows: &[(f32, f32)],
+    navigable: impl Fn(usize) -> bool,
+    scroll: f32,
+    way: i32,
+    viewport: f32,
+    lip: f32,
+) -> Option<usize> {
+    let at = |index: &usize| band_extent(rows, *index, viewport, lip).0;
+    let mut stops = (0..rows.len()).filter(|index| navigable(*index));
+    if way < 0 {
+        stops.rev().find(|index| at(index) < scroll - 0.5)
+    } else {
+        stops.find(|index| at(index) > scroll + 0.5)
+    }
+}
+
 pub fn root_grid_shape(count: usize, rotated: bool) -> (usize, usize) {
     let rows = 2;
     let columns = count.div_ceil(rows).max(1);
@@ -3074,6 +3094,28 @@ mod tests {
         assert_eq!(two.card_y, one.card_y);
         assert_eq!(one.card_height - two.card_height, 13);
         assert_eq!(one.rows_viewport - two.rows_viewport, 13);
+    }
+
+    #[test]
+    fn a_swipe_scrolls_the_band_a_row_at_a_time_and_stops_at_its_ends() {
+        // Ten rows of 10 in a band of 35: three whole rows and a half.
+        let rows: Vec<(f32, f32)> = (0..10).map(|i| (i as f32 * 10.0, 10.0)).collect();
+        let scroll_at = |index| band_extent(&rows, index, 35.0, 1.0).0;
+        let walk = |way: i32, mut scroll: f32| {
+            let mut stops = Vec::new();
+            while let Some(index) = swiped_to(&rows, |i| i != 5, scroll, way, 35.0, 1.0) {
+                assert!((scroll_at(index) - scroll) * way as f32 > 0.0);
+                scroll = scroll_at(index);
+                stops.push(index);
+            }
+            stops
+        };
+        assert_eq!(
+            walk(1, 0.0),
+            [3, 4, 6, 7, 8, 9],
+            "a row that takes no focus is passed"
+        );
+        assert_eq!(walk(-1, scroll_at(9)), [8, 7, 6, 4, 3, 2]);
     }
 
     #[test]
