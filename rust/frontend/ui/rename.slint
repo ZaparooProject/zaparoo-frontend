@@ -10,6 +10,7 @@
 import { Theme, Sizing, Layout } from "theme.slint";
 import { TopStatusStrip } from "chrome.slint";
 import { KeyKind, RenamePurpose } from "state_types.slint";
+import { TagNames } from "tag_names.slint";
 import { KeyCell, OnScreenKeyboard, TextField } from "keyboard.slint";
 
 export global RenameView {
@@ -29,6 +30,9 @@ export global RenameView {
     // The kind of key under the focus, for the help bar.
     in-out property <KeyKind> key-kind: KeyKind.char;
     in-out property <RenamePurpose> purpose: RenamePurpose.tile;
+    // One of a game's details is being typed, from Edit in Game Info.
+    out property <bool> game: root.purpose == RenamePurpose.game-name || root.purpose == RenamePurpose.game-year
+        || root.purpose == RenamePurpose.game-developer || root.purpose == RenamePurpose.game-publisher;
 
     // The screen's title, and what its field holds.
     public pure function title() -> string {
@@ -40,11 +44,15 @@ export global RenameView {
             : self.purpose == RenamePurpose.new-profile ? @tr("New profile")
             : self.purpose == RenamePurpose.reader-address ? @tr("MQTT reader")
             : self.purpose == RenamePurpose.reader-path ? @tr("File reader")
+            : self.game ? @tr("Edit details")
             : @tr("Rename tile");
     }
     public pure function field() -> string {
         return self.purpose == RenamePurpose.reader-address ? @tr("Broker and topic")
             : self.purpose == RenamePurpose.reader-path ? @tr("Path")
+            : self.purpose == RenamePurpose.game-year ? TagNames.label("year")
+            : self.purpose == RenamePurpose.game-developer ? TagNames.label("developer")
+            : self.purpose == RenamePurpose.game-publisher ? TagNames.label("publisher")
             : @tr("Name");
     }
 }

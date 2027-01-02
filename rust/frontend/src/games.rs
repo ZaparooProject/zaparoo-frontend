@@ -5463,7 +5463,7 @@ fn persist_current(ctx: &Ctx) {
 
 /// The selection, count or layout changed: peek the row's identity now,
 /// load its metadata after the debounce.
-fn schedule_detail(ctx: &Ctx, app: &App, force: bool) {
+pub(crate) fn schedule_detail(ctx: &Ctx, app: &App, force: bool) {
     if crate::navigation::retaining(
         app,
         &[

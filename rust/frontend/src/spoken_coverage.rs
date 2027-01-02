@@ -157,6 +157,7 @@ const SILENT: &[(&str, &[&str])] = &[
             "Saver.score-left",
             "Saver.score-right",
             "Saver.slide-title",
+            "Saver.style",
             "SaverSprite.look",
         ],
     ),
@@ -442,6 +443,8 @@ impl Reads<'_> {
             .unwrap_or_default();
         for ((owner, member), of) in &self.ui.types {
             if !self.ui.globals.contains(owner)
+                || !(source.contains(&format!("::<crate::{owner}>()"))
+                    || source.contains(&format!("::<{owner}>()")))
                 || !source.contains(&format!("get_{}()", member.replace('-', "_")))
             {
                 continue;
@@ -594,6 +597,20 @@ fn every_screen_and_panel_is_listened_to() {
         .map(|((owner, name), _)| format!("{owner}.{name}"))
         .collect();
     assert!(missing.is_empty(), "add to `panels()`: {missing:?}");
+    // A panel can open by its page or its phase instead: `closed`, or not.
+    let missing: Vec<&String> = ui
+        .enums
+        .iter()
+        .filter(|(name, pages)| {
+            pages.iter().any(|page| page == "closed")
+                && !pages
+                    .iter()
+                    .filter(|page| *page != "closed")
+                    .any(|page| HEARD.contains(&format!("{name}::{}", camel(page))))
+        })
+        .map(|(name, _)| name)
+        .collect();
+    assert!(missing.is_empty(), "add a page to `panels()`: {missing:?}");
 }
 
 /// `hub-items` as Rust has it: `HubItems`.

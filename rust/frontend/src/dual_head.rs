@@ -6,8 +6,8 @@
 //! view-only CRT component used by `MiSTer` dual-head mode.
 
 use crate::{
-    App, Buttons, CoreUiView, GameInfoView, GamesView, GridCell, HubView, Motion, Overlays,
-    SettingsView, Shell, Status, SystemsView,
+    App, Buttons, CoreUiView, GameEditView, GameInfoView, GamesView, GridCell, HubView, Motion,
+    Overlays, SettingsView, Shell, Status, SystemsView,
 };
 use slint::{ComponentHandle as _, Model as _, ModelRc, VecModel};
 
@@ -1062,6 +1062,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
     let source = primary.global::<crate::RenameView>();
     let target = crt.global::<crate::RenameView>();
     copy_properties!(source, target;
+        get_purpose => set_purpose,
         get_before => set_before,
         get_at => set_at,
         get_after => set_after,
@@ -1351,6 +1352,22 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_allows_screensaver => set_allows_screensaver,
     );
 
+    let source = primary.global::<GameEditView>();
+    let target = crt.global::<GameEditView>();
+    copy_properties!(source, target;
+        get_page => set_page,
+        get_item => set_item,
+        get_rows => set_rows,
+        get_index => set_index,
+        get_waiting => set_waiting,
+        get_saving => set_saving,
+        get_qr_modules => set_qr_modules,
+    );
+    let code = source.get_qr();
+    if !same_image(&target.get_qr(), &code) {
+        target.set_qr(code);
+    }
+
     let source = primary.global::<GameInfoView>();
     let target = crt.global::<GameInfoView>();
     copy_properties!(source, target;
@@ -1364,6 +1381,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_focus => set_focus,
         get_image_stop => set_image_stop,
         get_manual_stop => set_manual_stop,
+        get_edit_stop => set_edit_stop,
         get_description_stop => set_description_stop,
         get_values_open => set_values_open,
         get_values_kind => set_values_kind,
@@ -1611,11 +1629,19 @@ mod tests {
             target.get_dialog_buttons().row_data(0),
             Some(crate::DialogButton::Retry)
         );
+        primary
+            .global::<crate::RenameView>()
+            .set_purpose(crate::RenamePurpose::GameYear);
         source.set_dialog_kind(crate::DialogKind::Notice);
         source.set_dialog_buttons(ModelRc::new(VecModel::from(vec![
             crate::DialogButton::IUnderstand,
         ])));
         sync_with_state(&primary, &crt, &mut state);
+        assert_eq!(
+            crt.global::<crate::RenameView>().get_purpose(),
+            crate::RenamePurpose::GameYear,
+            "the keyboard names the same field on both heads"
+        );
         assert_eq!(target.get_dialog_kind(), crate::DialogKind::Notice);
         assert_eq!(
             target.get_dialog_buttons().row_data(0),

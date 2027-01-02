@@ -612,23 +612,39 @@ fn compose(ctx: &Ctx, app: &App, spoken: &SpokenLine) -> (rules::Line, (i32, i32
     };
     let labels = app.global::<SpeechLabels>();
     let ov = app.global::<crate::Overlays>();
-    let menu = if line.surface.starts_with("list:") {
-        Some((ov.get_list_entries(), ov.get_list_index()))
+    let edit = app.global::<crate::GameEditView>();
+    let roles = |rows: &slint::ModelRc<crate::MenuEntry>| rows.iter().map(|row| row.role).collect();
+    let menu: Option<(Vec<crate::MenuRole>, i32)> = if line.surface.starts_with("list:") {
+        Some((roles(&ov.get_list_entries()), ov.get_list_index()))
     } else if line.surface.starts_with("menu:") {
-        Some((ov.get_context_entries(), ov.get_context_index()))
+        Some((roles(&ov.get_context_entries()), ov.get_context_index()))
+    } else if line.surface.starts_with("edit:") && !line.name.is_empty() {
+        let rows = edit.get_rows();
+        let index = edit.get_index();
+        // The same fields can be a game's or one version's: which is the
+        // heading they are under.
+        let over = rows
+            .iter()
+            .take(usize::try_from(index).unwrap_or(0))
+            .filter(|row| row.role == crate::MenuRole::Header)
+            .last();
+        if let Some(heading) = over {
+            line.description = edit.invoke_row_name(heading).to_string();
+        }
+        Some((rows.iter().map(|row| row.role).collect(), index))
     } else {
         None
     };
     if let Some((rows, index)) = menu {
         // Headings are not among what can be picked.
-        let picks = |rows: &slint::ModelRc<crate::MenuEntry>, until: usize| {
+        let picks = |until: usize| {
             rows.iter()
                 .take(until)
-                .filter(|row| row.role != crate::MenuRole::Header)
+                .filter(|role| **role != crate::MenuRole::Header)
                 .count()
         };
-        let at = picks(&rows, usize::try_from(index).unwrap_or(0));
-        let count = picks(&rows, usize::MAX);
+        let at = picks(usize::try_from(index).unwrap_or(0));
+        let count = picks(usize::MAX);
         line.position = labels
             .invoke_position(
                 i32::try_from(at).unwrap_or(0),

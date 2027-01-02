@@ -1,0 +1,188 @@
+// Zaparoo Frontend
+// Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+
+// Edit, in Game Info's place: the game's fields, and the pages one of them
+// opens (what it offers, a checklist, the code that hands over to the App).
+// Typing and picking an image happen on their own screens, which come back
+// here. Rust owns every state change (`game_edit.rs`).
+
+import { Theme, Sizing } from "theme.slint";
+import { ModalShell, QrPlate, WaitCue } from "chrome.slint";
+import { ListPanel, ListViewport, ListRow } from "list_panel.slint";
+import { PressFeedback } from "press_feedback.slint";
+import { TagNames } from "tag_names.slint";
+import { Labels } from "labels.slint";
+import { GameEditPage, GameEditItem, GameEditAction, MenuRole, PressOwner } from "state_types.slint";
+
+// One row of a list page. `text` names a checklist's value; every other
+// row is named by its `action`, or by its `item` when it has none.
+export struct GameEditRow {
+    item: GameEditItem,
+    action: GameEditAction,
+    text: string,
+    value: string,
+    // The user set this field by hand.
+    edited: bool,
+    // Core has not answered with the change yet.
+    saving: bool,
+    role: MenuRole,
+}
+
+export global GameEditView {
+    in-out property <GameEditPage> page: GameEditPage.closed;
+    // The field an actions or values page is about.
+    in-out property <GameEditItem> item: GameEditItem.name;
+    in-out property <[GameEditRow]> rows;
+    in-out property <int> index: 0;
+    // Core has not answered with the checklist yet.
+    in-out property <bool> waiting: false;
+    // Core has not answered with a change yet, and takes no other until then.
+    in-out property <bool> saving: false;
+    in-out property <image> qr;
+    // 0 until Core has said which device it is.
+    in-out property <int> qr-modules: 0;
+    // How many rows the page shows, for a page of a long list.
+    in-out property <int> visible-rows: 1;
+    // The pointer went over a row, or pressed it.
+    callback pointer(int, bool);
+
+    public pure function item-name(item: GameEditItem) -> string {
+        if (item == GameEditItem.with-app) { return @tr("Edit with App"); }
+        if (item == GameEditItem.every-version) { return @tr("Every version of this game"); }
+        if (item == GameEditItem.this-version) { return @tr("This version only"); }
+        if (item == GameEditItem.name) { return @tr("Name"); }
+        if (item == GameEditItem.year) { return TagNames.label("year"); }
+        if (item == GameEditItem.developer) { return TagNames.label("developer"); }
+        if (item == GameEditItem.publisher) { return TagNames.label("publisher"); }
+        if (item == GameEditItem.genre) { return TagNames.label("genre"); }
+        if (item == GameEditItem.players) { return TagNames.label("players"); }
+        if (item == GameEditItem.description) { return @tr("Description"); }
+        if (item == GameEditItem.image) { return Labels.image-type("image"); }
+        if (item == GameEditItem.boxart) { return Labels.image-type("boxart"); }
+        if (item == GameEditItem.screenshot) { return Labels.image-type("screenshot"); }
+        if (item == GameEditItem.titleshot) { return Labels.image-type("titleshot"); }
+        return Labels.image-type("wheel");
+    }
+    public pure function row-name(row: GameEditRow) -> string {
+        if (row.text != "") { return row.text; }
+        if (row.action == GameEditAction.change) { return @tr("Change"); }
+        if (row.action == GameEditAction.with-app) { return @tr("Edit with App"); }
+        if (row.action == GameEditAction.reset) { return @tr("Reset"); }
+        return self.item-name(row.item);
+    }
+    public pure function row-value(row: GameEditRow) -> string {
+        if (row.saving) { return @tr("Saving…"); }
+        if (!row.edited) { return row.value; }
+        return row.value == "" ? @tr("Edited") : @tr("Edited: {}", row.value);
+    }
+    public pure function title() -> string {
+        return self.page == GameEditPage.fields ? @tr("Edit details")
+            : self.page == GameEditPage.with-app ? @tr("Edit with App")
+            : self.item-name(self.item);
+    }
+    public pure function app-text() -> string {
+        return @tr("Scan this code with the Zaparoo App to edit this game.");
+    }
+}
+
+export component GameEditModal inherits ModalShell {
+    property <bool> with-app: GameEditView.page == GameEditPage.with-app;
+
+    title: GameEditView.title();
+    panel-width: ListPanel.width;
+    content-height: root.with-app ? Math.ceil(code.preferred-height / 1px) * 1px
+        : GameEditView.waiting ? wait.height : vp.height;
+
+    vp := ListViewport {
+        visible: !root.with-app && !GameEditView.waiting;
+        x: root.pad;
+        y: root.content-y;
+        width: root.content-width;
+        count: GameEditView.rows.length;
+        current: GameEditView.index;
+        scope: GameEditView.page == GameEditPage.fields ? "edit"
+            : GameEditView.page == GameEditPage.actions ? "actions" : "values";
+        // Only the rows on screen are built: Core knows a lot of genres.
+        glide: false;
+        init => { GameEditView.visible-rows = self.visible-rows; }
+        changed visible-rows => { GameEditView.visible-rows = self.visible-rows; }
+        press-held: PressFeedback.active(PressOwner.game-edit, GameEditView.index);
+        current-under-header: GameEditView.index > 0 && GameEditView.index <= GameEditView.rows.length
+            && GameEditView.rows[GameEditView.index - 1].role == MenuRole.header;
+
+        for slot in (root.with-app ? 0 : vp.visible-rows): cell := ListRow {
+            property <int> i: vp.top + slot;
+            property <GameEditRow> entry: GameEditView.rows[self.i];
+            visible: self.i < GameEditView.rows.length;
+            x: 0;
+            y: slot * vp.stride;
+            width: vp.width;
+            height: vp.row-h;
+            role: cell.entry.role;
+            name: GameEditView.row-name(cell.entry);
+            value: GameEditView.row-value(cell.entry);
+            fill-top: vp.fill-top;
+            fill-bottom: vp.fill-bottom;
+            fill: vp.fill;
+            content: vp.content;
+            content-muted: vp.content-muted;
+            hovered => { GameEditView.pointer(cell.i, false); }
+            clicked => { GameEditView.pointer(cell.i, true); }
+        }
+    }
+
+    wait := WaitCue {
+        visible: !root.with-app && GameEditView.waiting;
+        x: root.pad;
+        y: root.content-y;
+        width: root.content-width;
+        height: Math.ceil(self.glyph * 1.362 / 1px) * 1px;
+        glyph: Sizing.font-body;
+        waiting: self.visible;
+        text: @tr("Loading…");
+    }
+
+    // A camera cannot read one-pixel modules off a 240p screen, so a long
+    // code may take more of it to keep two.
+    property <bool> two-px: GameEditView.qr-modules * 2px <= Math.min(root.content-width, Sizing.pct-h(60));
+    property <length> module-px: GameEditView.qr-modules > 0
+        ? Math.max(root.two-px ? 2 : 1,
+            Math.floor(Math.min(root.content-width, Sizing.pct-h(48)) / GameEditView.qr-modules / 1px)) * 1px
+        : 1px;
+    // The panel keeps about this room while Core is asked who it is.
+    property <length> qr-px: GameEditView.qr-modules > 0
+        ? root.module-px * GameEditView.qr-modules : Sizing.snap(Sizing.pct-h(40));
+
+    code := VerticalLayout {
+        visible: root.with-app;
+        x: root.pad;
+        y: root.content-y;
+        width: root.content-width;
+        height: self.preferred-height;
+        spacing: root.pad;
+        Rectangle {
+            height: Math.ceil(instructions.preferred-height / 1px) * 1px;
+            instructions := Text {
+                x: Sizing.snap((parent.width - self.width) / 2);
+                y: 0px;
+                width: Math.min(Math.ceil(self.preferred-width / 1px) * 1px, parent.width);
+                text: GameEditView.app-text();
+                color: Theme.text-primary;
+                font-size: Sizing.font-caption;
+                wrap: word-wrap;
+            }
+        }
+        Rectangle {
+            height: root.qr-px;
+            if GameEditView.qr-modules > 0: QrPlate {
+                x: Sizing.snap((parent.width - self.width) / 2);
+                y: 0px;
+                width: root.qr-px;
+                height: root.qr-px;
+                code: GameEditView.qr;
+                quiet-zone: root.module-px * 4;
+            }
+        }
+    }
+}

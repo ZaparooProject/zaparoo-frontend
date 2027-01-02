@@ -331,8 +331,36 @@ fn panels_with_a_view() -> Vec<Panel> {
     ]
 }
 
+fn edit_rows() -> Vec<crate::GameEditRow> {
+    let row = |item, role| crate::GameEditRow {
+        item,
+        role,
+        ..Default::default()
+    };
+    vec![
+        row(crate::GameEditItem::EveryVersion, crate::MenuRole::Header),
+        crate::GameEditRow {
+            value: "Sonic".into(),
+            edited: true,
+            ..row(crate::GameEditItem::Name, crate::MenuRole::Option)
+        },
+        row(crate::GameEditItem::Year, crate::MenuRole::Option),
+    ]
+}
+
 fn inner_panels() -> Vec<Panel> {
     vec![
+        (
+            "manual",
+            |app| {
+                let view = app.global::<crate::GameInfoView>();
+                view.set_manual_state(crate::ManualState::Ready);
+                view.set_manual_page(2);
+                view.set_manual_pages(20);
+                view.set_modal_open(true);
+            },
+            "Page 3 of 20",
+        ),
         (
             "game info values",
             |app| {
@@ -352,6 +380,26 @@ fn inner_panels() -> Vec<Panel> {
                 view.set_viewer_open(true);
             },
             "1 of 3",
+        ),
+        (
+            "game edit",
+            |app| {
+                let view = app.global::<crate::GameEditView>();
+                view.set_rows(ModelRc::new(VecModel::from(edit_rows())));
+                view.set_index(1);
+                view.set_page(crate::GameEditPage::Fields);
+                app.global::<crate::GameInfoView>().set_modal_open(true);
+            },
+            "Edit details | Name | Edited: Sonic | 1 of 2 | Every version",
+        ),
+        (
+            "game edit with the App",
+            |app| {
+                app.global::<crate::GameEditView>()
+                    .set_page(crate::GameEditPage::WithApp);
+                app.global::<crate::GameInfoView>().set_modal_open(true);
+            },
+            "Scan this code",
         ),
         (
             "update file",
@@ -382,9 +430,29 @@ fn overlays() -> Vec<Panel> {
             "Pair a device",
         ),
         (
+            "pair code",
+            |app| {
+                let ov = app.global::<crate::Overlays>();
+                ov.set_pair_phase(PairPhase::Showing);
+                ov.set_pair_pin("123456".into());
+                ov.set_pair_open(true);
+            },
+            "1, 2, 3, 4, 5, 6",
+        ),
+        (
             "online link",
             |app| app.global::<crate::Overlays>().set_online_open(true),
             "Link Online account",
+        ),
+        (
+            "online link code",
+            |app| {
+                let ov = app.global::<crate::Overlays>();
+                ov.set_online_phase(crate::OnlineLinkPhase::Showing);
+                ov.set_online_code("AB12".into());
+                ov.set_online_open(true);
+            },
+            "A, B, 1, 2",
         ),
         (
             "online list",
@@ -475,6 +543,11 @@ fn shut(app: &App) {
     info.set_modal_open(false);
     info.set_values_open(false);
     info.set_viewer_open(false);
+    info.set_manual_state(crate::ManualState::Closed);
+    ov.set_pair_phase(PairPhase::Closed);
+    ov.set_online_phase(crate::OnlineLinkPhase::Closed);
+    app.global::<crate::GameEditView>()
+        .set_page(crate::GameEditPage::Closed);
     app.global::<crate::UpdateView>().set_info_open(false);
     app.global::<Shell>().set_active_screen(Screen::Hub);
 }

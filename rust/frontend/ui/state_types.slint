@@ -30,8 +30,15 @@ export enum ContextPage { root, write-token, manage-game, manage-system, manage-
 // and what its side pane lists.
 export enum KeyKind { char, space, backspace, shift, symbols, submit }
 // What the rename screen types: the name of a Hub tile, a deck, saved tags
-// or a profile, or a reader's address or path.
-export enum RenamePurpose { tile, new-deck, rename-deck, save-tags, rename-tags, profile-name, new-profile, reader-address, reader-path }
+// or a profile, a reader's address or path, or one of a game's details.
+export enum RenamePurpose { tile, new-deck, rename-deck, save-tags, rename-tags, profile-name, new-profile, reader-address, reader-path, game-name, game-year, game-developer, game-publisher }
+// What Edit in Game Info shows in the panel's place: the game's fields,
+// what one field offers, a field's checklist, or the code for the App.
+export enum GameEditPage { closed, fields, actions, values, with-app }
+// A row of those pages: the App's row, a heading, or the field it is about.
+export enum GameEditItem { with-app, every-version, this-version, name, year, developer, publisher, genre, players, description, image, boxart, screenshot, titleshot, wheel }
+// What a row on the actions page does; `none` on every other row.
+export enum GameEditAction { none, change, with-app, reset }
 export enum SearchZone { system, filter, keys, pane }
 export enum SearchPane { none, recents, preview }
 // "Choose a game": the pane the cursor is in (the sources, a source's
@@ -170,7 +177,7 @@ export enum LogPhase { uploading, done, failed }
 export enum PairPhase { closed, role, starting, showing, paired, expired }
 // The "link Online account" panel, on the same terms as pairing.
 export enum OnlineLinkPhase { closed, starting, showing, linked, failed, expired }
-export enum PressOwner { none, hub, systems, games, file-browser, settings, setup, context, list, online-list, letter, card-write, dialog, log, wake, update, launcher-prefs, core-picker, music, pin, first-start }
+export enum PressOwner { none, hub, systems, games, file-browser, settings, setup, context, list, online-list, letter, card-write, dialog, log, wake, update, launcher-prefs, core-picker, music, pin, game-edit, first-start }
 export enum StatusKind {
     none, disconnected, reconnecting, connecting, core-error, indexing-paused,
     indexing, optimizing, importing-paused, importing, indexed-files,
@@ -202,7 +209,7 @@ export enum PinError { none, incorrect, not-admin, failed }
 export enum KioskLock { off, locked, unlocked }
 // What the arrows change on the CRT test pattern.
 export enum CrtAdjust { position, width, margins }
-export enum ErrorKind { generic, launch, launch-repair, favorite, collection, deck-list, deck-update, deck-create, media-visibility, media-busy, add-to-hub, save-to-hub, media-index, media-scrape, media-scrapers, media-cancel, launcher, launcher-save, disc-list, version-list, similar-list, qr-code, card-write, setting, pairing, online, backup, local-backup, config-file, image-picker, music, bluetooth, mapping, playtime-extend, kiosk-refused, open-page, folder-remove, power }
+export enum ErrorKind { generic, launch, launch-repair, favorite, collection, deck-list, deck-update, deck-create, media-visibility, media-busy, game-edit, add-to-hub, save-to-hub, media-index, media-scrape, media-scrapers, media-cancel, launcher, launcher-save, disc-list, version-list, similar-list, qr-code, card-write, setting, pairing, online, backup, local-backup, config-file, image-picker, music, bluetooth, mapping, playtime-extend, kiosk-refused, open-page, folder-remove, power }
 
 // Text adapters are for vocabulary/resource keys and focus identity only,
 // never routing. Runtime decisions use the enums themselves.

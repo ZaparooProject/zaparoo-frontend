@@ -102,7 +102,7 @@ export global SpeechLabels {
         return @tr("{n} character entered" | "{n} characters entered" % count);
     }
     public pure function code-at(url: string) -> string {
-        return @tr("Open {} on your phone and enter this code.", url);
+        return @tr("Open {} and enter this code.", url);
     }
     public pure function empty() -> string { return @tr("empty"); }
 
