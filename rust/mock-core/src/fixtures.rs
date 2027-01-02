@@ -1152,6 +1152,27 @@ fn browse_position(
     (offset, anchor_index)
 }
 
+/// The games a browse of `path` lists.
+fn browse_matches(
+    path: &str,
+    systems: &[&str],
+    filters: &[&str],
+    include_hidden: bool,
+    recursive: bool,
+) -> Vec<Value> {
+    let mut matching = apply_visibility(
+        mock_disc_rows(path, systems)
+            .filter(|_| !recursive)
+            .unwrap_or_else(|| matching_media_rows(path, systems, filters)),
+        include_hidden,
+        hidden_itself,
+    );
+    if recursive {
+        matching.dedup_by(|a, b| a["name"] == b["name"] && a["systemId"] == b["systemId"]);
+    }
+    matching
+}
+
 pub fn media_browse_response(params: &Value) -> Value {
     let path = params.get("path").and_then(Value::as_str).unwrap_or("");
     if params.get("live").and_then(Value::as_bool) == Some(true) {
@@ -1187,6 +1208,12 @@ pub fn media_browse_response(params: &Value) -> Value {
     let offset = cursor
         .and_then(|cursor| cursor.parse::<usize>().ok())
         .unwrap_or(0);
+    // Every match from the folder down, or in the whole system, as one
+    // list of games: no folders, and one row a title.
+    let recursive = params.get("recursive").and_then(Value::as_bool) == Some(true);
+    let system_root = format!("/mock/games/{}", systems.first().unwrap_or(&""));
+    let whole_system = recursive && path.is_empty() && systems.len() == 1;
+    let path = if whole_system { &system_root } else { path };
     if path.is_empty() {
         let root_view = params.get("rootView").and_then(Value::as_str);
         if root_view == Some("contents") {
@@ -1215,12 +1242,7 @@ pub fn media_browse_response(params: &Value) -> Value {
     };
     // A hidden folder still lists by its own path; only what is hidden
     // inside it is left out.
-    let matching = apply_visibility(
-        mock_disc_rows(path, &systems)
-            .unwrap_or_else(|| matching_media_rows(path, &systems, &filters)),
-        include_hidden(params),
-        hidden_itself,
-    );
+    let matching = browse_matches(path, &systems, &filters, include_hidden(params), recursive);
     let total_files = matching.len();
     let (offset, anchor_index) = browse_position(params, &matching, offset, max);
     let entries: Vec<Value> = matching.into_iter().skip(offset).take(max).collect();
@@ -2518,5 +2540,48 @@ mod tests {
             .iter()
             .all(|system| system["mediaCount"].as_u64().is_some_and(|count| count > 0)));
         assert!(systems.len() < MOCK_SYSTEMS.len());
+    }
+
+    #[test]
+    fn a_recursive_browse_lists_games_and_no_folders() {
+        let request = |recursive: bool| {
+            media_browse_response(&json!({
+                "systems": ["SNES"],
+                "rootView": "contents",
+                "tags": ["genre:rpg"],
+                "recursive": recursive,
+            }))
+        };
+        let folders = |result: &Value| {
+            let entries = result["entries"].as_array().cloned().unwrap_or_default();
+            entries.iter().filter(|e| e["type"] != "media").count()
+        };
+        assert!(folders(&request(false)) > 0);
+
+        let flat = request(true);
+        assert_eq!(folders(&flat), 0);
+        assert_eq!(flat["totalDirs"], 0);
+        let entries = flat["entries"].as_array().cloned().unwrap_or_default();
+        assert_eq!(flat["totalFiles"], entries.len());
+        let mut names: Vec<&Value> = entries.iter().map(|e| &e["name"]).collect();
+        let listed = names.len();
+        names.dedup();
+        assert_eq!(names.len(), listed, "one row a game");
+
+        // The letters count the same list.
+        let index = media_browse_index_response(&json!({
+            "systems": ["SNES"],
+            "rootView": "contents",
+            "tags": ["genre:rpg"],
+            "recursive": true,
+        }));
+        assert_eq!(index["entryType"], "media");
+        let counted: u64 = index["groups"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|group| group["count"].as_u64())
+            .sum();
+        assert_eq!(counted, listed as u64);
     }
 }

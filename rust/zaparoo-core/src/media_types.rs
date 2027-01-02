@@ -513,6 +513,11 @@ pub struct MediaBrowseParams {
     /// and a cursor from a live page is only valid for another live page.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub live: bool,
+    /// List every match at or below `path` as one flat list, one row per
+    /// game and no folders. Every page of a listing and its letter index
+    /// must agree. A Core without it ignores it and lists one folder.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub recursive: bool,
 }
 
 /// Core's merged system-root view. Eligible only when browsing the top of
@@ -678,6 +683,9 @@ pub struct MediaBrowseIndexParams {
     /// [`merged_root_view`].
     #[serde(skip_serializing_if = "Option::is_none")]
     pub root_view: Option<String>,
+    /// Same as [`MediaBrowseParams::recursive`], and must match it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub recursive: bool,
 }
 
 /// One first-character section of a browse list. `key`/`label` are opaque so a
@@ -3280,6 +3288,7 @@ mod tests {
             sort: None,
             root_view: None,
             include_hidden: Some(false),
+            recursive: false,
         };
         let json = serde_json::to_value(&params).expect("serialise");
         let object = json.as_object().expect("object");
@@ -3297,6 +3306,27 @@ mod tests {
                 .and_then(|value| value.as_str()),
             Some("user:favorite")
         );
+    }
+
+    #[test]
+    fn recursive_is_sent_only_when_asked_for() {
+        for recursive in [false, true] {
+            let browse = MediaBrowseParams {
+                recursive,
+                ..MediaBrowseParams::default()
+            };
+            let index = MediaBrowseIndexParams {
+                recursive,
+                ..MediaBrowseIndexParams::default()
+            };
+            for json in [
+                serde_json::to_value(&browse).expect("serialise"),
+                serde_json::to_value(&index).expect("serialise"),
+            ] {
+                let sent = json.get("recursive").and_then(serde_json::Value::as_bool);
+                assert_eq!(sent, recursive.then_some(true));
+            }
+        }
     }
 
     #[test]
@@ -3338,6 +3368,7 @@ mod tests {
             root_view: None,
             include_hidden: Some(true),
             live: false,
+            recursive: false,
         };
         let json = serde_json::to_value(&params).expect("serialise");
         let object = json.as_object().expect("object");

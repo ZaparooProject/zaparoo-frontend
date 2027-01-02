@@ -1101,13 +1101,24 @@ pub fn recheck_vertical(ctx: &Ctx, app: &App) {
     }
 }
 
-/// A browse request's tags: the filter's, then the vertical pair when
-/// the fill applies it.
-pub(crate) fn browse_tags(shared: &Shared) -> Vec<String> {
-    crate::tate::request_tags(
-        crate::browse_filter::active_tags(shared),
-        shared.games.vertical,
-    )
+/// What a browse request filters on, the same for every page of a fill
+/// and for its letters.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct BrowseFilter {
+    /// The filter's tags, then the vertical pair when the fill applies it.
+    pub tags: Vec<String>,
+    /// One flat list of the matches from the folder down. A tag filter asks
+    /// for games, so folders would only be in the way. Vertical games alone
+    /// is a setting about the screen, which keeps the folders.
+    pub recursive: bool,
+}
+
+pub(crate) fn browse_filter(shared: &Shared) -> BrowseFilter {
+    let tags = crate::browse_filter::active_tags(shared);
+    BrowseFilter {
+        recursive: !tags.is_empty() && !shared.games.live,
+        tags: crate::tate::request_tags(tags, shared.games.vertical),
+    }
 }
 
 /// A built-in list's page request tags: the list's, then the vertical
@@ -1455,8 +1466,8 @@ pub fn enter_folder_from_hub(ctx: &Ctx, app: &App, system_id: &str, path: &str) 
 }
 
 /// The browse filter changed: reload the folder on screen from its top.
-/// Core filters the games directly inside a folder and leaves its
-/// sub-folders alone, so the user stays where they are.
+/// A filter lists the matches from that folder down, so the user stays
+/// where they are and gets its folders back when it is cleared.
 pub(crate) fn refilter(ctx: &Ctx, app: &App) {
     let path = {
         let mut shared = lock(&ctx.shared);
@@ -2607,7 +2618,7 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
         let vertical = !shared.games.live
             && crate::tate::applies(&shared, std::slice::from_ref(&shared.games.system_id));
         shared.games.vertical = vertical;
-        let tags = browse_tags(&shared);
+        let filter = browse_filter(&shared);
         let include_hidden = include_hidden(&shared);
         let model = &mut shared.games;
         model.mode = GamesMode::Browse;
@@ -2618,8 +2629,14 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
         let args = if model.live {
             BrowseArgs::live(path.to_string(), size)
         } else {
-            BrowseArgs::new(path.to_string(), vec![model.system_id.clone()], size, tags)
-                .with_hidden(include_hidden)
+            BrowseArgs::new(
+                path.to_string(),
+                vec![model.system_id.clone()],
+                size,
+                filter.tags,
+            )
+            .with_hidden(include_hidden)
+            .with_recursive(filter.recursive)
         };
         (ticket, args, model.live)
     };
@@ -2790,10 +2807,10 @@ fn restore_positional(ctx: &Ctx, app: &App, ticket: u64, first: FirstPage) {
         }
         let saved = saved_path(&shared);
         let chunk = positional_chunk(ctx, app, &shared);
-        let tags = browse_tags(&shared);
+        let filter = browse_filter(&shared);
         let include_hidden = include_hidden(&shared);
         let position = shared.games.reload_position.take();
-        let params = browse_page_params(&shared.games, tags, include_hidden, None);
+        let params = browse_page_params(&shared.games, filter, include_hidden, None);
         (saved, position, chunk, params)
     };
     let on_first = (!saved.is_empty())
@@ -3120,7 +3137,7 @@ fn fetch_cap(mode: GamesMode) -> u32 {
 /// path; Core rejects systems, tags and the root view there.
 fn browse_page_params(
     model: &GamesModel,
-    tags: Vec<String>,
+    filter: BrowseFilter,
     include_hidden: bool,
     cursor: Option<&str>,
 ) -> MediaBrowseParams {
@@ -3143,10 +3160,11 @@ fn browse_page_params(
         cursor,
         offset: None,
         anchor_path: None,
-        tags,
+        tags: filter.tags,
         letter: None,
         sort: None,
         live: false,
+        recursive: filter.recursive,
     }
 }
 
@@ -3237,7 +3255,7 @@ fn fetch_positional(ctx: &Ctx, app: &App) {
         let Some(plan) = positional_plan(ctx, app, &shared) else {
             return;
         };
-        let tags = browse_tags(&shared);
+        let filter = browse_filter(&shared);
         let include_hidden = include_hidden(&shared);
         let model = &mut shared.games;
         model.loading_more = true;
@@ -3249,7 +3267,7 @@ fn fetch_positional(ctx: &Ctx, app: &App) {
         let params = MediaBrowseParams {
             max_results: Some(u32::try_from(plan.limit).unwrap_or(rules::JUMP_FETCH_CEILING)),
             offset,
-            ..browse_page_params(model, tags, include_hidden, plan.cursor.as_deref())
+            ..browse_page_params(model, filter, include_hidden, plan.cursor.as_deref())
         };
         (params, plan, model.ticket)
     };
@@ -3441,7 +3459,7 @@ fn fetch_more(ctx: &Ctx, app: &App, limit: u32, bulk: bool) {
         let mut shared = lock(&ctx.shared);
         let search = crate::search::fill_args(&shared);
         let include_hidden = include_hidden(&shared);
-        let tags = browse_tags(&shared);
+        let filter = browse_filter(&shared);
         let list = list_page_params(&shared);
         let model = &mut shared.games;
         if model.loading_more || model.loading {
@@ -3455,7 +3473,7 @@ fn fetch_more(ctx: &Ctx, app: &App, limit: u32, bulk: bool) {
         if bulk {
             model.covers_paused = true;
         }
-        let browse = browse_page_params(model, tags, include_hidden, Some(&cursor));
+        let browse = browse_page_params(model, filter, include_hidden, Some(&cursor));
         (
             model.mode,
             cursor,

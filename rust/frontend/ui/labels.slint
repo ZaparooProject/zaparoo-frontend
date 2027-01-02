@@ -456,6 +456,14 @@ export global Labels {
         // The tags picker, from the games Menu and the Search screen.
         if (key == "filter") { return @tr("Tags: {}", Labels.filter-value(name)); }
         if (key == "filter_clear") { return @tr("Clear tags"); }
+        // A system's saved tags; a set's own row and page go by its name.
+        if (key == "section:saved_tags") { return @tr("Saved tags"); }
+        if (key == "section:choose_tags") { return @tr("Choose tags"); }
+        if (key == "name:saved_tags") { return name; }
+        if (key == "tags_save") { return @tr("Save tags…"); }
+        if (key == "tags_manage" || key == "title:saved_tags") { return @tr("Manage saved tags"); }
+        if (key == "saved_rename") { return @tr("Rename…"); }
+        if (key == "saved_delete") { return @tr("Delete"); }
         if (key == "filter:any") { return @tr("Any"); }
         if (key == "filter:loading") { return @tr("Loading tags…"); }
         // The tags are in flight, not yet long enough to say so.
@@ -619,6 +627,7 @@ export global DialogLabels {
         if (kind == DialogKind.delete-local-backup) { return @tr("Delete this backup?"); }
         if (kind == DialogKind.update-stop) { return @tr("Stop update?"); }
         if (kind == DialogKind.delete-deck) { return @tr("Delete deck?"); }
+        if (kind == DialogKind.delete-tags) { return @tr("Delete saved tags?"); }
         if (kind == DialogKind.forget-controller) { return @tr("Forget controller?"); }
         if (kind == DialogKind.logo-support) { return @tr("Support Zaparoo"); }
         if (kind == DialogKind.restart-device) { return @tr("Restart device?"); }
@@ -656,6 +665,7 @@ export global DialogLabels {
         if (kind == DialogKind.update-stop) { return @tr("An update is still running. Leaving this screen stops it."); }
         if (kind == DialogKind.ra-log-out) { return @tr("Games stop earning achievements until you log in again."); }
         if (kind == DialogKind.delete-deck) { return @tr("{} will be deleted. Your games stay. This cannot be undone.", detail); }
+        if (kind == DialogKind.delete-tags) { return @tr("{} will be deleted. Your games keep their tags. This cannot be undone.", detail); }
         if (kind == DialogKind.forget-controller) {
             // `arg` is the address tail that tells two of the same name apart.
             return @tr("{} has to be paired again before it can connect.", arg == "" ? detail : @tr("{} ({})", detail, arg));
