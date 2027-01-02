@@ -1312,6 +1312,10 @@ fn remember_list_top(shared: &mut Shared, app: &App) {
     let count = model.rows.len();
     let previous = saved_list_top(shared)
         .unwrap_or_else(|| list_rules::list_view_top(current, count, visible, None));
+    let previous = shared
+        .input
+        .pan_top(<SystemsView as crate::browse_motion::ListView>::LIST)
+        .unwrap_or(previous);
     let top = Some(crate::browse_motion::window_top(
         current, count, visible, previous,
     ));
@@ -1973,6 +1977,30 @@ pub fn bind_input(ctx: &std::sync::Arc<Ctx>, app: &App) {
             }
         }
     };
+    {
+        let ctx = ctx.clone();
+        let weak = app.as_weak();
+        input.on_panned(move |top, shown| {
+            let Some(app) = weak.upgrade() else {
+                return;
+            };
+            if !crate::router::pointer_list_allowed(&ctx, &app) {
+                return;
+            }
+            crate::browse_motion::pan(&ctx, &app.global::<SystemsView>(), top, shown, |index| {
+                {
+                    let mut shared = lock(&ctx.shared);
+                    let last = shared.systems_model.rows.len().saturating_sub(1);
+                    let model = &mut shared.systems_model;
+                    model.focus_armed = true;
+                    model.grid.set_current_index_immediate(index.min(last));
+                    remember_list_top(&mut shared, &app);
+                }
+                persist_selection(&ctx);
+                render(&ctx, &app);
+            });
+        });
+    }
     input.on_wheel(paging(ctx, app, page(ctx.clone(), app.as_weak())));
     input.on_page_requested(paging(ctx, app, page(ctx.clone(), app.as_weak())));
 }

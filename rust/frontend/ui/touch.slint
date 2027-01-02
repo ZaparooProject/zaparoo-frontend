@@ -1,0 +1,146 @@
+// Zaparoo Frontend
+// Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+
+import { Sizing } from "theme.slint";
+
+// What the build's input can do. Rust sets it once at startup. The MiSTer has
+// no touch screen, so its views leave out the layers that scroll.
+export global TouchInput {
+    in-out property <bool> available: false;
+    // A finger just swiped or held. Where it lifts is not where it points:
+    // whatever is under it then must not take the focus.
+    in-out property <bool> passing: false;
+    // Counts presses, so that one area's release cannot end the `passing` of
+    // a later press on another.
+    in-out property <int> press: 0;
+    // A finger held or scrolled something, which is activity like a button.
+    callback used();
+}
+
+// A pointer area for something that opens when tapped. A mouse clicks it on
+// release, as ever. A finger can also hold it, which does what the right
+// button does, or swipe over it, which never counts as a tap.
+export component TapArea inherits TouchArea {
+    // How far a finger travels for one swipe. After the first, a
+    // `swipe-repeats` area reports another for every further stretch.
+    in property <length> swipe-span: Sizing.pct-h(7);
+    in property <bool> swipe-repeats: false;
+    // False where a hold has nothing of its own to do: a slow press there is
+    // still a tap.
+    in property <bool> holds: true;
+    callback tapped();
+    callback secondary();
+    // 1 when the finger moved left or up, which is on to what comes next.
+    callback swiped(int);
+
+    property <length> slop: Sizing.pct-h(1.5);
+    property <length> from-x;
+    property <length> from-y;
+    property <int> way;
+    property <bool> touching: false;
+    // This area saw the press. A swipe that turns the page builds new tiles
+    // under the finger, and the one it lifts from is sent the release alone.
+    property <bool> armed: false;
+    // The press became a hold or a swipe; its release does nothing more.
+    property <bool> spent: false;
+    property <bool> swipe-done: false;
+    property <bool> lifted: false;
+    property <int> lifted-press;
+
+    // Where the pointer is in the window. A row that carries this area moves
+    // as its list scrolls, so its own coordinates do not measure a finger.
+    pure function at-x() -> length { return root.absolute-position.x + root.mouse-x; }
+    pure function at-y() -> length { return root.absolute-position.y + root.mouse-y; }
+    pure function strayed() -> bool {
+        return Math.abs(root.at-x() - root.from-x) > root.slop || Math.abs(root.at-y() - root.from-y) > root.slop;
+    }
+    pure function holds-pointer() -> bool {
+        return root.mouse-x >= 0 && root.mouse-x <= root.width && root.mouse-y >= 0 && root.mouse-y <= root.height;
+    }
+
+    hold := Timer {
+        interval: 500ms;
+        running: root.holds && root.touching && !root.spent;
+        triggered => {
+            root.spent = true;
+            root.swipe-done = true;
+            TouchInput.passing = true;
+            TouchInput.used();
+            root.secondary();
+        }
+    }
+    Timer {
+        interval: 200ms;
+        running: TouchInput.passing && !root.pressed && root.lifted
+            && root.lifted-press == TouchInput.press;
+        triggered => {
+            root.lifted = false;
+            TouchInput.passing = false;
+        }
+    }
+    pointer-event(event) => {
+        if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+            root.from-x = root.at-x();
+            root.from-y = root.at-y();
+            root.armed = true;
+            root.spent = false;
+            root.swipe-done = false;
+            root.touching = event.touch-finger-id != 0;
+            root.lifted = false;
+            TouchInput.press += 1;
+            TouchInput.passing = false;
+        } else if (event.kind == PointerEventKind.cancel) {
+            root.lifted = TouchInput.passing;
+            root.lifted-press = TouchInput.press;
+            root.armed = false;
+            root.touching = false;
+            root.spent = true;
+        } else if (event.kind == PointerEventKind.up) {
+            if (event.button == PointerEventButton.right) {
+                root.secondary();
+            } else if (event.button == PointerEventButton.left) {
+                root.lifted = TouchInput.passing;
+                root.lifted-press = TouchInput.press;
+                if (root.armed && !root.spent && root.holds-pointer() && !(root.touching && root.strayed())) {
+                    root.tapped();
+                }
+                root.armed = false;
+                root.touching = false;
+                root.spent = false;
+            }
+        }
+    }
+    moved => {
+        if (root.touching && !root.swipe-done) {
+            if (root.strayed()) {
+                root.spent = true;
+                TouchInput.passing = true;
+            }
+            if (Math.abs(root.at-x() - root.from-x) >= root.swipe-span || Math.abs(root.at-y() - root.from-y) >= root.swipe-span) {
+                root.swipe-done = !root.swipe-repeats;
+                // The next stretch starts where this one ended, not where the
+                // finger has got to: a fast one covers more than a stretch
+                // between two reports, and the rest still counts.
+                if (Math.abs(root.at-x() - root.from-x) > Math.abs(root.at-y() - root.from-y)) {
+                    root.way = root.at-x() < root.from-x ? 1 : -1;
+                    root.from-x -= root.way * root.swipe-span;
+                    root.from-y = root.at-y();
+                } else {
+                    root.way = root.at-y() < root.from-y ? 1 : -1;
+                    root.from-y -= root.way * root.swipe-span;
+                    root.from-x = root.at-x();
+                }
+                TouchInput.used();
+                root.swiped(root.way);
+            }
+        }
+    }
+}
+
+// Under a list's rows or a grid's tiles: takes the swipes that start between
+// them, or on one that does nothing.
+export component SwipeArea inherits TapArea {
+    enabled: TouchInput.available;
+    holds: false;
+}

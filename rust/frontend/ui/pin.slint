@@ -41,6 +41,8 @@ export global PinView {
     // A pad key or an admin row was clicked.
     callback pointer-key(int);
     callback pointer-admin(int);
+    // A swipe moves the highlight to this admin without choosing it.
+    callback swiped-to-admin(int);
 
     public pure function title() -> string {
         return self.page == PinPage.admins ? @tr("Choose an admin")
@@ -180,6 +182,7 @@ export component PinModal inherits ModalShell {
         scope: "pin-admins";
         max-viewport: Sizing.pct-h(46);
         press-held: PressFeedback.active(PressOwner.pin, PinView.admin-index);
+        swiped(way) => { PinView.swiped-to-admin(vp.beyond(way)); }
 
         for name[i] in PinView.admins: ListRow {
             x: 0;
@@ -193,6 +196,7 @@ export component PinModal inherits ModalShell {
             content: vp.content;
             content-muted: vp.content-muted;
             clicked => { PinView.pointer-admin(i); }
+            swiped(way) => { vp.swiped(way); }
         }
     }
 }

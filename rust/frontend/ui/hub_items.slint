@@ -24,6 +24,7 @@ export global HubItemsView {
     // The list, on the shared browse list.
     in-out property <[GridCell]> list-rows;
     in-out property <int> list-view-top: 0;
+    in-out property <int> list-count: 0;
     in-out property <int> list-scroll-top: 0;
     in-out property <int> list-sel: -1;
     in-out property <bool> list-glide: true;
@@ -47,6 +48,8 @@ export global HubItemsView {
 export global HubItemsInput {
     callback hovered(int);
     callback clicked(int);
+    // A finger scrolled the list: its new top row, and how many show.
+    callback panned(int, int);
     callback wheel(int);
     callback page-requested(int);
 }
@@ -97,6 +100,8 @@ export component HubItemsScreen inherits Rectangle {
         glide: HubItemsView.list-glide;
         step: HubItemsView.list-step-ms * 1ms;
         scroll-top: HubItemsView.list-scroll-top;
+        count: HubItemsView.list-count;
+        panned(top, shown) => { HubItemsInput.panned(top, shown); }
         scope: HubItemsView.settings-pages ? "hub-items-settings" : "hub-items";
         selected: HubItemsView.list-sel;
         focus-ready: HubItemsView.focus-ready;

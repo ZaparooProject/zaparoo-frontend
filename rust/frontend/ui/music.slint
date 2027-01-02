@@ -111,6 +111,7 @@ export global MusicView {
     in-out property <int> current-index: 0;
     in-out property <[GridCell]> list-rows;
     in-out property <int> list-view-top: 0;
+    in-out property <int> list-count: 0;
     in-out property <int> list-scroll-top: 0;
     in-out property <int> list-sel: -1;
     in-out property <bool> list-glide: true;
@@ -155,6 +156,8 @@ export global MusicInput {
     callback hovered(int);
     callback clicked(int);
     callback row-right-clicked(int);
+    // A finger scrolled the list: its new top row, and how many show.
+    callback panned(int, int);
     callback wheel(int);
     callback page-requested(int);
     callback control-hovered(int);
@@ -555,6 +558,8 @@ export component MusicScreen inherits Rectangle {
         glide: MusicView.list-glide;
         step: MusicView.list-step-ms * 1ms;
         scroll-top: MusicView.list-scroll-top;
+        count: MusicView.list-count;
+        panned(top, shown) => { MusicInput.panned(top, shown); }
         scope: (root.library ? "music:library:" + MusicView.library-title : "music:playlist:" + MusicView.playlist-name);
         selected: MusicView.list-sel;
         focus-ready: MusicView.focus-ready && root.content-focused;
@@ -564,6 +569,8 @@ export component MusicScreen inherits Rectangle {
         row-hovered(i) => { MusicInput.hovered(i); }
         row-clicked(i) => { MusicInput.clicked(i); }
         row-right-clicked(i) => { MusicInput.row-right-clicked(i); }
+        // The playlist's rows have none.
+        row-options: root.library;
         wheel(delta) => { MusicInput.wheel(delta); }
     }
 

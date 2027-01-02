@@ -15,6 +15,7 @@ import { GridCell, MarqueeCaption, StandIn } from "tiles.slint";
 import { InfoLineData, InfoFacts, InfoLabels } from "info_line.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip } from "focus.slint";
 import { PaneSide, RowCheck } from "state_types.slint";
+import { TapArea, TouchInput } from "touch.slint";
 
 // One metadata table row: a canonical key the vocabulary translates,
 // plus Core's value.
@@ -120,8 +121,16 @@ export component BrowseList inherits Rectangle {
     callback row-hovered(int);
     callback row-clicked(int);
     callback row-right-clicked(int);
+    // A row has options, which a held finger opens as the right button does.
+    // Without them a slow press is still a tap.
+    in property <bool> row-options: false;
     callback empty-right-clicked();
     callback wheel(int);
+    // Every row of the list, not only the published window.
+    in property <int> count: 0;
+    // A finger scrolled the list: the row now nearest the top, and how many
+    // show.
+    callback panned(int, int);
     // A browse screen's card over a glass background: the darker card is
     // baked into the background, so only the border paints.
     in property <bool> glass: false;
@@ -161,6 +170,44 @@ export component BrowseList inherits Rectangle {
         steady: root.step > 0ms;
     }
 
+    // A finger drags the rows themselves. The list follows it exactly and
+    // tells Rust each time another row is the nearest to the top, so the
+    // window of rows and the selection keep up; once it stands still it
+    // eases onto whole rows.
+    property <length> offset: root.panning ? root.pan-offset : scroll.offset;
+    property <bool> panning: false;
+    property <bool> pan-landing: false;
+    // The finger's drag, or the flick it left, is still moving the list.
+    property <bool> pan-live: false;
+    property <int> pan-top;
+    property <length> pan-offset;
+    animate pan-offset {
+        duration: root.pan-landing && Motion.enabled ? Motion.scroll-ms : 0ms;
+        easing: ease-out-quad;
+    }
+    property <length> row-viewport: Math.max(0px, root.height - Layout.card-padding-top - Layout.card-padding-bottom);
+    property <int> rows-shown: Math.max(1, Math.floor((root.row-viewport + Layout.row-spacing + 1px) / root.stride));
+    function pan(to: length) {
+        // The buttons may have moved the list since the last finger.
+        if (!root.panning) { root.pan-top = root.scroll-top; }
+        root.pan-landing = false;
+        root.panning = true;
+        root.pan-offset = to;
+        if (root.pan-top != Math.max(0, Math.min(root.count - root.rows-shown, Math.round(to / root.stride)))) {
+            root.pan-top = Math.max(0, Math.min(root.count - root.rows-shown, Math.round(to / root.stride)));
+            TouchInput.used();
+            root.panned(root.pan-top, root.rows-shown);
+        }
+    }
+    function stop-pan() {
+        root.pan-live = false;
+        root.pan-landing = false;
+        root.panning = false;
+    }
+    // The buttons took the list somewhere else.
+    changed scroll-top => { if (root.scroll-top != root.pan-top) { root.stop-pan(); } }
+    changed scope => { root.stop-pan(); }
+
     TouchArea {
         pointer-event(event) => {
             if (event.kind == PointerEventKind.up && event.button == PointerEventButton.right) {
@@ -182,13 +229,13 @@ export component BrowseList inherits Rectangle {
     clip: true;
     sel := SelectionCursor {
         opacity: root.held-off ? 0.0 : 1.0;
-        motion: Motion.enabled && !scroll.moving;
+        motion: Motion.enabled && !scroll.moving && !root.panning;
         radius: Layout.row-radius;
         activate-pulse: root.activate-pulse;
         release-pulse: root.release-pulse;
         screen-settling: root.settling;
         target: { x: Layout.card-padding-left,
-            y: (root.selected + root.model-top) * root.stride - scroll.offset,
+            y: (root.selected + root.model-top) * root.stride - root.offset,
             w: root.width - Layout.card-padding-left - Layout.card-padding-right, h: root.row-height,
             column: 0, row: root.selected + root.model-top,
             scope: root.scope + ":" + root.scroll-top,
@@ -196,7 +243,7 @@ export component BrowseList inherits Rectangle {
     }
     for row[i] in root.rows: Rectangle {
         x: Layout.card-padding-left;
-        y: (i + root.model-top) * root.stride - scroll.offset;
+        y: (i + root.model-top) * root.stride - root.offset;
         width: parent.width - Layout.card-padding-left - Layout.card-padding-right;
         height: root.row-height;
         opacity: (root.held-off && i == root.selected) ? 0.0 : 1.0;
@@ -321,7 +368,7 @@ export component BrowseList inherits Rectangle {
             image-rendering: Sizing.crt ? ImageRendering.pixelated : ImageRendering.smooth;
         }
 
-        TouchArea {
+        if !TouchInput.available: TouchArea {
             mouse-cursor: pointer;
             changed has-hover => {
                 if (self.has-hover) { root.row-hovered(i); }
@@ -344,6 +391,88 @@ export component BrowseList inherits Rectangle {
             }
         }
     }
+    }
+
+    // With a touch screen the same rows take their input from in here: this
+    // knows a drag from a tap, and carries on after a flick. It only
+    // measures; the rows above are drawn by the list itself.
+    if TouchInput.available: Flickable {
+        y: Layout.card-padding-top;
+        height: root.row-viewport;
+        mouse-drag-pan-enabled: false;
+        content-width: self.width;
+        // It ends with the last row that can lead the list on top, also where
+        // the height is not a whole number of rows.
+        content-height: self.height + Math.max(0, root.count - root.rows-shown) * root.stride;
+        property <length> resting: scroll.offset;
+        property <bool> panned: root.panning;
+        property <length> seen;
+        init => { self.content-y = -self.resting; }
+        changed resting => { if (!root.panning) { self.content-y = -self.resting; } }
+        changed panned => { if (!root.panning) { self.content-y = -self.resting; } }
+        flicked => {
+            root.pan-live = true;
+            root.pan(-self.content-y);
+        }
+        // A flick's own glide moves the viewport without a `flicked`. Under
+        // Reduce motion the list does not follow it, and lands at once.
+        changed content-y => {
+            if (root.pan-live && !root.pan-landing && Motion.enabled) { root.pan(-self.content-y); }
+        }
+        // Once it stands still, ease onto whole rows and hand back.
+        Timer {
+            interval: Motion.scroll-ms + 40ms;
+            running: root.panning;
+            triggered => {
+                if (root.pan-landing) {
+                    root.stop-pan();
+                } else if (parent.seen == root.pan-offset) {
+                    root.pan-landing = true;
+                    root.pan-offset = root.pan-top * root.stride;
+                    // A finger that comes back now starts from here.
+                    parent.content-y = -root.pan-top * root.stride;
+                }
+                parent.seen = root.pan-offset;
+            }
+        }
+        // The gaps between rows, and the space below a short list. Without
+        // this a mouse wheel there scrolls by pixels.
+        TouchArea {
+            width: parent.width;
+            height: parent.content-height;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.up && event.button == PointerEventButton.right) {
+                    root.empty-right-clicked();
+                }
+            }
+            scroll-event(event) => {
+                if (event.delta-y != 0) {
+                    root.wheel(event.delta-y < 0 ? 1 : -1);
+                    return accept;
+                }
+                reject
+            }
+        }
+        for row[i] in root.rows: TapArea {
+            holds: root.row-options;
+            x: Layout.card-padding-left;
+            y: (i + root.model-top) * root.stride - root.offset - parent.content-y;
+            width: parent.width - Layout.card-padding-left - Layout.card-padding-right;
+            height: root.row-height;
+            mouse-cursor: pointer;
+            changed has-hover => {
+                if (self.has-hover && !root.panning && !TouchInput.passing) { root.row-hovered(i); }
+            }
+            tapped => { root.row-clicked(i); }
+            secondary => { root.row-right-clicked(i); }
+            scroll-event(event) => {
+                if (event.delta-y != 0) {
+                    root.wheel(event.delta-y < 0 ? 1 : -1);
+                    return accept;
+                }
+                reject
+            }
+        }
     }
 }
 
@@ -858,8 +987,13 @@ export component BrowseListDetailView inherits Rectangle {
     callback row-hovered(int);
     callback row-clicked(int);
     callback row-right-clicked(int);
+    // A row has options, which a held finger opens as the right button does.
+    // Without them a slow press is still a tap.
+    in property <bool> row-options: false;
     callback empty-right-clicked();
     callback wheel(int);
+    in property <int> count: 0;
+    callback panned(int, int);
     callback art-box(length, length);
     // See `BrowseList.glass`.
     in property <bool> glass: false;
@@ -903,8 +1037,11 @@ export component BrowseListDetailView inherits Rectangle {
         row-hovered(i) => { root.row-hovered(i); }
         row-clicked(i) => { root.row-clicked(i); }
         row-right-clicked(i) => { root.row-right-clicked(i); }
+        row-options: root.row-options;
         empty-right-clicked => { root.empty-right-clicked(); }
         wheel(delta) => { root.wheel(delta); }
+        count: root.count;
+        panned(top, shown) => { root.panned(top, shown); }
     }
 
     Rectangle {

@@ -49,6 +49,9 @@ enum Rejected {
 /// fire on the event loop with nothing else to hang it from.
 #[derive(Debug, Clone)]
 pub struct InputModel {
+    /// The list a finger is scrolling and the top row it wants, while that
+    /// list follows.
+    pan_top: Option<(&'static str, usize)>,
     hold: rules::Hold,
     guard: rules::DuplicateGuard,
     // Some desktop backends omit the repeat flag. Physical release, not a
@@ -104,6 +107,7 @@ fn steady_glide_ms(interval: u64) -> i32 {
 impl InputModel {
     pub fn new() -> Self {
         Self {
+            pan_top: None,
             hold: rules::Hold::new(),
             guard: rules::DuplicateGuard::new(),
             pressed_keys: std::collections::HashSet::new(),
@@ -167,6 +171,18 @@ impl InputModel {
     #[cfg(all(test, feature = "mister"))]
     pub(crate) fn advance_test_clock(&mut self, milliseconds: u64) {
         self.test_ms = Some(self.now_ms() + milliseconds);
+    }
+
+    /// The top row a finger wants of `list`. Two lists can share a screen,
+    /// and the other one stays where it is.
+    pub(crate) fn pan_top(&self, list: &str) -> Option<usize> {
+        self.pan_top
+            .filter(|(panned, _)| *panned == list)
+            .map(|(_, top)| top)
+    }
+
+    pub(crate) fn set_pan_top(&mut self, top: Option<(&'static str, usize)>) {
+        self.pan_top = top;
     }
 
     /// How a browse list follows a selection that just moved `rows` rows:
@@ -968,6 +984,13 @@ fn push_rapid(ctx: &Ctx, app: &App, active: bool) {
 /// Key events -> normalized actions -> router, honoring the merged
 /// `[input.keyboard]` bindings from frontend.toml.
 pub fn bind(ctx: &Arc<Ctx>, app: &App, bindings: std::collections::HashMap<i32, String>) {
+    let touch_ctx = ctx.clone();
+    let weak = app.as_weak();
+    app.global::<crate::TouchInput>().on_used(move || {
+        if let Some(app) = weak.upgrade() {
+            crate::router::reset_idle(&touch_ctx, &app);
+        }
+    });
     let pressed_ctx = ctx.clone();
     let weak = app.as_weak();
     app.on_key_pressed(move |text| {

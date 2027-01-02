@@ -2143,7 +2143,7 @@ for a fixed minimum panel width.
 Four `Theme.scrim` bands frame the anchor's hole so the anchor stays bright;
 when the anchored tile holds its focus zoom (`anchor-zoomed`), the hole grows
 by the same `Motion.focus-zoom`. Dimensions clamp to nonnegative values. Row
-`TouchArea`s take hover and click inside the panel; a press outside it lands
+`TapArea`s take hover, tap and swipe inside the panel; a press outside it lands
 on `App`'s modal blocker and is swallowed rather than dismissing the menu.
 
 When the caller passes `anchor-radius` (the anchored tile/row's own corner
@@ -2757,7 +2757,7 @@ because headers and rows are not the same height.
 **One list, every modal.** A modal that lists rows is built from the same
 parts as the list panel (`ListViewport`, `ListRow`): `SelectionCursor` with each row drawn a second
 time inside `SelectionClip`, `ScrollCue` arrows in a reserved band with the
-spent one dimmed, a `TouchArea` per row routed through
+spent one dimmed, a `TapArea` per row routed through
 `Overlays.pointer-choice`, its own `PressOwner` so Accept presses the
 focused row and never a control under the modal, and the gliding scroll
 above. The Online list modal first shipped with a hand-drawn highlight,
@@ -2860,6 +2860,39 @@ reserves room for it reserves nothing, and no larger copy of the focused
 tile's art is prepared. The 240p tier does that, and so does the `zoom`
 name of the `ZAPAROO_MOTION` test switch on the MiSTer build
 (`docs/slint-gotchas.md` → "Motion on the software renderer").
+
+### Touch
+
+Everything a finger can do is on the buttons too. `TapArea`
+(`ui/touch.slint`) is the pointer area of a tile, a row and the art views:
+
+| Finger | Tiles | Lists, menus and Settings | Row, Cover flow and Wheel |
+|---|---|---|---|
+| Tap | Opens | Opens | Opens, or moves to the one tapped |
+| Hold | Options | Options, where the row has them | Options |
+| Swipe | One page | Scrolls | Steps along, one for each stretch |
+
+A press that became a hold or a swipe does nothing on release, so a swipe never
+opens what it started on. Nor what it ends on: turning the page builds new tiles
+under the finger, so a release counts only for the area that saw its press. Where
+a hold has nothing to do (`holds: false`) a slow press is still a tap. A mouse
+keeps its click, right click and wheel, and gets no hold or drag.
+
+A list panel, a menu and Settings put a `SwipeArea` under their rows, and a grid
+puts one under its tiles, so a swipe can start in the gap between two of them. A
+browse list has a `Flickable` there instead. And a list never scrolls because a
+row was pressed: pressing focuses, and a list that centers on its focus would
+slide another row in under the finger before it lifts. A heading has a `TapArea`
+too, for the swipe alone: one can scroll in under the finger, and the drag goes
+on.
+
+A browse list follows the finger exactly and carries on after a flick, then
+eases onto whole rows. Under Reduce motion a flick does not carry on: the list
+snaps to the nearest whole row. The selection stays where it is while it is on
+screen and otherwise rides the edge it would have left by
+(`browse_motion::pan`), so the buttons pick up from what is showing. The MiSTer
+has no touch screen: `TouchInput.available` is off there, and it builds neither
+the `SwipeArea`s nor the `Flickable`.
 
 ### Reduce motion
 

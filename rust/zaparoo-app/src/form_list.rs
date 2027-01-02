@@ -27,6 +27,18 @@ pub fn first(roles: &[Role]) -> usize {
     roles.iter().position(|r| r.takes_focus()).unwrap_or(0)
 }
 
+/// The row that takes focus at `index` or next to it, looking on from there
+/// (`forward`) before looking back, or the other way around.
+pub fn nearest(roles: &[Role], index: usize, forward: bool) -> usize {
+    let last = roles.len().saturating_sub(1);
+    let index = index.min(last);
+    let on = (index..roles.len()).find(|i| roles[*i].takes_focus());
+    let back = (0..=index)
+        .rev()
+        .find(|i| roles.get(*i).is_some_and(|r| r.takes_focus()));
+    if forward { on.or(back) } else { back.or(on) }.unwrap_or(index)
+}
+
 /// One row up or down, wrapping at the ends and passing over headers.
 pub fn step(roles: &[Role], index: usize, forward: bool) -> usize {
     let len = roles.len();
@@ -106,6 +118,16 @@ pub fn page(roles: &[Role], index: usize, rows: usize, forward: bool) -> usize {
 mod tests {
     use super::*;
     use Role::{Action, Header, Option as Opt};
+
+    #[test]
+    fn the_nearest_row_is_never_a_header() {
+        let roles = [Header, Role::Option, Header, Role::Option];
+        assert_eq!(nearest(&roles, 0, false), 1);
+        assert_eq!(nearest(&roles, 2, true), 3);
+        assert_eq!(nearest(&roles, 2, false), 1);
+        assert_eq!(nearest(&roles, 9, true), 3);
+        assert_eq!(nearest(&[], 4, true), 0);
+    }
 
     #[test]
     fn stepping_wraps_and_passes_over_headers() {

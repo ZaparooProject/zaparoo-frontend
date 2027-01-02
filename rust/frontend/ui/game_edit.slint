@@ -94,6 +94,11 @@ export component GameEditModal inherits ModalShell {
     content-height: root.with-app ? Math.ceil(code.preferred-height / 1px) * 1px
         : GameEditView.waiting ? wait.height : vp.height;
 
+    // A heading is never current; see `ListModal.swipe-to`.
+    function swipe-to(index: int, way: int) {
+        GameEditView.pointer(index >= 0 && index < GameEditView.rows.length && GameEditView.rows[index].role == MenuRole.header
+            ? (index == 0 ? 1 : index + way) : index, false);
+    }
     vp := ListViewport {
         visible: !root.with-app && !GameEditView.waiting;
         x: root.pad;
@@ -108,6 +113,7 @@ export component GameEditModal inherits ModalShell {
         init => { GameEditView.visible-rows = self.visible-rows; }
         changed visible-rows => { GameEditView.visible-rows = self.visible-rows; }
         press-held: PressFeedback.active(PressOwner.game-edit, GameEditView.index);
+        swiped(way) => { root.swipe-to(vp.beyond(way), way); }
         current-under-header: GameEditView.index > 0 && GameEditView.index <= GameEditView.rows.length
             && GameEditView.rows[GameEditView.index - 1].role == MenuRole.header;
 
@@ -129,6 +135,7 @@ export component GameEditModal inherits ModalShell {
             content-muted: vp.content-muted;
             hovered => { GameEditView.pointer(cell.i, false); }
             clicked => { GameEditView.pointer(cell.i, true); }
+            swiped(way) => { vp.swiped(way); }
         }
     }
 

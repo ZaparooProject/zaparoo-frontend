@@ -611,6 +611,8 @@ impl From<&SuggestedMedia> for GameRow {
     }
 }
 
+const GAMES_LIST: &str = <GamesView as crate::browse_motion::ListView>::LIST;
+
 /// A move that waits for its rows: the selection stays where it is, and
 /// lands here once the rows it would show have loaded.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -619,6 +621,8 @@ pub struct Landing {
     pub direction: PageDirection,
     /// A jump lands without a page turn.
     pub jump: bool,
+    /// The top row of a list a finger scrolled here, which it lands with.
+    pub top: Option<usize>,
 }
 
 /// The screen's model: rows, cursor, fetch state and the transient cues.
@@ -3409,6 +3413,9 @@ pub(crate) fn on_positional_page(
         crate::router::transition_to_screen(app, token, 1);
         crate::folder_motion::start(ctx, app);
     }
+    lock(&ctx.shared)
+        .input
+        .set_pan_top(landed.and_then(|landing| Some((GAMES_LIST, landing.top?))));
     match landed {
         Some(landing) if landing.jump => {
             persist_now(ctx);
@@ -3424,6 +3431,7 @@ pub(crate) fn on_positional_page(
         }
         None => render(ctx, app),
     }
+    lock(&ctx.shared).input.set_pan_top(None);
     schedule_detail(ctx, app, false);
     drain_load_requests(ctx, app);
     // The next fetch has started, or there was none after all.
@@ -3485,6 +3493,7 @@ fn wait_for_rows(
         index,
         direction,
         jump,
+        top: shared.input.pan_top(GAMES_LIST),
     });
     model.jump_loading = jump;
     true
@@ -7534,6 +7543,39 @@ pub fn bind_input(ctx: &Arc<Ctx>, app: &App) {
             }
         }
     };
+    {
+        let ctx = ctx.clone();
+        let weak = app.as_weak();
+        input.on_panned(move |top, shown| {
+            let Some(app) = weak.upgrade() else {
+                return;
+            };
+            if !(crate::router::pointer_list_allowed(&ctx, &app)
+                && !gate_hide(&ctx, &app)
+                && !crate::decks::moving(&ctx))
+            {
+                return;
+            }
+            crate::browse_motion::pan(&ctx, &app.global::<GamesView>(), top, shown, |index| {
+                let current = lock(&ctx.shared).games.grid.current_index();
+                let delta = index as i64 - current as i64;
+                if delta == 0 {
+                    {
+                        // Back on the selected row: a move that still waits
+                        // for its rows is not wanted any more.
+                        let model = &mut lock(&ctx.shared).games;
+                        model.landing = None;
+                        model.jump_loading = false;
+                    }
+                    persist_current(&ctx);
+                    render(&ctx, &app);
+                    sync_waits(&ctx, &app);
+                } else {
+                    list_move(&ctx, &app, delta);
+                }
+            });
+        });
+    }
     input.on_wheel(paging(ctx, app, page(ctx.clone(), app.as_weak())));
     input.on_page_requested(paging(ctx, app, page(ctx.clone(), app.as_weak())));
 }

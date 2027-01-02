@@ -2461,6 +2461,34 @@ pub fn bind(ctx: &Ctx, app: &App) {
             handle_action(&ctx, &app, action);
         }
     };
+    {
+        let ctx = ctx.clone();
+        let weak = app.as_weak();
+        input.on_panned(move |top, shown| {
+            let Some(app) = weak.upgrade() else {
+                return;
+            };
+            if !pointer_allowed(&ctx, &app) {
+                return;
+            }
+            crate::browse_motion::pan(
+                &ctx,
+                &app.global::<FileBrowserView>(),
+                top,
+                shown,
+                |index| {
+                    let current = lock(&ctx.shared).file_browser.grid.current_index();
+                    let delta = index as i64 - current as i64;
+                    if delta == 0 {
+                        schedule_persist(&ctx);
+                        render(&ctx, &app);
+                    } else {
+                        list_move(&ctx, &app, delta);
+                    }
+                },
+            );
+        });
+    }
     input.on_wheel(paging(ctx, app, page(ctx.clone(), app.as_weak())));
     input.on_page_requested(paging(ctx, app, page(ctx.clone(), app.as_weak())));
 }

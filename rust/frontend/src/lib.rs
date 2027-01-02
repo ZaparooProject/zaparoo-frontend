@@ -723,6 +723,8 @@ fn seed_display_globals(
     app.global::<Sizing>().set_swap_axes(rotated);
     app.global::<Shell>().set_orientation(orientation);
     showcase::set_games_layout(app, &persisted.settings.games_browse_layout);
+    app.global::<TouchInput>()
+        .set_available(cfg!(not(feature = "mister")));
     app.global::<Shell>()
         .set_detail_pane_side(state_types::pane_side(games::detail_pane_side(
             &persisted.settings,

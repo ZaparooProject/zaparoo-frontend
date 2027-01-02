@@ -58,6 +58,7 @@ export global FileBrowserView {
     // List (plain), on the shared browse list.
     in-out property <[GridCell]> list-rows;
     in-out property <int> list-view-top: 0;
+    in-out property <int> list-count: 0;
     in-out property <int> list-scroll-top: 0;
     in-out property <int> list-sel: -1;
     in-out property <bool> list-glide: true;
@@ -84,6 +85,8 @@ export global FileBrowserView {
 export global FileBrowserInput {
     callback hovered(int);
     callback clicked(int);
+    // A finger scrolled the list: its new top row, and how many show.
+    callback panned(int, int);
     callback wheel(int);
     callback page-requested(int);
 }
@@ -192,6 +195,8 @@ export component FileBrowserScreen inherits Rectangle {
         glide: FileBrowserView.list-glide;
         step: FileBrowserView.list-step-ms * 1ms;
         scroll-top: FileBrowserView.list-scroll-top;
+        count: FileBrowserView.list-count;
+        panned(top, shown) => { FileBrowserInput.panned(top, shown); }
         scope: "file-browser:" + FileBrowserView.title;
         selected: FileBrowserView.list-sel;
         focus-ready: FileBrowserView.focus-ready;

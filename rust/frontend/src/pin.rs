@@ -830,4 +830,12 @@ pub(crate) fn bind(ctx: &Arc<Ctx>, app: &App) {
         c.sounds.play(zaparoo_app::sounds::Sound::Select);
         pick_admin(&app);
     });
+    let weak = app.as_weak();
+    view.on_swiped_to_admin(move |index| {
+        let Some(app) = weak.upgrade() else { return };
+        with(|m| m.admin_index = usize::try_from(index).unwrap_or(0));
+        // A full render builds the rows again, and the one under the finger
+        // would take the rest of the swipe with it.
+        app.global::<PinView>().set_admin_index(index);
+    });
 }

@@ -531,6 +531,25 @@ pub(crate) fn bind(ctx: &Arc<Ctx>, app: &App) {
             move_page(&ctx, &app, delta > 0);
         }
     };
+    {
+        let ctx = ctx.clone();
+        let weak = app.as_weak();
+        input.on_panned(move |top, shown| {
+            let Some(app) = weak.upgrade() else {
+                return;
+            };
+            if !pointer_allowed(&ctx, &app) {
+                return;
+            }
+            crate::browse_motion::pan(&ctx, &app.global::<HubItemsView>(), top, shown, |index| {
+                move_to(&ctx, &app, |roles, current| {
+                    form_list::nearest(roles, index, index >= current)
+                });
+                schedule_persist(&ctx);
+                render(&ctx, &app);
+            });
+        });
+    }
     input.on_wheel(paging(ctx, app, page(ctx.clone(), app.as_weak())));
     input.on_page_requested(paging(ctx, app, page(ctx.clone(), app.as_weak())));
 }

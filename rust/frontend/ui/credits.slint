@@ -28,6 +28,7 @@ export global CreditsView {
     // The list, on the shared browse list.
     in-out property <[GridCell]> list-rows;
     in-out property <int> list-view-top: 0;
+    in-out property <int> list-count: 0;
     in-out property <int> list-scroll-top: 0;
     in-out property <int> list-sel: -1;
     in-out property <bool> list-glide: true;
@@ -62,6 +63,8 @@ export global CreditsView {
 export global CreditsInput {
     callback hovered(int);
     callback clicked(int);
+    // A finger scrolled the list: its new top row, and how many show.
+    callback panned(int, int);
     callback wheel(int);
     callback page-requested(int);
 }
@@ -184,6 +187,8 @@ export component CreditsScreen inherits Rectangle {
         glide: CreditsView.list-glide;
         step: CreditsView.list-step-ms * 1ms;
         scroll-top: CreditsView.list-scroll-top;
+        count: CreditsView.list-count;
+        panned(top, shown) => { CreditsInput.panned(top, shown); }
         scope: "credits";
         selected: CreditsView.list-sel;
         focus-ready: CreditsView.focus-ready;

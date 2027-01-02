@@ -3994,6 +3994,14 @@ pub fn bind_context_input(ctx: &Arc<Ctx>, app: &App) {
     bind_row_clicked(ctx, app);
 }
 
+/// Whether a finger may scroll the browse list on screen.
+pub(crate) fn pointer_list_allowed(ctx: &Ctx, app: &App) -> bool {
+    !app.global::<crate::Shell>().get_transitioning()
+        && !crate::input::modal_open(app)
+        && !crate::press_feedback::pending(app)
+        && lock(&ctx.shared).persist.settings.mouse_enabled
+}
+
 /// A click on a context-menu row focuses it and accepts.
 fn bind_row_clicked(ctx: &Arc<Ctx>, app: &App) {
     let input = app.global::<crate::ContextInput>();
