@@ -1238,7 +1238,7 @@ is anchored to it. Menu (West) acts on the screen. Above the 240p tier a
 screen's page actions are a row of chips on the page, so they can be seen
 before anyone thinks to look for them; Menu puts focus on the row. At 240p
 there is no room for the row, and Menu opens the same actions as the Menu
-list; where there is only one (Systems' Search here), Menu runs it. Rules and their tests: `zaparoo_app::page_bar`.
+list. Rules and their tests: `zaparoo_app::page_bar`.
 
 The row can be turned off: Settings > Appearance > Show Menu row
 (`show_menu_row` in the persisted settings and `[settings]` in
@@ -1251,7 +1251,7 @@ once, through the same relayout a scene change runs.
 |---|---|---|
 | Hub | Search, Add item | Reset layout, Settings, Restart, Shut down, Sleep, Quit (the power rows only where Core offers them) |
 | Games | Go to, Tags [value], Search here | |
-| Systems | Search here | |
+| Systems | Sort [value], Search here | |
 | Favorites | Sort [value], Group by [value], Random game, Search here | Back to Hub |
 | Favorite systems | Group by [value], Search here | |
 | Search results | Edit search, Save to Hub / Remove from Hub | |
@@ -2211,6 +2211,16 @@ Where it shows:
 - **Grids**: the footer under the grid, as one centered run. A line with
   nothing but a name is the plain centered title, so the alignment never
   changes with the content; only the run grows.
+- **Systems**: a category's grid has no icons to show, so its footer says
+  the focused system's maker, release year and game count as dim text
+  (`Nintendo · 1990 · 247 games`, `Labels.system-facts`), after `Hidden`
+  when it is. Facts Core does not have are left out, and so is a count of
+  zero. At 240p, and wherever the whole line does not fit beside the name,
+  the maker goes (`ActiveLabel.short-tags`), then the count (`least-tags`,
+  which keeps only `Hidden` for a hidden system), then the rest: a fact is
+  shown whole or not at all. The same facts are rows in the list's detail
+  pane. Favorite systems and Top played count their own games
+  there instead.
 - **List with detail pane**: rows show the heart only; the pane adds one
   row each for Collections, Versions, Play time, Owner (with the lock)
   and Hidden, only those that apply.

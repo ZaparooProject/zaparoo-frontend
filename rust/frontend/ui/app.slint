@@ -441,7 +441,12 @@ export global SystemsView {
     // Focused row caption and its hidden flag (the worded reason).
     in-out property <string> label-name: "";
     in-out property <bool> label-hidden: false;
-    // Favorites in the focused system; -1 when unknown.
+    // Who made the focused system and the year it came out; empty when
+    // Core does not say.
+    in-out property <string> label-maker: "";
+    in-out property <string> label-year: "";
+    // Games in the focused system, or its games in the list on show; -1
+    // when unknown.
     in-out property <int> label-count: -1;
     in-out property <int> activate-pulse: 0;
     in-out property <int> release-pulse: 0;
@@ -1693,7 +1698,11 @@ component SystemsScreen inherits Rectangle {
             ? (SystemsView.label-count >= 0 ? @tr("{n} game" | "{n} games" % SystemsView.label-count) : "")
             : (root.favorites
                 ? (SystemsView.label-count >= 0 ? Labels.list-count(Shell.active-list, SystemsView.label-count) : "")
-                : (SystemsView.label-hidden ? @tr("Hidden") : ""));
+                : Labels.system-facts(SystemsView.label-hidden, Sizing.tier-240 ? "" : SystemsView.label-maker, SystemsView.label-year, SystemsView.label-count));
+        short-tags: root.top-played || root.favorites ? ""
+            : Labels.system-facts(SystemsView.label-hidden, "", SystemsView.label-year, SystemsView.label-count);
+        least-tags: root.top-played || root.favorites ? ""
+            : Labels.system-facts(SystemsView.label-hidden, "", SystemsView.label-hidden ? "" : SystemsView.label-year, 0);
         visible: !root.gate-hide && !PageBar.focused;
     }
 

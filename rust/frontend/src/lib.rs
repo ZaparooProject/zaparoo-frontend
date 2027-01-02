@@ -553,6 +553,16 @@ fn merge_screensaver_settings(
     }
 }
 
+/// The order of a category's systems the user chose; A to Z without one.
+fn systems_sort(config: &zaparoo_core::config::Config) -> zaparoo_app::systems::SystemSort {
+    config
+        .settings
+        .systems_sort
+        .as_deref()
+        .and_then(zaparoo_app::systems::SystemSort::from_token)
+        .unwrap_or_default()
+}
+
 /// The other lists' order and grouping, which only the config keeps.
 fn merge_list_views(
     persisted: &mut persist::PersistedState,
@@ -1173,6 +1183,7 @@ fn run_application(
             config.settings.hidden_categories.clone(),
             config.settings.hidden_system_ids.clone(),
             config.settings.favorites_sort.clone().unwrap_or_default(),
+            systems_sort(&config),
             platform_paths::config_file_path(),
         ))),
     });
