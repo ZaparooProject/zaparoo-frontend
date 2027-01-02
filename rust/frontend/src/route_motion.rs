@@ -8988,6 +8988,184 @@ fn fresh_shortcuts_keep_their_target_and_cancel_keeps_the_source() {
     }
 }
 
+/// Core's answer for a list with `games` of the deck's games.
+fn deck_page(games: usize) -> zaparoo_core::media_types::MediaBrowseResult {
+    position_page(0..games, None, Some(0), None, games)
+}
+
+/// Core drops the deck the Hub is filtered by.
+fn delete_filtered_deck(ctx: &crate::router::Ctx, app: &App) {
+    crate::router::lock(&ctx.shared).decks.list = Some(Vec::new());
+    crate::deck_filter::decks_listed(ctx, app);
+}
+
+#[test]
+fn a_deck_deleted_on_the_way_to_a_screen_stays_cleared_after_cancel() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = navigation_catalog();
+        shared.persist.active_screen = "hub".into();
+        shared.persist.hub.deck_filter = "abc".into();
+    }
+    crate::games::enter_from_hub(&ctx, &app, &navigation_catalog()[8]);
+    assert!(crate::navigation::active());
+    delete_filtered_deck(&ctx, &app);
+    assert!(crate::navigation::cancel(&ctx, &app));
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.persist.hub.deck_filter, "");
+}
+
+#[test]
+fn a_browse_answer_for_a_deck_no_longer_filtered_by_is_asked_again() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = navigation_catalog();
+        shared.persist.active_screen = "hub".into();
+        shared.persist.hub.deck_filter = "abc".into();
+    }
+    crate::games::enter_from_hub(&ctx, &app, &navigation_catalog()[8]);
+    let ticket = crate::router::lock(&ctx.shared).games.ticket;
+    delete_filtered_deck(&ctx, &app);
+    crate::games::on_browse_ready(&ctx, &app, ticket, &deck_page(3), true, true, false);
+    let next = {
+        let shared = crate::router::lock(&ctx.shared);
+        assert!(shared.games.loading && shared.games.rows.is_empty());
+        assert_eq!(shared.games.narrowing, None);
+        shared.games.ticket
+    };
+    assert_ne!(next, ticket);
+    assert!(crate::navigation::active(), "the route still waits");
+    // The whole library's answer lands as any other.
+    crate::games::apply_fill(&ctx, &app, next, navigation_rows(), None, None, true);
+    assert!(!crate::navigation::active());
+    assert!(!crate::router::lock(&ctx.shared).games.rows.is_empty());
+}
+
+/// A deck with one game per path, all on `System08`.
+fn deck_scope(paths: &[&str]) -> zaparoo_app::deck_filter::Scope {
+    let count = u32::try_from(paths.len()).unwrap_or(u32::MAX);
+    zaparoo_app::deck_filter::Scope::new(
+        [("System08", "Console", count)],
+        Some(
+            paths
+                .iter()
+                .map(|path| ("System08".into(), (*path).into()))
+                .collect(),
+        ),
+    )
+}
+
+#[test]
+fn a_deck_edited_on_the_way_to_a_screen_refills_the_list_a_cancel_returns_to() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = navigation_catalog();
+        shared.persist.active_screen = "hub".into();
+        shared.persist.hub.deck_filter = "abc".into();
+    }
+    crate::deck_filter::land(&ctx, &app, deck_scope(&["/a", "/b"]));
+    crate::games::enter_from_hub(&ctx, &app, &navigation_catalog()[8]);
+    let ticket = crate::router::lock(&ctx.shared).games.ticket;
+    crate::games::on_browse_ready(&ctx, &app, ticket, &deck_page(3), true, true, false);
+    settle(&window);
+    assert_eq!(
+        app.global::<Shell>().get_active_screen(),
+        Screen::Games,
+        "an answer for the deck as it is lands"
+    );
+
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        assert!(
+            crate::games::go_to_available(&shared),
+            "a deck's games have letters"
+        );
+        let path = shared.games.browse_path.clone();
+        shared.letter_scope = Some(("System08".into(), path));
+        shared.letter_buckets = vec![zaparoo_core::media_types::BrowseIndexGroup::default()];
+    }
+
+    // The same deck again changes nothing; without one of its games it does,
+    // and the letters go with the old list.
+    for (paths, stale) in [(&["/a", "/b"][..], false), (&["/a"][..], true)] {
+        crate::navigation::stage(&ctx, &app);
+        crate::deck_filter::land(&ctx, &app, deck_scope(paths));
+        assert!(crate::navigation::cancel(&ctx, &app));
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.games.loading, stale, "{paths:?}");
+        assert_eq!(shared.letter_buckets.is_empty(), stale, "{paths:?}");
+    }
+}
+
+#[test]
+fn resetting_a_filtered_hub_leaves_focus_on_a_tile() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_tiles(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.all_categories = vec!["Arcade".into(), "Computer".into(), "Console".into()];
+        shared.persist.hub.deck_filter = "abc".into();
+    }
+    crate::deck_filter::land(&ctx, &app, deck_scope(&["/a"]));
+    settle(&window);
+    let mut hidden = 0;
+    for index in 0..6 {
+        crate::router::lock(&ctx.shared)
+            .hub
+            .grid
+            .set_current_index_immediate(index);
+        crate::hub::page_menu_accept(&ctx, &app, "hub_reset");
+        let shared = crate::router::lock(&ctx.shared);
+        hidden += usize::from(shared.hub.entries[index].is_empty());
+        let current = shared.hub.grid.current_index();
+        assert!(!shared.hub.entries[current].is_empty(), "from {index}");
+    }
+    assert!(hidden > 0, "the reset layout hides a tile");
+}
+
+#[test]
+fn a_restored_folder_without_deck_games_opens_the_system_instead() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems = navigation_catalog();
+        shared.persist.hub.deck_filter = "abc".into();
+        shared.persist.games.system_id = "System08".into();
+        shared.persist.games.path_stack = vec![String::new(), "/other-folder".into()];
+        shared.persist.games.selected_at_level = vec!["/other-folder".into(), String::new()];
+        shared.persist.games.list_top_at_level = vec![0, 0];
+    }
+    crate::games::enter_restored(&ctx, &app, &navigation_catalog()[8]);
+    let ticket = {
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.games.browse_path, "/other-folder");
+        shared.games.ticket
+    };
+    // A late answer to an older request changes nothing.
+    crate::games::on_browse_ready(&ctx, &app, ticket - 1, &deck_page(0), false, true, false);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).games.browse_path,
+        "/other-folder"
+    );
+    crate::games::on_browse_ready(&ctx, &app, ticket, &deck_page(0), false, true, false);
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.games.browse_path, "");
+    assert!(shared.games.loading && shared.games.ticket != ticket);
+}
+
 #[test]
 fn about_starts_at_top_only_on_fresh_entry_and_back_keeps_settings_focus() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
@@ -17517,6 +17695,47 @@ fn a_settings_restore_outlives_a_catalog_that_beats_cores_lock_answer() {
     }
 }
 
+/// A start waiting for Core's word on the lock and for what the deck the
+/// Hub is filtered by holds shows nothing until both are in, whichever is
+/// first.
+#[test]
+fn a_start_waits_for_the_lock_and_the_deck_filter_in_either_order() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    for deck_first in [false, true] {
+        let (app, window, _runtime, ctx) = cold_start("settings");
+        let shell = app.global::<Shell>();
+        shell.set_boot_complete(true);
+        crate::router::lock(&ctx.shared).persist.hub.deck_filter = "abc".into();
+        crate::kiosk::seed_locked(&ctx, &app);
+        crate::restore_screens(&ctx, &app);
+        crate::hub::set_resume(
+            &ctx,
+            &app,
+            crate::hub::Resume {
+                requested: true,
+                ..Default::default()
+            },
+        );
+        for deck in [deck_first, !deck_first] {
+            settle(&window);
+            assert!(shell.get_boot_curtain(), "deck first: {deck_first}");
+            if deck {
+                crate::deck_filter::land(&ctx, &app, deck_scope(&["/a"]));
+            } else {
+                crate::kiosk::store(
+                    &ctx,
+                    &app,
+                    zaparoo_core::profile_types::KioskState::default(),
+                );
+            }
+        }
+        advance(1);
+        settle(&window);
+        assert!(!shell.get_boot_curtain(), "deck first: {deck_first}");
+        assert_eq!(shell.get_active_screen(), Screen::Settings);
+    }
+}
+
 /// A Core that never says whether the device is locked lifts the curtain
 /// onto the Hub, and an answer after that routes nowhere.
 #[test]
@@ -18350,6 +18569,14 @@ fn a_tag_filter_asks_for_one_flat_list_and_vertical_alone_keeps_folders() {
         let case = format!("{filter:?} vertical {vertical} live {live}");
         assert_eq!(request.recursive, recursive, "{case}");
         assert_eq!(request.tags.len(), tags, "{case}: {:?}", request.tags);
+
+        // The deck the Hub is filtered by narrows whatever else is asked for.
+        shared.persist.hub.deck_filter = "abc".into();
+        let in_deck = crate::games::browse_filter(&shared);
+        assert_eq!(in_deck.recursive, !live, "{case} in a deck");
+        assert_eq!(in_deck.tags.len(), tags + 1, "{case} in a deck");
+        assert!(in_deck.tags.contains(&"user:deck:abc".to_string()));
+        shared.persist.hub.deck_filter.clear();
     }
 }
 

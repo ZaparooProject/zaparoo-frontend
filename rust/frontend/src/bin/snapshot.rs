@@ -4282,6 +4282,7 @@ fn fixture_hub(app: &App, scene_w: f64, scene_h: f64, crt: bool, selected: usize
         update_enabled: false,
         internet_available: true,
         kiosk: zaparoo_app::kiosk::Kiosk::default(),
+        deck: None,
     };
     let inputs = sizing::Scene::of(app, scene_w, scene_h, crt).inputs();
     let derived = zaparoo_app::sizing::derive(&inputs);

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zaparoo Frontend Zaparoo Frontend v2.3.0 RU\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-02 07:15+0000\n"
+"POT-Creation-Date: 2027-01-02 09:21+0000\n"
 "PO-Revision-Date: 2026-12-30 07:55+0000\n"
 "Last-Translator: laaruk\n"
 "Language-Team: Russian\n"
@@ -121,7 +121,7 @@ msgstr "Вы ещё не запускали игры"
 msgid "No systems in this category"
 msgstr "В этой категории нет систем"
 
-#: rust/frontend/ui/app.slint:1767 rust/frontend/ui/labels.slint:560
+#: rust/frontend/ui/app.slint:1767 rust/frontend/ui/labels.slint:564
 msgid "Saving…"
 msgstr "Сохранение…"
 
@@ -138,7 +138,7 @@ msgstr[0] "Осталось {n} с"
 msgstr[1] "Осталось {n} с"
 msgstr[2] "Осталось {n} с"
 
-#: rust/frontend/ui/app.slint:1981 rust/frontend/ui/labels.slint:449
+#: rust/frontend/ui/app.slint:1981 rust/frontend/ui/labels.slint:453
 msgid "Go to…"
 msgstr "Перейти…"
 
@@ -269,11 +269,11 @@ msgstr "Отсканируйте код телефоном или откройт
 msgid "Or press Accept to open it on this device."
 msgstr "Или нажмите «Принять», чтобы открыть его на этом устройстве."
 
-#: rust/frontend/ui/app.slint:2510 rust/frontend/ui/labels.slint:869
+#: rust/frontend/ui/app.slint:2510 rust/frontend/ui/labels.slint:873
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "Устройство не привязано. Свяжите аккаунт Zaparoo Online и повторите попытку."
 
-#: rust/frontend/ui/app.slint:2513 rust/frontend/ui/labels.slint:868
+#: rust/frontend/ui/app.slint:2513 rust/frontend/ui/labels.slint:872
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "Для облачных копий требуется активная подписка Zaparoo Warp."
 
@@ -474,7 +474,7 @@ msgstr "Добавить…"
 msgid "Move"
 msgstr "Переместить"
 
-#: rust/frontend/ui/app.slint:2678 rust/frontend/ui/labels.slint:722
+#: rust/frontend/ui/app.slint:2678 rust/frontend/ui/labels.slint:726
 msgid "Remove"
 msgstr "Удалить"
 
@@ -721,7 +721,7 @@ msgstr "Добавить элемент"
 msgid "Credits"
 msgstr "Авторы"
 
-#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/labels.slint:502
+#: rust/frontend/ui/app.slint:3984 rust/frontend/ui/labels.slint:506
 msgid "Browse music"
 msgstr "Просмотр музыки"
 
@@ -828,7 +828,7 @@ msgstr "Назад"
 
 #: rust/frontend/ui/app.slint:4095 rust/frontend/ui/app.slint:4111
 #: rust/frontend/ui/app.slint:4159 rust/frontend/ui/app.slint:4195
-#: rust/frontend/ui/labels.slint:466
+#: rust/frontend/ui/labels.slint:470
 msgid "Delete"
 msgstr "Удалить"
 
@@ -876,7 +876,7 @@ msgstr "Меню"
 #: rust/frontend/ui/app.slint:4740 rust/frontend/ui/app.slint:4791
 #: rust/frontend/ui/app.slint:4809 rust/frontend/ui/app.slint:4894
 #: rust/frontend/ui/app.slint:5068 rust/frontend/ui/app.slint:5103
-#: rust/frontend/ui/labels.slint:515
+#: rust/frontend/ui/labels.slint:519
 msgid "Options"
 msgstr "Параметры"
 
@@ -888,7 +888,7 @@ msgstr "Пауза"
 msgid "Track"
 msgstr "Трек"
 
-#: rust/frontend/ui/app.slint:4415 rust/frontend/ui/labels.slint:712
+#: rust/frontend/ui/app.slint:4415 rust/frontend/ui/labels.slint:716
 msgid "OK"
 msgstr "ОК"
 
@@ -944,7 +944,7 @@ msgstr[1] "{0} игры без обложек"
 msgstr[2] "{0} игр без обложек"
 
 #: rust/frontend/ui/browse_list.slint:30 rust/frontend/ui/labels.slint:202
-#: rust/frontend/ui/labels.slint:539 rust/frontend/ui/settings.slint:242
+#: rust/frontend/ui/labels.slint:543 rust/frontend/ui/settings.slint:242
 msgid "System"
 msgstr "Система"
 
@@ -1306,7 +1306,7 @@ msgstr "Найдём ваши игры"
 msgid "Choose your games folder, with a folder inside for each system."
 msgstr "Выберите папку с играми, где для каждой системы есть своя папка."
 
-#: rust/frontend/ui/first_start.slint:159 rust/frontend/ui/labels.slint:720
+#: rust/frontend/ui/first_start.slint:159 rust/frontend/ui/labels.slint:724
 msgid "Choose folder"
 msgstr "Выбрать папку"
 
@@ -1344,7 +1344,7 @@ msgstr "Начать играть"
 msgid "Games and covers appear as they're found."
 msgstr "Игры и обложки появятся сами."
 
-#: rust/frontend/ui/game_info.slint:266 rust/frontend/ui/labels.slint:559
+#: rust/frontend/ui/game_info.slint:266 rust/frontend/ui/labels.slint:563
 msgid "Loading details…"
 msgstr "Загрузка сведений…"
 
@@ -1616,7 +1616,7 @@ msgstr "Возможности"
 msgid "Categories"
 msgstr "Категории"
 
-#: rust/frontend/ui/labels.slint:136 rust/frontend/ui/labels.slint:498
+#: rust/frontend/ui/labels.slint:136 rust/frontend/ui/labels.slint:502
 msgid "More"
 msgstr "Ещё"
 
@@ -1692,11 +1692,11 @@ msgstr "Просмотреть системы этой категории."
 msgid "Open this Settings page from the Hub."
 msgstr "Открыть эту страницу настроек из Hub."
 
-#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:710
+#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:714
 msgid "Yes"
 msgstr "Да"
 
-#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:711
+#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:715
 msgid "No"
 msgstr "Нет"
 
@@ -1728,7 +1728,7 @@ msgstr "Портативные"
 msgid "Software"
 msgstr "Программы"
 
-#: rust/frontend/ui/labels.slint:175 rust/frontend/ui/labels.slint:455
+#: rust/frontend/ui/labels.slint:175 rust/frontend/ui/labels.slint:459
 msgid "Other"
 msgstr "Другое"
 
@@ -1949,7 +1949,7 @@ msgstr "Полосы"
 msgid "Mirror"
 msgstr "Зеркало"
 
-#: rust/frontend/ui/labels.slint:301 rust/frontend/ui/labels.slint:467
+#: rust/frontend/ui/labels.slint:301 rust/frontend/ui/labels.slint:471
 msgid "Any"
 msgstr "Любой"
 
@@ -1973,27 +1973,27 @@ msgstr "Ввод"
 msgid "Arcade board"
 msgstr "Аркадная плата"
 
-#: rust/frontend/ui/labels.slint:329 rust/frontend/ui/labels.slint:538
+#: rust/frontend/ui/labels.slint:329 rust/frontend/ui/labels.slint:542
 msgid "Tags"
 msgstr "Метки"
 
-#: rust/frontend/ui/labels.slint:330 rust/frontend/ui/labels.slint:514
+#: rust/frontend/ui/labels.slint:330 rust/frontend/ui/labels.slint:518
 msgid "Volume"
 msgstr "Громкость"
 
-#: rust/frontend/ui/labels.slint:331 rust/frontend/ui/labels.slint:505
+#: rust/frontend/ui/labels.slint:331 rust/frontend/ui/labels.slint:509
 msgid "Play on startup"
 msgstr "Воспроизводить при запуске"
 
-#: rust/frontend/ui/labels.slint:332 rust/frontend/ui/labels.slint:506
+#: rust/frontend/ui/labels.slint:332 rust/frontend/ui/labels.slint:510
 msgid "Pause during games"
 msgstr "Пауза во время игр"
 
-#: rust/frontend/ui/labels.slint:333 rust/frontend/ui/labels.slint:507
+#: rust/frontend/ui/labels.slint:333 rust/frontend/ui/labels.slint:511
 msgid "Show track name"
 msgstr "Показывать название трека"
 
-#: rust/frontend/ui/labels.slint:334 rust/frontend/ui/labels.slint:508
+#: rust/frontend/ui/labels.slint:334 rust/frontend/ui/labels.slint:512
 msgid "Visualizer"
 msgstr "Визуализатор"
 
@@ -2001,11 +2001,11 @@ msgstr "Визуализатор"
 msgid "Visualizer style"
 msgstr "Стиль визуализатора"
 
-#: rust/frontend/ui/labels.slint:336 rust/frontend/ui/labels.slint:540
+#: rust/frontend/ui/labels.slint:336 rust/frontend/ui/labels.slint:544
 msgid "Sort"
 msgstr "Сортировка"
 
-#: rust/frontend/ui/labels.slint:337 rust/frontend/ui/labels.slint:541
+#: rust/frontend/ui/labels.slint:337 rust/frontend/ui/labels.slint:545
 msgid "Group by"
 msgstr "Группировать по"
 
@@ -2117,11 +2117,11 @@ msgstr "Добавить в коллекцию"
 msgid "New deck…"
 msgstr "Новая коллекция…"
 
-#: rust/frontend/ui/labels.slint:389 rust/frontend/ui/labels.slint:542
+#: rust/frontend/ui/labels.slint:389 rust/frontend/ui/labels.slint:546
 msgid "Change launcher"
 msgstr "Изменить способ запуска"
 
-#: rust/frontend/ui/labels.slint:390 rust/frontend/ui/labels.slint:543
+#: rust/frontend/ui/labels.slint:390 rust/frontend/ui/labels.slint:547
 msgid "Preferred artwork"
 msgstr "Предпочтительные изображения"
 
@@ -2209,7 +2209,7 @@ msgstr "Сохранить на главном экране"
 msgid "Remove from Hub"
 msgstr "Убрать с главного экрана"
 
-#: rust/frontend/ui/labels.slint:417 rust/frontend/ui/labels.slint:448
+#: rust/frontend/ui/labels.slint:417 rust/frontend/ui/labels.slint:452
 msgid "Update metadata"
 msgstr "Обновить метаданные"
 
@@ -2242,593 +2242,609 @@ msgid "Play deck"
 msgstr "Играть в коллекцию"
 
 #: rust/frontend/ui/labels.slint:427
+msgid "Filter Hub by deck"
+msgstr "Фильтр главного экрана по коллекции"
+
+#: rust/frontend/ui/labels.slint:429
+msgid "Deck"
+msgstr "Коллекция"
+
+#: rust/frontend/ui/labels.slint:429
+msgid "Deck: {}"
+msgstr "Коллекция: {}"
+
+#: rust/frontend/ui/labels.slint:430
+msgid "Clear deck filter"
+msgstr "Сбросить фильтр по коллекции"
+
+#: rust/frontend/ui/labels.slint:431
 msgid "Rename deck…"
 msgstr "Переименовать коллекцию…"
 
-#: rust/frontend/ui/labels.slint:428
+#: rust/frontend/ui/labels.slint:432
 msgid "Choose cover image…"
 msgstr "Выбрать обложку…"
 
-#: rust/frontend/ui/labels.slint:429
+#: rust/frontend/ui/labels.slint:433
 msgid "Remove cover"
 msgstr "Убрать обложку"
 
-#: rust/frontend/ui/labels.slint:430
+#: rust/frontend/ui/labels.slint:434
 msgid "Delete deck"
 msgstr "Удалить коллекцию"
 
-#: rust/frontend/ui/labels.slint:432
+#: rust/frontend/ui/labels.slint:436
 msgid "Forget"
 msgstr "Забыть"
 
-#: rust/frontend/ui/labels.slint:433
+#: rust/frontend/ui/labels.slint:437
 msgid "Use as deck cover"
 msgstr "Сделать обложкой коллекции"
 
-#: rust/frontend/ui/labels.slint:434
+#: rust/frontend/ui/labels.slint:438
 msgid "Move in deck"
 msgstr "Переместить в коллекции"
 
-#: rust/frontend/ui/labels.slint:435
+#: rust/frontend/ui/labels.slint:439
 msgid "Remove from deck"
 msgstr "Удалить из коллекции"
 
-#: rust/frontend/ui/labels.slint:437
+#: rust/frontend/ui/labels.slint:441
 msgid "Hide game"
 msgstr "Скрыть игру"
 
-#: rust/frontend/ui/labels.slint:438
+#: rust/frontend/ui/labels.slint:442
 msgid "Unhide game"
 msgstr "Показать игру"
 
-#: rust/frontend/ui/labels.slint:439
+#: rust/frontend/ui/labels.slint:443
 msgid "Hide system"
 msgstr "Скрыть систему"
 
-#: rust/frontend/ui/labels.slint:440
+#: rust/frontend/ui/labels.slint:444
 msgid "Unhide system"
 msgstr "Показать систему"
 
-#: rust/frontend/ui/labels.slint:441
+#: rust/frontend/ui/labels.slint:445
 msgid "Hide folder"
 msgstr "Скрыть папку"
 
-#: rust/frontend/ui/labels.slint:442
+#: rust/frontend/ui/labels.slint:446
 msgid "Unhide folder"
 msgstr "Показать папку"
 
-#: rust/frontend/ui/labels.slint:444
+#: rust/frontend/ui/labels.slint:448
 msgid "Launch system"
 msgstr "Запустить систему"
 
-#: rust/frontend/ui/labels.slint:445
+#: rust/frontend/ui/labels.slint:449
 msgid "Random game"
 msgstr "Случайная игра"
 
-#: rust/frontend/ui/labels.slint:446
+#: rust/frontend/ui/labels.slint:450
 msgid "Random favorite game"
 msgstr "Случайная игра из избранного"
 
-#: rust/frontend/ui/labels.slint:447 rust/frontend/ui/settings.slint:202
+#: rust/frontend/ui/labels.slint:451 rust/frontend/ui/settings.slint:202
 msgid "Update media database"
 msgstr "Обновить медиабазу"
 
-#: rust/frontend/ui/labels.slint:451
+#: rust/frontend/ui/labels.slint:455
 msgid "Search here…"
 msgstr "Искать здесь…"
 
-#: rust/frontend/ui/labels.slint:452
+#: rust/frontend/ui/labels.slint:456
 msgid "Edit search…"
 msgstr "Изменить поиск…"
 
-#: rust/frontend/ui/labels.slint:453 rust/frontend/ui/search.slint:96
+#: rust/frontend/ui/labels.slint:457 rust/frontend/ui/search.slint:96
 msgid "All systems"
 msgstr "Все системы"
 
-#: rust/frontend/ui/labels.slint:454
+#: rust/frontend/ui/labels.slint:458
 msgid "Recent"
 msgstr "Недавние"
 
-#: rust/frontend/ui/labels.slint:457
+#: rust/frontend/ui/labels.slint:461
 msgid "Tags: {}"
 msgstr "Метки: {}"
 
-#: rust/frontend/ui/labels.slint:458
+#: rust/frontend/ui/labels.slint:462
 msgid "Clear tags"
 msgstr "Сбросить метки"
 
-#: rust/frontend/ui/labels.slint:460
+#: rust/frontend/ui/labels.slint:464
 msgid "Saved tags"
 msgstr "Сохранённые метки"
 
-#: rust/frontend/ui/labels.slint:461
+#: rust/frontend/ui/labels.slint:465
 msgid "Choose tags"
 msgstr "Выбрать метки"
 
-#: rust/frontend/ui/labels.slint:463
+#: rust/frontend/ui/labels.slint:467
 msgid "Save tags…"
 msgstr "Сохранить метки…"
 
-#: rust/frontend/ui/labels.slint:464
+#: rust/frontend/ui/labels.slint:468
 msgid "Manage saved tags"
 msgstr "Управление сохранёнными метками"
 
-#: rust/frontend/ui/labels.slint:465
+#: rust/frontend/ui/labels.slint:469
 msgid "Rename…"
 msgstr "Переименовать…"
 
-#: rust/frontend/ui/labels.slint:468
+#: rust/frontend/ui/labels.slint:472
 msgid "Loading tags…"
 msgstr "Загрузка меток…"
 
-#: rust/frontend/ui/labels.slint:471
+#: rust/frontend/ui/labels.slint:475
 msgid "Failed to load tags"
 msgstr "Не удалось загрузить метки"
 
-#: rust/frontend/ui/labels.slint:472
+#: rust/frontend/ui/labels.slint:476
 msgid "No tags available"
 msgstr "Доступных меток нет"
 
-#: rust/frontend/ui/labels.slint:475
+#: rust/frontend/ui/labels.slint:479
 msgid "Search…"
 msgstr "Поиск…"
 
-#: rust/frontend/ui/labels.slint:476
+#: rust/frontend/ui/labels.slint:480
 msgid "Add item…"
 msgstr "Добавить элемент…"
 
-#: rust/frontend/ui/labels.slint:477
+#: rust/frontend/ui/labels.slint:481
 msgid "Move tile"
 msgstr "Переместить плитку"
 
-#: rust/frontend/ui/labels.slint:478
+#: rust/frontend/ui/labels.slint:482
 msgid "Rename tile…"
 msgstr "Переименовать плитку…"
 
-#: rust/frontend/ui/labels.slint:479
+#: rust/frontend/ui/labels.slint:483
 msgid "Change tile icon…"
 msgstr "Сменить значок плитки…"
 
-#: rust/frontend/ui/labels.slint:481
+#: rust/frontend/ui/labels.slint:485
 msgid "Use default icon"
 msgstr "Стандартный значок"
 
-#: rust/frontend/ui/labels.slint:482
+#: rust/frontend/ui/labels.slint:486
 msgid "No background image"
 msgstr "Без фонового изображения"
 
-#: rust/frontend/ui/labels.slint:484
+#: rust/frontend/ui/labels.slint:488
 msgid "Add this folder"
 msgstr "Добавить эту папку"
 
-#: rust/frontend/ui/labels.slint:486
+#: rust/frontend/ui/labels.slint:490
 msgid "Use this folder"
 msgstr "Использовать эту папку"
 
-#: rust/frontend/ui/labels.slint:487
+#: rust/frontend/ui/labels.slint:491
 msgid "Reset layout"
 msgstr "Сбросить расположение"
 
-#: rust/frontend/ui/labels.slint:490
+#: rust/frontend/ui/labels.slint:494
 msgid "Restart"
 msgstr "Перезапуск"
 
-#: rust/frontend/ui/labels.slint:491
+#: rust/frontend/ui/labels.slint:495
 msgid "Shut down"
 msgstr "Выключение"
 
-#: rust/frontend/ui/labels.slint:492
+#: rust/frontend/ui/labels.slint:496
 msgid "Sleep"
 msgstr "Сон"
 
-#: rust/frontend/ui/labels.slint:493
+#: rust/frontend/ui/labels.slint:497
 msgid "Quit"
 msgstr "Выход"
 
-#: rust/frontend/ui/labels.slint:495
+#: rust/frontend/ui/labels.slint:499
 msgid "Unlock…"
 msgstr "Разблокировать…"
 
-#: rust/frontend/ui/labels.slint:496
+#: rust/frontend/ui/labels.slint:500
 msgid "Lock now"
 msgstr "Заблокировать"
 
-#: rust/frontend/ui/labels.slint:497
+#: rust/frontend/ui/labels.slint:501
 msgid "Back to Hub"
 msgstr "На главный экран"
 
-#: rust/frontend/ui/labels.slint:501
+#: rust/frontend/ui/labels.slint:505
 msgid "Show playlist"
 msgstr "Показать плейлист"
 
-#: rust/frontend/ui/labels.slint:503
+#: rust/frontend/ui/labels.slint:507
 msgid "Stop"
 msgstr "Остановить"
 
-#: rust/frontend/ui/labels.slint:504
+#: rust/frontend/ui/labels.slint:508
 msgid "Volume: {}%"
 msgstr "Громкость: {}%"
 
-#: rust/frontend/ui/labels.slint:509
+#: rust/frontend/ui/labels.slint:513
 msgid "Visualizer: {}"
 msgstr "Визуализатор: {}"
 
-#: rust/frontend/ui/labels.slint:510
+#: rust/frontend/ui/labels.slint:514
 msgid "Play folder"
 msgstr "Воспроизвести папку"
 
-#: rust/frontend/ui/labels.slint:511
+#: rust/frontend/ui/labels.slint:515
 msgid "Shuffle folder"
 msgstr "Перемешать папку"
 
-#: rust/frontend/ui/labels.slint:512
+#: rust/frontend/ui/labels.slint:516
 msgid "Play all"
 msgstr "Воспроизвести всё"
 
-#: rust/frontend/ui/labels.slint:513
+#: rust/frontend/ui/labels.slint:517
 msgid "Shuffle all"
 msgstr "Перемешать всё"
 
-#: rust/frontend/ui/labels.slint:519
+#: rust/frontend/ui/labels.slint:523
 msgid "Sort: {}"
 msgstr "Сортировка: {}"
 
-#: rust/frontend/ui/labels.slint:520
+#: rust/frontend/ui/labels.slint:524
 msgid "Group by: {}"
 msgstr "Группировка: {}"
 
-#: rust/frontend/ui/labels.slint:529
+#: rust/frontend/ui/labels.slint:533
 msgid "Current: {}"
 msgstr "Текущее: {}"
 
-#: rust/frontend/ui/labels.slint:532
+#: rust/frontend/ui/labels.slint:536
 msgid "Default ({})"
 msgstr "По умолчанию ({})"
 
-#: rust/frontend/ui/labels.slint:532 rust/frontend/ui/settings.slint:673
+#: rust/frontend/ui/labels.slint:536 rust/frontend/ui/settings.slint:673
 #: rust/frontend/ui/settings.slint:745 rust/frontend/ui/settings.slint:756
 #: rust/frontend/ui/settings.slint:1242
 msgid "Automatic"
 msgstr "Автоматически"
 
-#: rust/frontend/ui/labels.slint:553
+#: rust/frontend/ui/labels.slint:557
 msgid "Launching…"
 msgstr "Запуск…"
 
-#: rust/frontend/ui/labels.slint:554
+#: rust/frontend/ui/labels.slint:558
 msgid "Launching {}…"
 msgstr "Запуск {}…"
 
-#: rust/frontend/ui/labels.slint:556
+#: rust/frontend/ui/labels.slint:560
 msgid "Loading more…"
 msgstr "Загрузка дополнительных данных…"
 
-#: rust/frontend/ui/labels.slint:557
+#: rust/frontend/ui/labels.slint:561
 msgid "Loading {} of {}…"
 msgstr "Загрузка {} из {}…"
 
-#: rust/frontend/ui/labels.slint:558
+#: rust/frontend/ui/labels.slint:562
 msgid "Loading launchers…"
 msgstr "Загрузка способов запуска…"
 
-#: rust/frontend/ui/labels.slint:562
+#: rust/frontend/ui/labels.slint:566
 msgid "Cancelling…"
 msgstr "Отмена…"
 
-#: rust/frontend/ui/labels.slint:563
+#: rust/frontend/ui/labels.slint:567
 msgid "Unlinking…"
 msgstr "Отвязка…"
 
-#: rust/frontend/ui/labels.slint:564
+#: rust/frontend/ui/labels.slint:568
 msgid "Added to Hub"
 msgstr "Добавлено на главный экран"
 
-#: rust/frontend/ui/labels.slint:565
+#: rust/frontend/ui/labels.slint:569
 msgid "Saved to Hub"
 msgstr "Сохранено на главном экране"
 
-#: rust/frontend/ui/labels.slint:566
+#: rust/frontend/ui/labels.slint:570
 msgid "Removed from Hub"
 msgstr "Убрано с главного экрана"
 
-#: rust/frontend/ui/labels.slint:567
+#: rust/frontend/ui/labels.slint:571
 msgid "Token written"
 msgstr "Метка записана"
 
-#: rust/frontend/ui/labels.slint:575
+#: rust/frontend/ui/labels.slint:579
 msgid "Something needs attention"
 msgstr "Проверьте"
 
-#: rust/frontend/ui/labels.slint:576
+#: rust/frontend/ui/labels.slint:580
 msgid "{n} thing needs attention"
 msgid_plural "{n} things need attention"
 msgstr[0] "{n} задача"
 msgstr[1] "{n} задачи"
 msgstr[2] "{n} задач"
 
-#: rust/frontend/ui/labels.slint:579
+#: rust/frontend/ui/labels.slint:583
 msgid "No recent games"
 msgstr "Недавно запущенных игр нет"
 
-#: rust/frontend/ui/labels.slint:580
+#: rust/frontend/ui/labels.slint:584
 msgid "No internet connection"
 msgstr "Нет подключения к интернету"
 
-#: rust/frontend/ui/labels.slint:581 rust/frontend/ui/settings.slint:850
+#: rust/frontend/ui/labels.slint:585 rust/frontend/ui/settings.slint:850
 msgid "Not available"
 msgstr "Недоступно"
 
-#: rust/frontend/ui/labels.slint:582
+#: rust/frontend/ui/labels.slint:586
 msgid "Deck not found"
 msgstr "Коллекция не найдена"
 
-#: rust/frontend/ui/labels.slint:589
+#: rust/frontend/ui/labels.slint:593
 msgid "not installed"
 msgstr "не установлено"
 
-#: rust/frontend/ui/labels.slint:590
+#: rust/frontend/ui/labels.slint:594
 msgid "unavailable"
 msgstr "недоступно"
 
-#: rust/frontend/ui/labels.slint:591
+#: rust/frontend/ui/labels.slint:595
 msgid "not supported"
 msgstr "не поддерживается"
 
-#: rust/frontend/ui/labels.slint:592
+#: rust/frontend/ui/labels.slint:596
 msgid "no playlist"
 msgstr "нет плейлиста"
 
-#: rust/frontend/ui/labels.slint:593
+#: rust/frontend/ui/labels.slint:597
 msgid "nothing playing"
 msgstr "ничего не воспроизводится"
 
-#: rust/frontend/ui/labels.slint:594
+#: rust/frontend/ui/labels.slint:598
 msgid "no tracks here"
 msgstr "здесь нет треков"
 
-#: rust/frontend/ui/labels.slint:595
+#: rust/frontend/ui/labels.slint:599
 msgid "loading"
 msgstr "загрузка"
 
-#: rust/frontend/ui/labels.slint:596
+#: rust/frontend/ui/labels.slint:600
 msgid "tag limit reached"
 msgstr "достигнут лимит меток"
 
-#: rust/frontend/ui/labels.slint:597
+#: rust/frontend/ui/labels.slint:601
 msgid "Core did not answer"
 msgstr "Core не ответил"
 
-#: rust/frontend/ui/labels.slint:598
+#: rust/frontend/ui/labels.slint:602
 msgid "Auto-detect readers is off"
 msgstr "Автопоиск считывателей выключен"
 
-#: rust/frontend/ui/labels.slint:599
+#: rust/frontend/ui/labels.slint:603
 msgid "this type cannot be found automatically"
 msgstr "этот тип нельзя обнаружить автоматически"
 
 #. Core words its own confirmations; they read as Core sent them.
-#: rust/frontend/ui/labels.slint:610
+#: rust/frontend/ui/labels.slint:614
 msgid "Confirm"
 msgstr "Подтвердить"
 
-#: rust/frontend/ui/labels.slint:611
+#: rust/frontend/ui/labels.slint:615
 msgid "Quit Zaparoo Frontend?"
 msgstr "Выйти из Zaparoo Frontend?"
 
-#: rust/frontend/ui/labels.slint:612
+#: rust/frontend/ui/labels.slint:616
 msgid "Game still running"
 msgstr "Игра всё ещё запущена"
 
-#: rust/frontend/ui/labels.slint:613
+#: rust/frontend/ui/labels.slint:617
 msgid "Quit and restart Zaparoo Frontend?"
 msgstr "Выйти и перезапустить Zaparoo Frontend?"
 
-#: rust/frontend/ui/labels.slint:614
+#: rust/frontend/ui/labels.slint:618
 msgid "Keep this picture?"
 msgstr "Оставить это изображение?"
 
-#: rust/frontend/ui/labels.slint:615
+#: rust/frontend/ui/labels.slint:619
 msgid "Turn on 540p output?"
 msgstr "Включить вывод 540p?"
 
-#: rust/frontend/ui/labels.slint:616
+#: rust/frontend/ui/labels.slint:620
 msgid "Welcome to Zaparoo Frontend"
 msgstr "Добро пожаловать в Zaparoo Frontend"
 
-#: rust/frontend/ui/labels.slint:617
+#: rust/frontend/ui/labels.slint:621
 msgid "Update Zaparoo Core"
 msgstr "Обновить Zaparoo Core"
 
-#: rust/frontend/ui/labels.slint:618
+#: rust/frontend/ui/labels.slint:622
 msgid "First-time setup"
 msgstr "Первоначальная настройка"
 
-#: rust/frontend/ui/labels.slint:619
+#: rust/frontend/ui/labels.slint:623
 msgid "Where are your games?"
 msgstr "Где ваши игры?"
 
-#: rust/frontend/ui/labels.slint:620
+#: rust/frontend/ui/labels.slint:624
 msgid "Track your playtime?"
 msgstr "Учитывать время игры?"
 
-#: rust/frontend/ui/labels.slint:622
+#: rust/frontend/ui/labels.slint:626
 msgid "{} needs an emulator"
 msgstr "Эмулятор для {}"
 
-#: rust/frontend/ui/labels.slint:623 rust/frontend/ui/settings.slint:1010
+#: rust/frontend/ui/labels.slint:627 rust/frontend/ui/settings.slint:1010
 msgid "{} needs a core"
 msgstr "Нужно ядро: {}"
 
-#: rust/frontend/ui/labels.slint:624
+#: rust/frontend/ui/labels.slint:628
 msgid "Unlink Online account?"
 msgstr "Отвязать онлайн-аккаунт?"
 
-#: rust/frontend/ui/labels.slint:625
+#: rust/frontend/ui/labels.slint:629
 msgid "Log out of RetroAchievements?"
 msgstr "Выйти из RetroAchievements?"
 
-#: rust/frontend/ui/labels.slint:626
+#: rust/frontend/ui/labels.slint:630
 msgid "Restore this backup?"
 msgstr "Восстановить эту копию?"
 
-#: rust/frontend/ui/labels.slint:627
+#: rust/frontend/ui/labels.slint:631
 msgid "Delete this backup?"
 msgstr "Удалить эту копию?"
 
-#: rust/frontend/ui/labels.slint:628
+#: rust/frontend/ui/labels.slint:632
 msgid "Stop update?"
 msgstr "Остановить обновление?"
 
-#: rust/frontend/ui/labels.slint:629
+#: rust/frontend/ui/labels.slint:633
 msgid "Delete deck?"
 msgstr "Удалить коллекцию?"
 
-#: rust/frontend/ui/labels.slint:630
+#: rust/frontend/ui/labels.slint:634
 msgid "Delete saved tags?"
 msgstr "Удалить сохранённые метки?"
 
-#: rust/frontend/ui/labels.slint:631
+#: rust/frontend/ui/labels.slint:635
 msgid "Forget controller?"
 msgstr "Забыть контроллер?"
 
-#: rust/frontend/ui/labels.slint:632
+#: rust/frontend/ui/labels.slint:636
 msgid "Support Zaparoo"
 msgstr "Поддержать Zaparoo"
 
-#: rust/frontend/ui/labels.slint:633
+#: rust/frontend/ui/labels.slint:637
 msgid "Restart device?"
 msgstr "Перезапустить устройство?"
 
-#: rust/frontend/ui/labels.slint:634
+#: rust/frontend/ui/labels.slint:638
 msgid "Shut down device?"
 msgstr "Выключить устройство?"
 
-#: rust/frontend/ui/labels.slint:635
+#: rust/frontend/ui/labels.slint:639
 msgid "Unpair device?"
 msgstr "Разорвать сопряжение?"
 
-#: rust/frontend/ui/labels.slint:636
+#: rust/frontend/ui/labels.slint:640
 msgid "Delete profile?"
 msgstr "Удалить профиль?"
 
-#: rust/frontend/ui/labels.slint:637
+#: rust/frontend/ui/labels.slint:641
 msgid "Delete mapping?"
 msgstr "Удалить сопоставление?"
 
-#: rust/frontend/ui/labels.slint:638
+#: rust/frontend/ui/labels.slint:642
 msgid "This token is blank"
 msgstr "Эта метка пуста"
 
-#: rust/frontend/ui/labels.slint:647
+#: rust/frontend/ui/labels.slint:651
 msgid "Are you sure you want to exit?"
 msgstr "Вы уверены, что хотите выйти?"
 
-#: rust/frontend/ui/labels.slint:648
+#: rust/frontend/ui/labels.slint:652
 msgid "Close the running game before exiting Zaparoo Frontend."
 msgstr "Закройте запущенную игру, прежде чем выйти из Zaparoo Frontend."
 
-#: rust/frontend/ui/labels.slint:650
+#: rust/frontend/ui/labels.slint:654
 msgid "Any running game will close. Unsaved progress may be lost."
 msgstr "Запущенная игра закроется. Несохранённый прогресс может быть потерян."
 
-#: rust/frontend/ui/labels.slint:652
+#: rust/frontend/ui/labels.slint:656
 msgid "This setting needs a frontend restart to take effect."
 msgstr "Чтобы изменение вступило в силу, перезапустите Frontend."
 
-#: rust/frontend/ui/labels.slint:654
+#: rust/frontend/ui/labels.slint:658
 msgid "Your old settings come back in {n} second."
 msgid_plural "Your old settings come back in {n} seconds."
 msgstr[0] "Прежние настройки вернутся через {n} секунду."
 msgstr[1] "Прежние настройки вернутся через {n} секунды."
 msgstr[2] "Прежние настройки вернутся через {n} секунд."
 
-#: rust/frontend/ui/labels.slint:655
+#: rust/frontend/ui/labels.slint:659
 msgid "Only for HD CRT TVs. Other TVs and monitors may lose the picture, and older ones can be damaged. Restarts the frontend."
 msgstr "Только для телевизоров HD CRT. На других телевизорах и мониторах изображение может пропасть, а старые могут выйти из строя. Перезапускает Frontend."
 
-#: rust/frontend/ui/labels.slint:656
+#: rust/frontend/ui/labels.slint:660
 msgid "Choose your games folder, with a folder inside for each system, such as gb, psx and snes. Android opens its own folder picker, so you may need to touch the screen."
 msgstr "Выберите папку с играми, где для каждой системы есть своя папка, например gb, psx и snes. Android откроет собственное окно выбора папки, поэтому может понадобиться коснуться экрана."
 
-#: rust/frontend/ui/labels.slint:657
+#: rust/frontend/ui/labels.slint:661
 msgid "Zaparoo can record how long you play each game. Android calls this Usage Access. Zaparoo uses it to see when a game you started is on screen. On the next screen, choose Zaparoo and turn it on."
 msgstr "Zaparoo может учитывать время игры. Для этого нужен «Доступ к истории использования» в Android. Так Zaparoo узнаёт, когда запущенная игра на экране. На следующем экране выберите Zaparoo и разрешите доступ."
 
-#: rust/frontend/ui/labels.slint:658
+#: rust/frontend/ui/labels.slint:662
 msgid "Removing this folder hides its games. Choosing it again brings back their favorites and history."
 msgstr "Если удалить папку из списка, её игры будут скрыты. Выберите её снова, чтобы вернуть избранное и историю этих игр."
 
-#: rust/frontend/ui/labels.slint:660
+#: rust/frontend/ui/labels.slint:664
 msgid "{} can play these games. Install it from its official page, then come back."
 msgstr "Эти игры запускаются в {}. Установите эмулятор с официального сайта и вернитесь сюда."
 
-#: rust/frontend/ui/labels.slint:661
+#: rust/frontend/ui/labels.slint:665
 msgid "{0} can play these games, but has no core for {1}. Download one in {0}, then come back."
 msgstr "В {0} нет ядра для {1}. Загрузите его в {0} и вернитесь сюда, чтобы играть."
 
-#: rust/frontend/ui/labels.slint:662
+#: rust/frontend/ui/labels.slint:666
 msgid "This device stops backing up and syncing with your Zaparoo Online account. Local play history stays on this device."
 msgstr "Устройство перестанет создавать резервные копии и синхронизироваться с Zaparoo Online. Локальная история игр останется на нём."
 
-#: rust/frontend/ui/labels.slint:663
+#: rust/frontend/ui/labels.slint:667
 msgid "This replaces this device's settings and data with the backup from {}. Zaparoo restarts when it finishes."
 msgstr "Настройки и данные устройства будут заменены резервной копией от {}. По завершении Zaparoo перезапустится."
 
-#: rust/frontend/ui/labels.slint:664
+#: rust/frontend/ui/labels.slint:668
 msgid "The local backup from {} is deleted from this device. This cannot be undone."
 msgstr "Локальная копия от {} будет удалена с устройства. Это нельзя отменить."
 
-#: rust/frontend/ui/labels.slint:665
+#: rust/frontend/ui/labels.slint:669
 msgid "An update is still running. Leaving this screen stops it."
 msgstr "Обновление ещё выполняется. Если уйти с этого экрана, оно остановится."
 
-#: rust/frontend/ui/labels.slint:666
+#: rust/frontend/ui/labels.slint:670
 msgid "Games stop earning achievements until you log in again."
 msgstr "Игры не будут получать достижения до следующего входа."
 
-#: rust/frontend/ui/labels.slint:667
+#: rust/frontend/ui/labels.slint:671
 msgid "{} will be deleted. Your games stay. This cannot be undone."
 msgstr "{} будет удалён. Ваши игры останутся. Это действие нельзя отменить."
 
-#: rust/frontend/ui/labels.slint:668
+#: rust/frontend/ui/labels.slint:672
 msgid "{} will be deleted. Your games keep their tags. This cannot be undone."
 msgstr "{} будет удалено. Метки ваших игр останутся. Это действие нельзя отменить."
 
 #. `arg` is the address tail that tells two of the same name apart.
-#: rust/frontend/ui/labels.slint:671
+#: rust/frontend/ui/labels.slint:675
 msgid "{} has to be paired again before it can connect."
 msgstr "Чтобы снова подключить {}, потребуется повторное сопряжение."
 
 #. `arg` is the address tail that tells two of the same name apart.
-#: rust/frontend/ui/labels.slint:671 rust/frontend/ui/settings.slint:131
+#: rust/frontend/ui/labels.slint:675 rust/frontend/ui/settings.slint:131
 msgid "{} ({})"
 msgstr "{} ({})"
 
-#: rust/frontend/ui/labels.slint:674
+#: rust/frontend/ui/labels.slint:678
 msgid "{} cannot control Zaparoo until you pair it again."
 msgstr "{} не сможет управлять Zaparoo до повторного сопряжения."
 
-#: rust/frontend/ui/labels.slint:675
+#: rust/frontend/ui/labels.slint:679
 msgid "{} is deleted. This cannot be undone."
 msgstr "{} будет удалён. Это нельзя отменить."
 
-#: rust/frontend/ui/labels.slint:679
+#: rust/frontend/ui/labels.slint:683
 msgid "The token will do what's written on it again."
 msgstr "Метка снова будет делать то, что на ней записано."
 
-#: rust/frontend/ui/labels.slint:680
+#: rust/frontend/ui/labels.slint:684
 msgid "Scanning its token will no longer start {}."
 msgstr "Сканирование метки больше не будет запускать {}."
 
-#: rust/frontend/ui/labels.slint:685
+#: rust/frontend/ui/labels.slint:689
 msgid "Write a game to it?"
 msgstr "Записать на неё игру?"
 
-#: rust/frontend/ui/labels.slint:686
+#: rust/frontend/ui/labels.slint:690
 msgid "Write {} to it, or choose another game."
 msgstr "Записать {} или выбрать другую игру."
 
-#: rust/frontend/ui/labels.slint:691
+#: rust/frontend/ui/labels.slint:695
 msgid ""
 "Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
 "\n"
@@ -2838,7 +2854,7 @@ msgstr ""
 "\n"
 "Чтобы заменить или скрыть логотип, поддержите проект: купите Zaparoo Pro в приложении Zaparoo или оформите подписку Zaparoo Warp на Zaparoo Online. Устройство применит это при следующей проверке Zaparoo Online."
 
-#: rust/frontend/ui/labels.slint:692
+#: rust/frontend/ui/labels.slint:696
 msgid ""
 "Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
 "\n"
@@ -2848,7 +2864,7 @@ msgstr ""
 "\n"
 "Чтобы заменить или скрыть логотип, поддержите проект: купите Zaparoo Pro в приложении Zaparoo или оформите подписку Zaparoo Warp на Zaparoo Online, а затем привяжите устройство к аккаунту."
 
-#: rust/frontend/ui/labels.slint:695
+#: rust/frontend/ui/labels.slint:699
 msgid ""
 "Copyright 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.\n"
 "\n"
@@ -2872,551 +2888,551 @@ msgstr ""
 "Создатели\n"
 "Andrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo"
 
-#: rust/frontend/ui/labels.slint:698
+#: rust/frontend/ui/labels.slint:702
 msgid "This frontend needs Zaparoo Core {} or newer. You're running {}. Some features may not work until you update."
 msgstr "Этому Frontend требуется Zaparoo Core версии {} или новее. Сейчас установлена {}. До обновления некоторые функции могут не работать."
 
-#: rust/frontend/ui/labels.slint:701
+#: rust/frontend/ui/labels.slint:705
 msgid "Start a media database update to find your games. It runs in the background, and systems appear as they are indexed."
 msgstr "Запустите обновление медиабазы, чтобы найти игры. Оно выполняется в фоне, а системы появляются по мере индексации."
 
-#: rust/frontend/ui/labels.slint:715
+#: rust/frontend/ui/labels.slint:719
 msgid "I understand"
 msgstr "Понятно"
 
-#: rust/frontend/ui/labels.slint:716
+#: rust/frontend/ui/labels.slint:720
 msgid "Start media update"
 msgstr "Обновить медиабазу"
 
-#: rust/frontend/ui/labels.slint:717 rust/frontend/ui/settings.slint:363
+#: rust/frontend/ui/labels.slint:721 rust/frontend/ui/settings.slint:363
 msgid "Link account"
 msgstr "Привязать аккаунт"
 
-#: rust/frontend/ui/labels.slint:718
+#: rust/frontend/ui/labels.slint:722
 msgid "Write game"
 msgstr "Записать игру"
 
-#: rust/frontend/ui/labels.slint:721
+#: rust/frontend/ui/labels.slint:725
 msgid "Choose again"
 msgstr "Заново"
 
-#: rust/frontend/ui/labels.slint:723
+#: rust/frontend/ui/labels.slint:727
 msgid "Open settings"
 msgstr "Настройки"
 
-#: rust/frontend/ui/labels.slint:724
+#: rust/frontend/ui/labels.slint:728
 msgid "Not now"
 msgstr "Не сейчас"
 
-#: rust/frontend/ui/labels.slint:725
+#: rust/frontend/ui/labels.slint:729
 msgid "Get it"
 msgstr "Скачать"
 
-#: rust/frontend/ui/labels.slint:726
+#: rust/frontend/ui/labels.slint:730
 msgid "Revert"
 msgstr "Вернуть"
 
-#: rust/frontend/ui/labels.slint:727
+#: rust/frontend/ui/labels.slint:731
 msgid "Keep"
 msgstr "Оставить"
 
-#: rust/frontend/ui/labels.slint:735
+#: rust/frontend/ui/labels.slint:739
 msgid "Launch failed"
 msgstr "Ошибка запуска"
 
-#: rust/frontend/ui/labels.slint:736
+#: rust/frontend/ui/labels.slint:740
 msgid "Favorite update failed"
 msgstr "Не удалось изменить избранное"
 
-#: rust/frontend/ui/labels.slint:737
+#: rust/frontend/ui/labels.slint:741
 msgid "Collection update failed"
 msgstr "Не удалось изменить подборки"
 
-#: rust/frontend/ui/labels.slint:738
+#: rust/frontend/ui/labels.slint:742
 msgid "Deck list unavailable"
 msgstr "Список коллекций недоступен"
 
-#: rust/frontend/ui/labels.slint:739
+#: rust/frontend/ui/labels.slint:743
 msgid "Deck update failed"
 msgstr "Не удалось изменить коллекцию"
 
-#: rust/frontend/ui/labels.slint:740
+#: rust/frontend/ui/labels.slint:744
 msgid "Deck not created"
 msgstr "Не удалось создать коллекцию"
 
-#: rust/frontend/ui/labels.slint:741
+#: rust/frontend/ui/labels.slint:745
 msgid "Could not hide or unhide"
 msgstr "Не удалось скрыть или показать"
 
-#: rust/frontend/ui/labels.slint:742
+#: rust/frontend/ui/labels.slint:746
 msgid "Media database is busy"
 msgstr "Медиабаза занята"
 
-#: rust/frontend/ui/labels.slint:743
+#: rust/frontend/ui/labels.slint:747
 msgid "Add to Hub failed"
 msgstr "Не удалось добавить на главный экран"
 
-#: rust/frontend/ui/labels.slint:744
+#: rust/frontend/ui/labels.slint:748
 msgid "Save to Hub failed"
 msgstr "Не удалось сохранить на главном экране"
 
-#: rust/frontend/ui/labels.slint:745
+#: rust/frontend/ui/labels.slint:749
 msgid "Media update failed"
 msgstr "Ошибка обновления медиабазы"
 
-#: rust/frontend/ui/labels.slint:746
+#: rust/frontend/ui/labels.slint:750
 msgid "Update metadata failed"
 msgstr "Ошибка обновления метаданных"
 
-#: rust/frontend/ui/labels.slint:747
+#: rust/frontend/ui/labels.slint:751
 msgid "Could not load sources"
 msgstr "Не удалось загрузить источники"
 
-#: rust/frontend/ui/labels.slint:748
+#: rust/frontend/ui/labels.slint:752
 msgid "Cancel failed"
 msgstr "Не удалось отменить"
 
-#: rust/frontend/ui/labels.slint:749
+#: rust/frontend/ui/labels.slint:753
 msgid "Launcher update failed"
 msgstr "Не удалось сменить способ запуска"
 
-#: rust/frontend/ui/labels.slint:750
+#: rust/frontend/ui/labels.slint:754
 msgid "Could not load discs"
 msgstr "Не удалось загрузить диски"
 
-#: rust/frontend/ui/labels.slint:751
+#: rust/frontend/ui/labels.slint:755
 msgid "Could not load versions"
 msgstr "Не удалось загрузить версии"
 
-#: rust/frontend/ui/labels.slint:752
+#: rust/frontend/ui/labels.slint:756
 msgid "Similar games unavailable"
 msgstr "Похожие игры недоступны"
 
-#: rust/frontend/ui/labels.slint:753
+#: rust/frontend/ui/labels.slint:757
 msgid "QR code failed"
 msgstr "Не удалось создать QR-код"
 
-#: rust/frontend/ui/labels.slint:754
+#: rust/frontend/ui/labels.slint:758
 msgid "Token write failed"
 msgstr "Не удалось записать метку"
 
-#: rust/frontend/ui/labels.slint:755
+#: rust/frontend/ui/labels.slint:759
 msgid "Image picker failed"
 msgstr "Не удалось выбрать изображение"
 
-#: rust/frontend/ui/labels.slint:756
+#: rust/frontend/ui/labels.slint:760
 msgid "Setting not saved"
 msgstr "Настройка не сохранена"
 
-#: rust/frontend/ui/labels.slint:757
+#: rust/frontend/ui/labels.slint:761
 msgid "Extra time not added"
 msgstr "Дополнительное время не добавлено"
 
-#: rust/frontend/ui/labels.slint:759
+#: rust/frontend/ui/labels.slint:763
 msgid "Mapping not removed"
 msgstr "Сопоставление не удалено"
 
-#: rust/frontend/ui/labels.slint:759
+#: rust/frontend/ui/labels.slint:763
 msgid "Mapping not saved"
 msgstr "Сопоставление не сохранено"
 
-#: rust/frontend/ui/labels.slint:761
+#: rust/frontend/ui/labels.slint:765
 msgid "Music control failed"
 msgstr "Не удалось управлять музыкой"
 
-#: rust/frontend/ui/labels.slint:762
+#: rust/frontend/ui/labels.slint:766
 msgid "Pairing could not start"
 msgstr "Не удалось начать сопряжение"
 
-#: rust/frontend/ui/labels.slint:763
+#: rust/frontend/ui/labels.slint:767
 msgid "Bluetooth request failed"
 msgstr "Ошибка Bluetooth"
 
-#: rust/frontend/ui/labels.slint:764
+#: rust/frontend/ui/labels.slint:768
 msgid "Online account unavailable"
 msgstr "Онлайн-аккаунт недоступен"
 
-#: rust/frontend/ui/labels.slint:765
+#: rust/frontend/ui/labels.slint:769
 msgid "Cloud backup failed"
 msgstr "Ошибка облачного копирования"
 
-#: rust/frontend/ui/labels.slint:766
+#: rust/frontend/ui/labels.slint:770
 msgid "Backup not deleted"
 msgstr "Копия не удалена"
 
-#: rust/frontend/ui/labels.slint:767
+#: rust/frontend/ui/labels.slint:771
 msgid "Config file not loaded"
 msgstr "Файл настроек не загружен"
 
-#: rust/frontend/ui/labels.slint:768
+#: rust/frontend/ui/labels.slint:772
 msgid "Not allowed"
 msgstr "Не разрешено"
 
-#: rust/frontend/ui/labels.slint:769
+#: rust/frontend/ui/labels.slint:773
 msgid "Page not opened"
 msgstr "Страница не открыта"
 
-#: rust/frontend/ui/labels.slint:770
+#: rust/frontend/ui/labels.slint:774
 msgid "Folder not removed"
 msgstr "Папка не удалена"
 
-#: rust/frontend/ui/labels.slint:772
+#: rust/frontend/ui/labels.slint:776
 msgid "Device is busy"
 msgstr "Устройство занято"
 
-#: rust/frontend/ui/labels.slint:773
+#: rust/frontend/ui/labels.slint:777
 msgid "Device not shut down"
 msgstr "Устройство не выключено"
 
-#: rust/frontend/ui/labels.slint:774
+#: rust/frontend/ui/labels.slint:778
 msgid "Device not put to sleep"
 msgstr "Устройство не переведено в сон"
 
-#: rust/frontend/ui/labels.slint:775
+#: rust/frontend/ui/labels.slint:779
 msgid "Device not restarted"
 msgstr "Устройство не перезапущено"
 
-#: rust/frontend/ui/labels.slint:777
+#: rust/frontend/ui/labels.slint:781
 msgid "Action failed"
 msgstr "Действие не выполнено"
 
-#: rust/frontend/ui/labels.slint:784
+#: rust/frontend/ui/labels.slint:788
 msgid "Could not start this item. Try again."
 msgstr "Не удалось запустить этот элемент. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:785
+#: rust/frontend/ui/labels.slint:789
 msgid "Could not start {}. Try again."
 msgstr "Не удалось запустить {}. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:790
+#: rust/frontend/ui/labels.slint:794
 msgid "Downloads are off while this device is locked."
 msgstr "Загрузки отключены, пока устройство заблокировано."
 
-#: rust/frontend/ui/labels.slint:791
+#: rust/frontend/ui/labels.slint:795
 msgid "{} can't play {} while this device is locked."
 msgstr "Пока устройство заблокировано, {} не может запустить {}."
 
-#: rust/frontend/ui/labels.slint:792
+#: rust/frontend/ui/labels.slint:796
 msgid "This game can't be played while this device is locked."
 msgstr "Эту игру нельзя запустить, пока устройство заблокировано."
 
-#: rust/frontend/ui/labels.slint:797
+#: rust/frontend/ui/labels.slint:801
 msgid "Could not update this favorite. Try again."
 msgstr "Не удалось изменить избранное. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:799
+#: rust/frontend/ui/labels.slint:803
 msgid "Could not update the collections of this game. Try again."
 msgstr "Не удалось изменить подборки этой игры. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:800
+#: rust/frontend/ui/labels.slint:804
 msgid "Could not update the collections of {}. Try again."
 msgstr "Не удалось изменить подборки игры {}. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:802
+#: rust/frontend/ui/labels.slint:806
 msgid "Could not load your decks. Try again."
 msgstr "Не удалось загрузить коллекции. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:804
+#: rust/frontend/ui/labels.slint:808
 msgid "Could not update this deck. Try again."
 msgstr "Не удалось обновить эту коллекцию. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:805
+#: rust/frontend/ui/labels.slint:809
 msgid "Could not update {}. Try again."
 msgstr "Не удалось обновить {}. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:808
+#: rust/frontend/ui/labels.slint:812
 msgid "Could not create the deck. Try again."
 msgstr "Не удалось создать коллекцию. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:809
+#: rust/frontend/ui/labels.slint:813
 msgid "Could not create {}. Try again."
 msgstr "Не удалось создать {}. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:811
+#: rust/frontend/ui/labels.slint:815
 msgid "Could not hide or unhide this game. Try again."
 msgstr "Не удалось скрыть или показать игру. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:813
+#: rust/frontend/ui/labels.slint:817
 msgid "Zaparoo Core is updating the media database. Try again when it finishes."
 msgstr "Zaparoo Core обновляет медиабазу. Повторите попытку после завершения."
 
-#: rust/frontend/ui/labels.slint:815
+#: rust/frontend/ui/labels.slint:819
 msgid "Could not add this item to the Hub. Try again."
 msgstr "Не удалось добавить элемент на главный экран. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:816
+#: rust/frontend/ui/labels.slint:820
 msgid "Could not add {} to the Hub. Try again."
 msgstr "Не удалось добавить {} на главный экран. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:819
+#: rust/frontend/ui/labels.slint:823
 msgid "Could not save this search to the Hub. Try again."
 msgstr "Не удалось сохранить поиск на главном экране. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:820
+#: rust/frontend/ui/labels.slint:824
 msgid "Could not save {} to the Hub. Try again."
 msgstr "Не удалось сохранить {} на главном экране. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:822
+#: rust/frontend/ui/labels.slint:826
 msgid "Could not start the media database update. Try again."
 msgstr "Не удалось начать обновление медиабазы. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:823
+#: rust/frontend/ui/labels.slint:827
 msgid "Could not start updating metadata. Try again."
 msgstr "Не удалось начать обновление метаданных. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:824
+#: rust/frontend/ui/labels.slint:828
 msgid "Could not load the list of metadata sources. Try again."
 msgstr "Не удалось загрузить список источников метаданных. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:825
+#: rust/frontend/ui/labels.slint:829
 msgid "Could not stop the update. Try again."
 msgstr "Не удалось остановить обновление. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:826
+#: rust/frontend/ui/labels.slint:830
 msgid "Could not change the launcher. Try again."
 msgstr "Не удалось изменить способ запуска. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:827
+#: rust/frontend/ui/labels.slint:831
 msgid "Could not list the discs of this game. Try again."
 msgstr "Не удалось получить список дисков игры. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:828
+#: rust/frontend/ui/labels.slint:832
 msgid "Could not list the versions of this game. Try again."
 msgstr "Не удалось получить список версий игры. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:829
+#: rust/frontend/ui/labels.slint:833
 msgid "Could not find games like this one. Try again."
 msgstr "Не удалось найти похожие игры. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:830
+#: rust/frontend/ui/labels.slint:834
 msgid "Could not create the QR code for this item."
 msgstr "Не удалось создать QR-код для этого элемента."
 
-#: rust/frontend/ui/labels.slint:831
+#: rust/frontend/ui/labels.slint:835
 msgid "Could not write to this token. Check that it is writable and try again."
 msgstr "Не удалось записать данные на метку. Убедитесь, что она доступна для записи, и повторите попытку."
 
-#: rust/frontend/ui/labels.slint:832
+#: rust/frontend/ui/labels.slint:836
 msgid "Could not open an image picker, or the image chosen could not be read."
 msgstr "Не удалось открыть выбор изображения или прочитать выбранный файл."
 
-#: rust/frontend/ui/labels.slint:833
+#: rust/frontend/ui/labels.slint:837
 msgid "Could not save this setting. Try again."
 msgstr "Не удалось сохранить настройку. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:834
+#: rust/frontend/ui/labels.slint:838
 msgid "Could not add extra time. Try again."
 msgstr "Не удалось добавить время. Попробуйте ещё раз."
 
-#: rust/frontend/ui/labels.slint:837
+#: rust/frontend/ui/labels.slint:841
 msgid "Could not remove this mapping. Try again."
 msgstr "Не удалось удалить сопоставление. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:838
+#: rust/frontend/ui/labels.slint:842
 msgid "Could not save this mapping. Try again."
 msgstr "Не удалось сохранить сопоставление. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:841
+#: rust/frontend/ui/labels.slint:845
 msgid "This folder has no tracks of its own."
 msgstr "В этой папке нет собственных треков."
 
-#: rust/frontend/ui/labels.slint:842
+#: rust/frontend/ui/labels.slint:846
 msgid "Could not read this folder. Try again."
 msgstr "Не удалось прочитать папку. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:843
+#: rust/frontend/ui/labels.slint:847
 msgid "Could not control the music. Try again."
 msgstr "Не удалось управлять музыкой. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:847
+#: rust/frontend/ui/labels.slint:851
 msgid "A pairing is already in progress. Finish it or wait for its PIN to expire."
 msgstr "Сопряжение уже выполняется. Завершите его или дождитесь, пока истечёт срок действия PIN."
 
-#: rust/frontend/ui/labels.slint:848
+#: rust/frontend/ui/labels.slint:852
 msgid "This device has reached its limit of paired devices. Unpair one first."
 msgstr "Достигнут предел числа сопряжённых устройств. Сначала отмените сопряжение с одним из них."
 
-#: rust/frontend/ui/labels.slint:849
+#: rust/frontend/ui/labels.slint:853
 msgid "Could not start pairing. Try again."
 msgstr "Не удалось начать сопряжение. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:853
+#: rust/frontend/ui/labels.slint:857
 msgid "A backup or restore is running. Try again when it finishes."
 msgstr "Выполняется резервное копирование или восстановление. Повторите попытку после завершения."
 
-#: rust/frontend/ui/labels.slint:854
+#: rust/frontend/ui/labels.slint:858
 msgid "Could not shut down this device. Try again."
 msgstr "Не удалось выключить устройство. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:855
+#: rust/frontend/ui/labels.slint:859
 msgid "Could not put this device to sleep. Try again."
 msgstr "Не удалось перевести устройство в сон. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:856
+#: rust/frontend/ui/labels.slint:860
 msgid "Could not restart this device. Try again."
 msgstr "Не удалось перезапустить устройство. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:860
+#: rust/frontend/ui/labels.slint:864
 msgid "Could not forget this controller. Try again."
 msgstr "Не удалось забыть контроллер. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:861
+#: rust/frontend/ui/labels.slint:865
 msgid "Could not search for controllers. Try again."
 msgstr "Не удалось найти контроллеры. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:863
+#: rust/frontend/ui/labels.slint:867
 msgid "Core could not reach or update your Zaparoo Online account. Check the network connection and try again."
 msgstr "Core не удалось связаться с аккаунтом Zaparoo Online или обновить его. Проверьте сеть и повторите попытку."
 
-#: rust/frontend/ui/labels.slint:867
+#: rust/frontend/ui/labels.slint:871
 msgid "A backup was uploaded recently. Wait a few minutes, then try again."
 msgstr "Резервная копия недавно загружена. Повторите попытку через несколько минут."
 
-#: rust/frontend/ui/labels.slint:870
+#: rust/frontend/ui/labels.slint:874
 msgid "Your cloud backup storage is full."
 msgstr "Облачное хранилище резервных копий заполнено."
 
-#: rust/frontend/ui/labels.slint:871
+#: rust/frontend/ui/labels.slint:875
 msgid "Zaparoo is busy with another backup or request. Wait for it to finish, then try again."
 msgstr "Zaparoo занят другим копированием или запросом. Повторите попытку после завершения."
 
-#: rust/frontend/ui/labels.slint:872
+#: rust/frontend/ui/labels.slint:876
 msgid "Stop the game that is running, then try again."
 msgstr "Остановите запущенную игру и повторите попытку."
 
-#: rust/frontend/ui/labels.slint:873
+#: rust/frontend/ui/labels.slint:877
 msgid "Restart Zaparoo to finish the previous restore, then try again."
 msgstr "Перезапустите Zaparoo, чтобы завершить предыдущее восстановление, и повторите попытку."
 
-#: rust/frontend/ui/labels.slint:874
+#: rust/frontend/ui/labels.slint:878
 msgid "This backup was made by a newer Zaparoo. Update Zaparoo, then try again."
 msgstr "Копия создана более новой версией Zaparoo. Обновите Zaparoo и повторите попытку."
 
-#: rust/frontend/ui/labels.slint:875
+#: rust/frontend/ui/labels.slint:879
 msgid "Free some storage space on this device, then try again."
 msgstr "Освободите место на устройстве и повторите попытку."
 
-#: rust/frontend/ui/labels.slint:876
+#: rust/frontend/ui/labels.slint:880
 msgid "Could not finish the cloud backup. Check the network connection and try again."
 msgstr "Не удалось завершить облачное копирование. Проверьте сеть и повторите попытку."
 
-#: rust/frontend/ui/labels.slint:878
+#: rust/frontend/ui/labels.slint:882
 msgid "Could not delete this backup. Try again."
 msgstr "Не удалось удалить резервную копию. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:880
+#: rust/frontend/ui/labels.slint:884
 msgid "{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart."
 msgstr "Не удалось прочитать файл {}. Используются настройки по умолчанию, изменения не будут сохраняться. Исправьте или удалите файл, затем перезапустите приложение."
 
-#: rust/frontend/ui/labels.slint:881
+#: rust/frontend/ui/labels.slint:885
 msgid "Could not remove this folder. Try again."
 msgstr "Не удалось убрать папку. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:883
+#: rust/frontend/ui/labels.slint:887
 msgid "Could not open a web browser. The page is {}"
 msgstr "Не удалось открыть браузер. Адрес страницы: {}"
 
-#: rust/frontend/ui/labels.slint:884
+#: rust/frontend/ui/labels.slint:888
 msgid "The action could not be completed. Try again."
 msgstr "Не удалось выполнить действие. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:896
+#: rust/frontend/ui/labels.slint:900
 msgid "This launcher isn't installed."
 msgstr "Этот способ запуска не установлен."
 
-#: rust/frontend/ui/labels.slint:897
+#: rust/frontend/ui/labels.slint:901
 msgid "{} isn't installed."
 msgstr "{} не установлен."
 
-#: rust/frontend/ui/labels.slint:900
+#: rust/frontend/ui/labels.slint:904
 msgid "This launcher is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "Это приложение для запуска установлено, но не открывается. Возможно, оно отключено или его нужно переустановить."
 
-#: rust/frontend/ui/labels.slint:901
+#: rust/frontend/ui/labels.slint:905
 msgid "{} is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "Приложение {} установлено, но не открывается. Возможно, оно отключено или его нужно переустановить."
 
-#: rust/frontend/ui/labels.slint:904
+#: rust/frontend/ui/labels.slint:908
 msgid "This launcher's plugin for this system isn't installed."
 msgstr "Плагин этого способа запуска для данной системы не установлен."
 
-#: rust/frontend/ui/labels.slint:905
+#: rust/frontend/ui/labels.slint:909
 msgid "{}'s plugin for this system isn't installed."
 msgstr "Плагин {} для этой системы не установлен."
 
-#: rust/frontend/ui/labels.slint:906
+#: rust/frontend/ui/labels.slint:910
 msgid "{}'s {} plugin isn't installed."
 msgstr "Плагин {1} для {0} не установлен."
 
-#: rust/frontend/ui/labels.slint:909
+#: rust/frontend/ui/labels.slint:913
 msgid "This version of the launcher can't play this. Install a different version."
 msgstr "Эта версия приложения для запуска не может это открыть. Установите другую версию."
 
-#: rust/frontend/ui/labels.slint:910
+#: rust/frontend/ui/labels.slint:914
 msgid "This version of {} can't play this. Install a different version."
 msgstr "Эта версия {} не может это открыть. Установите другую версию."
 
-#: rust/frontend/ui/labels.slint:913
+#: rust/frontend/ui/labels.slint:917
 msgid "This launcher can't play this media."
 msgstr "Эта программа запуска не может воспроизвести данный файл."
 
-#: rust/frontend/ui/labels.slint:914
+#: rust/frontend/ui/labels.slint:918
 msgid "{} can't play this media."
 msgstr "{} не может воспроизвести данный файл."
 
-#: rust/frontend/ui/labels.slint:917
+#: rust/frontend/ui/labels.slint:921
 msgid "This launcher can't start this with the options it was given."
 msgstr "Это приложение не может выполнить запуск с заданными параметрами."
 
-#: rust/frontend/ui/labels.slint:918
+#: rust/frontend/ui/labels.slint:922
 msgid "{} can't start this with the options it was given."
 msgstr "{} не может выполнить запуск с заданными параметрами."
 
-#: rust/frontend/ui/labels.slint:921
+#: rust/frontend/ui/labels.slint:925
 msgid "This launcher doesn't have the storage permission it needs."
 msgstr "У программы запуска нет необходимых прав доступа к хранилищу."
 
-#: rust/frontend/ui/labels.slint:922
+#: rust/frontend/ui/labels.slint:926
 msgid "{} doesn't have the storage permission it needs."
 msgstr "У {} нет необходимых прав доступа к хранилищу."
 
-#: rust/frontend/ui/labels.slint:925
+#: rust/frontend/ui/labels.slint:929
 msgid "This launcher can't read media from where it's stored."
 msgstr "Программа запуска не может прочитать файл в месте его хранения."
 
-#: rust/frontend/ui/labels.slint:926
+#: rust/frontend/ui/labels.slint:930
 msgid "{} can't read media from where it's stored."
 msgstr "{} не может прочитать файл в месте его хранения."
 
-#: rust/frontend/ui/labels.slint:928
+#: rust/frontend/ui/labels.slint:932
 msgid "The storage holding this media isn't available."
 msgstr "Хранилище этого файла недоступно."
 
-#: rust/frontend/ui/labels.slint:929
+#: rust/frontend/ui/labels.slint:933
 msgid "Could not find or open this game."
 msgstr "Не удалось найти или открыть эту игру."
 
-#: rust/frontend/ui/labels.slint:930
+#: rust/frontend/ui/labels.slint:934
 msgid "Zaparoo can't open this game's folder any more. Choose it again in Settings > Set up Zaparoo."
 msgstr "Zaparoo больше не может открыть папку этой игры. Выберите её снова: Настройки > Настройка Zaparoo."
 
-#: rust/frontend/ui/labels.slint:931
+#: rust/frontend/ui/labels.slint:935
 msgid "This device isn't responding to Zaparoo. Try again."
 msgstr "Устройство не отвечает Zaparoo. Повторите попытку."
 
-#: rust/frontend/ui/labels.slint:932
+#: rust/frontend/ui/labels.slint:936
 msgid "Return to Zaparoo before launching this."
 msgstr "Вернитесь в Zaparoo перед запуском."
 
-#: rust/frontend/ui/labels.slint:933
+#: rust/frontend/ui/labels.slint:937
 msgid "The launch was cancelled before it started."
 msgstr "Запуск отменён до начала."
 
-#: rust/frontend/ui/labels.slint:934
+#: rust/frontend/ui/labels.slint:938
 msgid "Zaparoo couldn't tell if the game started."
 msgstr "Zaparoo не удалось определить, запустилась ли игра."
 
-#: rust/frontend/ui/labels.slint:935
+#: rust/frontend/ui/labels.slint:939
 msgid "This device didn't let the game start."
 msgstr "Устройство не разрешило запустить игру."
 

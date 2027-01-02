@@ -29,6 +29,7 @@ pub mod cover_sources;
 pub mod covers;
 pub mod credits;
 pub mod customization;
+pub mod deck_filter;
 pub mod device_hud;
 pub mod device_setup;
 pub mod file_browser;

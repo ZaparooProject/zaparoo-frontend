@@ -180,6 +180,7 @@ fn entry(chip: Chip, surface: Surface, shared: &Shared) -> crate::MenuEntry {
                 favorites_grouping_label(shared)
             },
         ),
+        Chip::DeckFilter => crate::deck_filter::menu_row(shared),
         Chip::AddToHub => menu_row_keyed(
             chip.id(),
             if crate::search::on_hub(shared) {
@@ -218,6 +219,7 @@ fn entries(surface: Surface, shared: &Shared) -> Vec<crate::MenuEntry> {
             Chip::RandomFavorite => crate::router::random_list_text(shared).is_some(),
             // Unknown's games cannot be searched for.
             Chip::SearchHere => crate::search::group_searchable(shared),
+            Chip::DeckFilter => crate::deck_filter::active(shared).is_some(),
             _ => true,
         })
         .map(|&chip| entry(chip, surface, shared))
@@ -431,7 +433,9 @@ fn activate(ctx: &Ctx, app: &App, index: usize) {
             app.global::<PageBar>().set_focused(true);
             return;
         }
-        "hub_search" | "hub_add" => crate::hub::page_menu_accept(ctx, app, &id),
+        "hub_search" | "hub_deck_filter" | "hub_add" => {
+            crate::hub::page_menu_accept(ctx, app, &id);
+        }
         "new_deck" => crate::decks::new_deck(ctx, app),
         "play_deck" => crate::decks::play_open(ctx, app),
         "more" if surface == Surface::Deck => crate::decks::open_more(ctx, app),
