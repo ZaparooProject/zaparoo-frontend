@@ -685,6 +685,59 @@ fn a_problem_found_later_does_not_move_the_focus() {
     assert_eq!(rig.first_start().get_index(), 2, "still on Covers");
 }
 
+/// The last folder is removed while the page is up: it can be chosen again.
+#[test]
+fn a_page_left_without_a_folder_offers_to_choose_one() {
+    let (l, port) = listener();
+    let _core = FakeCore::start(l).queueing();
+    let rig = first_start_rig(port);
+    rig.give_folders(vec![setup_folder(1, "ROMs")]);
+    assert_eq!(rig.first_rows()[0], "startAddFolder");
+    rig.ctx.folders.set_folders(vec![]);
+    crate::settings::refresh(&rig.ctx, &rig.app);
+    assert_eq!(
+        rig.first_start().get_page(),
+        crate::FirstStartPage::Ready,
+        "still the page to leave from"
+    );
+    assert_eq!(
+        rig.first_rows(),
+        ["pageSetupFolders", "startCovers", "language"]
+    );
+}
+
+/// The search comes and goes while a page of Settings covers the one that
+/// asked for it: coming back, it is over.
+#[test]
+fn a_search_that_ends_under_settings_is_over() {
+    let (l, port) = listener();
+    let core = FakeCore::start(l).queueing();
+    let mut rig = rig(port, vec![]);
+    rig.ctx.folders = crate::folder_picker::Model::default();
+    crate::router::lock(&rig.ctx.shared).systems.clear();
+    assert!(pump(&rig.window, 5000, || rig.seeded()));
+    crate::first_start::open_setup(&rig.ctx, &rig.app, true);
+    rig.press("down");
+    rig.press("down");
+    rig.press("accept");
+    let value = || {
+        let rows = rig.first_start().get_rows();
+        rows.iter()
+            .find(|row| row.id == "startFindGames")
+            .map(|row| row.value.to_string())
+    };
+    assert_eq!(value().as_deref(), Some("finding"));
+    crate::router::transition_to_screen(&rig.app, Screen::Settings, 1);
+    let looking = || crate::router::media_state(&rig.ctx).indexing;
+    assert!(pump(&rig.window, 5000, looking));
+    core.finish();
+    assert!(pump(&rig.window, 5000, || !looking()));
+    crate::router::transition_to_screen(&rig.app, Screen::FirstStart, -1);
+    crate::first_start::refresh(&rig.ctx, &rig.app);
+    assert_eq!(value().as_deref(), Some("none"));
+    assert_eq!(rig.first_start().get_job(), crate::FirstStartJob::None);
+}
+
 /// No covers: what is coming in stops, and a folder added later brings only
 /// its games.
 #[test]

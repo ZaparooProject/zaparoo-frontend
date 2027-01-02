@@ -128,7 +128,14 @@ impl Speech {
     )]
     pub(crate) fn configure(&self, voice: Option<HostVoice>) {
         if let Way::Host(slot) = &*self.0 {
-            *slot.lock().unwrap_or_else(PoisonError::into_inner) = voice;
+            let before = std::mem::replace(
+                &mut *slot.lock().unwrap_or_else(PoisonError::into_inner),
+                voice,
+            );
+            // Nobody could reach it later to cut it off.
+            if let Some(before) = before {
+                (before.stop)();
+            }
         }
     }
 
@@ -203,12 +210,10 @@ impl Speech {
 }
 
 fn english(setting: &str) -> bool {
-    let language = crate::effective_language(setting);
-    language.is_empty()
-        || language
-            .split(['-', '_'])
-            .next()
-            .is_some_and(|base| base.eq_ignore_ascii_case("en") || base == "C" || base == "POSIX")
+    crate::interface_language(setting)
+        .split(['-', '_'])
+        .next()
+        .is_some_and(|base| base.eq_ignore_ascii_case("en"))
 }
 
 /// Where a press found the focus.
@@ -458,6 +463,7 @@ fn heard(ctx: &Ctx, app: &App, spoken: &SpokenLine) {
     }
     let (line, place) = compose(ctx, app, spoken);
     let silent = line.title.is_empty() && line.name.is_empty() && line.body.is_empty();
+    let unseen = unseen(app);
     let wait = with(|state| {
         state.again.stop();
         state.settle.stop();
@@ -465,6 +471,10 @@ fn heard(ctx: &Ctx, app: &App, spoken: &SpokenLine) {
             // The screensaver, a game: what comes after is said in full.
             state.speaker.forget();
             state.line = None;
+            if unseen {
+                state.news.stop();
+                ctx.speech.stop();
+            }
             return None;
         }
         state.line = Some(line);
@@ -581,7 +591,10 @@ fn news(ctx: &Ctx, app: &App, text: &SharedString) {
     let (ctx, weak, text) = (ctx.clone(), app.as_weak(), text.to_string());
     with(|state| {
         state.news.start(TimerMode::SingleShot, NEWS, move || {
-            if let (Some(app), Some(say)) = (weak.upgrade(), rules::notice(&text)) {
+            let Some(app) = weak.upgrade().filter(|app| !unseen(app)) else {
+                return;
+            };
+            if let Some(say) = rules::notice(&text) {
                 deliver(&ctx, &app, &say);
             }
         });
@@ -753,7 +766,7 @@ fn deliver(ctx: &Ctx, app: &App, say: &Say) {
         let shared = lock(&ctx.shared);
         let s = &shared.persist.settings;
         (
-            crate::effective_language(&s.language),
+            crate::interface_language(&s.language),
             s.speech_speed.clone(),
             rules::pitch(&s.speech_pitch),
             s.speech_volume.clone(),

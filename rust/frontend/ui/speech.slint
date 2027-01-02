@@ -107,10 +107,12 @@ export global SpeechLabels {
     public pure function empty() -> string { return @tr("empty"); }
 
     // A key of the on-screen keyboard, by what it types or does.
-    public pure function key(key: KeyCell, submit: string, shift: bool, symbols: bool) -> string {
+    public pure function key(key: KeyCell, submit: string, shift: bool, locked: bool, symbols: bool) -> string {
         if (key.kind == KeyKind.space) { return @tr("keyboard key" => "Space"); }
         if (key.kind == KeyKind.backspace) { return @tr("Backspace"); }
-        if (key.kind == KeyKind.shift) { return shift ? @tr("Shift, on") : @tr("Shift"); }
+        if (key.kind == KeyKind.shift) {
+            return locked ? @tr("Shift, locked") : shift ? @tr("Shift, on") : @tr("Shift");
+        }
         if (key.kind == KeyKind.symbols) { return symbols ? @tr("Letters") : @tr("Symbols"); }
         if (key.kind == KeyKind.submit) { return submit; }
         if (key.text == ".") { return @tr("period"); }
@@ -145,6 +147,13 @@ export global SpeechLabels {
         if (key.text == "}") { return @tr("right brace"); }
         if (key.text == "<") { return @tr("less than"); }
         if (key.text == ">") { return @tr("greater than"); }
+        if (key.text == "€") { return @tr("euro sign"); }
+        if (key.text == "£") { return @tr("pound sign"); }
+        if (key.text == "¥") { return @tr("yen sign"); }
+        if (key.text == "°") { return @tr("degree sign"); }
+        if (key.text == "§") { return @tr("section sign"); }
+        if (key.text == "¿") { return @tr("upside-down question mark"); }
+        if (key.text == "¡") { return @tr("upside-down exclamation mark"); }
         return key.text;
     }
 

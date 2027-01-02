@@ -7,6 +7,7 @@
 
 use super::*;
 use crate::speech::Speech;
+use std::sync::Mutex;
 use zaparoo_app::input::CHORD_WINDOW_MS;
 use zaparoo_app::speech::{OFFER_AGAIN_MS, SHORTCUT_HOLD_MS};
 
@@ -1142,6 +1143,203 @@ fn both_shoulders_held_turn_speech_on_and_off() {
     pass(&ctx, CHORD_WINDOW_MS);
     assert_eq!(page(), 1, "a lone shoulder pages");
     key_up(app, Key::PageDown);
+}
+
+/// One shoulder is paging already when the other joins it: that one pages
+/// once, and then both are only held.
+#[test]
+fn a_shoulder_joining_one_that_pages_stops_the_paging() {
+    use slint::platform::Key;
+    let room = room(false);
+    let ctx = std::sync::Arc::new(room.ctx.clone());
+    let app = &room.app;
+    crate::sizing::apply_scene(
+        app,
+        crate::sizing::Scene::of(app, f64::from(W), f64::from(H), false),
+    );
+    crate::input::bind(&ctx, app, std::collections::HashMap::new());
+    lettered_folder(&ctx, app);
+    settle(&room.window);
+    let page = || crate::router::lock(&ctx.shared).games.grid.current_page();
+    key_down(app, Key::PageUp);
+    pass(&ctx, CHORD_WINDOW_MS);
+    let before = page();
+    key_down(app, Key::PageDown);
+    let joined = page();
+    assert_ne!(joined, before, "the second pages as it goes down");
+    for _ in 0..10 {
+        pass(&ctx, SHORTCUT_HOLD_MS / 20);
+        assert_eq!(page(), joined, "and neither pages again");
+    }
+    pass(&ctx, SHORTCUT_HOLD_MS);
+    assert!(room.on());
+}
+
+/// What a host's voice is told, as it is told it.
+fn host_voice() -> (crate::speech::HostVoice, std::sync::Arc<Mutex<Vec<String>>>) {
+    let told = std::sync::Arc::new(Mutex::new(Vec::new()));
+    let (spoke, stopped) = (told.clone(), told.clone());
+    let voice = crate::speech::HostVoice {
+        speak: std::sync::Arc::new(move |say| {
+            if let Ok(mut told) = spoke.lock() {
+                told.push(format!("{}: {}", say.language, say.text));
+            }
+        }),
+        stop: std::sync::Arc::new(move || {
+            if let Ok(mut told) = stopped.lock() {
+                told.push("stop".into());
+            }
+        }),
+    };
+    (voice, told)
+}
+
+/// A voice that is replaced or taken back is cut off: nothing could do it
+/// later.
+#[test]
+fn a_voice_that_goes_is_stopped() {
+    let speech = Speech::none();
+    let (first, told_first) = host_voice();
+    let (second, told_second) = host_voice();
+    let stops = |told: &Mutex<Vec<String>>| told.lock().map_or(0, |told| told.len());
+    speech.configure(Some(first));
+    assert_eq!(stops(&told_first), 0);
+    speech.configure(Some(second));
+    assert_eq!((stops(&told_first), stops(&told_second)), (1, 0));
+    speech.configure(None);
+    assert_eq!((stops(&told_first), stops(&told_second)), (1, 1));
+}
+
+/// The screensaver cuts off what is being said, and drops a notice that was
+/// about to be.
+#[test]
+fn the_screensaver_cuts_speech_off() {
+    let mut room = room(true);
+    let (voice, told) = host_voice();
+    room.ctx.speech = Speech::none();
+    room.ctx.speech.configure(Some(voice));
+    crate::speech::bind(&room.ctx, &room.app);
+    seed(&room.app, Screen::Hub);
+    settle(&room.window);
+    let take = || {
+        told.lock()
+            .map_or_else(|_| Vec::new(), |mut told| std::mem::take(&mut *told))
+    };
+    take();
+    let news = room.app.global::<crate::Speech>();
+    news.invoke_news("40 games".into());
+    room.app.global::<Shell>().set_saver_armed(true);
+    settle(&room.window);
+    advance(1000);
+    settle(&room.window);
+    let told = take();
+    assert!(told.contains(&"stop".to_string()), "{told:?}");
+    assert!(
+        !told.iter().any(|said| said.contains("40 games")),
+        "{told:?}"
+    );
+}
+
+/// The voice follows the language on screen: English stands in for one that
+/// has no catalog.
+#[test]
+fn a_language_without_a_catalog_is_read_in_english() {
+    for (setting, language) in [
+        ("pt_BR", "en"),
+        ("zh-HK", "en"),
+        ("de_AT", "de_AT"),
+        ("en", "en"),
+    ] {
+        assert_eq!(crate::interface_language(setting), language);
+    }
+    let speech = Speech::recorded();
+    assert!(speech.available("pt_BR"));
+    assert!(!speech.available("de_AT"));
+}
+
+/// A setup row's state in the words the row shows, not the key behind them.
+#[test]
+fn setup_rows_say_their_state_as_drawn() {
+    let room = room(true);
+    room.app
+        .global::<Shell>()
+        .set_active_screen(Screen::FirstStart);
+    let view = room.app.global::<crate::FirstStartView>();
+    view.set_page(crate::FirstStartPage::Ready);
+    view.set_index(0);
+    for (id, value, said) in [
+        ("startCovers", "account", "On"),
+        ("startCovers", "off", "Off"),
+        ("startScreenReader", "on", "On"),
+    ] {
+        view.set_rows(ModelRc::default());
+        room.heard();
+        view.set_rows(ModelRc::new(VecModel::from(vec![crate::SettingsRow {
+            id: id.into(),
+            value: value.into(),
+            value_name: "ScreenScraper".into(),
+            control: ControlKind::Navigate,
+            tone: crate::SetupTone::Optional,
+            enabled: true,
+            ..Default::default()
+        }])));
+        let heard = room.heard().join(" | ");
+        let parts: Vec<&str> = heard.split(" | ").collect();
+        assert!(parts.contains(&said), "{id} {value}: {heard}");
+        assert!(!parts.contains(&value), "{id} {value}: {heard}");
+    }
+}
+
+/// A scrolled list of searches says the one that Accept opens.
+#[test]
+fn a_scrolled_search_pane_says_the_focused_row() {
+    let room = room(true);
+    room.app.global::<Shell>().set_active_screen(Screen::Search);
+    let view = room.app.global::<crate::SearchView>();
+    view.set_pane_rows(ModelRc::new(VecModel::from(
+        (0..8)
+            .map(|n| crate::SearchPaneRow {
+                title: format!("Query {n}").into(),
+                ..Default::default()
+            })
+            .collect::<Vec<_>>(),
+    )));
+    view.set_zone(crate::SearchZone::Pane);
+    view.set_pane_top(3);
+    view.set_pane_index(5);
+    let heard = room.heard().join(" | ");
+    assert!(heard.contains("Query 5"), "{heard}");
+}
+
+/// Every key has a name the built-in voice can say, and a locked Shift is
+/// told from one that is on for a letter.
+#[test]
+fn every_symbol_key_has_a_name() {
+    use zaparoo_app::keyboard::{rows, Key as Cell, Layer, Layers};
+    let room = room(true);
+    let labels = room.app.global::<crate::SpeechLabels>();
+    let key = |kind, text: &str, shift, locked| {
+        labels.invoke_key(
+            crate::KeyCell {
+                kind,
+                text: text.into(),
+                ..Default::default()
+            },
+            "Save".into(),
+            shift,
+            locked,
+            false,
+        )
+    };
+    for cell in rows(Layers::Full, Layer::Symbols).into_iter().flatten() {
+        if let Cell::Char(c) = cell.key {
+            let name = key(crate::KeyKind::Char, &c.to_string(), false, false);
+            assert!(name.chars().count() > 1, "{c} is said as {name:?}");
+        }
+    }
+    let shift = |on, locked| key(crate::KeyKind::Shift, "", on, locked);
+    assert_eq!(shift(true, false), "Shift, on");
+    assert_eq!(shift(true, true), "Shift, locked");
 }
 
 /// The voice reads English. Another language says so, stops, and keeps the

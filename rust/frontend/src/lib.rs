@@ -272,8 +272,7 @@ pub(crate) fn apply_language(setting: &str) {
         setting.to_string()
     };
     let requested = requested.replace('-', "_");
-    let base = requested.split('_').next().unwrap_or_default().to_string();
-    for candidate in [requested.as_str(), base.as_str()] {
+    for candidate in zaparoo_app::settings::catalog_candidates(&requested) {
         if !candidate.is_empty() && slint::select_bundled_translation(candidate).is_ok() {
             fonts::set_han_preference(candidate);
             tracing::info!(language = candidate, setting, "translation selected");
@@ -2320,6 +2319,17 @@ pub(crate) fn effective_language(setting: &str) -> String {
     }
 }
 
+/// The language the interface is in, as a tag: what [`effective_language`]
+/// asks for where there is a catalog for it, English where there is none.
+pub(crate) fn interface_language(setting: &str) -> String {
+    let requested = effective_language(setting).replace('-', "_");
+    if zaparoo_app::settings::has_catalog(&requested) {
+        requested
+    } else {
+        "en".to_string()
+    }
+}
+
 /// Media cover fetch driver. Settled covers collect into one batch per
 /// event-loop turn and are patched into whatever still shows them.
 fn start_media_cache(ctx: &Arc<Ctx>, app: &App, client: &Arc<Client>) {
@@ -2999,6 +3009,20 @@ pub(crate) fn restore_target(ctx: &Ctx, app: &App) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_catalog_list_is_what_the_binary_holds() {
+        let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("translations");
+        let mut found: Vec<String> = std::fs::read_dir(folder)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter(|entry| entry.path().is_dir())
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .collect();
+        found.sort_unstable();
+        assert_eq!(found, zaparoo_app::settings::CATALOGS);
+    }
 
     #[test]
     fn every_core_dependent_start_with_saved_state_opens_behind_the_curtain() {

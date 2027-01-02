@@ -1040,6 +1040,26 @@ pub const LANGUAGES: &[&str] = &[
     "auto", "ar", "eu", "zh_CN", "zh_TW", "nl", "en", "fr", "de", "el", "he", "hi", "it_IT", "ja",
     "ko", "ro", "ru", "sk", "es", "uk",
 ];
+/// The translation catalogs in the binary, by the names of their folders.
+/// English is the source text and has none.
+pub const CATALOGS: &[&str] = &[
+    "ar", "de", "el", "es", "eu", "fr", "he", "hi", "it", "ja", "ko", "nl", "ro", "ru", "sk", "uk",
+    "zh_CN", "zh_TW",
+];
+
+/// The catalogs to try for a `ll_CC` tag, in order: its own, then its
+/// language's.
+pub fn catalog_candidates(tag: &str) -> [&str; 2] {
+    [tag, tag.split('_').next().unwrap_or_default()]
+}
+
+/// Whether the interface can be in this language, rather than in the English
+/// that stands in for one it has no catalog for.
+pub fn has_catalog(tag: &str) -> bool {
+    let [own, base] = catalog_candidates(tag);
+    base == "en" || CATALOGS.contains(&own) || CATALOGS.contains(&base)
+}
+
 pub const CLOCK_FORMATS: &[&str] = &["auto", "12h", "24h", "off"];
 pub const REGIONS: &[&str] = &["auto", "us", "eu", "jp"];
 pub const INTERFACE_PROFILES: &[&str] = &["device", "standard", "handheld"];

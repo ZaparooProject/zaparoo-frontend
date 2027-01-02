@@ -440,7 +440,7 @@ fn shoulder_held(ctx: &Ctx, app: &App, action: &str, key: &str) {
     if !crate::speech::offered(ctx) {
         return;
     }
-    let seq = {
+    {
         let mut shared = lock(&ctx.shared);
         let input = &mut shared.input;
         // The press may have ended its own hold: a game took the screen.
@@ -452,6 +452,13 @@ fn shoulder_held(ctx: &Ctx, app: &App, action: &str, key: &str) {
         if input.shoulders.iter().any(Option::is_none) {
             return;
         }
+    }
+    // The first was held past the chord window, so this one is no Go to: it
+    // pages now, not when the window closes and under the two being held.
+    flush_chord(ctx, app);
+    let seq = {
+        let mut shared = lock(&ctx.shared);
+        let input = &mut shared.input;
         input.hold.stop();
         input.repeat_seq += 1;
         input.shoulders_seq

@@ -233,6 +233,26 @@ fn games_row(ctx: &Ctx, games: u32) -> Option<SettingsRow> {
     Some(out)
 }
 
+/// One more folder, naming the ones there are.
+fn add_folder_row(ctx: &Ctx, folders: &[zaparoo_app::device_setup::Folder]) -> Option<SettingsRow> {
+    if !ctx.folders.available() || !ctx.folders.known() || chooses_folder(ctx) {
+        return None;
+    }
+    let mut add = row(
+        "startAddFolder",
+        "icons/Folder",
+        ControlKind::Navigate,
+        SetupTone::Optional,
+    );
+    add.value_name = folders
+        .iter()
+        .map(|folder| folder.name.as_str())
+        .collect::<Vec<_>>()
+        .join(", ")
+        .into();
+    Some(add)
+}
+
 /// The page's rows: what is wrong, if anything, then the choices.
 fn rows(ctx: &Ctx) -> Vec<SettingsRow> {
     let setup = lock(&ctx.shared).first_start.page == FirstStartPage::Setup;
@@ -277,22 +297,11 @@ fn rows(ctx: &Ctx) -> Vec<SettingsRow> {
         }
         rows.push(out);
     }
-    if ctx.folders.available() && ctx.folders.known() && !chooses_folder(ctx) {
-        let mut add = row(
-            "startAddFolder",
-            "icons/Folder",
-            ControlKind::Navigate,
-            SetupTone::Optional,
-        );
-        add.value_name = view
-            .folders
-            .iter()
-            .map(|folder| folder.name.as_str())
-            .collect::<Vec<_>>()
-            .join(", ")
-            .into();
-        rows.push(add);
+    if !setup && chooses_folder(ctx) {
+        // The last folder went while the page was up.
+        rows.extend(games_row(ctx, view.games));
     }
+    rows.extend(add_folder_row(ctx, &view.folders));
 
     let mut covers = row(
         "startCovers",
@@ -349,20 +358,26 @@ fn focused(shared: &crate::router::Shared, rows: &[SettingsRow]) -> usize {
         .unwrap_or(rows.len())
 }
 
+/// The search this page asked for has begun.
+fn note_search(ctx: &Ctx) {
+    if crate::router::media_state(ctx).indexing {
+        let model = &mut lock(&ctx.shared).first_start;
+        model.asked = false;
+        model.looked = true;
+    }
+}
+
 /// Paint the page as things stand. Called after anything it shows changed.
 pub(crate) fn render(ctx: &Ctx, app: &App) {
     let view = app.global::<FirstStartView>();
     let choose = chooses_folder(ctx);
     view.set_folders(choose);
+    note_search(ctx);
     let ms = crate::router::media_state(ctx);
     let page = {
         let mut shared = lock(&ctx.shared);
         let indexed = zaparoo_core::systems_catalog::indexed_count(&shared.systems) > 0;
         let model = &mut shared.first_start;
-        if ms.indexing {
-            model.asked = false;
-            model.looked = true;
-        }
         // Games came in, or Core is looking for them, without this page's
         // doing: there is nothing left to ask.
         if model.page == FirstStartPage::Welcome
@@ -437,6 +452,10 @@ pub(crate) fn render(ctx: &Ctx, app: &App) {
 pub(crate) fn refresh(ctx: &Ctx, app: &App) {
     if active(app) {
         render(ctx, app);
+    } else {
+        // A page of Settings opened from here covers it, and the search can
+        // come and go meanwhile.
+        note_search(ctx);
     }
 }
 

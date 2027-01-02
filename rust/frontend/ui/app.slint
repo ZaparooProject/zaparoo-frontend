@@ -3928,9 +3928,11 @@ component SpokenWords {
             name: SpeechLabels.also(SettingsLabels.row-name(row), row.premium ? SettingsLabels.premium() : ""),
             role: SpeechLabels.control(row.control),
             value: row.control == ControlKind.toggle ? SpeechLabels.on-off(row.checked)
-                : row.control == ControlKind.action ? SettingsLabels.setup-value(row)
-                : SettingsLabels.row-value(row) != "" ? SettingsLabels.row-value(row)
-                : SettingsLabels.setup-value(row),
+                // As the row draws it: `row-value` has no words for a setup
+                // row's own values.
+                : row.tone != SetupTone.none ? SettingsLabels.setup-value(row)
+                : row.control == ControlKind.action ? ""
+                : SettingsLabels.row-value(row),
             position: SpeechLabels.position(index, count),
             status: row.tone != SetupTone.none ? SettingsLabels.setup-text(row)
                 : row.status-key == ActionStatus.none ? ""
@@ -3962,8 +3964,8 @@ component SpokenWords {
         if (sel < 0 || sel >= rows.length) { return { title: title }; }
         return root.cell(rows[sel], title, index, count);
     }
-    pure function key-at(keys: [KeyCell], index: int, submit: string, shift: bool, symbols: bool) -> string {
-        return index >= 0 && index < keys.length ? SpeechLabels.key(keys[index], submit, shift, symbols) : "";
+    pure function key-at(keys: [KeyCell], index: int, submit: string, shift: bool, locked: bool, symbols: bool) -> string {
+        return index >= 0 && index < keys.length ? SpeechLabels.key(keys[index], submit, shift, locked, symbols) : "";
     }
     pure function menu(entries: [MenuEntry], index: int, title: string, name: string, value: string) -> SpokenLine {
         if (index < 0 || index >= entries.length) { return { title: title }; }
@@ -4326,7 +4328,7 @@ component SpokenWords {
             return {
                 title: RenameView.title(),
                 body: RenameView.field(),
-                name: root.key-at(RenameView.keys, RenameView.key-index, @tr("Save"), RenameView.shift-active, RenameView.symbols-active),
+                name: root.key-at(RenameView.keys, RenameView.key-index, @tr("Save"), RenameView.shift-active, RenameView.shift-locked, RenameView.symbols-active),
                 typed: RenameView.before + RenameView.at + RenameView.after == "" ? SpeechLabels.empty()
                     : RenameView.before + RenameView.at + RenameView.after,
             };
@@ -4337,7 +4339,7 @@ component SpokenWords {
             return {
                 title: RaLoginView.service,
                 body: RaLoginView.field(),
-                name: root.key-at(RaLoginView.keys, RaLoginView.key-index, @tr("Continue"), RaLoginView.shift-active, RaLoginView.symbols-active),
+                name: root.key-at(RaLoginView.keys, RaLoginView.key-index, @tr("Continue"), RaLoginView.shift-active, RaLoginView.shift-locked, RaLoginView.symbols-active),
                 typed: length == 0 ? SpeechLabels.empty()
                     : RaLoginView.step == RaLoginStep.password || RaLoginView.key-only ? SpeechLabels.characters(length)
                     : RaLoginView.before + RaLoginView.at + RaLoginView.after,
@@ -4469,7 +4471,7 @@ component SpokenWords {
             if (SearchView.pane-on-clear) {
                 return { title: SearchView.title(), name: @tr("Clear recent searches"), role: SpeechLabels.button-role(), typed: shown };
             }
-            let at = SearchView.pane-top + SearchView.pane-index;
+            let at = SearchView.pane-index;
             if (at < 0 || at >= SearchView.pane-rows.length) { return { title: SearchView.title(), typed: shown }; }
             return {
                 title: SearchView.title(),
@@ -4481,7 +4483,7 @@ component SpokenWords {
         }
         return {
             title: SearchView.title(),
-            name: root.key-at(SearchView.keys, SearchView.key-index, @tr("Search"), SearchView.shift-active, SearchView.symbols-active),
+            name: root.key-at(SearchView.keys, SearchView.key-index, @tr("Search"), SearchView.shift-active, false, SearchView.symbols-active),
             typed: shown,
         };
     }
@@ -4513,7 +4515,7 @@ component SpokenWords {
         let typed = GamePickerView.before + GamePickerView.at + GamePickerView.after;
         return {
             title: @tr("Search"),
-            name: root.key-at(GamePickerView.keys, GamePickerView.key-index, @tr("Search"), false, false),
+            name: root.key-at(GamePickerView.keys, GamePickerView.key-index, @tr("Search"), false, false, false),
             typed: typed == "" ? SpeechLabels.empty() : typed,
         };
     }
