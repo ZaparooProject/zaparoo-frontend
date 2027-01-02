@@ -195,6 +195,7 @@ export component BrowseList inherits Rectangle {
         root.pan-offset = to;
         if (root.pan-top != Math.max(0, Math.min(root.count - root.rows-shown, Math.round(to / root.stride)))) {
             root.pan-top = Math.max(0, Math.min(root.count - root.rows-shown, Math.round(to / root.stride)));
+            TouchInput.used();
             root.panned(root.pan-top, root.rows-shown);
         }
     }

@@ -262,15 +262,21 @@ export component ListRow inherits Rectangle {
             weight: FontWeight.medium;
         }
     }
-    if root.role != MenuRole.header: TapArea {
+    // A heading has one too, which only swipes: where the rows are slots, one
+    // can scroll in under the finger, and the drag must outlive that.
+    TapArea {
+        property <bool> heading: root.role == MenuRole.header;
         holds: false;
         // Each row's worth of travel brings the next row in.
         swipe-span: root.height;
         swipe-repeats: true;
         swiped(way) => { root.swiped(way); }
-        mouse-cursor: pointer;
-        changed has-hover => { if (self.has-hover && !TouchInput.passing) { root.hovered(); } }
+        mouse-cursor: self.heading ? MouseCursor.default : MouseCursor.pointer;
+        changed has-hover => { if (self.has-hover && !self.heading && !TouchInput.passing) { root.hovered(); } }
         tapped => {
+            if (self.heading) {
+                return;
+            }
             if (root.role == MenuRole.slider) {
                 if (root.enabled) { root.slid(self.mouse-x < body.track-mid ? -1 : 1); }
             } else {

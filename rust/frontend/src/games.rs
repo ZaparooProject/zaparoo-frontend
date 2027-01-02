@@ -611,6 +611,8 @@ impl From<&SuggestedMedia> for GameRow {
     }
 }
 
+const GAMES_LIST: &str = <GamesView as crate::browse_motion::ListView>::LIST;
+
 /// A move that waits for its rows: the selection stays where it is, and
 /// lands here once the rows it would show have loaded.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -3413,7 +3415,7 @@ pub(crate) fn on_positional_page(
     }
     lock(&ctx.shared)
         .input
-        .set_pan_top(landed.and_then(|landing| landing.top));
+        .set_pan_top(landed.and_then(|landing| Some((GAMES_LIST, landing.top?))));
     match landed {
         Some(landing) if landing.jump => {
             persist_now(ctx);
@@ -3491,7 +3493,7 @@ fn wait_for_rows(
         index,
         direction,
         jump,
-        top: shared.input.pan_top(),
+        top: shared.input.pan_top(GAMES_LIST),
     });
     model.jump_loading = jump;
     true
@@ -7551,8 +7553,16 @@ pub fn bind_input(ctx: &Arc<Ctx>, app: &App) {
                 let current = lock(&ctx.shared).games.grid.current_index();
                 let delta = index as i64 - current as i64;
                 if delta == 0 {
+                    {
+                        // Back on the selected row: a move that still waits
+                        // for its rows is not wanted any more.
+                        let model = &mut lock(&ctx.shared).games;
+                        model.landing = None;
+                        model.jump_loading = false;
+                    }
                     persist_current(&ctx);
                     render(&ctx, &app);
+                    sync_waits(&ctx, &app);
                 } else {
                     list_move(&ctx, &app, delta);
                 }

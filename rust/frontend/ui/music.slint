@@ -569,7 +569,8 @@ export component MusicScreen inherits Rectangle {
         row-hovered(i) => { MusicInput.hovered(i); }
         row-clicked(i) => { MusicInput.clicked(i); }
         row-right-clicked(i) => { MusicInput.row-right-clicked(i); }
-        row-options: true;
+        // The playlist's rows have none.
+        row-options: root.library;
         wheel(delta) => { MusicInput.wheel(delta); }
     }
 

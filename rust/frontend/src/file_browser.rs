@@ -2480,6 +2480,7 @@ pub fn bind(ctx: &Ctx, app: &App) {
                     let current = lock(&ctx.shared).file_browser.grid.current_index();
                     let delta = index as i64 - current as i64;
                     if delta == 0 {
+                        schedule_persist(&ctx);
                         render(&ctx, &app);
                     } else {
                         list_move(&ctx, &app, delta);

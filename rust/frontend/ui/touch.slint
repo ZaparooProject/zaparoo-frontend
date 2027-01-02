@@ -11,6 +11,11 @@ export global TouchInput {
     // A finger just swiped or held. Where it lifts is not where it points:
     // whatever is under it then must not take the focus.
     in-out property <bool> passing: false;
+    // Counts presses, so that one area's release cannot end the `passing` of
+    // a later press on another.
+    in-out property <int> press: 0;
+    // A finger held or scrolled something, which is activity like a button.
+    callback used();
 }
 
 // A pointer area for something that opens when tapped. A mouse clicks it on
@@ -41,6 +46,7 @@ export component TapArea inherits TouchArea {
     property <bool> spent: false;
     property <bool> swipe-done: false;
     property <bool> lifted: false;
+    property <int> lifted-press;
 
     // Where the pointer is in the window. A row that carries this area moves
     // as its list scrolls, so its own coordinates do not measure a finger.
@@ -60,12 +66,14 @@ export component TapArea inherits TouchArea {
             root.spent = true;
             root.swipe-done = true;
             TouchInput.passing = true;
+            TouchInput.used();
             root.secondary();
         }
     }
     Timer {
         interval: 200ms;
-        running: TouchInput.passing && !root.pressed && root.lifted;
+        running: TouchInput.passing && !root.pressed && root.lifted
+            && root.lifted-press == TouchInput.press;
         triggered => {
             root.lifted = false;
             TouchInput.passing = false;
@@ -80,9 +88,11 @@ export component TapArea inherits TouchArea {
             root.swipe-done = false;
             root.touching = event.touch-finger-id != 0;
             root.lifted = false;
+            TouchInput.press += 1;
             TouchInput.passing = false;
         } else if (event.kind == PointerEventKind.cancel) {
             root.lifted = TouchInput.passing;
+            root.lifted-press = TouchInput.press;
             root.armed = false;
             root.touching = false;
             root.spent = true;
@@ -91,6 +101,7 @@ export component TapArea inherits TouchArea {
                 root.secondary();
             } else if (event.button == PointerEventButton.left) {
                 root.lifted = TouchInput.passing;
+                root.lifted-press = TouchInput.press;
                 if (root.armed && !root.spent && root.holds-pointer() && !(root.touching && root.strayed())) {
                     root.tapped();
                 }
@@ -120,6 +131,7 @@ export component TapArea inherits TouchArea {
                     root.from-y -= root.way * root.swipe-span;
                     root.from-x = root.at-x();
                 }
+                TouchInput.used();
                 root.swiped(root.way);
             }
         }

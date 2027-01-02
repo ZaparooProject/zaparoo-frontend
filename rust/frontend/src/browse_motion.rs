@@ -74,6 +74,8 @@ pub(crate) fn linger_rail(
 
 /// The list properties every browse view global carries.
 pub(crate) trait ListView {
+    /// Which list this is, for a finger's hold on one (`InputModel::pan_top`).
+    const LIST: &'static str;
     fn list_rows(&self) -> slint::ModelRc<crate::GridCell>;
     fn put_list_rows(&self, rows: slint::ModelRc<crate::GridCell>);
     /// The row the last render selected, in model order.
@@ -87,6 +89,7 @@ macro_rules! list_view {
     ($($view:ident),+ $(,)?) => {
         $(
             impl ListView for crate::$view<'_> {
+                const LIST: &'static str = stringify!($view);
                 fn list_rows(&self) -> slint::ModelRc<crate::GridCell> {
                     self.get_list_rows()
                 }
@@ -129,9 +132,9 @@ list_view!(
 /// The selection stays where it is while that is on screen, and otherwise
 /// rides the edge it would have left by. `select` moves it there and renders
 /// even when it has not moved: every list publishes a new window from it.
-pub(crate) fn pan(
+pub(crate) fn pan<V: ListView>(
     ctx: &crate::router::Ctx,
-    view: &impl ListView,
+    view: &V,
     top: i32,
     shown: i32,
     select: impl FnOnce(usize),
@@ -141,7 +144,7 @@ pub(crate) fn pan(
     let target = view.list_selected().clamp(top, last);
     crate::router::lock(&ctx.shared)
         .input
-        .set_pan_top(Some(top));
+        .set_pan_top(Some((V::LIST, top)));
     select(target);
     crate::router::lock(&ctx.shared).input.set_pan_top(None);
 }
@@ -181,8 +184,8 @@ pub(crate) fn publish_list<R>(
 
 /// The same for rows that are not one slice: `window` gets the wanted top
 /// and row count and answers with the top it could start from and its cells.
-pub(crate) fn publish_list_window(
-    view: &impl ListView,
+pub(crate) fn publish_list_window<V: ListView>(
+    view: &V,
     input: &crate::input::InputModel,
     current: usize,
     count: usize,
@@ -190,7 +193,7 @@ pub(crate) fn publish_list_window(
     previous: usize,
     window: impl FnOnce(usize, usize) -> (usize, Vec<crate::GridCell>),
 ) -> usize {
-    let previous = input.pan_top().unwrap_or(previous);
+    let previous = input.pan_top(V::LIST).unwrap_or(previous);
     let scroll_top = window_top(current, count, visible, previous);
     let wanted_top = scroll_top.saturating_sub(visible);
     let (top, cells) = window(wanted_top, scroll_top - wanted_top + 2 * visible);

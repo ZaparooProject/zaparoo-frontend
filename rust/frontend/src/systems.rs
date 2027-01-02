@@ -1312,7 +1312,10 @@ fn remember_list_top(shared: &mut Shared, app: &App) {
     let count = model.rows.len();
     let previous = saved_list_top(shared)
         .unwrap_or_else(|| list_rules::list_view_top(current, count, visible, None));
-    let previous = shared.input.pan_top().unwrap_or(previous);
+    let previous = shared
+        .input
+        .pan_top(<SystemsView as crate::browse_motion::ListView>::LIST)
+        .unwrap_or(previous);
     let top = Some(crate::browse_motion::window_top(
         current, count, visible, previous,
     ));

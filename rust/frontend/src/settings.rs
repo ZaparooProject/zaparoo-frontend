@@ -2128,6 +2128,7 @@ pub fn bind_input(ctx: &Arc<Ctx>, app: &App) {
             // Unlike a hover, a swipe moves the page under the cursor.
             if next.is_some_and(|index| focus(&ctx, &app, index)) {
                 render(&ctx, &app);
+                remember_focus(&ctx, &app);
             }
         });
     }

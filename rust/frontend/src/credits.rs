@@ -503,6 +503,7 @@ pub(crate) fn bind(ctx: &Arc<Ctx>, app: &App) {
                 let current = lock(&ctx.shared).credits.index;
                 let delta = index as i64 - current as i64;
                 if delta == 0 {
+                    schedule_persist(&ctx);
                     render(&ctx, &app);
                 } else {
                     list_move(&ctx, &app, delta);

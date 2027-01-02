@@ -265,16 +265,17 @@ export component SetupModal inherits ModalShell {
                     }
                 }
 
-                if !heading: TapArea {
-                    mouse-cursor: pointer;
+                // On a heading too, for the swipe alone; see `ListRow`.
+                TapArea {
+                    mouse-cursor: heading ? MouseCursor.default : MouseCursor.pointer;
                     holds: false;
                     swipe-span: root.picker-stride;
                     swipe-repeats: true;
                     swiped(way) => { root.picker-swiped(way); }
                     changed has-hover => {
-                        if (self.has-hover && !TouchInput.passing) { root.picker-hovered(i); }
+                        if (self.has-hover && !heading && !TouchInput.passing) { root.picker-hovered(i); }
                     }
-                    tapped => { root.picker-clicked(i); }
+                    tapped => { if (!heading) { root.picker-clicked(i); } }
                 }
             }
             }

@@ -837,6 +837,8 @@ pub(crate) fn bind(ctx: &Arc<Ctx>, app: &App) {
     view.on_swiped_to_admin(move |index| {
         let Some(app) = weak.upgrade() else { return };
         with(|m| m.admin_index = usize::try_from(index).unwrap_or(0));
-        render(&app);
+        // A full render builds the rows again, and the one under the finger
+        // would take the rest of the swipe with it.
+        app.global::<PinView>().set_admin_index(index);
     });
 }

@@ -6703,7 +6703,86 @@ fn a_finger_that_outruns_the_rows_lands_where_it_stopped() {
         Ok(position_page(50..100, Some("next"), None, None, 1000)),
     );
     assert_eq!(view.get_list_scroll_top(), 60);
-    assert!(crate::router::lock(&ctx.shared).input.pan_top().is_none());
+    assert!(crate::router::lock(&ctx.shared)
+        .input
+        .pan_top("GamesView")
+        .is_none());
+
+    // Scrolled past the rows again, and back to the selected one before they
+    // come: what the finger left last is what stays.
+    crate::router::lock(&ctx.shared).games.loading_more = false;
+    let input = app.global::<crate::GamesInput>();
+    input.invoke_panned(140, view.get_list_visible());
+    assert!(crate::router::lock(&ctx.shared).games.landing.is_some());
+    input.invoke_panned(60, view.get_list_visible());
+    assert!(crate::router::lock(&ctx.shared).games.landing.is_none());
+    assert_eq!(view.get_list_scroll_top(), 60);
+}
+
+/// Two lists can share a screen, like the game picker's. Only the one under
+/// the finger takes the top row it asks for.
+#[test]
+fn a_finger_scrolls_one_of_two_lists() {
+    let (_runtime, ctx) = offline_ctx();
+    let input = &mut crate::router::lock(&ctx.shared).input;
+    input.set_pan_top(Some(("PickerGamesView", 4)));
+    assert_eq!(input.pan_top("PickerGamesView"), Some(4));
+    assert_eq!(input.pan_top("PickerSourcesView"), None);
+}
+
+/// A windowed list shows its entries in fixed slots. The one that was pressed
+/// becomes a heading on the way, and the drag goes on.
+#[test]
+fn a_drag_goes_on_when_a_heading_slides_under_the_finger() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    app.global::<Shell>().set_active_screen(Screen::None);
+    app.global::<Shell>().set_mouse_enabled(true);
+    let touch = app.global::<crate::TouchInput>();
+    touch.set_available(true);
+    let used = Rc::new(Cell::new(0));
+    let counted = used.clone();
+    touch.on_used(move || counted.set(counted.get() + 1));
+    let ov = app.global::<crate::Overlays>();
+    ov.set_list_entries(ModelRc::new(VecModel::from(
+        (0..60)
+            .map(|i| crate::MenuEntry {
+                role: if i % 4 == 0 {
+                    crate::MenuRole::Header
+                } else {
+                    crate::MenuRole::default()
+                },
+                detail_key: SharedString::default(),
+                id: format!("row{i}").into(),
+                label: format!("Row {i}").into(),
+                label_key: "".into(),
+                enabled: true,
+                reason_key: "".into(),
+                detail: "".into(),
+            })
+            .collect::<Vec<_>>(),
+    )));
+    ov.set_list_form(true);
+    ov.set_list_index(1);
+    ov.set_list_open(true);
+    settle(&window);
+    let weak = app.as_weak();
+    ov.on_pointer_choice(move |kind, index, accept| {
+        assert!(kind == PressOwner::List && !accept, "a drag opens nothing");
+        assert_ne!(index % 4, 0, "a heading never takes the focus");
+        if let Some(app) = weak.upgrade() {
+            app.global::<crate::Overlays>().set_list_index(index);
+        }
+    });
+    let from = H as f32 * 0.7;
+    drag(&window, &app, W as f32 / 2.0, from, 4.0);
+    let steps = ((from - 4.0) / (H as f32 * 0.07)).floor() as i32;
+    assert!(used.get() >= steps - 1, "{} steps of {steps}", used.get());
+    assert!(
+        ov.get_list_index() > steps,
+        "the list kept up: {} after {steps} steps",
+        ov.get_list_index()
+    );
 }
 
 /// The rows of a menu move under the finger that scrolls them, so a stretch

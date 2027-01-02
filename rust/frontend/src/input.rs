@@ -49,8 +49,9 @@ enum Rejected {
 /// fire on the event loop with nothing else to hang it from.
 #[derive(Debug, Clone)]
 pub struct InputModel {
-    /// The top row a finger is scrolling a list to, while that list follows.
-    pan_top: Option<usize>,
+    /// The list a finger is scrolling and the top row it wants, while that
+    /// list follows.
+    pan_top: Option<(&'static str, usize)>,
     hold: rules::Hold,
     guard: rules::DuplicateGuard,
     // Some desktop backends omit the repeat flag. Physical release, not a
@@ -160,11 +161,15 @@ impl InputModel {
         self.test_ms = Some(self.now_ms() + milliseconds);
     }
 
-    pub(crate) fn pan_top(&self) -> Option<usize> {
+    /// The top row a finger wants of `list`. Two lists can share a screen,
+    /// and the other one stays where it is.
+    pub(crate) fn pan_top(&self, list: &str) -> Option<usize> {
         self.pan_top
+            .filter(|(panned, _)| *panned == list)
+            .map(|(_, top)| top)
     }
 
-    pub(crate) fn set_pan_top(&mut self, top: Option<usize>) {
+    pub(crate) fn set_pan_top(&mut self, top: Option<(&'static str, usize)>) {
         self.pan_top = top;
     }
 
@@ -909,6 +914,13 @@ fn push_rapid(ctx: &Ctx, app: &App, active: bool) {
 /// Key events -> normalized actions -> router, honoring the merged
 /// `[input.keyboard]` bindings from frontend.toml.
 pub fn bind(ctx: &Arc<Ctx>, app: &App, bindings: std::collections::HashMap<i32, String>) {
+    let touch_ctx = ctx.clone();
+    let weak = app.as_weak();
+    app.global::<crate::TouchInput>().on_used(move || {
+        if let Some(app) = weak.upgrade() {
+            crate::router::reset_idle(&touch_ctx, &app);
+        }
+    });
     let pressed_ctx = ctx.clone();
     let weak = app.as_weak();
     app.on_key_pressed(move |text| {

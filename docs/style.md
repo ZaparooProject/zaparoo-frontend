@@ -2881,7 +2881,9 @@ A list panel, a menu and Settings put a `SwipeArea` under their rows, and a grid
 puts one under its tiles, so a swipe can start in the gap between two of them. A
 browse list has a `Flickable` there instead. And a list never scrolls because a
 row was pressed: pressing focuses, and a list that centers on its focus would
-slide another row in under the finger before it lifts.
+slide another row in under the finger before it lifts. A heading has a `TapArea`
+too, for the swipe alone: one can scroll in under the finger, and the drag goes
+on.
 
 A browse list follows the finger exactly and carries on after a flick, then
 eases onto whole rows. Under Reduce motion a flick does not carry on: the list

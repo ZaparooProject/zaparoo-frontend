@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: frontend VERSION\n"
-"POT-Creation-Date: 2027-01-02 13:19+0000\n"
+"POT-Creation-Date: 2027-01-02 13:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -162,7 +162,7 @@ msgstr ""
 #: rust/frontend/ui/app.slint:2165 rust/frontend/ui/app.slint:4374 rust/frontend/ui/app.slint:4826 rust/frontend/ui/app.slint:4857 rust/frontend/ui/app.slint:4883
 #: rust/frontend/ui/app.slint:2165 rust/frontend/ui/app.slint:4374 rust/frontend/ui/app.slint:4826 rust/frontend/ui/app.slint:4857 rust/frontend/ui/app.slint:4883 rust/frontend/ui/app.slint:5131
 #: rust/frontend/ui/app.slint:2165 rust/frontend/ui/app.slint:4374 rust/frontend/ui/app.slint:4826 rust/frontend/ui/app.slint:4857 rust/frontend/ui/app.slint:4883 rust/frontend/ui/app.slint:5131 rust/frontend/ui/app.slint:5143
-#: rust/frontend/ui/app.slint:2165 rust/frontend/ui/app.slint:4374 rust/frontend/ui/app.slint:4826 rust/frontend/ui/app.slint:4857 rust/frontend/ui/app.slint:4883 rust/frontend/ui/app.slint:5131 rust/frontend/ui/app.slint:5143 rust/frontend/ui/setup.slint:377
+#: rust/frontend/ui/app.slint:2165 rust/frontend/ui/app.slint:4374 rust/frontend/ui/app.slint:4826 rust/frontend/ui/app.slint:4857 rust/frontend/ui/app.slint:4883 rust/frontend/ui/app.slint:5131 rust/frontend/ui/app.slint:5143 rust/frontend/ui/setup.slint:378
 msgid "Retry"
 msgstr ""
 
@@ -547,13 +547,13 @@ msgstr ""
 msgid "Extracting"
 msgstr ""
 
-#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:532
-#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:532 rust/frontend/ui/chrome.slint:177
-#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:532 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1558
-#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:532 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1558 rust/frontend/ui/game_picker.slint:165
-#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:532 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1558 rust/frontend/ui/game_picker.slint:165 rust/frontend/ui/labels.slint:387
-#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:532 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1558 rust/frontend/ui/game_picker.slint:165 rust/frontend/ui/labels.slint:387 rust/frontend/ui/labels.slint:397
-#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:532 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1558 rust/frontend/ui/game_picker.slint:165 rust/frontend/ui/labels.slint:387 rust/frontend/ui/labels.slint:397
+#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:533
+#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:533 rust/frontend/ui/chrome.slint:177
+#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:533 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1558
+#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:533 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1558 rust/frontend/ui/game_picker.slint:165
+#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:533 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1558 rust/frontend/ui/game_picker.slint:165 rust/frontend/ui/labels.slint:387
+#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:533 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1558 rust/frontend/ui/game_picker.slint:165 rust/frontend/ui/labels.slint:387 rust/frontend/ui/labels.slint:397
+#: rust/frontend/ui/app.slint:2993 rust/frontend/ui/browse_list.slint:533 rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1558 rust/frontend/ui/game_picker.slint:165 rust/frontend/ui/labels.slint:387 rust/frontend/ui/labels.slint:397
 msgid "Loading…"
 msgstr ""
 
@@ -1231,10 +1231,10 @@ msgstr ""
 msgid "Game"
 msgstr ""
 
-#: rust/frontend/ui/browse_list.slint:784
-#: rust/frontend/ui/browse_list.slint:784 rust/frontend/ui/chrome.slint:981
-#: rust/frontend/ui/browse_list.slint:784 rust/frontend/ui/chrome.slint:981 rust/frontend/ui/game_info.slint:363
-#: rust/frontend/ui/browse_list.slint:784 rust/frontend/ui/chrome.slint:981 rust/frontend/ui/game_info.slint:363
+#: rust/frontend/ui/browse_list.slint:785
+#: rust/frontend/ui/browse_list.slint:785 rust/frontend/ui/chrome.slint:981
+#: rust/frontend/ui/browse_list.slint:785 rust/frontend/ui/chrome.slint:981 rust/frontend/ui/game_info.slint:363
+#: rust/frontend/ui/browse_list.slint:785 rust/frontend/ui/chrome.slint:981 rust/frontend/ui/game_info.slint:363
 msgid "{}/{}"
 msgstr ""
 
@@ -1380,7 +1380,7 @@ msgstr ""
 msgid "Page {}"
 msgstr ""
 
-#: rust/frontend/ui/chrome.slint:1555 rust/frontend/ui/music.slint:595
+#: rust/frontend/ui/chrome.slint:1555 rust/frontend/ui/music.slint:596
 msgid "Nothing here"
 msgstr ""
 
@@ -1406,7 +1406,7 @@ msgid_plural "+{n} more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: rust/frontend/ui/file_browser.slint:257 rust/frontend/ui/music.slint:596
+#: rust/frontend/ui/file_browser.slint:257 rust/frontend/ui/music.slint:597
 msgid "This folder can't be opened."
 msgstr ""
 
@@ -3690,7 +3690,7 @@ msgid_plural "{n} tracks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: rust/frontend/ui/music.slint:595
+#: rust/frontend/ui/music.slint:596
 msgid "No music found"
 msgstr ""
 
@@ -4537,7 +4537,7 @@ msgstr ""
 msgid "Debug logging"
 msgstr ""
 
-#: rust/frontend/ui/settings.slint:386 rust/frontend/ui/setup.slint:318
+#: rust/frontend/ui/settings.slint:386 rust/frontend/ui/setup.slint:319
 msgid "Upload log file"
 msgstr ""
 
@@ -6498,11 +6498,11 @@ msgid_plural "{n} selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: rust/frontend/ui/setup.slint:339
+#: rust/frontend/ui/setup.slint:340
 msgid "Upload failed. Check the network connection and try again."
 msgstr ""
 
-#: rust/frontend/ui/setup.slint:340
+#: rust/frontend/ui/setup.slint:341
 msgid "Uploading log file. This may take a moment."
 msgstr ""
 

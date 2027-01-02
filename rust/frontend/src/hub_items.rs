@@ -545,6 +545,7 @@ pub(crate) fn bind(ctx: &Arc<Ctx>, app: &App) {
                 move_to(&ctx, &app, |roles, current| {
                     form_list::nearest(roles, index, index >= current)
                 });
+                schedule_persist(&ctx);
                 render(&ctx, &app);
             });
         });
