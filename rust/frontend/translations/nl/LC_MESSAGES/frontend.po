@@ -3125,7 +3125,7 @@ msgstr "Zaparoo Core werkt de mediadatabase bij. Probeer het opnieuw wanneer dit
 
 #: rust/frontend/ui/labels.slint:805
 msgid "Could not save your change. Try again."
-msgstr "Je wijziging kon niet worden opgeslagen. Probeer het opnieuw."
+msgstr "Uw wijziging kon niet worden opgeslagen. Probeer het opnieuw."
 
 #: rust/frontend/ui/labels.slint:807
 msgid "Could not add this item to the Hub. Try again."

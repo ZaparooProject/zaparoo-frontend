@@ -3103,7 +3103,7 @@ msgstr "Zaparoo Core 正在更新媒体数据库。请在完成后重试。"
 
 #: rust/frontend/ui/labels.slint:805
 msgid "Could not save your change. Try again."
-msgstr "无法保存您的更改。请重试。"
+msgstr "无法保存你的更改。请重试。"
 
 #: rust/frontend/ui/labels.slint:807
 msgid "Could not add this item to the Hub. Try again."

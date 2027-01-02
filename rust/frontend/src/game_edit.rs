@@ -69,6 +69,18 @@ impl Model {
         self.page.is_some()
     }
 
+    /// Edit as it first opens, or closed. What was asked before is no longer
+    /// wanted, and a save still on its way is still on its way.
+    fn restart(&mut self, page: Option<Page>) {
+        self.next_seq();
+        *self = Self {
+            page,
+            seq: self.seq,
+            saving: self.saving,
+            ..Self::default()
+        };
+    }
+
     fn next_seq(&mut self) -> u64 {
         self.seq = self.seq.wrapping_add(1);
         self.seq
@@ -111,6 +123,13 @@ impl Change {
             Self::Text(field, _) | Self::Values(field, _) | Self::Reset(field) => *field,
             Self::Image(kind, ..) => Field::Image(*kind),
         }
+    }
+
+    /// Saved as the keyboard opened. Sending it would mark a value the user
+    /// left alone as theirs, and drop the others of a game with several.
+    fn is_nothing(&self, meta: &MediaMeta) -> bool {
+        matches!(self, Self::Text(field, text)
+            if rules::same_text(&typed_value(meta, *field), text))
     }
 
     fn patch(&self) -> MediaMetaUpdatePatch {
@@ -349,10 +368,7 @@ pub(crate) fn open(ctx: &Ctx, app: &App, at: Option<Field>) {
         if crate::game_info::subject(&shared).is_none() {
             return;
         }
-        shared.game_info.edit = Model {
-            page: Some(Page::Fields),
-            ..Model::default()
-        };
+        shared.game_info.edit.restart(Some(Page::Fields));
         seat(&mut shared, at.map(Row::Field));
     }
     render(ctx, app);
@@ -446,7 +462,7 @@ fn back(ctx: &Ctx, app: &App) {
     match page {
         None => {}
         Some(Page::Fields) => {
-            lock(&ctx.shared).game_info.edit = Model::default();
+            lock(&ctx.shared).game_info.edit.restart(None);
             closed(app);
             crate::game_info::refocus(app);
         }
@@ -471,7 +487,7 @@ fn back(ctx: &Ctx, app: &App) {
             let under = lock(&ctx.shared).game_info.edit.under.take();
             turn(ctx, app, under.unwrap_or(Page::Fields));
             app.global::<GameEditView>().set_qr_modules(0);
-            reread(ctx, app);
+            reread(ctx, app, true);
         }
     }
 }
@@ -679,8 +695,9 @@ fn show_code(app: &App, subject: &Subject, device: &str) {
 
 /// The open game may have changed with no word from Core about it: the App
 /// edited it while its code was up, or an import brought back what a reset
-/// left empty. Read it again.
-pub(crate) fn reread(ctx: &Ctx, app: &App) {
+/// left empty. Read it again. After the App (`by_app`), an image the user set
+/// may be another one that Core describes the same way.
+pub(crate) fn reread(ctx: &Ctx, app: &App, by_app: bool) {
     let Some(subject) = crate::game_info::subject(&lock(&ctx.shared)) else {
         return;
     };
@@ -700,8 +717,8 @@ pub(crate) fn reread(ctx: &Ctx, app: &App) {
                     || crate::game_info::subject(&shared)
                         .is_none_or(|now| now.ticket != subject.ticket || now.meta != subject.meta)
             };
-            if !moved_on && result.media != subject.meta {
-                // One edited image replaced by another reads the same.
+            let images = by_app && !result.media.user_edited.is_empty();
+            if !moved_on && (images || result.media != subject.meta) {
                 changed(&ctx2, &app, &subject, &result.media, true, None);
             }
         });
@@ -715,6 +732,9 @@ pub(crate) fn commit(ctx: &Ctx, app: &App, change: Change) {
     let Some(subject) = crate::game_info::subject(&lock(&ctx.shared)) else {
         return;
     };
+    if change.is_nothing(&subject.meta) {
+        return;
+    }
     lock(&ctx.shared).game_info.edit.saving = Some(change.field());
     render(ctx, app);
     let wait = crate::cue::begin(ctx, app, crate::AppCue::Saving, "", "");
@@ -976,5 +996,39 @@ mod tests {
         }];
         assert_eq!(typed_value(&meta, Field::Developer), "Square Enix");
         assert_eq!(typed_value(&meta, Field::Publisher), "");
+    }
+
+    #[test]
+    fn text_saved_as_it_opened_changes_nothing() {
+        let mut meta = MediaMeta::default();
+        meta.title.name = "Chrono Trigger".into();
+        meta.title.tags = ["Square", "Tose"]
+            .map(|name| TagInfo {
+                tag: name.to_lowercase(),
+                tag_type: "developer".into(),
+                label: name.into(),
+                count: 0,
+            })
+            .into();
+        let typed = |field, text: &str| Change::Text(field, text.into()).is_nothing(&meta);
+        assert!(typed(Field::Developer, "Square"));
+        assert!(typed(Field::Name, "Chrono Trigger "));
+        assert!(typed(Field::Year, ""));
+        assert!(!typed(Field::Developer, "Tose"));
+        assert!(!typed(Field::Developer, ""));
+        assert!(!Change::Reset(Field::Name).is_nothing(&meta));
+    }
+
+    #[test]
+    fn a_page_asked_before_edit_reopened_is_not_awaited() {
+        let mut model = Model::default();
+        model.restart(Some(Page::Fields));
+        let asked = model.next_seq();
+        model.saving = Some(Field::Name);
+        model.restart(None);
+        model.restart(Some(Page::Fields));
+        assert_ne!(model.next_seq(), asked);
+        assert!(model.seq > asked);
+        assert_eq!(model.saving, Some(Field::Name), "the save is still out");
     }
 }

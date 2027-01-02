@@ -1549,7 +1549,7 @@ fn bind_media_status(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
                     hub_refresh::schedule(&ctx, &app);
                     games::reproject(&ctx, &app);
                     // Core imports a game's details again after a reset.
-                    game_edit::reread(&ctx, &app);
+                    game_edit::reread(&ctx, &app, false);
                     fetch_settings(&ctx, &app);
                 }
             });

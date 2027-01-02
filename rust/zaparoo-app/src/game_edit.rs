@@ -222,6 +222,11 @@ pub fn typed_values(typed: &str) -> Vec<String> {
     }
 }
 
+/// Whether `typed` says what the keyboard `opened` with.
+pub fn same_text(opened: &str, typed: &str) -> bool {
+    opened.trim() == typed.trim()
+}
+
 /// Tick or untick `value`.
 pub fn toggle(ticked: &[String], value: &str) -> Vec<String> {
     if ticked.iter().any(|v| v == value) {
@@ -322,6 +327,13 @@ mod tests {
     fn blank_text_is_no_value() {
         assert_eq!(typed_values(" Square "), ["Square"]);
         assert!(typed_values("  ").is_empty());
+    }
+
+    #[test]
+    fn spaces_around_text_are_no_change() {
+        assert!(same_text("Square", " Square "));
+        assert!(same_text("", "  "));
+        assert!(!same_text("Square", "square"));
     }
 
     #[test]
