@@ -6774,15 +6774,26 @@ fn a_drag_goes_on_when_a_heading_slides_under_the_finger() {
             app.global::<crate::Overlays>().set_list_index(index);
         }
     });
-    let from = H as f32 * 0.7;
-    drag(&window, &app, W as f32 / 2.0, from, 4.0);
-    let steps = ((from - 4.0) / (H as f32 * 0.07)).floor() as i32;
-    assert!(used.get() >= steps - 1, "{} steps of {steps}", used.get());
-    assert!(
-        ov.get_list_index() > steps,
-        "the list kept up: {} after {steps} steps",
-        ov.get_list_index()
-    );
+    // Every fourth entry is a heading, and a step lands past one: from four
+    // rows in turn, the finger meets a heading whatever the rows' offset.
+    for row in 0..4 {
+        ov.set_list_index(1);
+        settle(&window);
+        used.set(0);
+        let from = H as f32 * (0.7 - 0.08 * row as f32);
+        drag(&window, &app, W as f32 / 2.0, from, 4.0);
+        let steps = ((from - 4.0) / (H as f32 * 0.07)).floor() as i32;
+        assert!(
+            used.get() >= steps - 1,
+            "from row {row}: {} steps of {steps}",
+            used.get()
+        );
+        assert!(
+            ov.get_list_index() > steps,
+            "from row {row}, the list kept up: {} after {steps} steps",
+            ov.get_list_index()
+        );
+    }
 }
 
 /// The rows of a menu move under the finger that scrolls them, so a stretch
