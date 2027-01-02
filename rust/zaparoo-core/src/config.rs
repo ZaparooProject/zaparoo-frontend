@@ -79,6 +79,10 @@ pub struct Config {
     /// Why each skipped `[[themes]]` entry was dropped, for the caller to
     /// log once the logger is up.
     pub theme_skips: Vec<String>,
+    /// The `[[saved_tags]]` entries, in file order. An entry with a key of
+    /// the wrong type reads as if the key were missing;
+    /// `zaparoo_app::saved_tags::usable` decides which apply.
+    pub saved_tags: Vec<SavedTagsConfig>,
     /// Why `frontend.toml` could not be used, when it exists but did not
     /// load. Everything above is then defaults, and nothing may be written
     /// back: a save would replace the user's file with those defaults.
@@ -354,6 +358,14 @@ pub struct ThemeConfig {
     pub text: String,
 }
 
+/// One `[[saved_tags]]` entry: a named set of tags for the systems it lists.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SavedTagsConfig {
+    pub name: String,
+    pub systems: Vec<String>,
+    pub tags: Vec<String>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct NoticeConfig {
     pub commercial_ack: bool,
@@ -379,6 +391,7 @@ impl Default for Config {
             artwork: HashMap::new(),
             themes: Vec::new(),
             theme_skips: Vec::new(),
+            saved_tags: Vec::new(),
             fault: None,
             recoded: false,
         }
@@ -407,6 +420,8 @@ struct RawConfig {
     artwork: HashMap<String, toml::Value>,
     #[serde(default)]
     themes: Vec<RawTheme>,
+    #[serde(default)]
+    saved_tags: Vec<toml::Value>,
 }
 
 #[derive(Deserialize, Default)]
@@ -461,6 +476,54 @@ fn themes_from_raw(raw: Vec<RawTheme>) -> (Vec<ThemeConfig>, Vec<String>) {
         });
     }
     (themes, skips)
+}
+
+fn saved_tags_from_raw(entry: &toml::Value) -> SavedTagsConfig {
+    let list = |key: &str| {
+        let values = entry.get(key).and_then(toml::Value::as_array);
+        clean_strings(values.into_iter().flatten().map(toml::Value::as_str))
+    };
+    SavedTagsConfig {
+        name: entry
+            .get("name")
+            .and_then(toml::Value::as_str)
+            .unwrap_or_default()
+            .trim()
+            .to_string(),
+        systems: list("systems"),
+        tags: list("tags"),
+    }
+}
+
+/// The strings of a list, trimmed, without the empty ones. A list that holds
+/// anything else is not read in part: it comes back empty.
+fn clean_strings<'a>(values: impl Iterator<Item = Option<&'a str>>) -> Vec<String> {
+    let strings: Option<Vec<&str>> = values.collect();
+    strings
+        .unwrap_or_default()
+        .into_iter()
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+/// The same entry read from the document being edited.
+fn saved_tags_from_table(table: &toml_edit::Table) -> SavedTagsConfig {
+    let list = |key: &str| {
+        let values = table.get(key).and_then(toml_edit::Item::as_array);
+        clean_strings(values.into_iter().flatten().map(toml_edit::Value::as_str))
+    };
+    SavedTagsConfig {
+        name: table
+            .get("name")
+            .and_then(toml_edit::Item::as_str)
+            .unwrap_or_default()
+            .trim()
+            .to_string(),
+        systems: list("systems"),
+        tags: list("tags"),
+    }
 }
 
 #[derive(Deserialize, Default)]
@@ -675,6 +738,7 @@ pub fn load_config(path: &Path) -> Config {
     }
     cfg.settings = settings_config_from_raw(raw.settings);
     (cfg.themes, cfg.theme_skips) = themes_from_raw(raw.themes);
+    cfg.saved_tags = raw.saved_tags.iter().map(saved_tags_from_raw).collect();
     cfg.notice = NoticeConfig {
         commercial_ack: raw.notice.commercial_ack.unwrap_or(false),
     };
@@ -1233,6 +1297,109 @@ pub fn save_artwork_choice(path: &Path, key: &str, value: Option<&str>) -> Resul
     file.write_if_changed(path)
 }
 
+/// Turn the `[[saved_tags]]` entries `before` into `after`, in its order. An
+/// entry that is in both keeps its text and comments, and so does one that
+/// changed but for what changed. An entry `before` does not hold (one that
+/// could not be used) is left as the user wrote it, and one the user has
+/// taken out of the file since stays out.
+pub fn save_saved_tags(
+    path: &Path,
+    before: &[SavedTagsConfig],
+    after: &[SavedTagsConfig],
+) -> Result<(), String> {
+    const KEY: &str = "saved_tags";
+    let mut file = read_config_document(path)?;
+    let tables = match file.doc.remove(KEY) {
+        Some(toml_edit::Item::Value(toml_edit::Value::Array(list))) if list.is_empty() => {
+            toml_edit::ArrayOfTables::new()
+        }
+        Some(item) => item
+            .into_array_of_tables()
+            .map_err(|_| format!("config key {KEY} in {} is not a list", path.display()))?,
+        None => toml_edit::ArrayOfTables::new(),
+    };
+
+    // A table `before` holds leaves its slot empty for whichever entry comes
+    // there in the new order.
+    let mut old: Vec<&SavedTagsConfig> = before.iter().collect();
+    let mut held: Vec<(SavedTagsConfig, toml_edit::Table)> = Vec::new();
+    let mut slots: Vec<Option<toml_edit::Table>> = Vec::new();
+    let mut positions = Vec::new();
+    for table in tables {
+        positions.push(table.position());
+        let entry = saved_tags_from_table(&table);
+        match old.iter().position(|known| **known == entry) {
+            Some(at) => {
+                old.remove(at);
+                held.push((entry, table));
+                slots.push(None);
+            }
+            None => slots.push(Some(table)),
+        }
+    }
+
+    // The unchanged entries first, so that no changed one takes their table.
+    let mut next: Vec<(&SavedTagsConfig, Option<toml_edit::Table>)> = Vec::new();
+    for entry in after {
+        let table = take_saved_tags(&mut held, |known| known == entry);
+        if table.is_none() {
+            // `old` is what the file no longer holds.
+            if let Some(at) = old.iter().position(|gone| *gone == entry) {
+                old.remove(at);
+                continue;
+            }
+        }
+        next.push((entry, table));
+    }
+    let mut written = Vec::with_capacity(next.len());
+    for (entry, table) in next {
+        written.push(table.unwrap_or_else(|| {
+            let mut table = take_saved_tags(&mut held, |known| known.tags == entry.tags)
+                .or_else(|| {
+                    take_saved_tags(&mut held, |known| {
+                        known.name.to_lowercase() == entry.name.to_lowercase()
+                    })
+                })
+                .unwrap_or_default();
+            write_saved_tags(&mut table, entry);
+            table
+        }));
+    }
+
+    let mut written = written.into_iter();
+    let mut list: Vec<toml_edit::Table> = Vec::new();
+    for slot in slots {
+        list.extend(slot.or_else(|| written.next()));
+    }
+    list.extend(written);
+    if !list.is_empty() {
+        // Tables are written by position, not in the order they are held.
+        let last = positions.last().copied().flatten();
+        let mut tables = toml_edit::ArrayOfTables::new();
+        for (index, mut table) in list.into_iter().enumerate() {
+            table.set_position(positions.get(index).copied().unwrap_or(last));
+            tables.push(table);
+        }
+        file.doc.insert(KEY, toml_edit::Item::ArrayOfTables(tables));
+    }
+    file.write_if_changed(path)
+}
+
+/// Take the first table whose entry `wanted` picks out of `held`.
+fn take_saved_tags(
+    held: &mut Vec<(SavedTagsConfig, toml_edit::Table)>,
+    wanted: impl Fn(&SavedTagsConfig) -> bool,
+) -> Option<toml_edit::Table> {
+    let at = held.iter().position(|(entry, _)| wanted(entry))?;
+    Some(held.remove(at).1)
+}
+
+fn write_saved_tags(table: &mut toml_edit::Table, entry: &SavedTagsConfig) {
+    set_str(table, "name", &entry.name);
+    set_string_list(table, "systems", &entry.systems);
+    set_string_list(table, "tags", &entry.tags);
+}
+
 /// Persist a first-run notice acknowledgement into `frontend.toml`.
 /// Mirrors `save_settings_mirror`'s atomic-write + section-preserving
 /// pattern so unrelated keys in the file (core endpoint, video, input
@@ -1439,8 +1606,9 @@ mod tests {
 
     use super::{
         backup_path, load_config, save_artwork_choice, save_favorites_sort,
-        save_hidden_browse_prefs, save_list_view, save_notice_ack, save_settings_mirror,
-        save_systems_sort, Config, ConfigFault, SettingsMirror,
+        save_hidden_browse_prefs, save_list_view, save_notice_ack, save_saved_tags,
+        save_settings_mirror, save_systems_sort, Config, ConfigFault, SavedTagsConfig,
+        SettingsMirror,
     };
     use std::io::Write;
 
@@ -2782,5 +2950,182 @@ text = "#ffffff"
             }]
         );
         assert_eq!(cfg.theme_skips.len(), 3);
+    }
+
+    fn read(path: &std::path::Path) -> String {
+        std::fs::read_to_string(path).expect("read")
+    }
+
+    fn saved_set(name: &str, systems: &[&str], tags: &[&str]) -> SavedTagsConfig {
+        let strings = |values: &[&str]| values.iter().map(|v| (*v).to_string()).collect();
+        SavedTagsConfig {
+            name: name.into(),
+            systems: strings(systems),
+            tags: strings(tags),
+        }
+    }
+
+    const SAVED_TAGS: &str = r#"# mine
+[video]
+width = 1280 # keep
+
+# For the cabinet
+[[saved_tags]]
+name = "Shmups"
+systems = ["Arcade"]
+tags = ["genre:shmup", "players:1"] # solo
+
+# Not finished
+[[saved_tags]]
+name = "Broken"
+tags = "genre:rpg"
+
+[[saved_tags]]
+name = "RPGs"
+systems = ["SNES", "Genesis"]
+tags = ["genre:rpg"]
+
+[settings]
+language = "de"
+"#;
+
+    #[test]
+    fn saved_tags_load_in_order_with_bad_keys_left_empty() {
+        let f = write_tmp(SAVED_TAGS);
+        let cfg = load_config(f.path());
+        assert!(cfg.fault.is_none());
+        assert_eq!(
+            cfg.saved_tags,
+            [
+                saved_set("Shmups", &["Arcade"], &["genre:shmup", "players:1"]),
+                saved_set("Broken", &[], &[]),
+                saved_set("RPGs", &["SNES", "Genesis"], &["genre:rpg"]),
+            ]
+        );
+    }
+
+    #[test]
+    fn saving_tags_edits_only_what_changed() {
+        let f = write_tmp(SAVED_TAGS);
+        let shmups = saved_set("Shmups", &["Arcade"], &["genre:shmup", "players:1"]);
+        let rpgs = saved_set("RPGs", &["SNES", "Genesis"], &["genre:rpg"]);
+        let before = [shmups.clone(), rpgs.clone()];
+
+        save_saved_tags(f.path(), &before, &before).expect("save");
+        assert_eq!(read(f.path()), SAVED_TAGS);
+
+        let long = saved_set("Long ones", &["SNES", "Genesis"], &["genre:rpg"]);
+        let new = saved_set("Racers", &["SNES"], &["~genre:racing", "~genre:sports"]);
+        let after = [shmups.clone(), long.clone(), new.clone()];
+        save_saved_tags(f.path(), &before, &after).expect("save");
+        let text = read(f.path());
+        for kept in [
+            "width = 1280 # keep",
+            "# For the cabinet",
+            "# solo",
+            "# Not finished",
+            "tags = \"genre:rpg\"",
+            "language = \"de\"",
+        ] {
+            assert!(text.contains(kept), "{kept} is gone from:\n{text}");
+        }
+        let broken = saved_set("Broken", &[], &[]);
+        assert_eq!(
+            load_config(f.path()).saved_tags,
+            [shmups, broken.clone(), long, new]
+        );
+
+        save_saved_tags(f.path(), &after, &[]).expect("save");
+        assert_eq!(load_config(f.path()).saved_tags, [broken]);
+        assert!(read(f.path()).contains("width = 1280 # keep"));
+    }
+
+    #[test]
+    fn saved_tags_are_written_in_their_order() {
+        let set = |name: &str, tag: &str| saved_set(name, &["Arcade"], &[tag]);
+        let (a, b, c) = (
+            set("A", "genre:rpg"),
+            set("B", "genre:shmup"),
+            set("C", "genre:puzzle"),
+        );
+        let file = "# first\n[[saved_tags]]\nname = \"A\"\nsystems = [\"Arcade\"]\ntags = [\"genre:rpg\"]\n\n\
+                    # second\n[[saved_tags]]\nname = \"B\"\nsystems = [\"Arcade\"]\ntags = [\"genre:shmup\"]\n\n\
+                    # third\n[[saved_tags]]\nname = \"C\"\nsystems = [\"Arcade\"]\ntags = [\"genre:puzzle\"]\n\n\
+                    [settings]\nlanguage = \"de\"\n";
+        let before = [a.clone(), b.clone(), c.clone()];
+
+        // C takes A's name: its own comment stays with it.
+        let f = write_tmp(file);
+        let over = [b.clone(), set("A", "genre:puzzle")];
+        save_saved_tags(f.path(), &before, &over).expect("save");
+        assert_eq!(load_config(f.path()).saved_tags, over);
+        let text = read(f.path());
+        assert!(!text.contains("# first"), "{text}");
+        assert!(
+            text.contains("# third\n[[saved_tags]]\nname = \"A\""),
+            "{text}"
+        );
+        assert!(text.ends_with("[settings]\nlanguage = \"de\"\n"), "{text}");
+
+        // An entry split in two stays ahead of the next one.
+        let f = write_tmp(file);
+        let split = [a, set("New", "genre:rpg"), b, c];
+        save_saved_tags(f.path(), &before, &split).expect("save");
+        assert_eq!(load_config(f.path()).saved_tags, split);
+        assert!(read(f.path()).ends_with("[settings]\nlanguage = \"de\"\n"));
+    }
+
+    #[test]
+    fn saved_tags_taken_out_of_the_file_by_hand_stay_out() {
+        let f = write_tmp(SAVED_TAGS);
+        let shmups = saved_set("Shmups", &["Arcade"], &["genre:shmup", "players:1"]);
+        let rpgs = saved_set("RPGs", &["SNES", "Genesis"], &["genre:rpg"]);
+        let gone = saved_set("Gone", &["SNES"], &["genre:puzzle"]);
+        let new = saved_set("Racers", &["SNES"], &["genre:racing"]);
+        save_saved_tags(
+            f.path(),
+            &[shmups.clone(), gone.clone(), rpgs.clone()],
+            &[shmups.clone(), gone, rpgs.clone(), new.clone()],
+        )
+        .expect("save");
+        assert_eq!(
+            load_config(f.path()).saved_tags,
+            [shmups, saved_set("Broken", &[], &[]), rpgs, new]
+        );
+    }
+
+    #[test]
+    fn a_list_with_a_value_that_is_not_text_is_not_read_in_part() {
+        let text =
+            "[[saved_tags]]\nname = \"RPGs\"\nsystems = [\"SNES\"]\ntags = [\"genre:rpg\", 42]\n";
+        let f = write_tmp(text);
+        assert_eq!(
+            load_config(f.path()).saved_tags,
+            [saved_set("RPGs", &["SNES"], &[])]
+        );
+        let new = saved_set("Racers", &["SNES"], &["genre:racing"]);
+        save_saved_tags(f.path(), &[], &[new]).expect("save");
+        assert!(read(f.path()).starts_with(text));
+    }
+
+    #[test]
+    fn saved_tags_start_a_missing_file_and_take_an_inline_list() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("frontend.toml");
+        let set = saved_set("RPGs", &["SNES"], &["genre:rpg"]);
+        save_saved_tags(&path, &[], std::slice::from_ref(&set)).expect("save");
+        assert_eq!(load_config(&path).saved_tags, std::slice::from_ref(&set));
+
+        let f = write_tmp(
+            "saved_tags = [{ name = \"RPGs\", systems = [\"SNES\"], tags = [\"genre:rpg\"] }]\n",
+        );
+        let more = saved_set("Racers", &["SNES"], &["genre:racing"]);
+        let after = [set.clone(), more];
+        save_saved_tags(f.path(), &[set], &after).expect("save");
+        assert_eq!(load_config(f.path()).saved_tags, after);
+
+        let f = write_tmp("saved_tags = []\n");
+        save_saved_tags(f.path(), &[], &after).expect("save");
+        assert_eq!(load_config(f.path()).saved_tags, after);
     }
 }

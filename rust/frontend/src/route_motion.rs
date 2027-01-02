@@ -8500,7 +8500,7 @@ fn a_rotated_arcade_browse_asks_core_for_vertical_games_only() {
         let shared = crate::router::lock(&ctx.shared);
         let case = format!("system {index} {orientation} setting {on}");
         assert_eq!(shared.games.vertical, expected, "{case}");
-        let tags = crate::games::browse_tags(&shared);
+        let tags = crate::games::browse_filter(&shared).tags;
         assert_eq!(
             pair.iter().all(|tag| tags.iter().any(|t| t == tag)),
             expected,
@@ -8559,7 +8559,7 @@ fn a_list_filled_before_the_catalog_decides_the_vertical_filter_again() {
     crate::games::recheck_vertical(&ctx, &app);
     let shared = crate::router::lock(&ctx.shared);
     assert!(shared.games.vertical);
-    let tags = crate::games::browse_tags(&shared);
+    let tags = crate::games::browse_filter(&shared).tags;
     assert!(tags.iter().any(|t| t == "~search:tate:cw"), "{tags:?}");
 }
 
@@ -18224,4 +18224,526 @@ fn a_whole_redraw_leaves_the_next_change_small() {
     shell.set_clock_text("12:34".into());
     let (w, h) = drawn(false).unwrap_or_default();
     assert!(w * h > 0 && w * h < W * H / 4, "{w}x{h}");
+}
+
+/// A system's folder in Games with two saved sets of tags, its config in
+/// its own directory.
+#[allow(clippy::expect_used, reason = "isolated settings fixture")]
+fn seat_saved_tags(ctx: &mut crate::router::Ctx, app: &App, test: &str) {
+    let dir =
+        std::path::PathBuf::from(std::env::var("ZAPAROO_STATE_FILE").expect("isolated state"))
+            .with_file_name(test);
+    std::fs::create_dir_all(&dir).expect("config directory");
+    ctx.config_path = dir.join("frontend.toml");
+    std::fs::write(
+        &ctx.config_path,
+        "[[saved_tags]]\nname = \"Shmups\"\nsystems = [\"Arcade\"]\n\
+         tags = [\"genre:shmup\", \"players:1\"]\n\n\
+         [[saved_tags]]\nname = \"Racers\"\nsystems = [\"Arcade\", \"PSX\"]\n\
+         tags = [\"~genre:racing\", \"~genre:sports\"]\n",
+    )
+    .expect("config");
+    let config = zaparoo_core::config::load_config(&ctx.config_path);
+    seat_position_list(ctx, app, "grid", "/target/3");
+    app.global::<crate::GamesView>().set_mode(GamesMode::Browse);
+    let mut shared = crate::router::lock(&ctx.shared);
+    shared.saved_tags = crate::browse_filter::saved_from_config(config.saved_tags);
+    shared.games.mode = GamesMode::Browse;
+    shared.games.system_id = "Arcade".into();
+    shared.games.loading = false;
+    shared.games.loading_more = false;
+    shared.persist.active_screen = Screen::Games.token().into();
+}
+
+/// Open the Tags page over the seated list, its tags loaded.
+fn open_tags_page(ctx: &crate::router::Ctx, app: &App) {
+    crate::browse_filter::begin(ctx, app);
+    crate::browse_filter::open(ctx, app);
+    crate::browse_filter::landed_for_test(
+        ctx,
+        app,
+        &[
+            ("genre", "shmup", "Shooter", 12),
+            ("genre", "rpg", "RPG", 4),
+            ("players", "1", "1", 9),
+        ],
+    );
+}
+
+fn list_row_ids(app: &App) -> Vec<String> {
+    app.global::<crate::Overlays>()
+        .get_list_entries()
+        .iter()
+        .map(|entry| entry.id.to_string())
+        .collect()
+}
+
+/// Press Accept on the open list's row `id`.
+fn pick_list_row(ctx: &crate::router::Ctx, app: &App, id: &str) {
+    let index = list_row_ids(app).iter().position(|row| row == id);
+    assert!(index.is_some(), "no row {id} in {:?}", list_row_ids(app));
+    app.global::<crate::Overlays>()
+        .set_list_index(index.unwrap_or(0) as i32);
+    crate::router::handle_action(ctx, app, "accept");
+    advance(zaparoo_app::input::PRESS_FEEDBACK_MS + 10);
+}
+
+fn arcade_filter(ctx: &crate::router::Ctx) -> Vec<String> {
+    crate::router::lock(&ctx.shared)
+        .persist
+        .games
+        .filter_for("Arcade")
+        .to_vec()
+}
+
+fn saved_names(ctx: &crate::router::Ctx) -> Vec<String> {
+    zaparoo_core::config::load_config(&ctx.config_path)
+        .saved_tags
+        .into_iter()
+        .map(|saved| format!("{} {}", saved.name, saved.systems.join("+")))
+        .collect()
+}
+
+#[test]
+fn a_tag_filter_asks_for_one_flat_list_and_vertical_alone_keeps_folders() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (_app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let mut shared = crate::router::lock(&ctx.shared);
+    shared.games.system_id = "Arcade".into();
+    for (filter, vertical, live, recursive, tags) in [
+        (&[][..], false, false, false, 0),
+        (&[][..], true, false, false, 2),
+        (&["genre:shmup"][..], false, false, true, 1),
+        (&["genre:shmup"][..], true, false, true, 3),
+        (&["genre:shmup"][..], false, true, false, 1),
+    ] {
+        let filter: Vec<String> = filter.iter().map(|tag| (*tag).to_string()).collect();
+        shared.persist.games.set_filter("Arcade", filter.clone());
+        shared.games.vertical = vertical;
+        shared.games.live = live;
+        let request = crate::games::browse_filter(&shared);
+        let case = format!("{filter:?} vertical {vertical} live {live}");
+        assert_eq!(request.recursive, recursive, "{case}");
+        assert_eq!(request.tags.len(), tags, "{case}: {:?}", request.tags);
+    }
+}
+
+#[test]
+fn a_core_that_ignores_recursive_still_lists_its_folders() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "older-core");
+    crate::router::lock(&ctx.shared)
+        .persist
+        .games
+        .set_filter("Arcade", vec!["genre:shmup".into()]);
+    let mut page = position_page(0..3, None, Some(0), None, 3);
+    page.entries[0].entry_type = "directory".into();
+    page.total_dirs = Some(1);
+    let ticket = crate::router::lock(&ctx.shared).games.ticket;
+    crate::games::on_browse_ready(&ctx, &app, ticket, &page, false, false, false);
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.games.rows.len(), 3);
+    assert!(shared.games.rows[0].is_dir());
+    assert!(!shared.games.rows[1].is_dir());
+}
+
+#[test]
+fn a_restored_flat_list_lands_on_the_title_whatever_version_it_shows() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "flat-restore");
+    let ticket = {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.games.selected_at_level = vec!["/target/other version".into()];
+        shared.games.ticket
+    };
+    let first = crate::games::FirstPage {
+        rows: crate::games::browse_rows(
+            &position_page(0..50, None, None, None, 1000).entries,
+            false,
+        ),
+        cursor: Some("first".into()),
+        total: 1000,
+        pinned: 0,
+        totals: None,
+        flip: false,
+    };
+    crate::games::on_restore_page(
+        &ctx,
+        &app,
+        ticket,
+        first,
+        None,
+        Ok(Some(position_page(
+            400..450,
+            Some("next"),
+            Some(400),
+            Some(420),
+            1000,
+        ))),
+    );
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.games.grid.current_index(), 420);
+    assert_eq!(shared.games.rows[420].path, "/target/420");
+}
+
+#[test]
+fn a_saved_set_applies_with_one_press_and_names_the_list() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "saved-apply");
+    let overlays = app.global::<crate::Overlays>();
+
+    // The sets are there before Core has answered with the tags, and the
+    // focus stays on its row when the categories land.
+    crate::browse_filter::begin(&ctx, &app);
+    crate::browse_filter::open(&ctx, &app);
+    assert_eq!(
+        list_row_ids(&app),
+        [
+            "",
+            "saved:Shmups",
+            "saved:Racers",
+            "",
+            "none",
+            "tags_manage"
+        ]
+    );
+    assert_eq!(overlays.get_list_index(), 1);
+    overlays.set_list_index(5);
+    crate::browse_filter::landed_for_test(&ctx, &app, &[("genre", "shmup", "Shooter", 12)]);
+    assert_eq!(
+        list_row_ids(&app),
+        [
+            "",
+            "saved:Shmups",
+            "saved:Racers",
+            "",
+            "cat:genre",
+            "tags_manage"
+        ]
+    );
+    assert_eq!(overlays.get_list_index(), 5);
+
+    let ticket = crate::router::lock(&ctx.shared).games.ticket;
+    pick_list_row(&ctx, &app, "saved:Shmups");
+    assert!(!overlays.get_list_open());
+    assert_eq!(arcade_filter(&ctx), ["genre:shmup", "players:1"]);
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.games.ticket, ticket + 1, "one refill");
+        assert!(crate::games::browse_filter(&shared).recursive);
+        assert_eq!(
+            crate::browse_filter::summary(&shared).as_deref(),
+            Some("Shmups")
+        );
+        // The folder the user is in stays open behind the filter.
+        assert_eq!(shared.games.browse_path, "/target");
+    }
+
+    // The set in use is marked and focused, with nothing new to save.
+    open_tags_page(&ctx, &app);
+    assert_eq!(
+        list_row_ids(&app),
+        [
+            "",
+            "saved:Shmups",
+            "saved:Racers",
+            "",
+            "cat:genre",
+            "cat:players",
+            "tags_manage",
+            "filter_clear"
+        ]
+    );
+    assert_eq!(overlays.get_list_index(), 1);
+    assert_eq!(
+        overlays.get_list_entries().row_data(1).map(|row| row.role),
+        Some(crate::MenuRole::Chosen)
+    );
+    // Switching to another set.
+    pick_list_row(&ctx, &app, "saved:Racers");
+    assert_eq!(arcade_filter(&ctx), ["~genre:racing", "~genre:sports"]);
+
+    // Another system lists only its own, and the Search screen none.
+    crate::router::lock(&ctx.shared).games.system_id = "PSX".into();
+    open_tags_page(&ctx, &app);
+    assert_eq!(
+        list_row_ids(&app)[..2],
+        [String::new(), "saved:Racers".into()]
+    );
+    crate::router::handle_action(&ctx, &app, "cancel");
+    crate::browse_filter::begin_for(&ctx, &app, crate::browse_filter::Target::Search);
+    crate::browse_filter::open(&ctx, &app);
+    assert!(list_row_ids(&app)
+        .iter()
+        .all(|id| !id.starts_with("saved:") && !id.starts_with("tags_")));
+}
+
+#[test]
+fn ticked_tags_are_saved_under_a_name_and_applied_once() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "saved-save");
+    let shell = app.global::<Shell>();
+    let rename = app.global::<crate::RenameView>();
+
+    open_tags_page(&ctx, &app);
+    assert!(!list_row_ids(&app).iter().any(|id| id == "tags_save"));
+    pick_list_row(&ctx, &app, "cat:genre");
+    pick_list_row(&ctx, &app, "v:rpg");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    let ticket = crate::router::lock(&ctx.shared).games.ticket;
+    pick_list_row(&ctx, &app, "tags_save");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Rename);
+    assert_eq!(rename.get_purpose(), crate::RenamePurpose::SaveTags);
+    assert!(!rename.get_can_save());
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.persist.rename.purpose, "save_tags:Arcade");
+        assert_eq!(shared.games.ticket, ticket, "nothing loads behind it");
+    }
+
+    for letter in "RPGs".chars() {
+        crate::rename::type_char(&ctx, &app, letter);
+    }
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Games);
+    assert_eq!(
+        saved_names(&ctx),
+        ["Shmups Arcade", "Racers Arcade+PSX", "RPGs Arcade"]
+    );
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.games.ticket, ticket + 1, "one refill");
+        assert_eq!(shared.persist.active_screen, Screen::Games.token());
+        assert_eq!(shared.persist.rename.purpose, "");
+        assert_eq!(
+            crate::browse_filter::summary(&shared).as_deref(),
+            Some("RPGs")
+        );
+    }
+
+    // Back keeps the ticks and saves nothing.
+    open_tags_page(&ctx, &app);
+    pick_list_row(&ctx, &app, "cat:players");
+    pick_list_row(&ctx, &app, "v:1");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    pick_list_row(&ctx, &app, "tags_save");
+    settle(&window);
+    crate::rename::type_char(&ctx, &app, 'x');
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Games);
+    assert_eq!(saved_names(&ctx).len(), 3);
+    assert_eq!(arcade_filter(&ctx), ["genre:rpg", "players:1"]);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).games.ticket,
+        ticket + 2,
+        "the ticks apply on the way back"
+    );
+}
+
+#[test]
+fn a_saved_set_is_renamed_pinned_and_deleted_from_its_page() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "saved-manage");
+    let overlays = app.global::<crate::Overlays>();
+    let manage = |name: &str| {
+        open_tags_page(&ctx, &app);
+        pick_list_row(&ctx, &app, "tags_manage");
+        pick_list_row(&ctx, &app, &format!("saved:{name}"));
+    };
+
+    // Back climbs the pages one at a time, each on the row it came from.
+    manage("Racers");
+    assert_eq!(
+        list_row_ids(&app),
+        ["saved_rename", "saved_hub", "saved_delete"]
+    );
+    assert_eq!(overlays.get_list_arg(), "Racers");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert_eq!(list_row_ids(&app), ["saved:Shmups", "saved:Racers"]);
+    assert_eq!(overlays.get_list_index(), 1);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    let index = usize::try_from(overlays.get_list_index()).unwrap_or(0);
+    assert_eq!(list_row_ids(&app)[index], "tags_manage");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert!(!overlays.get_list_open());
+
+    // The Hub gets the tile a search of this system for these tags makes.
+    let on_hub = |ctx: &crate::router::Ctx| {
+        crate::hub::has_search(
+            &crate::router::lock(&ctx.shared),
+            "",
+            &["Arcade".into()],
+            &["players:1".into(), "genre:shmup".into()],
+            "",
+        )
+    };
+    manage("Shmups");
+    pick_list_row(&ctx, &app, "saved_hub");
+    assert!(!overlays.get_list_open());
+    assert!(on_hub(&ctx));
+    manage("Shmups");
+    assert_eq!(
+        overlays
+            .get_list_entries()
+            .row_data(1)
+            .map(|row| row.label_key),
+        Some("hub:remove".into())
+    );
+    pick_list_row(&ctx, &app, "saved_hub");
+    assert!(!on_hub(&ctx));
+
+    // Renamed in this system alone; PSX keeps the set as it was.
+    manage("Racers");
+    pick_list_row(&ctx, &app, "saved_rename");
+    settle(&window);
+    let rename = app.global::<crate::RenameView>();
+    assert_eq!(rename.get_purpose(), crate::RenamePurpose::RenameTags);
+    assert_eq!(rename.get_before(), "Racers");
+    assert_eq!(
+        crate::router::lock(&ctx.shared).persist.rename.purpose,
+        "rename_tags:Arcade:Racers"
+    );
+    crate::rename::type_char(&ctx, &app, '!');
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Games);
+    assert_eq!(
+        saved_names(&ctx),
+        ["Shmups Arcade", "Racers PSX", "Racers! Arcade"]
+    );
+
+    // Delete asks first, with No focused.
+    open_tags_page(&ctx, &app);
+    pick_list_row(&ctx, &app, "saved:Shmups");
+    for confirmed in [false, true] {
+        manage("Shmups");
+        pick_list_row(&ctx, &app, "saved_delete");
+        assert_eq!(overlays.get_dialog_kind(), DialogKind::DeleteTags);
+        if confirmed {
+            crate::router::handle_action(&ctx, &app, "right");
+        }
+        crate::router::handle_action(&ctx, &app, "accept");
+        advance(zaparoo_app::input::PRESS_FEEDBACK_MS + 10);
+        assert_eq!(overlays.get_dialog_kind(), DialogKind::None);
+        assert_eq!(saved_names(&ctx).len(), if confirmed { 2 } else { 3 });
+    }
+    // The list keeps its tags, without the name.
+    assert_eq!(arcade_filter(&ctx), ["genre:shmup", "players:1"]);
+    assert_eq!(
+        crate::browse_filter::summary(&crate::router::lock(&ctx.shared)).as_deref(),
+        Some("Shooter +1")
+    );
+}
+
+#[test]
+fn a_locked_device_applies_saved_tags_and_cannot_change_them() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "saved-kiosk");
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(true);
+    open_tags_page(&ctx, &app);
+    assert!(!list_row_ids(&app).iter().any(|id| id.starts_with("tags_")));
+    pick_list_row(&ctx, &app, "cat:genre");
+    pick_list_row(&ctx, &app, "v:rpg");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert!(!list_row_ids(&app).iter().any(|id| id.starts_with("tags_")));
+    pick_list_row(&ctx, &app, "saved:Shmups");
+    assert_eq!(arcade_filter(&ctx), ["genre:shmup", "players:1"]);
+}
+
+#[test]
+fn a_name_for_saved_tags_comes_back_after_a_kill() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "saved-restore");
+    let restore = |purpose: &str| {
+        {
+            let mut shared = crate::router::lock(&ctx.shared);
+            shared.persist.active_screen = Screen::Rename.token().into();
+            shared.persist.rename = zaparoo_core::persist::RenameState {
+                purpose: purpose.into(),
+                draft: "Long ones".into(),
+                caret: 9,
+                ..zaparoo_core::persist::RenameState::default()
+            };
+        }
+        crate::rename::restore(&ctx, &app);
+        settle(&window);
+    };
+    let screen = || app.global::<Shell>().get_active_screen();
+    let rename = app.global::<crate::RenameView>();
+
+    // With nothing left to name, the saved screen becomes the Hub.
+    restore("rename_tags:Arcade:Gone");
+    assert_ne!(screen(), Screen::Rename);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).persist.active_screen,
+        Screen::Hub.token()
+    );
+
+    restore("rename_tags:Arcade:Shmups");
+    assert_eq!(screen(), Screen::Rename);
+    assert_eq!(rename.get_purpose(), crate::RenamePurpose::RenameTags);
+    assert_eq!(rename.get_before(), "Long ones");
+    crate::rename::focus_key_for_test(&ctx, zaparoo_app::keyboard::Key::Submit);
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(screen(), Screen::Hub);
+    assert_eq!(saved_names(&ctx), ["Long ones Arcade", "Racers Arcade+PSX"]);
+
+    // The tags to save are the system's own filter, kept across the kill.
+    crate::router::lock(&ctx.shared)
+        .persist
+        .games
+        .set_filter("PSX", vec!["genre:rpg".into()]);
+    restore("save_tags:PSX");
+    assert_eq!(rename.get_purpose(), crate::RenamePurpose::SaveTags);
+    crate::rename::focus_key_for_test(&ctx, zaparoo_app::keyboard::Key::Submit);
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    let config = zaparoo_core::config::load_config(&ctx.config_path);
+    let last = config.saved_tags.last().cloned().unwrap_or_default();
+    assert_eq!(last.name, "Long ones");
+    assert_eq!(last.systems, ["PSX"]);
+    assert_eq!(last.tags, ["genre:rpg"]);
+}
+
+#[test]
+fn saved_tags_that_cannot_be_written_are_not_used() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "saved-fault");
+    // A directory where the file should be.
+    ctx.config_path = ctx.config_path.with_file_name("");
+    crate::router::lock(&ctx.shared)
+        .persist
+        .games
+        .set_filter("Arcade", vec!["genre:rpg".into()]);
+    open_tags_page(&ctx, &app);
+    pick_list_row(&ctx, &app, "tags_save");
+    settle(&window);
+    crate::rename::type_char(&ctx, &app, 'R');
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Games);
+    let overlays = app.global::<crate::Overlays>();
+    assert_eq!(overlays.get_dialog_kind(), DialogKind::ActionError);
+    assert_eq!(crate::router::lock(&ctx.shared).saved_tags.len(), 2);
 }

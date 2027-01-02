@@ -34,6 +34,8 @@ export global RenameView {
     public pure function title() -> string {
         return self.purpose == RenamePurpose.new-deck ? @tr("New deck")
             : self.purpose == RenamePurpose.rename-deck ? @tr("Rename deck")
+            : self.purpose == RenamePurpose.save-tags ? @tr("Save tags")
+            : self.purpose == RenamePurpose.rename-tags ? @tr("Rename saved tags")
             : self.purpose == RenamePurpose.profile-name ? @tr("Rename profile")
             : self.purpose == RenamePurpose.new-profile ? @tr("New profile")
             : self.purpose == RenamePurpose.reader-address ? @tr("MQTT reader")

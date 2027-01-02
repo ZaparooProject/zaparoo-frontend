@@ -820,7 +820,7 @@ fn run_application(
     #[cfg(any(feature = "desktop", feature = "kms"))]
     pin_logical_pixels_to_physical();
 
-    let config = zaparoo_core::config::load_config(&platform_paths::config_file_path());
+    let mut config = zaparoo_core::config::load_config(&platform_paths::config_file_path());
     // A hosted application leaves process-global logging to its owner.
     #[cfg(not(feature = "hosted"))]
     let _log_guard = zaparoo_core::logger::install(&config);
@@ -1212,6 +1212,8 @@ fn run_application(
             platform_paths::config_file_path(),
         ))),
     });
+    lock(&ctx.shared).saved_tags =
+        browse_filter::saved_from_config(std::mem::take(&mut config.saved_tags));
     #[cfg(feature = "mister")]
     if main_locked {
         kiosk::seed_locked(&ctx, &app);

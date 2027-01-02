@@ -197,6 +197,9 @@ pub struct Shared {
     pub letter_seq: u64,
     /// The tag filter picker's list, for the system on screen or the search.
     pub filter: crate::browse_filter::Model,
+    /// The `[[saved_tags]]` of `frontend.toml` that can be used, in file
+    /// order.
+    pub saved_tags: Vec<zaparoo_app::saved_tags::SavedTags>,
     /// The Search screen: keyboard, focus and live matches.
     pub search: crate::search::Model,
     pub rename: crate::rename::Model,
@@ -298,6 +301,9 @@ pub enum ListContext {
     /// of the category being chosen. Both stay inside one panel.
     FilterCategories,
     FilterValues(zaparoo_app::browse_filter::Category),
+    /// The system's saved tags, to manage, and one of them by its name.
+    SavedTags,
+    SavedTagsEntry(String),
     /// The Search screen's system picker.
     SearchSystem,
     /// A settings picker row; the payload is the field id.
@@ -450,6 +456,7 @@ impl Shared {
             letter_scope: None,
             letter_seq: 0,
             filter: crate::browse_filter::Model::default(),
+            saved_tags: Vec::new(),
             search: crate::search::Model::default(),
             rename: crate::rename::Model::default(),
             file_browser: crate::file_browser::Model::default(),
@@ -962,6 +969,10 @@ fn dialog_accept(ctx: &Ctx, app: &App, kind: DialogKind, focus: usize) {
             close_dialog(app);
             crate::decks::delete_answered(ctx, app, confirmed);
         }
+        DialogKind::DeleteTags => {
+            close_dialog(app);
+            crate::browse_filter::delete_answered(ctx, app, confirmed);
+        }
         DialogKind::ForgetController => {
             close_dialog(app);
             crate::controllers::forget_answered(ctx, app, confirmed);
@@ -1034,6 +1045,10 @@ fn dialog_cancel(ctx: &Ctx, app: &App, kind: DialogKind) {
         DialogKind::DeleteDeck => {
             close_dialog(app);
             crate::decks::delete_answered(ctx, app, false);
+        }
+        DialogKind::DeleteTags => {
+            close_dialog(app);
+            crate::browse_filter::delete_answered(ctx, app, false);
         }
         DialogKind::ForgetController => {
             close_dialog(app);
@@ -2272,7 +2287,10 @@ fn list_accept(ctx: &Ctx, app: &App, context: ListContext, id: &str) {
             "filter_clear" => crate::browse_filter::clear(ctx, app),
             _ => {}
         },
-        ListContext::FilterCategories | ListContext::FilterValues(_) => {
+        ListContext::FilterCategories
+        | ListContext::FilterValues(_)
+        | ListContext::SavedTags
+        | ListContext::SavedTagsEntry(_) => {
             crate::browse_filter::accept(ctx, app, &context, id);
         }
         ListContext::SearchSystem => crate::search::system_picked(ctx, app, id),
@@ -2397,7 +2415,9 @@ fn list_action(ctx: &Ctx, app: &App, action: &str) {
                     ListContext::SystemLauncher(_)
                     | ListContext::GameLauncher(_, _)
                     | ListContext::FilterCategories
-                    | ListContext::FilterValues(_) => true,
+                    | ListContext::FilterValues(_)
+                    | ListContext::SavedTags
+                    | ListContext::SavedTagsEntry(_) => true,
                     ListContext::ViewMenu => id == "filter",
                     ListContext::Covers(_) => crate::cover_sources::turns_page(&id),
                     ListContext::MusicMenu | ListContext::MusicMore => {
@@ -2426,7 +2446,10 @@ fn list_action(ctx: &Ctx, app: &App, action: &str) {
             let context = lock(&ctx.shared).list_context.clone();
             if matches!(
                 context,
-                ListContext::FilterCategories | ListContext::FilterValues(_)
+                ListContext::FilterCategories
+                    | ListContext::FilterValues(_)
+                    | ListContext::SavedTags
+                    | ListContext::SavedTagsEntry(_)
             ) {
                 crate::browse_filter::back(ctx, app, &context, action == actions::PAGE_MENU);
             } else if matches!(context, ListContext::Covers(page)
@@ -2453,7 +2476,7 @@ pub(crate) fn fetch_letter_index(ctx: &Ctx, app: &App) {
     if lock(&ctx.shared).games.live {
         return;
     }
-    let (browse_path, system_id, ticket, include_hidden, tags) = {
+    let (browse_path, system_id, ticket, include_hidden, filter) = {
         let mut guard = lock(&ctx.shared);
         guard.letter_seq += 1;
         guard.letter_buckets.clear();
@@ -2463,7 +2486,7 @@ pub(crate) fn fetch_letter_index(ctx: &Ctx, app: &App) {
             guard.games.system_id.clone(),
             guard.letter_seq,
             crate::games::include_hidden(&guard),
-            crate::games::browse_tags(&guard),
+            crate::games::browse_filter(&guard),
         )
     };
     app.global::<crate::Overlays>()
@@ -2489,8 +2512,9 @@ pub(crate) fn fetch_letter_index(ctx: &Ctx, app: &App) {
                 path: browse_path,
                 systems: vec![system_id],
                 include_hidden: Some(include_hidden),
-                tags,
+                tags: filter.tags,
                 sort: None,
+                recursive: filter.recursive,
             })
             .await;
         let _ = weak.upgrade_in_event_loop(move |app| {
