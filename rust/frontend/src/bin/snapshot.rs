@@ -1121,37 +1121,36 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     if screen.ends_with("launcher-picker") {
         let ov = app.global::<generated::Overlays>();
         ov.set_list_title("title:change_launcher".into());
+        let row = |id: &str, name: &str, detail: &str, reason_key: &str| MenuEntry {
+            role: generated::MenuRole::default(),
+            detail_key: slint::SharedString::default(),
+            id: id.into(),
+            label: name.into(),
+            label_key: if id == "default" {
+                "launcher:default".into()
+            } else {
+                "".into()
+            },
+            enabled: reason_key.is_empty(),
+            reason_key: reason_key.into(),
+            detail: detail.into(),
+        };
         ov.set_list_entries(slint::ModelRc::new(slint::VecModel::from(vec![
-            MenuEntry {
-                role: generated::MenuRole::default(),
-                detail_key: slint::SharedString::default(),
-                id: "default".into(),
-                label: "".into(),
-                label_key: "launcher:default".into(),
-                enabled: true,
-                reason_key: "".into(),
-                detail: "".into(),
-            },
-            MenuEntry {
-                role: generated::MenuRole::default(),
-                detail_key: slint::SharedString::default(),
-                id: "RetroArch".into(),
-                label: "RetroArch".into(),
-                label_key: "".into(),
-                enabled: true,
-                reason_key: "".into(),
-                detail: "".into(),
-            },
-            MenuEntry {
-                role: generated::MenuRole::default(),
-                detail_key: slint::SharedString::default(),
-                id: "DuckStation".into(),
-                label: "DuckStation".into(),
-                label_key: "".into(),
-                enabled: false,
-                reason_key: "launcher:not_installed".into(),
-                detail: "".into(),
-            },
+            row("default", "", "RetroAchievements", ""),
+            row("PSX", "PlayStation", "PSX_20260807.rbf", ""),
+            row("2XPSX", "2x CPU", "PSX2XCPU_20260413.rbf", ""),
+            row("DualRAMPSX", "Dual RAM", "PSX_20261120.rbf", ""),
+            row("LLAPIPSX", "LLAPI", "PSX_LLAPI_20251206.rbf", ""),
+            row("PhysicalDiscPSX", "Physical disc", "PSX_20260807.rbf", ""),
+            row("RAPSX", "RetroAchievements", "PSX.rbf", ""),
+            row("SindenPSX", "Sinden", "PSX_Sinden_20240705.rbf", ""),
+            row("DB9PSX", "DB9", "", "launcher:not_installed"),
+            row(
+                "DB9DualRAMPSX",
+                "DB9 + Dual RAM",
+                "",
+                "launcher:not_installed",
+            ),
         ])));
         ov.set_list_index(1);
         ov.set_list_open(true);
@@ -6075,7 +6074,10 @@ fn fixture_systems(app: &App, scene_w: f64, scene_h: f64, crt: bool, mode: Syste
                 chip("search_here", "search_here", ""),
             ]
         } else {
-            vec![chip("search_here", "search_here", "")]
+            vec![
+                chip("systems_sort", "systems_sort", "sort:manufacturer"),
+                chip("search_here", "search_here", ""),
+            ]
         })));
     let grid_y = derived.header_bottom
         + profile.status.top_margin
@@ -6126,7 +6128,9 @@ fn fixture_systems(app: &App, scene_w: f64, scene_h: f64, crt: bool, mode: Syste
     let view = app.global::<SystemsView>();
     view.set_mode(mode);
     view.set_favorites_total(if favorites { 87 } else { -1 });
-    view.set_label_count(if favorites || top { 12 } else { -1 });
+    view.set_label_count(if favorites || top { 12 } else { 247 });
+    view.set_label_maker("Example Corp".into());
+    view.set_label_year("1990".into());
     view.set_cells(slint::ModelRc::new(slint::VecModel::from(cells)));
     view.set_list_rows(slint::ModelRc::new(slint::VecModel::from(list_rows)));
     view.set_list_sel(2);
@@ -6141,7 +6145,7 @@ fn fixture_systems(app: &App, scene_w: f64, scene_h: f64, crt: bool, mode: Syste
     view.set_has_items_below(true);
     view.set_detail_title("Example System 15".into());
     view.set_detail_wordmark(true);
-    view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(vec![
+    let mut detail_rows = vec![
         generated::DetailRow {
             key: "category".into(),
             value: "Consoles".into(),
@@ -6154,7 +6158,14 @@ fn fixture_systems(app: &App, scene_w: f64, scene_h: f64, crt: bool, mode: Syste
             key: "manufacturer".into(),
             value: "Example Corp".into(),
         },
-    ])));
+    ];
+    if !favorites && !top {
+        detail_rows.push(generated::DetailRow {
+            key: "games".into(),
+            value: "247".into(),
+        });
+    }
+    view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(detail_rows)));
     view.set_category("Console".into());
     view.set_count(30);
     view.set_page(1);

@@ -443,7 +443,12 @@ export global SystemsView {
     // Focused row caption and its hidden flag (the worded reason).
     in-out property <string> label-name: "";
     in-out property <bool> label-hidden: false;
-    // Favorites in the focused system; -1 when unknown.
+    // Who made the focused system and the year it came out; empty when
+    // Core does not say.
+    in-out property <string> label-maker: "";
+    in-out property <string> label-year: "";
+    // Games in the focused system, or its games in the list on show; -1
+    // when unknown.
     in-out property <int> label-count: -1;
     in-out property <int> activate-pulse: 0;
     in-out property <int> release-pulse: 0;
@@ -1695,7 +1700,12 @@ component SystemsScreen inherits Rectangle {
             ? (SystemsView.label-count >= 0 ? @tr("{n} game" | "{n} games" % SystemsView.label-count) : "")
             : (root.favorites
                 ? (SystemsView.label-count >= 0 ? Labels.list-count(Shell.active-list, SystemsView.label-count) : "")
-                : (SystemsView.label-hidden ? @tr("Hidden") : ""));
+                : Labels.system-facts(SystemsView.label-hidden, Sizing.tier-240 ? "" : SystemsView.label-maker, SystemsView.label-year, SystemsView.label-count));
+        whole-tags: !root.top-played && !root.favorites;
+        short-tags: root.top-played || root.favorites ? ""
+            : Labels.system-facts(SystemsView.label-hidden, "", SystemsView.label-year, SystemsView.label-count);
+        least-tags: root.top-played || root.favorites ? ""
+            : Labels.system-facts(SystemsView.label-hidden, "", SystemsView.label-hidden ? "" : SystemsView.label-year, 0);
         visible: !root.gate-hide && !PageBar.focused;
     }
 
@@ -1751,6 +1761,9 @@ component ListModal inherits ModalShell {
     // Set while picking a settings value; see Overlays.list-setting-id.
     in property <string> setting-id;
     in property <bool> windowed;
+    // The values only add to the names, as the core each launcher runs does:
+    // see `ListRow.value-yields`. Why a row cannot act is always shown.
+    in property <bool> values-yield: false;
 
     pure function entry-name(entry: MenuEntry, i: int) -> string {
         if (Overlays.launcher-saving-visible && i == root.current-index) { return @tr("Saving…"); }
@@ -1798,6 +1811,7 @@ component ListModal inherits ModalShell {
             role: entry.role;
             name: root.entry-name(entry, i);
             value: root.entry-value(entry);
+            value-yields: root.values-yield && entry.enabled;
             swatch-id: root.setting-id == "colorScheme" ? entry.id : "";
             level: entry.role == MenuRole.slider ? entry.detail.to-float() : 0;
             enabled: entry.enabled;
@@ -1822,6 +1836,7 @@ component ListModal inherits ModalShell {
             role: cell.entry.role;
             name: root.entry-name(cell.entry, cell.i);
             value: root.entry-value(cell.entry);
+            value-yields: root.values-yield && cell.entry.enabled;
             level: cell.entry.role == MenuRole.slider ? cell.entry.detail.to-float() : 0;
             enabled: cell.entry.enabled;
             fill-top: vp.fill-top;
@@ -5407,6 +5422,7 @@ export component App inherits Window {
         entries: Overlays.list-entries;
         current-index: Overlays.list-index;
         windowed: Overlays.list-form;
+        values-yield: Overlays.list-title == "title:change_launcher";
     }
 
     if Overlays.letter-open: LetterJumpModal {

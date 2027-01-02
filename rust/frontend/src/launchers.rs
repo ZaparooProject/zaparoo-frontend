@@ -10,7 +10,7 @@
 
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use zaparoo_app::launchers as rules;
-use zaparoo_core::media_types::{MediaMetaParams, MediaMetaUpdateParams};
+use zaparoo_core::media_types::{LauncherInfo, MediaMetaParams, MediaMetaUpdateParams};
 
 use crate::router::{lock, Ctx, ListContext};
 use crate::App;
@@ -94,10 +94,18 @@ pub(crate) fn retry(ctx: &Ctx, app: &App, payload: &str) {
     let Ok([kind, system, path, selected]) = serde_json::from_str::<[String; 4]>(payload) else {
         return;
     };
-    let context = if kind == "system" {
-        ListContext::SystemLauncher(system.clone())
+    // A game's own default is not read again: the picker only stands behind
+    // the save here.
+    let (context, default_name) = if kind == "system" {
+        (
+            ListContext::SystemLauncher(system.clone()),
+            preferred_name(ctx, &system),
+        )
     } else {
-        ListContext::GameLauncher(system.clone(), path.clone())
+        (
+            ListContext::GameLauncher(system.clone(), path.clone()),
+            String::new(),
+        )
     };
     present(
         ctx,
@@ -105,6 +113,7 @@ pub(crate) fn retry(ctx: &Ctx, app: &App, payload: &str) {
         context,
         &launcher_ids(ctx, &system),
         Some(&selected),
+        &default_name,
     );
     if kind == "system" {
         set_system_launcher(ctx, app, &system, &selected);
@@ -145,10 +154,29 @@ fn launcher_ids(ctx: &Ctx, system_id: &str) -> Vec<String> {
         .collect()
 }
 
+/// The launcher a system without a default uses. Empty with no preferred
+/// launcher for it: the choice then depends on each game's file.
+fn preferred_name(ctx: &Ctx, system_id: &str) -> String {
+    lock(&ctx.shared)
+        .launchers
+        .iter()
+        .find(|l| l.preferred && l.system_id == system_id)
+        .map(|l| l.display_name().to_string())
+        .unwrap_or_default()
+}
+
 /// Present the picker for a launcher list and the stored choice. `ids`
 /// selects which of Core's launchers to offer; their availability comes
 /// from the local snapshot Core already sent, not a fresh query.
-fn present(ctx: &Ctx, app: &App, context: ListContext, ids: &[String], current: Option<&str>) {
+/// `default_name` is the launcher Default means now, empty when unknown.
+fn present(
+    ctx: &Ctx,
+    app: &App,
+    context: ListContext,
+    ids: &[String],
+    current: Option<&str>,
+    default_name: &str,
+) {
     if app.global::<crate::Overlays>().get_launcher_saving() {
         return;
     }
@@ -157,15 +185,19 @@ fn present(ctx: &Ctx, app: &App, context: ListContext, ids: &[String], current: 
         .iter()
         .map(|id| {
             let info = launchers.iter().find(|l| &l.id == id);
+            let runs = info.and_then(|l| l.runs.as_ref());
             rules::LauncherReadiness {
                 id: id.clone(),
+                name: info.map_or(id.as_str(), |l| l.display_name()).to_string(),
+                runs: runs.map(|r| r.label().to_string()).unwrap_or_default(),
+                own: info.is_some_and(|l| l.id.eq_ignore_ascii_case(&l.system_id)),
                 available: info.is_none_or(|l| l.available),
-                detected: info.and_then(|l| l.detected),
+                not_installed: info.is_some_and(LauncherInfo::not_installed),
                 groups: info.map(|l| l.groups.clone()).unwrap_or_default(),
             }
         })
         .collect();
-    let rows = rules::picker_rows(&readiness, current);
+    let rows = rules::picker_rows(&readiness, current, default_name);
     let index = rules::picker_index(&rows, current);
     let entries: Vec<crate::MenuEntry> = rows
         .iter()
@@ -175,7 +207,16 @@ fn present(ctx: &Ctx, app: &App, context: ListContext, ids: &[String], current: 
                 rules::PickerReason::Unavailable => "launcher:unavailable",
                 rules::PickerReason::None => "",
             };
-            crate::router::menu_row_full(&row.id, row.key, &row.id, row.available, reason_key)
+            crate::MenuEntry {
+                detail: SharedString::from(&row.detail),
+                ..crate::router::menu_row_full(
+                    &row.id,
+                    row.key,
+                    &row.name,
+                    row.available,
+                    reason_key,
+                )
+            }
         })
         .collect();
     lock(&ctx.shared).list_context = context;
@@ -204,6 +245,7 @@ pub fn open_system_picker(ctx: &Ctx, app: &App, system_id: &str) {
         ListContext::SystemLauncher(system_id.to_string()),
         &ids,
         current.as_deref(),
+        &preferred_name(ctx, system_id),
     );
 }
 
@@ -279,7 +321,7 @@ pub fn open_game_picker(ctx: &Ctx, app: &App, system_id: &str, path: &str, media
         shared.game_launcher_seq
     };
     let client = ctx.store.client();
-    let params = MediaMetaParams::for_row(media_id, system_id, path);
+    let params = MediaMetaParams::for_row(media_id, system_id, path).with_launcher();
     let ctx2 = ctx.clone();
     let weak = app.as_weak();
     let system_id = system_id.to_string();
@@ -292,13 +334,20 @@ pub fn open_game_picker(ctx: &Ctx, app: &App, system_id: &str, path: &str, media
     .then(|| crate::press_feedback::keep_held(app));
     let wait = crate::cue::begin(ctx, app, crate::AppCue::LoadingLaunchers, "", "");
     ctx.handle.spawn(async move {
-        let current = match client.media_meta(params).await {
-            Ok(result) => result.media.launcher_override,
+        let (current, default_name) = match client.media_meta(params).await {
+            Ok(result) => {
+                let media = result.media;
+                let default_name = media
+                    .default_launcher
+                    .map(|l| l.display_name().to_string())
+                    .unwrap_or_default();
+                (media.launcher_override, default_name)
+            }
             Err(e) => {
                 // A metadata read that fails still leaves a usable
                 // picker: it just cannot show which row is current.
                 tracing::warn!("launcher override read failed for {path}: {}", e.message);
-                None
+                (None, String::new())
             }
         };
         let _ = weak.upgrade_in_event_loop(move |app| {
@@ -316,6 +365,7 @@ pub fn open_game_picker(ctx: &Ctx, app: &App, system_id: &str, path: &str, media
                 ListContext::GameLauncher(system_id, path),
                 &ids,
                 current.as_deref(),
+                &default_name,
             );
         });
     });

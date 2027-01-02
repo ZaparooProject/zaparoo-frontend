@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2027-01-02 00:18+0000\n"
+"POT-Creation-Date: 2027-01-02 06:25+0000\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -11,7 +11,7 @@ msgstr ""
 msgid "Version and license"
 msgstr "الإصدار والترخيص"
 
-#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3906
+#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3921
 msgid "Zaparoo Frontend"
 msgstr "Zaparoo Frontend"
 
@@ -65,37 +65,38 @@ msgstr ""
 msgid "Full license texts in Settings > System > Credits."
 msgstr "نصوص التراخيص الكاملة في الإعدادات > النظام > الشكر والتراخيص."
 
-#: rust/frontend/ui/app.slint:631 rust/frontend/ui/app.slint:643
-#: rust/frontend/ui/app.slint:3376 rust/frontend/ui/setup.slint:108
+#: rust/frontend/ui/app.slint:636 rust/frontend/ui/app.slint:648
+#: rust/frontend/ui/app.slint:3391 rust/frontend/ui/music.slint:319
 msgid "{} · {}"
 msgstr "{} · {}"
 
-#: rust/frontend/ui/app.slint:1466
+#: rust/frontend/ui/app.slint:1471
 msgid "Updating the media database"
 msgstr "جارٍ تحديث قاعدة بيانات الوسائط"
 
-#: rust/frontend/ui/app.slint:1466
+#: rust/frontend/ui/app.slint:1471
 msgid "No games found yet"
 msgstr "لم يعثر على ألعاب بعد"
 
-#: rust/frontend/ui/app.slint:1468
+#: rust/frontend/ui/app.slint:1473
 msgid "Your games appear here as Core finds them."
 msgstr "تظهر ألعابك هنا فور عثور Core عليها."
 
-#: rust/frontend/ui/app.slint:1469
+#: rust/frontend/ui/app.slint:1474
 msgid "Update media database in Settings > Library."
 msgstr "حدّث قاعدة بيانات الوسائط من الإعدادات > المكتبة."
 
-#: rust/frontend/ui/app.slint:1490 rust/frontend/ui/app.slint:3350
-#: rust/frontend/ui/app.slint:3941
+#: rust/frontend/ui/app.slint:1495 rust/frontend/ui/app.slint:3365
+#: rust/frontend/ui/app.slint:3956
 msgid "Top played"
 msgstr "الأكثر لعبًا"
 
-#: rust/frontend/ui/app.slint:1499
+#: rust/frontend/ui/app.slint:1504
 msgid "{} systems"
 msgstr "{0} أنظمة"
 
-#: rust/frontend/ui/app.slint:1695 rust/frontend/ui/info_line.slint:46
+#: rust/frontend/ui/app.slint:1700 rust/frontend/ui/info_line.slint:46
+#: rust/frontend/ui/labels.slint:274
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "لا ألعاب"
@@ -105,29 +106,25 @@ msgstr[3] "{n} ألعاب"
 msgstr[4] "{n} لعبة"
 msgstr[5] "{n} لعبة"
 
-#: rust/frontend/ui/app.slint:1698 rust/frontend/ui/browse_list.slint:48
-msgid "Hidden"
-msgstr "مخفي"
-
-#: rust/frontend/ui/app.slint:1735 rust/frontend/ui/app.slint:3664
+#: rust/frontend/ui/app.slint:1745 rust/frontend/ui/app.slint:3679
 msgid "Nothing played yet"
 msgstr "لم يتم لعب أي شيء بعد"
 
-#: rust/frontend/ui/app.slint:1736
+#: rust/frontend/ui/app.slint:1746
 msgid "No systems in this category"
 msgstr "لا توجد أنظمة في هذه الفئة"
 
-#: rust/frontend/ui/app.slint:1756 rust/frontend/ui/game_edit.slint:78
+#: rust/frontend/ui/app.slint:1769 rust/frontend/ui/game_edit.slint:78
 msgid "Saving…"
 msgstr "جارٍ الحفظ…"
 
-#: rust/frontend/ui/app.slint:1765 rust/frontend/ui/chrome.slint:192
+#: rust/frontend/ui/app.slint:1778 rust/frontend/ui/chrome.slint:192
 #: rust/frontend/ui/chrome.slint:608 rust/frontend/ui/chrome.slint:979
 #: rust/frontend/ui/settings.slint:120 rust/frontend/ui/settings.slint:1079
 msgid "{}%"
 msgstr "{}%"
 
-#: rust/frontend/ui/app.slint:1876
+#: rust/frontend/ui/app.slint:1891
 msgid "{n}s left"
 msgid_plural "{n}s left"
 msgstr[0] "بقي {n} ث"
@@ -137,88 +134,88 @@ msgstr[3] "بقيت {n} ث"
 msgstr[4] "بقيت {n} ث"
 msgstr[5] "بقيت {n} ث"
 
-#: rust/frontend/ui/app.slint:1968 rust/frontend/ui/labels.slint:434
+#: rust/frontend/ui/app.slint:1983 rust/frontend/ui/labels.slint:449
 msgid "Go to…"
 msgstr "انتقال إلى…"
 
 #. The status line in place of the grid, with the wait cue's hourglass.
-#: rust/frontend/ui/app.slint:1970
+#: rust/frontend/ui/app.slint:1985
 msgid "Loading sections…"
 msgstr "جارٍ تحميل الأقسام…"
 
-#: rust/frontend/ui/app.slint:1971
+#: rust/frontend/ui/app.slint:1986
 msgid "Failed to load sections"
 msgstr "تعذّر تحميل الأقسام"
 
-#: rust/frontend/ui/app.slint:1971
+#: rust/frontend/ui/app.slint:1986
 msgid "No sections"
 msgstr "لا توجد أقسام"
 
-#: rust/frontend/ui/app.slint:2084
+#: rust/frontend/ui/app.slint:2099
 msgid "Could not write to this token"
 msgstr "تعذّرت الكتابة إلى هذا الرمز"
 
-#: rust/frontend/ui/app.slint:2085
+#: rust/frontend/ui/app.slint:2100
 msgid "Hold a token on the reader"
 msgstr "ضع رمزًا على القارئ"
 
-#: rust/frontend/ui/app.slint:2109 rust/frontend/ui/app.slint:4272
-#: rust/frontend/ui/app.slint:4718 rust/frontend/ui/app.slint:4749
-#: rust/frontend/ui/app.slint:4775 rust/frontend/ui/app.slint:5023
-#: rust/frontend/ui/app.slint:5035 rust/frontend/ui/setup.slint:366
+#: rust/frontend/ui/app.slint:2124 rust/frontend/ui/app.slint:4287
+#: rust/frontend/ui/app.slint:4733 rust/frontend/ui/app.slint:4764
+#: rust/frontend/ui/app.slint:4790 rust/frontend/ui/app.slint:5038
+#: rust/frontend/ui/app.slint:5050 rust/frontend/ui/setup.slint:366
 msgid "Retry"
 msgstr "إعادة المحاولة"
 
-#: rust/frontend/ui/app.slint:2110 rust/frontend/ui/app.slint:4998
+#: rust/frontend/ui/app.slint:2125 rust/frontend/ui/app.slint:5013
 msgid "Skip"
 msgstr "تخطٍّ"
 
-#: rust/frontend/ui/app.slint:2111 rust/frontend/ui/app.slint:2945
-#: rust/frontend/ui/app.slint:4059 rust/frontend/ui/app.slint:4198
-#: rust/frontend/ui/app.slint:4348 rust/frontend/ui/app.slint:4419
-#: rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4491
-#: rust/frontend/ui/app.slint:4507 rust/frontend/ui/app.slint:4662
-#: rust/frontend/ui/app.slint:5046 rust/frontend/ui/settings.slint:654
+#: rust/frontend/ui/app.slint:2126 rust/frontend/ui/app.slint:2960
+#: rust/frontend/ui/app.slint:4074 rust/frontend/ui/app.slint:4213
+#: rust/frontend/ui/app.slint:4363 rust/frontend/ui/app.slint:4434
+#: rust/frontend/ui/app.slint:4452 rust/frontend/ui/app.slint:4506
+#: rust/frontend/ui/app.slint:4522 rust/frontend/ui/app.slint:4677
+#: rust/frontend/ui/app.slint:5061 rust/frontend/ui/settings.slint:654
 msgid "Cancel"
 msgstr "إلغاء"
 
-#: rust/frontend/ui/app.slint:2145
+#: rust/frontend/ui/app.slint:2160
 msgid "Token {} of {}"
 msgstr "الرمز {} من {}"
 
-#: rust/frontend/ui/app.slint:2157
+#: rust/frontend/ui/app.slint:2172
 msgid "Check the token isn't locked."
 msgstr "تأكد من أن الرمز غير مقفل."
 
-#: rust/frontend/ui/app.slint:2201 rust/frontend/ui/settings.slint:381
+#: rust/frontend/ui/app.slint:2216 rust/frontend/ui/settings.slint:381
 msgid "Pair a device"
 msgstr "إقران جهاز"
 
-#: rust/frontend/ui/app.slint:2233 rust/frontend/ui/settings.slint:892
+#: rust/frontend/ui/app.slint:2248 rust/frontend/ui/settings.slint:892
 msgid "Member"
 msgstr "عضو"
 
-#: rust/frontend/ui/app.slint:2233 rust/frontend/ui/settings.slint:891
+#: rust/frontend/ui/app.slint:2248 rust/frontend/ui/settings.slint:891
 msgid "Admin"
 msgstr "مسؤول"
 
-#: rust/frontend/ui/app.slint:2255 rust/frontend/ui/settings.slint:171
+#: rust/frontend/ui/app.slint:2270 rust/frontend/ui/settings.slint:171
 msgid "Can change settings and manage profiles."
 msgstr "يمكنه تغيير الإعدادات وإدارة الملفات الشخصية."
 
-#: rust/frontend/ui/app.slint:2256 rust/frontend/ui/settings.slint:172
+#: rust/frontend/ui/app.slint:2271 rust/frontend/ui/settings.slint:172
 msgid "Can play games and switch profiles, but not change settings."
 msgstr "يمكنه اللعب وتبديل الملفات الشخصية دون تغيير الإعدادات."
 
-#: rust/frontend/ui/app.slint:2266 rust/frontend/ui/app.slint:2371
+#: rust/frontend/ui/app.slint:2281 rust/frontend/ui/app.slint:2386
 msgid "Starting…"
 msgstr "جارٍ البدء…"
 
-#: rust/frontend/ui/app.slint:2288
+#: rust/frontend/ui/app.slint:2303
 msgid "Enter this PIN on the device you are pairing."
 msgstr "أدخل رمز PIN هذا على الجهاز الذي تريد إقرانه."
 
-#: rust/frontend/ui/app.slint:2302 rust/frontend/ui/app.slint:2460
+#: rust/frontend/ui/app.slint:2317 rust/frontend/ui/app.slint:2475
 msgid "Expires in {n} minute"
 msgid_plural "Expires in {n} minutes"
 msgstr[0] "تنتهي الصلاحية خلال {n} دقيقة"
@@ -228,7 +225,7 @@ msgstr[3] "تنتهي الصلاحية خلال {n} دقائق"
 msgstr[4] "تنتهي الصلاحية خلال {n} دقيقة"
 msgstr[5] "تنتهي الصلاحية خلال {n} دقيقة"
 
-#: rust/frontend/ui/app.slint:2303 rust/frontend/ui/app.slint:2461
+#: rust/frontend/ui/app.slint:2318 rust/frontend/ui/app.slint:2476
 msgid "Expires in {n} second"
 msgid_plural "Expires in {n} seconds"
 msgstr[0] "تنتهي الصلاحية خلال {n} ثانية"
@@ -238,104 +235,104 @@ msgstr[3] "تنتهي الصلاحية خلال {n} ثوانٍ"
 msgstr[4] "تنتهي الصلاحية خلال {n} ثانية"
 msgstr[5] "تنتهي الصلاحية خلال {n} ثانية"
 
-#: rust/frontend/ui/app.slint:2320
+#: rust/frontend/ui/app.slint:2335
 msgid "A device is now paired with Core."
 msgstr "تم إقران جهاز مع Core."
 
-#: rust/frontend/ui/app.slint:2321
+#: rust/frontend/ui/app.slint:2336
 msgid "{} is now paired with Core."
 msgstr "تم إقران {} مع Core."
 
-#: rust/frontend/ui/app.slint:2335
+#: rust/frontend/ui/app.slint:2350
 msgid "The PIN expired before a device used it. Pair again for a new one."
 msgstr "انتهت صلاحية رمز PIN قبل أن يستخدمه أي جهاز. أعد الإقران للحصول على رمز جديد."
 
-#: rust/frontend/ui/app.slint:2357
+#: rust/frontend/ui/app.slint:2372
 msgid "Link Online account"
 msgstr "ربط حساب Online"
 
-#: rust/frontend/ui/app.slint:2381
+#: rust/frontend/ui/app.slint:2396
 msgid "This device is now linked to your Zaparoo Online account."
 msgstr "تم ربط هذا الجهاز بحسابك في Zaparoo Online."
 
-#: rust/frontend/ui/app.slint:2382
+#: rust/frontend/ui/app.slint:2397
 msgid "The code expired before it was approved. Link again for a new one."
 msgstr "انتهت صلاحية الكود قبل الموافقة عليه. أعد الربط للحصول على كود جديد."
 
-#: rust/frontend/ui/app.slint:2383
+#: rust/frontend/ui/app.slint:2398
 msgid "Linking failed. Check the network connection and try again."
 msgstr "فشل الربط. تحقق من اتصال الشبكة وحاول مجددًا."
 
-#: rust/frontend/ui/app.slint:2397
+#: rust/frontend/ui/app.slint:2412
 msgid "Scan this code, or open the address below and enter the code."
 msgstr "امسح رمز QR هذا، أو افتح العنوان أدناه وأدخل الكود."
 
-#: rust/frontend/ui/app.slint:2410
+#: rust/frontend/ui/app.slint:2425
 msgid "Or press Accept to open it on this device."
 msgstr "أو اضغط زر التأكيد لفتحه على هذا الجهاز."
 
-#: rust/frontend/ui/app.slint:2497 rust/frontend/ui/labels.slint:845
+#: rust/frontend/ui/app.slint:2512 rust/frontend/ui/labels.slint:861
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "هذا الجهاز غير مرتبط. اربط حسابك في Zaparoo Online ثم حاول مجددًا."
 
-#: rust/frontend/ui/app.slint:2500 rust/frontend/ui/labels.slint:844
+#: rust/frontend/ui/app.slint:2515 rust/frontend/ui/labels.slint:860
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "يتطلب النسخ الاحتياطي السحابي اشتراكًا فعالًا في Zaparoo Warp."
 
-#: rust/frontend/ui/app.slint:2504
+#: rust/frontend/ui/app.slint:2519
 msgid "Could not load this. Try again."
 msgstr "تعذّر التحميل. حاول مجددًا."
 
-#: rust/frontend/ui/app.slint:2506
+#: rust/frontend/ui/app.slint:2521
 msgid "Could not load this. Check the network connection and try again."
 msgstr "تعذّر التحميل. تحقق من اتصال الشبكة وحاول مجددًا."
 
-#: rust/frontend/ui/app.slint:2509
+#: rust/frontend/ui/app.slint:2524
 msgid "Back up now"
 msgstr "نسخ احتياطي الآن"
 
-#: rust/frontend/ui/app.slint:2510
+#: rust/frontend/ui/app.slint:2525
 msgid "Created"
 msgstr "تم الإنشاء"
 
-#: rust/frontend/ui/app.slint:2511 rust/frontend/ui/app.slint:4669
+#: rust/frontend/ui/app.slint:2526 rust/frontend/ui/app.slint:4684
 msgid "Size"
 msgstr "الحجم"
 
-#: rust/frontend/ui/app.slint:2512 rust/frontend/ui/settings.slint:842
+#: rust/frontend/ui/app.slint:2527 rust/frontend/ui/settings.slint:842
 msgid "Skipped"
 msgstr "تم التخطي"
 
-#: rust/frontend/ui/app.slint:2513
+#: rust/frontend/ui/app.slint:2528
 msgid "Error"
 msgstr "خطأ"
 
-#: rust/frontend/ui/app.slint:2514 rust/frontend/ui/settings.slint:702
+#: rust/frontend/ui/app.slint:2529 rust/frontend/ui/settings.slint:702
 msgid "Zaparoo"
 msgstr "Zaparoo"
 
-#: rust/frontend/ui/app.slint:2515 rust/frontend/ui/labels.slint:189
+#: rust/frontend/ui/app.slint:2530 rust/frontend/ui/labels.slint:189
 #: rust/frontend/ui/settings.slint:195
 msgid "Settings"
 msgstr "الإعدادات"
 
-#: rust/frontend/ui/app.slint:2516
+#: rust/frontend/ui/app.slint:2531
 msgid "Inputs"
 msgstr "المدخلات"
 
-#: rust/frontend/ui/app.slint:2517
+#: rust/frontend/ui/app.slint:2532
 msgid "Saves"
 msgstr "ملفات الحفظ"
 
-#: rust/frontend/ui/app.slint:2518
+#: rust/frontend/ui/app.slint:2533
 msgid "Save states"
 msgstr "حالات الحفظ"
 
-#: rust/frontend/ui/app.slint:2519
+#: rust/frontend/ui/app.slint:2534
 msgid "Delete backup…"
 msgstr "حذف النسخة الاحتياطية…"
 
-#: rust/frontend/ui/app.slint:2523
+#: rust/frontend/ui/app.slint:2538
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "لا ملفات"
@@ -346,229 +343,229 @@ msgstr[4] "{n} ملفًا"
 msgstr[5] "{n} ملف"
 
 #. Core names no files when it only knows the backup is partial.
-#: rust/frontend/ui/app.slint:2527
+#: rust/frontend/ui/app.slint:2542
 msgid "Some files"
 msgstr "بعض الملفات"
 
-#: rust/frontend/ui/app.slint:2531 rust/frontend/ui/settings.slint:1512
+#: rust/frontend/ui/app.slint:2546 rust/frontend/ui/settings.slint:1512
 msgid "{}, {}"
 msgstr "{}, {}"
 
-#: rust/frontend/ui/app.slint:2535
+#: rust/frontend/ui/app.slint:2550
 msgid "{}, needs a newer Zaparoo"
 msgstr "{}، يتطلب إصدارًا أحدث من Zaparoo"
 
-#: rust/frontend/ui/app.slint:2536
+#: rust/frontend/ui/app.slint:2551
 msgid "{}, this device"
 msgstr "{}، هذا الجهاز"
 
-#: rust/frontend/ui/app.slint:2543
+#: rust/frontend/ui/app.slint:2558
 msgid "Cloud backups"
 msgstr "النسخ الاحتياطية السحابية"
 
-#: rust/frontend/ui/app.slint:2544 rust/frontend/ui/settings.slint:373
+#: rust/frontend/ui/app.slint:2559 rust/frontend/ui/settings.slint:373
 msgid "Local backups"
 msgstr "النسخ الاحتياطية المحلية"
 
-#: rust/frontend/ui/app.slint:2546
+#: rust/frontend/ui/app.slint:2561
 msgid "Remote activity"
 msgstr "نشاط التحكم عن بعد"
 
-#: rust/frontend/ui/app.slint:2570
+#: rust/frontend/ui/app.slint:2585
 msgid "Backup paused while a game runs"
 msgstr "النسخ الاحتياطي متوقف مؤقتًا أثناء اللعب"
 
-#: rust/frontend/ui/app.slint:2571
+#: rust/frontend/ui/app.slint:2586
 msgid "Backing up slowly while a game runs…"
 msgstr "نسخ احتياطي بطيء أثناء اللعب…"
 
-#: rust/frontend/ui/app.slint:2572
+#: rust/frontend/ui/app.slint:2587
 msgid "Backing up…"
 msgstr "جارٍ النسخ الاحتياطي…"
 
-#: rust/frontend/ui/app.slint:2574
+#: rust/frontend/ui/app.slint:2589
 msgid "Restore paused while a game runs"
 msgstr "الاستعادة متوقفة مؤقتًا أثناء اللعب"
 
-#: rust/frontend/ui/app.slint:2575
+#: rust/frontend/ui/app.slint:2590
 msgid "Restoring slowly while a game runs…"
 msgstr "استعادة بطيئة أثناء اللعب…"
 
-#: rust/frontend/ui/app.slint:2576
+#: rust/frontend/ui/app.slint:2591
 msgid "Restoring…"
 msgstr "جارٍ الاستعادة…"
 
-#: rust/frontend/ui/app.slint:2577
+#: rust/frontend/ui/app.slint:2592
 msgid "Deleting…"
 msgstr "جارٍ الحذف…"
 
-#: rust/frontend/ui/app.slint:2578
+#: rust/frontend/ui/app.slint:2593
 msgid "Loading backup…"
 msgstr "جارٍ تحميل النسخة الاحتياطية…"
 
-#: rust/frontend/ui/app.slint:2579
+#: rust/frontend/ui/app.slint:2594
 msgid "Loading backups…"
 msgstr "جارٍ تحميل النسخ الاحتياطية…"
 
-#: rust/frontend/ui/app.slint:2580
+#: rust/frontend/ui/app.slint:2595
 msgid "Loading activity…"
 msgstr "جارٍ تحميل النشاط…"
 
-#: rust/frontend/ui/app.slint:2591
+#: rust/frontend/ui/app.slint:2606
 msgid "No cloud backups yet."
 msgstr "لا توجد نسخ احتياطية سحابية بعد."
 
-#: rust/frontend/ui/app.slint:2592
+#: rust/frontend/ui/app.slint:2607
 msgid "No local backups yet."
 msgstr "لا توجد نسخ احتياطية محلية بعد."
 
-#: rust/frontend/ui/app.slint:2593
+#: rust/frontend/ui/app.slint:2608
 msgid "Remote control hasn't been used yet."
 msgstr "لم يُستخدم التحكم عن بعد حتى الآن."
 
-#: rust/frontend/ui/app.slint:2652
+#: rust/frontend/ui/app.slint:2667
 msgid "Dual SDRAM"
 msgstr "Dual SDRAM"
 
-#: rust/frontend/ui/app.slint:2653
+#: rust/frontend/ui/app.slint:2668
 msgid "Kodi TV"
 msgstr "تلفاز Kodi"
 
-#: rust/frontend/ui/app.slint:2654
+#: rust/frontend/ui/app.slint:2669
 msgid "Kodi music"
 msgstr "موسيقى Kodi"
 
-#: rust/frontend/ui/app.slint:2655
+#: rust/frontend/ui/app.slint:2670
 msgid "MiSTer arcade"
 msgstr "أركيد MiSTer"
 
-#: rust/frontend/ui/app.slint:2656
+#: rust/frontend/ui/app.slint:2671
 msgid "Media players"
 msgstr "مشغلات الوسائط"
 
-#: rust/frontend/ui/app.slint:2657
+#: rust/frontend/ui/app.slint:2672
 msgid "Native"
 msgstr "أصلي"
 
-#: rust/frontend/ui/app.slint:2658
+#: rust/frontend/ui/app.slint:2673
 msgid "Unstable"
 msgstr "غير مستقر"
 
-#: rust/frontend/ui/app.slint:2659
+#: rust/frontend/ui/app.slint:2674
 msgid "Video"
 msgstr "فيديو"
 
-#: rust/frontend/ui/app.slint:2663
+#: rust/frontend/ui/app.slint:2678
 msgid "Add…"
 msgstr "إضافة…"
 
-#: rust/frontend/ui/app.slint:2664 rust/frontend/ui/app.slint:4039
-#: rust/frontend/ui/app.slint:4056 rust/frontend/ui/app.slint:4081
-#: rust/frontend/ui/app.slint:4096 rust/frontend/ui/app.slint:4111
-#: rust/frontend/ui/app.slint:4128 rust/frontend/ui/app.slint:4143
-#: rust/frontend/ui/app.slint:4166 rust/frontend/ui/app.slint:4180
-#: rust/frontend/ui/app.slint:4203 rust/frontend/ui/app.slint:4302
-#: rust/frontend/ui/app.slint:4316 rust/frontend/ui/app.slint:4346
-#: rust/frontend/ui/app.slint:4374 rust/frontend/ui/app.slint:4394
-#: rust/frontend/ui/app.slint:4417 rust/frontend/ui/app.slint:4456
-#: rust/frontend/ui/app.slint:4477 rust/frontend/ui/app.slint:4554
-#: rust/frontend/ui/app.slint:4570 rust/frontend/ui/app.slint:4585
-#: rust/frontend/ui/app.slint:4645 rust/frontend/ui/app.slint:4660
-#: rust/frontend/ui/app.slint:4798 rust/frontend/ui/app.slint:4818
-#: rust/frontend/ui/app.slint:4833 rust/frontend/ui/app.slint:4857
-#: rust/frontend/ui/app.slint:4871 rust/frontend/ui/app.slint:4889
-#: rust/frontend/ui/app.slint:4910 rust/frontend/ui/app.slint:4922
-#: rust/frontend/ui/app.slint:4974 rust/frontend/ui/app.slint:4990
-#: rust/frontend/ui/app.slint:5044
+#: rust/frontend/ui/app.slint:2679 rust/frontend/ui/app.slint:4054
+#: rust/frontend/ui/app.slint:4071 rust/frontend/ui/app.slint:4096
+#: rust/frontend/ui/app.slint:4111 rust/frontend/ui/app.slint:4126
+#: rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4158
+#: rust/frontend/ui/app.slint:4181 rust/frontend/ui/app.slint:4195
+#: rust/frontend/ui/app.slint:4218 rust/frontend/ui/app.slint:4317
+#: rust/frontend/ui/app.slint:4331 rust/frontend/ui/app.slint:4361
+#: rust/frontend/ui/app.slint:4389 rust/frontend/ui/app.slint:4409
+#: rust/frontend/ui/app.slint:4432 rust/frontend/ui/app.slint:4471
+#: rust/frontend/ui/app.slint:4492 rust/frontend/ui/app.slint:4569
+#: rust/frontend/ui/app.slint:4585 rust/frontend/ui/app.slint:4600
+#: rust/frontend/ui/app.slint:4660 rust/frontend/ui/app.slint:4675
+#: rust/frontend/ui/app.slint:4813 rust/frontend/ui/app.slint:4833
+#: rust/frontend/ui/app.slint:4848 rust/frontend/ui/app.slint:4872
+#: rust/frontend/ui/app.slint:4886 rust/frontend/ui/app.slint:4904
+#: rust/frontend/ui/app.slint:4925 rust/frontend/ui/app.slint:4937
+#: rust/frontend/ui/app.slint:4989 rust/frontend/ui/app.slint:5005
+#: rust/frontend/ui/app.slint:5059
 msgid "Move"
 msgstr "تحريك"
 
-#: rust/frontend/ui/app.slint:2665 rust/frontend/ui/labels.slint:696
+#: rust/frontend/ui/app.slint:2680 rust/frontend/ui/labels.slint:712
 msgid "Remove"
 msgstr "إزالة"
 
-#: rust/frontend/ui/app.slint:2671
+#: rust/frontend/ui/app.slint:2686
 msgid "Group"
 msgstr "مجموعة"
 
-#: rust/frontend/ui/app.slint:2671
+#: rust/frontend/ui/app.slint:2686
 msgid "Group, not installed"
 msgstr "مجموعة، غير مثبتة"
 
-#: rust/frontend/ui/app.slint:2675 rust/frontend/ui/settings.slint:804
+#: rust/frontend/ui/app.slint:2690 rust/frontend/ui/settings.slint:804
 msgid "Not installed"
 msgstr "غير مثبت"
 
-#: rust/frontend/ui/app.slint:2675
+#: rust/frontend/ui/app.slint:2690
 msgid "{}, not installed"
 msgstr "{}، غير مثبت"
 
-#: rust/frontend/ui/app.slint:2681 rust/frontend/ui/app.slint:4204
+#: rust/frontend/ui/app.slint:2696 rust/frontend/ui/app.slint:4219
 msgid "Add"
 msgstr "إضافة"
 
-#: rust/frontend/ui/app.slint:2682 rust/frontend/ui/settings.slint:345
+#: rust/frontend/ui/app.slint:2697 rust/frontend/ui/settings.slint:345
 msgid "Launcher preference"
 msgstr "تفضيل المشغّل"
 
-#: rust/frontend/ui/app.slint:2731 rust/frontend/ui/settings.slint:384
+#: rust/frontend/ui/app.slint:2746 rust/frontend/ui/settings.slint:384
 msgid "Documentation"
 msgstr "الوثائق"
 
-#: rust/frontend/ui/app.slint:2731 rust/frontend/ui/labels.slint:377
+#: rust/frontend/ui/app.slint:2746 rust/frontend/ui/labels.slint:392
 msgid "Write with App"
 msgstr "الكتابة عبر التطبيق"
 
-#: rust/frontend/ui/app.slint:2750
+#: rust/frontend/ui/app.slint:2765
 msgid "Scan this code to open the Zaparoo Frontend guide."
 msgstr "امسح رمز QR هذا لفتح دليل Zaparoo Frontend."
 
-#: rust/frontend/ui/app.slint:2751
+#: rust/frontend/ui/app.slint:2766
 msgid "Scan this code with the Zaparoo App to write this game to a Zaparoo token."
 msgstr "امسح رمز QR هذا بتطبيق Zaparoo لكتابة هذه اللعبة على رمز Zaparoo."
 
-#: rust/frontend/ui/app.slint:2931
+#: rust/frontend/ui/app.slint:2946
 msgid "Downloading"
 msgstr "جارٍ التنزيل"
 
-#: rust/frontend/ui/app.slint:2932
+#: rust/frontend/ui/app.slint:2947
 msgid "Extracting"
 msgstr "جارٍ فك الضغط"
 
-#: rust/frontend/ui/app.slint:2933 rust/frontend/ui/browse_list.slint:404
-#: rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1527
-#: rust/frontend/ui/game_picker.slint:155 rust/frontend/ui/labels.slint:372
-#: rust/frontend/ui/labels.slint:382
+#: rust/frontend/ui/app.slint:2948 rust/frontend/ui/browse_list.slint:404
+#: rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1558
+#: rust/frontend/ui/game_picker.slint:155 rust/frontend/ui/labels.slint:387
+#: rust/frontend/ui/labels.slint:397
 msgid "Loading…"
 msgstr "جارٍ التحميل…"
 
 #. The widest amount the row holds, so both sides keep one width.
-#: rust/frontend/ui/app.slint:2934 rust/frontend/ui/app.slint:2935
+#: rust/frontend/ui/app.slint:2949 rust/frontend/ui/app.slint:2950
 msgid "{} MB"
 msgstr "{} MB"
 
-#: rust/frontend/ui/app.slint:3348 rust/frontend/ui/app.slint:3935
+#: rust/frontend/ui/app.slint:3363 rust/frontend/ui/app.slint:3950
 #: rust/frontend/ui/labels.slint:183
 msgid "Decks"
 msgstr "الحزم"
 
-#: rust/frontend/ui/app.slint:3351 rust/frontend/ui/app.slint:3940
+#: rust/frontend/ui/app.slint:3366 rust/frontend/ui/app.slint:3955
 #: rust/frontend/ui/settings.slint:74
 msgid "Recommended"
 msgstr "موصى به"
 
-#: rust/frontend/ui/app.slint:3353 rust/frontend/ui/app.slint:3934
+#: rust/frontend/ui/app.slint:3368 rust/frontend/ui/app.slint:3949
 #: rust/frontend/ui/labels.slint:184
 msgid "Recently played"
 msgstr "آخر ما تم لعبه"
 
-#: rust/frontend/ui/app.slint:3354 rust/frontend/ui/app.slint:3976
-#: rust/frontend/ui/app.slint:4090 rust/frontend/ui/app.slint:4562
+#: rust/frontend/ui/app.slint:3369 rust/frontend/ui/app.slint:3991
+#: rust/frontend/ui/app.slint:4105 rust/frontend/ui/app.slint:4577
 #: rust/frontend/ui/game_picker.slint:181 rust/frontend/ui/labels.slint:187
 msgid "Search"
 msgstr "بحث"
 
-#: rust/frontend/ui/app.slint:3365
+#: rust/frontend/ui/app.slint:3380
 msgid "{n} deck"
 msgid_plural "{n} decks"
 msgstr[0] "لا حزم"
@@ -578,7 +575,7 @@ msgstr[3] "{n} حزم"
 msgstr[4] "{n} حزمة"
 msgstr[5] "{n} حزمة"
 
-#: rust/frontend/ui/app.slint:3368
+#: rust/frontend/ui/app.slint:3383
 msgid "{n} group"
 msgid_plural "{n} groups"
 msgstr[0] "لا مجموعات"
@@ -588,371 +585,371 @@ msgstr[3] "{n} مجموعات"
 msgstr[4] "{n} مجموعة"
 msgstr[5] "{n} مجموعة"
 
-#: rust/frontend/ui/app.slint:3370
+#: rust/frontend/ui/app.slint:3385
 msgid "{} games"
 msgstr "{} لعبة"
 
-#: rust/frontend/ui/app.slint:3532
+#: rust/frontend/ui/app.slint:3547
 msgid "Loading game…"
 msgstr "جارٍ تحميل اللعبة…"
 
-#: rust/frontend/ui/app.slint:3660
+#: rust/frontend/ui/app.slint:3675
 msgid "This deck is empty"
 msgstr "هذه الحزمة فارغة"
 
-#: rust/frontend/ui/app.slint:3661
+#: rust/frontend/ui/app.slint:3676
 msgid "No decks yet"
 msgstr "لا توجد حزم بعد"
 
-#: rust/frontend/ui/app.slint:3662
+#: rust/frontend/ui/app.slint:3677
 msgid "Nothing to recommend yet"
 msgstr "لا توجد توصيات بعد"
 
-#: rust/frontend/ui/app.slint:3665 rust/frontend/ui/search.slint:103
+#: rust/frontend/ui/app.slint:3680 rust/frontend/ui/search.slint:103
 msgid "No matches"
 msgstr "لا توجد نتائج"
 
-#: rust/frontend/ui/app.slint:3669 rust/frontend/ui/labels.slint:65
+#: rust/frontend/ui/app.slint:3684 rust/frontend/ui/labels.slint:65
 msgid "Loading deck…"
 msgstr "جارٍ تحميل الحزمة…"
 
-#: rust/frontend/ui/app.slint:3670 rust/frontend/ui/labels.slint:64
+#: rust/frontend/ui/app.slint:3685 rust/frontend/ui/labels.slint:64
 msgid "Loading decks…"
 msgstr "جارٍ تحميل الحزم…"
 
-#: rust/frontend/ui/app.slint:3672 rust/frontend/ui/labels.slint:67
+#: rust/frontend/ui/app.slint:3687 rust/frontend/ui/labels.slint:67
 msgid "Loading top played…"
 msgstr "جارٍ تحميل الأكثر لعبًا…"
 
-#: rust/frontend/ui/app.slint:3673 rust/frontend/ui/labels.slint:69
+#: rust/frontend/ui/app.slint:3688 rust/frontend/ui/labels.slint:69
 msgid "Loading recommended…"
 msgstr "جارٍ تحميل التوصيات…"
 
-#: rust/frontend/ui/app.slint:3674 rust/frontend/ui/labels.slint:62
+#: rust/frontend/ui/app.slint:3689 rust/frontend/ui/labels.slint:62
 msgid "Loading recently played…"
 msgstr "جارٍ تحميل آخر ما تم لعبه…"
 
-#: rust/frontend/ui/app.slint:3675 rust/frontend/ui/labels.slint:63
+#: rust/frontend/ui/app.slint:3690 rust/frontend/ui/labels.slint:63
 msgid "Searching…"
 msgstr "جارٍ البحث…"
 
-#: rust/frontend/ui/app.slint:3675 rust/frontend/ui/labels.slint:60
+#: rust/frontend/ui/app.slint:3690 rust/frontend/ui/labels.slint:60
 msgid "Loading games…"
 msgstr "جارٍ تحميل الألعاب…"
 
-#: rust/frontend/ui/app.slint:3781
+#: rust/frontend/ui/app.slint:3796
 msgid "H {}  V {}"
 msgstr "H {}  V {}"
 
-#: rust/frontend/ui/app.slint:3783
+#: rust/frontend/ui/app.slint:3798
 msgid "H {}  V {}  W {}"
 msgstr "H {}  V {}  W {}"
 
-#: rust/frontend/ui/app.slint:3790
+#: rust/frontend/ui/app.slint:3805
 msgid "Arrows adjust margins"
 msgstr "الأسهم تضبط الهوامش"
 
-#: rust/frontend/ui/app.slint:3791
+#: rust/frontend/ui/app.slint:3806
 msgid "Left/Right adjust width"
 msgstr "يسار/يمين يضبط العرض"
 
-#: rust/frontend/ui/app.slint:3792
+#: rust/frontend/ui/app.slint:3807
 msgid "Arrows adjust position"
 msgstr "الأسهم تضبط الموضع"
 
-#: rust/frontend/ui/app.slint:3815
+#: rust/frontend/ui/app.slint:3830
 msgid "Adjust position"
 msgstr "ضبط الموضع"
 
-#: rust/frontend/ui/app.slint:3816
+#: rust/frontend/ui/app.slint:3831
 msgid "Adjust margins"
 msgstr "ضبط الهوامش"
 
-#: rust/frontend/ui/app.slint:3816
+#: rust/frontend/ui/app.slint:3831
 msgid "Adjust width"
 msgstr "ضبط العرض"
 
-#: rust/frontend/ui/app.slint:3823
+#: rust/frontend/ui/app.slint:3838
 msgid "Accept or Back saves"
 msgstr "التأكيد أو الرجوع يحفظ"
 
-#: rust/frontend/ui/app.slint:3944 rust/frontend/ui/rename.slint:65
+#: rust/frontend/ui/app.slint:3959 rust/frontend/ui/rename.slint:65
 msgid "New deck"
 msgstr "حزمة جديدة"
 
-#: rust/frontend/ui/app.slint:3945 rust/frontend/ui/rename.slint:66
+#: rust/frontend/ui/app.slint:3960 rust/frontend/ui/rename.slint:66
 msgid "Rename deck"
 msgstr "إعادة تسمية الحزمة"
 
-#: rust/frontend/ui/app.slint:3946 rust/frontend/ui/rename.slint:67
+#: rust/frontend/ui/app.slint:3961 rust/frontend/ui/rename.slint:67
 msgid "Rename profile"
 msgstr "إعادة تسمية الملف الشخصي"
 
-#: rust/frontend/ui/app.slint:3947 rust/frontend/ui/rename.slint:68
+#: rust/frontend/ui/app.slint:3962 rust/frontend/ui/rename.slint:68
 msgid "New profile"
 msgstr "ملف شخصي جديد"
 
-#: rust/frontend/ui/app.slint:3948 rust/frontend/ui/rename.slint:69
+#: rust/frontend/ui/app.slint:3963 rust/frontend/ui/rename.slint:69
 msgid "MQTT reader"
 msgstr "قارئ MQTT"
 
-#: rust/frontend/ui/app.slint:3949 rust/frontend/ui/rename.slint:70
+#: rust/frontend/ui/app.slint:3964 rust/frontend/ui/rename.slint:70
 msgid "File reader"
 msgstr "قارئ ملفات"
 
-#: rust/frontend/ui/app.slint:3950 rust/frontend/ui/game_edit.slint:83
+#: rust/frontend/ui/app.slint:3965 rust/frontend/ui/game_edit.slint:83
 msgid "Edit details"
 msgstr "تعديل التفاصيل"
 
-#: rust/frontend/ui/app.slint:3951 rust/frontend/ui/rename.slint:72
+#: rust/frontend/ui/app.slint:3966 rust/frontend/ui/rename.slint:72
 msgid "Rename tile"
 msgstr "إعادة تسمية المربع"
 
-#: rust/frontend/ui/app.slint:3955 rust/frontend/ui/file_browser.slint:96
+#: rust/frontend/ui/app.slint:3970 rust/frontend/ui/file_browser.slint:96
 msgid "Places"
 msgstr "الأماكن"
 
-#: rust/frontend/ui/app.slint:3959 rust/frontend/ui/game_picker.slint:94
+#: rust/frontend/ui/app.slint:3974 rust/frontend/ui/game_picker.slint:94
 msgid "Choose a game"
 msgstr "اختر لعبة"
 
-#: rust/frontend/ui/app.slint:3961 rust/frontend/ui/profile_picker.slint:40
+#: rust/frontend/ui/app.slint:3976 rust/frontend/ui/profile_picker.slint:40
 msgid "Who is playing?"
 msgstr "من يلعب؟"
 
-#: rust/frontend/ui/app.slint:3963 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3978 rust/frontend/ui/hub_items.slint:65
 msgid "Settings pages"
 msgstr "صفحات الإعدادات"
 
-#: rust/frontend/ui/app.slint:3963 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3978 rust/frontend/ui/hub_items.slint:65
 msgid "Add item"
 msgstr "إضافة عنصر"
 
-#: rust/frontend/ui/app.slint:3966 rust/frontend/ui/credits.slint:150
+#: rust/frontend/ui/app.slint:3981 rust/frontend/ui/credits.slint:150
 msgid "Credits"
 msgstr "الشكر والتراخيص"
 
-#: rust/frontend/ui/app.slint:3970 rust/frontend/ui/labels.slint:479
+#: rust/frontend/ui/app.slint:3985 rust/frontend/ui/labels.slint:494
 msgid "Browse music"
 msgstr "تصفح الموسيقى"
 
-#: rust/frontend/ui/app.slint:3972 rust/frontend/ui/music.slint:498
+#: rust/frontend/ui/app.slint:3987 rust/frontend/ui/music.slint:498
 msgid "Now playing"
 msgstr "يُشغّل الآن"
 
-#: rust/frontend/ui/app.slint:3972 rust/frontend/ui/labels.slint:193
+#: rust/frontend/ui/app.slint:3987 rust/frontend/ui/labels.slint:193
 #: rust/frontend/ui/settings.slint:235
 msgid "Background music"
 msgstr "موسيقى الخلفية"
 
-#: rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4572
+#: rust/frontend/ui/app.slint:4026 rust/frontend/ui/app.slint:4587
 msgid "View"
 msgstr "عرض"
 
-#: rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4283
-#: rust/frontend/ui/app.slint:5057 rust/frontend/ui/app.slint:5073
-#: rust/frontend/ui/app.slint:5108 rust/frontend/ui/game_info.slint:400
+#: rust/frontend/ui/app.slint:4027 rust/frontend/ui/app.slint:4298
+#: rust/frontend/ui/app.slint:5072 rust/frontend/ui/app.slint:5088
+#: rust/frontend/ui/app.slint:5123 rust/frontend/ui/game_info.slint:400
 #: rust/frontend/ui/music.slint:169
 msgid "Play"
 msgstr "تشغيل"
 
-#: rust/frontend/ui/app.slint:4013 rust/frontend/ui/app.slint:4106
-#: rust/frontend/ui/app.slint:4227 rust/frontend/ui/app.slint:4718
-#: rust/frontend/ui/app.slint:4749 rust/frontend/ui/app.slint:4787
-#: rust/frontend/ui/app.slint:4805 rust/frontend/ui/app.slint:4946
-#: rust/frontend/ui/app.slint:4981 rust/frontend/ui/app.slint:5064
-#: rust/frontend/ui/app.slint:5081 rust/frontend/ui/app.slint:5099
-#: rust/frontend/ui/app.slint:5115
+#: rust/frontend/ui/app.slint:4028 rust/frontend/ui/app.slint:4121
+#: rust/frontend/ui/app.slint:4242 rust/frontend/ui/app.slint:4733
+#: rust/frontend/ui/app.slint:4764 rust/frontend/ui/app.slint:4802
+#: rust/frontend/ui/app.slint:4820 rust/frontend/ui/app.slint:4961
+#: rust/frontend/ui/app.slint:4996 rust/frontend/ui/app.slint:5079
+#: rust/frontend/ui/app.slint:5096 rust/frontend/ui/app.slint:5114
+#: rust/frontend/ui/app.slint:5130
 msgid "Open"
 msgstr "فتح"
 
-#: rust/frontend/ui/app.slint:4014 rust/frontend/ui/game_info.slint:410
+#: rust/frontend/ui/app.slint:4029 rust/frontend/ui/game_info.slint:410
 msgid "Edit"
 msgstr "تعديل"
 
-#: rust/frontend/ui/app.slint:4025
+#: rust/frontend/ui/app.slint:4040
 msgid "Page"
 msgstr "الصفحة"
 
-#: rust/frontend/ui/app.slint:4028
+#: rust/frontend/ui/app.slint:4043
 msgid "Whole page"
 msgstr "الصفحة كاملة"
 
-#: rust/frontend/ui/app.slint:4028
+#: rust/frontend/ui/app.slint:4043
 msgid "Fit width"
 msgstr "ملاءمة العرض"
 
-#: rust/frontend/ui/app.slint:4033 rust/frontend/ui/app.slint:4036
-#: rust/frontend/ui/app.slint:4090 rust/frontend/ui/app.slint:4106
-#: rust/frontend/ui/app.slint:4144 rust/frontend/ui/app.slint:4210
-#: rust/frontend/ui/app.slint:4227 rust/frontend/ui/app.slint:4347
-#: rust/frontend/ui/app.slint:4395 rust/frontend/ui/app.slint:4438
-#: rust/frontend/ui/app.slint:4471 rust/frontend/ui/app.slint:4661
-#: rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4968
+#: rust/frontend/ui/app.slint:4048 rust/frontend/ui/app.slint:4051
+#: rust/frontend/ui/app.slint:4105 rust/frontend/ui/app.slint:4121
+#: rust/frontend/ui/app.slint:4159 rust/frontend/ui/app.slint:4225
+#: rust/frontend/ui/app.slint:4242 rust/frontend/ui/app.slint:4362
+#: rust/frontend/ui/app.slint:4410 rust/frontend/ui/app.slint:4453
+#: rust/frontend/ui/app.slint:4486 rust/frontend/ui/app.slint:4676
+#: rust/frontend/ui/app.slint:4699 rust/frontend/ui/app.slint:4983
 #: rust/frontend/ui/settings.slint:219
 msgid "Select"
 msgstr "تحديد"
 
-#: rust/frontend/ui/app.slint:4036 rust/frontend/ui/app.slint:4061
-#: rust/frontend/ui/app.slint:4946
+#: rust/frontend/ui/app.slint:4051 rust/frontend/ui/app.slint:4076
+#: rust/frontend/ui/app.slint:4961
 msgid "Toggle"
 msgstr "تبديل"
 
-#: rust/frontend/ui/app.slint:4058 rust/frontend/ui/settings.slint:220
+#: rust/frontend/ui/app.slint:4073 rust/frontend/ui/settings.slint:220
 msgid "Start"
 msgstr "ابدأ"
 
-#: rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4211
-#: rust/frontend/ui/app.slint:4425 rust/frontend/ui/app.slint:4478
-#: rust/frontend/ui/app.slint:4488 rust/frontend/ui/app.slint:4573
-#: rust/frontend/ui/app.slint:4587 rust/frontend/ui/app.slint:4601
+#: rust/frontend/ui/app.slint:4075 rust/frontend/ui/app.slint:4226
+#: rust/frontend/ui/app.slint:4440 rust/frontend/ui/app.slint:4493
+#: rust/frontend/ui/app.slint:4503 rust/frontend/ui/app.slint:4588
+#: rust/frontend/ui/app.slint:4602 rust/frontend/ui/app.slint:4616
 msgid "Close"
 msgstr "إغلاق"
 
-#: rust/frontend/ui/app.slint:4062
+#: rust/frontend/ui/app.slint:4077
 msgid "Info"
 msgstr "معلومات"
 
-#: rust/frontend/ui/app.slint:4063 rust/frontend/ui/app.slint:4077
-#: rust/frontend/ui/app.slint:4091 rust/frontend/ui/app.slint:4107
-#: rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4139
-#: rust/frontend/ui/app.slint:4162 rust/frontend/ui/app.slint:4176
-#: rust/frontend/ui/app.slint:4205 rust/frontend/ui/app.slint:4222
-#: rust/frontend/ui/app.slint:4235 rust/frontend/ui/app.slint:4273
-#: rust/frontend/ui/app.slint:4286 rust/frontend/ui/app.slint:4296
-#: rust/frontend/ui/app.slint:4311 rust/frontend/ui/app.slint:4327
-#: rust/frontend/ui/app.slint:4363 rust/frontend/ui/app.slint:4388
-#: rust/frontend/ui/app.slint:4451 rust/frontend/ui/app.slint:4460
-#: rust/frontend/ui/app.slint:4516 rust/frontend/ui/app.slint:4527
-#: rust/frontend/ui/app.slint:4541 rust/frontend/ui/app.slint:4551
-#: rust/frontend/ui/app.slint:4563 rust/frontend/ui/app.slint:4622
-#: rust/frontend/ui/app.slint:4647 rust/frontend/ui/app.slint:4680
-#: rust/frontend/ui/app.slint:4706 rust/frontend/ui/app.slint:4721
-#: rust/frontend/ui/app.slint:4763 rust/frontend/ui/app.slint:4777
-#: rust/frontend/ui/app.slint:4790 rust/frontend/ui/app.slint:4807
-#: rust/frontend/ui/app.slint:4821 rust/frontend/ui/app.slint:4835
-#: rust/frontend/ui/app.slint:4847 rust/frontend/ui/app.slint:4866
-#: rust/frontend/ui/app.slint:4882 rust/frontend/ui/app.slint:4906
-#: rust/frontend/ui/app.slint:4918 rust/frontend/ui/app.slint:4935
-#: rust/frontend/ui/app.slint:4947 rust/frontend/ui/app.slint:4958
-#: rust/frontend/ui/app.slint:4969 rust/frontend/ui/app.slint:4982
-#: rust/frontend/ui/app.slint:5024 rust/frontend/ui/app.slint:5037
-#: rust/frontend/ui/app.slint:5066 rust/frontend/ui/app.slint:5084
-#: rust/frontend/ui/app.slint:5101 rust/frontend/ui/app.slint:5118
+#: rust/frontend/ui/app.slint:4078 rust/frontend/ui/app.slint:4092
+#: rust/frontend/ui/app.slint:4106 rust/frontend/ui/app.slint:4122
+#: rust/frontend/ui/app.slint:4139 rust/frontend/ui/app.slint:4154
+#: rust/frontend/ui/app.slint:4177 rust/frontend/ui/app.slint:4191
+#: rust/frontend/ui/app.slint:4220 rust/frontend/ui/app.slint:4237
+#: rust/frontend/ui/app.slint:4250 rust/frontend/ui/app.slint:4288
+#: rust/frontend/ui/app.slint:4301 rust/frontend/ui/app.slint:4311
+#: rust/frontend/ui/app.slint:4326 rust/frontend/ui/app.slint:4342
+#: rust/frontend/ui/app.slint:4378 rust/frontend/ui/app.slint:4403
+#: rust/frontend/ui/app.slint:4466 rust/frontend/ui/app.slint:4475
+#: rust/frontend/ui/app.slint:4531 rust/frontend/ui/app.slint:4542
+#: rust/frontend/ui/app.slint:4556 rust/frontend/ui/app.slint:4566
+#: rust/frontend/ui/app.slint:4578 rust/frontend/ui/app.slint:4637
+#: rust/frontend/ui/app.slint:4662 rust/frontend/ui/app.slint:4695
+#: rust/frontend/ui/app.slint:4721 rust/frontend/ui/app.slint:4736
+#: rust/frontend/ui/app.slint:4778 rust/frontend/ui/app.slint:4792
+#: rust/frontend/ui/app.slint:4805 rust/frontend/ui/app.slint:4822
+#: rust/frontend/ui/app.slint:4836 rust/frontend/ui/app.slint:4850
+#: rust/frontend/ui/app.slint:4862 rust/frontend/ui/app.slint:4881
+#: rust/frontend/ui/app.slint:4897 rust/frontend/ui/app.slint:4921
+#: rust/frontend/ui/app.slint:4933 rust/frontend/ui/app.slint:4950
+#: rust/frontend/ui/app.slint:4962 rust/frontend/ui/app.slint:4973
+#: rust/frontend/ui/app.slint:4984 rust/frontend/ui/app.slint:4997
+#: rust/frontend/ui/app.slint:5039 rust/frontend/ui/app.slint:5052
+#: rust/frontend/ui/app.slint:5081 rust/frontend/ui/app.slint:5099
+#: rust/frontend/ui/app.slint:5116 rust/frontend/ui/app.slint:5133
 msgid "Back"
 msgstr "رجوع"
 
-#: rust/frontend/ui/app.slint:4082 rust/frontend/ui/app.slint:4098
-#: rust/frontend/ui/app.slint:4146 rust/frontend/ui/app.slint:4182
+#: rust/frontend/ui/app.slint:4097 rust/frontend/ui/app.slint:4113
+#: rust/frontend/ui/app.slint:4161 rust/frontend/ui/app.slint:4197
 #: rust/frontend/ui/settings.slint:667
 msgid "Delete"
 msgstr "حذف"
 
-#: rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4099
-#: rust/frontend/ui/app.slint:4147 rust/frontend/ui/app.slint:4183
+#: rust/frontend/ui/app.slint:4098 rust/frontend/ui/app.slint:4114
+#: rust/frontend/ui/app.slint:4162 rust/frontend/ui/app.slint:4198
 msgid "Space"
 msgstr "مسافة"
 
-#: rust/frontend/ui/app.slint:4112 rust/frontend/ui/app.slint:4819
+#: rust/frontend/ui/app.slint:4127 rust/frontend/ui/app.slint:4834
 #: rust/frontend/ui/game_edit.slint:72
 msgid "Change"
 msgstr "تغيير"
 
-#: rust/frontend/ui/app.slint:4138 rust/frontend/ui/app.slint:4145
+#: rust/frontend/ui/app.slint:4153 rust/frontend/ui/app.slint:4160
 msgid "Create"
 msgstr "إنشاء"
 
-#: rust/frontend/ui/app.slint:4138 rust/frontend/ui/app.slint:4145
+#: rust/frontend/ui/app.slint:4153 rust/frontend/ui/app.slint:4160
 msgid "Save"
 msgstr "حفظ"
 
-#: rust/frontend/ui/app.slint:4189 rust/frontend/ui/settings.slint:661
+#: rust/frontend/ui/app.slint:4204 rust/frontend/ui/settings.slint:661
 msgid "Log in"
 msgstr "تسجيل الدخول"
 
-#: rust/frontend/ui/app.slint:4189 rust/frontend/ui/music.slint:170
+#: rust/frontend/ui/app.slint:4204 rust/frontend/ui/music.slint:170
 msgid "Next"
 msgstr "التالي"
 
-#: rust/frontend/ui/app.slint:4197 rust/frontend/ui/app.slint:4362
-#: rust/frontend/ui/app.slint:4503
+#: rust/frontend/ui/app.slint:4212 rust/frontend/ui/app.slint:4377
+#: rust/frontend/ui/app.slint:4518
 msgid "Done"
 msgstr "تم"
 
-#: rust/frontend/ui/app.slint:4221 rust/frontend/ui/app.slint:4234
-#: rust/frontend/ui/app.slint:4304 rust/frontend/ui/app.slint:4319
-#: rust/frontend/ui/app.slint:4705 rust/frontend/ui/app.slint:4720
-#: rust/frontend/ui/app.slint:4738 rust/frontend/ui/app.slint:4751
-#: rust/frontend/ui/app.slint:4776 rust/frontend/ui/app.slint:5036
-#: rust/frontend/ui/app.slint:5083 rust/frontend/ui/app.slint:5117
+#: rust/frontend/ui/app.slint:4236 rust/frontend/ui/app.slint:4249
+#: rust/frontend/ui/app.slint:4319 rust/frontend/ui/app.slint:4334
+#: rust/frontend/ui/app.slint:4720 rust/frontend/ui/app.slint:4735
+#: rust/frontend/ui/app.slint:4753 rust/frontend/ui/app.slint:4766
+#: rust/frontend/ui/app.slint:4791 rust/frontend/ui/app.slint:5051
+#: rust/frontend/ui/app.slint:5098 rust/frontend/ui/app.slint:5132
 msgid "Menu"
 msgstr "القائمة"
 
-#: rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4704
-#: rust/frontend/ui/app.slint:4737 rust/frontend/ui/app.slint:4788
-#: rust/frontend/ui/app.slint:4806 rust/frontend/ui/app.slint:4891
-#: rust/frontend/ui/app.slint:5065 rust/frontend/ui/app.slint:5100
-#: rust/frontend/ui/labels.slint:492
+#: rust/frontend/ui/app.slint:4299 rust/frontend/ui/app.slint:4719
+#: rust/frontend/ui/app.slint:4752 rust/frontend/ui/app.slint:4803
+#: rust/frontend/ui/app.slint:4821 rust/frontend/ui/app.slint:4906
+#: rust/frontend/ui/app.slint:5080 rust/frontend/ui/app.slint:5115
+#: rust/frontend/ui/labels.slint:507
 msgid "Options"
 msgstr "الخيارات"
 
-#: rust/frontend/ui/app.slint:4295 rust/frontend/ui/music.slint:169
+#: rust/frontend/ui/app.slint:4310 rust/frontend/ui/music.slint:169
 msgid "Pause"
 msgstr "إيقاف مؤقت"
 
-#: rust/frontend/ui/app.slint:4303 rust/frontend/ui/app.slint:4318
+#: rust/frontend/ui/app.slint:4318 rust/frontend/ui/app.slint:4333
 msgid "Track"
 msgstr "المقطع"
 
-#: rust/frontend/ui/app.slint:4402 rust/frontend/ui/labels.slint:686
+#: rust/frontend/ui/app.slint:4417 rust/frontend/ui/labels.slint:702
 msgid "OK"
 msgstr "حسنًا"
 
-#: rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4497
-#: rust/frontend/ui/app.slint:4997
+#: rust/frontend/ui/app.slint:4452 rust/frontend/ui/app.slint:4512
+#: rust/frontend/ui/app.slint:5012
 msgid "Choose"
 msgstr "اختيار"
 
-#: rust/frontend/ui/app.slint:4512 rust/frontend/ui/app.slint:4571
-#: rust/frontend/ui/app.slint:4586 rust/frontend/ui/app.slint:5063
-#: rust/frontend/ui/app.slint:5080 rust/frontend/ui/settings.slint:293
+#: rust/frontend/ui/app.slint:4527 rust/frontend/ui/app.slint:4586
+#: rust/frontend/ui/app.slint:4601 rust/frontend/ui/app.slint:5078
+#: rust/frontend/ui/app.slint:5095 rust/frontend/ui/settings.slint:293
 msgid "Image"
 msgstr "الصورة"
 
-#: rust/frontend/ui/app.slint:4525 rust/frontend/ui/app.slint:4539
-#: rust/frontend/ui/app.slint:4937
+#: rust/frontend/ui/app.slint:4540 rust/frontend/ui/app.slint:4554
+#: rust/frontend/ui/app.slint:4952
 msgid "Scroll"
 msgstr "تمرير"
 
-#: rust/frontend/ui/app.slint:4646 rust/frontend/ui/app.slint:4667
+#: rust/frontend/ui/app.slint:4661 rust/frontend/ui/app.slint:4682
 msgid "Adjust"
 msgstr "ضبط"
 
-#: rust/frontend/ui/app.slint:4668
+#: rust/frontend/ui/app.slint:4683
 msgid "Position"
 msgstr "الموضع"
 
-#: rust/frontend/ui/app.slint:4669
+#: rust/frontend/ui/app.slint:4684
 msgid "Margins"
 msgstr "الهوامش"
 
-#: rust/frontend/ui/app.slint:4693
+#: rust/frontend/ui/app.slint:4708
 msgid "Reposition"
 msgstr "تغيير الموضع"
 
-#: rust/frontend/ui/app.slint:4694
+#: rust/frontend/ui/app.slint:4709
 msgid "Place"
 msgstr "تثبيت"
 
-#: rust/frontend/ui/app.slint:4890
+#: rust/frontend/ui/app.slint:4905
 msgid "Switch"
 msgstr "تبديل"
 
-#: rust/frontend/ui/app.slint:5045
+#: rust/frontend/ui/app.slint:5060
 msgid "Drop"
 msgstr "إفلات"
 
-#: rust/frontend/ui/app.slint:5404
+#: rust/frontend/ui/app.slint:5419
 msgid "{0} game has no cover"
 msgid_plural "{0} games have no cover"
 msgstr[0] "لا ألعاب بلا غلاف"
@@ -963,7 +960,7 @@ msgstr[4] "{0} لعبة بلا غلاف"
 msgstr[5] "{0} لعبة بلا غلاف"
 
 #: rust/frontend/ui/browse_list.slint:30 rust/frontend/ui/labels.slint:202
-#: rust/frontend/ui/labels.slint:515 rust/frontend/ui/settings.slint:242
+#: rust/frontend/ui/labels.slint:531 rust/frontend/ui/settings.slint:242
 msgid "System"
 msgstr "النظام"
 
@@ -975,19 +972,19 @@ msgstr "المنصة"
 msgid "Category"
 msgstr "الفئة"
 
-#: rust/frontend/ui/browse_list.slint:33 rust/frontend/ui/labels.slint:277
+#: rust/frontend/ui/browse_list.slint:33 rust/frontend/ui/labels.slint:292
 msgid "Year"
 msgstr "السنة"
 
-#: rust/frontend/ui/browse_list.slint:34
+#: rust/frontend/ui/browse_list.slint:34 rust/frontend/ui/labels.slint:284
 msgid "Release date"
 msgstr "تاريخ الإصدار"
 
-#: rust/frontend/ui/browse_list.slint:35 rust/frontend/ui/labels.slint:276
+#: rust/frontend/ui/browse_list.slint:35 rust/frontend/ui/labels.slint:291
 msgid "Genre"
 msgstr "النوع"
 
-#: rust/frontend/ui/browse_list.slint:36 rust/frontend/ui/labels.slint:294
+#: rust/frontend/ui/browse_list.slint:36 rust/frontend/ui/labels.slint:309
 msgid "Players"
 msgstr "اللاعبون"
 
@@ -999,15 +996,15 @@ msgstr "وضع اللعب"
 msgid "Cooperative"
 msgstr "تعاوني"
 
-#: rust/frontend/ui/browse_list.slint:39 rust/frontend/ui/labels.slint:275
+#: rust/frontend/ui/browse_list.slint:39 rust/frontend/ui/labels.slint:290
 msgid "Developer"
 msgstr "المطور"
 
-#: rust/frontend/ui/browse_list.slint:40 rust/frontend/ui/labels.slint:274
+#: rust/frontend/ui/browse_list.slint:40 rust/frontend/ui/labels.slint:289
 msgid "Publisher"
 msgstr "الناشر"
 
-#: rust/frontend/ui/browse_list.slint:41
+#: rust/frontend/ui/browse_list.slint:41 rust/frontend/ui/labels.slint:285
 msgid "Manufacturer"
 msgstr "الشركة المصنعة"
 
@@ -1034,6 +1031,10 @@ msgstr "وقت اللعب"
 #: rust/frontend/ui/browse_list.slint:47
 msgid "Owner"
 msgstr "المالك"
+
+#: rust/frontend/ui/browse_list.slint:48 rust/frontend/ui/labels.slint:221
+msgid "Hidden"
+msgstr "مخفي"
 
 #: rust/frontend/ui/browse_list.slint:50
 msgid "On Hub"
@@ -1278,15 +1279,15 @@ msgstr "الصفحة {0} / {1}"
 msgid "Page {}"
 msgstr "الصفحة {}"
 
-#: rust/frontend/ui/chrome.slint:1524 rust/frontend/ui/music.slint:589
+#: rust/frontend/ui/chrome.slint:1555 rust/frontend/ui/music.slint:589
 msgid "Nothing here"
 msgstr "لا يوجد شيء هنا"
 
-#: rust/frontend/ui/chrome.slint:1526
+#: rust/frontend/ui/chrome.slint:1557
 msgid "Try again."
 msgstr "حاول مجددًا."
 
-#: rust/frontend/ui/chrome.slint:1538
+#: rust/frontend/ui/chrome.slint:1569
 msgid "Failed to load"
 msgstr "فشل التحميل"
 
@@ -1324,7 +1325,7 @@ msgstr "لنعثر على ألعابك"
 msgid "Choose your games folder, with a folder inside for each system."
 msgstr "اختر مجلد ألعابك، وفيه مجلد لكل نظام."
 
-#: rust/frontend/ui/first_start.slint:159 rust/frontend/ui/labels.slint:694
+#: rust/frontend/ui/first_start.slint:159 rust/frontend/ui/labels.slint:710
 msgid "Choose folder"
 msgstr "اختيار مجلد"
 
@@ -1405,7 +1406,7 @@ msgstr "معدّل: {}"
 msgid "Scan this code with the Zaparoo App to edit this game."
 msgstr "امسح رمز QR هذا بتطبيق Zaparoo لتعديل هذه اللعبة."
 
-#: rust/frontend/ui/game_info.slint:268 rust/frontend/ui/labels.slint:535
+#: rust/frontend/ui/game_info.slint:268 rust/frontend/ui/labels.slint:551
 msgid "Loading details…"
 msgstr "جارٍ تحميل التفاصيل…"
 
@@ -1430,7 +1431,7 @@ msgstr "ملف هذه اللعبة مفقود."
 msgid "Technical details"
 msgstr "التفاصيل التقنية"
 
-#: rust/frontend/ui/game_info.slint:460 rust/frontend/ui/labels.slint:361
+#: rust/frontend/ui/game_info.slint:460 rust/frontend/ui/labels.slint:376
 msgid "Details"
 msgstr "التفاصيل"
 
@@ -1649,7 +1650,7 @@ msgid "Liked"
 msgstr "أعجبتني"
 
 #: rust/frontend/ui/labels.slint:105 rust/frontend/ui/labels.slint:179
-#: rust/frontend/ui/labels.slint:369
+#: rust/frontend/ui/labels.slint:384
 msgid "Play later"
 msgstr "اللعب لاحقًا"
 
@@ -1683,7 +1684,7 @@ msgstr "الميزات"
 msgid "Categories"
 msgstr "الفئات"
 
-#: rust/frontend/ui/labels.slint:136 rust/frontend/ui/labels.slint:475
+#: rust/frontend/ui/labels.slint:136 rust/frontend/ui/labels.slint:490
 msgid "More"
 msgstr "المزيد"
 
@@ -1759,11 +1760,11 @@ msgstr "تصفح الأنظمة في هذه الفئة."
 msgid "Open this Settings page from the Hub."
 msgstr "افتح صفحة الإعدادات هذه من Hub."
 
-#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:684
+#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:700
 msgid "Yes"
 msgstr "نعم"
 
-#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:685
+#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:701
 msgid "No"
 msgstr "لا"
 
@@ -1795,7 +1796,7 @@ msgstr "الأجهزة المحمولة"
 msgid "Software"
 msgstr "البرامج"
 
-#: rust/frontend/ui/labels.slint:175 rust/frontend/ui/labels.slint:440
+#: rust/frontend/ui/labels.slint:175 rust/frontend/ui/labels.slint:455
 msgid "Other"
 msgstr "أخرى"
 
@@ -1807,7 +1808,7 @@ msgstr "متابعة"
 msgid "Resume: {}"
 msgstr "متابعة: {}"
 
-#: rust/frontend/ui/labels.slint:180 rust/frontend/ui/labels.slint:216
+#: rust/frontend/ui/labels.slint:180 rust/frontend/ui/labels.slint:228
 msgid "Disliked"
 msgstr "لم تعجبني"
 
@@ -1867,75 +1868,75 @@ msgstr "RetroAchievements"
 msgid "Set up Zaparoo"
 msgstr "إعداد Zaparoo"
 
-#: rust/frontend/ui/labels.slint:221
+#: rust/frontend/ui/labels.slint:233
 msgid "No games match these tags"
 msgstr "لا توجد ألعاب تطابق هذه الوسوم"
 
-#: rust/frontend/ui/labels.slint:222
+#: rust/frontend/ui/labels.slint:234
 msgid "No vertical games in this system"
 msgstr "لا توجد ألعاب عمودية في هذا النظام"
 
-#: rust/frontend/ui/labels.slint:223
+#: rust/frontend/ui/labels.slint:235
 msgid "No games in this system"
 msgstr "لا توجد ألعاب في هذا النظام"
 
-#: rust/frontend/ui/labels.slint:230
+#: rust/frontend/ui/labels.slint:242
 msgid "Vertical"
 msgstr "عمودي"
 
-#: rust/frontend/ui/labels.slint:231
+#: rust/frontend/ui/labels.slint:243
 msgid "Vertical +{}"
 msgstr "عمودي +{}"
 
-#: rust/frontend/ui/labels.slint:234
+#: rust/frontend/ui/labels.slint:246
 msgid "No liked games yet"
 msgstr "لا توجد ألعاب أعجبتك بعد"
 
-#: rust/frontend/ui/labels.slint:235
+#: rust/frontend/ui/labels.slint:247
 msgid "Nothing to play later yet"
 msgstr "لا شيء للعب لاحقًا بعد"
 
-#: rust/frontend/ui/labels.slint:236
+#: rust/frontend/ui/labels.slint:248
 msgid "No disliked games"
 msgstr "لا توجد ألعاب لم تعجبك"
 
-#: rust/frontend/ui/labels.slint:237
+#: rust/frontend/ui/labels.slint:249
 msgid "No favorites yet"
 msgstr "لا توجد مفضلات بعد"
 
-#: rust/frontend/ui/labels.slint:240
+#: rust/frontend/ui/labels.slint:252
 msgid "Loading liked games…"
 msgstr "جارٍ تحميل الألعاب التي أعجبتك…"
 
-#: rust/frontend/ui/labels.slint:241
+#: rust/frontend/ui/labels.slint:253
 msgid "Loading Play later…"
 msgstr "جارٍ تحميل اللعب لاحقًا…"
 
-#: rust/frontend/ui/labels.slint:242
+#: rust/frontend/ui/labels.slint:254
 msgid "Loading disliked games…"
 msgstr "جارٍ تحميل الألعاب التي لم تعجبك…"
 
-#: rust/frontend/ui/labels.slint:243
+#: rust/frontend/ui/labels.slint:255
 msgid "Loading favorites…"
 msgstr "جارٍ تحميل المفضلة…"
 
-#: rust/frontend/ui/labels.slint:246
+#: rust/frontend/ui/labels.slint:258
 msgid "Loading systems with liked games…"
 msgstr "جارٍ تحميل أنظمة الألعاب التي أعجبتك…"
 
-#: rust/frontend/ui/labels.slint:247
+#: rust/frontend/ui/labels.slint:259
 msgid "Loading systems in Play later…"
 msgstr "جارٍ تحميل أنظمة اللعب لاحقًا…"
 
-#: rust/frontend/ui/labels.slint:248
+#: rust/frontend/ui/labels.slint:260
 msgid "Loading systems with disliked games…"
 msgstr "جارٍ تحميل أنظمة الألعاب التي لم تعجبك…"
 
-#: rust/frontend/ui/labels.slint:249
+#: rust/frontend/ui/labels.slint:261
 msgid "Loading favorite systems…"
 msgstr "جارٍ تحميل الأنظمة المفضلة…"
 
-#: rust/frontend/ui/labels.slint:253
+#: rust/frontend/ui/labels.slint:265
 msgid "{n} system with liked games"
 msgid_plural "{n} systems with liked games"
 msgstr[0] "لا أنظمة بألعاب أعجبتك"
@@ -1945,7 +1946,7 @@ msgstr[3] "{n} أنظمة بألعاب أعجبتك"
 msgstr[4] "{n} نظامًا بألعاب أعجبتك"
 msgstr[5] "{n} نظام بألعاب أعجبتك"
 
-#: rust/frontend/ui/labels.slint:254
+#: rust/frontend/ui/labels.slint:266
 msgid "{n} system in Play later"
 msgid_plural "{n} systems in Play later"
 msgstr[0] "لا أنظمة في اللعب لاحقًا"
@@ -1955,7 +1956,7 @@ msgstr[3] "{n} أنظمة في اللعب لاحقًا"
 msgstr[4] "{n} نظامًا في اللعب لاحقًا"
 msgstr[5] "{n} نظام في اللعب لاحقًا"
 
-#: rust/frontend/ui/labels.slint:255
+#: rust/frontend/ui/labels.slint:267
 msgid "{n} system with disliked games"
 msgid_plural "{n} systems with disliked games"
 msgstr[0] "لا أنظمة بألعاب لم تعجبك"
@@ -1965,7 +1966,7 @@ msgstr[3] "{n} أنظمة بألعاب لم تعجبك"
 msgstr[4] "{n} نظامًا بألعاب لم تعجبك"
 msgstr[5] "{n} نظام بألعاب لم تعجبك"
 
-#: rust/frontend/ui/labels.slint:256
+#: rust/frontend/ui/labels.slint:268
 msgid "{n} system with favorites"
 msgid_plural "{n} systems with favorites"
 msgstr[0] "{n} نظام به مفضلات"
@@ -1975,7 +1976,7 @@ msgstr[3] "{n} أنظمة بها مفضلات"
 msgstr[4] "{n} نظامًا به مفضلات"
 msgstr[5] "{n} نظام به مفضلات"
 
-#: rust/frontend/ui/labels.slint:260
+#: rust/frontend/ui/labels.slint:272
 msgid "{n} liked game"
 msgid_plural "{n} liked games"
 msgstr[0] "لا ألعاب أعجبتك"
@@ -1985,7 +1986,7 @@ msgstr[3] "{n} ألعاب أعجبتك"
 msgstr[4] "{n} لعبة أعجبتك"
 msgstr[5] "{n} لعبة أعجبتك"
 
-#: rust/frontend/ui/labels.slint:261
+#: rust/frontend/ui/labels.slint:273
 msgid "{n} disliked game"
 msgid_plural "{n} disliked games"
 msgstr[0] "لا ألعاب لم تعجبك"
@@ -1995,7 +1996,7 @@ msgstr[3] "{n} ألعاب لم تعجبك"
 msgstr[4] "{n} لعبة لم تعجبك"
 msgstr[5] "{n} لعبة لم تعجبك"
 
-#: rust/frontend/ui/labels.slint:263
+#: rust/frontend/ui/labels.slint:275
 msgid "{n} favorite"
 msgid_plural "{n} favorites"
 msgstr[0] "{n} مفضلة"
@@ -2005,605 +2006,609 @@ msgstr[3] "{n} مفضلات"
 msgstr[4] "{n} مفضلة"
 msgstr[5] "{n} مفضلة"
 
-#: rust/frontend/ui/labels.slint:269
+#: rust/frontend/ui/labels.slint:281
 msgid "A-Z"
 msgstr "A-Z"
 
 #. A picker's mark on the choice that is the default.
-#: rust/frontend/ui/labels.slint:270 rust/frontend/ui/labels.slint:338
+#: rust/frontend/ui/labels.slint:282 rust/frontend/ui/labels.slint:353
 #: rust/frontend/ui/settings.slint:930
 msgid "Default"
 msgstr "افتراضي"
 
-#: rust/frontend/ui/labels.slint:271
+#: rust/frontend/ui/labels.slint:283
 msgid "Recently added"
 msgstr "أُضيفت حديثًا"
 
-#: rust/frontend/ui/labels.slint:272 rust/frontend/ui/settings.slint:684
+#: rust/frontend/ui/labels.slint:286
+msgid "Most games"
+msgstr "الأكثر ألعابًا"
+
+#: rust/frontend/ui/labels.slint:287 rust/frontend/ui/settings.slint:684
 #: rust/frontend/ui/settings.slint:701 rust/frontend/ui/settings.slint:906
 #: rust/frontend/ui/settings.slint:1126
 msgid "None"
 msgstr "بلا"
 
-#: rust/frontend/ui/labels.slint:278
+#: rust/frontend/ui/labels.slint:293
 msgid "Bars"
 msgstr "أشرطة"
 
-#: rust/frontend/ui/labels.slint:279
+#: rust/frontend/ui/labels.slint:294
 msgid "Mirror"
 msgstr "مرآة"
 
-#: rust/frontend/ui/labels.slint:286 rust/frontend/ui/labels.slint:444
+#: rust/frontend/ui/labels.slint:301 rust/frontend/ui/labels.slint:459
 msgid "Any"
 msgstr "أي"
 
-#: rust/frontend/ui/labels.slint:297 rust/frontend/ui/settings.slint:310
+#: rust/frontend/ui/labels.slint:312 rust/frontend/ui/settings.slint:310
 msgid "Region"
 msgstr "المنطقة"
 
-#: rust/frontend/ui/labels.slint:298 rust/frontend/ui/settings.slint:309
+#: rust/frontend/ui/labels.slint:313 rust/frontend/ui/settings.slint:309
 msgid "Language"
 msgstr "اللغة"
 
-#: rust/frontend/ui/labels.slint:299
+#: rust/frontend/ui/labels.slint:314
 msgid "Perspective"
 msgstr "المنظور"
 
-#: rust/frontend/ui/labels.slint:300
+#: rust/frontend/ui/labels.slint:315
 msgid "Input"
 msgstr "الإدخال"
 
-#: rust/frontend/ui/labels.slint:301
+#: rust/frontend/ui/labels.slint:316
 msgid "Arcade board"
 msgstr "لوحة الأركيد"
 
-#: rust/frontend/ui/labels.slint:314 rust/frontend/ui/labels.slint:514
+#: rust/frontend/ui/labels.slint:329 rust/frontend/ui/labels.slint:530
 msgid "Tags"
 msgstr "الوسوم"
 
-#: rust/frontend/ui/labels.slint:315 rust/frontend/ui/labels.slint:491
+#: rust/frontend/ui/labels.slint:330 rust/frontend/ui/labels.slint:506
 msgid "Volume"
 msgstr "مستوى الصوت"
 
-#: rust/frontend/ui/labels.slint:316 rust/frontend/ui/labels.slint:482
+#: rust/frontend/ui/labels.slint:331 rust/frontend/ui/labels.slint:497
 msgid "Play on startup"
 msgstr "التشغيل عند البدء"
 
-#: rust/frontend/ui/labels.slint:317 rust/frontend/ui/labels.slint:483
+#: rust/frontend/ui/labels.slint:332 rust/frontend/ui/labels.slint:498
 msgid "Pause during games"
 msgstr "إيقاف مؤقت أثناء الألعاب"
 
-#: rust/frontend/ui/labels.slint:318 rust/frontend/ui/labels.slint:484
+#: rust/frontend/ui/labels.slint:333 rust/frontend/ui/labels.slint:499
 msgid "Show track name"
 msgstr "إظهار اسم المقطع"
 
-#: rust/frontend/ui/labels.slint:319 rust/frontend/ui/labels.slint:485
+#: rust/frontend/ui/labels.slint:334 rust/frontend/ui/labels.slint:500
 msgid "Visualizer"
 msgstr "المؤثر البصري"
 
-#: rust/frontend/ui/labels.slint:320
+#: rust/frontend/ui/labels.slint:335
 msgid "Visualizer style"
 msgstr "نمط المؤثر البصري"
 
-#: rust/frontend/ui/labels.slint:321 rust/frontend/ui/labels.slint:516
+#: rust/frontend/ui/labels.slint:336 rust/frontend/ui/labels.slint:532
 msgid "Sort"
 msgstr "الترتيب"
 
-#: rust/frontend/ui/labels.slint:322 rust/frontend/ui/labels.slint:517
+#: rust/frontend/ui/labels.slint:337 rust/frontend/ui/labels.slint:533
 msgid "Group by"
 msgstr "التجميع حسب"
 
-#: rust/frontend/ui/labels.slint:340
+#: rust/frontend/ui/labels.slint:355
 msgid "Where should covers come from?"
 msgstr "من أين تأتي الأغلفة؟"
 
-#: rust/frontend/ui/labels.slint:341
+#: rust/frontend/ui/labels.slint:356
 msgid "Every game has a cover"
 msgstr "لكل لعبة غلاف"
 
-#: rust/frontend/ui/labels.slint:342
+#: rust/frontend/ui/labels.slint:357
 msgid "Covers for {}"
 msgstr "أغلفة {}"
 
-#: rust/frontend/ui/labels.slint:343 rust/frontend/ui/settings.slint:325
+#: rust/frontend/ui/labels.slint:358 rust/frontend/ui/settings.slint:325
 msgid "Covers"
 msgstr "الأغلفة"
 
-#: rust/frontend/ui/labels.slint:344
+#: rust/frontend/ui/labels.slint:359
 msgid "Get covers from {}"
 msgstr "جلب الأغلفة من {}"
 
-#: rust/frontend/ui/labels.slint:345
+#: rust/frontend/ui/labels.slint:360
 msgid "Stop downloading covers"
 msgstr "إيقاف تنزيل الأغلفة"
 
-#: rust/frontend/ui/labels.slint:346
+#: rust/frontend/ui/labels.slint:361
 msgid "More options"
 msgstr "خيارات أخرى"
 
-#: rust/frontend/ui/labels.slint:347
+#: rust/frontend/ui/labels.slint:362
 msgid "Signed in"
 msgstr "تم تسجيل الدخول"
 
-#: rust/frontend/ui/labels.slint:348
+#: rust/frontend/ui/labels.slint:363
 msgid "More sources"
 msgstr "مصادر أخرى"
 
-#: rust/frontend/ui/labels.slint:349
+#: rust/frontend/ui/labels.slint:364
 msgid "Don't download covers"
 msgstr "عدم تنزيل الأغلفة"
 
-#: rust/frontend/ui/labels.slint:350
+#: rust/frontend/ui/labels.slint:365
 msgid "Try {}"
 msgstr "تجربة {}"
 
-#: rust/frontend/ui/labels.slint:351
+#: rust/frontend/ui/labels.slint:366
 msgid "Look again with {}"
 msgstr "البحث مجددًا في {}"
 
-#: rust/frontend/ui/labels.slint:352
+#: rust/frontend/ui/labels.slint:367
 msgid "Use something else"
 msgstr "استخدام شيء آخر"
 
-#: rust/frontend/ui/labels.slint:353
+#: rust/frontend/ui/labels.slint:368
 msgid "No account"
 msgstr "بلا حساب"
 
-#: rust/frontend/ui/labels.slint:354
+#: rust/frontend/ui/labels.slint:369
 msgid "Free account"
 msgstr "حساب مجاني"
 
-#: rust/frontend/ui/labels.slint:356
+#: rust/frontend/ui/labels.slint:371
 msgid "Turn on"
 msgstr "تفعيل"
 
-#: rust/frontend/ui/labels.slint:357
+#: rust/frontend/ui/labels.slint:372
 msgid "Turn off"
 msgstr "إيقاف"
 
-#: rust/frontend/ui/labels.slint:358
+#: rust/frontend/ui/labels.slint:373
 msgid "Change game"
 msgstr "تغيير اللعبة"
 
-#: rust/frontend/ui/labels.slint:362
+#: rust/frontend/ui/labels.slint:377
 msgid "Add to favorites"
 msgstr "أضف إلى المفضلة"
 
-#: rust/frontend/ui/labels.slint:363
+#: rust/frontend/ui/labels.slint:378
 msgid "Remove from favorites"
 msgstr "إزالة من المفضلة"
 
-#: rust/frontend/ui/labels.slint:365
+#: rust/frontend/ui/labels.slint:380
 msgid "Like"
 msgstr "أعجبتني"
 
-#: rust/frontend/ui/labels.slint:366
+#: rust/frontend/ui/labels.slint:381
 msgid "Remove like"
 msgstr "إزالة الإعجاب"
 
-#: rust/frontend/ui/labels.slint:367
+#: rust/frontend/ui/labels.slint:382
 msgid "Dislike"
 msgstr "لم تعجبني"
 
-#: rust/frontend/ui/labels.slint:368
+#: rust/frontend/ui/labels.slint:383
 msgid "Remove dislike"
 msgstr "إزالة عدم الإعجاب"
 
-#: rust/frontend/ui/labels.slint:370
+#: rust/frontend/ui/labels.slint:385
 msgid "Remove from Play later"
 msgstr "إزالة من اللعب لاحقًا"
 
-#: rust/frontend/ui/labels.slint:371
+#: rust/frontend/ui/labels.slint:386
 msgid "Add to deck"
 msgstr "إضافة إلى حزمة"
 
-#: rust/frontend/ui/labels.slint:373
+#: rust/frontend/ui/labels.slint:388
 msgid "New deck…"
 msgstr "حزمة جديدة…"
 
-#: rust/frontend/ui/labels.slint:374 rust/frontend/ui/labels.slint:518
+#: rust/frontend/ui/labels.slint:389 rust/frontend/ui/labels.slint:534
 msgid "Change launcher"
 msgstr "تغيير المشغل"
 
-#: rust/frontend/ui/labels.slint:375 rust/frontend/ui/labels.slint:519
+#: rust/frontend/ui/labels.slint:390 rust/frontend/ui/labels.slint:535
 msgid "Preferred artwork"
 msgstr "الصور الفنية المفضلة"
 
-#: rust/frontend/ui/labels.slint:376
+#: rust/frontend/ui/labels.slint:391
 msgid "Write to NFC token"
 msgstr "الكتابة إلى رمز NFC"
 
-#: rust/frontend/ui/labels.slint:378
+#: rust/frontend/ui/labels.slint:393
 msgid "Choose disc"
 msgstr "اختيار القرص"
 
-#: rust/frontend/ui/labels.slint:380
+#: rust/frontend/ui/labels.slint:395
 msgid "No discs found"
 msgstr "لم يعثر على أقراص"
 
-#: rust/frontend/ui/labels.slint:381
+#: rust/frontend/ui/labels.slint:396
 msgid "Choose version"
 msgstr "اختيار الإصدار"
 
-#: rust/frontend/ui/labels.slint:383
+#: rust/frontend/ui/labels.slint:398
 msgid "No versions found"
 msgstr "لم يُعثر على إصدارات"
 
-#: rust/frontend/ui/labels.slint:384
+#: rust/frontend/ui/labels.slint:399
 msgid "Similar games"
 msgstr "ألعاب مشابهة"
 
-#: rust/frontend/ui/labels.slint:386
+#: rust/frontend/ui/labels.slint:401
 msgid "No similar games found"
 msgstr "لم يُعثر على ألعاب مشابهة"
 
-#: rust/frontend/ui/labels.slint:388
+#: rust/frontend/ui/labels.slint:403
 msgid "Same series"
 msgstr "السلسلة نفسها"
 
-#: rust/frontend/ui/labels.slint:389
+#: rust/frontend/ui/labels.slint:404
 msgid "Same genre"
 msgstr "النوع نفسه"
 
-#: rust/frontend/ui/labels.slint:390
+#: rust/frontend/ui/labels.slint:405
 msgid "Same perspective"
 msgstr "المنظور نفسه"
 
-#: rust/frontend/ui/labels.slint:391
+#: rust/frontend/ui/labels.slint:406
 msgid "Same art style"
 msgstr "النمط الفني نفسه"
 
-#: rust/frontend/ui/labels.slint:392
+#: rust/frontend/ui/labels.slint:407
 msgid "Same source"
 msgstr "المصدر نفسه"
 
-#: rust/frontend/ui/labels.slint:393
+#: rust/frontend/ui/labels.slint:408
 msgid "Same developer"
 msgstr "المطور نفسه"
 
-#: rust/frontend/ui/labels.slint:394
+#: rust/frontend/ui/labels.slint:409
 msgid "Same publisher"
 msgstr "الناشر نفسه"
 
-#: rust/frontend/ui/labels.slint:395
+#: rust/frontend/ui/labels.slint:410
 msgid "Same players"
 msgstr "عدد اللاعبين نفسه"
 
-#: rust/frontend/ui/labels.slint:396
+#: rust/frontend/ui/labels.slint:411
 msgid "Same year"
 msgstr "السنة نفسها"
 
-#: rust/frontend/ui/labels.slint:397
+#: rust/frontend/ui/labels.slint:412
 msgid "Same decade"
 msgstr "العقد نفسه"
 
-#: rust/frontend/ui/labels.slint:398
+#: rust/frontend/ui/labels.slint:413
 msgid "Disc {}"
 msgstr "القرص {}"
 
-#: rust/frontend/ui/labels.slint:399
+#: rust/frontend/ui/labels.slint:414
 msgid "Add to Hub"
 msgstr "أضف إلى Hub"
 
-#: rust/frontend/ui/labels.slint:400
+#: rust/frontend/ui/labels.slint:415
 msgid "Save to Hub"
 msgstr "احفظ في Hub"
 
-#: rust/frontend/ui/labels.slint:401
+#: rust/frontend/ui/labels.slint:416
 msgid "Remove from Hub"
 msgstr "إزالة من Hub"
 
-#: rust/frontend/ui/labels.slint:402 rust/frontend/ui/labels.slint:433
+#: rust/frontend/ui/labels.slint:417 rust/frontend/ui/labels.slint:448
 msgid "Update metadata"
 msgstr "تحديث البيانات الوصفية"
 
-#: rust/frontend/ui/labels.slint:404
+#: rust/frontend/ui/labels.slint:419
 msgid "Write to token"
 msgstr "الكتابة إلى رمز"
 
-#: rust/frontend/ui/labels.slint:405
+#: rust/frontend/ui/labels.slint:420
 msgid "Manage game"
 msgstr "إدارة اللعبة"
 
-#: rust/frontend/ui/labels.slint:406
+#: rust/frontend/ui/labels.slint:421
 msgid "Manage system"
 msgstr "إدارة النظام"
 
-#: rust/frontend/ui/labels.slint:407
+#: rust/frontend/ui/labels.slint:422
 msgid "Manage category"
 msgstr "إدارة الفئة"
 
-#: rust/frontend/ui/labels.slint:408
+#: rust/frontend/ui/labels.slint:423
 msgid "Manage deck"
 msgstr "إدارة الحزمة"
 
-#: rust/frontend/ui/labels.slint:409
+#: rust/frontend/ui/labels.slint:424
 msgid "Edit tile"
 msgstr "تعديل المربع"
 
-#: rust/frontend/ui/labels.slint:411
+#: rust/frontend/ui/labels.slint:426
 msgid "Play deck"
 msgstr "لعب الحزمة"
 
-#: rust/frontend/ui/labels.slint:412
+#: rust/frontend/ui/labels.slint:427
 msgid "Rename deck…"
 msgstr "إعادة تسمية الحزمة…"
 
-#: rust/frontend/ui/labels.slint:413
+#: rust/frontend/ui/labels.slint:428
 msgid "Choose cover image…"
 msgstr "اختيار صورة الغلاف…"
 
-#: rust/frontend/ui/labels.slint:414
+#: rust/frontend/ui/labels.slint:429
 msgid "Remove cover"
 msgstr "إزالة الغلاف"
 
-#: rust/frontend/ui/labels.slint:415
+#: rust/frontend/ui/labels.slint:430
 msgid "Delete deck"
 msgstr "حذف الحزمة"
 
-#: rust/frontend/ui/labels.slint:417
+#: rust/frontend/ui/labels.slint:432
 msgid "Forget"
 msgstr "نسيان"
 
-#: rust/frontend/ui/labels.slint:418
+#: rust/frontend/ui/labels.slint:433
 msgid "Use as deck cover"
 msgstr "استخدام كغلاف للحزمة"
 
-#: rust/frontend/ui/labels.slint:419
+#: rust/frontend/ui/labels.slint:434
 msgid "Move in deck"
 msgstr "نقل داخل الحزمة"
 
-#: rust/frontend/ui/labels.slint:420
+#: rust/frontend/ui/labels.slint:435
 msgid "Remove from deck"
 msgstr "إزالة من الحزمة"
 
-#: rust/frontend/ui/labels.slint:422
+#: rust/frontend/ui/labels.slint:437
 msgid "Hide game"
 msgstr "إخفاء اللعبة"
 
-#: rust/frontend/ui/labels.slint:423
+#: rust/frontend/ui/labels.slint:438
 msgid "Unhide game"
 msgstr "إظهار اللعبة"
 
-#: rust/frontend/ui/labels.slint:424
+#: rust/frontend/ui/labels.slint:439
 msgid "Hide system"
 msgstr "إخفاء النظام"
 
-#: rust/frontend/ui/labels.slint:425
+#: rust/frontend/ui/labels.slint:440
 msgid "Unhide system"
 msgstr "إظهار النظام"
 
-#: rust/frontend/ui/labels.slint:426
+#: rust/frontend/ui/labels.slint:441
 msgid "Hide folder"
 msgstr "إخفاء المجلد"
 
-#: rust/frontend/ui/labels.slint:427
+#: rust/frontend/ui/labels.slint:442
 msgid "Unhide folder"
 msgstr "إظهار المجلد"
 
-#: rust/frontend/ui/labels.slint:429
+#: rust/frontend/ui/labels.slint:444
 msgid "Launch system"
 msgstr "تشغيل النظام"
 
-#: rust/frontend/ui/labels.slint:430
+#: rust/frontend/ui/labels.slint:445
 msgid "Random game"
 msgstr "لعبة عشوائية"
 
-#: rust/frontend/ui/labels.slint:431
+#: rust/frontend/ui/labels.slint:446
 msgid "Random favorite game"
 msgstr "لعبة مفضلة عشوائية"
 
-#: rust/frontend/ui/labels.slint:432 rust/frontend/ui/settings.slint:202
+#: rust/frontend/ui/labels.slint:447 rust/frontend/ui/settings.slint:202
 msgid "Update media database"
 msgstr "تحديث قاعدة بيانات الوسائط"
 
-#: rust/frontend/ui/labels.slint:436
+#: rust/frontend/ui/labels.slint:451
 msgid "Search here…"
 msgstr "ابحث هنا…"
 
-#: rust/frontend/ui/labels.slint:437
+#: rust/frontend/ui/labels.slint:452
 msgid "Edit search…"
 msgstr "تعديل البحث…"
 
-#: rust/frontend/ui/labels.slint:438 rust/frontend/ui/search.slint:96
+#: rust/frontend/ui/labels.slint:453 rust/frontend/ui/search.slint:96
 msgid "All systems"
 msgstr "كل الأنظمة"
 
-#: rust/frontend/ui/labels.slint:439
+#: rust/frontend/ui/labels.slint:454
 msgid "Recent"
 msgstr "الأخيرة"
 
-#: rust/frontend/ui/labels.slint:442
+#: rust/frontend/ui/labels.slint:457
 msgid "Tags: {}"
 msgstr "الوسوم: {}"
 
-#: rust/frontend/ui/labels.slint:443
+#: rust/frontend/ui/labels.slint:458
 msgid "Clear tags"
 msgstr "مسح الوسوم"
 
-#: rust/frontend/ui/labels.slint:445
+#: rust/frontend/ui/labels.slint:460
 msgid "Loading tags…"
 msgstr "جارٍ تحميل الوسوم…"
 
-#: rust/frontend/ui/labels.slint:448
+#: rust/frontend/ui/labels.slint:463
 msgid "Failed to load tags"
 msgstr "تعذّر تحميل الوسوم"
 
-#: rust/frontend/ui/labels.slint:449
+#: rust/frontend/ui/labels.slint:464
 msgid "No tags available"
 msgstr "لا توجد وسوم متاحة"
 
-#: rust/frontend/ui/labels.slint:452
+#: rust/frontend/ui/labels.slint:467
 msgid "Search…"
 msgstr "بحث…"
 
-#: rust/frontend/ui/labels.slint:453
+#: rust/frontend/ui/labels.slint:468
 msgid "Add item…"
 msgstr "إضافة عنصر…"
 
-#: rust/frontend/ui/labels.slint:454
+#: rust/frontend/ui/labels.slint:469
 msgid "Move tile"
 msgstr "تحريك المربع"
 
-#: rust/frontend/ui/labels.slint:455
+#: rust/frontend/ui/labels.slint:470
 msgid "Rename tile…"
 msgstr "إعادة تسمية المربع…"
 
-#: rust/frontend/ui/labels.slint:456
+#: rust/frontend/ui/labels.slint:471
 msgid "Change tile icon…"
 msgstr "تغيير أيقونة المربع…"
 
-#: rust/frontend/ui/labels.slint:458
+#: rust/frontend/ui/labels.slint:473
 msgid "Use default icon"
 msgstr "استخدام الأيقونة الافتراضية"
 
-#: rust/frontend/ui/labels.slint:459
+#: rust/frontend/ui/labels.slint:474
 msgid "No background image"
 msgstr "بلا صورة خلفية"
 
-#: rust/frontend/ui/labels.slint:461
+#: rust/frontend/ui/labels.slint:476
 msgid "Add this folder"
 msgstr "إضافة هذا المجلد"
 
-#: rust/frontend/ui/labels.slint:463
+#: rust/frontend/ui/labels.slint:478
 msgid "Use this folder"
 msgstr "استخدام هذا المجلد"
 
-#: rust/frontend/ui/labels.slint:464
+#: rust/frontend/ui/labels.slint:479
 msgid "Reset layout"
 msgstr "إعادة ضبط التخطيط"
 
-#: rust/frontend/ui/labels.slint:467
+#: rust/frontend/ui/labels.slint:482
 msgid "Restart"
 msgstr "إعادة التشغيل"
 
-#: rust/frontend/ui/labels.slint:468
+#: rust/frontend/ui/labels.slint:483
 msgid "Shut down"
 msgstr "إيقاف التشغيل"
 
-#: rust/frontend/ui/labels.slint:469
+#: rust/frontend/ui/labels.slint:484
 msgid "Sleep"
 msgstr "السكون"
 
-#: rust/frontend/ui/labels.slint:470
+#: rust/frontend/ui/labels.slint:485
 msgid "Quit"
 msgstr "إنهاء"
 
-#: rust/frontend/ui/labels.slint:472
+#: rust/frontend/ui/labels.slint:487
 msgid "Unlock…"
 msgstr "فتح القفل…"
 
-#: rust/frontend/ui/labels.slint:473
+#: rust/frontend/ui/labels.slint:488
 msgid "Lock now"
 msgstr "القفل الآن"
 
-#: rust/frontend/ui/labels.slint:474
+#: rust/frontend/ui/labels.slint:489
 msgid "Back to Hub"
 msgstr "العودة إلى Hub"
 
-#: rust/frontend/ui/labels.slint:478
+#: rust/frontend/ui/labels.slint:493
 msgid "Show playlist"
 msgstr "عرض قائمة التشغيل"
 
-#: rust/frontend/ui/labels.slint:480
+#: rust/frontend/ui/labels.slint:495
 msgid "Stop"
 msgstr "إيقاف"
 
-#: rust/frontend/ui/labels.slint:481
+#: rust/frontend/ui/labels.slint:496
 msgid "Volume: {}%"
 msgstr "مستوى الصوت: {}%"
 
-#: rust/frontend/ui/labels.slint:486
+#: rust/frontend/ui/labels.slint:501
 msgid "Visualizer: {}"
 msgstr "المؤثر البصري: {}"
 
-#: rust/frontend/ui/labels.slint:487
+#: rust/frontend/ui/labels.slint:502
 msgid "Play folder"
 msgstr "تشغيل المجلد"
 
-#: rust/frontend/ui/labels.slint:488
+#: rust/frontend/ui/labels.slint:503
 msgid "Shuffle folder"
 msgstr "تشغيل المجلد عشوائيًا"
 
-#: rust/frontend/ui/labels.slint:489
+#: rust/frontend/ui/labels.slint:504
 msgid "Play all"
 msgstr "تشغيل الكل"
 
-#: rust/frontend/ui/labels.slint:490
+#: rust/frontend/ui/labels.slint:505
 msgid "Shuffle all"
 msgstr "تشغيل الكل عشوائيًا"
 
-#: rust/frontend/ui/labels.slint:496
+#: rust/frontend/ui/labels.slint:511
 msgid "Sort: {}"
 msgstr "الترتيب: {}"
 
-#: rust/frontend/ui/labels.slint:497
+#: rust/frontend/ui/labels.slint:512
 msgid "Group by: {}"
 msgstr "التجميع حسب: {}"
 
-#: rust/frontend/ui/labels.slint:505
+#: rust/frontend/ui/labels.slint:521
 msgid "Current: {}"
 msgstr "الحالي: {}"
 
-#: rust/frontend/ui/labels.slint:508
+#: rust/frontend/ui/labels.slint:524
 msgid "Default ({})"
 msgstr "الافتراضي ({})"
 
-#: rust/frontend/ui/labels.slint:508 rust/frontend/ui/settings.slint:673
+#: rust/frontend/ui/labels.slint:524 rust/frontend/ui/settings.slint:673
 #: rust/frontend/ui/settings.slint:745 rust/frontend/ui/settings.slint:756
 #: rust/frontend/ui/settings.slint:1242
 msgid "Automatic"
 msgstr "تلقائي"
 
-#: rust/frontend/ui/labels.slint:529
+#: rust/frontend/ui/labels.slint:545
 msgid "Launching…"
 msgstr "جارٍ التشغيل…"
 
-#: rust/frontend/ui/labels.slint:530
+#: rust/frontend/ui/labels.slint:546
 msgid "Launching {}…"
 msgstr "جارٍ تشغيل {}…"
 
-#: rust/frontend/ui/labels.slint:532
+#: rust/frontend/ui/labels.slint:548
 msgid "Loading more…"
 msgstr "جارٍ تحميل المزيد…"
 
-#: rust/frontend/ui/labels.slint:533
+#: rust/frontend/ui/labels.slint:549
 msgid "Loading {} of {}…"
 msgstr "جارٍ تحميل {} من {}…"
 
-#: rust/frontend/ui/labels.slint:534
+#: rust/frontend/ui/labels.slint:550
 msgid "Loading launchers…"
 msgstr "جارٍ تحميل المشغلات…"
 
-#: rust/frontend/ui/labels.slint:538
+#: rust/frontend/ui/labels.slint:554
 msgid "Cancelling…"
 msgstr "جارٍ الإلغاء…"
 
-#: rust/frontend/ui/labels.slint:539
+#: rust/frontend/ui/labels.slint:555
 msgid "Unlinking…"
 msgstr "جارٍ إلغاء الربط…"
 
-#: rust/frontend/ui/labels.slint:540
+#: rust/frontend/ui/labels.slint:556
 msgid "Added to Hub"
 msgstr "تمت الإضافة إلى Hub"
 
-#: rust/frontend/ui/labels.slint:541
+#: rust/frontend/ui/labels.slint:557
 msgid "Saved to Hub"
 msgstr "تم الحفظ في Hub"
 
-#: rust/frontend/ui/labels.slint:542
+#: rust/frontend/ui/labels.slint:558
 msgid "Removed from Hub"
 msgstr "تمت الإزالة من Hub"
 
-#: rust/frontend/ui/labels.slint:543
+#: rust/frontend/ui/labels.slint:559
 msgid "Token written"
 msgstr "تمت كتابة الرمز"
 
-#: rust/frontend/ui/labels.slint:551
+#: rust/frontend/ui/labels.slint:567
 msgid "Something needs attention"
 msgstr "شيء ما يحتاج إلى انتباهك"
 
-#: rust/frontend/ui/labels.slint:552
+#: rust/frontend/ui/labels.slint:568
 msgid "{n} thing needs attention"
 msgid_plural "{n} things need attention"
 msgstr[0] "لا شيء يحتاج إلى انتباهك"
@@ -2613,192 +2618,192 @@ msgstr[3] "{n} أمور تحتاج إلى انتباهك"
 msgstr[4] "{n} أمرًا يحتاج إلى انتباهك"
 msgstr[5] "{n} أمر يحتاج إلى انتباهك"
 
-#: rust/frontend/ui/labels.slint:555
+#: rust/frontend/ui/labels.slint:571
 msgid "No recent games"
 msgstr "لا توجد ألعاب حديثة"
 
-#: rust/frontend/ui/labels.slint:556
+#: rust/frontend/ui/labels.slint:572
 msgid "No internet connection"
 msgstr "لا يوجد اتصال بالإنترنت"
 
-#: rust/frontend/ui/labels.slint:557 rust/frontend/ui/settings.slint:850
+#: rust/frontend/ui/labels.slint:573 rust/frontend/ui/settings.slint:850
 msgid "Not available"
 msgstr "غير متاح"
 
-#: rust/frontend/ui/labels.slint:558
+#: rust/frontend/ui/labels.slint:574
 msgid "Deck not found"
 msgstr "لم يُعثر على الحزمة"
 
-#: rust/frontend/ui/labels.slint:565
+#: rust/frontend/ui/labels.slint:581
 msgid "not installed"
 msgstr "غير مثبت"
 
-#: rust/frontend/ui/labels.slint:566
+#: rust/frontend/ui/labels.slint:582
 msgid "unavailable"
 msgstr "غير متاح"
 
-#: rust/frontend/ui/labels.slint:567
+#: rust/frontend/ui/labels.slint:583
 msgid "not supported"
 msgstr "غير مدعوم"
 
-#: rust/frontend/ui/labels.slint:568
+#: rust/frontend/ui/labels.slint:584
 msgid "no playlist"
 msgstr "لا قائمة تشغيل"
 
-#: rust/frontend/ui/labels.slint:569
+#: rust/frontend/ui/labels.slint:585
 msgid "nothing playing"
 msgstr "لا شيء قيد التشغيل"
 
-#: rust/frontend/ui/labels.slint:570
+#: rust/frontend/ui/labels.slint:586
 msgid "no tracks here"
 msgstr "لا مقاطع هنا"
 
-#: rust/frontend/ui/labels.slint:571
+#: rust/frontend/ui/labels.slint:587
 msgid "loading"
 msgstr "جارٍ التحميل"
 
-#: rust/frontend/ui/labels.slint:572
+#: rust/frontend/ui/labels.slint:588
 msgid "tag limit reached"
 msgstr "بلغت حد الوسوم"
 
-#: rust/frontend/ui/labels.slint:573
+#: rust/frontend/ui/labels.slint:589
 msgid "Core did not answer"
 msgstr "لم يستجب Core"
 
-#: rust/frontend/ui/labels.slint:574
+#: rust/frontend/ui/labels.slint:590
 msgid "Auto-detect readers is off"
 msgstr "الاكتشاف التلقائي للقارئات متوقف"
 
-#: rust/frontend/ui/labels.slint:575
+#: rust/frontend/ui/labels.slint:591
 msgid "this type cannot be found automatically"
 msgstr "لا يمكن العثور على هذا النوع تلقائيًا"
 
 #. Core words its own confirmations; they read as Core sent them.
-#: rust/frontend/ui/labels.slint:586
+#: rust/frontend/ui/labels.slint:602
 msgid "Confirm"
 msgstr "تأكيد"
 
-#: rust/frontend/ui/labels.slint:587
+#: rust/frontend/ui/labels.slint:603
 msgid "Quit Zaparoo Frontend?"
 msgstr "إنهاء Zaparoo Frontend؟"
 
-#: rust/frontend/ui/labels.slint:588
+#: rust/frontend/ui/labels.slint:604
 msgid "Game still running"
 msgstr "اللعبة ما زالت تعمل"
 
-#: rust/frontend/ui/labels.slint:589
+#: rust/frontend/ui/labels.slint:605
 msgid "Quit and restart Zaparoo Frontend?"
 msgstr "إنهاء Zaparoo Frontend وإعادة تشغيله؟"
 
-#: rust/frontend/ui/labels.slint:590
+#: rust/frontend/ui/labels.slint:606
 msgid "Keep this picture?"
 msgstr "هل تريد الاحتفاظ بهذه الصورة؟"
 
-#: rust/frontend/ui/labels.slint:591
+#: rust/frontend/ui/labels.slint:607
 msgid "Turn on 540p output?"
 msgstr "هل تريد تشغيل خرج 540p؟"
 
-#: rust/frontend/ui/labels.slint:592
+#: rust/frontend/ui/labels.slint:608
 msgid "Welcome to Zaparoo Frontend"
 msgstr "مرحبًا بك في Zaparoo Frontend"
 
-#: rust/frontend/ui/labels.slint:593
+#: rust/frontend/ui/labels.slint:609
 msgid "Update Zaparoo Core"
 msgstr "تحديث Zaparoo Core"
 
-#: rust/frontend/ui/labels.slint:594
+#: rust/frontend/ui/labels.slint:610
 msgid "First-time setup"
 msgstr "الإعداد الأولي"
 
-#: rust/frontend/ui/labels.slint:595
+#: rust/frontend/ui/labels.slint:611
 msgid "Where are your games?"
 msgstr "أين ألعابك؟"
 
-#: rust/frontend/ui/labels.slint:596
+#: rust/frontend/ui/labels.slint:612
 msgid "Track your playtime?"
 msgstr "هل تريد تتبع وقت اللعب؟"
 
-#: rust/frontend/ui/labels.slint:598
+#: rust/frontend/ui/labels.slint:614
 msgid "{} needs an emulator"
 msgstr "يحتاج {} إلى محاكٍ"
 
-#: rust/frontend/ui/labels.slint:599 rust/frontend/ui/settings.slint:1010
+#: rust/frontend/ui/labels.slint:615 rust/frontend/ui/settings.slint:1010
 msgid "{} needs a core"
 msgstr "يحتاج {} إلى نواة"
 
-#: rust/frontend/ui/labels.slint:600
+#: rust/frontend/ui/labels.slint:616
 msgid "Unlink Online account?"
 msgstr "إلغاء ربط حساب Online؟"
 
-#: rust/frontend/ui/labels.slint:601
+#: rust/frontend/ui/labels.slint:617
 msgid "Log out of RetroAchievements?"
 msgstr "تسجيل الخروج من RetroAchievements؟"
 
-#: rust/frontend/ui/labels.slint:602
+#: rust/frontend/ui/labels.slint:618
 msgid "Restore this backup?"
 msgstr "استعادة هذه النسخة الاحتياطية؟"
 
-#: rust/frontend/ui/labels.slint:603
+#: rust/frontend/ui/labels.slint:619
 msgid "Delete this backup?"
 msgstr "حذف هذه النسخة الاحتياطية؟"
 
-#: rust/frontend/ui/labels.slint:604
+#: rust/frontend/ui/labels.slint:620
 msgid "Stop update?"
 msgstr "إيقاف التحديث؟"
 
-#: rust/frontend/ui/labels.slint:605
+#: rust/frontend/ui/labels.slint:621
 msgid "Delete deck?"
 msgstr "حذف الحزمة؟"
 
-#: rust/frontend/ui/labels.slint:606
+#: rust/frontend/ui/labels.slint:622
 msgid "Forget controller?"
 msgstr "نسيان ذراع التحكم؟"
 
-#: rust/frontend/ui/labels.slint:607
+#: rust/frontend/ui/labels.slint:623
 msgid "Support Zaparoo"
 msgstr "ادعم Zaparoo"
 
-#: rust/frontend/ui/labels.slint:608
+#: rust/frontend/ui/labels.slint:624
 msgid "Restart device?"
 msgstr "إعادة تشغيل الجهاز؟"
 
-#: rust/frontend/ui/labels.slint:609
+#: rust/frontend/ui/labels.slint:625
 msgid "Shut down device?"
 msgstr "إيقاف تشغيل الجهاز؟"
 
-#: rust/frontend/ui/labels.slint:610
+#: rust/frontend/ui/labels.slint:626
 msgid "Unpair device?"
 msgstr "إلغاء إقران الجهاز؟"
 
-#: rust/frontend/ui/labels.slint:611
+#: rust/frontend/ui/labels.slint:627
 msgid "Delete profile?"
 msgstr "حذف الملف الشخصي؟"
 
-#: rust/frontend/ui/labels.slint:612
+#: rust/frontend/ui/labels.slint:628
 msgid "Delete mapping?"
 msgstr "حذف الربط؟"
 
-#: rust/frontend/ui/labels.slint:613
+#: rust/frontend/ui/labels.slint:629
 msgid "This token is blank"
 msgstr "هذا الرمز فارغ"
 
-#: rust/frontend/ui/labels.slint:622
+#: rust/frontend/ui/labels.slint:638
 msgid "Are you sure you want to exit?"
 msgstr "هل أنت متأكد أنك تريد الخروج؟"
 
-#: rust/frontend/ui/labels.slint:623
+#: rust/frontend/ui/labels.slint:639
 msgid "Close the running game before exiting Zaparoo Frontend."
 msgstr "أغلق اللعبة قيد التشغيل قبل الخروج من Zaparoo Frontend."
 
-#: rust/frontend/ui/labels.slint:625
+#: rust/frontend/ui/labels.slint:641
 msgid "Any running game will close. Unsaved progress may be lost."
 msgstr "ستُغلق أي لعبة قيد التشغيل. قد يضيع التقدم غير المحفوظ."
 
-#: rust/frontend/ui/labels.slint:627
+#: rust/frontend/ui/labels.slint:643
 msgid "This setting needs a frontend restart to take effect."
 msgstr "يتطلب هذا الإعداد إعادة تشغيل البرنامج ليصبح ساريًا."
 
-#: rust/frontend/ui/labels.slint:629
+#: rust/frontend/ui/labels.slint:645
 msgid "Your old settings come back in {n} second."
 msgid_plural "Your old settings come back in {n} seconds."
 msgstr[0] "تعود إعداداتك السابقة خلال {n} ثانية."
@@ -2808,89 +2813,89 @@ msgstr[3] "تعود إعداداتك السابقة خلال {n} ثوانٍ."
 msgstr[4] "تعود إعداداتك السابقة خلال {n} ثانية."
 msgstr[5] "تعود إعداداتك السابقة خلال {n} ثانية."
 
-#: rust/frontend/ui/labels.slint:630
+#: rust/frontend/ui/labels.slint:646
 msgid "Only for HD CRT TVs. Other TVs and monitors may lose the picture, and older ones can be damaged. Restarts the frontend."
 msgstr "لأجهزة تلفاز HD CRT فقط. قد تفقد أجهزة التلفاز والشاشات الأخرى الصورة، وقد تتلف الأجهزة القديمة. يعيد تشغيل الواجهة."
 
-#: rust/frontend/ui/labels.slint:631
+#: rust/frontend/ui/labels.slint:647
 msgid "Choose your games folder, with a folder inside for each system, such as gb, psx and snes. Android opens its own folder picker, so you may need to touch the screen."
 msgstr "اختر مجلد ألعابك، وفيه مجلد لكل نظام، مثل gb وpsx وsnes. يفتح Android أداة اختيار المجلدات الخاصة به، لذا قد تحتاج إلى لمس الشاشة."
 
-#: rust/frontend/ui/labels.slint:632
+#: rust/frontend/ui/labels.slint:648
 msgid "Zaparoo can record how long you play each game. Android calls this Usage Access. Zaparoo uses it to see when a game you started is on screen. On the next screen, choose Zaparoo and turn it on."
 msgstr "يمكن لتطبيق Zaparoo تسجيل مدة لعبك لكل لعبة. يسمي Android ذلك الوصول إلى بيانات الاستخدام. يستخدمه Zaparoo ليعرف متى تكون اللعبة التي بدأتها على الشاشة. في الشاشة التالية، اختر Zaparoo وفعّله."
 
-#: rust/frontend/ui/labels.slint:633
+#: rust/frontend/ui/labels.slint:649
 msgid "Removing this folder hides its games. Choosing it again brings back their favorites and history."
 msgstr "إزالة هذا المجلد تخفي ألعابه. اختياره مجددًا يعيد مفضلاتها وسجلها."
 
-#: rust/frontend/ui/labels.slint:635
+#: rust/frontend/ui/labels.slint:651
 msgid "{} can play these games. Install it from its official page, then come back."
 msgstr "يستطيع {} تشغيل هذه الألعاب. ثبّته من صفحته الرسمية ثم عُد إلى هنا."
 
-#: rust/frontend/ui/labels.slint:636
+#: rust/frontend/ui/labels.slint:652
 msgid "{0} can play these games, but has no core for {1}. Download one in {0}, then come back."
 msgstr "يستطيع {0} تشغيل هذه الألعاب، لكن لا توجد فيه نواة لنظام {1}. نزّل واحدة من داخل {0} ثم عُد إلى هنا."
 
-#: rust/frontend/ui/labels.slint:637
+#: rust/frontend/ui/labels.slint:653
 msgid "This device stops backing up and syncing with your Zaparoo Online account. Local play history stays on this device."
 msgstr "سيتوقف هذا الجهاز عن النسخ الاحتياطي والمزامنة مع حسابك في Zaparoo Online. يبقى سجل اللعب المحلي على هذا الجهاز."
 
-#: rust/frontend/ui/labels.slint:638
+#: rust/frontend/ui/labels.slint:654
 msgid "This replaces this device's settings and data with the backup from {}. Zaparoo restarts when it finishes."
 msgstr "سيستبدل هذا إعدادات هذا الجهاز وبياناته بالنسخة الاحتياطية من {}. سيعاد تشغيل Zaparoo عند الانتهاء."
 
-#: rust/frontend/ui/labels.slint:639
+#: rust/frontend/ui/labels.slint:655
 msgid "The local backup from {} is deleted from this device. This cannot be undone."
 msgstr "ستُحذف النسخة الاحتياطية المحلية من {} من هذا الجهاز. لا يمكن التراجع عن ذلك."
 
-#: rust/frontend/ui/labels.slint:640
+#: rust/frontend/ui/labels.slint:656
 msgid "An update is still running. Leaving this screen stops it."
 msgstr "ما زال هناك تحديث قيد التنفيذ. مغادرة هذه الشاشة توقفه."
 
-#: rust/frontend/ui/labels.slint:641
+#: rust/frontend/ui/labels.slint:657
 msgid "Games stop earning achievements until you log in again."
 msgstr "لن تمنحك الألعاب إنجازات حتى تسجل الدخول مجددًا."
 
-#: rust/frontend/ui/labels.slint:642
+#: rust/frontend/ui/labels.slint:658
 msgid "{} will be deleted. Your games stay. This cannot be undone."
 msgstr "سيُحذف {}. ستبقى ألعابك. لا يمكن التراجع عن ذلك."
 
 #. `arg` is the address tail that tells two of the same name apart.
-#: rust/frontend/ui/labels.slint:645
+#: rust/frontend/ui/labels.slint:661
 msgid "{} has to be paired again before it can connect."
 msgstr "يجب إقران {} مجددًا قبل أن يتمكن من الاتصال."
 
 #. `arg` is the address tail that tells two of the same name apart.
-#: rust/frontend/ui/labels.slint:645 rust/frontend/ui/settings.slint:131
+#: rust/frontend/ui/labels.slint:661 rust/frontend/ui/settings.slint:131
 msgid "{} ({})"
 msgstr "{} ({})"
 
-#: rust/frontend/ui/labels.slint:648
+#: rust/frontend/ui/labels.slint:664
 msgid "{} cannot control Zaparoo until you pair it again."
 msgstr "لن يتمكن {} من التحكم في Zaparoo حتى تقرنه مجددًا."
 
-#: rust/frontend/ui/labels.slint:649
+#: rust/frontend/ui/labels.slint:665
 msgid "{} is deleted. This cannot be undone."
 msgstr "سيُحذف {}. لا يمكن التراجع عن ذلك."
 
-#: rust/frontend/ui/labels.slint:653
+#: rust/frontend/ui/labels.slint:669
 msgid "The token will do what's written on it again."
 msgstr "سيعود الرمز إلى تنفيذ ما هو مكتوب عليه."
 
-#: rust/frontend/ui/labels.slint:654
+#: rust/frontend/ui/labels.slint:670
 msgid "Scanning its token will no longer start {}."
 msgstr "لن يؤدي مسح الرمز إلى تشغيل {} بعد الآن."
 
-#: rust/frontend/ui/labels.slint:659
+#: rust/frontend/ui/labels.slint:675
 msgid "Write a game to it?"
 msgstr "هل تريد كتابة لعبة عليه؟"
 
-#: rust/frontend/ui/labels.slint:660
+#: rust/frontend/ui/labels.slint:676
 msgid "Write {} to it, or choose another game."
 msgstr "اكتب {} عليه، أو اختر لعبة أخرى."
 
-#: rust/frontend/ui/labels.slint:665
+#: rust/frontend/ui/labels.slint:681
 msgid ""
 "Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
 "\n"
@@ -2900,7 +2905,7 @@ msgstr ""
 "\n"
 "لاستبدال الشعار أو إخفائه، ادعم المشروع بشراء Zaparoo Pro في Zaparoo App أو بالاشتراك في Zaparoo Warp على Zaparoo Online. سيتعرف هذا الجهاز على ذلك عند اتصاله التالي بـ Zaparoo Online."
 
-#: rust/frontend/ui/labels.slint:666
+#: rust/frontend/ui/labels.slint:682
 msgid ""
 "Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
 "\n"
@@ -2910,7 +2915,7 @@ msgstr ""
 "\n"
 "لاستبدال الشعار أو إخفائه، ادعم المشروع بشراء Zaparoo Pro في Zaparoo App أو بالاشتراك في Zaparoo Warp على Zaparoo Online، ثم اربط هذا الجهاز بحسابك."
 
-#: rust/frontend/ui/labels.slint:669
+#: rust/frontend/ui/labels.slint:685
 msgid ""
 "Copyright 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.\n"
 "\n"
@@ -2934,559 +2939,559 @@ msgstr ""
 "من إنشاء\n"
 "Andrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo"
 
-#: rust/frontend/ui/labels.slint:672
+#: rust/frontend/ui/labels.slint:688
 msgid "This frontend needs Zaparoo Core {} or newer. You're running {}. Some features may not work until you update."
 msgstr "يتطلب هذا البرنامج Zaparoo Core {} أو أحدث. الإصدار الحالي لديك {}. قد لا تعمل بعض الميزات حتى تجري التحديث."
 
-#: rust/frontend/ui/labels.slint:675
+#: rust/frontend/ui/labels.slint:691
 msgid "Start a media database update to find your games. It runs in the background, and systems appear as they are indexed."
 msgstr "ابدأ تحديث قاعدة بيانات الوسائط للعثور على ألعابك. يعمل في الخلفية، وتظهر الأنظمة فور فهرستها."
 
-#: rust/frontend/ui/labels.slint:689
+#: rust/frontend/ui/labels.slint:705
 msgid "I understand"
 msgstr "أفهم"
 
-#: rust/frontend/ui/labels.slint:690
+#: rust/frontend/ui/labels.slint:706
 msgid "Start media update"
 msgstr "بدء تحديث الوسائط"
 
-#: rust/frontend/ui/labels.slint:691 rust/frontend/ui/settings.slint:363
+#: rust/frontend/ui/labels.slint:707 rust/frontend/ui/settings.slint:363
 msgid "Link account"
 msgstr "ربط الحساب"
 
-#: rust/frontend/ui/labels.slint:692
+#: rust/frontend/ui/labels.slint:708
 msgid "Write game"
 msgstr "كتابة لعبة"
 
-#: rust/frontend/ui/labels.slint:695
+#: rust/frontend/ui/labels.slint:711
 msgid "Choose again"
 msgstr "الاختيار مجددًا"
 
-#: rust/frontend/ui/labels.slint:697
+#: rust/frontend/ui/labels.slint:713
 msgid "Open settings"
 msgstr "فتح الإعدادات"
 
-#: rust/frontend/ui/labels.slint:698
+#: rust/frontend/ui/labels.slint:714
 msgid "Not now"
 msgstr "ليس الآن"
 
-#: rust/frontend/ui/labels.slint:699
+#: rust/frontend/ui/labels.slint:715
 msgid "Get it"
 msgstr "الحصول عليه"
 
-#: rust/frontend/ui/labels.slint:700
+#: rust/frontend/ui/labels.slint:716
 msgid "Revert"
 msgstr "استعادة"
 
-#: rust/frontend/ui/labels.slint:701
+#: rust/frontend/ui/labels.slint:717
 msgid "Keep"
 msgstr "احتفاظ"
 
-#: rust/frontend/ui/labels.slint:709
+#: rust/frontend/ui/labels.slint:725
 msgid "Launch failed"
 msgstr "فشل التشغيل"
 
-#: rust/frontend/ui/labels.slint:710
+#: rust/frontend/ui/labels.slint:726
 msgid "Favorite update failed"
 msgstr "فشل تحديث المفضلة"
 
-#: rust/frontend/ui/labels.slint:711
+#: rust/frontend/ui/labels.slint:727
 msgid "Collection update failed"
 msgstr "تعذّر تحديث المجموعة"
 
-#: rust/frontend/ui/labels.slint:712
+#: rust/frontend/ui/labels.slint:728
 msgid "Deck list unavailable"
 msgstr "قائمة الحزم غير متاحة"
 
-#: rust/frontend/ui/labels.slint:713
+#: rust/frontend/ui/labels.slint:729
 msgid "Deck update failed"
 msgstr "تعذّر تحديث الحزمة"
 
-#: rust/frontend/ui/labels.slint:714
+#: rust/frontend/ui/labels.slint:730
 msgid "Deck not created"
 msgstr "لم تُنشأ الحزمة"
 
-#: rust/frontend/ui/labels.slint:715
+#: rust/frontend/ui/labels.slint:731
 msgid "Could not hide or unhide"
 msgstr "تعذّر الإخفاء أو الإظهار"
 
-#: rust/frontend/ui/labels.slint:716
+#: rust/frontend/ui/labels.slint:732
 msgid "Media database is busy"
 msgstr "قاعدة بيانات الوسائط مشغولة"
 
-#: rust/frontend/ui/labels.slint:717
+#: rust/frontend/ui/labels.slint:733
 msgid "Edit failed"
 msgstr "فشل التعديل"
 
-#: rust/frontend/ui/labels.slint:718
+#: rust/frontend/ui/labels.slint:734
 msgid "Add to Hub failed"
 msgstr "فشلت الإضافة إلى Hub"
 
-#: rust/frontend/ui/labels.slint:719
+#: rust/frontend/ui/labels.slint:735
 msgid "Save to Hub failed"
 msgstr "فشل الحفظ في Hub"
 
-#: rust/frontend/ui/labels.slint:720
+#: rust/frontend/ui/labels.slint:736
 msgid "Media update failed"
 msgstr "فشل تحديث الوسائط"
 
-#: rust/frontend/ui/labels.slint:721
+#: rust/frontend/ui/labels.slint:737
 msgid "Update metadata failed"
 msgstr "فشل تحديث البيانات الوصفية"
 
-#: rust/frontend/ui/labels.slint:722
+#: rust/frontend/ui/labels.slint:738
 msgid "Could not load sources"
 msgstr "تعذّر تحميل المصادر"
 
-#: rust/frontend/ui/labels.slint:723
+#: rust/frontend/ui/labels.slint:739
 msgid "Cancel failed"
 msgstr "فشل الإلغاء"
 
-#: rust/frontend/ui/labels.slint:724
+#: rust/frontend/ui/labels.slint:740
 msgid "Launcher update failed"
 msgstr "فشل تحديث المشغل"
 
-#: rust/frontend/ui/labels.slint:725
+#: rust/frontend/ui/labels.slint:741
 msgid "Could not load discs"
 msgstr "تعذّر تحميل الأقراص"
 
-#: rust/frontend/ui/labels.slint:726
+#: rust/frontend/ui/labels.slint:742
 msgid "Could not load versions"
 msgstr "تعذّر تحميل الإصدارات"
 
-#: rust/frontend/ui/labels.slint:727
+#: rust/frontend/ui/labels.slint:743
 msgid "Similar games unavailable"
 msgstr "الألعاب المشابهة غير متاحة"
 
-#: rust/frontend/ui/labels.slint:728
+#: rust/frontend/ui/labels.slint:744
 msgid "QR code failed"
 msgstr "فشل إنشاء رمز QR"
 
-#: rust/frontend/ui/labels.slint:729
+#: rust/frontend/ui/labels.slint:745
 msgid "Token write failed"
 msgstr "فشلت كتابة الرمز"
 
-#: rust/frontend/ui/labels.slint:730
+#: rust/frontend/ui/labels.slint:746
 msgid "Image picker failed"
 msgstr "فشل منتقي الصور"
 
-#: rust/frontend/ui/labels.slint:731
+#: rust/frontend/ui/labels.slint:747
 msgid "Setting not saved"
 msgstr "لم يحفظ الإعداد"
 
-#: rust/frontend/ui/labels.slint:732
+#: rust/frontend/ui/labels.slint:748
 msgid "Extra time not added"
 msgstr "لم يُضف الوقت الإضافي"
 
-#: rust/frontend/ui/labels.slint:734
+#: rust/frontend/ui/labels.slint:750
 msgid "Mapping not removed"
 msgstr "لم يُزل الربط"
 
-#: rust/frontend/ui/labels.slint:734
+#: rust/frontend/ui/labels.slint:750
 msgid "Mapping not saved"
 msgstr "لم يُحفظ الربط"
 
-#: rust/frontend/ui/labels.slint:736
+#: rust/frontend/ui/labels.slint:752
 msgid "Music control failed"
 msgstr "تعذّر التحكم في الموسيقى"
 
-#: rust/frontend/ui/labels.slint:737
+#: rust/frontend/ui/labels.slint:753
 msgid "Pairing could not start"
 msgstr "تعذّر بدء الإقران"
 
-#: rust/frontend/ui/labels.slint:738
+#: rust/frontend/ui/labels.slint:754
 msgid "Bluetooth request failed"
 msgstr "فشل طلب Bluetooth"
 
-#: rust/frontend/ui/labels.slint:739
+#: rust/frontend/ui/labels.slint:755
 msgid "Online account unavailable"
 msgstr "حساب Online غير متاح"
 
-#: rust/frontend/ui/labels.slint:740
+#: rust/frontend/ui/labels.slint:756
 msgid "Cloud backup failed"
 msgstr "فشل النسخ الاحتياطي السحابي"
 
-#: rust/frontend/ui/labels.slint:741
+#: rust/frontend/ui/labels.slint:757
 msgid "Backup not deleted"
 msgstr "لم تُحذف النسخة الاحتياطية"
 
-#: rust/frontend/ui/labels.slint:742
+#: rust/frontend/ui/labels.slint:758
 msgid "Config file not loaded"
 msgstr "تعذر تحميل ملف الإعدادات"
 
-#: rust/frontend/ui/labels.slint:743
+#: rust/frontend/ui/labels.slint:759
 msgid "Not allowed"
 msgstr "غير مسموح"
 
-#: rust/frontend/ui/labels.slint:744
+#: rust/frontend/ui/labels.slint:760
 msgid "Page not opened"
 msgstr "لم تُفتح الصفحة"
 
-#: rust/frontend/ui/labels.slint:745
+#: rust/frontend/ui/labels.slint:761
 msgid "Folder not removed"
 msgstr "لم يُزل المجلد"
 
-#: rust/frontend/ui/labels.slint:747
+#: rust/frontend/ui/labels.slint:763
 msgid "Device is busy"
 msgstr "الجهاز مشغول"
 
-#: rust/frontend/ui/labels.slint:748
+#: rust/frontend/ui/labels.slint:764
 msgid "Device not shut down"
 msgstr "لم يتوقف الجهاز عن التشغيل"
 
-#: rust/frontend/ui/labels.slint:749
+#: rust/frontend/ui/labels.slint:765
 msgid "Device not put to sleep"
 msgstr "لم يدخل الجهاز في السكون"
 
-#: rust/frontend/ui/labels.slint:750
+#: rust/frontend/ui/labels.slint:766
 msgid "Device not restarted"
 msgstr "لم تتم إعادة تشغيل الجهاز"
 
-#: rust/frontend/ui/labels.slint:752
+#: rust/frontend/ui/labels.slint:768
 msgid "Action failed"
 msgstr "فشل الإجراء"
 
-#: rust/frontend/ui/labels.slint:759
+#: rust/frontend/ui/labels.slint:775
 msgid "Could not start this item. Try again."
 msgstr "تعذّر تشغيل هذا العنصر. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:760
+#: rust/frontend/ui/labels.slint:776
 msgid "Could not start {}. Try again."
 msgstr "تعذّر تشغيل {}. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:765
+#: rust/frontend/ui/labels.slint:781
 msgid "Downloads are off while this device is locked."
 msgstr "التنزيلات متوقفة أثناء قفل هذا الجهاز."
 
-#: rust/frontend/ui/labels.slint:766
+#: rust/frontend/ui/labels.slint:782
 msgid "{} can't play {} while this device is locked."
 msgstr "لا يستطيع {} تشغيل {} أثناء قفل هذا الجهاز."
 
-#: rust/frontend/ui/labels.slint:767
+#: rust/frontend/ui/labels.slint:783
 msgid "This game can't be played while this device is locked."
 msgstr "لا يمكن لعب هذه اللعبة أثناء قفل هذا الجهاز."
 
-#: rust/frontend/ui/labels.slint:772
+#: rust/frontend/ui/labels.slint:788
 msgid "Could not update this favorite. Try again."
 msgstr "تعذّر تحديث هذه المفضلة. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:774
+#: rust/frontend/ui/labels.slint:790
 msgid "Could not update the collections of this game. Try again."
 msgstr "تعذّر تحديث مجموعات هذه اللعبة. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:775
+#: rust/frontend/ui/labels.slint:791
 msgid "Could not update the collections of {}. Try again."
 msgstr "تعذّر تحديث مجموعات {}. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:777
+#: rust/frontend/ui/labels.slint:793
 msgid "Could not load your decks. Try again."
 msgstr "تعذّر تحميل حزمك. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:779
+#: rust/frontend/ui/labels.slint:795
 msgid "Could not update this deck. Try again."
 msgstr "تعذّر تحديث هذه الحزمة. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:780
+#: rust/frontend/ui/labels.slint:796
 msgid "Could not update {}. Try again."
 msgstr "تعذّر تحديث {}. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:783
+#: rust/frontend/ui/labels.slint:799
 msgid "Could not create the deck. Try again."
 msgstr "تعذّر إنشاء الحزمة. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:784
+#: rust/frontend/ui/labels.slint:800
 msgid "Could not create {}. Try again."
 msgstr "تعذّر إنشاء {}. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:786
+#: rust/frontend/ui/labels.slint:802
 msgid "Could not hide or unhide this game. Try again."
 msgstr "تعذّر إخفاء هذه اللعبة أو إظهارها. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:788
+#: rust/frontend/ui/labels.slint:804
 msgid "Zaparoo Core is updating the media database. Try again when it finishes."
 msgstr "يحدّث Zaparoo Core قاعدة بيانات الوسائط. حاول مجددًا بعد انتهائه."
 
-#: rust/frontend/ui/labels.slint:789
+#: rust/frontend/ui/labels.slint:805
 msgid "Could not save your change. Try again."
 msgstr "تعذّر حفظ التغيير. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:791
+#: rust/frontend/ui/labels.slint:807
 msgid "Could not add this item to the Hub. Try again."
 msgstr "تعذّرت إضافة هذا العنصر إلى Hub. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:792
+#: rust/frontend/ui/labels.slint:808
 msgid "Could not add {} to the Hub. Try again."
 msgstr "تعذّرت إضافة {} إلى Hub. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:795
+#: rust/frontend/ui/labels.slint:811
 msgid "Could not save this search to the Hub. Try again."
 msgstr "تعذّر حفظ هذا البحث في Hub. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:796
+#: rust/frontend/ui/labels.slint:812
 msgid "Could not save {} to the Hub. Try again."
 msgstr "تعذّر حفظ {} في Hub. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:798
+#: rust/frontend/ui/labels.slint:814
 msgid "Could not start the media database update. Try again."
 msgstr "تعذّر بدء تحديث قاعدة بيانات الوسائط. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:799
+#: rust/frontend/ui/labels.slint:815
 msgid "Could not start updating metadata. Try again."
 msgstr "تعذّر بدء تحديث البيانات الوصفية. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:800
+#: rust/frontend/ui/labels.slint:816
 msgid "Could not load the list of metadata sources. Try again."
 msgstr "تعذّر تحميل قائمة مصادر البيانات الوصفية. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:801
+#: rust/frontend/ui/labels.slint:817
 msgid "Could not stop the update. Try again."
 msgstr "تعذّر إيقاف التحديث. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:802
+#: rust/frontend/ui/labels.slint:818
 msgid "Could not change the launcher. Try again."
 msgstr "تعذّر تغيير المشغل. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:803
+#: rust/frontend/ui/labels.slint:819
 msgid "Could not list the discs of this game. Try again."
 msgstr "تعذّر عرض أقراص هذه اللعبة. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:804
+#: rust/frontend/ui/labels.slint:820
 msgid "Could not list the versions of this game. Try again."
 msgstr "تعذّر عرض إصدارات هذه اللعبة. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:805
+#: rust/frontend/ui/labels.slint:821
 msgid "Could not find games like this one. Try again."
 msgstr "تعذّر العثور على ألعاب مشابهة. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:806
+#: rust/frontend/ui/labels.slint:822
 msgid "Could not create the QR code for this item."
 msgstr "تعذّر إنشاء رمز QR لهذا العنصر."
 
-#: rust/frontend/ui/labels.slint:807
+#: rust/frontend/ui/labels.slint:823
 msgid "Could not write to this token. Check that it is writable and try again."
 msgstr "تعذّرت الكتابة إلى هذا الرمز. تأكد من أنه قابل للكتابة وحاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:808
+#: rust/frontend/ui/labels.slint:824
 msgid "Could not open an image picker, or the image chosen could not be read."
 msgstr "تعذّر فتح منتقي الصور أو تعذّرت قراءة الصورة المختارة."
 
-#: rust/frontend/ui/labels.slint:809
+#: rust/frontend/ui/labels.slint:825
 msgid "Could not save this setting. Try again."
 msgstr "تعذّر حفظ هذا الإعداد. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:810
+#: rust/frontend/ui/labels.slint:826
 msgid "Could not add extra time. Try again."
 msgstr "تعذّرت إضافة وقت إضافي. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:813
+#: rust/frontend/ui/labels.slint:829
 msgid "Could not remove this mapping. Try again."
 msgstr "تعذّرت إزالة هذا الربط. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:814
+#: rust/frontend/ui/labels.slint:830
 msgid "Could not save this mapping. Try again."
 msgstr "تعذّر حفظ هذا الربط. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:817
+#: rust/frontend/ui/labels.slint:833
 msgid "This folder has no tracks of its own."
 msgstr "لا توجد مقاطع مباشرة في هذا المجلد."
 
-#: rust/frontend/ui/labels.slint:818
+#: rust/frontend/ui/labels.slint:834
 msgid "Could not read this folder. Try again."
 msgstr "تعذّرت قراءة هذا المجلد. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:819
+#: rust/frontend/ui/labels.slint:835
 msgid "Could not control the music. Try again."
 msgstr "تعذّر التحكم في الموسيقى. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:823
+#: rust/frontend/ui/labels.slint:839
 msgid "A pairing is already in progress. Finish it or wait for its PIN to expire."
 msgstr "هناك إقران جارٍ بالفعل. أكمله أو انتظر انتهاء صلاحية رمز PIN الخاص به."
 
-#: rust/frontend/ui/labels.slint:824
+#: rust/frontend/ui/labels.slint:840
 msgid "This device has reached its limit of paired devices. Unpair one first."
 msgstr "بلغ هذا الجهاز الحد الأقصى للأجهزة المقترنة. ألغِ إقران جهاز أولًا."
 
-#: rust/frontend/ui/labels.slint:825
+#: rust/frontend/ui/labels.slint:841
 msgid "Could not start pairing. Try again."
 msgstr "تعذّر بدء الإقران. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:829
+#: rust/frontend/ui/labels.slint:845
 msgid "A backup or restore is running. Try again when it finishes."
 msgstr "هناك نسخ احتياطي أو استعادة قيد التنفيذ. حاول مجددًا بعد الانتهاء."
 
-#: rust/frontend/ui/labels.slint:830
+#: rust/frontend/ui/labels.slint:846
 msgid "Could not shut down this device. Try again."
 msgstr "تعذّر إيقاف تشغيل هذا الجهاز. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:831
+#: rust/frontend/ui/labels.slint:847
 msgid "Could not put this device to sleep. Try again."
 msgstr "تعذّر إدخال هذا الجهاز في السكون. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:832
+#: rust/frontend/ui/labels.slint:848
 msgid "Could not restart this device. Try again."
 msgstr "تعذّرت إعادة تشغيل هذا الجهاز. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:836
+#: rust/frontend/ui/labels.slint:852
 msgid "Could not forget this controller. Try again."
 msgstr "تعذّر نسيان ذراع التحكم هذه. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:837
+#: rust/frontend/ui/labels.slint:853
 msgid "Could not search for controllers. Try again."
 msgstr "تعذّر البحث عن أذرع التحكم. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:839
+#: rust/frontend/ui/labels.slint:855
 msgid "Core could not reach or update your Zaparoo Online account. Check the network connection and try again."
 msgstr "تعذّر على Core الوصول إلى حسابك في Zaparoo Online أو تحديثه. تحقق من اتصال الشبكة وحاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:843
+#: rust/frontend/ui/labels.slint:859
 msgid "A backup was uploaded recently. Wait a few minutes, then try again."
 msgstr "تم رفع نسخة احتياطية مؤخرًا. انتظر بضع دقائق ثم حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:846
+#: rust/frontend/ui/labels.slint:862
 msgid "Your cloud backup storage is full."
 msgstr "مساحة النسخ الاحتياطي السحابي لديك ممتلئة."
 
-#: rust/frontend/ui/labels.slint:847
+#: rust/frontend/ui/labels.slint:863
 msgid "Zaparoo is busy with another backup or request. Wait for it to finish, then try again."
 msgstr "برنامج Zaparoo مشغول بنسخة احتياطية أو طلب آخر. انتظر حتى ينتهي ثم حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:848
+#: rust/frontend/ui/labels.slint:864
 msgid "Stop the game that is running, then try again."
 msgstr "أوقف اللعبة قيد التشغيل ثم حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:849
+#: rust/frontend/ui/labels.slint:865
 msgid "Restart Zaparoo to finish the previous restore, then try again."
 msgstr "أعد تشغيل Zaparoo لإكمال الاستعادة السابقة ثم حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:850
+#: rust/frontend/ui/labels.slint:866
 msgid "This backup was made by a newer Zaparoo. Update Zaparoo, then try again."
 msgstr "أنشئت هذه النسخة الاحتياطية بإصدار أحدث من Zaparoo. حدّث Zaparoo ثم حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:851
+#: rust/frontend/ui/labels.slint:867
 msgid "Free some storage space on this device, then try again."
 msgstr "أفرغ بعض مساحة التخزين على هذا الجهاز ثم حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:852
+#: rust/frontend/ui/labels.slint:868
 msgid "Could not finish the cloud backup. Check the network connection and try again."
 msgstr "تعذّر إكمال النسخ الاحتياطي السحابي. تحقق من اتصال الشبكة وحاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:854
+#: rust/frontend/ui/labels.slint:870
 msgid "Could not delete this backup. Try again."
 msgstr "تعذّر حذف هذه النسخة الاحتياطية. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:856
+#: rust/frontend/ui/labels.slint:872
 msgid "{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart."
 msgstr "تعذرت قراءة ⁦{}⁩، لذا تُستخدم الإعدادات الافتراضية ولن تُحفظ التغييرات. أصلح الملف أو احذفه، ثم أعد التشغيل."
 
-#: rust/frontend/ui/labels.slint:857
+#: rust/frontend/ui/labels.slint:873
 msgid "Could not remove this folder. Try again."
 msgstr "تعذّرت إزالة هذا المجلد. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:859
+#: rust/frontend/ui/labels.slint:875
 msgid "Could not open a web browser. The page is {}"
 msgstr "تعذّر فتح متصفح الويب. عنوان الصفحة: {}"
 
-#: rust/frontend/ui/labels.slint:860
+#: rust/frontend/ui/labels.slint:876
 msgid "The action could not be completed. Try again."
 msgstr "تعذّر إكمال الإجراء. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:872
+#: rust/frontend/ui/labels.slint:888
 msgid "This launcher isn't installed."
 msgstr "هذا المشغل غير مثبت."
 
-#: rust/frontend/ui/labels.slint:873
+#: rust/frontend/ui/labels.slint:889
 msgid "{} isn't installed."
 msgstr "المشغل {} غير مثبت."
 
-#: rust/frontend/ui/labels.slint:876
+#: rust/frontend/ui/labels.slint:892
 msgid "This launcher is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "هذا المشغّل مثبت لكن لا يمكن فتحه. قد يكون معطلًا أو يحتاج إلى إعادة التثبيت."
 
-#: rust/frontend/ui/labels.slint:877
+#: rust/frontend/ui/labels.slint:893
 msgid "{} is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "{} مثبت لكن لا يمكن فتحه. قد يكون معطلًا أو يحتاج إلى إعادة التثبيت."
 
-#: rust/frontend/ui/labels.slint:880
+#: rust/frontend/ui/labels.slint:896
 msgid "This launcher's plugin for this system isn't installed."
 msgstr "ملحق هذا المشغل الخاص بهذا النظام غير مثبت."
 
-#: rust/frontend/ui/labels.slint:881
+#: rust/frontend/ui/labels.slint:897
 msgid "{}'s plugin for this system isn't installed."
 msgstr "ملحق المشغل {} الخاص بهذا النظام غير مثبت."
 
-#: rust/frontend/ui/labels.slint:882
+#: rust/frontend/ui/labels.slint:898
 msgid "{}'s {} plugin isn't installed."
 msgstr "ملحق {1} للمشغل {0} غير مثبت."
 
-#: rust/frontend/ui/labels.slint:885
+#: rust/frontend/ui/labels.slint:901
 msgid "This version of the launcher can't play this. Install a different version."
 msgstr "لا يستطيع هذا الإصدار من المشغّل تشغيل هذا. ثبّت إصدارًا مختلفًا."
 
-#: rust/frontend/ui/labels.slint:886
+#: rust/frontend/ui/labels.slint:902
 msgid "This version of {} can't play this. Install a different version."
 msgstr "لا يستطيع هذا الإصدار من {} تشغيل هذا. ثبّت إصدارًا مختلفًا."
 
-#: rust/frontend/ui/labels.slint:889
+#: rust/frontend/ui/labels.slint:905
 msgid "This launcher can't play this media."
 msgstr "لا يستطيع هذا المشغل تشغيل هذه الوسائط."
 
-#: rust/frontend/ui/labels.slint:890
+#: rust/frontend/ui/labels.slint:906
 msgid "{} can't play this media."
 msgstr "لا يستطيع المشغل {} تشغيل هذه الوسائط."
 
-#: rust/frontend/ui/labels.slint:893
+#: rust/frontend/ui/labels.slint:909
 msgid "This launcher can't start this with the options it was given."
 msgstr "لا يستطيع هذا المشغّل بدء هذا بالخيارات المعطاة له."
 
-#: rust/frontend/ui/labels.slint:894
+#: rust/frontend/ui/labels.slint:910
 msgid "{} can't start this with the options it was given."
 msgstr "لا يستطيع {} بدء هذا بالخيارات المعطاة له."
 
-#: rust/frontend/ui/labels.slint:897
+#: rust/frontend/ui/labels.slint:913
 msgid "This launcher doesn't have the storage permission it needs."
 msgstr "لا يملك هذا المشغل إذن التخزين الذي يحتاجه."
 
-#: rust/frontend/ui/labels.slint:898
+#: rust/frontend/ui/labels.slint:914
 msgid "{} doesn't have the storage permission it needs."
 msgstr "لا يملك المشغل {} إذن التخزين الذي يحتاجه."
 
-#: rust/frontend/ui/labels.slint:901
+#: rust/frontend/ui/labels.slint:917
 msgid "This launcher can't read media from where it's stored."
 msgstr "لا يستطيع هذا المشغل قراءة الوسائط من مكان تخزينها."
 
-#: rust/frontend/ui/labels.slint:902
+#: rust/frontend/ui/labels.slint:918
 msgid "{} can't read media from where it's stored."
 msgstr "لا يستطيع المشغل {} قراءة الوسائط من مكان تخزينها."
 
-#: rust/frontend/ui/labels.slint:904
+#: rust/frontend/ui/labels.slint:920
 msgid "The storage holding this media isn't available."
 msgstr "وحدة التخزين التي تحتوي على هذه الوسائط غير متاحة."
 
-#: rust/frontend/ui/labels.slint:905
+#: rust/frontend/ui/labels.slint:921
 msgid "Could not find or open this game."
 msgstr "تعذّر العثور على هذه اللعبة أو فتحها."
 
-#: rust/frontend/ui/labels.slint:906
+#: rust/frontend/ui/labels.slint:922
 msgid "Zaparoo can't open this game's folder any more. Choose it again in Settings > Set up Zaparoo."
 msgstr "لم يعد بإمكان Zaparoo فتح مجلد هذه اللعبة. اختره مجددًا في الإعدادات > إعداد Zaparoo."
 
-#: rust/frontend/ui/labels.slint:907
+#: rust/frontend/ui/labels.slint:923
 msgid "This device isn't responding to Zaparoo. Try again."
 msgstr "هذا الجهاز لا يستجيب لـ Zaparoo. حاول مجددًا."
 
-#: rust/frontend/ui/labels.slint:908
+#: rust/frontend/ui/labels.slint:924
 msgid "Return to Zaparoo before launching this."
 msgstr "ارجع إلى Zaparoo قبل تشغيل هذا."
 
-#: rust/frontend/ui/labels.slint:909
+#: rust/frontend/ui/labels.slint:925
 msgid "The launch was cancelled before it started."
 msgstr "ألغي التشغيل قبل أن يبدأ."
 
-#: rust/frontend/ui/labels.slint:910
+#: rust/frontend/ui/labels.slint:926
 msgid "Zaparoo couldn't tell if the game started."
 msgstr "لم يتمكن Zaparoo من معرفة ما إذا كانت اللعبة قد بدأت."
 
-#: rust/frontend/ui/labels.slint:911
+#: rust/frontend/ui/labels.slint:927
 msgid "This device didn't let the game start."
 msgstr "لم يسمح هذا الجهاز ببدء اللعبة."
 
@@ -6712,12 +6717,22 @@ msgctxt "tag-type"
 msgid "Launcher"
 msgstr "المشغّل"
 
-#: rust/frontend/ui/tag_names.slint:74
+#: rust/frontend/ui/tag_names.slint:68
+msgctxt "tag-type"
+msgid "Core"
+msgstr "النواة"
+
+#: rust/frontend/ui/tag_names.slint:69
+msgctxt "tag-type"
+msgid "Emulator"
+msgstr "المحاكي"
+
+#: rust/frontend/ui/tag_names.slint:76
 msgctxt "tag-value"
 msgid "Revision {}"
 msgstr "المراجعة {}"
 
-#: rust/frontend/ui/tag_names.slint:76
+#: rust/frontend/ui/tag_names.slint:78
 msgctxt "tag-value"
 msgid "{n} player"
 msgid_plural "{n} players"
@@ -6728,1672 +6743,1672 @@ msgstr[3] "{n} لاعبين"
 msgstr[4] "{n} لاعبًا"
 msgstr[5] "{n} لاعب"
 
-#: rust/frontend/ui/tag_names.slint:78
+#: rust/frontend/ui/tag_names.slint:80
 msgctxt "tag-value"
 msgid "{} players"
 msgstr "{} لاعبين"
 
-#: rust/frontend/ui/tag_names.slint:80
+#: rust/frontend/ui/tag_names.slint:82
 msgctxt "tag-value"
 msgid "Unknown"
 msgstr "غير معروف"
 
-#: rust/frontend/ui/tag_names.slint:81
+#: rust/frontend/ui/tag_names.slint:83
 msgctxt "tag-value"
 msgid "{} {}"
 msgstr "{} {}"
 
-#: rust/frontend/ui/tag_names.slint:86
+#: rust/frontend/ui/tag_names.slint:88
 msgctxt "tag-value"
 msgid "Worldwide"
 msgstr "العالم"
 
-#: rust/frontend/ui/tag_names.slint:87
+#: rust/frontend/ui/tag_names.slint:89
 msgctxt "tag-value"
 msgid "United States"
 msgstr "الولايات المتحدة"
 
-#: rust/frontend/ui/tag_names.slint:88
+#: rust/frontend/ui/tag_names.slint:90
 msgctxt "tag-value"
 msgid "Europe"
 msgstr "أوروبا"
 
-#: rust/frontend/ui/tag_names.slint:89
+#: rust/frontend/ui/tag_names.slint:91
 msgctxt "tag-value"
 msgid "Japan"
 msgstr "اليابان"
 
-#: rust/frontend/ui/tag_names.slint:90
+#: rust/frontend/ui/tag_names.slint:92
 msgctxt "tag-value"
 msgid "Australia"
 msgstr "أستراليا"
 
-#: rust/frontend/ui/tag_names.slint:91
+#: rust/frontend/ui/tag_names.slint:93
 msgctxt "tag-value"
 msgid "South Korea"
 msgstr "كوريا الجنوبية"
 
-#: rust/frontend/ui/tag_names.slint:92
+#: rust/frontend/ui/tag_names.slint:94
 msgctxt "tag-value"
 msgid "China"
 msgstr "الصين"
 
-#: rust/frontend/ui/tag_names.slint:93
+#: rust/frontend/ui/tag_names.slint:95
 msgctxt "tag-value"
 msgid "Taiwan"
 msgstr "تايوان"
 
-#: rust/frontend/ui/tag_names.slint:94
+#: rust/frontend/ui/tag_names.slint:96
 msgctxt "tag-value"
 msgid "Hong Kong"
 msgstr "هونغ كونغ"
 
-#: rust/frontend/ui/tag_names.slint:95
+#: rust/frontend/ui/tag_names.slint:97
 msgctxt "tag-value"
 msgid "Brazil"
 msgstr "البرازيل"
 
-#: rust/frontend/ui/tag_names.slint:96
+#: rust/frontend/ui/tag_names.slint:98
 msgctxt "tag-value"
 msgid "Canada"
 msgstr "كندا"
 
-#: rust/frontend/ui/tag_names.slint:97
+#: rust/frontend/ui/tag_names.slint:99
 msgctxt "tag-value"
 msgid "United Kingdom"
 msgstr "المملكة المتحدة"
 
-#: rust/frontend/ui/tag_names.slint:98
+#: rust/frontend/ui/tag_names.slint:100
 msgctxt "tag-value"
 msgid "France"
 msgstr "فرنسا"
 
-#: rust/frontend/ui/tag_names.slint:99
+#: rust/frontend/ui/tag_names.slint:101
 msgctxt "tag-value"
 msgid "Germany"
 msgstr "ألمانيا"
 
-#: rust/frontend/ui/tag_names.slint:100
+#: rust/frontend/ui/tag_names.slint:102
 msgctxt "tag-value"
 msgid "Italy"
 msgstr "إيطاليا"
 
-#: rust/frontend/ui/tag_names.slint:101
+#: rust/frontend/ui/tag_names.slint:103
 msgctxt "tag-value"
 msgid "Spain"
 msgstr "إسبانيا"
 
-#: rust/frontend/ui/tag_names.slint:102
+#: rust/frontend/ui/tag_names.slint:104
 msgctxt "tag-value"
 msgid "Scandinavia"
 msgstr "إسكندنافيا"
 
-#: rust/frontend/ui/tag_names.slint:103
+#: rust/frontend/ui/tag_names.slint:105
 msgctxt "tag-value"
 msgid "Asia"
 msgstr "آسيا"
 
-#: rust/frontend/ui/tag_names.slint:104
+#: rust/frontend/ui/tag_names.slint:106
 msgctxt "tag-value"
 msgid "English"
 msgstr "الإنجليزية"
 
-#: rust/frontend/ui/tag_names.slint:105
+#: rust/frontend/ui/tag_names.slint:107
 msgctxt "tag-value"
 msgid "French"
 msgstr "الفرنسية"
 
-#: rust/frontend/ui/tag_names.slint:106
+#: rust/frontend/ui/tag_names.slint:108
 msgctxt "tag-value"
 msgid "German"
 msgstr "الألمانية"
 
-#: rust/frontend/ui/tag_names.slint:107
+#: rust/frontend/ui/tag_names.slint:109
 msgctxt "tag-value"
 msgid "Spanish"
 msgstr "الإسبانية"
 
-#: rust/frontend/ui/tag_names.slint:108
+#: rust/frontend/ui/tag_names.slint:110
 msgctxt "tag-value"
 msgid "Italian"
 msgstr "الإيطالية"
 
-#: rust/frontend/ui/tag_names.slint:109
+#: rust/frontend/ui/tag_names.slint:111
 msgctxt "tag-value"
 msgid "Japanese"
 msgstr "اليابانية"
 
-#: rust/frontend/ui/tag_names.slint:110
+#: rust/frontend/ui/tag_names.slint:112
 msgctxt "tag-value"
 msgid "Korean"
 msgstr "الكورية"
 
-#: rust/frontend/ui/tag_names.slint:111
+#: rust/frontend/ui/tag_names.slint:113
 msgctxt "tag-value"
 msgid "Chinese"
 msgstr "الصينية"
 
-#: rust/frontend/ui/tag_names.slint:112
+#: rust/frontend/ui/tag_names.slint:114
 msgctxt "tag-value"
 msgid "Portuguese"
 msgstr "البرتغالية"
 
-#: rust/frontend/ui/tag_names.slint:113
+#: rust/frontend/ui/tag_names.slint:115
 msgctxt "tag-value"
 msgid "Dutch"
 msgstr "الهولندية"
 
-#: rust/frontend/ui/tag_names.slint:114
+#: rust/frontend/ui/tag_names.slint:116
 msgctxt "tag-value"
 msgid "Swedish"
 msgstr "السويدية"
 
-#: rust/frontend/ui/tag_names.slint:115
+#: rust/frontend/ui/tag_names.slint:117
 msgctxt "tag-value"
 msgid "Norwegian"
 msgstr "النرويجية"
 
-#: rust/frontend/ui/tag_names.slint:116
+#: rust/frontend/ui/tag_names.slint:118
 msgctxt "tag-value"
 msgid "Danish"
 msgstr "الدنماركية"
 
-#: rust/frontend/ui/tag_names.slint:117
+#: rust/frontend/ui/tag_names.slint:119
 msgctxt "tag-value"
 msgid "Finnish"
 msgstr "الفنلندية"
 
-#: rust/frontend/ui/tag_names.slint:118
+#: rust/frontend/ui/tag_names.slint:120
 msgctxt "tag-value"
 msgid "Polish"
 msgstr "البولندية"
 
-#: rust/frontend/ui/tag_names.slint:119
+#: rust/frontend/ui/tag_names.slint:121
 msgctxt "tag-value"
 msgid "Russian"
 msgstr "الروسية"
 
-#: rust/frontend/ui/tag_names.slint:120
+#: rust/frontend/ui/tag_names.slint:122
 msgctxt "tag-value"
 msgid "Arabic"
 msgstr "العربية"
 
-#: rust/frontend/ui/tag_names.slint:121
+#: rust/frontend/ui/tag_names.slint:123
 msgctxt "tag-value"
 msgid "English (US)"
 msgstr "الإنجليزية (الولايات المتحدة)"
 
-#: rust/frontend/ui/tag_names.slint:122
+#: rust/frontend/ui/tag_names.slint:124
 msgctxt "tag-value"
 msgid "English (UK)"
 msgstr "الإنجليزية (المملكة المتحدة)"
 
-#: rust/frontend/ui/tag_names.slint:123
+#: rust/frontend/ui/tag_names.slint:125
 msgctxt "tag-value"
 msgid "Director's cut"
 msgstr "نسخة المخرج"
 
-#: rust/frontend/ui/tag_names.slint:124
+#: rust/frontend/ui/tag_names.slint:126
 msgctxt "tag-value"
 msgid "Collector's edition"
 msgstr "نسخة المقتنين"
 
-#: rust/frontend/ui/tag_names.slint:125
+#: rust/frontend/ui/tag_names.slint:127
 msgctxt "tag-value"
 msgid "Limited edition"
 msgstr "نسخة محدودة"
 
-#: rust/frontend/ui/tag_names.slint:126
+#: rust/frontend/ui/tag_names.slint:128
 msgctxt "tag-value"
 msgid "Special edition"
 msgstr "نسخة خاصة"
 
-#: rust/frontend/ui/tag_names.slint:127
+#: rust/frontend/ui/tag_names.slint:129
 msgctxt "tag-value"
 msgid "Deluxe edition"
 msgstr "النسخة الفاخرة"
 
-#: rust/frontend/ui/tag_names.slint:128
+#: rust/frontend/ui/tag_names.slint:130
 msgctxt "tag-value"
 msgid "Ultimate edition"
 msgstr "النسخة الشاملة"
 
-#: rust/frontend/ui/tag_names.slint:129
+#: rust/frontend/ui/tag_names.slint:131
 msgctxt "tag-value"
 msgid "Anniversary edition"
 msgstr "نسخة الذكرى السنوية"
 
-#: rust/frontend/ui/tag_names.slint:130
+#: rust/frontend/ui/tag_names.slint:132
 msgctxt "tag-value"
 msgid "Remastered"
 msgstr "نسخة محسّنة"
 
-#: rust/frontend/ui/tag_names.slint:131
+#: rust/frontend/ui/tag_names.slint:133
 msgctxt "tag-value"
 msgid "Remake"
 msgstr "إعادة صنع"
 
-#: rust/frontend/ui/tag_names.slint:132
+#: rust/frontend/ui/tag_names.slint:134
 msgctxt "tag-value"
 msgid "Remix"
 msgstr "ريمكس"
 
-#: rust/frontend/ui/tag_names.slint:133
+#: rust/frontend/ui/tag_names.slint:135
 msgctxt "tag-value"
 msgid "Complete edition"
 msgstr "النسخة الكاملة"
 
-#: rust/frontend/ui/tag_names.slint:134
+#: rust/frontend/ui/tag_names.slint:136
 msgctxt "tag-value"
 msgid "Game of the Year edition"
 msgstr "نسخة لعبة العام"
 
-#: rust/frontend/ui/tag_names.slint:135
+#: rust/frontend/ui/tag_names.slint:137
 msgctxt "tag-value"
 msgid "Action"
 msgstr "أكشن"
 
-#: rust/frontend/ui/tag_names.slint:136
+#: rust/frontend/ui/tag_names.slint:138
 msgctxt "tag-value"
 msgid "Platformer"
 msgstr "منصات"
 
-#: rust/frontend/ui/tag_names.slint:137
+#: rust/frontend/ui/tag_names.slint:139
 msgctxt "tag-value"
 msgid "Maze"
 msgstr "متاهة"
 
-#: rust/frontend/ui/tag_names.slint:138
+#: rust/frontend/ui/tag_names.slint:140
 msgctxt "tag-value"
 msgid "Block breaker"
 msgstr "تكسير الطوب"
 
-#: rust/frontend/ui/tag_names.slint:139
+#: rust/frontend/ui/tag_names.slint:141
 msgctxt "tag-value"
 msgid "Run and gun"
 msgstr "ركض وإطلاق نار"
 
-#: rust/frontend/ui/tag_names.slint:140
+#: rust/frontend/ui/tag_names.slint:142
 msgctxt "tag-value"
 msgid "Hack and slash"
 msgstr "هاك آند سلاش"
 
-#: rust/frontend/ui/tag_names.slint:141
+#: rust/frontend/ui/tag_names.slint:143
 msgctxt "tag-value"
 msgid "Metroidvania"
 msgstr "مترويدفانيا"
 
-#: rust/frontend/ui/tag_names.slint:142
+#: rust/frontend/ui/tag_names.slint:144
 msgctxt "tag-value"
 msgid "Roguelite"
 msgstr "روغلايت"
 
-#: rust/frontend/ui/tag_names.slint:143
+#: rust/frontend/ui/tag_names.slint:145
 msgctxt "tag-value"
 msgid "Adventure"
 msgstr "مغامرات"
 
-#: rust/frontend/ui/tag_names.slint:144
+#: rust/frontend/ui/tag_names.slint:146
 msgctxt "tag-value"
 msgid "Point and click"
 msgstr "أشر وانقر"
 
-#: rust/frontend/ui/tag_names.slint:145
+#: rust/frontend/ui/tag_names.slint:147
 msgctxt "tag-value"
 msgid "Visual novel"
 msgstr "رواية مرئية"
 
-#: rust/frontend/ui/tag_names.slint:146
+#: rust/frontend/ui/tag_names.slint:148
 msgctxt "tag-value"
 msgid "Survival horror"
 msgstr "رعب البقاء"
 
-#: rust/frontend/ui/tag_names.slint:147
+#: rust/frontend/ui/tag_names.slint:149
 msgctxt "tag-value"
 msgid "Text adventure"
 msgstr "مغامرة نصية"
 
-#: rust/frontend/ui/tag_names.slint:148
+#: rust/frontend/ui/tag_names.slint:150
 msgctxt "tag-value"
 msgid "Board game"
 msgstr "لعبة لوحية"
 
-#: rust/frontend/ui/tag_names.slint:149
+#: rust/frontend/ui/tag_names.slint:151
 msgctxt "tag-value"
 msgid "Cards"
 msgstr "ورق اللعب"
 
-#: rust/frontend/ui/tag_names.slint:150
+#: rust/frontend/ui/tag_names.slint:152
 msgctxt "tag-value"
 msgid "Hanafuda"
 msgstr "هانافودا"
 
-#: rust/frontend/ui/tag_names.slint:151
+#: rust/frontend/ui/tag_names.slint:153
 msgctxt "tag-value"
 msgid "Chess"
 msgstr "شطرنج"
 
-#: rust/frontend/ui/tag_names.slint:152
+#: rust/frontend/ui/tag_names.slint:154
 msgctxt "tag-value"
 msgid "Shogi"
 msgstr "شوغي"
 
-#: rust/frontend/ui/tag_names.slint:153
+#: rust/frontend/ui/tag_names.slint:155
 msgctxt "tag-value"
 msgid "Go"
 msgstr "غو"
 
-#: rust/frontend/ui/tag_names.slint:154
+#: rust/frontend/ui/tag_names.slint:156
 msgctxt "tag-value"
 msgid "Mahjong"
 msgstr "ماهجونغ"
 
-#: rust/frontend/ui/tag_names.slint:155
+#: rust/frontend/ui/tag_names.slint:157
 msgctxt "tag-value"
 msgid "Reversi"
 msgstr "ريفرسي"
 
-#: rust/frontend/ui/tag_names.slint:156
+#: rust/frontend/ui/tag_names.slint:158
 msgctxt "tag-value"
 msgid "Othello"
 msgstr "أوثيلو"
 
-#: rust/frontend/ui/tag_names.slint:157
+#: rust/frontend/ui/tag_names.slint:159
 msgctxt "tag-value"
 msgid "Backgammon"
 msgstr "طاولة الزهر"
 
-#: rust/frontend/ui/tag_names.slint:158
+#: rust/frontend/ui/tag_names.slint:160
 msgctxt "tag-value"
 msgid "Party game"
 msgstr "لعبة جماعية"
 
-#: rust/frontend/ui/tag_names.slint:159
+#: rust/frontend/ui/tag_names.slint:161
 msgctxt "tag-value"
 msgid "Rock paper scissors"
 msgstr "حجر ورقة مقص"
 
-#: rust/frontend/ui/tag_names.slint:160
+#: rust/frontend/ui/tag_names.slint:162
 msgctxt "tag-value"
 msgid "Beat 'em up"
 msgstr "بيت إم أب"
 
-#: rust/frontend/ui/tag_names.slint:161
+#: rust/frontend/ui/tag_names.slint:163
 msgctxt "tag-value"
 msgid "Fighting"
 msgstr "قتال"
 
-#: rust/frontend/ui/tag_names.slint:162
+#: rust/frontend/ui/tag_names.slint:164
 msgctxt "tag-value"
 msgid "Melee fighting"
 msgstr "قتال متلاحم"
 
-#: rust/frontend/ui/tag_names.slint:163
+#: rust/frontend/ui/tag_names.slint:165
 msgctxt "tag-value"
 msgid "Minigames"
 msgstr "ألعاب مصغرة"
 
-#: rust/frontend/ui/tag_names.slint:164
+#: rust/frontend/ui/tag_names.slint:166
 msgctxt "tag-value"
 msgid "Parlor game"
 msgstr "ألعاب الصالات"
 
-#: rust/frontend/ui/tag_names.slint:165
+#: rust/frontend/ui/tag_names.slint:167
 msgctxt "tag-value"
 msgid "Pinball"
 msgstr "بينبول"
 
-#: rust/frontend/ui/tag_names.slint:166
+#: rust/frontend/ui/tag_names.slint:168
 msgctxt "tag-value"
 msgid "Jackpot"
 msgstr "الجائزة الكبرى"
 
-#: rust/frontend/ui/tag_names.slint:167
+#: rust/frontend/ui/tag_names.slint:169
 msgctxt "tag-value"
 msgid "Pachinko"
 msgstr "باتشينكو"
 
-#: rust/frontend/ui/tag_names.slint:168
+#: rust/frontend/ui/tag_names.slint:170
 msgctxt "tag-value"
 msgid "Darts"
 msgstr "السهام"
 
-#: rust/frontend/ui/tag_names.slint:169
+#: rust/frontend/ui/tag_names.slint:171
 msgctxt "tag-value"
 msgid "Bowling"
 msgstr "البولينغ"
 
-#: rust/frontend/ui/tag_names.slint:170
+#: rust/frontend/ui/tag_names.slint:172
 msgctxt "tag-value"
 msgid "Billiards"
 msgstr "البلياردو"
 
-#: rust/frontend/ui/tag_names.slint:171
+#: rust/frontend/ui/tag_names.slint:173
 msgctxt "tag-value"
 msgid "Whack-a-mole"
 msgstr "اضرب الخلد"
 
-#: rust/frontend/ui/tag_names.slint:172
+#: rust/frontend/ui/tag_names.slint:174
 msgctxt "tag-value"
 msgid "Kiddie ride"
 msgstr "لعبة ركوب للأطفال"
 
-#: rust/frontend/ui/tag_names.slint:173
+#: rust/frontend/ui/tag_names.slint:175
 msgctxt "tag-value"
 msgid "Mechanical game"
 msgstr "لعبة ميكانيكية"
 
-#: rust/frontend/ui/tag_names.slint:174
+#: rust/frontend/ui/tag_names.slint:176
 msgctxt "tag-value"
 msgid "Quiz"
 msgstr "مسابقة أسئلة"
 
-#: rust/frontend/ui/tag_names.slint:175
+#: rust/frontend/ui/tag_names.slint:177
 msgctxt "tag-value"
 msgid "Racing"
 msgstr "سباق"
 
-#: rust/frontend/ui/tag_names.slint:176
+#: rust/frontend/ui/tag_names.slint:178
 msgctxt "tag-value"
 msgid "Combat racing"
 msgstr "سباق قتالي"
 
-#: rust/frontend/ui/tag_names.slint:177
+#: rust/frontend/ui/tag_names.slint:179
 msgctxt "tag-value"
 msgid "Driving"
 msgstr "قيادة"
 
-#: rust/frontend/ui/tag_names.slint:178
+#: rust/frontend/ui/tag_names.slint:180
 msgctxt "tag-value"
 msgid "RPG"
 msgstr "لعب أدوار"
 
-#: rust/frontend/ui/tag_names.slint:179
+#: rust/frontend/ui/tag_names.slint:181
 msgctxt "tag-value"
 msgid "Action RPG"
 msgstr "لعب أدوار أكشن"
 
-#: rust/frontend/ui/tag_names.slint:180
+#: rust/frontend/ui/tag_names.slint:182
 msgctxt "tag-value"
 msgid "JRPG"
 msgstr "لعب أدوار ياباني"
 
-#: rust/frontend/ui/tag_names.slint:181
+#: rust/frontend/ui/tag_names.slint:183
 msgctxt "tag-value"
 msgid "Strategy RPG"
 msgstr "لعب أدوار استراتيجي"
 
-#: rust/frontend/ui/tag_names.slint:182
+#: rust/frontend/ui/tag_names.slint:184
 msgctxt "tag-value"
 msgid "Dungeon crawler"
 msgstr "استكشاف الزنزانات"
 
-#: rust/frontend/ui/tag_names.slint:183
+#: rust/frontend/ui/tag_names.slint:185
 msgctxt "tag-value"
 msgid "MMORPG"
 msgstr "MMORPG"
 
-#: rust/frontend/ui/tag_names.slint:184
+#: rust/frontend/ui/tag_names.slint:186
 msgctxt "tag-value"
 msgid "Rhythm"
 msgstr "إيقاع"
 
-#: rust/frontend/ui/tag_names.slint:185
+#: rust/frontend/ui/tag_names.slint:187
 msgctxt "tag-value"
 msgid "Karaoke"
 msgstr "كاريوكي"
 
-#: rust/frontend/ui/tag_names.slint:186
+#: rust/frontend/ui/tag_names.slint:188
 msgctxt "tag-value"
 msgid "Dance"
 msgstr "رقص"
 
-#: rust/frontend/ui/tag_names.slint:187
+#: rust/frontend/ui/tag_names.slint:189
 msgctxt "tag-value"
 msgid "Shoot 'em up"
 msgstr "شوت إم أب"
 
-#: rust/frontend/ui/tag_names.slint:188
+#: rust/frontend/ui/tag_names.slint:190
 msgctxt "tag-value"
 msgid "Horizontal shooter"
 msgstr "إطلاق نار أفقي"
 
-#: rust/frontend/ui/tag_names.slint:189
+#: rust/frontend/ui/tag_names.slint:191
 msgctxt "tag-value"
 msgid "Vertical shooter"
 msgstr "إطلاق نار عمودي"
 
-#: rust/frontend/ui/tag_names.slint:190
+#: rust/frontend/ui/tag_names.slint:192
 msgctxt "tag-value"
 msgid "Isometric shooter"
 msgstr "إطلاق نار متساوي القياس"
 
-#: rust/frontend/ui/tag_names.slint:191
+#: rust/frontend/ui/tag_names.slint:193
 msgctxt "tag-value"
 msgid "Bullet hell"
 msgstr "جحيم الرصاص"
 
-#: rust/frontend/ui/tag_names.slint:192
+#: rust/frontend/ui/tag_names.slint:194
 msgctxt "tag-value"
 msgid "Shooter"
 msgstr "إطلاق نار"
 
-#: rust/frontend/ui/tag_names.slint:193
+#: rust/frontend/ui/tag_names.slint:195
 msgctxt "tag-value"
 msgid "Shooting gallery"
 msgstr "ميدان الرماية"
 
-#: rust/frontend/ui/tag_names.slint:194
+#: rust/frontend/ui/tag_names.slint:196
 msgctxt "tag-value"
 msgid "Rail shooter"
 msgstr "إطلاق نار على مسار"
 
-#: rust/frontend/ui/tag_names.slint:195
+#: rust/frontend/ui/tag_names.slint:197
 msgctxt "tag-value"
 msgid "First-person shooter"
 msgstr "إطلاق نار من منظور الشخص الأول"
 
-#: rust/frontend/ui/tag_names.slint:196
+#: rust/frontend/ui/tag_names.slint:198
 msgctxt "tag-value"
 msgid "Third-person shooter"
 msgstr "إطلاق نار من منظور الشخص الثالث"
 
-#: rust/frontend/ui/tag_names.slint:197
+#: rust/frontend/ui/tag_names.slint:199
 msgctxt "tag-value"
 msgid "Puzzle"
 msgstr "ألغاز"
 
-#: rust/frontend/ui/tag_names.slint:198
+#: rust/frontend/ui/tag_names.slint:200
 msgctxt "tag-value"
 msgid "Falling block puzzle"
 msgstr "ألغاز الكتل المتساقطة"
 
-#: rust/frontend/ui/tag_names.slint:199
+#: rust/frontend/ui/tag_names.slint:201
 msgctxt "tag-value"
 msgid "Logic puzzle"
 msgstr "ألغاز منطقية"
 
-#: rust/frontend/ui/tag_names.slint:200
+#: rust/frontend/ui/tag_names.slint:202
 msgctxt "tag-value"
 msgid "Simulation"
 msgstr "محاكاة"
 
-#: rust/frontend/ui/tag_names.slint:201
+#: rust/frontend/ui/tag_names.slint:203
 msgctxt "tag-value"
 msgid "Strategy"
 msgstr "استراتيجية"
 
-#: rust/frontend/ui/tag_names.slint:202
+#: rust/frontend/ui/tag_names.slint:204
 msgctxt "tag-value"
 msgid "Trading card game"
 msgstr "لعبة بطاقات تداول"
 
-#: rust/frontend/ui/tag_names.slint:203
+#: rust/frontend/ui/tag_names.slint:205
 msgctxt "tag-value"
 msgid "Flight sim"
 msgstr "محاكاة طيران"
 
-#: rust/frontend/ui/tag_names.slint:204
+#: rust/frontend/ui/tag_names.slint:206
 msgctxt "tag-value"
 msgid "Train sim"
 msgstr "محاكاة قطارات"
 
-#: rust/frontend/ui/tag_names.slint:205
+#: rust/frontend/ui/tag_names.slint:207
 msgctxt "tag-value"
 msgid "Dating sim"
 msgstr "محاكاة مواعدة"
 
-#: rust/frontend/ui/tag_names.slint:206
+#: rust/frontend/ui/tag_names.slint:208
 msgctxt "tag-value"
 msgid "Otome game"
 msgstr "لعبة أوتومي"
 
-#: rust/frontend/ui/tag_names.slint:207
+#: rust/frontend/ui/tag_names.slint:209
 msgctxt "tag-value"
 msgid "Life sim"
 msgstr "محاكاة حياة"
 
-#: rust/frontend/ui/tag_names.slint:208
+#: rust/frontend/ui/tag_names.slint:210
 msgctxt "tag-value"
 msgid "Farming sim"
 msgstr "محاكاة زراعة"
 
-#: rust/frontend/ui/tag_names.slint:209
+#: rust/frontend/ui/tag_names.slint:211
 msgctxt "tag-value"
 msgid "Pet sim"
 msgstr "محاكاة حيوانات أليفة"
 
-#: rust/frontend/ui/tag_names.slint:210
+#: rust/frontend/ui/tag_names.slint:212
 msgctxt "tag-value"
 msgid "Fishing"
 msgstr "صيد السمك"
 
-#: rust/frontend/ui/tag_names.slint:211
+#: rust/frontend/ui/tag_names.slint:213
 msgctxt "tag-value"
 msgid "God game"
 msgstr "لعبة الإله"
 
-#: rust/frontend/ui/tag_names.slint:212
+#: rust/frontend/ui/tag_names.slint:214
 msgctxt "tag-value"
 msgid "Horse racing sim"
 msgstr "محاكاة سباق الخيل"
 
-#: rust/frontend/ui/tag_names.slint:213
+#: rust/frontend/ui/tag_names.slint:215
 msgctxt "tag-value"
 msgid "Building sim"
 msgstr "محاكاة بناء"
 
-#: rust/frontend/ui/tag_names.slint:214
+#: rust/frontend/ui/tag_names.slint:216
 msgctxt "tag-value"
 msgid "Cooking"
 msgstr "طبخ"
 
-#: rust/frontend/ui/tag_names.slint:215
+#: rust/frontend/ui/tag_names.slint:217
 msgctxt "tag-value"
 msgid "Sports"
 msgstr "رياضة"
 
-#: rust/frontend/ui/tag_names.slint:216
+#: rust/frontend/ui/tag_names.slint:218
 msgctxt "tag-value"
 msgid "Soccer"
 msgstr "كرة القدم"
 
-#: rust/frontend/ui/tag_names.slint:217
+#: rust/frontend/ui/tag_names.slint:219
 msgctxt "tag-value"
 msgid "Basketball"
 msgstr "كرة السلة"
 
-#: rust/frontend/ui/tag_names.slint:218
+#: rust/frontend/ui/tag_names.slint:220
 msgctxt "tag-value"
 msgid "Baseball"
 msgstr "البيسبول"
 
-#: rust/frontend/ui/tag_names.slint:219
+#: rust/frontend/ui/tag_names.slint:221
 msgctxt "tag-value"
 msgid "Volleyball"
 msgstr "الكرة الطائرة"
 
-#: rust/frontend/ui/tag_names.slint:220
+#: rust/frontend/ui/tag_names.slint:222
 msgctxt "tag-value"
 msgid "Rugby"
 msgstr "الرغبي"
 
-#: rust/frontend/ui/tag_names.slint:221
+#: rust/frontend/ui/tag_names.slint:223
 msgctxt "tag-value"
 msgid "Football"
 msgstr "كرة القدم الأمريكية"
 
-#: rust/frontend/ui/tag_names.slint:222
+#: rust/frontend/ui/tag_names.slint:224
 msgctxt "tag-value"
 msgid "Dodgeball"
 msgstr "كرة المراوغة"
 
-#: rust/frontend/ui/tag_names.slint:223
+#: rust/frontend/ui/tag_names.slint:225
 msgctxt "tag-value"
 msgid "Hockey"
 msgstr "الهوكي"
 
-#: rust/frontend/ui/tag_names.slint:224
+#: rust/frontend/ui/tag_names.slint:226
 msgctxt "tag-value"
 msgid "Skiing"
 msgstr "التزلج"
 
-#: rust/frontend/ui/tag_names.slint:225
+#: rust/frontend/ui/tag_names.slint:227
 msgctxt "tag-value"
 msgid "Skateboarding"
 msgstr "التزلج على اللوح"
 
-#: rust/frontend/ui/tag_names.slint:226
+#: rust/frontend/ui/tag_names.slint:228
 msgctxt "tag-value"
 msgid "Snowboarding"
 msgstr "التزلج على الألواح الثلجية"
 
-#: rust/frontend/ui/tag_names.slint:227
+#: rust/frontend/ui/tag_names.slint:229
 msgctxt "tag-value"
 msgid "Tennis"
 msgstr "التنس"
 
-#: rust/frontend/ui/tag_names.slint:228
+#: rust/frontend/ui/tag_names.slint:230
 msgctxt "tag-value"
 msgid "Table tennis"
 msgstr "تنس الطاولة"
 
-#: rust/frontend/ui/tag_names.slint:229
+#: rust/frontend/ui/tag_names.slint:231
 msgctxt "tag-value"
 msgid "Paddle tennis"
 msgstr "البادل"
 
-#: rust/frontend/ui/tag_names.slint:230
+#: rust/frontend/ui/tag_names.slint:232
 msgctxt "tag-value"
 msgid "Squash"
 msgstr "الإسكواش"
 
-#: rust/frontend/ui/tag_names.slint:231
+#: rust/frontend/ui/tag_names.slint:233
 msgctxt "tag-value"
 msgid "Badminton"
 msgstr "الريشة الطائرة"
 
-#: rust/frontend/ui/tag_names.slint:232
+#: rust/frontend/ui/tag_names.slint:234
 msgctxt "tag-value"
 msgid "Flying disc"
 msgstr "القرص الطائر"
 
-#: rust/frontend/ui/tag_names.slint:233
+#: rust/frontend/ui/tag_names.slint:235
 msgctxt "tag-value"
 msgid "Cycling"
 msgstr "ركوب الدراجات"
 
-#: rust/frontend/ui/tag_names.slint:234
+#: rust/frontend/ui/tag_names.slint:236
 msgctxt "tag-value"
 msgid "Formula 1"
 msgstr "الفورمولا 1"
 
-#: rust/frontend/ui/tag_names.slint:235
+#: rust/frontend/ui/tag_names.slint:237
 msgctxt "tag-value"
 msgid "Rally"
 msgstr "الرالي"
 
-#: rust/frontend/ui/tag_names.slint:236
+#: rust/frontend/ui/tag_names.slint:238
 msgctxt "tag-value"
 msgid "NASCAR"
 msgstr "NASCAR"
 
-#: rust/frontend/ui/tag_names.slint:237
+#: rust/frontend/ui/tag_names.slint:239
 msgctxt "tag-value"
 msgid "MotoGP"
 msgstr "MotoGP"
 
-#: rust/frontend/ui/tag_names.slint:238
+#: rust/frontend/ui/tag_names.slint:240
 msgctxt "tag-value"
 msgid "Motocross"
 msgstr "موتوكروس"
 
-#: rust/frontend/ui/tag_names.slint:239
+#: rust/frontend/ui/tag_names.slint:241
 msgctxt "tag-value"
 msgid "Karting"
 msgstr "الكارتينغ"
 
-#: rust/frontend/ui/tag_names.slint:240
+#: rust/frontend/ui/tag_names.slint:242
 msgctxt "tag-value"
 msgid "Jet ski"
 msgstr "الدراجات المائية"
 
-#: rust/frontend/ui/tag_names.slint:241
+#: rust/frontend/ui/tag_names.slint:243
 msgctxt "tag-value"
 msgid "Golf"
 msgstr "الغولف"
 
-#: rust/frontend/ui/tag_names.slint:242
+#: rust/frontend/ui/tag_names.slint:244
 msgctxt "tag-value"
 msgid "Cricket"
 msgstr "الكريكيت"
 
-#: rust/frontend/ui/tag_names.slint:243
+#: rust/frontend/ui/tag_names.slint:245
 msgctxt "tag-value"
 msgid "Boxing"
 msgstr "الملاكمة"
 
-#: rust/frontend/ui/tag_names.slint:244
+#: rust/frontend/ui/tag_names.slint:246
 msgctxt "tag-value"
 msgid "Kickboxing"
 msgstr "الكيك بوكسينغ"
 
-#: rust/frontend/ui/tag_names.slint:245
+#: rust/frontend/ui/tag_names.slint:247
 msgctxt "tag-value"
 msgid "Wrestling"
 msgstr "المصارعة"
 
-#: rust/frontend/ui/tag_names.slint:246
+#: rust/frontend/ui/tag_names.slint:248
 msgctxt "tag-value"
 msgid "Sumo"
 msgstr "السومو"
 
-#: rust/frontend/ui/tag_names.slint:247
+#: rust/frontend/ui/tag_names.slint:249
 msgctxt "tag-value"
 msgid "Karate"
 msgstr "الكاراتيه"
 
-#: rust/frontend/ui/tag_names.slint:248
+#: rust/frontend/ui/tag_names.slint:250
 msgctxt "tag-value"
 msgid "Judo"
 msgstr "الجودو"
 
-#: rust/frontend/ui/tag_names.slint:249
+#: rust/frontend/ui/tag_names.slint:251
 msgctxt "tag-value"
 msgid "Kendo"
 msgstr "الكيندو"
 
-#: rust/frontend/ui/tag_names.slint:250
+#: rust/frontend/ui/tag_names.slint:252
 msgctxt "tag-value"
 msgid "Taekwondo"
 msgstr "التايكوندو"
 
-#: rust/frontend/ui/tag_names.slint:251
+#: rust/frontend/ui/tag_names.slint:253
 msgctxt "tag-value"
 msgid "MMA"
 msgstr "الفنون القتالية المختلطة"
 
-#: rust/frontend/ui/tag_names.slint:252
+#: rust/frontend/ui/tag_names.slint:254
 msgctxt "tag-value"
 msgid "Decathlon"
 msgstr "العشاري"
 
-#: rust/frontend/ui/tag_names.slint:253
+#: rust/frontend/ui/tag_names.slint:255
 msgctxt "tag-value"
 msgid "Running"
 msgstr "الجري"
 
-#: rust/frontend/ui/tag_names.slint:254
+#: rust/frontend/ui/tag_names.slint:256
 msgctxt "tag-value"
 msgid "Archery"
 msgstr "الرماية بالقوس"
 
-#: rust/frontend/ui/tag_names.slint:255
+#: rust/frontend/ui/tag_names.slint:257
 msgctxt "tag-value"
 msgid "Swimming"
 msgstr "السباحة"
 
-#: rust/frontend/ui/tag_names.slint:256
+#: rust/frontend/ui/tag_names.slint:258
 msgctxt "tag-value"
 msgid "Rowing"
 msgstr "التجديف"
 
-#: rust/frontend/ui/tag_names.slint:257
+#: rust/frontend/ui/tag_names.slint:259
 msgctxt "tag-value"
 msgid "Kayaking"
 msgstr "التجديف بالكاياك"
 
-#: rust/frontend/ui/tag_names.slint:258
+#: rust/frontend/ui/tag_names.slint:260
 msgctxt "tag-value"
 msgid "Surfing"
 msgstr "ركوب الأمواج"
 
-#: rust/frontend/ui/tag_names.slint:259
+#: rust/frontend/ui/tag_names.slint:261
 msgctxt "tag-value"
 msgid "Not a game"
 msgstr "ليست لعبة"
 
-#: rust/frontend/ui/tag_names.slint:260
+#: rust/frontend/ui/tag_names.slint:262
 msgctxt "tag-value"
 msgid "Educational"
 msgstr "تعليمي"
 
-#: rust/frontend/ui/tag_names.slint:261
+#: rust/frontend/ui/tag_names.slint:263
 msgctxt "tag-value"
 msgid "Drawing"
 msgstr "رسم"
 
-#: rust/frontend/ui/tag_names.slint:262
+#: rust/frontend/ui/tag_names.slint:264
 msgctxt "tag-value"
 msgid "Popcorn machine"
 msgstr "آلة الفشار"
 
-#: rust/frontend/ui/tag_names.slint:263
+#: rust/frontend/ui/tag_names.slint:265
 msgctxt "tag-value"
 msgid "Photo booth"
 msgstr "كشك التصوير"
 
-#: rust/frontend/ui/tag_names.slint:264
+#: rust/frontend/ui/tag_names.slint:266
 msgctxt "tag-value"
 msgid "Redemption game"
 msgstr "ألعاب التذاكر"
 
-#: rust/frontend/ui/tag_names.slint:265
+#: rust/frontend/ui/tag_names.slint:267
 msgctxt "tag-value"
 msgid "Media"
 msgstr "الوسائط"
 
-#: rust/frontend/ui/tag_names.slint:266
+#: rust/frontend/ui/tag_names.slint:268
 msgctxt "tag-value"
 msgid "Magazine"
 msgstr "مجلة"
 
-#: rust/frontend/ui/tag_names.slint:267
+#: rust/frontend/ui/tag_names.slint:269
 msgctxt "tag-value"
 msgid "Application"
 msgstr "تطبيق"
 
-#: rust/frontend/ui/tag_names.slint:268
+#: rust/frontend/ui/tag_names.slint:270
 msgctxt "tag-value"
 msgid "Test program"
 msgstr "برنامج اختبار"
 
-#: rust/frontend/ui/tag_names.slint:269
+#: rust/frontend/ui/tag_names.slint:271
 msgctxt "tag-value"
 msgid "SDK"
 msgstr "SDK"
 
-#: rust/frontend/ui/tag_names.slint:270
+#: rust/frontend/ui/tag_names.slint:272
 msgctxt "tag-value"
 msgid "Slideshow"
 msgstr "عرض شرائح"
 
-#: rust/frontend/ui/tag_names.slint:271
+#: rust/frontend/ui/tag_names.slint:273
 msgctxt "tag-value"
 msgid "Sound"
 msgstr "صوت"
 
-#: rust/frontend/ui/tag_names.slint:272
+#: rust/frontend/ui/tag_names.slint:274
 msgctxt "tag-value"
 msgid "Management sim"
 msgstr "محاكاة إدارة"
 
-#: rust/frontend/ui/tag_names.slint:273
+#: rust/frontend/ui/tag_names.slint:275
 msgctxt "tag-value"
 msgid "Roller skating"
 msgstr "التزلج بالعجلات"
 
-#: rust/frontend/ui/tag_names.slint:274
+#: rust/frontend/ui/tag_names.slint:276
 msgctxt "tag-value"
 msgid "Versus"
 msgstr "مواجهة"
 
-#: rust/frontend/ui/tag_names.slint:275
+#: rust/frontend/ui/tag_names.slint:277
 msgctxt "tag-value"
 msgid "Co-op"
 msgstr "تعاوني"
 
-#: rust/frontend/ui/tag_names.slint:276
+#: rust/frontend/ui/tag_names.slint:278
 msgctxt "tag-value"
 msgid "Alternating"
 msgstr "بالتناوب"
 
-#: rust/frontend/ui/tag_names.slint:277
+#: rust/frontend/ui/tag_names.slint:279
 msgctxt "tag-value"
 msgid "Simultaneous"
 msgstr "متزامن"
 
-#: rust/frontend/ui/tag_names.slint:278
+#: rust/frontend/ui/tag_names.slint:280
 msgctxt "tag-value"
 msgid "MMO"
 msgstr "MMO"
 
-#: rust/frontend/ui/tag_names.slint:279
+#: rust/frontend/ui/tag_names.slint:281
 msgctxt "tag-value"
 msgid "Joystick"
 msgstr "عصا التحكم"
 
-#: rust/frontend/ui/tag_names.slint:280
+#: rust/frontend/ui/tag_names.slint:282
 msgctxt "tag-value"
 msgid "2-way joystick (horizontal)"
 msgstr "عصا تحكم ثنائية الاتجاه (أفقية)"
 
-#: rust/frontend/ui/tag_names.slint:281
+#: rust/frontend/ui/tag_names.slint:283
 msgctxt "tag-value"
 msgid "2-way joystick (vertical)"
 msgstr "عصا تحكم ثنائية الاتجاه (عمودية)"
 
-#: rust/frontend/ui/tag_names.slint:282
+#: rust/frontend/ui/tag_names.slint:284
 msgctxt "tag-value"
 msgid "{}-way joystick"
 msgstr "عصا تحكم بـ{} اتجاهات"
 
-#: rust/frontend/ui/tag_names.slint:283
+#: rust/frontend/ui/tag_names.slint:285
 msgctxt "tag-value"
 msgid "Double joystick"
 msgstr "عصا تحكم مزدوجة"
 
-#: rust/frontend/ui/tag_names.slint:284
+#: rust/frontend/ui/tag_names.slint:286
 msgctxt "tag-value"
 msgid "Rotary joystick"
 msgstr "عصا تحكم دوّارة"
 
-#: rust/frontend/ui/tag_names.slint:285
+#: rust/frontend/ui/tag_names.slint:287
 msgctxt "tag-value"
 msgid "Stick"
 msgstr "عصا"
 
-#: rust/frontend/ui/tag_names.slint:286
+#: rust/frontend/ui/tag_names.slint:288
 msgctxt "tag-value"
 msgid "Twin stick"
 msgstr "عصا مزدوجة"
 
-#: rust/frontend/ui/tag_names.slint:287
+#: rust/frontend/ui/tag_names.slint:289
 msgctxt "tag-value"
 msgid "Trackball"
 msgstr "كرة التتبع"
 
-#: rust/frontend/ui/tag_names.slint:288
+#: rust/frontend/ui/tag_names.slint:290
 msgctxt "tag-value"
 msgid "Paddle"
 msgstr "مجداف تحكم"
 
-#: rust/frontend/ui/tag_names.slint:289
+#: rust/frontend/ui/tag_names.slint:291
 msgctxt "tag-value"
 msgid "Spinner"
 msgstr "قرص دوّار"
 
-#: rust/frontend/ui/tag_names.slint:290
+#: rust/frontend/ui/tag_names.slint:292
 msgctxt "tag-value"
 msgid "Steering wheel"
 msgstr "عجلة القيادة"
 
-#: rust/frontend/ui/tag_names.slint:291
+#: rust/frontend/ui/tag_names.slint:293
 msgctxt "tag-value"
 msgid "Dial"
 msgstr "مقبض دوّار"
 
-#: rust/frontend/ui/tag_names.slint:292
+#: rust/frontend/ui/tag_names.slint:294
 msgctxt "tag-value"
 msgid "Light gun"
 msgstr "مسدس ضوئي"
 
-#: rust/frontend/ui/tag_names.slint:293
+#: rust/frontend/ui/tag_names.slint:295
 msgctxt "tag-value"
 msgid "Optical"
 msgstr "بصري"
 
-#: rust/frontend/ui/tag_names.slint:294
+#: rust/frontend/ui/tag_names.slint:296
 msgctxt "tag-value"
 msgid "Positional"
 msgstr "موضعي"
 
-#: rust/frontend/ui/tag_names.slint:295
+#: rust/frontend/ui/tag_names.slint:297
 msgctxt "tag-value"
 msgid "Positional: {}"
 msgstr "موضعي: {}"
 
-#: rust/frontend/ui/tag_names.slint:296
+#: rust/frontend/ui/tag_names.slint:298
 msgctxt "tag-value"
 msgid "Buttons"
 msgstr "الأزرار"
 
-#: rust/frontend/ui/tag_names.slint:297
+#: rust/frontend/ui/tag_names.slint:299
 msgctxt "tag-value"
 msgid "Buttons: {}"
 msgstr "الأزرار: {}"
 
-#: rust/frontend/ui/tag_names.slint:298
+#: rust/frontend/ui/tag_names.slint:300
 msgctxt "tag-value"
 msgid "Pneumatic buttons"
 msgstr "أزرار هوائية"
 
-#: rust/frontend/ui/tag_names.slint:299
+#: rust/frontend/ui/tag_names.slint:301
 msgctxt "tag-value"
 msgid "Pedals"
 msgstr "الدواسات"
 
-#: rust/frontend/ui/tag_names.slint:300
+#: rust/frontend/ui/tag_names.slint:302
 msgctxt "tag-value"
 msgid "Pedals: {}"
 msgstr "الدواسات: {}"
 
-#: rust/frontend/ui/tag_names.slint:301
+#: rust/frontend/ui/tag_names.slint:303
 msgctxt "tag-value"
 msgid "Punch pad"
 msgstr "وسادة لكم"
 
-#: rust/frontend/ui/tag_names.slint:302
+#: rust/frontend/ui/tag_names.slint:304
 msgctxt "tag-value"
 msgid "Punch pads: {}"
 msgstr "وسائد اللكم: {}"
 
-#: rust/frontend/ui/tag_names.slint:303
+#: rust/frontend/ui/tag_names.slint:305
 msgctxt "tag-value"
 msgid "Motion controls"
 msgstr "التحكم بالحركة"
 
-#: rust/frontend/ui/tag_names.slint:304
+#: rust/frontend/ui/tag_names.slint:306
 msgctxt "tag-value"
 msgid "Keyboard"
 msgstr "لوحة المفاتيح"
 
-#: rust/frontend/ui/tag_names.slint:305
+#: rust/frontend/ui/tag_names.slint:307
 msgctxt "tag-value"
 msgid "Mahjong panel"
 msgstr "لوحة ماهجونغ"
 
-#: rust/frontend/ui/tag_names.slint:306
+#: rust/frontend/ui/tag_names.slint:308
 msgctxt "tag-value"
 msgid "Touchscreen"
 msgstr "شاشة لمس"
 
-#: rust/frontend/ui/tag_names.slint:307
+#: rust/frontend/ui/tag_names.slint:309
 msgctxt "tag-value"
 msgid "Resistive touchscreen"
 msgstr "شاشة لمس مقاومة"
 
-#: rust/frontend/ui/tag_names.slint:308
+#: rust/frontend/ui/tag_names.slint:310
 msgctxt "tag-value"
 msgid "Capacitive touchscreen"
 msgstr "شاشة لمس سعوية"
 
-#: rust/frontend/ui/tag_names.slint:309
+#: rust/frontend/ui/tag_names.slint:311
 msgctxt "tag-value"
 msgid "Accelerometer"
 msgstr "مقياس التسارع"
 
-#: rust/frontend/ui/tag_names.slint:310
+#: rust/frontend/ui/tag_names.slint:312
 msgctxt "tag-value"
 msgid "Dance pad"
 msgstr "بساط الرقص"
 
-#: rust/frontend/ui/tag_names.slint:311
+#: rust/frontend/ui/tag_names.slint:313
 msgctxt "tag-value"
 msgid "Heart rate monitor"
 msgstr "جهاز قياس نبض القلب"
 
-#: rust/frontend/ui/tag_names.slint:312
+#: rust/frontend/ui/tag_names.slint:314
 msgctxt "tag-value"
 msgid "Backup save"
 msgstr "حفظ احتياطي"
 
-#: rust/frontend/ui/tag_names.slint:313
+#: rust/frontend/ui/tag_names.slint:315
 msgctxt "tag-value"
 msgid "Password"
 msgstr "كلمة المرور"
 
-#: rust/frontend/ui/tag_names.slint:314
+#: rust/frontend/ui/tag_names.slint:316
 msgctxt "tag-value"
 msgid "Disc"
 msgstr "قرص"
 
-#: rust/frontend/ui/tag_names.slint:315
+#: rust/frontend/ui/tag_names.slint:317
 msgctxt "tag-value"
 msgid "Disk"
 msgstr "قرص مرن"
 
-#: rust/frontend/ui/tag_names.slint:316
+#: rust/frontend/ui/tag_names.slint:318
 msgctxt "tag-value"
 msgid "File"
 msgstr "ملف"
 
-#: rust/frontend/ui/tag_names.slint:317
+#: rust/frontend/ui/tag_names.slint:319
 msgctxt "tag-value"
 msgid "Part"
 msgstr "جزء"
 
-#: rust/frontend/ui/tag_names.slint:318
+#: rust/frontend/ui/tag_names.slint:320
 msgctxt "tag-value"
 msgid "Side"
 msgstr "وجه"
 
-#: rust/frontend/ui/tag_names.slint:319
+#: rust/frontend/ui/tag_names.slint:321
 msgctxt "tag-value"
 msgid "Side {}"
 msgstr "الوجه {}"
 
-#: rust/frontend/ui/tag_names.slint:320
+#: rust/frontend/ui/tag_names.slint:322
 msgctxt "tag-value"
 msgid "Tape"
 msgstr "شريط"
 
-#: rust/frontend/ui/tag_names.slint:321
+#: rust/frontend/ui/tag_names.slint:323
 msgctxt "tag-value"
 msgid "Cartridge"
 msgstr "خرطوشة"
 
-#: rust/frontend/ui/tag_names.slint:322
+#: rust/frontend/ui/tag_names.slint:324
 msgctxt "tag-value"
 msgid "Alpha"
 msgstr "ألفا"
 
-#: rust/frontend/ui/tag_names.slint:323
+#: rust/frontend/ui/tag_names.slint:325
 msgctxt "tag-value"
 msgid "Beta"
 msgstr "بيتا"
 
-#: rust/frontend/ui/tag_names.slint:324
+#: rust/frontend/ui/tag_names.slint:326
 msgctxt "tag-value"
 msgid "Prototype"
 msgstr "نموذج أولي"
 
-#: rust/frontend/ui/tag_names.slint:325
+#: rust/frontend/ui/tag_names.slint:327
 msgctxt "tag-value"
 msgid "Demo"
 msgstr "عرض تجريبي"
 
-#: rust/frontend/ui/tag_names.slint:326
+#: rust/frontend/ui/tag_names.slint:328
 msgctxt "tag-value"
 msgid "Auto demo"
 msgstr "عرض تجريبي تلقائي"
 
-#: rust/frontend/ui/tag_names.slint:327
+#: rust/frontend/ui/tag_names.slint:329
 msgctxt "tag-value"
 msgid "Kiosk demo"
 msgstr "عرض تجريبي للمتاجر"
 
-#: rust/frontend/ui/tag_names.slint:328
+#: rust/frontend/ui/tag_names.slint:330
 msgctxt "tag-value"
 msgid "Playable demo"
 msgstr "عرض تجريبي قابل للعب"
 
-#: rust/frontend/ui/tag_names.slint:329
+#: rust/frontend/ui/tag_names.slint:331
 msgctxt "tag-value"
 msgid "Rolling demo"
 msgstr "عرض تجريبي متكرر"
 
-#: rust/frontend/ui/tag_names.slint:330
+#: rust/frontend/ui/tag_names.slint:332
 msgctxt "tag-value"
 msgid "Slideshow demo"
 msgstr "عرض تجريبي بالشرائح"
 
-#: rust/frontend/ui/tag_names.slint:331
+#: rust/frontend/ui/tag_names.slint:333
 msgctxt "tag-value"
 msgid "Sample"
 msgstr "عينة"
 
-#: rust/frontend/ui/tag_names.slint:332
+#: rust/frontend/ui/tag_names.slint:334
 msgctxt "tag-value"
 msgid "Debug build"
 msgstr "نسخة تصحيح الأخطاء"
 
-#: rust/frontend/ui/tag_names.slint:333
+#: rust/frontend/ui/tag_names.slint:335
 msgctxt "tag-value"
 msgid "Competition version"
 msgstr "نسخة المسابقات"
 
-#: rust/frontend/ui/tag_names.slint:334
+#: rust/frontend/ui/tag_names.slint:336
 msgctxt "tag-value"
 msgid "Preview"
 msgstr "معاينة"
 
-#: rust/frontend/ui/tag_names.slint:335
+#: rust/frontend/ui/tag_names.slint:337
 msgctxt "tag-value"
 msgid "Pre-release"
 msgstr "ما قبل الإصدار"
 
-#: rust/frontend/ui/tag_names.slint:336
+#: rust/frontend/ui/tag_names.slint:338
 msgctxt "tag-value"
 msgid "Final"
 msgstr "نهائي"
 
-#: rust/frontend/ui/tag_names.slint:337
+#: rust/frontend/ui/tag_names.slint:339
 msgctxt "tag-value"
 msgid "Work in progress"
 msgstr "قيد التطوير"
 
-#: rust/frontend/ui/tag_names.slint:338
+#: rust/frontend/ui/tag_names.slint:340
 msgctxt "tag-value"
 msgid "Unlicensed"
 msgstr "غير مرخص"
 
-#: rust/frontend/ui/tag_names.slint:339
+#: rust/frontend/ui/tag_names.slint:341
 msgctxt "tag-value"
 msgid "Bootleg"
 msgstr "نسخة غير رسمية"
 
-#: rust/frontend/ui/tag_names.slint:340
+#: rust/frontend/ui/tag_names.slint:342
 msgctxt "tag-value"
 msgid "Hack"
 msgstr "هاك"
 
-#: rust/frontend/ui/tag_names.slint:341
+#: rust/frontend/ui/tag_names.slint:343
 msgctxt "tag-value"
 msgid "Clone"
 msgstr "مستنسخة"
 
-#: rust/frontend/ui/tag_names.slint:342
+#: rust/frontend/ui/tag_names.slint:344
 msgctxt "tag-value"
 msgid "Pirate"
 msgstr "مقرصنة"
 
-#: rust/frontend/ui/tag_names.slint:343
+#: rust/frontend/ui/tag_names.slint:345
 msgctxt "tag-value"
 msgid "Translation"
 msgstr "ترجمة"
 
-#: rust/frontend/ui/tag_names.slint:344
+#: rust/frontend/ui/tag_names.slint:346
 msgctxt "tag-value"
 msgid "Old translation"
 msgstr "ترجمة قديمة"
 
-#: rust/frontend/ui/tag_names.slint:345
+#: rust/frontend/ui/tag_names.slint:347
 msgctxt "tag-value"
 msgid "Aftermarket"
 msgstr "ما بعد السوق"
 
-#: rust/frontend/ui/tag_names.slint:346
+#: rust/frontend/ui/tag_names.slint:348
 msgctxt "tag-value"
 msgid "Homebrew"
 msgstr "هومبرو"
 
-#: rust/frontend/ui/tag_names.slint:347
+#: rust/frontend/ui/tag_names.slint:349
 msgctxt "tag-value"
 msgid "Unreleased"
 msgstr "لم يصدر"
 
-#: rust/frontend/ui/tag_names.slint:348 rust/frontend/ui/tag_names.slint:379
+#: rust/frontend/ui/tag_names.slint:350 rust/frontend/ui/tag_names.slint:381
 msgctxt "tag-value"
 msgid "Public domain"
 msgstr "ملكية عامة"
 
-#: rust/frontend/ui/tag_names.slint:349
+#: rust/frontend/ui/tag_names.slint:351
 msgctxt "tag-value"
 msgid "Reissue"
 msgstr "إعادة إصدار"
 
-#: rust/frontend/ui/tag_names.slint:350
+#: rust/frontend/ui/tag_names.slint:352
 msgctxt "tag-value"
 msgid "Classics"
 msgstr "الكلاسيكيات"
 
-#: rust/frontend/ui/tag_names.slint:351
+#: rust/frontend/ui/tag_names.slint:353
 msgctxt "tag-value"
 msgid "Promo"
 msgstr "ترويجي"
 
-#: rust/frontend/ui/tag_names.slint:352
+#: rust/frontend/ui/tag_names.slint:354
 msgctxt "tag-value"
 msgid "Not for resale"
 msgstr "ليس للبيع"
 
-#: rust/frontend/ui/tag_names.slint:353
+#: rust/frontend/ui/tag_names.slint:355
 msgctxt "tag-value"
 msgid "Kiosk"
 msgstr "كشك عرض"
 
-#: rust/frontend/ui/tag_names.slint:354
+#: rust/frontend/ui/tag_names.slint:356
 msgctxt "tag-value"
 msgid "Cracked"
 msgstr "مكسور الحماية"
 
-#: rust/frontend/ui/tag_names.slint:355
+#: rust/frontend/ui/tag_names.slint:357
 msgctxt "tag-value"
 msgid "Fixed"
 msgstr "مُصلح"
 
-#: rust/frontend/ui/tag_names.slint:356
+#: rust/frontend/ui/tag_names.slint:358
 msgctxt "tag-value"
 msgid "Hacked"
 msgstr "مخترق"
 
-#: rust/frontend/ui/tag_names.slint:357
+#: rust/frontend/ui/tag_names.slint:359
 msgctxt "tag-value"
 msgid "Modified"
 msgstr "معدّل"
 
-#: rust/frontend/ui/tag_names.slint:358
+#: rust/frontend/ui/tag_names.slint:360
 msgctxt "tag-value"
 msgid "Pirated"
 msgstr "مقرصن"
 
-#: rust/frontend/ui/tag_names.slint:359
+#: rust/frontend/ui/tag_names.slint:361
 msgctxt "tag-value"
 msgid "Trained"
 msgstr "مع أداة غش"
 
-#: rust/frontend/ui/tag_names.slint:360
+#: rust/frontend/ui/tag_names.slint:362
 msgctxt "tag-value"
 msgid "Translated"
 msgstr "مترجم"
 
-#: rust/frontend/ui/tag_names.slint:361
+#: rust/frontend/ui/tag_names.slint:363
 msgctxt "tag-value"
 msgid "Overdump"
 msgstr "تفريغ زائد"
 
-#: rust/frontend/ui/tag_names.slint:362
+#: rust/frontend/ui/tag_names.slint:364
 msgctxt "tag-value"
 msgid "Underdump"
 msgstr "تفريغ ناقص"
 
-#: rust/frontend/ui/tag_names.slint:363
+#: rust/frontend/ui/tag_names.slint:365
 msgctxt "tag-value"
 msgid "Virus"
 msgstr "مصاب بفيروس"
 
-#: rust/frontend/ui/tag_names.slint:364
+#: rust/frontend/ui/tag_names.slint:366
 msgctxt "tag-value"
 msgid "Bad dump"
 msgstr "تفريغ تالف"
 
-#: rust/frontend/ui/tag_names.slint:365 rust/frontend/ui/tag_names.slint:418
+#: rust/frontend/ui/tag_names.slint:367 rust/frontend/ui/tag_names.slint:420
 msgctxt "tag-value"
 msgid "Alternate"
 msgstr "بديل"
 
-#: rust/frontend/ui/tag_names.slint:366
+#: rust/frontend/ui/tag_names.slint:368
 msgctxt "tag-value"
 msgid "Verified"
 msgstr "تم التحقق"
 
-#: rust/frontend/ui/tag_names.slint:367
+#: rust/frontend/ui/tag_names.slint:369
 msgctxt "tag-value"
 msgid "Pending"
 msgstr "قيد الانتظار"
 
-#: rust/frontend/ui/tag_names.slint:368
+#: rust/frontend/ui/tag_names.slint:370
 msgctxt "tag-value"
 msgid "Bad checksum"
 msgstr "مجموع اختباري خاطئ"
 
-#: rust/frontend/ui/tag_names.slint:369
+#: rust/frontend/ui/tag_names.slint:371
 msgctxt "tag-value"
 msgid "Unknown checksum"
 msgstr "مجموع اختباري غير معروف"
 
-#: rust/frontend/ui/tag_names.slint:370
+#: rust/frontend/ui/tag_names.slint:372
 msgctxt "tag-value"
 msgid "Intro added"
 msgstr "أضيفت مقدمة"
 
-#: rust/frontend/ui/tag_names.slint:371
+#: rust/frontend/ui/tag_names.slint:373
 msgctxt "tag-value"
 msgid "Intro removed"
 msgstr "أزيلت المقدمة"
 
-#: rust/frontend/ui/tag_names.slint:372
+#: rust/frontend/ui/tag_names.slint:374
 msgctxt "tag-value"
 msgid "Does not boot"
 msgstr "لا يبدأ التشغيل"
 
-#: rust/frontend/ui/tag_names.slint:373
+#: rust/frontend/ui/tag_names.slint:375
 msgctxt "tag-value"
 msgid "Cardware"
 msgstr "Cardware"
 
-#: rust/frontend/ui/tag_names.slint:374
+#: rust/frontend/ui/tag_names.slint:376
 msgctxt "tag-value"
 msgid "Cardware (registered)"
 msgstr "Cardware (مسجل)"
 
-#: rust/frontend/ui/tag_names.slint:375
+#: rust/frontend/ui/tag_names.slint:377
 msgctxt "tag-value"
 msgid "Freeware"
 msgstr "برنامج مجاني"
 
-#: rust/frontend/ui/tag_names.slint:376
+#: rust/frontend/ui/tag_names.slint:378
 msgctxt "tag-value"
 msgid "Giftware"
 msgstr "Giftware"
 
-#: rust/frontend/ui/tag_names.slint:377
+#: rust/frontend/ui/tag_names.slint:379
 msgctxt "tag-value"
 msgid "Giftware (registered)"
 msgstr "Giftware (مسجل)"
 
-#: rust/frontend/ui/tag_names.slint:378
+#: rust/frontend/ui/tag_names.slint:380
 msgctxt "tag-value"
 msgid "Licenseware"
 msgstr "Licenseware"
 
-#: rust/frontend/ui/tag_names.slint:380
+#: rust/frontend/ui/tag_names.slint:382
 msgctxt "tag-value"
 msgid "Shareware"
 msgstr "Shareware"
 
-#: rust/frontend/ui/tag_names.slint:381
+#: rust/frontend/ui/tag_names.slint:383
 msgctxt "tag-value"
 msgid "Shareware (registered)"
 msgstr "Shareware (مسجل)"
 
-#: rust/frontend/ui/tag_names.slint:382
+#: rust/frontend/ui/tag_names.slint:384
 msgctxt "tag-value"
 msgid "First person"
 msgstr "منظور الشخص الأول"
 
-#: rust/frontend/ui/tag_names.slint:383
+#: rust/frontend/ui/tag_names.slint:385
 msgctxt "tag-value"
 msgid "Third person"
 msgstr "منظور الشخص الثالث"
 
-#: rust/frontend/ui/tag_names.slint:384
+#: rust/frontend/ui/tag_names.slint:386
 msgctxt "tag-value"
 msgid "Top-down"
 msgstr "منظور علوي"
 
-#: rust/frontend/ui/tag_names.slint:385
+#: rust/frontend/ui/tag_names.slint:387
 msgctxt "tag-value"
 msgid "Isometric"
 msgstr "متساوي القياس"
 
-#: rust/frontend/ui/tag_names.slint:386
+#: rust/frontend/ui/tag_names.slint:388
 msgctxt "tag-value"
 msgid "Fixed camera"
 msgstr "كاميرا ثابتة"
 
-#: rust/frontend/ui/tag_names.slint:387
+#: rust/frontend/ui/tag_names.slint:389
 msgctxt "tag-value"
 msgid "Side-scrolling"
 msgstr "تمرير جانبي"
 
-#: rust/frontend/ui/tag_names.slint:388
+#: rust/frontend/ui/tag_names.slint:390
 msgctxt "tag-value"
 msgid "Vertical scrolling"
 msgstr "تمرير عمودي"
 
-#: rust/frontend/ui/tag_names.slint:389
+#: rust/frontend/ui/tag_names.slint:391
 msgctxt "tag-value"
 msgid "Pixel art"
 msgstr "فن البكسل"
 
-#: rust/frontend/ui/tag_names.slint:390
+#: rust/frontend/ui/tag_names.slint:392
 msgctxt "tag-value"
 msgid "Cel-shaded"
 msgstr "تظليل كرتوني"
 
-#: rust/frontend/ui/tag_names.slint:391
+#: rust/frontend/ui/tag_names.slint:393
 msgctxt "tag-value"
 msgid "Vector"
 msgstr "رسوميات متجهة"
 
-#: rust/frontend/ui/tag_names.slint:392
+#: rust/frontend/ui/tag_names.slint:394
 msgctxt "tag-value"
 msgid "Digitized"
 msgstr "مُرقمن"
 
-#: rust/frontend/ui/tag_names.slint:393
+#: rust/frontend/ui/tag_names.slint:395
 msgctxt "tag-value"
 msgid "Hand-drawn"
 msgstr "مرسوم يدويًا"
 
-#: rust/frontend/ui/tag_names.slint:394
+#: rust/frontend/ui/tag_names.slint:396
 msgctxt "tag-value"
 msgid "Colorblind mode"
 msgstr "وضع عمى الألوان"
 
-#: rust/frontend/ui/tag_names.slint:395
+#: rust/frontend/ui/tag_names.slint:397
 msgctxt "tag-value"
 msgid "High contrast"
 msgstr "تباين عالٍ"
 
-#: rust/frontend/ui/tag_names.slint:396
+#: rust/frontend/ui/tag_names.slint:398
 msgctxt "tag-value"
 msgid "Adjustable text size"
 msgstr "حجم نص قابل للتعديل"
 
-#: rust/frontend/ui/tag_names.slint:397
+#: rust/frontend/ui/tag_names.slint:399
 msgctxt "tag-value"
 msgid "Subtitles"
 msgstr "ترجمة على الشاشة"
 
-#: rust/frontend/ui/tag_names.slint:398
+#: rust/frontend/ui/tag_names.slint:400
 msgctxt "tag-value"
 msgid "Mono audio"
 msgstr "صوت أحادي"
 
-#: rust/frontend/ui/tag_names.slint:399
+#: rust/frontend/ui/tag_names.slint:401
 msgctxt "tag-value"
 msgid "Visual cues"
 msgstr "إشارات مرئية"
 
-#: rust/frontend/ui/tag_names.slint:400
+#: rust/frontend/ui/tag_names.slint:402
 msgctxt "tag-value"
 msgid "Remappable controls"
 msgstr "تحكم قابل لإعادة التعيين"
 
-#: rust/frontend/ui/tag_names.slint:401
+#: rust/frontend/ui/tag_names.slint:403
 msgctxt "tag-value"
 msgid "One-button mode"
 msgstr "وضع الزر الواحد"
 
-#: rust/frontend/ui/tag_names.slint:402
+#: rust/frontend/ui/tag_names.slint:404
 msgctxt "tag-value"
 msgid "Upright"
 msgstr "خزانة قائمة"
 
-#: rust/frontend/ui/tag_names.slint:403
+#: rust/frontend/ui/tag_names.slint:405
 msgctxt "tag-value"
 msgid "Cocktail"
 msgstr "طاولة كوكتيل"
 
-#: rust/frontend/ui/tag_names.slint:404
+#: rust/frontend/ui/tag_names.slint:406
 msgctxt "tag-value"
 msgid "Cabaret"
 msgstr "كباريه"
 
-#: rust/frontend/ui/tag_names.slint:405
+#: rust/frontend/ui/tag_names.slint:407
 msgctxt "tag-value"
 msgid "Sit-down"
 msgstr "خزانة بمقعد"
 
-#: rust/frontend/ui/tag_names.slint:406
+#: rust/frontend/ui/tag_names.slint:408
 msgctxt "tag-value"
 msgid "No protection"
 msgstr "بدون حماية"
 
-#: rust/frontend/ui/tag_names.slint:407
+#: rust/frontend/ui/tag_names.slint:409
 msgctxt "tag-value"
 msgid "Encrypted"
 msgstr "مشفر"
 
-#: rust/frontend/ui/tag_names.slint:408
+#: rust/frontend/ui/tag_names.slint:410
 msgctxt "tag-value"
 msgid "Decrypted"
 msgstr "مفكوك التشفير"
 
-#: rust/frontend/ui/tag_names.slint:409
+#: rust/frontend/ui/tag_names.slint:411
 msgctxt "tag-value"
 msgid "Update"
 msgstr "تحديث"
 
-#: rust/frontend/ui/tag_names.slint:410
+#: rust/frontend/ui/tag_names.slint:412
 msgctxt "tag-value"
 msgid "Expansion"
 msgstr "توسعة"
 
-#: rust/frontend/ui/tag_names.slint:411
+#: rust/frontend/ui/tag_names.slint:413
 msgctxt "tag-value"
 msgid "Theme"
 msgstr "سمة"
 
-#: rust/frontend/ui/tag_names.slint:412
+#: rust/frontend/ui/tag_names.slint:414
 msgctxt "tag-value"
 msgid "Avatar"
 msgstr "صورة رمزية"
 
-#: rust/frontend/ui/tag_names.slint:413
+#: rust/frontend/ui/tag_names.slint:415
 msgctxt "tag-value"
 msgid "Manga/anime"
 msgstr "مانغا/أنمي"
 
-#: rust/frontend/ui/tag_names.slint:414
+#: rust/frontend/ui/tag_names.slint:416
 msgctxt "tag-value"
 msgid "Movie"
 msgstr "فيلم"
 
-#: rust/frontend/ui/tag_names.slint:415
+#: rust/frontend/ui/tag_names.slint:417
 msgctxt "tag-value"
 msgid "Compilation"
 msgstr "مجموعة"
 
-#: rust/frontend/ui/tag_names.slint:416
+#: rust/frontend/ui/tag_names.slint:418
 msgctxt "tag-value"
 msgid "Menu"
 msgstr "قائمة"
 
-#: rust/frontend/ui/tag_names.slint:417
+#: rust/frontend/ui/tag_names.slint:419
 msgctxt "tag-value"
 msgid "Volume {}"
 msgstr "المجلد {}"

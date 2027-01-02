@@ -1139,6 +1139,10 @@ pub struct MediaMetaParams {
     pub system: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub path: String,
+    /// Ask for [`MediaMeta::launcher`]. Core works it out for the request,
+    /// so only a view that shows it asks.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub include_launcher: bool,
 }
 
 impl MediaMetaParams {
@@ -1147,6 +1151,7 @@ impl MediaMetaParams {
             media_id: None,
             system: system.into(),
             path: path.into(),
+            include_launcher: false,
         }
     }
 
@@ -1155,6 +1160,7 @@ impl MediaMetaParams {
             media_id: Some(media_id),
             system: String::new(),
             path: String::new(),
+            include_launcher: false,
         }
     }
 
@@ -1170,6 +1176,7 @@ impl MediaMetaParams {
             media_id: Some(media_id),
             system: system.into(),
             path: path.into(),
+            include_launcher: false,
         }
     }
 
@@ -1181,6 +1188,13 @@ impl MediaMetaParams {
         path: impl Into<String>,
     ) -> Self {
         media_id.map_or_else(|| Self::for_media(system, path), Self::for_media_id)
+    }
+
+    /// The same request, also asking for the launcher.
+    #[must_use]
+    pub fn with_launcher(mut self) -> Self {
+        self.include_launcher = true;
+        self
     }
 }
 
@@ -1310,8 +1324,62 @@ pub struct MediaMeta {
     /// The images the user set by hand, as `images.<kind>`.
     #[serde(default, deserialize_with = "deserialize_null_default")]
     pub user_edited: Vec<String>,
+    /// The launcher a launch of this media would use now. `None` unless the
+    /// request asked for it, when no launcher takes the media, and from Core
+    /// builds that predate the field.
+    #[serde(default)]
+    pub launcher: Option<MediaMetaLauncher>,
+    /// The launcher it would use without `launcher_override`: what clearing
+    /// the override goes back to. `None` under the same conditions.
+    #[serde(default)]
+    pub default_launcher: Option<MediaMetaLauncher>,
     #[serde(default)]
     pub title: MediaMetaTitle,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+pub struct MediaMetaLauncher {
+    #[serde(default)]
+    pub id: String,
+    /// What to show the launcher by; empty from Core builds without it.
+    #[serde(default)]
+    pub name: String,
+    /// `None` when Core does not know what the launcher runs.
+    #[serde(default)]
+    pub runs: Option<LauncherRuns>,
+}
+
+impl MediaMetaLauncher {
+    /// What to show the launcher by.
+    pub fn display_name(&self) -> &str {
+        shown_name(&self.name, &self.id)
+    }
+}
+
+impl LauncherRuns {
+    /// The core's filename, or the name of what runs when it is not one.
+    pub fn label(&self) -> &str {
+        shown_name(&self.file, &self.name)
+    }
+}
+
+/// A launcher's name, or its ID from a Core that sends none.
+fn shown_name<'a>(name: &'a str, otherwise: &'a str) -> &'a str {
+    if name.trim().is_empty() {
+        otherwise
+    } else {
+        name
+    }
+}
+
+/// The core or emulator a launcher runs, for showing only.
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
+pub struct LauncherRuns {
+    #[serde(default)]
+    pub name: String,
+    /// The core's filename. Empty when what runs is not a core file.
+    #[serde(default)]
+    pub file: String,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Deserialize)]
@@ -2454,6 +2522,9 @@ pub struct UpdateSettingsParams {
 pub struct LauncherInfo {
     #[serde(default)]
     pub id: String,
+    /// What to show the launcher by; empty from Core builds without it.
+    #[serde(default)]
+    pub name: String,
     #[serde(default)]
     pub system_id: String,
     #[serde(default)]
@@ -2474,10 +2545,42 @@ pub struct LauncherInfo {
     /// `None` means the platform never checks (unknown, not "missing").
     #[serde(default)]
     pub detected: Option<bool>,
+    /// Why `available` is `false`, as one of Core's launch failure reasons.
+    #[serde(default)]
+    pub availability_code: Option<String>,
+    /// Whether the global launcher preference picks this launcher for its
+    /// system when the system has no default of its own.
+    #[serde(default)]
+    pub preferred: bool,
+    /// `None` when Core does not know what it runs, when that depends on the
+    /// game, and while the launcher is unavailable.
+    #[serde(default)]
+    pub runs: Option<LauncherRuns>,
     /// The official page to get the launcher's app from, for an app the
     /// user installs themselves.
     #[serde(default)]
     pub download_url: Option<String>,
+}
+
+impl LauncherInfo {
+    /// What to show the launcher by.
+    pub fn display_name(&self) -> &str {
+        shown_name(&self.name, &self.id)
+    }
+
+    /// Whether Core says the launcher, or the core it loads, is not
+    /// installed, rather than unavailable for some other reason.
+    pub fn not_installed(&self) -> bool {
+        self.detected == Some(false)
+            || matches!(
+                self.availability_code.as_deref(),
+                Some(
+                    "launcher_not_installed"
+                        | "launcher_component_missing"
+                        | "launcher_plugin_missing"
+                )
+            )
+    }
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -3893,6 +3996,45 @@ mod tests {
         }"#;
         let result: MediaMetaResult = serde_json::from_str(json).expect("parse");
         assert_eq!(result.media.launcher_override.as_deref(), Some("RetroArch"));
+    }
+
+    #[test]
+    fn media_meta_asks_for_the_launcher_only_when_told_to() {
+        let params = MediaMetaParams::for_media_id(3);
+        assert_eq!(
+            serde_json::to_value(&params).expect("json"),
+            serde_json::json!({"mediaId": 3})
+        );
+        assert_eq!(
+            serde_json::to_value(params.with_launcher()).expect("json"),
+            serde_json::json!({"mediaId": 3, "includeLauncher": true})
+        );
+    }
+
+    #[test]
+    fn media_meta_launcher_parses_with_and_without_what_it_runs() {
+        let parse = |launcher: &str| {
+            let json = format!(r#"{{"media": {{"path": "/p"{launcher}}}}}"#);
+            serde_json::from_str::<MediaMetaResult>(&json)
+                .expect("parse")
+                .media
+                .launcher
+        };
+        let launcher = parse(
+            r#", "launcher": {"id": "SNES", "runs": {"name": "SNES", "file": "SNES_1.rbf"}}"#,
+        )
+        .expect("launcher");
+        assert_eq!(launcher.id, "SNES");
+        let runs = launcher.runs.expect("runs");
+        assert_eq!(
+            (runs.name.as_str(), runs.file.as_str()),
+            ("SNES", "SNES_1.rbf")
+        );
+        assert!(parse(r#", "launcher": {"id": "SNES"}"#)
+            .expect("launcher")
+            .runs
+            .is_none());
+        assert!(parse("").is_none());
     }
 
     #[test]

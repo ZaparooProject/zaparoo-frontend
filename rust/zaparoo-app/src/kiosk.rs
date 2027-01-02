@@ -481,6 +481,7 @@ mod tests {
         for chip in [
             Chip::Search,
             Chip::Sort,
+            Chip::SystemsSort,
             Chip::GroupBy,
             Chip::Filter,
             Chip::More,

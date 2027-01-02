@@ -373,6 +373,7 @@ fn offline_ctx() -> (tokio::runtime::Runtime, crate::router::Ctx) {
             vec![],
             vec![],
             String::new(),
+            zaparoo_app::systems::SystemSort::default(),
             std::path::PathBuf::new(),
         ))),
         clock_twelve_hour: Arc::new(std::sync::atomic::AtomicBool::new(false)),
@@ -12743,6 +12744,174 @@ fn hiding_the_help_bar_gives_its_height_to_the_screens() {
     assert!(sizing.get_help_bar_height() > 0.0);
 }
 
+/// Two categories whose systems come in a different order by every sort.
+fn sortable_catalog() -> Vec<zaparoo_core::media_types::SystemInfo> {
+    [
+        ("SysA", "Alpha", "Console", "1990-11-21", "Zenith", 5),
+        ("SysB", "Beta", "Console", "1977-09-11", "Acme", 20),
+        ("SysC", "Gamma", "Console", "", "", 90),
+        ("SysD", "Delta", "Console", "1985-01-01", "Acme", 0),
+        ("SysE", "Echo", "Handheld", "1999-01-01", "Zenith", 1),
+        ("SysF", "Foxtrot", "Handheld", "1989-01-01", "Acme", 2),
+    ]
+    .into_iter()
+    .map(
+        |(id, name, category, date, maker, games)| zaparoo_core::media_types::SystemInfo {
+            id: id.into(),
+            name: name.into(),
+            category: category.into(),
+            release_date: Some(date.into()),
+            manufacturer: Some(maker.into()),
+            media_count: Some(games),
+            ..Default::default()
+        },
+    )
+    .collect()
+}
+
+/// A system can have a maker and nothing else. Beside a name that leaves
+/// no room for it, the maker is left out like any other fact, never cut
+/// short.
+#[test]
+fn a_maker_that_does_not_fit_beside_the_system_name_is_left_out() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    crate::router::lock(&ctx.shared).systems = sortable_catalog();
+    crate::systems::enter(&ctx, &app, "Console", EntryMode::Fresh, false);
+    settle(&window);
+    // The maker is never shown at the default 240p size.
+    let (w, h) = (1280_u32, 720_u32);
+    window.set_size(slint::PhysicalSize::new(w, h));
+    crate::sizing::apply_scene(
+        &app,
+        crate::sizing::Scene::of(&app, f64::from(w), f64::from(h), false),
+    );
+    let view = app.global::<SystemsView>();
+    let shown = |name: &str, maker: &str| {
+        view.set_label_name(name.into());
+        view.set_label_hidden(false);
+        view.set_label_year("".into());
+        view.set_label_count(-1);
+        view.set_label_maker(maker.into());
+        window.request_redraw();
+        let mut buf = vec![Rgb565Pixel(0); (w * h) as usize];
+        assert!(window.draw_if_needed(|renderer| {
+            renderer.render(&mut buf, w as usize);
+        }));
+        buf
+    };
+    let maker = "Digital Equipment Corporation";
+    assert!(
+        shown("PDP-1", maker) != shown("PDP-1", ""),
+        "a maker that fits is shown"
+    );
+    let long = "A System Name That Takes Nearly All Of The Line There Is";
+    assert!(
+        shown(long, maker) == shown(long, ""),
+        "a maker that does not fit is left out whole"
+    );
+}
+
+#[test]
+#[allow(clippy::expect_used, reason = "isolated settings fixture")]
+fn a_systems_sort_keeps_the_system_covers_every_category_and_is_saved() {
+    use zaparoo_app::systems::SystemSort;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    ctx.config_path =
+        std::path::PathBuf::from(std::env::var("ZAPAROO_STATE_FILE").expect("isolated state"))
+            .with_file_name("systems-sort.toml");
+    let overlays = app.global::<crate::Overlays>();
+    let view = app.global::<SystemsView>();
+    crate::router::lock(&ctx.shared).systems = sortable_catalog();
+    crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 1280.0, 720.0, false));
+    let order = |ctx: &crate::router::Ctx| -> Vec<String> {
+        crate::router::lock(&ctx.shared)
+            .systems_model
+            .rows
+            .iter()
+            .map(|row| row.id.clone())
+            .collect()
+    };
+    let pick = |ctx: &crate::router::Ctx, sort: SystemSort| {
+        crate::router::open_systems_sort_menu(ctx, &app);
+        assert!(overlays.get_list_open());
+        let index = SystemSort::ALL
+            .iter()
+            .position(|s| *s == sort)
+            .expect("offered");
+        overlays.set_list_index(i32::try_from(index).expect("small"));
+        crate::router::handle_action(ctx, &app, "accept");
+        advance(zaparoo_app::input::PRESS_FEEDBACK_MS + 10);
+        assert!(!overlays.get_list_open());
+    };
+
+    for list in [false, true] {
+        crate::router::lock(&ctx.shared).systems_sort = SystemSort::Name;
+        crate::router::lock(&ctx.shared)
+            .persist
+            .settings
+            .systems_browse_layout = if list { "list" } else { "grid" }.into();
+        crate::systems::enter(&ctx, &app, "Console", EntryMode::Fresh, false);
+        settle(&window);
+        assert_eq!(order(&ctx), ["SysA", "SysB", "SysD", "SysC"]);
+        for (sort, expected) in [
+            (SystemSort::ReleaseDate, ["SysB", "SysD", "SysA", "SysC"]),
+            (SystemSort::Manufacturer, ["SysB", "SysD", "SysA", "SysC"]),
+            (SystemSort::Games, ["SysC", "SysB", "SysA", "SysD"]),
+        ] {
+            pick(&ctx, sort);
+            assert_eq!(order(&ctx), expected, "{sort:?}");
+            let index = usize::try_from(view.get_current_index()).expect("index");
+            assert_eq!(expected[index], "SysA", "{sort:?} keeps the system");
+            assert_eq!(view.get_label_name(), "Alpha");
+        }
+        // What the line under the grid says of it.
+        assert_eq!(view.get_label_maker(), "Zenith");
+        assert_eq!(view.get_label_year(), "1990");
+        assert_eq!(view.get_label_count(), 5);
+        if list {
+            let details: Vec<(String, String)> = view
+                .get_detail_rows()
+                .iter()
+                .map(|row| (row.key.to_string(), row.value.to_string()))
+                .collect();
+            assert!(details.contains(&("release_date".into(), "1990".into())));
+            assert!(details.contains(&("games".into(), "5".into())));
+        }
+    }
+
+    // The other categories follow it, and it is kept where a lost state
+    // file cannot take it.
+    crate::systems::enter(&ctx, &app, "Handheld", EntryMode::Fresh, false);
+    settle(&window);
+    assert_eq!(order(&ctx), ["SysF", "SysE"]);
+    let config = zaparoo_core::config::load_config(&ctx.config_path);
+    assert_eq!(crate::systems_sort(&config), SystemSort::Games);
+
+    // A to Z is the default, so choosing it leaves no key behind.
+    pick(&ctx, SystemSort::Name);
+    let config = zaparoo_core::config::load_config(&ctx.config_path);
+    assert_eq!(config.settings.systems_sort, None);
+    assert_eq!(crate::systems_sort(&config), SystemSort::Name);
+
+    // A list's systems stay A to Z under any order.
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems_sort = SystemSort::Games;
+        shared.systems_model.mode = SystemsMode::Favorites;
+        shared.systems_model.favorites = crate::systems::catalog_systems(&sortable_catalog());
+    }
+    crate::systems::reproject_rows(&ctx, &app);
+    assert_eq!(
+        order(&ctx),
+        ["SysA", "SysB", "SysD", "SysE", "SysF", "SysC"]
+    );
+    let _ = std::fs::remove_file(&ctx.config_path);
+}
+
 #[test]
 fn search_here_sits_on_the_systems_screens_and_runs_from_menu_at_240p() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
@@ -12755,9 +12924,13 @@ fn search_here_sits_on_the_systems_screens_and_runs_from_menu_at_240p() {
     crate::systems::enter(&ctx, &app, "Console", EntryMode::Fresh, false);
     settle(&window);
     assert_eq!(shell.get_active_screen(), Screen::Systems);
-    assert_eq!(crate::page_bar::chip_ids(&app), ["search_here"]);
+    assert_eq!(
+        crate::page_bar::chip_ids(&app),
+        ["systems_sort", "search_here"]
+    );
     crate::router::handle_action(&ctx, &app, "page_menu");
     assert!(app.global::<crate::PageBar>().get_focused());
+    crate::router::handle_action(&ctx, &app, "right");
     crate::router::handle_action(&ctx, &app, "accept");
     assert_eq!(shell.get_active_screen(), Screen::Search);
     assert_eq!(
@@ -12767,13 +12940,22 @@ fn search_here_sits_on_the_systems_screens_and_runs_from_menu_at_240p() {
     crate::router::handle_action(&ctx, &app, "cancel");
     assert_eq!(shell.get_active_screen(), Screen::Systems);
 
-    // At 240p a category's one page action runs straight from Menu.
+    // At 240p Menu opens the same actions as a list.
     crate::sizing::apply_scene(
         &app,
         crate::sizing::Scene::of(&app, f64::from(W), f64::from(H), false),
     );
     crate::router::handle_action(&ctx, &app, "page_menu");
-    assert!(!overlays.get_list_open());
+    assert!(overlays.get_list_open());
+    let rows: Vec<String> = overlays
+        .get_list_entries()
+        .iter()
+        .map(|row| row.id.to_string())
+        .collect();
+    assert_eq!(rows, ["systems_sort", "search_here"]);
+    crate::router::handle_action(&ctx, &app, "down");
+    crate::router::handle_action(&ctx, &app, "accept");
+    advance(zaparoo_app::input::PRESS_FEEDBACK_MS + 10);
     assert_eq!(shell.get_active_screen(), Screen::Search);
     crate::router::handle_action(&ctx, &app, "cancel");
     assert_eq!(shell.get_active_screen(), Screen::Systems);
@@ -13933,6 +14115,10 @@ fn edit_scene(
         label: "Square".into(),
         count: 0,
     }];
+    meta.launcher = Some(zaparoo_core::media_types::MediaMetaLauncher {
+        id: "SNES".into(),
+        ..Default::default()
+    });
     crate::game_info::open(ctx, app, &row);
     crate::game_info::land_for_test(ctx, app, &meta);
     (row, meta)
@@ -14040,7 +14226,15 @@ fn edit_shows_what_core_saved_and_which_row_is_saving() {
     // Core answers an edit: the page, the panel and the list follow.
     meta.title.name = "My name".into();
     meta.title.user_edited = vec!["name".into()];
+    // Core leaves the launcher out of this answer.
+    meta.launcher = None;
     crate::game_edit::answer_for_test(&ctx, &app, &meta, None);
+    assert!(
+        info.get_info_rows()
+            .iter()
+            .any(|row| row.key == "launcher" && row.value == "SNES"),
+        "an edit keeps the launcher row"
+    );
     assert_eq!(
         focused(),
         Some(GameEditItem::Developer),

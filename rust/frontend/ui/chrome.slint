@@ -1223,6 +1223,12 @@ export component TopStatusStrip inherits Rectangle {
 export component ActiveLabel inherits Rectangle {
     in property <string> text: "";
     in property <string> tags: "";
+    // Show the tags whole or not at all: the longest of `tags`,
+    // `short-tags` and `least-tags` that fits beside the name, or none.
+    // Off, tags that do not fit are cut short.
+    in property <bool> whole-tags: false;
+    in property <string> short-tags: "";
+    in property <string> least-tags: "";
     // Margin reserved on each side; footer hosts bind it to their
     // corner slot width so a long name elides before reaching a badge.
     in property <length> side-inset: Sizing.pct-w(3);
@@ -1231,7 +1237,20 @@ export component ActiveLabel inherits Rectangle {
     property <bool> has-tags: root.tags != "";
     property <length> requested-gap: root.has-tags ? Sizing.pct-w(1.5) : 0px;
     property <length> name-measured: Math.ceil(name-measure.preferred-width / 1px) * 1px;
-    property <length> tags-measured: root.has-tags ? Math.ceil(tags-measure.preferred-width / 1px) * 1px : 0px;
+    property <length> full-tags-measured: root.has-tags ? Math.ceil(tags-measure.preferred-width / 1px) * 1px : 0px;
+    property <length> short-tags-measured: Math.ceil(short-tags-measure.preferred-width / 1px) * 1px;
+    property <length> least-tags-measured: Math.ceil(least-tags-measure.preferred-width / 1px) * 1px;
+    property <length> tags-room: root.avail-width - root.name-measured - root.requested-gap;
+    property <bool> keep-full: !root.whole-tags || root.full-tags-measured <= root.tags-room;
+    property <bool> keep-short: root.short-tags-measured <= root.tags-room;
+    property <bool> keep-least: root.least-tags-measured <= root.tags-room;
+    property <string> shown-tags: root.keep-full ? root.tags
+        : (root.keep-short ? root.short-tags : (root.keep-least ? root.least-tags : ""));
+    // No tags take no room: an empty Text still measures wider than zero,
+    // which would push the name off center.
+    property <length> tags-measured: root.shown-tags == "" ? 0px
+        : (root.keep-full ? root.full-tags-measured
+        : (root.keep-short ? root.short-tags-measured : root.least-tags-measured));
     property <length> name-width: Math.min(root.name-measured, root.avail-width);
     property <length> tags-width: Math.min(root.tags-measured, Math.max(0px, root.avail-width - root.name-width - root.requested-gap));
     property <length> gap: root.tags-width > 0px ? root.requested-gap : 0px;
@@ -1251,6 +1270,18 @@ export component ActiveLabel inherits Rectangle {
         font-weight: FontWeight.medium;
         font-size: Sizing.font-hero;
     }
+    short-tags-measure := Text {
+        visible: false;
+        text: root.short-tags;
+        font-weight: FontWeight.medium;
+        font-size: Sizing.font-hero;
+    }
+    least-tags-measure := Text {
+        visible: false;
+        text: root.least-tags;
+        font-weight: FontWeight.medium;
+        font-size: Sizing.font-hero;
+    }
 
     Text {
         x: root.block-x;
@@ -1267,7 +1298,7 @@ export component ActiveLabel inherits Rectangle {
         y: Sizing.snap(root.text-y + (Sizing.font-hero - self.preferred-height) / 2);
         width: root.tags-width;
         overflow: elide;
-        text: root.tags;
+        text: root.shown-tags;
         color: Theme.text-variant;
         font-weight: FontWeight.medium;
         font-size: Sizing.font-hero;

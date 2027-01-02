@@ -37,6 +37,9 @@ export component ListRowBody inherits Rectangle {
     in property <string> name;
     // The right-hand text: a value, a count, or why the row cannot act.
     in property <string> value;
+    // The value only adds to the name: a row shows it in full, or leaves it
+    // out when it is too narrow for both, and never shortens the name for it.
+    in property <bool> value-yields: false;
     // A color scheme's id: its three swatches stand at the right.
     in property <string> swatch-id;
     in property <color> ink;
@@ -86,6 +89,10 @@ export component ListRowBody inherits Rectangle {
         : root.control-w > 0px ? root.control-x - root.gap
         : root.width - root.pad;
     property <bool> option: root.role != MenuRole.header && root.role != MenuRole.action;
+    // Measured at rest with room for the selected copy's heavier weight, and
+    // handed to that copy, so a value does not come and go with the cursor.
+    in-out property <bool> value-shown: root.value != "" && (!root.value-yields
+        || (name-text.preferred-width + value-text.preferred-width) * 1.06 + root.gap <= root.value-end - root.pad);
 
     if root.role == MenuRole.header: Text {
         x: root.pad;
@@ -117,20 +124,22 @@ export component ListRowBody inherits Rectangle {
     }
 
     value-text := Text {
-        visible: root.option && root.value != "";
+        visible: root.option && root.value-shown;
         x: Sizing.snap(root.value-end - self.width);
         y: Sizing.snap((root.height - self.height) / 2);
-        width: Math.min(self.preferred-width, Math.max(0px, (root.width - 2 * root.pad) * 0.5));
+        width: root.value-yields ? self.preferred-width
+            : Math.min(self.preferred-width, Math.max(0px, (root.width - 2 * root.pad) * 0.5));
         text: root.value;
         color: root.ink-muted;
         font-size: Sizing.font-body;
         font-weight: root.weight;
         overflow: elide;
     }
-    if root.option: Text {
+    name-text := Text {
+        visible: root.option;
         x: root.pad;
         y: Sizing.snap((root.height - self.height) / 2);
-        width: Math.max(0px, (root.value != "" ? value-text.x - root.gap : root.value-end) - root.pad);
+        width: Math.max(0px, (root.value-shown ? value-text.x - root.gap : root.value-end) - root.pad);
         text: root.name;
         color: root.ink;
         font-size: Sizing.font-body;
@@ -195,6 +204,7 @@ export component ListRow inherits Rectangle {
     in property <MenuRole> role: MenuRole.option;
     in property <string> name;
     in property <string> value;
+    in property <bool> value-yields: false;
     in property <string> swatch-id;
     // A slider's value, 0 to 100.
     in property <int> level: 0;
@@ -219,6 +229,7 @@ export component ListRow inherits Rectangle {
         role: root.role;
         name: root.name;
         value: root.value;
+        value-yields: root.value-yields;
         swatch-id: root.swatch-id;
         level: root.level;
         ink: !root.enabled ? Theme.text-label : root.accent ? Theme.accent : Theme.text-primary;
@@ -236,6 +247,8 @@ export component ListRow inherits Rectangle {
             role: root.role;
             name: root.name;
             value: root.value;
+            value-yields: root.value-yields;
+            value-shown: body.value-shown;
             swatch-id: root.swatch-id;
             level: root.level;
             ink: root.enabled ? root.content : root.content-muted;

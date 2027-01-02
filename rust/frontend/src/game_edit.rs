@@ -684,7 +684,7 @@ pub(crate) fn reread(ctx: &Ctx, app: &App) {
     let Some(subject) = crate::game_info::subject(&lock(&ctx.shared)) else {
         return;
     };
-    let params = crate::game_info::meta_params(&subject.entry, &subject.system);
+    let params = crate::game_info::meta_params(&subject.entry, &subject.system).with_launcher();
     let ctx2 = ctx.clone();
     let weak = app.as_weak();
     ctx.handle.spawn(async move {
@@ -810,7 +810,7 @@ pub(crate) fn changed(
     if !open {
         return;
     }
-    crate::game_info::relay(ctx, app, meta, shown);
+    crate::game_info::relay(ctx, app, &keep_launcher(meta, &subject.meta), shown);
     let editing = {
         let mut shared = lock(&ctx.shared);
         let model = &shared.game_info.edit;
@@ -824,6 +824,17 @@ pub(crate) fn changed(
     if editing {
         render(ctx, app);
     }
+}
+
+/// Core names the game's launcher only when asked for the details, never in
+/// its answer to an edit, and no edit made here changes it.
+fn keep_launcher(meta: &MediaMeta, before: &MediaMeta) -> MediaMeta {
+    let mut meta = meta.clone();
+    if meta.launcher.is_none() && meta.launcher_override == before.launcher_override {
+        meta.launcher.clone_from(&before.launcher);
+        meta.default_launcher.clone_from(&before.default_launcher);
+    }
+    meta
 }
 
 /// The game's rows in the open list take its new name where they stand; a

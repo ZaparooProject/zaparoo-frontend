@@ -777,6 +777,8 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_has_pages_below => set_has_pages_below,
         get_label_name => set_label_name,
         get_label_hidden => set_label_hidden,
+        get_label_maker => set_label_maker,
+        get_label_year => set_label_year,
         get_label_count => set_label_count,
         get_activate_pulse => set_activate_pulse,
         get_release_pulse => set_release_pulse,

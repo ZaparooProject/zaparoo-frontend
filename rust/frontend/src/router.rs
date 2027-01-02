@@ -58,6 +58,9 @@ pub struct Shared {
     /// empty for Core's default.
     /// Durable in `frontend.toml`, like the hidden-browse prefs.
     pub favorites_sort: String,
+    /// The order of every category's systems. Durable in `frontend.toml`
+    /// (`systems_sort`), so it is not in the state file.
+    pub systems_sort: zaparoo_app::systems::SystemSort,
     /// Full sorted systems list from the catalog.
     pub systems: Vec<SystemInfo>,
     /// The TATE vertical filter's per-system counts.
@@ -278,6 +281,9 @@ pub enum ListContext {
     /// Its "Group by" and "Sort" pages.
     FavoritesGrouping,
     FavoritesSort,
+    /// A category's Menu list on the Systems screen, and its "Sort" page.
+    SystemsPageMenu,
+    SystemsSort,
     /// The Search results' Menu list.
     SearchResultsPageMenu,
     /// The Decks screen's Menu list.
@@ -373,11 +379,13 @@ impl Shared {
         hidden_categories: Vec<String>,
         hidden_system_ids: Vec<String>,
         favorites_sort: String,
+        systems_sort: zaparoo_app::systems::SystemSort,
         hub_layout_path: std::path::PathBuf,
     ) -> Self {
         let show_hidden = persist.settings.show_hidden;
         Self {
             favorites_sort,
+            systems_sort,
             categories: Vec::new(),
             all_categories: Vec::new(),
             hidden_categories,
@@ -2297,6 +2305,12 @@ fn list_accept(ctx: &Ctx, app: &App, context: ListContext, id: &str) {
             });
         }
         ListContext::FavoritesSort => favorites_sort_picked(ctx, app, id),
+        ListContext::SystemsPageMenu => match id {
+            "systems_sort" => open_systems_sort_menu(ctx, app),
+            "search_here" => crate::search::enter_scoped(ctx, app),
+            _ => {}
+        },
+        ListContext::SystemsSort => systems_sort_picked(ctx, app, id),
         ListContext::TopPlayedPageMenu => {
             if id == "top_grouping" {
                 open_top_played_grouping_menu(ctx, app);
@@ -3282,6 +3296,69 @@ fn favorites_sort_picked(ctx: &Ctx, app: &App, id: &str) {
         save_stored_view(ctx, app, list);
     }
     crate::games::refresh_list(ctx, app);
+}
+
+/// A category's Menu list on the Systems screen: the order of the systems
+/// and a search of them.
+pub(crate) fn open_systems_page_menu(ctx: &Ctx, app: &App) {
+    let sort = lock(&ctx.shared).systems_sort.label_key();
+    let entries = vec![
+        menu_row_keyed("systems_sort", "systems_sort", sort),
+        menu_row("search_here"),
+    ];
+    present_list(
+        ctx,
+        app,
+        ListContext::SystemsPageMenu,
+        "title:menu",
+        entries,
+    );
+}
+
+pub(crate) fn open_systems_sort_menu(ctx: &Ctx, app: &App) {
+    use zaparoo_app::systems::SystemSort;
+    let current = lock(&ctx.shared).systems_sort;
+    let index = SystemSort::ALL
+        .iter()
+        .position(|sort| *sort == current)
+        .unwrap_or(0);
+    let entries = mark_chosen(
+        SystemSort::ALL
+            .iter()
+            .map(|sort| menu_row_keyed(sort.token(), sort.label_key(), ""))
+            .collect(),
+        index,
+    );
+    present_list(ctx, app, ListContext::SystemsSort, "title:sort", entries);
+    app.global::<crate::Overlays>()
+        .set_list_index(i32::try_from(index).unwrap_or(0));
+}
+
+/// One order for every category, kept in `frontend.toml`. Picking the
+/// current one again retries a failed write.
+fn systems_sort_picked(ctx: &Ctx, app: &App, id: &str) {
+    use zaparoo_app::systems::SystemSort;
+    let Some(sort) = SystemSort::from_token(id) else {
+        return;
+    };
+    let changed = {
+        let mut shared = lock(&ctx.shared);
+        std::mem::replace(&mut shared.systems_sort, sort) != sort
+    };
+    if config_writable(ctx) {
+        let kept = if sort == SystemSort::default() {
+            ""
+        } else {
+            sort.token()
+        };
+        if let Err(e) = zaparoo_core::config::save_systems_sort(&ctx.config_path, kept) {
+            tracing::warn!("saving the systems sort failed: {e}");
+            report_action_error(ctx, app, "setting", "");
+        }
+    }
+    if changed {
+        crate::systems::resort(ctx, app);
+    }
 }
 
 /// Write a list's order and grouping to `frontend.toml`, where they
