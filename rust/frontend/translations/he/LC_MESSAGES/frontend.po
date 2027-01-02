@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2027-01-01 14:28+0000\n"
+"POT-Creation-Date: 2027-01-01 23:30+0000\n"
 "Language: he\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -11,7 +11,7 @@ msgstr ""
 msgid "Version and license"
 msgstr "גרסה ורישיון"
 
-#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3904
+#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3913
 msgid "Zaparoo Frontend"
 msgstr "Zaparoo Frontend"
 
@@ -65,863 +65,860 @@ msgstr ""
 msgid "Full license texts in Settings > System > Credits."
 msgstr "נוסחי הרישיונות המלאים: הגדרות > מערכת > קרדיטים."
 
-#: rust/frontend/ui/app.slint:629 rust/frontend/ui/app.slint:641
-#: rust/frontend/ui/app.slint:3374 rust/frontend/ui/setup.slint:108
+#: rust/frontend/ui/app.slint:634 rust/frontend/ui/app.slint:646
+#: rust/frontend/ui/app.slint:3383 rust/frontend/ui/music.slint:319
 msgid "{} · {}"
 msgstr "{} · {}"
 
-#: rust/frontend/ui/app.slint:1464
+#: rust/frontend/ui/app.slint:1469
 msgid "Updating the media database"
 msgstr "מסד נתוני המדיה מתעדכן"
 
-#: rust/frontend/ui/app.slint:1464
+#: rust/frontend/ui/app.slint:1469
 msgid "No games found yet"
 msgstr "עדיין לא נמצאו משחקים"
 
-#: rust/frontend/ui/app.slint:1466
+#: rust/frontend/ui/app.slint:1471
 msgid "Your games appear here as Core finds them."
 msgstr "המשחקים שלך יופיעו כאן כש-Core ימצא אותם."
 
-#: rust/frontend/ui/app.slint:1467
+#: rust/frontend/ui/app.slint:1472
 msgid "Update media database in Settings > Library."
 msgstr "עדכן את מסד נתוני המדיה בהגדרות > ספרייה."
 
-#: rust/frontend/ui/app.slint:1488 rust/frontend/ui/app.slint:3348
-#: rust/frontend/ui/app.slint:3939
+#: rust/frontend/ui/app.slint:1493 rust/frontend/ui/app.slint:3357
+#: rust/frontend/ui/app.slint:3948
 msgid "Top played"
 msgstr "הכי משוחקים"
 
-#: rust/frontend/ui/app.slint:1497
+#: rust/frontend/ui/app.slint:1502
 msgid "{} systems"
 msgstr "{0} מערכות"
 
-#: rust/frontend/ui/app.slint:1693 rust/frontend/ui/info_line.slint:46
+#: rust/frontend/ui/app.slint:1698 rust/frontend/ui/info_line.slint:46
+#: rust/frontend/ui/labels.slint:274
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "משחק אחד"
 msgstr[1] "{n} משחקים"
 
-#: rust/frontend/ui/app.slint:1696 rust/frontend/ui/browse_list.slint:48
-msgid "Hidden"
-msgstr "מוסתר"
-
-#: rust/frontend/ui/app.slint:1733 rust/frontend/ui/app.slint:3662
+#: rust/frontend/ui/app.slint:1742 rust/frontend/ui/app.slint:3671
 msgid "Nothing played yet"
 msgstr "עדיין לא שוחק דבר"
 
-#: rust/frontend/ui/app.slint:1734
+#: rust/frontend/ui/app.slint:1743
 msgid "No systems in this category"
 msgstr "אין מערכות בקטגוריה זו"
 
-#: rust/frontend/ui/app.slint:1754 rust/frontend/ui/labels.slint:536
+#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/labels.slint:552
 msgid "Saving…"
 msgstr "שומר…"
 
-#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:192
+#: rust/frontend/ui/app.slint:1772 rust/frontend/ui/chrome.slint:192
 #: rust/frontend/ui/chrome.slint:608 rust/frontend/ui/chrome.slint:979
 #: rust/frontend/ui/settings.slint:120 rust/frontend/ui/settings.slint:1079
 msgid "{}%"
 msgstr "{}%"
 
-#: rust/frontend/ui/app.slint:1874
+#: rust/frontend/ui/app.slint:1883
 msgid "{n}s left"
 msgid_plural "{n}s left"
 msgstr[0] "נותרה שנייה"
 msgstr[1] "נותרו {n} שניות"
 
-#: rust/frontend/ui/app.slint:1966 rust/frontend/ui/labels.slint:434
+#: rust/frontend/ui/app.slint:1975 rust/frontend/ui/labels.slint:449
 msgid "Go to…"
 msgstr "מעבר אל…"
 
 #. The status line in place of the grid, with the wait cue's hourglass.
-#: rust/frontend/ui/app.slint:1968
+#: rust/frontend/ui/app.slint:1977
 msgid "Loading sections…"
 msgstr "טוען מקטעים…"
 
-#: rust/frontend/ui/app.slint:1969
+#: rust/frontend/ui/app.slint:1978
 msgid "Failed to load sections"
 msgstr "טעינת המקטעים נכשלה"
 
-#: rust/frontend/ui/app.slint:1969
+#: rust/frontend/ui/app.slint:1978
 msgid "No sections"
 msgstr "אין מקטעים"
 
-#: rust/frontend/ui/app.slint:2082
+#: rust/frontend/ui/app.slint:2091
 msgid "Could not write to this token"
 msgstr "לא ניתן לכתוב לטוקן"
 
-#: rust/frontend/ui/app.slint:2083
+#: rust/frontend/ui/app.slint:2092
 msgid "Hold a token on the reader"
 msgstr "החזק טוקן על הקורא"
 
-#: rust/frontend/ui/app.slint:2107 rust/frontend/ui/app.slint:4268
-#: rust/frontend/ui/app.slint:4704 rust/frontend/ui/app.slint:4735
-#: rust/frontend/ui/app.slint:4761 rust/frontend/ui/app.slint:5009
-#: rust/frontend/ui/app.slint:5021 rust/frontend/ui/setup.slint:366
+#: rust/frontend/ui/app.slint:2116 rust/frontend/ui/app.slint:4277
+#: rust/frontend/ui/app.slint:4713 rust/frontend/ui/app.slint:4744
+#: rust/frontend/ui/app.slint:4770 rust/frontend/ui/app.slint:5018
+#: rust/frontend/ui/app.slint:5030 rust/frontend/ui/setup.slint:366
 msgid "Retry"
 msgstr "נסה שוב"
 
-#: rust/frontend/ui/app.slint:2108 rust/frontend/ui/app.slint:4984
+#: rust/frontend/ui/app.slint:2117 rust/frontend/ui/app.slint:4993
 msgid "Skip"
 msgstr "דלג"
 
-#: rust/frontend/ui/app.slint:2109 rust/frontend/ui/app.slint:2943
-#: rust/frontend/ui/app.slint:4055 rust/frontend/ui/app.slint:4194
-#: rust/frontend/ui/app.slint:4344 rust/frontend/ui/app.slint:4415
-#: rust/frontend/ui/app.slint:4433 rust/frontend/ui/app.slint:4487
-#: rust/frontend/ui/app.slint:4503 rust/frontend/ui/app.slint:4648
-#: rust/frontend/ui/app.slint:5032 rust/frontend/ui/settings.slint:654
+#: rust/frontend/ui/app.slint:2118 rust/frontend/ui/app.slint:2952
+#: rust/frontend/ui/app.slint:4064 rust/frontend/ui/app.slint:4203
+#: rust/frontend/ui/app.slint:4353 rust/frontend/ui/app.slint:4424
+#: rust/frontend/ui/app.slint:4442 rust/frontend/ui/app.slint:4496
+#: rust/frontend/ui/app.slint:4512 rust/frontend/ui/app.slint:4657
+#: rust/frontend/ui/app.slint:5041 rust/frontend/ui/settings.slint:654
 msgid "Cancel"
 msgstr "ביטול"
 
-#: rust/frontend/ui/app.slint:2143
+#: rust/frontend/ui/app.slint:2152
 msgid "Token {} of {}"
 msgstr "טוקן {} מתוך {}"
 
-#: rust/frontend/ui/app.slint:2155
+#: rust/frontend/ui/app.slint:2164
 msgid "Check the token isn't locked."
 msgstr "ודא שהטוקן אינו נעול."
 
-#: rust/frontend/ui/app.slint:2199 rust/frontend/ui/settings.slint:381
+#: rust/frontend/ui/app.slint:2208 rust/frontend/ui/settings.slint:381
 msgid "Pair a device"
 msgstr "צימוד מכשיר"
 
-#: rust/frontend/ui/app.slint:2231 rust/frontend/ui/settings.slint:892
+#: rust/frontend/ui/app.slint:2240 rust/frontend/ui/settings.slint:892
 msgid "Member"
 msgstr "חבר"
 
-#: rust/frontend/ui/app.slint:2231 rust/frontend/ui/settings.slint:891
+#: rust/frontend/ui/app.slint:2240 rust/frontend/ui/settings.slint:891
 msgid "Admin"
 msgstr "מנהל"
 
-#: rust/frontend/ui/app.slint:2253 rust/frontend/ui/settings.slint:171
+#: rust/frontend/ui/app.slint:2262 rust/frontend/ui/settings.slint:171
 msgid "Can change settings and manage profiles."
 msgstr "יכול לשנות הגדרות ולנהל פרופילים."
 
-#: rust/frontend/ui/app.slint:2254 rust/frontend/ui/settings.slint:172
+#: rust/frontend/ui/app.slint:2263 rust/frontend/ui/settings.slint:172
 msgid "Can play games and switch profiles, but not change settings."
 msgstr "יכול לשחק ולהחליף פרופיל, אך לא לשנות הגדרות."
 
-#: rust/frontend/ui/app.slint:2264 rust/frontend/ui/app.slint:2369
+#: rust/frontend/ui/app.slint:2273 rust/frontend/ui/app.slint:2378
 msgid "Starting…"
 msgstr "מתחיל…"
 
-#: rust/frontend/ui/app.slint:2286
+#: rust/frontend/ui/app.slint:2295
 msgid "Enter this PIN on the device you are pairing."
 msgstr "הזן את קוד ה-PIN הזה במכשיר שאתה מצמד."
 
-#: rust/frontend/ui/app.slint:2300 rust/frontend/ui/app.slint:2458
+#: rust/frontend/ui/app.slint:2309 rust/frontend/ui/app.slint:2467
 msgid "Expires in {n} minute"
 msgid_plural "Expires in {n} minutes"
 msgstr[0] "יפוג בעוד דקה אחת"
 msgstr[1] "יפוג בעוד {n} דקות"
 
-#: rust/frontend/ui/app.slint:2301 rust/frontend/ui/app.slint:2459
+#: rust/frontend/ui/app.slint:2310 rust/frontend/ui/app.slint:2468
 msgid "Expires in {n} second"
 msgid_plural "Expires in {n} seconds"
 msgstr[0] "יפוג בעוד שנייה אחת"
 msgstr[1] "יפוג בעוד {n} שניות"
 
-#: rust/frontend/ui/app.slint:2318
+#: rust/frontend/ui/app.slint:2327
 msgid "A device is now paired with Core."
 msgstr "מכשיר צומד כעת ל-Core."
 
-#: rust/frontend/ui/app.slint:2319
+#: rust/frontend/ui/app.slint:2328
 msgid "{} is now paired with Core."
 msgstr "{} צומד כעת ל-Core."
 
-#: rust/frontend/ui/app.slint:2333
+#: rust/frontend/ui/app.slint:2342
 msgid "The PIN expired before a device used it. Pair again for a new one."
 msgstr "תוקף ה-PIN פג לפני שמכשיר השתמש בו. בצע צימוד שוב לקבלת קוד חדש."
 
-#: rust/frontend/ui/app.slint:2355
+#: rust/frontend/ui/app.slint:2364
 msgid "Link Online account"
 msgstr "קישור חשבון Online"
 
-#: rust/frontend/ui/app.slint:2379
+#: rust/frontend/ui/app.slint:2388
 msgid "This device is now linked to your Zaparoo Online account."
 msgstr "המכשיר הזה מקושר כעת לחשבון Zaparoo Online שלך."
 
-#: rust/frontend/ui/app.slint:2380
+#: rust/frontend/ui/app.slint:2389
 msgid "The code expired before it was approved. Link again for a new one."
 msgstr "תוקף הקוד פג לפני שאושר. בצע קישור שוב לקבלת קוד חדש."
 
-#: rust/frontend/ui/app.slint:2381
+#: rust/frontend/ui/app.slint:2390
 msgid "Linking failed. Check the network connection and try again."
 msgstr "הקישור נכשל. בדוק את חיבור הרשת ונסה שוב."
 
-#: rust/frontend/ui/app.slint:2395
+#: rust/frontend/ui/app.slint:2404
 msgid "Scan this code with your phone, or open the address below and enter the code."
 msgstr "סרוק את הקוד בטלפון, או פתח את הכתובת שלמטה והזן את הקוד."
 
-#: rust/frontend/ui/app.slint:2408
+#: rust/frontend/ui/app.slint:2417
 msgid "Or press Accept to open it on this device."
 msgstr "או לחץ על אישור כדי לפתוח אותה במכשיר זה."
 
-#: rust/frontend/ui/app.slint:2495 rust/frontend/ui/labels.slint:843
+#: rust/frontend/ui/app.slint:2504 rust/frontend/ui/labels.slint:859
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "המכשיר הזה אינו מקושר. קשר את חשבון Zaparoo Online שלך ונסה שוב."
 
-#: rust/frontend/ui/app.slint:2498 rust/frontend/ui/labels.slint:842
+#: rust/frontend/ui/app.slint:2507 rust/frontend/ui/labels.slint:858
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "גיבוי בענן דורש מינוי Zaparoo Warp פעיל."
 
-#: rust/frontend/ui/app.slint:2502
+#: rust/frontend/ui/app.slint:2511
 msgid "Could not load this. Try again."
 msgstr "הטעינה נכשלה. נסה שוב."
 
-#: rust/frontend/ui/app.slint:2504
+#: rust/frontend/ui/app.slint:2513
 msgid "Could not load this. Check the network connection and try again."
 msgstr "הטעינה נכשלה. בדוק את חיבור הרשת ונסה שוב."
 
-#: rust/frontend/ui/app.slint:2507
+#: rust/frontend/ui/app.slint:2516
 msgid "Back up now"
 msgstr "גבה עכשיו"
 
-#: rust/frontend/ui/app.slint:2508
+#: rust/frontend/ui/app.slint:2517
 msgid "Created"
 msgstr "נוצר"
 
-#: rust/frontend/ui/app.slint:2509 rust/frontend/ui/app.slint:4655
+#: rust/frontend/ui/app.slint:2518 rust/frontend/ui/app.slint:4664
 msgid "Size"
 msgstr "גודל"
 
-#: rust/frontend/ui/app.slint:2510 rust/frontend/ui/settings.slint:842
+#: rust/frontend/ui/app.slint:2519 rust/frontend/ui/settings.slint:842
 msgid "Skipped"
 msgstr "דולג"
 
-#: rust/frontend/ui/app.slint:2511
+#: rust/frontend/ui/app.slint:2520
 msgid "Error"
 msgstr "שגיאה"
 
-#: rust/frontend/ui/app.slint:2512 rust/frontend/ui/settings.slint:702
+#: rust/frontend/ui/app.slint:2521 rust/frontend/ui/settings.slint:702
 msgid "Zaparoo"
 msgstr "Zaparoo"
 
-#: rust/frontend/ui/app.slint:2513 rust/frontend/ui/labels.slint:189
+#: rust/frontend/ui/app.slint:2522 rust/frontend/ui/labels.slint:189
 #: rust/frontend/ui/settings.slint:195
 msgid "Settings"
 msgstr "הגדרות"
 
-#: rust/frontend/ui/app.slint:2514
+#: rust/frontend/ui/app.slint:2523
 msgid "Inputs"
 msgstr "קלט"
 
-#: rust/frontend/ui/app.slint:2515
+#: rust/frontend/ui/app.slint:2524
 msgid "Saves"
 msgstr "שמירות"
 
-#: rust/frontend/ui/app.slint:2516
+#: rust/frontend/ui/app.slint:2525
 msgid "Save states"
 msgstr "מצבים שמורים"
 
-#: rust/frontend/ui/app.slint:2517
+#: rust/frontend/ui/app.slint:2526
 msgid "Delete backup…"
 msgstr "מחק גיבוי…"
 
-#: rust/frontend/ui/app.slint:2521
+#: rust/frontend/ui/app.slint:2530
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "קובץ אחד"
 msgstr[1] "{n} קבצים"
 
 #. Core names no files when it only knows the backup is partial.
-#: rust/frontend/ui/app.slint:2525
+#: rust/frontend/ui/app.slint:2534
 msgid "Some files"
 msgstr "חלק מהקבצים"
 
-#: rust/frontend/ui/app.slint:2529 rust/frontend/ui/settings.slint:1512
+#: rust/frontend/ui/app.slint:2538 rust/frontend/ui/settings.slint:1512
 msgid "{}, {}"
 msgstr "{}, {}"
 
-#: rust/frontend/ui/app.slint:2533
+#: rust/frontend/ui/app.slint:2542
 msgid "{}, needs a newer Zaparoo"
 msgstr "{}, נדרש Zaparoo חדש יותר"
 
-#: rust/frontend/ui/app.slint:2534
+#: rust/frontend/ui/app.slint:2543
 msgid "{}, this device"
 msgstr "{}, מכשיר זה"
 
-#: rust/frontend/ui/app.slint:2541
+#: rust/frontend/ui/app.slint:2550
 msgid "Cloud backups"
 msgstr "גיבויים בענן"
 
-#: rust/frontend/ui/app.slint:2542 rust/frontend/ui/settings.slint:373
+#: rust/frontend/ui/app.slint:2551 rust/frontend/ui/settings.slint:373
 msgid "Local backups"
 msgstr "גיבויים מקומיים"
 
-#: rust/frontend/ui/app.slint:2544
+#: rust/frontend/ui/app.slint:2553
 msgid "Remote activity"
 msgstr "פעילות מרחוק"
 
-#: rust/frontend/ui/app.slint:2568
+#: rust/frontend/ui/app.slint:2577
 msgid "Backup paused while a game runs"
 msgstr "הגיבוי מושהה בזמן משחק"
 
-#: rust/frontend/ui/app.slint:2569
+#: rust/frontend/ui/app.slint:2578
 msgid "Backing up slowly while a game runs…"
 msgstr "מגבה לאט בזמן משחק…"
 
-#: rust/frontend/ui/app.slint:2570
+#: rust/frontend/ui/app.slint:2579
 msgid "Backing up…"
 msgstr "מגבה…"
 
-#: rust/frontend/ui/app.slint:2572
+#: rust/frontend/ui/app.slint:2581
 msgid "Restore paused while a game runs"
 msgstr "השחזור מושהה בזמן משחק"
 
-#: rust/frontend/ui/app.slint:2573
+#: rust/frontend/ui/app.slint:2582
 msgid "Restoring slowly while a game runs…"
 msgstr "משחזר לאט בזמן משחק…"
 
-#: rust/frontend/ui/app.slint:2574
+#: rust/frontend/ui/app.slint:2583
 msgid "Restoring…"
 msgstr "משחזר…"
 
-#: rust/frontend/ui/app.slint:2575
+#: rust/frontend/ui/app.slint:2584
 msgid "Deleting…"
 msgstr "מוחק…"
 
-#: rust/frontend/ui/app.slint:2576
+#: rust/frontend/ui/app.slint:2585
 msgid "Loading backup…"
 msgstr "טוען גיבוי…"
 
-#: rust/frontend/ui/app.slint:2577
+#: rust/frontend/ui/app.slint:2586
 msgid "Loading backups…"
 msgstr "טוען גיבויים…"
 
-#: rust/frontend/ui/app.slint:2578
+#: rust/frontend/ui/app.slint:2587
 msgid "Loading activity…"
 msgstr "טוען פעילות…"
 
-#: rust/frontend/ui/app.slint:2589
+#: rust/frontend/ui/app.slint:2598
 msgid "No cloud backups yet."
 msgstr "עדיין אין גיבויים בענן."
 
-#: rust/frontend/ui/app.slint:2590
+#: rust/frontend/ui/app.slint:2599
 msgid "No local backups yet."
 msgstr "עדיין אין גיבויים מקומיים."
 
-#: rust/frontend/ui/app.slint:2591
+#: rust/frontend/ui/app.slint:2600
 msgid "Remote control hasn't been used yet."
 msgstr "עדיין לא נעשה שימוש בשליטה מרחוק."
 
-#: rust/frontend/ui/app.slint:2650
+#: rust/frontend/ui/app.slint:2659
 msgid "Dual SDRAM"
 msgstr "Dual SDRAM"
 
-#: rust/frontend/ui/app.slint:2651
+#: rust/frontend/ui/app.slint:2660
 msgid "Kodi TV"
 msgstr "Kodi: טלוויזיה"
 
-#: rust/frontend/ui/app.slint:2652
+#: rust/frontend/ui/app.slint:2661
 msgid "Kodi music"
 msgstr "Kodi: מוזיקה"
 
-#: rust/frontend/ui/app.slint:2653
+#: rust/frontend/ui/app.slint:2662
 msgid "MiSTer arcade"
 msgstr "ארקייד MiSTer"
 
-#: rust/frontend/ui/app.slint:2654
+#: rust/frontend/ui/app.slint:2663
 msgid "Media players"
 msgstr "נגני מדיה"
 
-#: rust/frontend/ui/app.slint:2655
+#: rust/frontend/ui/app.slint:2664
 msgid "Native"
 msgstr "מקורי"
 
-#: rust/frontend/ui/app.slint:2656
+#: rust/frontend/ui/app.slint:2665
 msgid "Unstable"
 msgstr "לא יציב"
 
-#: rust/frontend/ui/app.slint:2657
+#: rust/frontend/ui/app.slint:2666
 msgid "Video"
 msgstr "וידאו"
 
-#: rust/frontend/ui/app.slint:2661
+#: rust/frontend/ui/app.slint:2670
 msgid "Add…"
 msgstr "הוסף…"
 
-#: rust/frontend/ui/app.slint:2662 rust/frontend/ui/app.slint:4035
-#: rust/frontend/ui/app.slint:4052 rust/frontend/ui/app.slint:4077
-#: rust/frontend/ui/app.slint:4092 rust/frontend/ui/app.slint:4107
-#: rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4139
-#: rust/frontend/ui/app.slint:4162 rust/frontend/ui/app.slint:4176
-#: rust/frontend/ui/app.slint:4199 rust/frontend/ui/app.slint:4298
-#: rust/frontend/ui/app.slint:4312 rust/frontend/ui/app.slint:4342
-#: rust/frontend/ui/app.slint:4370 rust/frontend/ui/app.slint:4390
-#: rust/frontend/ui/app.slint:4413 rust/frontend/ui/app.slint:4452
-#: rust/frontend/ui/app.slint:4473 rust/frontend/ui/app.slint:4547
-#: rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4579
-#: rust/frontend/ui/app.slint:4639 rust/frontend/ui/app.slint:4664
-#: rust/frontend/ui/app.slint:4798 rust/frontend/ui/app.slint:4812
-#: rust/frontend/ui/app.slint:4832 rust/frontend/ui/app.slint:4850
-#: rust/frontend/ui/app.slint:4866 rust/frontend/ui/app.slint:4890
-#: rust/frontend/ui/app.slint:4902 rust/frontend/ui/app.slint:4953
-#: rust/frontend/ui/app.slint:4966 rust/frontend/ui/app.slint:4982
+#: rust/frontend/ui/app.slint:2671 rust/frontend/ui/app.slint:4044
+#: rust/frontend/ui/app.slint:4061 rust/frontend/ui/app.slint:4086
+#: rust/frontend/ui/app.slint:4101 rust/frontend/ui/app.slint:4116
+#: rust/frontend/ui/app.slint:4133 rust/frontend/ui/app.slint:4148
+#: rust/frontend/ui/app.slint:4171 rust/frontend/ui/app.slint:4185
+#: rust/frontend/ui/app.slint:4208 rust/frontend/ui/app.slint:4307
+#: rust/frontend/ui/app.slint:4321 rust/frontend/ui/app.slint:4351
+#: rust/frontend/ui/app.slint:4379 rust/frontend/ui/app.slint:4399
+#: rust/frontend/ui/app.slint:4422 rust/frontend/ui/app.slint:4461
+#: rust/frontend/ui/app.slint:4482 rust/frontend/ui/app.slint:4556
+#: rust/frontend/ui/app.slint:4573 rust/frontend/ui/app.slint:4588
+#: rust/frontend/ui/app.slint:4648 rust/frontend/ui/app.slint:4673
+#: rust/frontend/ui/app.slint:4807 rust/frontend/ui/app.slint:4821
+#: rust/frontend/ui/app.slint:4841 rust/frontend/ui/app.slint:4859
+#: rust/frontend/ui/app.slint:4875 rust/frontend/ui/app.slint:4899
+#: rust/frontend/ui/app.slint:4911 rust/frontend/ui/app.slint:4962
+#: rust/frontend/ui/app.slint:4975 rust/frontend/ui/app.slint:4991
 msgid "Move"
 msgstr "הזזה"
 
-#: rust/frontend/ui/app.slint:2663 rust/frontend/ui/labels.slint:696
+#: rust/frontend/ui/app.slint:2672 rust/frontend/ui/labels.slint:712
 msgid "Remove"
 msgstr "הסר"
 
-#: rust/frontend/ui/app.slint:2669
+#: rust/frontend/ui/app.slint:2678
 msgid "Group"
 msgstr "קבוצה"
 
-#: rust/frontend/ui/app.slint:2669
+#: rust/frontend/ui/app.slint:2678
 msgid "Group, not installed"
 msgstr "קבוצה, לא מותקנת"
 
-#: rust/frontend/ui/app.slint:2673 rust/frontend/ui/settings.slint:804
+#: rust/frontend/ui/app.slint:2682 rust/frontend/ui/settings.slint:804
 msgid "Not installed"
 msgstr "לא מותקן"
 
-#: rust/frontend/ui/app.slint:2673
+#: rust/frontend/ui/app.slint:2682
 msgid "{}, not installed"
 msgstr "{}, לא מותקן"
 
-#: rust/frontend/ui/app.slint:2679 rust/frontend/ui/app.slint:4200
+#: rust/frontend/ui/app.slint:2688 rust/frontend/ui/app.slint:4209
 msgid "Add"
 msgstr "הוסף"
 
-#: rust/frontend/ui/app.slint:2680 rust/frontend/ui/settings.slint:345
+#: rust/frontend/ui/app.slint:2689 rust/frontend/ui/settings.slint:345
 msgid "Launcher preference"
 msgstr "העדפת מפעיל"
 
-#: rust/frontend/ui/app.slint:2729 rust/frontend/ui/settings.slint:384
+#: rust/frontend/ui/app.slint:2738 rust/frontend/ui/settings.slint:384
 msgid "Documentation"
 msgstr "תיעוד"
 
-#: rust/frontend/ui/app.slint:2729 rust/frontend/ui/labels.slint:377
+#: rust/frontend/ui/app.slint:2738 rust/frontend/ui/labels.slint:392
 msgid "Write with App"
 msgstr "כתיבה עם האפליקציה"
 
-#: rust/frontend/ui/app.slint:2748
+#: rust/frontend/ui/app.slint:2757
 msgid "Scan this code to open the Zaparoo Frontend guide on your phone."
 msgstr "סרוק את הקוד כדי לפתוח את המדריך ל-Zaparoo Frontend בטלפון."
 
-#: rust/frontend/ui/app.slint:2749
+#: rust/frontend/ui/app.slint:2758
 msgid "Scan this code with the Zaparoo App to write this game to a Zaparoo token."
 msgstr "סרוק את הקוד באפליקציית Zaparoo כדי לכתוב את המשחק לטוקן Zaparoo."
 
-#: rust/frontend/ui/app.slint:2929
+#: rust/frontend/ui/app.slint:2938
 msgid "Downloading"
 msgstr "מוריד"
 
-#: rust/frontend/ui/app.slint:2930
+#: rust/frontend/ui/app.slint:2939
 msgid "Extracting"
 msgstr "מחלץ"
 
-#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404
-#: rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1527
-#: rust/frontend/ui/labels.slint:70 rust/frontend/ui/labels.slint:379
-#: rust/frontend/ui/labels.slint:385
+#: rust/frontend/ui/app.slint:2940 rust/frontend/ui/browse_list.slint:404
+#: rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1555
+#: rust/frontend/ui/labels.slint:70 rust/frontend/ui/labels.slint:394
+#: rust/frontend/ui/labels.slint:400
 msgid "Loading…"
 msgstr "טוען…"
 
 #. The widest amount the row holds, so both sides keep one width.
-#: rust/frontend/ui/app.slint:2932 rust/frontend/ui/app.slint:2933
+#: rust/frontend/ui/app.slint:2941 rust/frontend/ui/app.slint:2942
 msgid "{} MB"
 msgstr "{} MB"
 
-#: rust/frontend/ui/app.slint:3346 rust/frontend/ui/app.slint:3933
+#: rust/frontend/ui/app.slint:3355 rust/frontend/ui/app.slint:3942
 #: rust/frontend/ui/labels.slint:183
 msgid "Decks"
 msgstr "חפיסות"
 
-#: rust/frontend/ui/app.slint:3349 rust/frontend/ui/app.slint:3938
+#: rust/frontend/ui/app.slint:3358 rust/frontend/ui/app.slint:3947
 #: rust/frontend/ui/settings.slint:74
 msgid "Recommended"
 msgstr "מומלץ"
 
-#: rust/frontend/ui/app.slint:3351 rust/frontend/ui/app.slint:3932
+#: rust/frontend/ui/app.slint:3360 rust/frontend/ui/app.slint:3941
 #: rust/frontend/ui/labels.slint:184
 msgid "Recently played"
 msgstr "שוחקו לאחרונה"
 
-#: rust/frontend/ui/app.slint:3352 rust/frontend/ui/app.slint:3973
-#: rust/frontend/ui/app.slint:4086 rust/frontend/ui/app.slint:4548
+#: rust/frontend/ui/app.slint:3361 rust/frontend/ui/app.slint:3982
+#: rust/frontend/ui/app.slint:4095 rust/frontend/ui/app.slint:4557
 #: rust/frontend/ui/game_picker.slint:181 rust/frontend/ui/labels.slint:187
 msgid "Search"
 msgstr "חיפוש"
 
-#: rust/frontend/ui/app.slint:3363
+#: rust/frontend/ui/app.slint:3372
 msgid "{n} deck"
 msgid_plural "{n} decks"
 msgstr[0] "חפיסה אחת"
 msgstr[1] "{n} חפיסות"
 
-#: rust/frontend/ui/app.slint:3366
+#: rust/frontend/ui/app.slint:3375
 msgid "{n} group"
 msgid_plural "{n} groups"
 msgstr[0] "קבוצה אחת"
 msgstr[1] "{n} קבוצות"
 
-#: rust/frontend/ui/app.slint:3368
+#: rust/frontend/ui/app.slint:3377
 msgid "{} games"
 msgstr "{} משחקים"
 
-#: rust/frontend/ui/app.slint:3530
+#: rust/frontend/ui/app.slint:3539
 msgid "Loading game…"
 msgstr "טוען משחק…"
 
-#: rust/frontend/ui/app.slint:3658
+#: rust/frontend/ui/app.slint:3667
 msgid "This deck is empty"
 msgstr "החפיסה הזו ריקה"
 
-#: rust/frontend/ui/app.slint:3659
+#: rust/frontend/ui/app.slint:3668
 msgid "No decks yet"
 msgstr "עדיין אין חפיסות"
 
-#: rust/frontend/ui/app.slint:3660
+#: rust/frontend/ui/app.slint:3669
 msgid "Nothing to recommend yet"
 msgstr "עדיין אין על מה להמליץ"
 
-#: rust/frontend/ui/app.slint:3663 rust/frontend/ui/search.slint:103
+#: rust/frontend/ui/app.slint:3672 rust/frontend/ui/search.slint:103
 msgid "No matches"
 msgstr "אין תוצאות"
 
-#: rust/frontend/ui/app.slint:3667 rust/frontend/ui/labels.slint:65
+#: rust/frontend/ui/app.slint:3676 rust/frontend/ui/labels.slint:65
 msgid "Loading deck…"
 msgstr "טוען חפיסה…"
 
-#: rust/frontend/ui/app.slint:3668 rust/frontend/ui/labels.slint:64
+#: rust/frontend/ui/app.slint:3677 rust/frontend/ui/labels.slint:64
 msgid "Loading decks…"
 msgstr "טוען חפיסות…"
 
-#: rust/frontend/ui/app.slint:3670 rust/frontend/ui/labels.slint:67
+#: rust/frontend/ui/app.slint:3679 rust/frontend/ui/labels.slint:67
 msgid "Loading top played…"
 msgstr "טוען את הכי משוחקים…"
 
-#: rust/frontend/ui/app.slint:3671 rust/frontend/ui/labels.slint:69
+#: rust/frontend/ui/app.slint:3680 rust/frontend/ui/labels.slint:69
 msgid "Loading recommended…"
 msgstr "טוען מומלצים…"
 
-#: rust/frontend/ui/app.slint:3672 rust/frontend/ui/labels.slint:62
+#: rust/frontend/ui/app.slint:3681 rust/frontend/ui/labels.slint:62
 msgid "Loading recently played…"
 msgstr "טוען את הפריטים ששוחקו לאחרונה…"
 
-#: rust/frontend/ui/app.slint:3673 rust/frontend/ui/labels.slint:63
+#: rust/frontend/ui/app.slint:3682 rust/frontend/ui/labels.slint:63
 msgid "Searching…"
 msgstr "מחפש…"
 
-#: rust/frontend/ui/app.slint:3673 rust/frontend/ui/labels.slint:60
+#: rust/frontend/ui/app.slint:3682 rust/frontend/ui/labels.slint:60
 msgid "Loading games…"
 msgstr "טוען משחקים…"
 
-#: rust/frontend/ui/app.slint:3779
+#: rust/frontend/ui/app.slint:3788
 msgid "H {}  V {}"
 msgstr "H {}  V {}"
 
-#: rust/frontend/ui/app.slint:3781
+#: rust/frontend/ui/app.slint:3790
 msgid "H {}  V {}  W {}"
 msgstr "H {}  V {}  W {}"
 
-#: rust/frontend/ui/app.slint:3788
+#: rust/frontend/ui/app.slint:3797
 msgid "Arrows adjust margins"
 msgstr "החצים מכווננים את השוליים"
 
-#: rust/frontend/ui/app.slint:3789
+#: rust/frontend/ui/app.slint:3798
 msgid "Left/Right adjust width"
 msgstr "שמאלה/ימינה מכווננים את הרוחב"
 
-#: rust/frontend/ui/app.slint:3790
+#: rust/frontend/ui/app.slint:3799
 msgid "Arrows adjust position"
 msgstr "החצים מכווננים את המיקום"
 
-#: rust/frontend/ui/app.slint:3813
+#: rust/frontend/ui/app.slint:3822
 msgid "Adjust position"
 msgstr "כוונון מיקום"
 
-#: rust/frontend/ui/app.slint:3814
+#: rust/frontend/ui/app.slint:3823
 msgid "Adjust margins"
 msgstr "כוונון שוליים"
 
-#: rust/frontend/ui/app.slint:3814
+#: rust/frontend/ui/app.slint:3823
 msgid "Adjust width"
 msgstr "כוונון רוחב"
 
-#: rust/frontend/ui/app.slint:3821
+#: rust/frontend/ui/app.slint:3830
 msgid "Accept or Back saves"
 msgstr "אישור או חזרה שומרים"
 
-#: rust/frontend/ui/app.slint:3942 rust/frontend/ui/rename.slint:61
+#: rust/frontend/ui/app.slint:3951 rust/frontend/ui/rename.slint:61
 msgid "New deck"
 msgstr "חפיסה חדשה"
 
-#: rust/frontend/ui/app.slint:3943 rust/frontend/ui/rename.slint:62
+#: rust/frontend/ui/app.slint:3952 rust/frontend/ui/rename.slint:62
 msgid "Rename deck"
 msgstr "שנה שם חפיסה"
 
-#: rust/frontend/ui/app.slint:3944 rust/frontend/ui/rename.slint:63
+#: rust/frontend/ui/app.slint:3953 rust/frontend/ui/rename.slint:63
 msgid "Rename profile"
 msgstr "שנה שם פרופיל"
 
-#: rust/frontend/ui/app.slint:3945 rust/frontend/ui/rename.slint:64
+#: rust/frontend/ui/app.slint:3954 rust/frontend/ui/rename.slint:64
 msgid "New profile"
 msgstr "פרופיל חדש"
 
-#: rust/frontend/ui/app.slint:3946 rust/frontend/ui/rename.slint:65
+#: rust/frontend/ui/app.slint:3955 rust/frontend/ui/rename.slint:65
 msgid "MQTT reader"
 msgstr "קורא MQTT"
 
-#: rust/frontend/ui/app.slint:3947 rust/frontend/ui/rename.slint:66
+#: rust/frontend/ui/app.slint:3956 rust/frontend/ui/rename.slint:66
 msgid "File reader"
 msgstr "קורא קבצים"
 
-#: rust/frontend/ui/app.slint:3948 rust/frontend/ui/rename.slint:67
+#: rust/frontend/ui/app.slint:3957 rust/frontend/ui/rename.slint:67
 msgid "Rename tile"
 msgstr "שינוי שם אריח"
 
-#: rust/frontend/ui/app.slint:3952 rust/frontend/ui/file_browser.slint:96
+#: rust/frontend/ui/app.slint:3961 rust/frontend/ui/file_browser.slint:96
 msgid "Places"
 msgstr "מיקומים"
 
-#: rust/frontend/ui/app.slint:3956 rust/frontend/ui/game_picker.slint:94
+#: rust/frontend/ui/app.slint:3965 rust/frontend/ui/game_picker.slint:94
 msgid "Choose a game"
 msgstr "בחר משחק"
 
-#: rust/frontend/ui/app.slint:3958 rust/frontend/ui/profile_picker.slint:40
+#: rust/frontend/ui/app.slint:3967 rust/frontend/ui/profile_picker.slint:40
 msgid "Who is playing?"
 msgstr "מי משחק?"
 
-#: rust/frontend/ui/app.slint:3960 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3969 rust/frontend/ui/hub_items.slint:65
 msgid "Settings pages"
 msgstr "דפי הגדרות"
 
-#: rust/frontend/ui/app.slint:3960 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3969 rust/frontend/ui/hub_items.slint:65
 msgid "Add item"
 msgstr "הוסף פריט"
 
-#: rust/frontend/ui/app.slint:3963 rust/frontend/ui/credits.slint:150
+#: rust/frontend/ui/app.slint:3972 rust/frontend/ui/credits.slint:150
 msgid "Credits"
 msgstr "קרדיטים"
 
-#: rust/frontend/ui/app.slint:3967 rust/frontend/ui/labels.slint:479
+#: rust/frontend/ui/app.slint:3976 rust/frontend/ui/labels.slint:494
 msgid "Browse music"
 msgstr "עיין במוזיקה"
 
-#: rust/frontend/ui/app.slint:3969 rust/frontend/ui/music.slint:498
+#: rust/frontend/ui/app.slint:3978 rust/frontend/ui/music.slint:498
 msgid "Now playing"
 msgstr "מתנגן כעת"
 
-#: rust/frontend/ui/app.slint:3969 rust/frontend/ui/labels.slint:193
+#: rust/frontend/ui/app.slint:3978 rust/frontend/ui/labels.slint:193
 #: rust/frontend/ui/settings.slint:235
 msgid "Background music"
 msgstr "מוזיקת רקע"
 
-#: rust/frontend/ui/app.slint:4008 rust/frontend/ui/app.slint:4558
+#: rust/frontend/ui/app.slint:4017 rust/frontend/ui/app.slint:4567
 msgid "View"
 msgstr "הצג"
 
-#: rust/frontend/ui/app.slint:4009 rust/frontend/ui/app.slint:4279
-#: rust/frontend/ui/app.slint:5043 rust/frontend/ui/app.slint:5059
-#: rust/frontend/ui/app.slint:5094 rust/frontend/ui/game_info.slint:397
+#: rust/frontend/ui/app.slint:4018 rust/frontend/ui/app.slint:4288
+#: rust/frontend/ui/app.slint:5052 rust/frontend/ui/app.slint:5068
+#: rust/frontend/ui/app.slint:5103 rust/frontend/ui/game_info.slint:397
 #: rust/frontend/ui/music.slint:169
 msgid "Play"
 msgstr "נגן"
 
-#: rust/frontend/ui/app.slint:4010 rust/frontend/ui/app.slint:4102
-#: rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4704
-#: rust/frontend/ui/app.slint:4735 rust/frontend/ui/app.slint:4773
-#: rust/frontend/ui/app.slint:4791 rust/frontend/ui/app.slint:4932
-#: rust/frontend/ui/app.slint:4967 rust/frontend/ui/app.slint:5050
-#: rust/frontend/ui/app.slint:5067 rust/frontend/ui/app.slint:5085
-#: rust/frontend/ui/app.slint:5101
+#: rust/frontend/ui/app.slint:4019 rust/frontend/ui/app.slint:4111
+#: rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4713
+#: rust/frontend/ui/app.slint:4744 rust/frontend/ui/app.slint:4782
+#: rust/frontend/ui/app.slint:4800 rust/frontend/ui/app.slint:4941
+#: rust/frontend/ui/app.slint:4976 rust/frontend/ui/app.slint:5059
+#: rust/frontend/ui/app.slint:5076 rust/frontend/ui/app.slint:5094
+#: rust/frontend/ui/app.slint:5110
 msgid "Open"
 msgstr "פתח"
 
-#: rust/frontend/ui/app.slint:4021
+#: rust/frontend/ui/app.slint:4030
 msgid "Page"
 msgstr "עמוד"
 
-#: rust/frontend/ui/app.slint:4024
+#: rust/frontend/ui/app.slint:4033
 msgid "Whole page"
 msgstr "עמוד שלם"
 
-#: rust/frontend/ui/app.slint:4024
+#: rust/frontend/ui/app.slint:4033
 msgid "Fit width"
 msgstr "התאמה לרוחב"
 
-#: rust/frontend/ui/app.slint:4029 rust/frontend/ui/app.slint:4032
-#: rust/frontend/ui/app.slint:4086 rust/frontend/ui/app.slint:4102
-#: rust/frontend/ui/app.slint:4140 rust/frontend/ui/app.slint:4206
-#: rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4343
-#: rust/frontend/ui/app.slint:4391 rust/frontend/ui/app.slint:4434
-#: rust/frontend/ui/app.slint:4467 rust/frontend/ui/app.slint:4665
-#: rust/frontend/ui/app.slint:4867 rust/frontend/ui/app.slint:4977
+#: rust/frontend/ui/app.slint:4038 rust/frontend/ui/app.slint:4041
+#: rust/frontend/ui/app.slint:4095 rust/frontend/ui/app.slint:4111
+#: rust/frontend/ui/app.slint:4149 rust/frontend/ui/app.slint:4215
+#: rust/frontend/ui/app.slint:4232 rust/frontend/ui/app.slint:4352
+#: rust/frontend/ui/app.slint:4400 rust/frontend/ui/app.slint:4443
+#: rust/frontend/ui/app.slint:4476 rust/frontend/ui/app.slint:4674
+#: rust/frontend/ui/app.slint:4876 rust/frontend/ui/app.slint:4986
 msgid "Select"
 msgstr "בחירה"
 
-#: rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4057
-#: rust/frontend/ui/app.slint:4932
+#: rust/frontend/ui/app.slint:4041 rust/frontend/ui/app.slint:4066
+#: rust/frontend/ui/app.slint:4941
 msgid "Toggle"
 msgstr "החלף"
 
-#: rust/frontend/ui/app.slint:4054 rust/frontend/ui/settings.slint:220
+#: rust/frontend/ui/app.slint:4063 rust/frontend/ui/settings.slint:220
 msgid "Start"
 msgstr "התחל"
 
-#: rust/frontend/ui/app.slint:4056 rust/frontend/ui/app.slint:4207
-#: rust/frontend/ui/app.slint:4421 rust/frontend/ui/app.slint:4474
-#: rust/frontend/ui/app.slint:4484 rust/frontend/ui/app.slint:4559
-#: rust/frontend/ui/app.slint:4573 rust/frontend/ui/app.slint:4587
+#: rust/frontend/ui/app.slint:4065 rust/frontend/ui/app.slint:4216
+#: rust/frontend/ui/app.slint:4430 rust/frontend/ui/app.slint:4483
+#: rust/frontend/ui/app.slint:4493 rust/frontend/ui/app.slint:4568
+#: rust/frontend/ui/app.slint:4582 rust/frontend/ui/app.slint:4596
 msgid "Close"
 msgstr "סגור"
 
-#: rust/frontend/ui/app.slint:4058
+#: rust/frontend/ui/app.slint:4067
 msgid "Info"
 msgstr "מידע"
 
-#: rust/frontend/ui/app.slint:4059 rust/frontend/ui/app.slint:4073
-#: rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4103
-#: rust/frontend/ui/app.slint:4120 rust/frontend/ui/app.slint:4135
-#: rust/frontend/ui/app.slint:4158 rust/frontend/ui/app.slint:4172
-#: rust/frontend/ui/app.slint:4201 rust/frontend/ui/app.slint:4218
-#: rust/frontend/ui/app.slint:4231 rust/frontend/ui/app.slint:4269
-#: rust/frontend/ui/app.slint:4282 rust/frontend/ui/app.slint:4292
-#: rust/frontend/ui/app.slint:4307 rust/frontend/ui/app.slint:4323
-#: rust/frontend/ui/app.slint:4359 rust/frontend/ui/app.slint:4384
-#: rust/frontend/ui/app.slint:4447 rust/frontend/ui/app.slint:4456
-#: rust/frontend/ui/app.slint:4512 rust/frontend/ui/app.slint:4523
-#: rust/frontend/ui/app.slint:4537 rust/frontend/ui/app.slint:4549
-#: rust/frontend/ui/app.slint:4608 rust/frontend/ui/app.slint:4633
-#: rust/frontend/ui/app.slint:4666 rust/frontend/ui/app.slint:4692
-#: rust/frontend/ui/app.slint:4707 rust/frontend/ui/app.slint:4749
-#: rust/frontend/ui/app.slint:4763 rust/frontend/ui/app.slint:4776
-#: rust/frontend/ui/app.slint:4793 rust/frontend/ui/app.slint:4807
-#: rust/frontend/ui/app.slint:4821 rust/frontend/ui/app.slint:4833
-#: rust/frontend/ui/app.slint:4852 rust/frontend/ui/app.slint:4868
-#: rust/frontend/ui/app.slint:4892 rust/frontend/ui/app.slint:4904
-#: rust/frontend/ui/app.slint:4921 rust/frontend/ui/app.slint:4933
-#: rust/frontend/ui/app.slint:4944 rust/frontend/ui/app.slint:4955
-#: rust/frontend/ui/app.slint:4968 rust/frontend/ui/app.slint:5010
-#: rust/frontend/ui/app.slint:5023 rust/frontend/ui/app.slint:5052
-#: rust/frontend/ui/app.slint:5070 rust/frontend/ui/app.slint:5087
-#: rust/frontend/ui/app.slint:5104
+#: rust/frontend/ui/app.slint:4068 rust/frontend/ui/app.slint:4082
+#: rust/frontend/ui/app.slint:4096 rust/frontend/ui/app.slint:4112
+#: rust/frontend/ui/app.slint:4129 rust/frontend/ui/app.slint:4144
+#: rust/frontend/ui/app.slint:4167 rust/frontend/ui/app.slint:4181
+#: rust/frontend/ui/app.slint:4210 rust/frontend/ui/app.slint:4227
+#: rust/frontend/ui/app.slint:4240 rust/frontend/ui/app.slint:4278
+#: rust/frontend/ui/app.slint:4291 rust/frontend/ui/app.slint:4301
+#: rust/frontend/ui/app.slint:4316 rust/frontend/ui/app.slint:4332
+#: rust/frontend/ui/app.slint:4368 rust/frontend/ui/app.slint:4393
+#: rust/frontend/ui/app.slint:4456 rust/frontend/ui/app.slint:4465
+#: rust/frontend/ui/app.slint:4521 rust/frontend/ui/app.slint:4532
+#: rust/frontend/ui/app.slint:4546 rust/frontend/ui/app.slint:4558
+#: rust/frontend/ui/app.slint:4617 rust/frontend/ui/app.slint:4642
+#: rust/frontend/ui/app.slint:4675 rust/frontend/ui/app.slint:4701
+#: rust/frontend/ui/app.slint:4716 rust/frontend/ui/app.slint:4758
+#: rust/frontend/ui/app.slint:4772 rust/frontend/ui/app.slint:4785
+#: rust/frontend/ui/app.slint:4802 rust/frontend/ui/app.slint:4816
+#: rust/frontend/ui/app.slint:4830 rust/frontend/ui/app.slint:4842
+#: rust/frontend/ui/app.slint:4861 rust/frontend/ui/app.slint:4877
+#: rust/frontend/ui/app.slint:4901 rust/frontend/ui/app.slint:4913
+#: rust/frontend/ui/app.slint:4930 rust/frontend/ui/app.slint:4942
+#: rust/frontend/ui/app.slint:4953 rust/frontend/ui/app.slint:4964
+#: rust/frontend/ui/app.slint:4977 rust/frontend/ui/app.slint:5019
+#: rust/frontend/ui/app.slint:5032 rust/frontend/ui/app.slint:5061
+#: rust/frontend/ui/app.slint:5079 rust/frontend/ui/app.slint:5096
+#: rust/frontend/ui/app.slint:5113
 msgid "Back"
 msgstr "חזרה"
 
-#: rust/frontend/ui/app.slint:4078 rust/frontend/ui/app.slint:4094
-#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4178
+#: rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4103
+#: rust/frontend/ui/app.slint:4151 rust/frontend/ui/app.slint:4187
 #: rust/frontend/ui/settings.slint:667
 msgid "Delete"
 msgstr "מחיקה"
 
-#: rust/frontend/ui/app.slint:4079 rust/frontend/ui/app.slint:4095
-#: rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4179
+#: rust/frontend/ui/app.slint:4088 rust/frontend/ui/app.slint:4104
+#: rust/frontend/ui/app.slint:4152 rust/frontend/ui/app.slint:4188
 msgid "Space"
 msgstr "רווח"
 
-#: rust/frontend/ui/app.slint:4108 rust/frontend/ui/app.slint:4805
+#: rust/frontend/ui/app.slint:4117 rust/frontend/ui/app.slint:4814
 #: rust/frontend/ui/settings.slint:222
 msgid "Change"
 msgstr "שינוי"
 
-#: rust/frontend/ui/app.slint:4134 rust/frontend/ui/app.slint:4141
+#: rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4150
 msgid "Create"
 msgstr "צור"
 
-#: rust/frontend/ui/app.slint:4134 rust/frontend/ui/app.slint:4141
+#: rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4150
 msgid "Save"
 msgstr "שמירה"
 
-#: rust/frontend/ui/app.slint:4185 rust/frontend/ui/settings.slint:661
+#: rust/frontend/ui/app.slint:4194 rust/frontend/ui/settings.slint:661
 msgid "Log in"
 msgstr "התחבר"
 
-#: rust/frontend/ui/app.slint:4185 rust/frontend/ui/music.slint:170
+#: rust/frontend/ui/app.slint:4194 rust/frontend/ui/music.slint:170
 msgid "Next"
 msgstr "הבא"
 
-#: rust/frontend/ui/app.slint:4193 rust/frontend/ui/app.slint:4358
-#: rust/frontend/ui/app.slint:4499
+#: rust/frontend/ui/app.slint:4202 rust/frontend/ui/app.slint:4367
+#: rust/frontend/ui/app.slint:4508
 msgid "Done"
 msgstr "הושלם"
 
-#: rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4230
-#: rust/frontend/ui/app.slint:4300 rust/frontend/ui/app.slint:4315
-#: rust/frontend/ui/app.slint:4691 rust/frontend/ui/app.slint:4706
-#: rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4737
-#: rust/frontend/ui/app.slint:4762 rust/frontend/ui/app.slint:5022
-#: rust/frontend/ui/app.slint:5069 rust/frontend/ui/app.slint:5103
+#: rust/frontend/ui/app.slint:4226 rust/frontend/ui/app.slint:4239
+#: rust/frontend/ui/app.slint:4309 rust/frontend/ui/app.slint:4324
+#: rust/frontend/ui/app.slint:4700 rust/frontend/ui/app.slint:4715
+#: rust/frontend/ui/app.slint:4733 rust/frontend/ui/app.slint:4746
+#: rust/frontend/ui/app.slint:4771 rust/frontend/ui/app.slint:5031
+#: rust/frontend/ui/app.slint:5078 rust/frontend/ui/app.slint:5112
 msgid "Menu"
 msgstr "תפריט"
 
-#: rust/frontend/ui/app.slint:4280 rust/frontend/ui/app.slint:4690
-#: rust/frontend/ui/app.slint:4723 rust/frontend/ui/app.slint:4774
-#: rust/frontend/ui/app.slint:4792 rust/frontend/ui/app.slint:4877
-#: rust/frontend/ui/app.slint:5051 rust/frontend/ui/app.slint:5086
-#: rust/frontend/ui/labels.slint:492
+#: rust/frontend/ui/app.slint:4289 rust/frontend/ui/app.slint:4699
+#: rust/frontend/ui/app.slint:4732 rust/frontend/ui/app.slint:4783
+#: rust/frontend/ui/app.slint:4801 rust/frontend/ui/app.slint:4886
+#: rust/frontend/ui/app.slint:5060 rust/frontend/ui/app.slint:5095
+#: rust/frontend/ui/labels.slint:507
 msgid "Options"
 msgstr "אפשרויות"
 
-#: rust/frontend/ui/app.slint:4291 rust/frontend/ui/music.slint:169
+#: rust/frontend/ui/app.slint:4300 rust/frontend/ui/music.slint:169
 msgid "Pause"
 msgstr "השהה"
 
-#: rust/frontend/ui/app.slint:4299 rust/frontend/ui/app.slint:4314
+#: rust/frontend/ui/app.slint:4308 rust/frontend/ui/app.slint:4323
 msgid "Track"
 msgstr "רצועה"
 
-#: rust/frontend/ui/app.slint:4398 rust/frontend/ui/labels.slint:686
+#: rust/frontend/ui/app.slint:4407 rust/frontend/ui/labels.slint:702
 msgid "OK"
 msgstr "אישור"
 
-#: rust/frontend/ui/app.slint:4433 rust/frontend/ui/app.slint:4493
-#: rust/frontend/ui/app.slint:4983
+#: rust/frontend/ui/app.slint:4442 rust/frontend/ui/app.slint:4502
+#: rust/frontend/ui/app.slint:4992
 msgid "Choose"
 msgstr "בחר"
 
-#: rust/frontend/ui/app.slint:4508 rust/frontend/ui/app.slint:4557
-#: rust/frontend/ui/app.slint:4572 rust/frontend/ui/app.slint:5049
-#: rust/frontend/ui/app.slint:5066 rust/frontend/ui/settings.slint:293
+#: rust/frontend/ui/app.slint:4517 rust/frontend/ui/app.slint:4566
+#: rust/frontend/ui/app.slint:4581 rust/frontend/ui/app.slint:5058
+#: rust/frontend/ui/app.slint:5075 rust/frontend/ui/settings.slint:293
 msgid "Image"
 msgstr "תמונה"
 
-#: rust/frontend/ui/app.slint:4521 rust/frontend/ui/app.slint:4535
-#: rust/frontend/ui/app.slint:4923
+#: rust/frontend/ui/app.slint:4530 rust/frontend/ui/app.slint:4544
+#: rust/frontend/ui/app.slint:4932
 msgid "Scroll"
 msgstr "גלילה"
 
-#: rust/frontend/ui/app.slint:4632 rust/frontend/ui/app.slint:4653
+#: rust/frontend/ui/app.slint:4641 rust/frontend/ui/app.slint:4662
 msgid "Adjust"
 msgstr "כוונון"
 
-#: rust/frontend/ui/app.slint:4654
+#: rust/frontend/ui/app.slint:4663
 msgid "Position"
 msgstr "מיקום"
 
-#: rust/frontend/ui/app.slint:4655
+#: rust/frontend/ui/app.slint:4664
 msgid "Margins"
 msgstr "שוליים"
 
-#: rust/frontend/ui/app.slint:4679
+#: rust/frontend/ui/app.slint:4688
 msgid "Reposition"
 msgstr "שינוי מיקום"
 
-#: rust/frontend/ui/app.slint:4680
+#: rust/frontend/ui/app.slint:4689
 msgid "Place"
 msgstr "מקם"
 
-#: rust/frontend/ui/app.slint:4876
+#: rust/frontend/ui/app.slint:4885
 msgid "Switch"
 msgstr "החלף"
 
-#: rust/frontend/ui/app.slint:5031
+#: rust/frontend/ui/app.slint:5040
 msgid "Drop"
 msgstr "הנח"
 
-#: rust/frontend/ui/app.slint:5389
+#: rust/frontend/ui/app.slint:5398
 msgid "{0} game has no cover"
 msgid_plural "{0} games have no cover"
 msgstr[0] "למשחק אחד אין עטיפה"
 msgstr[1] "ל-{0} משחקים אין עטיפה"
 
 #: rust/frontend/ui/browse_list.slint:30 rust/frontend/ui/labels.slint:202
-#: rust/frontend/ui/labels.slint:515 rust/frontend/ui/settings.slint:242
+#: rust/frontend/ui/labels.slint:531 rust/frontend/ui/settings.slint:242
 msgid "System"
 msgstr "מערכת"
 
@@ -933,19 +930,19 @@ msgstr "פלטפורמה"
 msgid "Category"
 msgstr "קטגוריה"
 
-#: rust/frontend/ui/browse_list.slint:33 rust/frontend/ui/labels.slint:277
+#: rust/frontend/ui/browse_list.slint:33 rust/frontend/ui/labels.slint:292
 msgid "Year"
 msgstr "שנה"
 
-#: rust/frontend/ui/browse_list.slint:34
+#: rust/frontend/ui/browse_list.slint:34 rust/frontend/ui/labels.slint:284
 msgid "Release date"
 msgstr "תאריך יציאה"
 
-#: rust/frontend/ui/browse_list.slint:35 rust/frontend/ui/labels.slint:276
+#: rust/frontend/ui/browse_list.slint:35 rust/frontend/ui/labels.slint:291
 msgid "Genre"
 msgstr "ז׳אנר"
 
-#: rust/frontend/ui/browse_list.slint:36 rust/frontend/ui/labels.slint:294
+#: rust/frontend/ui/browse_list.slint:36 rust/frontend/ui/labels.slint:309
 msgid "Players"
 msgstr "שחקנים"
 
@@ -957,15 +954,15 @@ msgstr "מצב משחק"
 msgid "Cooperative"
 msgstr "שיתופי"
 
-#: rust/frontend/ui/browse_list.slint:39 rust/frontend/ui/labels.slint:275
+#: rust/frontend/ui/browse_list.slint:39 rust/frontend/ui/labels.slint:290
 msgid "Developer"
 msgstr "מפתח"
 
-#: rust/frontend/ui/browse_list.slint:40 rust/frontend/ui/labels.slint:274
+#: rust/frontend/ui/browse_list.slint:40 rust/frontend/ui/labels.slint:289
 msgid "Publisher"
 msgstr "מוציא לאור"
 
-#: rust/frontend/ui/browse_list.slint:41
+#: rust/frontend/ui/browse_list.slint:41 rust/frontend/ui/labels.slint:285
 msgid "Manufacturer"
 msgstr "יצרן"
 
@@ -992,6 +989,10 @@ msgstr "זמן משחק"
 #: rust/frontend/ui/browse_list.slint:47
 msgid "Owner"
 msgstr "בעלים"
+
+#: rust/frontend/ui/browse_list.slint:48 rust/frontend/ui/labels.slint:221
+msgid "Hidden"
+msgstr "מוסתר"
 
 #: rust/frontend/ui/browse_list.slint:50
 msgid "On Hub"
@@ -1236,15 +1237,15 @@ msgstr "עמוד {0} / {1}"
 msgid "Page {}"
 msgstr "עמוד {}"
 
-#: rust/frontend/ui/chrome.slint:1524 rust/frontend/ui/music.slint:589
+#: rust/frontend/ui/chrome.slint:1552 rust/frontend/ui/music.slint:589
 msgid "Nothing here"
 msgstr "אין כאן כלום"
 
-#: rust/frontend/ui/chrome.slint:1526
+#: rust/frontend/ui/chrome.slint:1554
 msgid "Try again."
 msgstr "נסה שוב."
 
-#: rust/frontend/ui/chrome.slint:1538
+#: rust/frontend/ui/chrome.slint:1566
 msgid "Failed to load"
 msgstr "הטעינה נכשלה"
 
@@ -1278,7 +1279,7 @@ msgstr "בוא נמצא את המשחקים שלך"
 msgid "Choose your games folder, with a folder inside for each system."
 msgstr "בחר את תיקיית המשחקים, עם תיקייה לכל מערכת בתוכה."
 
-#: rust/frontend/ui/first_start.slint:159 rust/frontend/ui/labels.slint:694
+#: rust/frontend/ui/first_start.slint:159 rust/frontend/ui/labels.slint:710
 msgid "Choose folder"
 msgstr "בחר תיקייה"
 
@@ -1314,7 +1315,7 @@ msgstr "התחל לשחק"
 msgid "Games and covers appear as they're found."
 msgstr "משחקים ועטיפות מופיעים ברגע שהם נמצאים."
 
-#: rust/frontend/ui/game_info.slint:266 rust/frontend/ui/labels.slint:535
+#: rust/frontend/ui/game_info.slint:266 rust/frontend/ui/labels.slint:551
 msgid "Loading details…"
 msgstr "טוען פרטים…"
 
@@ -1339,7 +1340,7 @@ msgstr "הקובץ של המשחק הזה חסר."
 msgid "Technical details"
 msgstr "פרטים טכניים"
 
-#: rust/frontend/ui/game_info.slint:452 rust/frontend/ui/labels.slint:361
+#: rust/frontend/ui/game_info.slint:452 rust/frontend/ui/labels.slint:376
 msgid "Details"
 msgstr "פרטים"
 
@@ -1554,7 +1555,7 @@ msgid "Liked"
 msgstr "אהבתי"
 
 #: rust/frontend/ui/labels.slint:105 rust/frontend/ui/labels.slint:179
-#: rust/frontend/ui/labels.slint:369
+#: rust/frontend/ui/labels.slint:384
 msgid "Play later"
 msgstr "לשחק אחר כך"
 
@@ -1584,7 +1585,7 @@ msgstr "תכונות"
 msgid "Categories"
 msgstr "קטגוריות"
 
-#: rust/frontend/ui/labels.slint:136 rust/frontend/ui/labels.slint:475
+#: rust/frontend/ui/labels.slint:136 rust/frontend/ui/labels.slint:490
 msgid "More"
 msgstr "עוד"
 
@@ -1660,11 +1661,11 @@ msgstr "עיין במערכות בקטגוריה הזו."
 msgid "Open this Settings page from the Hub."
 msgstr "פתח את דף ההגדרות הזה מה-Hub."
 
-#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:684
+#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:700
 msgid "Yes"
 msgstr "כן"
 
-#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:685
+#: rust/frontend/ui/labels.slint:162 rust/frontend/ui/labels.slint:701
 msgid "No"
 msgstr "לא"
 
@@ -1696,7 +1697,7 @@ msgstr "ניידות"
 msgid "Software"
 msgstr "תוכנה"
 
-#: rust/frontend/ui/labels.slint:175 rust/frontend/ui/labels.slint:440
+#: rust/frontend/ui/labels.slint:175 rust/frontend/ui/labels.slint:455
 msgid "Other"
 msgstr "אחר"
 
@@ -1708,7 +1709,7 @@ msgstr "המשך"
 msgid "Resume: {}"
 msgstr "המשך: {}"
 
-#: rust/frontend/ui/labels.slint:180 rust/frontend/ui/labels.slint:216
+#: rust/frontend/ui/labels.slint:180 rust/frontend/ui/labels.slint:228
 msgid "Disliked"
 msgstr "לא אהבתי"
 
@@ -1768,994 +1769,998 @@ msgstr "RetroAchievements"
 msgid "Set up Zaparoo"
 msgstr "הגדרת Zaparoo"
 
-#: rust/frontend/ui/labels.slint:221
+#: rust/frontend/ui/labels.slint:233
 msgid "No games match these tags"
 msgstr "אין משחקים שתואמים לתגיות האלה"
 
-#: rust/frontend/ui/labels.slint:222
+#: rust/frontend/ui/labels.slint:234
 msgid "No vertical games in this system"
 msgstr "אין משחקים אנכיים במערכת הזו"
 
-#: rust/frontend/ui/labels.slint:223
+#: rust/frontend/ui/labels.slint:235
 msgid "No games in this system"
 msgstr "אין משחקים במערכת זו"
 
-#: rust/frontend/ui/labels.slint:230
+#: rust/frontend/ui/labels.slint:242
 msgid "Vertical"
 msgstr "אנכי"
 
-#: rust/frontend/ui/labels.slint:231
+#: rust/frontend/ui/labels.slint:243
 msgid "Vertical +{}"
 msgstr "אנכי +{}"
 
-#: rust/frontend/ui/labels.slint:234
+#: rust/frontend/ui/labels.slint:246
 msgid "No liked games yet"
 msgstr "עדיין אין משחקים שאהבת"
 
-#: rust/frontend/ui/labels.slint:235
+#: rust/frontend/ui/labels.slint:247
 msgid "Nothing to play later yet"
 msgstr "עדיין אין מה לשחק אחר כך"
 
-#: rust/frontend/ui/labels.slint:236
+#: rust/frontend/ui/labels.slint:248
 msgid "No disliked games"
 msgstr "אין משחקים שלא אהבת"
 
-#: rust/frontend/ui/labels.slint:237
+#: rust/frontend/ui/labels.slint:249
 msgid "No favorites yet"
 msgstr "עדיין אין מועדפים"
 
-#: rust/frontend/ui/labels.slint:240
+#: rust/frontend/ui/labels.slint:252
 msgid "Loading liked games…"
 msgstr "טוען משחקים שאהבת…"
 
-#: rust/frontend/ui/labels.slint:241
+#: rust/frontend/ui/labels.slint:253
 msgid "Loading Play later…"
 msgstr "טוען משחקים לאחר כך…"
 
-#: rust/frontend/ui/labels.slint:242
+#: rust/frontend/ui/labels.slint:254
 msgid "Loading disliked games…"
 msgstr "טוען משחקים שלא אהבת…"
 
-#: rust/frontend/ui/labels.slint:243
+#: rust/frontend/ui/labels.slint:255
 msgid "Loading favorites…"
 msgstr "טוען מועדפים…"
 
-#: rust/frontend/ui/labels.slint:246
+#: rust/frontend/ui/labels.slint:258
 msgid "Loading systems with liked games…"
 msgstr "טוען מערכות עם משחקים שאהבת…"
 
-#: rust/frontend/ui/labels.slint:247
+#: rust/frontend/ui/labels.slint:259
 msgid "Loading systems in Play later…"
 msgstr "טוען מערכות עם משחקים לאחר כך…"
 
-#: rust/frontend/ui/labels.slint:248
+#: rust/frontend/ui/labels.slint:260
 msgid "Loading systems with disliked games…"
 msgstr "טוען מערכות עם משחקים שלא אהבת…"
 
-#: rust/frontend/ui/labels.slint:249
+#: rust/frontend/ui/labels.slint:261
 msgid "Loading favorite systems…"
 msgstr "טוען מערכות מועדפות…"
 
-#: rust/frontend/ui/labels.slint:253
+#: rust/frontend/ui/labels.slint:265
 msgid "{n} system with liked games"
 msgid_plural "{n} systems with liked games"
 msgstr[0] "מערכת אחת עם משחקים שאהבת"
 msgstr[1] "{n} מערכות עם משחקים שאהבת"
 
-#: rust/frontend/ui/labels.slint:254
+#: rust/frontend/ui/labels.slint:266
 msgid "{n} system in Play later"
 msgid_plural "{n} systems in Play later"
 msgstr[0] "מערכת אחת לשחק אחר כך"
 msgstr[1] "{n} מערכות לשחק אחר כך"
 
-#: rust/frontend/ui/labels.slint:255
+#: rust/frontend/ui/labels.slint:267
 msgid "{n} system with disliked games"
 msgid_plural "{n} systems with disliked games"
 msgstr[0] "מערכת אחת עם משחקים שלא אהבת"
 msgstr[1] "{n} מערכות עם משחקים שלא אהבת"
 
-#: rust/frontend/ui/labels.slint:256
+#: rust/frontend/ui/labels.slint:268
 msgid "{n} system with favorites"
 msgid_plural "{n} systems with favorites"
 msgstr[0] "מערכת אחת עם מועדפים"
 msgstr[1] "{n} מערכות עם מועדפים"
 
-#: rust/frontend/ui/labels.slint:260
+#: rust/frontend/ui/labels.slint:272
 msgid "{n} liked game"
 msgid_plural "{n} liked games"
 msgstr[0] "משחק אחד שאהבת"
 msgstr[1] "{n} משחקים שאהבת"
 
-#: rust/frontend/ui/labels.slint:261
+#: rust/frontend/ui/labels.slint:273
 msgid "{n} disliked game"
 msgid_plural "{n} disliked games"
 msgstr[0] "משחק אחד שלא אהבת"
 msgstr[1] "{n} משחקים שלא אהבת"
 
-#: rust/frontend/ui/labels.slint:263
+#: rust/frontend/ui/labels.slint:275
 msgid "{n} favorite"
 msgid_plural "{n} favorites"
 msgstr[0] "מועדף אחד"
 msgstr[1] "{n} מועדפים"
 
-#: rust/frontend/ui/labels.slint:269
+#: rust/frontend/ui/labels.slint:281
 msgid "A-Z"
 msgstr "A-Z"
 
 #. A picker's mark on the choice that is the default.
-#: rust/frontend/ui/labels.slint:270 rust/frontend/ui/labels.slint:338
+#: rust/frontend/ui/labels.slint:282 rust/frontend/ui/labels.slint:353
 #: rust/frontend/ui/settings.slint:930
 msgid "Default"
 msgstr "ברירת מחדל"
 
-#: rust/frontend/ui/labels.slint:271
+#: rust/frontend/ui/labels.slint:283
 msgid "Recently added"
 msgstr "נוספו לאחרונה"
 
-#: rust/frontend/ui/labels.slint:272 rust/frontend/ui/settings.slint:684
+#: rust/frontend/ui/labels.slint:286
+msgid "Most games"
+msgstr "הכי הרבה משחקים"
+
+#: rust/frontend/ui/labels.slint:287 rust/frontend/ui/settings.slint:684
 #: rust/frontend/ui/settings.slint:701 rust/frontend/ui/settings.slint:906
 #: rust/frontend/ui/settings.slint:1126
 msgid "None"
 msgstr "ללא"
 
-#: rust/frontend/ui/labels.slint:278
+#: rust/frontend/ui/labels.slint:293
 msgid "Bars"
 msgstr "עמודות"
 
-#: rust/frontend/ui/labels.slint:279
+#: rust/frontend/ui/labels.slint:294
 msgid "Mirror"
 msgstr "מראה"
 
-#: rust/frontend/ui/labels.slint:286 rust/frontend/ui/labels.slint:444
+#: rust/frontend/ui/labels.slint:301 rust/frontend/ui/labels.slint:459
 msgid "Any"
 msgstr "הכול"
 
-#: rust/frontend/ui/labels.slint:297 rust/frontend/ui/settings.slint:310
+#: rust/frontend/ui/labels.slint:312 rust/frontend/ui/settings.slint:310
 msgid "Region"
 msgstr "אזור"
 
-#: rust/frontend/ui/labels.slint:298 rust/frontend/ui/settings.slint:309
+#: rust/frontend/ui/labels.slint:313 rust/frontend/ui/settings.slint:309
 msgid "Language"
 msgstr "שפה"
 
-#: rust/frontend/ui/labels.slint:299
+#: rust/frontend/ui/labels.slint:314
 msgid "Perspective"
 msgstr "פרספקטיבה"
 
-#: rust/frontend/ui/labels.slint:300
+#: rust/frontend/ui/labels.slint:315
 msgid "Input"
 msgstr "קלט"
 
-#: rust/frontend/ui/labels.slint:301
+#: rust/frontend/ui/labels.slint:316
 msgid "Arcade board"
 msgstr "לוח ארקייד"
 
-#: rust/frontend/ui/labels.slint:314 rust/frontend/ui/labels.slint:514
+#: rust/frontend/ui/labels.slint:329 rust/frontend/ui/labels.slint:530
 msgid "Tags"
 msgstr "תגיות"
 
-#: rust/frontend/ui/labels.slint:315 rust/frontend/ui/labels.slint:491
+#: rust/frontend/ui/labels.slint:330 rust/frontend/ui/labels.slint:506
 msgid "Volume"
 msgstr "עוצמת קול"
 
-#: rust/frontend/ui/labels.slint:316 rust/frontend/ui/labels.slint:482
+#: rust/frontend/ui/labels.slint:331 rust/frontend/ui/labels.slint:497
 msgid "Play on startup"
 msgstr "נגן בהפעלה"
 
-#: rust/frontend/ui/labels.slint:317 rust/frontend/ui/labels.slint:483
+#: rust/frontend/ui/labels.slint:332 rust/frontend/ui/labels.slint:498
 msgid "Pause during games"
 msgstr "השהה בזמן משחקים"
 
-#: rust/frontend/ui/labels.slint:318 rust/frontend/ui/labels.slint:484
+#: rust/frontend/ui/labels.slint:333 rust/frontend/ui/labels.slint:499
 msgid "Show track name"
 msgstr "הצג שם רצועה"
 
-#: rust/frontend/ui/labels.slint:319 rust/frontend/ui/labels.slint:485
+#: rust/frontend/ui/labels.slint:334 rust/frontend/ui/labels.slint:500
 msgid "Visualizer"
 msgstr "הדמיה"
 
-#: rust/frontend/ui/labels.slint:320
+#: rust/frontend/ui/labels.slint:335
 msgid "Visualizer style"
 msgstr "סגנון הדמיה"
 
-#: rust/frontend/ui/labels.slint:321 rust/frontend/ui/labels.slint:516
+#: rust/frontend/ui/labels.slint:336 rust/frontend/ui/labels.slint:532
 msgid "Sort"
 msgstr "מיון"
 
-#: rust/frontend/ui/labels.slint:322 rust/frontend/ui/labels.slint:517
+#: rust/frontend/ui/labels.slint:337 rust/frontend/ui/labels.slint:533
 msgid "Group by"
 msgstr "קיבוץ לפי"
 
-#: rust/frontend/ui/labels.slint:340
+#: rust/frontend/ui/labels.slint:355
 msgid "Where should covers come from?"
 msgstr "מאיפה להביא עטיפות?"
 
-#: rust/frontend/ui/labels.slint:341
+#: rust/frontend/ui/labels.slint:356
 msgid "Every game has a cover"
 msgstr "לכל משחק יש עטיפה"
 
-#: rust/frontend/ui/labels.slint:342
+#: rust/frontend/ui/labels.slint:357
 msgid "Covers for {}"
 msgstr "עטיפות עבור {}"
 
-#: rust/frontend/ui/labels.slint:343 rust/frontend/ui/settings.slint:325
+#: rust/frontend/ui/labels.slint:358 rust/frontend/ui/settings.slint:325
 msgid "Covers"
 msgstr "עטיפות"
 
-#: rust/frontend/ui/labels.slint:344
+#: rust/frontend/ui/labels.slint:359
 msgid "Get covers from {}"
 msgstr "הורד עטיפות מ-{}"
 
-#: rust/frontend/ui/labels.slint:345
+#: rust/frontend/ui/labels.slint:360
 msgid "Stop downloading covers"
 msgstr "הפסק להוריד עטיפות"
 
-#: rust/frontend/ui/labels.slint:346
+#: rust/frontend/ui/labels.slint:361
 msgid "More options"
 msgstr "אפשרויות נוספות"
 
-#: rust/frontend/ui/labels.slint:347
+#: rust/frontend/ui/labels.slint:362
 msgid "Signed in"
 msgstr "מחובר"
 
-#: rust/frontend/ui/labels.slint:348
+#: rust/frontend/ui/labels.slint:363
 msgid "More sources"
 msgstr "מקורות נוספים"
 
-#: rust/frontend/ui/labels.slint:349
+#: rust/frontend/ui/labels.slint:364
 msgid "Don't download covers"
 msgstr "אל תוריד עטיפות"
 
-#: rust/frontend/ui/labels.slint:350
+#: rust/frontend/ui/labels.slint:365
 msgid "Try {}"
 msgstr "נסה את {}"
 
-#: rust/frontend/ui/labels.slint:351
+#: rust/frontend/ui/labels.slint:366
 msgid "Look again with {}"
 msgstr "חפש שוב עם {}"
 
-#: rust/frontend/ui/labels.slint:352
+#: rust/frontend/ui/labels.slint:367
 msgid "Use something else"
 msgstr "השתמש במשהו אחר"
 
-#: rust/frontend/ui/labels.slint:353
+#: rust/frontend/ui/labels.slint:368
 msgid "No account"
 msgstr "ללא חשבון"
 
-#: rust/frontend/ui/labels.slint:354
+#: rust/frontend/ui/labels.slint:369
 msgid "Free account"
 msgstr "חשבון חינמי"
 
-#: rust/frontend/ui/labels.slint:356
+#: rust/frontend/ui/labels.slint:371
 msgid "Turn on"
 msgstr "הפעל"
 
-#: rust/frontend/ui/labels.slint:357
+#: rust/frontend/ui/labels.slint:372
 msgid "Turn off"
 msgstr "כבה"
 
-#: rust/frontend/ui/labels.slint:358
+#: rust/frontend/ui/labels.slint:373
 msgid "Change game"
 msgstr "החלף משחק"
 
-#: rust/frontend/ui/labels.slint:362
+#: rust/frontend/ui/labels.slint:377
 msgid "Add to favorites"
 msgstr "הוסף למועדפים"
 
-#: rust/frontend/ui/labels.slint:363
+#: rust/frontend/ui/labels.slint:378
 msgid "Remove from favorites"
 msgstr "הסר מהמועדפים"
 
-#: rust/frontend/ui/labels.slint:365
+#: rust/frontend/ui/labels.slint:380
 msgid "Like"
 msgstr "אהבתי"
 
-#: rust/frontend/ui/labels.slint:366
+#: rust/frontend/ui/labels.slint:381
 msgid "Remove like"
 msgstr "הסר אהבתי"
 
-#: rust/frontend/ui/labels.slint:367
+#: rust/frontend/ui/labels.slint:382
 msgid "Dislike"
 msgstr "לא אהבתי"
 
-#: rust/frontend/ui/labels.slint:368
+#: rust/frontend/ui/labels.slint:383
 msgid "Remove dislike"
 msgstr "הסר לא אהבתי"
 
-#: rust/frontend/ui/labels.slint:370
+#: rust/frontend/ui/labels.slint:385
 msgid "Remove from Play later"
 msgstr "הסר מלשחק אחר כך"
 
-#: rust/frontend/ui/labels.slint:371
+#: rust/frontend/ui/labels.slint:386
 msgid "Add to deck"
 msgstr "הוסף לחפיסה"
 
-#: rust/frontend/ui/labels.slint:373
+#: rust/frontend/ui/labels.slint:388
 msgid "New deck…"
 msgstr "חפיסה חדשה…"
 
-#: rust/frontend/ui/labels.slint:374 rust/frontend/ui/labels.slint:518
+#: rust/frontend/ui/labels.slint:389 rust/frontend/ui/labels.slint:534
 msgid "Change launcher"
 msgstr "החלף מפעיל"
 
-#: rust/frontend/ui/labels.slint:375 rust/frontend/ui/labels.slint:519
+#: rust/frontend/ui/labels.slint:390 rust/frontend/ui/labels.slint:535
 msgid "Preferred artwork"
 msgstr "גרפיקה מועדפת"
 
-#: rust/frontend/ui/labels.slint:376
+#: rust/frontend/ui/labels.slint:391
 msgid "Write to NFC token"
 msgstr "כתוב לטוקן NFC"
 
-#: rust/frontend/ui/labels.slint:378
+#: rust/frontend/ui/labels.slint:393
 msgid "Choose disc"
 msgstr "בחר דיסק"
 
-#: rust/frontend/ui/labels.slint:380
+#: rust/frontend/ui/labels.slint:395
 msgid "No discs found"
 msgstr "לא נמצאו דיסקים"
 
-#: rust/frontend/ui/labels.slint:381
+#: rust/frontend/ui/labels.slint:396
 msgid "Choose version"
 msgstr "בחר גרסה"
 
-#: rust/frontend/ui/labels.slint:383
+#: rust/frontend/ui/labels.slint:398
 msgid "No versions found"
 msgstr "לא נמצאו גרסאות"
 
-#: rust/frontend/ui/labels.slint:384
+#: rust/frontend/ui/labels.slint:399
 msgid "Similar games"
 msgstr "משחקים דומים"
 
-#: rust/frontend/ui/labels.slint:386
+#: rust/frontend/ui/labels.slint:401
 msgid "No similar games found"
 msgstr "לא נמצאו משחקים דומים"
 
-#: rust/frontend/ui/labels.slint:388
+#: rust/frontend/ui/labels.slint:403
 msgid "Same series"
 msgstr "אותה סדרה"
 
-#: rust/frontend/ui/labels.slint:389
+#: rust/frontend/ui/labels.slint:404
 msgid "Same genre"
 msgstr "אותו ז'אנר"
 
-#: rust/frontend/ui/labels.slint:390
+#: rust/frontend/ui/labels.slint:405
 msgid "Same perspective"
 msgstr "אותה נקודת מבט"
 
-#: rust/frontend/ui/labels.slint:391
+#: rust/frontend/ui/labels.slint:406
 msgid "Same art style"
 msgstr "אותו סגנון גרפי"
 
-#: rust/frontend/ui/labels.slint:392
+#: rust/frontend/ui/labels.slint:407
 msgid "Same source"
 msgstr "אותו מקור"
 
-#: rust/frontend/ui/labels.slint:393
+#: rust/frontend/ui/labels.slint:408
 msgid "Same developer"
 msgstr "אותו מפתח"
 
-#: rust/frontend/ui/labels.slint:394
+#: rust/frontend/ui/labels.slint:409
 msgid "Same publisher"
 msgstr "אותו מפיץ"
 
-#: rust/frontend/ui/labels.slint:395
+#: rust/frontend/ui/labels.slint:410
 msgid "Same players"
 msgstr "אותם שחקנים"
 
-#: rust/frontend/ui/labels.slint:396
+#: rust/frontend/ui/labels.slint:411
 msgid "Same year"
 msgstr "אותה שנה"
 
-#: rust/frontend/ui/labels.slint:397
+#: rust/frontend/ui/labels.slint:412
 msgid "Same decade"
 msgstr "אותו עשור"
 
-#: rust/frontend/ui/labels.slint:398
+#: rust/frontend/ui/labels.slint:413
 msgid "Disc {}"
 msgstr "דיסק {}"
 
-#: rust/frontend/ui/labels.slint:399
+#: rust/frontend/ui/labels.slint:414
 msgid "Add to Hub"
 msgstr "הוסף ל-Hub"
 
-#: rust/frontend/ui/labels.slint:400
+#: rust/frontend/ui/labels.slint:415
 msgid "Save to Hub"
 msgstr "שמור ב-Hub"
 
-#: rust/frontend/ui/labels.slint:401
+#: rust/frontend/ui/labels.slint:416
 msgid "Remove from Hub"
 msgstr "הסר מה-Hub"
 
-#: rust/frontend/ui/labels.slint:402 rust/frontend/ui/labels.slint:433
+#: rust/frontend/ui/labels.slint:417 rust/frontend/ui/labels.slint:448
 msgid "Update metadata"
 msgstr "עדכון מטא-נתונים"
 
-#: rust/frontend/ui/labels.slint:404
+#: rust/frontend/ui/labels.slint:419
 msgid "Write to token"
 msgstr "כתוב לטוקן"
 
-#: rust/frontend/ui/labels.slint:405
+#: rust/frontend/ui/labels.slint:420
 msgid "Manage game"
 msgstr "ניהול משחק"
 
-#: rust/frontend/ui/labels.slint:406
+#: rust/frontend/ui/labels.slint:421
 msgid "Manage system"
 msgstr "ניהול מערכת"
 
-#: rust/frontend/ui/labels.slint:407
+#: rust/frontend/ui/labels.slint:422
 msgid "Manage category"
 msgstr "ניהול קטגוריה"
 
-#: rust/frontend/ui/labels.slint:408
+#: rust/frontend/ui/labels.slint:423
 msgid "Manage deck"
 msgstr "נהל חפיסה"
 
-#: rust/frontend/ui/labels.slint:409
+#: rust/frontend/ui/labels.slint:424
 msgid "Edit tile"
 msgstr "ערוך אריח"
 
-#: rust/frontend/ui/labels.slint:411
+#: rust/frontend/ui/labels.slint:426
 msgid "Play deck"
 msgstr "שחק בחפיסה"
 
-#: rust/frontend/ui/labels.slint:412
+#: rust/frontend/ui/labels.slint:427
 msgid "Rename deck…"
 msgstr "שנה שם חפיסה…"
 
-#: rust/frontend/ui/labels.slint:413
+#: rust/frontend/ui/labels.slint:428
 msgid "Choose cover image…"
 msgstr "בחר תמונת עטיפה…"
 
-#: rust/frontend/ui/labels.slint:414
+#: rust/frontend/ui/labels.slint:429
 msgid "Remove cover"
 msgstr "הסר עטיפה"
 
-#: rust/frontend/ui/labels.slint:415
+#: rust/frontend/ui/labels.slint:430
 msgid "Delete deck"
 msgstr "מחק חפיסה"
 
-#: rust/frontend/ui/labels.slint:417
+#: rust/frontend/ui/labels.slint:432
 msgid "Forget"
 msgstr "שכח"
 
-#: rust/frontend/ui/labels.slint:418
+#: rust/frontend/ui/labels.slint:433
 msgid "Use as deck cover"
 msgstr "השתמש כעטיפת החפיסה"
 
-#: rust/frontend/ui/labels.slint:419
+#: rust/frontend/ui/labels.slint:434
 msgid "Move in deck"
 msgstr "הזז בחפיסה"
 
-#: rust/frontend/ui/labels.slint:420
+#: rust/frontend/ui/labels.slint:435
 msgid "Remove from deck"
 msgstr "הסר מהחפיסה"
 
-#: rust/frontend/ui/labels.slint:422
+#: rust/frontend/ui/labels.slint:437
 msgid "Hide game"
 msgstr "הסתר משחק"
 
-#: rust/frontend/ui/labels.slint:423
+#: rust/frontend/ui/labels.slint:438
 msgid "Unhide game"
 msgstr "בטל הסתרת משחק"
 
-#: rust/frontend/ui/labels.slint:424
+#: rust/frontend/ui/labels.slint:439
 msgid "Hide system"
 msgstr "הסתר מערכת"
 
-#: rust/frontend/ui/labels.slint:425
+#: rust/frontend/ui/labels.slint:440
 msgid "Unhide system"
 msgstr "בטל הסתרת מערכת"
 
-#: rust/frontend/ui/labels.slint:426
+#: rust/frontend/ui/labels.slint:441
 msgid "Hide folder"
 msgstr "הסתר תיקייה"
 
-#: rust/frontend/ui/labels.slint:427
+#: rust/frontend/ui/labels.slint:442
 msgid "Unhide folder"
 msgstr "בטל הסתרת תיקייה"
 
-#: rust/frontend/ui/labels.slint:429
+#: rust/frontend/ui/labels.slint:444
 msgid "Launch system"
 msgstr "הפעל מערכת"
 
-#: rust/frontend/ui/labels.slint:430
+#: rust/frontend/ui/labels.slint:445
 msgid "Random game"
 msgstr "משחק אקראי"
 
-#: rust/frontend/ui/labels.slint:431
+#: rust/frontend/ui/labels.slint:446
 msgid "Random favorite game"
 msgstr "משחק מועדף אקראי"
 
-#: rust/frontend/ui/labels.slint:432 rust/frontend/ui/settings.slint:202
+#: rust/frontend/ui/labels.slint:447 rust/frontend/ui/settings.slint:202
 msgid "Update media database"
 msgstr "עדכון מסד נתוני המדיה"
 
-#: rust/frontend/ui/labels.slint:436
+#: rust/frontend/ui/labels.slint:451
 msgid "Search here…"
 msgstr "חיפוש כאן…"
 
-#: rust/frontend/ui/labels.slint:437
+#: rust/frontend/ui/labels.slint:452
 msgid "Edit search…"
 msgstr "עריכת החיפוש…"
 
-#: rust/frontend/ui/labels.slint:438 rust/frontend/ui/search.slint:96
+#: rust/frontend/ui/labels.slint:453 rust/frontend/ui/search.slint:96
 msgid "All systems"
 msgstr "כל המערכות"
 
-#: rust/frontend/ui/labels.slint:439
+#: rust/frontend/ui/labels.slint:454
 msgid "Recent"
 msgstr "אחרונים"
 
-#: rust/frontend/ui/labels.slint:442
+#: rust/frontend/ui/labels.slint:457
 msgid "Tags: {}"
 msgstr "תגיות: {}"
 
-#: rust/frontend/ui/labels.slint:443
+#: rust/frontend/ui/labels.slint:458
 msgid "Clear tags"
 msgstr "נקה תגיות"
 
-#: rust/frontend/ui/labels.slint:445
+#: rust/frontend/ui/labels.slint:460
 msgid "Loading tags…"
 msgstr "טוען תגיות…"
 
-#: rust/frontend/ui/labels.slint:448
+#: rust/frontend/ui/labels.slint:463
 msgid "Failed to load tags"
 msgstr "טעינת התגיות נכשלה"
 
-#: rust/frontend/ui/labels.slint:449
+#: rust/frontend/ui/labels.slint:464
 msgid "No tags available"
 msgstr "אין תגיות זמינות"
 
-#: rust/frontend/ui/labels.slint:452
+#: rust/frontend/ui/labels.slint:467
 msgid "Search…"
 msgstr "חיפוש…"
 
-#: rust/frontend/ui/labels.slint:453
+#: rust/frontend/ui/labels.slint:468
 msgid "Add item…"
 msgstr "הוסף פריט…"
 
-#: rust/frontend/ui/labels.slint:454
+#: rust/frontend/ui/labels.slint:469
 msgid "Move tile"
 msgstr "הזזת אריח"
 
-#: rust/frontend/ui/labels.slint:455
+#: rust/frontend/ui/labels.slint:470
 msgid "Rename tile…"
 msgstr "שינוי שם אריח…"
 
-#: rust/frontend/ui/labels.slint:456
+#: rust/frontend/ui/labels.slint:471
 msgid "Change tile icon…"
 msgstr "שנה סמל אריח…"
 
-#: rust/frontend/ui/labels.slint:458
+#: rust/frontend/ui/labels.slint:473
 msgid "Use default icon"
 msgstr "שימוש בסמל ברירת המחדל"
 
-#: rust/frontend/ui/labels.slint:459
+#: rust/frontend/ui/labels.slint:474
 msgid "No background image"
 msgstr "ללא תמונת רקע"
 
-#: rust/frontend/ui/labels.slint:461
+#: rust/frontend/ui/labels.slint:476
 msgid "Add this folder"
 msgstr "הוסף את התיקייה הזו"
 
-#: rust/frontend/ui/labels.slint:463
+#: rust/frontend/ui/labels.slint:478
 msgid "Use this folder"
 msgstr "השתמש בתיקייה הזו"
 
-#: rust/frontend/ui/labels.slint:464
+#: rust/frontend/ui/labels.slint:479
 msgid "Reset layout"
 msgstr "אפס פריסה"
 
-#: rust/frontend/ui/labels.slint:467
+#: rust/frontend/ui/labels.slint:482
 msgid "Restart"
 msgstr "הפעל מחדש"
 
-#: rust/frontend/ui/labels.slint:468
+#: rust/frontend/ui/labels.slint:483
 msgid "Shut down"
 msgstr "כיבוי"
 
-#: rust/frontend/ui/labels.slint:469
+#: rust/frontend/ui/labels.slint:484
 msgid "Sleep"
 msgstr "שינה"
 
-#: rust/frontend/ui/labels.slint:470
+#: rust/frontend/ui/labels.slint:485
 msgid "Quit"
 msgstr "יציאה"
 
-#: rust/frontend/ui/labels.slint:472
+#: rust/frontend/ui/labels.slint:487
 msgid "Unlock…"
 msgstr "בטל נעילה…"
 
-#: rust/frontend/ui/labels.slint:473
+#: rust/frontend/ui/labels.slint:488
 msgid "Lock now"
 msgstr "נעל עכשיו"
 
-#: rust/frontend/ui/labels.slint:474
+#: rust/frontend/ui/labels.slint:489
 msgid "Back to Hub"
 msgstr "חזרה ל-Hub"
 
-#: rust/frontend/ui/labels.slint:478
+#: rust/frontend/ui/labels.slint:493
 msgid "Show playlist"
 msgstr "הצג רשימת השמעה"
 
-#: rust/frontend/ui/labels.slint:480
+#: rust/frontend/ui/labels.slint:495
 msgid "Stop"
 msgstr "עצור"
 
-#: rust/frontend/ui/labels.slint:481
+#: rust/frontend/ui/labels.slint:496
 msgid "Volume: {}%"
 msgstr "עוצמת קול: {}%"
 
-#: rust/frontend/ui/labels.slint:486
+#: rust/frontend/ui/labels.slint:501
 msgid "Visualizer: {}"
 msgstr "הדמיה: {}"
 
-#: rust/frontend/ui/labels.slint:487
+#: rust/frontend/ui/labels.slint:502
 msgid "Play folder"
 msgstr "נגן תיקייה"
 
-#: rust/frontend/ui/labels.slint:488
+#: rust/frontend/ui/labels.slint:503
 msgid "Shuffle folder"
 msgstr "ערבב תיקייה"
 
-#: rust/frontend/ui/labels.slint:489
+#: rust/frontend/ui/labels.slint:504
 msgid "Play all"
 msgstr "נגן הכול"
 
-#: rust/frontend/ui/labels.slint:490
+#: rust/frontend/ui/labels.slint:505
 msgid "Shuffle all"
 msgstr "ערבב הכול"
 
-#: rust/frontend/ui/labels.slint:496
+#: rust/frontend/ui/labels.slint:511
 msgid "Sort: {}"
 msgstr "מיון: {}"
 
-#: rust/frontend/ui/labels.slint:497
+#: rust/frontend/ui/labels.slint:512
 msgid "Group by: {}"
 msgstr "קיבוץ לפי: {}"
 
-#: rust/frontend/ui/labels.slint:505
+#: rust/frontend/ui/labels.slint:521
 msgid "Current: {}"
 msgstr "נוכחי: {}"
 
-#: rust/frontend/ui/labels.slint:508
+#: rust/frontend/ui/labels.slint:524
 msgid "Default ({})"
 msgstr "ברירת מחדל ({})"
 
-#: rust/frontend/ui/labels.slint:508 rust/frontend/ui/settings.slint:673
+#: rust/frontend/ui/labels.slint:524 rust/frontend/ui/settings.slint:673
 #: rust/frontend/ui/settings.slint:745 rust/frontend/ui/settings.slint:756
 #: rust/frontend/ui/settings.slint:1242
 msgid "Automatic"
 msgstr "אוטומטי"
 
-#: rust/frontend/ui/labels.slint:529
+#: rust/frontend/ui/labels.slint:545
 msgid "Launching…"
 msgstr "מפעיל…"
 
-#: rust/frontend/ui/labels.slint:530
+#: rust/frontend/ui/labels.slint:546
 msgid "Launching {}…"
 msgstr "מפעיל את {}…"
 
-#: rust/frontend/ui/labels.slint:532
+#: rust/frontend/ui/labels.slint:548
 msgid "Loading more…"
 msgstr "טוען עוד…"
 
-#: rust/frontend/ui/labels.slint:533
+#: rust/frontend/ui/labels.slint:549
 msgid "Loading {} of {}…"
 msgstr "טוען {0} מתוך {1}…"
 
-#: rust/frontend/ui/labels.slint:534
+#: rust/frontend/ui/labels.slint:550
 msgid "Loading launchers…"
 msgstr "טוען מפעילים…"
 
-#: rust/frontend/ui/labels.slint:538
+#: rust/frontend/ui/labels.slint:554
 msgid "Cancelling…"
 msgstr "מבטל…"
 
-#: rust/frontend/ui/labels.slint:539
+#: rust/frontend/ui/labels.slint:555
 msgid "Unlinking…"
 msgstr "מבטל קישור…"
 
-#: rust/frontend/ui/labels.slint:540
+#: rust/frontend/ui/labels.slint:556
 msgid "Added to Hub"
 msgstr "נוסף ל-Hub"
 
-#: rust/frontend/ui/labels.slint:541
+#: rust/frontend/ui/labels.slint:557
 msgid "Saved to Hub"
 msgstr "נשמר ב-Hub"
 
-#: rust/frontend/ui/labels.slint:542
+#: rust/frontend/ui/labels.slint:558
 msgid "Removed from Hub"
 msgstr "הוסר מה-Hub"
 
-#: rust/frontend/ui/labels.slint:543
+#: rust/frontend/ui/labels.slint:559
 msgid "Token written"
 msgstr "הטוקן נכתב"
 
-#: rust/frontend/ui/labels.slint:551
+#: rust/frontend/ui/labels.slint:567
 msgid "Something needs attention"
 msgstr "משהו דורש תשומת לב"
 
-#: rust/frontend/ui/labels.slint:552
+#: rust/frontend/ui/labels.slint:568
 msgid "{n} thing needs attention"
 msgid_plural "{n} things need attention"
 msgstr[0] "דבר אחד דורש תשומת לב"
 msgstr[1] "{n} דברים דורשים תשומת לב"
 
-#: rust/frontend/ui/labels.slint:555
+#: rust/frontend/ui/labels.slint:571
 msgid "No recent games"
 msgstr "אין משחקים אחרונים"
 
-#: rust/frontend/ui/labels.slint:556
+#: rust/frontend/ui/labels.slint:572
 msgid "No internet connection"
 msgstr "אין חיבור לאינטרנט"
 
-#: rust/frontend/ui/labels.slint:557 rust/frontend/ui/settings.slint:850
+#: rust/frontend/ui/labels.slint:573 rust/frontend/ui/settings.slint:850
 msgid "Not available"
 msgstr "לא זמין"
 
-#: rust/frontend/ui/labels.slint:558
+#: rust/frontend/ui/labels.slint:574
 msgid "Deck not found"
 msgstr "החפיסה לא נמצאה"
 
-#: rust/frontend/ui/labels.slint:565
+#: rust/frontend/ui/labels.slint:581
 msgid "not installed"
 msgstr "לא מותקן"
 
-#: rust/frontend/ui/labels.slint:566
+#: rust/frontend/ui/labels.slint:582
 msgid "unavailable"
 msgstr "לא זמין"
 
-#: rust/frontend/ui/labels.slint:567
+#: rust/frontend/ui/labels.slint:583
 msgid "not supported"
 msgstr "לא נתמך"
 
-#: rust/frontend/ui/labels.slint:568
+#: rust/frontend/ui/labels.slint:584
 msgid "no playlist"
 msgstr "אין רשימת השמעה"
 
-#: rust/frontend/ui/labels.slint:569
+#: rust/frontend/ui/labels.slint:585
 msgid "nothing playing"
 msgstr "לא מתנגן דבר"
 
-#: rust/frontend/ui/labels.slint:570
+#: rust/frontend/ui/labels.slint:586
 msgid "no tracks here"
 msgstr "אין כאן רצועות"
 
-#: rust/frontend/ui/labels.slint:571
+#: rust/frontend/ui/labels.slint:587
 msgid "loading"
 msgstr "טוען"
 
-#: rust/frontend/ui/labels.slint:572
+#: rust/frontend/ui/labels.slint:588
 msgid "tag limit reached"
 msgstr "הושגה מגבלת התגיות"
 
-#: rust/frontend/ui/labels.slint:573
+#: rust/frontend/ui/labels.slint:589
 msgid "Core did not answer"
 msgstr "Core לא ענה"
 
-#: rust/frontend/ui/labels.slint:574
+#: rust/frontend/ui/labels.slint:590
 msgid "Auto-detect readers is off"
 msgstr "זיהוי אוטומטי של קוראים כבוי"
 
-#: rust/frontend/ui/labels.slint:575
+#: rust/frontend/ui/labels.slint:591
 msgid "this type cannot be found automatically"
 msgstr "לא ניתן למצוא את הסוג הזה אוטומטית"
 
 #. Core words its own confirmations; they read as Core sent them.
-#: rust/frontend/ui/labels.slint:586
+#: rust/frontend/ui/labels.slint:602
 msgid "Confirm"
 msgstr "אישור"
 
-#: rust/frontend/ui/labels.slint:587
+#: rust/frontend/ui/labels.slint:603
 msgid "Quit Zaparoo Frontend?"
 msgstr "לצאת מ-Zaparoo Frontend?"
 
-#: rust/frontend/ui/labels.slint:588
+#: rust/frontend/ui/labels.slint:604
 msgid "Game still running"
 msgstr "משחק עדיין פועל"
 
-#: rust/frontend/ui/labels.slint:589
+#: rust/frontend/ui/labels.slint:605
 msgid "Quit and restart Zaparoo Frontend?"
 msgstr "לצאת ולהפעיל מחדש את Zaparoo Frontend?"
 
-#: rust/frontend/ui/labels.slint:590
+#: rust/frontend/ui/labels.slint:606
 msgid "Keep this picture?"
 msgstr "לשמור את התמונה הזו?"
 
-#: rust/frontend/ui/labels.slint:591
+#: rust/frontend/ui/labels.slint:607
 msgid "Turn on 540p output?"
 msgstr "להפעיל פלט 540p?"
 
-#: rust/frontend/ui/labels.slint:592
+#: rust/frontend/ui/labels.slint:608
 msgid "Welcome to Zaparoo Frontend"
 msgstr "ברוך הבא ל-Zaparoo Frontend"
 
-#: rust/frontend/ui/labels.slint:593
+#: rust/frontend/ui/labels.slint:609
 msgid "Update Zaparoo Core"
 msgstr "עדכון Zaparoo Core"
 
-#: rust/frontend/ui/labels.slint:594
+#: rust/frontend/ui/labels.slint:610
 msgid "First-time setup"
 msgstr "הגדרה ראשונית"
 
-#: rust/frontend/ui/labels.slint:595
+#: rust/frontend/ui/labels.slint:611
 msgid "Where are your games?"
 msgstr "איפה המשחקים שלך?"
 
-#: rust/frontend/ui/labels.slint:596
+#: rust/frontend/ui/labels.slint:612
 msgid "Track your playtime?"
 msgstr "לעקוב אחר זמן המשחק?"
 
-#: rust/frontend/ui/labels.slint:598
+#: rust/frontend/ui/labels.slint:614
 msgid "{} needs an emulator"
 msgstr "{} צריכה אמולטור"
 
-#: rust/frontend/ui/labels.slint:599 rust/frontend/ui/settings.slint:1010
+#: rust/frontend/ui/labels.slint:615 rust/frontend/ui/settings.slint:1010
 msgid "{} needs a core"
 msgstr "{} צריכה core"
 
-#: rust/frontend/ui/labels.slint:600
+#: rust/frontend/ui/labels.slint:616
 msgid "Unlink Online account?"
 msgstr "לבטל את קישור חשבון Online?"
 
-#: rust/frontend/ui/labels.slint:601
+#: rust/frontend/ui/labels.slint:617
 msgid "Log out of RetroAchievements?"
 msgstr "להתנתק מ-RetroAchievements?"
 
-#: rust/frontend/ui/labels.slint:602
+#: rust/frontend/ui/labels.slint:618
 msgid "Restore this backup?"
 msgstr "לשחזר את הגיבוי הזה?"
 
-#: rust/frontend/ui/labels.slint:603
+#: rust/frontend/ui/labels.slint:619
 msgid "Delete this backup?"
 msgstr "למחוק את הגיבוי הזה?"
 
-#: rust/frontend/ui/labels.slint:604
+#: rust/frontend/ui/labels.slint:620
 msgid "Stop update?"
 msgstr "לעצור את העדכון?"
 
-#: rust/frontend/ui/labels.slint:605
+#: rust/frontend/ui/labels.slint:621
 msgid "Delete deck?"
 msgstr "למחוק את החפיסה?"
 
-#: rust/frontend/ui/labels.slint:606
+#: rust/frontend/ui/labels.slint:622
 msgid "Forget controller?"
 msgstr "לשכוח את הבקר?"
 
-#: rust/frontend/ui/labels.slint:607
+#: rust/frontend/ui/labels.slint:623
 msgid "Support Zaparoo"
 msgstr "תמוך ב-Zaparoo"
 
-#: rust/frontend/ui/labels.slint:608
+#: rust/frontend/ui/labels.slint:624
 msgid "Restart device?"
 msgstr "להפעיל מחדש את המכשיר?"
 
-#: rust/frontend/ui/labels.slint:609
+#: rust/frontend/ui/labels.slint:625
 msgid "Shut down device?"
 msgstr "לכבות את המכשיר?"
 
-#: rust/frontend/ui/labels.slint:610
+#: rust/frontend/ui/labels.slint:626
 msgid "Unpair device?"
 msgstr "לבטל את צימוד המכשיר?"
 
-#: rust/frontend/ui/labels.slint:611
+#: rust/frontend/ui/labels.slint:627
 msgid "Delete profile?"
 msgstr "למחוק את הפרופיל?"
 
-#: rust/frontend/ui/labels.slint:612
+#: rust/frontend/ui/labels.slint:628
 msgid "Delete mapping?"
 msgstr "למחוק את המיפוי?"
 
-#: rust/frontend/ui/labels.slint:613
+#: rust/frontend/ui/labels.slint:629
 msgid "This token is blank"
 msgstr "הטוקן הזה ריק"
 
-#: rust/frontend/ui/labels.slint:622
+#: rust/frontend/ui/labels.slint:638
 msgid "Are you sure you want to exit?"
 msgstr "האם אתה בטוח שברצונך לצאת?"
 
-#: rust/frontend/ui/labels.slint:623
+#: rust/frontend/ui/labels.slint:639
 msgid "Close the running game before exiting Zaparoo Frontend."
 msgstr "סגור את המשחק הפועל לפני היציאה מ-Zaparoo Frontend."
 
-#: rust/frontend/ui/labels.slint:625
+#: rust/frontend/ui/labels.slint:641
 msgid "Any running game will close. Unsaved progress may be lost."
 msgstr "המשחק הפועל ייסגר. התקדמות שלא נשמרה עלולה ללכת לאיבוד."
 
-#: rust/frontend/ui/labels.slint:627
+#: rust/frontend/ui/labels.slint:643
 msgid "This setting needs a frontend restart to take effect."
 msgstr "ההגדרה הזו תיכנס לתוקף לאחר הפעלה מחדש של ה-Frontend."
 
-#: rust/frontend/ui/labels.slint:629
+#: rust/frontend/ui/labels.slint:645
 msgid "Your old settings come back in {n} second."
 msgid_plural "Your old settings come back in {n} seconds."
 msgstr[0] "ההגדרות הקודמות יחזרו בעוד שנייה {n}."
 msgstr[1] "ההגדרות הקודמות יחזרו בעוד {n} שניות."
 
-#: rust/frontend/ui/labels.slint:630
+#: rust/frontend/ui/labels.slint:646
 msgid "Only for HD CRT TVs. Other TVs and monitors may lose the picture, and older ones can be damaged. Restarts the frontend."
 msgstr "רק לטלוויזיות HD CRT. טלוויזיות ומסכים אחרים עלולים לאבד תמונה, וישנים עלולים להינזק. מפעיל מחדש את הממשק."
 
-#: rust/frontend/ui/labels.slint:631
+#: rust/frontend/ui/labels.slint:647
 msgid "Choose your games folder, with a folder inside for each system, such as gb, psx and snes. Android opens its own folder picker, so you may need to touch the screen."
 msgstr "בחר את תיקיית המשחקים, עם תיקייה לכל מערכת בתוכה, כמו gb, psx ו-snes. Android פותח בורר תיקיות משלו, ולכן ייתכן שתצטרך לגעת במסך."
 
-#: rust/frontend/ui/labels.slint:632
+#: rust/frontend/ui/labels.slint:648
 msgid "Zaparoo can record how long you play each game. Android calls this Usage Access. Zaparoo uses it to see when a game you started is on screen. On the next screen, choose Zaparoo and turn it on."
 msgstr "Zaparoo יכול לתעד כמה זמן אתה משחק בכל משחק. ב-Android זה נקרא גישה לנתוני שימוש. כך Zaparoo רואה מתי משחק שהפעלת נמצא על המסך. במסך הבא, בחר ב-Zaparoo והפעל אותו."
 
-#: rust/frontend/ui/labels.slint:633
+#: rust/frontend/ui/labels.slint:649
 msgid "Removing this folder hides its games. Choosing it again brings back their favorites and history."
 msgstr "הסרת התיקייה הזו מסתירה את המשחקים שלה. בחירה בה שוב תחזיר את המועדפים וההיסטוריה."
 
-#: rust/frontend/ui/labels.slint:635
+#: rust/frontend/ui/labels.slint:651
 msgid "{} can play these games. Install it from its official page, then come back."
 msgstr "{} יכול להריץ את המשחקים האלה. התקן אותו מהדף הרשמי וחזור לכאן."
 
-#: rust/frontend/ui/labels.slint:636
+#: rust/frontend/ui/labels.slint:652
 msgid "{0} can play these games, but has no core for {1}. Download one in {0}, then come back."
 msgstr "{0} יכול להריץ את המשחקים האלה, אבל אין לו core עבור {1}. הורד אחד ב-{0} וחזור לכאן."
 
-#: rust/frontend/ui/labels.slint:637
+#: rust/frontend/ui/labels.slint:653
 msgid "This device stops backing up and syncing with your Zaparoo Online account. Local play history stays on this device."
 msgstr "המכשיר הזה יפסיק לגבות ולהסתנכרן עם חשבון Zaparoo Online שלך. היסטוריית המשחק המקומית תישאר במכשיר."
 
-#: rust/frontend/ui/labels.slint:638
+#: rust/frontend/ui/labels.slint:654
 msgid "This replaces this device's settings and data with the backup from {}. Zaparoo restarts when it finishes."
 msgstr "פעולה זו תחליף את ההגדרות והנתונים של המכשיר בגיבוי מ-{}. Zaparoo יופעל מחדש בסיום."
 
-#: rust/frontend/ui/labels.slint:639
+#: rust/frontend/ui/labels.slint:655
 msgid "The local backup from {} is deleted from this device. This cannot be undone."
 msgstr "הגיבוי המקומי מ-{} יימחק מהמכשיר הזה. לא ניתן לבטל את הפעולה."
 
-#: rust/frontend/ui/labels.slint:640
+#: rust/frontend/ui/labels.slint:656
 msgid "An update is still running. Leaving this screen stops it."
 msgstr "עדכון עדיין פועל. יציאה מהמסך הזה תעצור אותו."
 
-#: rust/frontend/ui/labels.slint:641
+#: rust/frontend/ui/labels.slint:657
 msgid "Games stop earning achievements until you log in again."
 msgstr "המשחקים לא יזכו בהישגים עד שתתחבר שוב."
 
-#: rust/frontend/ui/labels.slint:642
+#: rust/frontend/ui/labels.slint:658
 msgid "{} will be deleted. Your games stay. This cannot be undone."
 msgstr "{} תימחק. המשחקים שלך יישארו. לא ניתן לבטל את הפעולה."
 
 #. `arg` is the address tail that tells two of the same name apart.
-#: rust/frontend/ui/labels.slint:645
+#: rust/frontend/ui/labels.slint:661
 msgid "{} has to be paired again before it can connect."
 msgstr "צריך לצמד את {} שוב לפני שיוכל להתחבר."
 
 #. `arg` is the address tail that tells two of the same name apart.
-#: rust/frontend/ui/labels.slint:645 rust/frontend/ui/settings.slint:131
+#: rust/frontend/ui/labels.slint:661 rust/frontend/ui/settings.slint:131
 msgid "{} ({})"
 msgstr "{} ({})"
 
-#: rust/frontend/ui/labels.slint:648
+#: rust/frontend/ui/labels.slint:664
 msgid "{} cannot control Zaparoo until you pair it again."
 msgstr "{} לא יוכל לשלוט ב-Zaparoo עד שתצמד אותו שוב."
 
-#: rust/frontend/ui/labels.slint:649
+#: rust/frontend/ui/labels.slint:665
 msgid "{} is deleted. This cannot be undone."
 msgstr "{} יימחק. לא ניתן לבטל את הפעולה."
 
-#: rust/frontend/ui/labels.slint:653
+#: rust/frontend/ui/labels.slint:669
 msgid "The token will do what's written on it again."
 msgstr "הטוקן יחזור לעשות את מה שכתוב עליו."
 
-#: rust/frontend/ui/labels.slint:654
+#: rust/frontend/ui/labels.slint:670
 msgid "Scanning its token will no longer start {}."
 msgstr "סריקת הטוקן לא תפעיל יותר את {}."
 
-#: rust/frontend/ui/labels.slint:659
+#: rust/frontend/ui/labels.slint:675
 msgid "Write a game to it?"
 msgstr "לכתוב עליו משחק?"
 
-#: rust/frontend/ui/labels.slint:660
+#: rust/frontend/ui/labels.slint:676
 msgid "Write {} to it, or choose another game."
 msgstr "כתוב עליו את {} או בחר משחק אחר."
 
-#: rust/frontend/ui/labels.slint:665
+#: rust/frontend/ui/labels.slint:681
 msgid ""
 "Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
 "\n"
@@ -2765,7 +2770,7 @@ msgstr ""
 "\n"
 "כדי להחליף או להסתיר את הלוגו, תמוך בפרויקט ברכישת Zaparoo Pro ב-Zaparoo App או במנוי ל-Zaparoo Warp ב-Zaparoo Online. המכשיר יזהה זאת בבדיקה הבאה מול Zaparoo Online."
 
-#: rust/frontend/ui/labels.slint:666
+#: rust/frontend/ui/labels.slint:682
 msgid ""
 "Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n"
 "\n"
@@ -2775,7 +2780,7 @@ msgstr ""
 "\n"
 "כדי להחליף או להסתיר את הלוגו, תמוך בפרויקט ברכישת Zaparoo Pro ב-Zaparoo App או במנוי ל-Zaparoo Warp ב-Zaparoo Online, ואז קשר את המכשיר הזה לחשבון שלך."
 
-#: rust/frontend/ui/labels.slint:669
+#: rust/frontend/ui/labels.slint:685
 msgid ""
 "Copyright 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.\n"
 "\n"
@@ -2799,551 +2804,551 @@ msgstr ""
 "נוצר על ידי\n"
 "Andrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo"
 
-#: rust/frontend/ui/labels.slint:672
+#: rust/frontend/ui/labels.slint:688
 msgid "This frontend needs Zaparoo Core {} or newer. You're running {}. Some features may not work until you update."
 msgstr "ה-Frontend הזה דורש Zaparoo Core {0} ומעלה. מותקנת אצלך גרסה {1}. ייתכן שחלק מהתכונות לא יפעלו עד שתעדכן."
 
-#: rust/frontend/ui/labels.slint:675
+#: rust/frontend/ui/labels.slint:691
 msgid "Start a media database update to find your games. It runs in the background, and systems appear as they are indexed."
 msgstr "התחל עדכון של מסד נתוני המדיה כדי למצוא את המשחקים שלך. הוא רץ ברקע, והמערכות מופיעות עם האינדוקס שלהן."
 
-#: rust/frontend/ui/labels.slint:689
+#: rust/frontend/ui/labels.slint:705
 msgid "I understand"
 msgstr "הבנתי"
 
-#: rust/frontend/ui/labels.slint:690
+#: rust/frontend/ui/labels.slint:706
 msgid "Start media update"
 msgstr "התחל עדכון מדיה"
 
-#: rust/frontend/ui/labels.slint:691 rust/frontend/ui/settings.slint:363
+#: rust/frontend/ui/labels.slint:707 rust/frontend/ui/settings.slint:363
 msgid "Link account"
 msgstr "קשר חשבון"
 
-#: rust/frontend/ui/labels.slint:692
+#: rust/frontend/ui/labels.slint:708
 msgid "Write game"
 msgstr "כתוב משחק"
 
-#: rust/frontend/ui/labels.slint:695
+#: rust/frontend/ui/labels.slint:711
 msgid "Choose again"
 msgstr "בחר שוב"
 
-#: rust/frontend/ui/labels.slint:697
+#: rust/frontend/ui/labels.slint:713
 msgid "Open settings"
 msgstr "פתח הגדרות"
 
-#: rust/frontend/ui/labels.slint:698
+#: rust/frontend/ui/labels.slint:714
 msgid "Not now"
 msgstr "לא עכשיו"
 
-#: rust/frontend/ui/labels.slint:699
+#: rust/frontend/ui/labels.slint:715
 msgid "Get it"
 msgstr "השג"
 
-#: rust/frontend/ui/labels.slint:700
+#: rust/frontend/ui/labels.slint:716
 msgid "Revert"
 msgstr "שחזור"
 
-#: rust/frontend/ui/labels.slint:701
+#: rust/frontend/ui/labels.slint:717
 msgid "Keep"
 msgstr "שמירה"
 
-#: rust/frontend/ui/labels.slint:709
+#: rust/frontend/ui/labels.slint:725
 msgid "Launch failed"
 msgstr "ההפעלה נכשלה"
 
-#: rust/frontend/ui/labels.slint:710
+#: rust/frontend/ui/labels.slint:726
 msgid "Favorite update failed"
 msgstr "עדכון המועדף נכשל"
 
-#: rust/frontend/ui/labels.slint:711
+#: rust/frontend/ui/labels.slint:727
 msgid "Collection update failed"
 msgstr "האוסף לא עודכן"
 
-#: rust/frontend/ui/labels.slint:712
+#: rust/frontend/ui/labels.slint:728
 msgid "Deck list unavailable"
 msgstr "רשימת החפיסות לא זמינה"
 
-#: rust/frontend/ui/labels.slint:713
+#: rust/frontend/ui/labels.slint:729
 msgid "Deck update failed"
 msgstr "החפיסה לא עודכנה"
 
-#: rust/frontend/ui/labels.slint:714
+#: rust/frontend/ui/labels.slint:730
 msgid "Deck not created"
 msgstr "החפיסה לא נוצרה"
 
-#: rust/frontend/ui/labels.slint:715
+#: rust/frontend/ui/labels.slint:731
 msgid "Could not hide or unhide"
 msgstr "לא ניתן להסתיר או להציג"
 
-#: rust/frontend/ui/labels.slint:716
+#: rust/frontend/ui/labels.slint:732
 msgid "Media database is busy"
 msgstr "מסד נתוני המדיה עסוק"
 
-#: rust/frontend/ui/labels.slint:717
+#: rust/frontend/ui/labels.slint:733
 msgid "Add to Hub failed"
 msgstr "ההוספה ל-Hub נכשלה"
 
-#: rust/frontend/ui/labels.slint:718
+#: rust/frontend/ui/labels.slint:734
 msgid "Save to Hub failed"
 msgstr "השמירה ב-Hub נכשלה"
 
-#: rust/frontend/ui/labels.slint:719
+#: rust/frontend/ui/labels.slint:735
 msgid "Media update failed"
 msgstr "עדכון המדיה נכשל"
 
-#: rust/frontend/ui/labels.slint:720
+#: rust/frontend/ui/labels.slint:736
 msgid "Update metadata failed"
 msgstr "עדכון המטא-נתונים נכשל"
 
-#: rust/frontend/ui/labels.slint:721
+#: rust/frontend/ui/labels.slint:737
 msgid "Could not load sources"
 msgstr "לא ניתן לטעון מקורות"
 
-#: rust/frontend/ui/labels.slint:722
+#: rust/frontend/ui/labels.slint:738
 msgid "Cancel failed"
 msgstr "הביטול נכשל"
 
-#: rust/frontend/ui/labels.slint:723
+#: rust/frontend/ui/labels.slint:739
 msgid "Launcher update failed"
 msgstr "עדכון המפעיל נכשל"
 
-#: rust/frontend/ui/labels.slint:724
+#: rust/frontend/ui/labels.slint:740
 msgid "Could not load discs"
 msgstr "לא ניתן לטעון דיסקים"
 
-#: rust/frontend/ui/labels.slint:725
+#: rust/frontend/ui/labels.slint:741
 msgid "Could not load versions"
 msgstr "לא ניתן לטעון גרסאות"
 
-#: rust/frontend/ui/labels.slint:726
+#: rust/frontend/ui/labels.slint:742
 msgid "Similar games unavailable"
 msgstr "משחקים דומים לא זמינים"
 
-#: rust/frontend/ui/labels.slint:727
+#: rust/frontend/ui/labels.slint:743
 msgid "QR code failed"
 msgstr "יצירת קוד ה-QR נכשלה"
 
-#: rust/frontend/ui/labels.slint:728
+#: rust/frontend/ui/labels.slint:744
 msgid "Token write failed"
 msgstr "הכתיבה לטוקן נכשלה"
 
-#: rust/frontend/ui/labels.slint:729
+#: rust/frontend/ui/labels.slint:745
 msgid "Image picker failed"
 msgstr "בורר התמונות נכשל"
 
-#: rust/frontend/ui/labels.slint:730
+#: rust/frontend/ui/labels.slint:746
 msgid "Setting not saved"
 msgstr "ההגדרה לא נשמרה"
 
-#: rust/frontend/ui/labels.slint:731
+#: rust/frontend/ui/labels.slint:747
 msgid "Extra time not added"
 msgstr "הזמן הנוסף לא נוסף"
 
-#: rust/frontend/ui/labels.slint:733
+#: rust/frontend/ui/labels.slint:749
 msgid "Mapping not removed"
 msgstr "המיפוי לא הוסר"
 
-#: rust/frontend/ui/labels.slint:733
+#: rust/frontend/ui/labels.slint:749
 msgid "Mapping not saved"
 msgstr "המיפוי לא נשמר"
 
-#: rust/frontend/ui/labels.slint:735
+#: rust/frontend/ui/labels.slint:751
 msgid "Music control failed"
 msgstr "השליטה במוזיקה נכשלה"
 
-#: rust/frontend/ui/labels.slint:736
+#: rust/frontend/ui/labels.slint:752
 msgid "Pairing could not start"
 msgstr "לא ניתן להתחיל צימוד"
 
-#: rust/frontend/ui/labels.slint:737
+#: rust/frontend/ui/labels.slint:753
 msgid "Bluetooth request failed"
 msgstr "בקשת Bluetooth נכשלה"
 
-#: rust/frontend/ui/labels.slint:738
+#: rust/frontend/ui/labels.slint:754
 msgid "Online account unavailable"
 msgstr "חשבון Online אינו זמין"
 
-#: rust/frontend/ui/labels.slint:739
+#: rust/frontend/ui/labels.slint:755
 msgid "Cloud backup failed"
 msgstr "הגיבוי בענן נכשל"
 
-#: rust/frontend/ui/labels.slint:740
+#: rust/frontend/ui/labels.slint:756
 msgid "Backup not deleted"
 msgstr "הגיבוי לא נמחק"
 
-#: rust/frontend/ui/labels.slint:741
+#: rust/frontend/ui/labels.slint:757
 msgid "Config file not loaded"
 msgstr "קובץ התצורה לא נטען"
 
-#: rust/frontend/ui/labels.slint:742
+#: rust/frontend/ui/labels.slint:758
 msgid "Not allowed"
 msgstr "אסור"
 
-#: rust/frontend/ui/labels.slint:743
+#: rust/frontend/ui/labels.slint:759
 msgid "Page not opened"
 msgstr "הדף לא נפתח"
 
-#: rust/frontend/ui/labels.slint:744
+#: rust/frontend/ui/labels.slint:760
 msgid "Folder not removed"
 msgstr "התיקייה לא הוסרה"
 
-#: rust/frontend/ui/labels.slint:746
+#: rust/frontend/ui/labels.slint:762
 msgid "Device is busy"
 msgstr "המכשיר עסוק"
 
-#: rust/frontend/ui/labels.slint:747
+#: rust/frontend/ui/labels.slint:763
 msgid "Device not shut down"
 msgstr "המכשיר לא כובה"
 
-#: rust/frontend/ui/labels.slint:748
+#: rust/frontend/ui/labels.slint:764
 msgid "Device not put to sleep"
 msgstr "המכשיר לא עבר לשינה"
 
-#: rust/frontend/ui/labels.slint:749
+#: rust/frontend/ui/labels.slint:765
 msgid "Device not restarted"
 msgstr "המכשיר לא הופעל מחדש"
 
-#: rust/frontend/ui/labels.slint:751
+#: rust/frontend/ui/labels.slint:767
 msgid "Action failed"
 msgstr "הפעולה נכשלה"
 
-#: rust/frontend/ui/labels.slint:758
+#: rust/frontend/ui/labels.slint:774
 msgid "Could not start this item. Try again."
 msgstr "לא ניתן להפעיל את הפריט הזה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:759
+#: rust/frontend/ui/labels.slint:775
 msgid "Could not start {}. Try again."
 msgstr "לא ניתן להפעיל את {}. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:764
+#: rust/frontend/ui/labels.slint:780
 msgid "Downloads are off while this device is locked."
 msgstr "ההורדות כבויות כשהמכשיר נעול."
 
-#: rust/frontend/ui/labels.slint:765
+#: rust/frontend/ui/labels.slint:781
 msgid "{} can't play {} while this device is locked."
 msgstr "{} לא יכול לשחק ב-{} כשהמכשיר נעול."
 
-#: rust/frontend/ui/labels.slint:766
+#: rust/frontend/ui/labels.slint:782
 msgid "This game can't be played while this device is locked."
 msgstr "לא ניתן לשחק במשחק הזה כשהמכשיר נעול."
 
-#: rust/frontend/ui/labels.slint:771
+#: rust/frontend/ui/labels.slint:787
 msgid "Could not update this favorite. Try again."
 msgstr "לא ניתן לעדכן את המועדף הזה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:773
+#: rust/frontend/ui/labels.slint:789
 msgid "Could not update the collections of this game. Try again."
 msgstr "לא ניתן לשנות את האוספים של המשחק הזה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:774
+#: rust/frontend/ui/labels.slint:790
 msgid "Could not update the collections of {}. Try again."
 msgstr "לא ניתן לשנות את האוספים של {}. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:776
+#: rust/frontend/ui/labels.slint:792
 msgid "Could not load your decks. Try again."
 msgstr "לא ניתן לטעון את החפיסות שלך. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:778
+#: rust/frontend/ui/labels.slint:794
 msgid "Could not update this deck. Try again."
 msgstr "לא ניתן לעדכן את החפיסה הזו. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:779
+#: rust/frontend/ui/labels.slint:795
 msgid "Could not update {}. Try again."
 msgstr "לא ניתן לעדכן את {}. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:782
+#: rust/frontend/ui/labels.slint:798
 msgid "Could not create the deck. Try again."
 msgstr "לא ניתן ליצור את החפיסה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:783
+#: rust/frontend/ui/labels.slint:799
 msgid "Could not create {}. Try again."
 msgstr "לא ניתן ליצור את {}. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:785
+#: rust/frontend/ui/labels.slint:801
 msgid "Could not hide or unhide this game. Try again."
 msgstr "לא ניתן להסתיר את המשחק או לבטל את הסתרתו. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:787
+#: rust/frontend/ui/labels.slint:803
 msgid "Zaparoo Core is updating the media database. Try again when it finishes."
 msgstr "Zaparoo Core מעדכן את מסד נתוני המדיה. נסה שוב כשיסיים."
 
-#: rust/frontend/ui/labels.slint:789
+#: rust/frontend/ui/labels.slint:805
 msgid "Could not add this item to the Hub. Try again."
 msgstr "לא ניתן להוסיף את הפריט הזה ל-Hub. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:790
+#: rust/frontend/ui/labels.slint:806
 msgid "Could not add {} to the Hub. Try again."
 msgstr "לא ניתן להוסיף את {} ל-Hub. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:793
+#: rust/frontend/ui/labels.slint:809
 msgid "Could not save this search to the Hub. Try again."
 msgstr "לא ניתן לשמור את החיפוש הזה ב-Hub. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:794
+#: rust/frontend/ui/labels.slint:810
 msgid "Could not save {} to the Hub. Try again."
 msgstr "לא ניתן לשמור את {} ב-Hub. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:796
+#: rust/frontend/ui/labels.slint:812
 msgid "Could not start the media database update. Try again."
 msgstr "לא ניתן להתחיל את עדכון מסד נתוני המדיה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:797
+#: rust/frontend/ui/labels.slint:813
 msgid "Could not start updating metadata. Try again."
 msgstr "לא ניתן להתחיל את עדכון המטא-נתונים. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:798
+#: rust/frontend/ui/labels.slint:814
 msgid "Could not load the list of metadata sources. Try again."
 msgstr "לא ניתן לטעון את רשימת מקורות המטא-נתונים. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:799
+#: rust/frontend/ui/labels.slint:815
 msgid "Could not stop the update. Try again."
 msgstr "לא ניתן לעצור את העדכון. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:800
+#: rust/frontend/ui/labels.slint:816
 msgid "Could not change the launcher. Try again."
 msgstr "לא ניתן להחליף את המפעיל. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:801
+#: rust/frontend/ui/labels.slint:817
 msgid "Could not list the discs of this game. Try again."
 msgstr "לא ניתן להציג את הדיסקים של המשחק הזה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:802
+#: rust/frontend/ui/labels.slint:818
 msgid "Could not list the versions of this game. Try again."
 msgstr "לא ניתן להציג את הגרסאות של המשחק הזה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:803
+#: rust/frontend/ui/labels.slint:819
 msgid "Could not find games like this one. Try again."
 msgstr "לא ניתן למצוא משחקים דומים. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:804
+#: rust/frontend/ui/labels.slint:820
 msgid "Could not create the QR code for this item."
 msgstr "לא ניתן ליצור קוד QR לפריט הזה."
 
-#: rust/frontend/ui/labels.slint:805
+#: rust/frontend/ui/labels.slint:821
 msgid "Could not write to this token. Check that it is writable and try again."
 msgstr "לא ניתן לכתוב לטוקן הזה. ודא שהוא ניתן לכתיבה ונסה שוב."
 
-#: rust/frontend/ui/labels.slint:806
+#: rust/frontend/ui/labels.slint:822
 msgid "Could not open an image picker, or the image chosen could not be read."
 msgstr "לא ניתן לפתוח בורר תמונות, או שלא ניתן לקרוא את התמונה שנבחרה."
 
-#: rust/frontend/ui/labels.slint:807
+#: rust/frontend/ui/labels.slint:823
 msgid "Could not save this setting. Try again."
 msgstr "לא ניתן לשמור את ההגדרה הזו. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:808
+#: rust/frontend/ui/labels.slint:824
 msgid "Could not add extra time. Try again."
 msgstr "לא ניתן להוסיף זמן. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:811
+#: rust/frontend/ui/labels.slint:827
 msgid "Could not remove this mapping. Try again."
 msgstr "לא ניתן להסיר את המיפוי הזה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:812
+#: rust/frontend/ui/labels.slint:828
 msgid "Could not save this mapping. Try again."
 msgstr "לא ניתן לשמור את המיפוי הזה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:815
+#: rust/frontend/ui/labels.slint:831
 msgid "This folder has no tracks of its own."
 msgstr "אין רצועות ישירות בתיקייה הזו."
 
-#: rust/frontend/ui/labels.slint:816
+#: rust/frontend/ui/labels.slint:832
 msgid "Could not read this folder. Try again."
 msgstr "לא ניתן לקרוא את התיקייה הזו. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:817
+#: rust/frontend/ui/labels.slint:833
 msgid "Could not control the music. Try again."
 msgstr "לא ניתן לשלוט במוזיקה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:821
+#: rust/frontend/ui/labels.slint:837
 msgid "A pairing is already in progress. Finish it or wait for its PIN to expire."
 msgstr "צימוד כבר מתבצע. סיים אותו או המתן עד שתוקף ה-PIN שלו יפוג."
 
-#: rust/frontend/ui/labels.slint:822
+#: rust/frontend/ui/labels.slint:838
 msgid "This device has reached its limit of paired devices. Unpair one first."
 msgstr "המכשיר הזה הגיע למגבלת המכשירים המצומדים. בטל קודם צימוד של אחד מהם."
 
-#: rust/frontend/ui/labels.slint:823
+#: rust/frontend/ui/labels.slint:839
 msgid "Could not start pairing. Try again."
 msgstr "לא ניתן להתחיל צימוד. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:827
+#: rust/frontend/ui/labels.slint:843
 msgid "A backup or restore is running. Try again when it finishes."
 msgstr "גיבוי או שחזור מתבצע. נסה שוב כשיסתיים."
 
-#: rust/frontend/ui/labels.slint:828
+#: rust/frontend/ui/labels.slint:844
 msgid "Could not shut down this device. Try again."
 msgstr "לא ניתן לכבות את המכשיר הזה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:829
+#: rust/frontend/ui/labels.slint:845
 msgid "Could not put this device to sleep. Try again."
 msgstr "לא ניתן להעביר את המכשיר הזה לשינה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:830
+#: rust/frontend/ui/labels.slint:846
 msgid "Could not restart this device. Try again."
 msgstr "לא ניתן להפעיל מחדש את המכשיר הזה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:834
+#: rust/frontend/ui/labels.slint:850
 msgid "Could not forget this controller. Try again."
 msgstr "לא ניתן לשכוח את הבקר הזה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:835
+#: rust/frontend/ui/labels.slint:851
 msgid "Could not search for controllers. Try again."
 msgstr "לא ניתן לחפש בקרים. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:837
+#: rust/frontend/ui/labels.slint:853
 msgid "Core could not reach or update your Zaparoo Online account. Check the network connection and try again."
 msgstr "Core לא הצליח לגשת לחשבון Zaparoo Online שלך או לעדכן אותו. בדוק את חיבור הרשת ונסה שוב."
 
-#: rust/frontend/ui/labels.slint:841
+#: rust/frontend/ui/labels.slint:857
 msgid "A backup was uploaded recently. Wait a few minutes, then try again."
 msgstr "גיבוי הועלה לאחרונה. המתן כמה דקות ונסה שוב."
 
-#: rust/frontend/ui/labels.slint:844
+#: rust/frontend/ui/labels.slint:860
 msgid "Your cloud backup storage is full."
 msgstr "אחסון הגיבויים שלך בענן מלא."
 
-#: rust/frontend/ui/labels.slint:845
+#: rust/frontend/ui/labels.slint:861
 msgid "Zaparoo is busy with another backup or request. Wait for it to finish, then try again."
 msgstr "Zaparoo עסוק בגיבוי או בבקשה אחרים. המתן לסיום ונסה שוב."
 
-#: rust/frontend/ui/labels.slint:846
+#: rust/frontend/ui/labels.slint:862
 msgid "Stop the game that is running, then try again."
 msgstr "עצור את המשחק הפועל ונסה שוב."
 
-#: rust/frontend/ui/labels.slint:847
+#: rust/frontend/ui/labels.slint:863
 msgid "Restart Zaparoo to finish the previous restore, then try again."
 msgstr "הפעל מחדש את Zaparoo כדי להשלים את השחזור הקודם ונסה שוב."
 
-#: rust/frontend/ui/labels.slint:848
+#: rust/frontend/ui/labels.slint:864
 msgid "This backup was made by a newer Zaparoo. Update Zaparoo, then try again."
 msgstr "הגיבוי הזה נוצר ב-Zaparoo חדש יותר. עדכן את Zaparoo ונסה שוב."
 
-#: rust/frontend/ui/labels.slint:849
+#: rust/frontend/ui/labels.slint:865
 msgid "Free some storage space on this device, then try again."
 msgstr "פנה מקום באחסון של המכשיר הזה ונסה שוב."
 
-#: rust/frontend/ui/labels.slint:850
+#: rust/frontend/ui/labels.slint:866
 msgid "Could not finish the cloud backup. Check the network connection and try again."
 msgstr "לא ניתן להשלים את הגיבוי בענן. בדוק את חיבור הרשת ונסה שוב."
 
-#: rust/frontend/ui/labels.slint:852
+#: rust/frontend/ui/labels.slint:868
 msgid "Could not delete this backup. Try again."
 msgstr "לא ניתן למחוק את הגיבוי הזה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:854
+#: rust/frontend/ui/labels.slint:870
 msgid "{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart."
 msgstr "לא ניתן לקרוא את ⁦{}⁩, לכן נעשה שימוש בברירות המחדל ושינויים לא יישמרו. תקנו או הסירו את הקובץ, ואז הפעילו מחדש."
 
-#: rust/frontend/ui/labels.slint:855
+#: rust/frontend/ui/labels.slint:871
 msgid "Could not remove this folder. Try again."
 msgstr "לא ניתן להסיר את התיקייה הזו. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:857
+#: rust/frontend/ui/labels.slint:873
 msgid "Could not open a web browser. The page is {}"
 msgstr "לא ניתן לפתוח דפדפן. כתובת הדף: {}"
 
-#: rust/frontend/ui/labels.slint:858
+#: rust/frontend/ui/labels.slint:874
 msgid "The action could not be completed. Try again."
 msgstr "לא ניתן להשלים את הפעולה. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:870
+#: rust/frontend/ui/labels.slint:886
 msgid "This launcher isn't installed."
 msgstr "המפעיל הזה אינו מותקן."
 
-#: rust/frontend/ui/labels.slint:871
+#: rust/frontend/ui/labels.slint:887
 msgid "{} isn't installed."
 msgstr "{} אינו מותקן."
 
-#: rust/frontend/ui/labels.slint:874
+#: rust/frontend/ui/labels.slint:890
 msgid "This launcher is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "המפעיל הזה מותקן אך לא ניתן לפתוח אותו. ייתכן שהוא כבוי או שצריך להתקין אותו מחדש."
 
-#: rust/frontend/ui/labels.slint:875
+#: rust/frontend/ui/labels.slint:891
 msgid "{} is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "{} מותקן אך לא ניתן לפתוח אותו. ייתכן שהוא כבוי או שצריך להתקין אותו מחדש."
 
-#: rust/frontend/ui/labels.slint:878
+#: rust/frontend/ui/labels.slint:894
 msgid "This launcher's plugin for this system isn't installed."
 msgstr "התוסף של המפעיל הזה למערכת זו אינו מותקן."
 
-#: rust/frontend/ui/labels.slint:879
+#: rust/frontend/ui/labels.slint:895
 msgid "{}'s plugin for this system isn't installed."
 msgstr "התוסף של {} למערכת זו אינו מותקן."
 
-#: rust/frontend/ui/labels.slint:880
+#: rust/frontend/ui/labels.slint:896
 msgid "{}'s {} plugin isn't installed."
 msgstr "התוסף של {0} עבור {1} אינו מותקן."
 
-#: rust/frontend/ui/labels.slint:883
+#: rust/frontend/ui/labels.slint:899
 msgid "This version of the launcher can't play this. Install a different version."
 msgstr "הגרסה הזו של המפעיל לא יכולה להריץ את זה. התקן גרסה אחרת."
 
-#: rust/frontend/ui/labels.slint:884
+#: rust/frontend/ui/labels.slint:900
 msgid "This version of {} can't play this. Install a different version."
 msgstr "הגרסה הזו של {} לא יכולה להריץ את זה. התקן גרסה אחרת."
 
-#: rust/frontend/ui/labels.slint:887
+#: rust/frontend/ui/labels.slint:903
 msgid "This launcher can't play this media."
 msgstr "המפעיל הזה אינו יכול לנגן את המדיה הזו."
 
-#: rust/frontend/ui/labels.slint:888
+#: rust/frontend/ui/labels.slint:904
 msgid "{} can't play this media."
 msgstr "{} אינו יכול לנגן את המדיה הזו."
 
-#: rust/frontend/ui/labels.slint:891
+#: rust/frontend/ui/labels.slint:907
 msgid "This launcher can't start this with the options it was given."
 msgstr "המפעיל הזה לא יכול להפעיל את זה עם האפשרויות שקיבל."
 
-#: rust/frontend/ui/labels.slint:892
+#: rust/frontend/ui/labels.slint:908
 msgid "{} can't start this with the options it was given."
 msgstr "{} לא יכול להפעיל את זה עם האפשרויות שקיבל."
 
-#: rust/frontend/ui/labels.slint:895
+#: rust/frontend/ui/labels.slint:911
 msgid "This launcher doesn't have the storage permission it needs."
 msgstr "למפעיל הזה אין את הרשאת האחסון הדרושה לו."
 
-#: rust/frontend/ui/labels.slint:896
+#: rust/frontend/ui/labels.slint:912
 msgid "{} doesn't have the storage permission it needs."
 msgstr "ל-{} אין את הרשאת האחסון הדרושה לו."
 
-#: rust/frontend/ui/labels.slint:899
+#: rust/frontend/ui/labels.slint:915
 msgid "This launcher can't read media from where it's stored."
 msgstr "המפעיל הזה אינו יכול לקרוא מדיה מהמקום שבו היא מאוחסנת."
 
-#: rust/frontend/ui/labels.slint:900
+#: rust/frontend/ui/labels.slint:916
 msgid "{} can't read media from where it's stored."
 msgstr "{} אינו יכול לקרוא מדיה מהמקום שבו היא מאוחסנת."
 
-#: rust/frontend/ui/labels.slint:902
+#: rust/frontend/ui/labels.slint:918
 msgid "The storage holding this media isn't available."
 msgstr "האחסון שמכיל את המדיה הזו אינו זמין."
 
-#: rust/frontend/ui/labels.slint:903
+#: rust/frontend/ui/labels.slint:919
 msgid "Could not find or open this game."
 msgstr "לא ניתן למצוא או לפתוח את המשחק הזה."
 
-#: rust/frontend/ui/labels.slint:904
+#: rust/frontend/ui/labels.slint:920
 msgid "Zaparoo can't open this game's folder any more. Choose it again in Settings > Set up Zaparoo."
 msgstr "Zaparoo לא יכול עוד לפתוח את התיקייה של המשחק הזה. בחר אותה שוב בהגדרות > הגדרת Zaparoo."
 
-#: rust/frontend/ui/labels.slint:905
+#: rust/frontend/ui/labels.slint:921
 msgid "This device isn't responding to Zaparoo. Try again."
 msgstr "המכשיר הזה לא מגיב ל-Zaparoo. נסה שוב."
 
-#: rust/frontend/ui/labels.slint:906
+#: rust/frontend/ui/labels.slint:922
 msgid "Return to Zaparoo before launching this."
 msgstr "חזור אל Zaparoo לפני ההפעלה."
 
-#: rust/frontend/ui/labels.slint:907
+#: rust/frontend/ui/labels.slint:923
 msgid "The launch was cancelled before it started."
 msgstr "ההפעלה בוטלה לפני שהתחילה."
 
-#: rust/frontend/ui/labels.slint:908
+#: rust/frontend/ui/labels.slint:924
 msgid "Zaparoo couldn't tell if the game started."
 msgstr "Zaparoo לא הצליח לדעת אם המשחק הופעל."
 
-#: rust/frontend/ui/labels.slint:909
+#: rust/frontend/ui/labels.slint:925
 msgid "This device didn't let the game start."
 msgstr "המכשיר הזה לא אפשר למשחק להתחיל."
 

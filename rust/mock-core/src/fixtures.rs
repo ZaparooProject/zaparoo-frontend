@@ -93,6 +93,23 @@ pub(crate) const MOCK_SYSTEMS: &[(&str, &str, &str)] = &[
     ("NeoGeo", "Neo Geo", "Arcade"),
 ];
 
+/// A system's release date and maker. MAME has neither, like a system Core
+/// knows nothing more about.
+fn system_metadata(id: &str) -> Option<(&'static str, &'static str)> {
+    Some(match id {
+        "NES" => ("1983-07-15", "Nintendo"),
+        "SNES" => ("1990-11-21", "Nintendo"),
+        "Genesis" => ("1988-10-29", "Sega"),
+        "Nintendo64" => ("1996-06-23", "Nintendo"),
+        "Gameboy" => ("1989-04-21", "Nintendo"),
+        "GameboyColor" => ("1998-10-21", "Nintendo"),
+        "GBA" => ("2001-03-21", "Nintendo"),
+        "NDS" => ("2004-11-21", "Nintendo"),
+        "NeoGeo" => ("1990-04-26", "SNK"),
+        _ => return None,
+    })
+}
+
 #[derive(Clone)]
 struct SystemDefaultFixture {
     system: String,
@@ -423,12 +440,17 @@ fn systems_response_for_count(params: &Value, indexed_systems: usize) -> Value {
             if !tags.is_empty() && media_count == 0 {
                 return None;
             }
-            Some(json!({
+            let mut system = json!({
                 "id": id,
                 "name": name,
                 "category": category,
                 "mediaCount": media_count,
-            }))
+            });
+            if let Some((date, maker)) = system_metadata(id) {
+                system["releaseDate"] = date.into();
+                system["manufacturer"] = maker.into();
+            }
+            Some(system)
         })
         .collect::<Vec<_>>();
     json!({ "systems": systems })
