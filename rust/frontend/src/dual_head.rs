@@ -6,8 +6,8 @@
 //! view-only CRT component used by `MiSTer` dual-head mode.
 
 use crate::{
-    App, Buttons, CoreUiView, GameInfoView, GamesView, GridCell, HubView, Motion, Overlays,
-    SettingsView, Shell, Status, SystemsView,
+    App, Buttons, CoreUiView, GameEditView, GameInfoView, GamesView, GridCell, HubView, Motion,
+    Overlays, SettingsView, Shell, Status, SystemsView,
 };
 use slint::{ComponentHandle as _, Model as _, ModelRc, VecModel};
 
@@ -1325,6 +1325,21 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_allows_screensaver => set_allows_screensaver,
     );
 
+    let source = primary.global::<GameEditView>();
+    let target = crt.global::<GameEditView>();
+    copy_properties!(source, target;
+        get_page => set_page,
+        get_item => set_item,
+        get_rows => set_rows,
+        get_index => set_index,
+        get_waiting => set_waiting,
+        get_qr_modules => set_qr_modules,
+    );
+    let code = source.get_qr();
+    if !same_image(&target.get_qr(), &code) {
+        target.set_qr(code);
+    }
+
     let source = primary.global::<GameInfoView>();
     let target = crt.global::<GameInfoView>();
     copy_properties!(source, target;
@@ -1338,6 +1353,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_focus => set_focus,
         get_image_stop => set_image_stop,
         get_manual_stop => set_manual_stop,
+        get_edit_stop => set_edit_stop,
         get_description_stop => set_description_stop,
         get_values_open => set_values_open,
         get_values_kind => set_values_kind,

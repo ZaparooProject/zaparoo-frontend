@@ -8,8 +8,8 @@
 // logic; forward orchestration lives in the router.
 
 import { Theme, Backdrop, GlassCard, Sizing, Motion, Layout } from "theme.slint";
-import { BrowseShowcase, StartScreenMode, FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, TileSize, EmptyReason, KioskLock, CrtAdjust } from "state_types.slint";
-export { BrowseShowcase, StartScreenMode, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, TileSize, EmptyReason, KioskLock, CrtAdjust }
+import { BrowseShowcase, StartScreenMode, FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, GameEditPage, GameEditItem, GameEditAction, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, TileSize, EmptyReason, KioskLock, CrtAdjust } from "state_types.slint";
+export { BrowseShowcase, StartScreenMode, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, GameEditPage, GameEditItem, GameEditAction, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, TileSize, EmptyReason, KioskLock, CrtAdjust }
 import { FastScrollRail, GlyphSource, Brand, Buttons, HelpEntry, Status, HeaderBar, StatusLine, ProgressTrack, WaitCue, TopStatusStrip, FooterIndicator, ActiveLabel, HelpBar, SectionHeader, Divider, CheckBox, ScrollCue, ModalShell, QrPlate, StateCue } from "chrome.slint";
 import { GridCell, MarqueeCaption, PressableSurface, StandIn, Tile, PagedGridView, PageStrip } from "tiles.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip, FocusCursor } from "focus.slint";
@@ -55,6 +55,8 @@ export { CreditsView, CreditsInput, CreditsBlock }
 import { MusicView, MusicInput, MusicScreen, MusicButton, MusicLabels } from "music.slint";
 export { MusicView, MusicInput, MusicButton }
 import { PinView, PinModal } from "pin.slint";
+import { GameEditView, GameEditModal, GameEditRow } from "game_edit.slint";
+export { GameEditView, GameEditRow }
 export { PinView }
 export { ListPanel }
 import { UpdateView, UpdatePage, UpdateButton, UpdateOutcome, UpdateStatusKind, UpdateError, UpdateLinuxPhase, UpdateFilter, UpdateRowKind, UpdateRowStatus, UpdateFolderKind, UpdateHelpLabel, UpdateCounts, UpdateRow, UpdateMembership, UpdateHelp } from "update_view.slint";
@@ -2392,7 +2394,7 @@ component OnlineLinkModal inherits ModalShell {
                 y: 0px;
                 width: parent.width;
                 horizontal-alignment: center;
-                text: @tr("Scan this code with your phone, or open the address below and enter the code.");
+                text: @tr("Scan this code, or open the address below and enter the code.");
                 color: Theme.text-primary;
                 font-size: Sizing.font-caption;
                 wrap: word-wrap;
@@ -2745,7 +2747,7 @@ component QrCodeModal inherits ModalShell {
                 y: 0px;
                 width: Math.min(Math.ceil(self.preferred-width / 1px) * 1px, parent.width);
                 text: Overlays.qr-documentation
-                    ? @tr("Scan this code to open the Zaparoo Frontend guide on your phone.")
+                    ? @tr("Scan this code to open the Zaparoo Frontend guide.")
                     : @tr("Scan this code with the Zaparoo App to write this game to a Zaparoo token.");
                 color: Theme.text-primary;
                 font-size: Sizing.font-caption;
@@ -3945,6 +3947,7 @@ export component App inherits Window {
                 : RenameView.purpose == RenamePurpose.new-profile ? @tr("New profile")
                 : RenameView.purpose == RenamePurpose.reader-address ? @tr("MQTT reader")
                 : RenameView.purpose == RenamePurpose.reader-path ? @tr("File reader")
+                : RenameView.game ? @tr("Edit details")
                 : @tr("Rename tile");
         }
         if (Shell.active-screen == Screen.ra-login) { return RaLoginView.service; }
@@ -4008,9 +4011,10 @@ export component App inherits Window {
         if (GameInfoView.focus == GameInfoView.image-stop) { return @tr("View"); }
         if (GameInfoView.focus == GameInfoView.play-stop) { return @tr("Play"); }
         if (GameInfoView.focus == GameInfoView.manual-stop) { return @tr("Open"); }
+        if (GameInfoView.focus == GameInfoView.edit-stop) { return @tr("Edit"); }
         if (GameInfoView.focus == GameInfoView.description-stop) { return ""; }
         if (GameInfoView.focus >= 0 && GameInfoView.focus > GameInfoView.description-stop
-            && GameInfoView.focus > GameInfoView.manual-stop && GameInfoView.focus > GameInfoView.play-stop
+            && GameInfoView.focus > GameInfoView.manual-stop && GameInfoView.focus > GameInfoView.edit-stop && GameInfoView.focus > GameInfoView.play-stop
             && GameInfoView.focus > GameInfoView.image-stop) {
             return @tr("Search");
         }
@@ -4539,6 +4543,16 @@ export component App inherits Window {
             }
             return [
                 self.manual-fit-cue(),
+                { buttons: ["ButtonB"], label: @tr("Back") },
+            ];
+        }
+        if (GameInfoView.modal-open && GameEditView.page != GameEditPage.closed) {
+            if (GameEditView.page == GameEditPage.with-app || GameEditView.rows.length == 0) {
+                return [{ buttons: ["ButtonB"], label: @tr("Back") }];
+            }
+            return [
+                { buttons: ["DpadUp", "DpadDown"], label: @tr("Move") },
+                { buttons: ["ButtonA"], label: @tr("Select") },
                 { buttons: ["ButtonB"], label: @tr("Back") },
             ];
         }
@@ -5324,6 +5338,7 @@ export component App inherits Window {
     // open is fine.
     info-modal := GameInfoModal {}
     manual-reader := ManualReader {}
+    if GameInfoView.modal-open && GameEditView.page != GameEditPage.closed: GameEditModal {}
 
     if Overlays.card-write-open: CardWriteModal {}
 

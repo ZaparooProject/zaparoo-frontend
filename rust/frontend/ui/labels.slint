@@ -714,6 +714,7 @@ export global DialogLabels {
         if (kind == ErrorKind.deck-create) { return @tr("Deck not created"); }
         if (kind == ErrorKind.media-visibility) { return @tr("Could not hide or unhide"); }
         if (kind == ErrorKind.media-busy) { return @tr("Media database is busy"); }
+        if (kind == ErrorKind.game-edit) { return @tr("Edit failed"); }
         if (kind == ErrorKind.add-to-hub) { return @tr("Add to Hub failed"); }
         if (kind == ErrorKind.save-to-hub) { return @tr("Save to Hub failed"); }
         if (kind == ErrorKind.media-index) { return @tr("Media update failed"); }
@@ -785,6 +786,7 @@ export global DialogLabels {
         if (kind == ErrorKind.media-visibility) { return @tr("Could not hide or unhide this game. Try again."); }
         // Core refuses a tag write while a job owns the media database.
         if (kind == ErrorKind.media-busy) { return @tr("Zaparoo Core is updating the media database. Try again when it finishes."); }
+        if (kind == ErrorKind.game-edit) { return @tr("Could not save your change. Try again."); }
         if (kind == ErrorKind.add-to-hub) {
             if (context == "") { return @tr("Could not add this item to the Hub. Try again."); }
             return @tr("Could not add {} to the Hub. Try again.", context);

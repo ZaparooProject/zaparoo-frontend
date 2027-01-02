@@ -100,7 +100,7 @@ tokens!(ErrorKind {
     Generic => "", Launch => "launch", LaunchRepair => "launch_repair", Favorite => "favorite",
     Collection => "collection", DeckList => "deck_list", DeckUpdate => "deck_update",
     DeckCreate => "deck_create",
-    MediaVisibility => "media_visibility", MediaBusy => "media_busy", AddToHub => "add_to_hub",
+    MediaVisibility => "media_visibility", MediaBusy => "media_busy", GameEdit => "game_edit", AddToHub => "add_to_hub",
     SaveToHub => "save_to_hub",
     MediaIndex => "media_index", MediaScrape => "media_scrape", MediaScrapers => "media_scrapers",
     MediaCancel => "media_cancel", Launcher => "launcher", LauncherSave => "launcher_save",

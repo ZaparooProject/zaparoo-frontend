@@ -3927,6 +3927,15 @@ fn fixture_update(app: &App, screen: &str) {
     }
 }
 
+/// Stands in for a game's art.
+fn fixture_game_art() -> slint::Image {
+    slint::Image::load_from_path(std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/assets/systems/SNES.png"
+    )))
+    .expect("fixture logo")
+}
+
 fn fixture_game_info(app: &App, screen: &str) {
     let view = app.global::<generated::GameInfoView>();
     view.set_modal_open(true);
@@ -3943,7 +3952,8 @@ fn fixture_game_info(app: &App, screen: &str) {
     let short = play || screen.ends_with("short");
     // The table `game_info_data::info_rows` lays out: the facts under
     // Details, the leftover tags, then Technical details. `stop` is the
-    // focus index after the art (0), the manual (1) and the description (2).
+    // focus index after the art (0), the manual (1), Edit (2) and the
+    // description (3).
     let header = |key: &str| generated::InfoRow {
         kind: RowKind::Header,
         key: key.into(),
@@ -3966,30 +3976,31 @@ fn fixture_game_info(app: &App, screen: &str) {
         vec![
             header("details"),
             row("system", "Super Nintendo Entertainment System", -1),
-            row("year", "1995", 3),
-            row("players", "1 player", 4),
-            row("developer", "Square", 5),
-            row("publisher", "Square", 6),
-            row("genre", "RPG, JRPG", 7),
-            row("region", "United States", 8),
-            row("tags", "custom:anniversary, user:hidden", 9),
+            row("year", "1995", 4),
+            row("players", "1 player", 5),
+            row("developer", "Square", 6),
+            row("publisher", "Square", 7),
+            row("genre", "RPG, JRPG", 8),
+            row("region", "United States", 9),
+            row("tags", "custom:anniversary, user:hidden", 10),
             header("technical"),
-            row("dump", "Verified", 10),
+            row("dump", "Verified", 11),
             row("path", "/media/fat/games/SNES/Chrono Trigger (USA).sfc", -1),
         ]
     };
     view.set_info_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
     view.set_image_stop(if short { -1 } else { 0 });
     view.set_manual_stop(1);
+    view.set_edit_stop(2);
     if play {
         view.set_play_stop(0);
         view.set_shared_key("similar:series".into());
     }
-    view.set_description_stop(if short { -1 } else { 2 });
+    view.set_description_stop(if short { -1 } else { 3 });
     // `…-focus-row` puts focus on Genre; `…-values` lists its values.
     view.set_focus(
         if screen.contains("focus-row") || screen.ends_with("values") {
-            7
+            8
         } else {
             i32::from(short && !play)
         },
@@ -4008,12 +4019,7 @@ fn fixture_game_info(app: &App, screen: &str) {
         view.set_modal_description("A journey through time, from prehistoric lands to a distant future. Meet companions, explore unfamiliar places, and discover how each era connects to the next. Choices made along the way shape the adventure.\n\nThis long fixture checks that descriptions stay readable and can be scrolled rather than silently truncated.".into());
         view.set_image_count(2);
         view.set_image_kind("boxart".into());
-        let logo = slint::Image::load_from_path(std::path::Path::new(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/assets/systems/SNES.png"
-        )))
-        .expect("fixture logo");
-        view.set_modal_cover(logo);
+        view.set_modal_cover(fixture_game_art());
         view.set_modal_has_cover(true);
         if screen.ends_with("scrolled") {
             view.set_scroll_position(10.0);
@@ -4028,15 +4034,123 @@ fn fixture_game_info(app: &App, screen: &str) {
     }
     // `game-info-viewer`: the art full screen, named and counted.
     if screen.ends_with("viewer") {
-        let art = slint::Image::load_from_path(std::path::Path::new(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/assets/systems/SNES.png"
-        )))
-        .expect("fixture logo");
-        view.set_viewer_image(art);
+        view.set_viewer_image(fixture_game_art());
         view.set_viewer_has_image(true);
         view.set_viewer_open(true);
     }
+    if screen.contains("game-info-edit") {
+        fixture_game_edit(app, screen);
+    }
+}
+
+/// What the Genre checklist offers.
+const EDIT_GENRES: [&str; 11] = [
+    "Action",
+    "Adventure",
+    "Fighting",
+    "Platformer",
+    "Puzzle",
+    "Racing",
+    "RPG",
+    "Shooter",
+    "Simulation",
+    "Sports",
+    "Strategy",
+];
+
+/// Edit in Game Info's place: `game-info-edit` is the fields page,
+/// `…-actions` what one field offers, `…-checklist` Genre's values,
+/// `…-waiting` the same before Core has listed them, and `…-app` the code
+/// for the App, its longest shape: a pinned game's path and no media ID.
+fn fixture_game_edit(app: &App, screen: &str) {
+    use generated::{GameEditAction, GameEditItem, GameEditPage, GameEditRow, MenuRole};
+    let view = app.global::<generated::GameEditView>();
+    let row = |item, value: &str, edited, role| GameEditRow {
+        item,
+        action: GameEditAction::None,
+        text: "".into(),
+        value: value.into(),
+        edited,
+        saving: false,
+        role,
+    };
+    let (page, rows, index) = if screen.ends_with("actions") {
+        view.set_item(GameEditItem::Name);
+        let action = |action| GameEditRow {
+            action,
+            ..row(GameEditItem::WithApp, "", false, MenuRole::Action)
+        };
+        (
+            GameEditPage::Actions,
+            vec![
+                action(GameEditAction::Change),
+                action(GameEditAction::Reset),
+            ],
+            0,
+        )
+    } else if screen.ends_with("checklist") || screen.ends_with("waiting") {
+        view.set_item(GameEditItem::Genre);
+        view.set_waiting(screen.ends_with("waiting"));
+        let rows = EDIT_GENRES
+            .into_iter()
+            .map(|name| GameEditRow {
+                text: name.into(),
+                ..row(
+                    GameEditItem::WithApp,
+                    "",
+                    false,
+                    if name == "RPG" {
+                        MenuRole::CheckOn
+                    } else {
+                        MenuRole::CheckOff
+                    },
+                )
+            })
+            .collect();
+        (GameEditPage::Values, rows, 6)
+    } else if screen.ends_with("edit-app") {
+        let url = qr::edit_url(
+            "00000000-0000-4000-8000-000000000650",
+            None,
+            "SNES",
+            "/media/fat/games/SNES/1 US - Game Collection (A-M)/Chrono Trigger (USA).sfc",
+        );
+        let (image, modules) =
+            qr::qr_image(&url, qr::code_colors(app)).expect("fixture QR encodes");
+        view.set_qr(image);
+        view.set_qr_modules(i32::try_from(modules).unwrap());
+        (GameEditPage::WithApp, Vec::new(), 0)
+    } else {
+        (
+            GameEditPage::Fields,
+            vec![
+                row(GameEditItem::WithApp, "", false, MenuRole::Action),
+                row(GameEditItem::EveryVersion, "", false, MenuRole::Header),
+                row(
+                    GameEditItem::Name,
+                    "Chrono Trigger",
+                    true,
+                    MenuRole::Submenu,
+                ),
+                row(GameEditItem::Year, "1995", false, MenuRole::Submenu),
+                row(GameEditItem::Developer, "Square", false, MenuRole::Submenu),
+                row(GameEditItem::Publisher, "Square", false, MenuRole::Submenu),
+                row(GameEditItem::Genre, "RPG, JRPG", false, MenuRole::Submenu),
+                row(GameEditItem::Players, "1 player", false, MenuRole::Submenu),
+                row(GameEditItem::Description, "", true, MenuRole::Submenu),
+                row(GameEditItem::ThisVersion, "", false, MenuRole::Header),
+                row(GameEditItem::Image, "", false, MenuRole::Submenu),
+                row(GameEditItem::Boxart, "", true, MenuRole::Submenu),
+                row(GameEditItem::Screenshot, "", false, MenuRole::Submenu),
+                row(GameEditItem::Titleshot, "", false, MenuRole::Submenu),
+                row(GameEditItem::Wheel, "", false, MenuRole::Submenu),
+            ],
+            if screen.ends_with("end") { 11 } else { 2 },
+        )
+    };
+    view.set_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+    view.set_index(index);
+    view.set_page(page);
 }
 
 fn fixture_manual(view: &generated::GameInfoView, screen: &str) {

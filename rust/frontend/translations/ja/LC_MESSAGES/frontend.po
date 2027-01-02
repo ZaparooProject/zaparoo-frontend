@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2027-01-01 14:28+0000\n"
+"POT-Creation-Date: 2027-01-02 00:18+0000\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -11,7 +11,7 @@ msgstr ""
 msgid "Version and license"
 msgstr "バージョンとライセンス"
 
-#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3904
+#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3906
 msgid "Zaparoo Frontend"
 msgstr "Zaparoo Frontend"
 
@@ -65,849 +65,859 @@ msgstr ""
 msgid "Full license texts in Settings > System > Credits."
 msgstr "ライセンス全文は 設定 > システム > クレジット にあります。"
 
-#: rust/frontend/ui/app.slint:629 rust/frontend/ui/app.slint:641
-#: rust/frontend/ui/app.slint:3374 rust/frontend/ui/setup.slint:108
+#: rust/frontend/ui/app.slint:631 rust/frontend/ui/app.slint:643
+#: rust/frontend/ui/app.slint:3376 rust/frontend/ui/setup.slint:108
 msgid "{} · {}"
 msgstr "{} · {}"
 
-#: rust/frontend/ui/app.slint:1464
+#: rust/frontend/ui/app.slint:1466
 msgid "Updating the media database"
 msgstr "メディアデータベースを更新中"
 
-#: rust/frontend/ui/app.slint:1464
+#: rust/frontend/ui/app.slint:1466
 msgid "No games found yet"
 msgstr "ゲームはまだ見つかっていません"
 
-#: rust/frontend/ui/app.slint:1466
+#: rust/frontend/ui/app.slint:1468
 msgid "Your games appear here as Core finds them."
 msgstr "Core がゲームを見つけると、ここに表示されます。"
 
-#: rust/frontend/ui/app.slint:1467
+#: rust/frontend/ui/app.slint:1469
 msgid "Update media database in Settings > Library."
 msgstr "「設定 > ライブラリ」でメディアデータベースを更新してください。"
 
-#: rust/frontend/ui/app.slint:1488 rust/frontend/ui/app.slint:3348
-#: rust/frontend/ui/app.slint:3939
+#: rust/frontend/ui/app.slint:1490 rust/frontend/ui/app.slint:3350
+#: rust/frontend/ui/app.slint:3941
 msgid "Top played"
 msgstr "よく遊ぶゲーム"
 
-#: rust/frontend/ui/app.slint:1497
+#: rust/frontend/ui/app.slint:1499
 msgid "{} systems"
 msgstr "{0} システム"
 
-#: rust/frontend/ui/app.slint:1693 rust/frontend/ui/info_line.slint:46
+#: rust/frontend/ui/app.slint:1695 rust/frontend/ui/info_line.slint:46
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} 本"
 
-#: rust/frontend/ui/app.slint:1696 rust/frontend/ui/browse_list.slint:48
+#: rust/frontend/ui/app.slint:1698 rust/frontend/ui/browse_list.slint:48
 msgid "Hidden"
 msgstr "非表示"
 
-#: rust/frontend/ui/app.slint:1733 rust/frontend/ui/app.slint:3662
+#: rust/frontend/ui/app.slint:1735 rust/frontend/ui/app.slint:3664
 msgid "Nothing played yet"
 msgstr "まだプレイ履歴がありません"
 
-#: rust/frontend/ui/app.slint:1734
+#: rust/frontend/ui/app.slint:1736
 msgid "No systems in this category"
 msgstr "このカテゴリにシステムはありません"
 
-#: rust/frontend/ui/app.slint:1754 rust/frontend/ui/labels.slint:536
+#: rust/frontend/ui/app.slint:1756 rust/frontend/ui/game_edit.slint:78
 msgid "Saving…"
 msgstr "保存中…"
 
-#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:192
+#: rust/frontend/ui/app.slint:1765 rust/frontend/ui/chrome.slint:192
 #: rust/frontend/ui/chrome.slint:608 rust/frontend/ui/chrome.slint:979
 #: rust/frontend/ui/settings.slint:120 rust/frontend/ui/settings.slint:1079
 msgid "{}%"
 msgstr "{}%"
 
-#: rust/frontend/ui/app.slint:1874
+#: rust/frontend/ui/app.slint:1876
 msgid "{n}s left"
 msgid_plural "{n}s left"
 msgstr[0] "残り {n} 秒"
 
-#: rust/frontend/ui/app.slint:1966 rust/frontend/ui/labels.slint:434
+#: rust/frontend/ui/app.slint:1968 rust/frontend/ui/labels.slint:434
 msgid "Go to…"
 msgstr "ジャンプ…"
 
 #. The status line in place of the grid, with the wait cue's hourglass.
-#: rust/frontend/ui/app.slint:1968
+#: rust/frontend/ui/app.slint:1970
 msgid "Loading sections…"
 msgstr "セクションを読み込み中…"
 
-#: rust/frontend/ui/app.slint:1969
+#: rust/frontend/ui/app.slint:1971
 msgid "Failed to load sections"
 msgstr "セクションを読み込めませんでした"
 
-#: rust/frontend/ui/app.slint:1969
+#: rust/frontend/ui/app.slint:1971
 msgid "No sections"
 msgstr "セクションがありません"
 
-#: rust/frontend/ui/app.slint:2082
+#: rust/frontend/ui/app.slint:2084
 msgid "Could not write to this token"
 msgstr "このトークンに書き込めませんでした"
 
-#: rust/frontend/ui/app.slint:2083
+#: rust/frontend/ui/app.slint:2085
 msgid "Hold a token on the reader"
 msgstr "トークンをリーダーにかざしてください"
 
-#: rust/frontend/ui/app.slint:2107 rust/frontend/ui/app.slint:4268
-#: rust/frontend/ui/app.slint:4704 rust/frontend/ui/app.slint:4735
-#: rust/frontend/ui/app.slint:4761 rust/frontend/ui/app.slint:5009
-#: rust/frontend/ui/app.slint:5021 rust/frontend/ui/setup.slint:366
+#: rust/frontend/ui/app.slint:2109 rust/frontend/ui/app.slint:4272
+#: rust/frontend/ui/app.slint:4718 rust/frontend/ui/app.slint:4749
+#: rust/frontend/ui/app.slint:4775 rust/frontend/ui/app.slint:5023
+#: rust/frontend/ui/app.slint:5035 rust/frontend/ui/setup.slint:366
 msgid "Retry"
 msgstr "再試行"
 
-#: rust/frontend/ui/app.slint:2108 rust/frontend/ui/app.slint:4984
+#: rust/frontend/ui/app.slint:2110 rust/frontend/ui/app.slint:4998
 msgid "Skip"
 msgstr "スキップ"
 
-#: rust/frontend/ui/app.slint:2109 rust/frontend/ui/app.slint:2943
-#: rust/frontend/ui/app.slint:4055 rust/frontend/ui/app.slint:4194
-#: rust/frontend/ui/app.slint:4344 rust/frontend/ui/app.slint:4415
-#: rust/frontend/ui/app.slint:4433 rust/frontend/ui/app.slint:4487
-#: rust/frontend/ui/app.slint:4503 rust/frontend/ui/app.slint:4648
-#: rust/frontend/ui/app.slint:5032 rust/frontend/ui/settings.slint:654
+#: rust/frontend/ui/app.slint:2111 rust/frontend/ui/app.slint:2945
+#: rust/frontend/ui/app.slint:4059 rust/frontend/ui/app.slint:4198
+#: rust/frontend/ui/app.slint:4348 rust/frontend/ui/app.slint:4419
+#: rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4491
+#: rust/frontend/ui/app.slint:4507 rust/frontend/ui/app.slint:4662
+#: rust/frontend/ui/app.slint:5046 rust/frontend/ui/settings.slint:654
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: rust/frontend/ui/app.slint:2143
+#: rust/frontend/ui/app.slint:2145
 msgid "Token {} of {}"
 msgstr "トークン {} / {}"
 
-#: rust/frontend/ui/app.slint:2155
+#: rust/frontend/ui/app.slint:2157
 msgid "Check the token isn't locked."
 msgstr "トークンがロックされていないか確認してください。"
 
-#: rust/frontend/ui/app.slint:2199 rust/frontend/ui/settings.slint:381
+#: rust/frontend/ui/app.slint:2201 rust/frontend/ui/settings.slint:381
 msgid "Pair a device"
 msgstr "デバイスをペアリング"
 
-#: rust/frontend/ui/app.slint:2231 rust/frontend/ui/settings.slint:892
+#: rust/frontend/ui/app.slint:2233 rust/frontend/ui/settings.slint:892
 msgid "Member"
 msgstr "メンバー"
 
-#: rust/frontend/ui/app.slint:2231 rust/frontend/ui/settings.slint:891
+#: rust/frontend/ui/app.slint:2233 rust/frontend/ui/settings.slint:891
 msgid "Admin"
 msgstr "管理者"
 
-#: rust/frontend/ui/app.slint:2253 rust/frontend/ui/settings.slint:171
+#: rust/frontend/ui/app.slint:2255 rust/frontend/ui/settings.slint:171
 msgid "Can change settings and manage profiles."
 msgstr "設定の変更とプロフィールの管理ができます。"
 
-#: rust/frontend/ui/app.slint:2254 rust/frontend/ui/settings.slint:172
+#: rust/frontend/ui/app.slint:2256 rust/frontend/ui/settings.slint:172
 msgid "Can play games and switch profiles, but not change settings."
 msgstr "ゲームのプレイとプロフィールの切り替えはできますが、設定は変更できません。"
 
-#: rust/frontend/ui/app.slint:2264 rust/frontend/ui/app.slint:2369
+#: rust/frontend/ui/app.slint:2266 rust/frontend/ui/app.slint:2371
 msgid "Starting…"
 msgstr "開始中…"
 
-#: rust/frontend/ui/app.slint:2286
+#: rust/frontend/ui/app.slint:2288
 msgid "Enter this PIN on the device you are pairing."
 msgstr "ペアリングするデバイスでこの PIN を入力してください。"
 
-#: rust/frontend/ui/app.slint:2300 rust/frontend/ui/app.slint:2458
+#: rust/frontend/ui/app.slint:2302 rust/frontend/ui/app.slint:2460
 msgid "Expires in {n} minute"
 msgid_plural "Expires in {n} minutes"
 msgstr[0] "あと{n}分で期限切れ"
 
-#: rust/frontend/ui/app.slint:2301 rust/frontend/ui/app.slint:2459
+#: rust/frontend/ui/app.slint:2303 rust/frontend/ui/app.slint:2461
 msgid "Expires in {n} second"
 msgid_plural "Expires in {n} seconds"
 msgstr[0] "あと{n}秒で期限切れ"
 
-#: rust/frontend/ui/app.slint:2318
+#: rust/frontend/ui/app.slint:2320
 msgid "A device is now paired with Core."
 msgstr "デバイスが Core とペアリングされました。"
 
-#: rust/frontend/ui/app.slint:2319
+#: rust/frontend/ui/app.slint:2321
 msgid "{} is now paired with Core."
 msgstr "{} が Core とペアリングされました。"
 
-#: rust/frontend/ui/app.slint:2333
+#: rust/frontend/ui/app.slint:2335
 msgid "The PIN expired before a device used it. Pair again for a new one."
 msgstr "PIN が使用される前に期限切れになりました。もう一度ペアリングして新しい PIN を取得してください。"
 
-#: rust/frontend/ui/app.slint:2355
+#: rust/frontend/ui/app.slint:2357
 msgid "Link Online account"
 msgstr "オンラインアカウントを連携"
 
-#: rust/frontend/ui/app.slint:2379
+#: rust/frontend/ui/app.slint:2381
 msgid "This device is now linked to your Zaparoo Online account."
 msgstr "このデバイスが Zaparoo Online アカウントと連携されました。"
 
-#: rust/frontend/ui/app.slint:2380
+#: rust/frontend/ui/app.slint:2382
 msgid "The code expired before it was approved. Link again for a new one."
 msgstr "承認される前にコードの期限が切れました。もう一度連携して新しいコードを取得してください。"
 
-#: rust/frontend/ui/app.slint:2381
+#: rust/frontend/ui/app.slint:2383
 msgid "Linking failed. Check the network connection and try again."
 msgstr "連携に失敗しました。ネットワーク接続を確認して、もう一度お試しください。"
 
-#: rust/frontend/ui/app.slint:2395
-msgid "Scan this code with your phone, or open the address below and enter the code."
-msgstr "スマートフォンでこのコードを読み取るか、下のアドレスを開いてコードを入力してください。"
+#: rust/frontend/ui/app.slint:2397
+msgid "Scan this code, or open the address below and enter the code."
+msgstr "このコードを読み取るか、下のアドレスを開いてコードを入力してください。"
 
-#: rust/frontend/ui/app.slint:2408
+#: rust/frontend/ui/app.slint:2410
 msgid "Or press Accept to open it on this device."
 msgstr "決定ボタンを押すと、このデバイスで開くこともできます。"
 
-#: rust/frontend/ui/app.slint:2495 rust/frontend/ui/labels.slint:843
+#: rust/frontend/ui/app.slint:2497 rust/frontend/ui/labels.slint:845
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "このデバイスは連携されていません。Zaparoo Online アカウントを連携してから、もう一度お試しください。"
 
-#: rust/frontend/ui/app.slint:2498 rust/frontend/ui/labels.slint:842
+#: rust/frontend/ui/app.slint:2500 rust/frontend/ui/labels.slint:844
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "クラウドバックアップには有効な Zaparoo Warp サブスクリプションが必要です。"
 
-#: rust/frontend/ui/app.slint:2502
+#: rust/frontend/ui/app.slint:2504
 msgid "Could not load this. Try again."
 msgstr "読み込めませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/app.slint:2504
+#: rust/frontend/ui/app.slint:2506
 msgid "Could not load this. Check the network connection and try again."
 msgstr "読み込めませんでした。ネットワーク接続を確認して、もう一度お試しください。"
 
-#: rust/frontend/ui/app.slint:2507
+#: rust/frontend/ui/app.slint:2509
 msgid "Back up now"
 msgstr "今すぐバックアップ"
 
-#: rust/frontend/ui/app.slint:2508
+#: rust/frontend/ui/app.slint:2510
 msgid "Created"
 msgstr "作成日時"
 
-#: rust/frontend/ui/app.slint:2509 rust/frontend/ui/app.slint:4655
+#: rust/frontend/ui/app.slint:2511 rust/frontend/ui/app.slint:4669
 msgid "Size"
 msgstr "サイズ"
 
-#: rust/frontend/ui/app.slint:2510 rust/frontend/ui/settings.slint:842
+#: rust/frontend/ui/app.slint:2512 rust/frontend/ui/settings.slint:842
 msgid "Skipped"
 msgstr "スキップ済み"
 
-#: rust/frontend/ui/app.slint:2511
+#: rust/frontend/ui/app.slint:2513
 msgid "Error"
 msgstr "エラー"
 
-#: rust/frontend/ui/app.slint:2512 rust/frontend/ui/settings.slint:702
+#: rust/frontend/ui/app.slint:2514 rust/frontend/ui/settings.slint:702
 msgid "Zaparoo"
 msgstr "Zaparoo"
 
-#: rust/frontend/ui/app.slint:2513 rust/frontend/ui/labels.slint:189
+#: rust/frontend/ui/app.slint:2515 rust/frontend/ui/labels.slint:189
 #: rust/frontend/ui/settings.slint:195
 msgid "Settings"
 msgstr "設定"
 
-#: rust/frontend/ui/app.slint:2514
+#: rust/frontend/ui/app.slint:2516
 msgid "Inputs"
 msgstr "入力"
 
-#: rust/frontend/ui/app.slint:2515
+#: rust/frontend/ui/app.slint:2517
 msgid "Saves"
 msgstr "セーブ"
 
-#: rust/frontend/ui/app.slint:2516
+#: rust/frontend/ui/app.slint:2518
 msgid "Save states"
 msgstr "ステートセーブ"
 
-#: rust/frontend/ui/app.slint:2517
+#: rust/frontend/ui/app.slint:2519
 msgid "Delete backup…"
 msgstr "バックアップを削除…"
 
-#: rust/frontend/ui/app.slint:2521
+#: rust/frontend/ui/app.slint:2523
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "{n} 個のファイル"
 
 #. Core names no files when it only knows the backup is partial.
-#: rust/frontend/ui/app.slint:2525
+#: rust/frontend/ui/app.slint:2527
 msgid "Some files"
 msgstr "一部のファイル"
 
-#: rust/frontend/ui/app.slint:2529 rust/frontend/ui/settings.slint:1512
+#: rust/frontend/ui/app.slint:2531 rust/frontend/ui/settings.slint:1512
 msgid "{}, {}"
 msgstr "{}, {}"
 
-#: rust/frontend/ui/app.slint:2533
+#: rust/frontend/ui/app.slint:2535
 msgid "{}, needs a newer Zaparoo"
 msgstr "{}、新しい Zaparoo が必要"
 
-#: rust/frontend/ui/app.slint:2534
+#: rust/frontend/ui/app.slint:2536
 msgid "{}, this device"
 msgstr "{}、このデバイス"
 
-#: rust/frontend/ui/app.slint:2541
+#: rust/frontend/ui/app.slint:2543
 msgid "Cloud backups"
 msgstr "クラウドバックアップ"
 
-#: rust/frontend/ui/app.slint:2542 rust/frontend/ui/settings.slint:373
+#: rust/frontend/ui/app.slint:2544 rust/frontend/ui/settings.slint:373
 msgid "Local backups"
 msgstr "ローカルバックアップ"
 
-#: rust/frontend/ui/app.slint:2544
+#: rust/frontend/ui/app.slint:2546
 msgid "Remote activity"
 msgstr "リモート操作履歴"
 
-#: rust/frontend/ui/app.slint:2568
+#: rust/frontend/ui/app.slint:2570
 msgid "Backup paused while a game runs"
 msgstr "ゲーム実行中はバックアップを一時停止しています"
 
-#: rust/frontend/ui/app.slint:2569
+#: rust/frontend/ui/app.slint:2571
 msgid "Backing up slowly while a game runs…"
 msgstr "ゲーム実行中のため低速でバックアップ中…"
 
-#: rust/frontend/ui/app.slint:2570
+#: rust/frontend/ui/app.slint:2572
 msgid "Backing up…"
 msgstr "バックアップ中…"
 
-#: rust/frontend/ui/app.slint:2572
+#: rust/frontend/ui/app.slint:2574
 msgid "Restore paused while a game runs"
 msgstr "ゲーム実行中は復元を一時停止しています"
 
-#: rust/frontend/ui/app.slint:2573
+#: rust/frontend/ui/app.slint:2575
 msgid "Restoring slowly while a game runs…"
 msgstr "ゲーム実行中のため低速で復元中…"
 
-#: rust/frontend/ui/app.slint:2574
+#: rust/frontend/ui/app.slint:2576
 msgid "Restoring…"
 msgstr "復元中…"
 
-#: rust/frontend/ui/app.slint:2575
+#: rust/frontend/ui/app.slint:2577
 msgid "Deleting…"
 msgstr "削除中…"
 
-#: rust/frontend/ui/app.slint:2576
+#: rust/frontend/ui/app.slint:2578
 msgid "Loading backup…"
 msgstr "バックアップを読み込み中…"
 
-#: rust/frontend/ui/app.slint:2577
+#: rust/frontend/ui/app.slint:2579
 msgid "Loading backups…"
 msgstr "バックアップを読み込み中…"
 
-#: rust/frontend/ui/app.slint:2578
+#: rust/frontend/ui/app.slint:2580
 msgid "Loading activity…"
 msgstr "履歴を読み込み中…"
 
-#: rust/frontend/ui/app.slint:2589
+#: rust/frontend/ui/app.slint:2591
 msgid "No cloud backups yet."
 msgstr "クラウドバックアップはまだありません。"
 
-#: rust/frontend/ui/app.slint:2590
+#: rust/frontend/ui/app.slint:2592
 msgid "No local backups yet."
 msgstr "ローカルバックアップはまだありません。"
 
-#: rust/frontend/ui/app.slint:2591
+#: rust/frontend/ui/app.slint:2593
 msgid "Remote control hasn't been used yet."
 msgstr "リモート操作はまだ使われていません。"
 
-#: rust/frontend/ui/app.slint:2650
+#: rust/frontend/ui/app.slint:2652
 msgid "Dual SDRAM"
 msgstr "Dual SDRAM"
 
-#: rust/frontend/ui/app.slint:2651
+#: rust/frontend/ui/app.slint:2653
 msgid "Kodi TV"
 msgstr "Kodi TV"
 
-#: rust/frontend/ui/app.slint:2652
+#: rust/frontend/ui/app.slint:2654
 msgid "Kodi music"
 msgstr "Kodi ミュージック"
 
-#: rust/frontend/ui/app.slint:2653
+#: rust/frontend/ui/app.slint:2655
 msgid "MiSTer arcade"
 msgstr "MiSTer アーケード"
 
-#: rust/frontend/ui/app.slint:2654
+#: rust/frontend/ui/app.slint:2656
 msgid "Media players"
 msgstr "メディアプレーヤー"
 
-#: rust/frontend/ui/app.slint:2655
+#: rust/frontend/ui/app.slint:2657
 msgid "Native"
 msgstr "ネイティブ"
 
-#: rust/frontend/ui/app.slint:2656
+#: rust/frontend/ui/app.slint:2658
 msgid "Unstable"
 msgstr "不安定版"
 
-#: rust/frontend/ui/app.slint:2657
+#: rust/frontend/ui/app.slint:2659
 msgid "Video"
 msgstr "ビデオ"
 
-#: rust/frontend/ui/app.slint:2661
+#: rust/frontend/ui/app.slint:2663
 msgid "Add…"
 msgstr "追加…"
 
-#: rust/frontend/ui/app.slint:2662 rust/frontend/ui/app.slint:4035
-#: rust/frontend/ui/app.slint:4052 rust/frontend/ui/app.slint:4077
-#: rust/frontend/ui/app.slint:4092 rust/frontend/ui/app.slint:4107
-#: rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4139
-#: rust/frontend/ui/app.slint:4162 rust/frontend/ui/app.slint:4176
-#: rust/frontend/ui/app.slint:4199 rust/frontend/ui/app.slint:4298
-#: rust/frontend/ui/app.slint:4312 rust/frontend/ui/app.slint:4342
-#: rust/frontend/ui/app.slint:4370 rust/frontend/ui/app.slint:4390
-#: rust/frontend/ui/app.slint:4413 rust/frontend/ui/app.slint:4452
-#: rust/frontend/ui/app.slint:4473 rust/frontend/ui/app.slint:4547
-#: rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4579
-#: rust/frontend/ui/app.slint:4639 rust/frontend/ui/app.slint:4664
-#: rust/frontend/ui/app.slint:4798 rust/frontend/ui/app.slint:4812
-#: rust/frontend/ui/app.slint:4832 rust/frontend/ui/app.slint:4850
-#: rust/frontend/ui/app.slint:4866 rust/frontend/ui/app.slint:4890
-#: rust/frontend/ui/app.slint:4902 rust/frontend/ui/app.slint:4953
-#: rust/frontend/ui/app.slint:4966 rust/frontend/ui/app.slint:4982
+#: rust/frontend/ui/app.slint:2664 rust/frontend/ui/app.slint:4039
+#: rust/frontend/ui/app.slint:4056 rust/frontend/ui/app.slint:4081
+#: rust/frontend/ui/app.slint:4096 rust/frontend/ui/app.slint:4111
+#: rust/frontend/ui/app.slint:4128 rust/frontend/ui/app.slint:4143
+#: rust/frontend/ui/app.slint:4166 rust/frontend/ui/app.slint:4180
+#: rust/frontend/ui/app.slint:4203 rust/frontend/ui/app.slint:4302
+#: rust/frontend/ui/app.slint:4316 rust/frontend/ui/app.slint:4346
+#: rust/frontend/ui/app.slint:4374 rust/frontend/ui/app.slint:4394
+#: rust/frontend/ui/app.slint:4417 rust/frontend/ui/app.slint:4456
+#: rust/frontend/ui/app.slint:4477 rust/frontend/ui/app.slint:4554
+#: rust/frontend/ui/app.slint:4570 rust/frontend/ui/app.slint:4585
+#: rust/frontend/ui/app.slint:4645 rust/frontend/ui/app.slint:4660
+#: rust/frontend/ui/app.slint:4798 rust/frontend/ui/app.slint:4818
+#: rust/frontend/ui/app.slint:4833 rust/frontend/ui/app.slint:4857
+#: rust/frontend/ui/app.slint:4871 rust/frontend/ui/app.slint:4889
+#: rust/frontend/ui/app.slint:4910 rust/frontend/ui/app.slint:4922
+#: rust/frontend/ui/app.slint:4974 rust/frontend/ui/app.slint:4990
+#: rust/frontend/ui/app.slint:5044
 msgid "Move"
 msgstr "移動"
 
-#: rust/frontend/ui/app.slint:2663 rust/frontend/ui/labels.slint:696
+#: rust/frontend/ui/app.slint:2665 rust/frontend/ui/labels.slint:696
 msgid "Remove"
 msgstr "削除"
 
-#: rust/frontend/ui/app.slint:2669
+#: rust/frontend/ui/app.slint:2671
 msgid "Group"
 msgstr "グループ"
 
-#: rust/frontend/ui/app.slint:2669
+#: rust/frontend/ui/app.slint:2671
 msgid "Group, not installed"
 msgstr "グループ、未インストール"
 
-#: rust/frontend/ui/app.slint:2673 rust/frontend/ui/settings.slint:804
+#: rust/frontend/ui/app.slint:2675 rust/frontend/ui/settings.slint:804
 msgid "Not installed"
 msgstr "未インストール"
 
-#: rust/frontend/ui/app.slint:2673
+#: rust/frontend/ui/app.slint:2675
 msgid "{}, not installed"
 msgstr "{}、未インストール"
 
-#: rust/frontend/ui/app.slint:2679 rust/frontend/ui/app.slint:4200
+#: rust/frontend/ui/app.slint:2681 rust/frontend/ui/app.slint:4204
 msgid "Add"
 msgstr "追加"
 
-#: rust/frontend/ui/app.slint:2680 rust/frontend/ui/settings.slint:345
+#: rust/frontend/ui/app.slint:2682 rust/frontend/ui/settings.slint:345
 msgid "Launcher preference"
 msgstr "ランチャーの優先設定"
 
-#: rust/frontend/ui/app.slint:2729 rust/frontend/ui/settings.slint:384
+#: rust/frontend/ui/app.slint:2731 rust/frontend/ui/settings.slint:384
 msgid "Documentation"
 msgstr "ドキュメント"
 
-#: rust/frontend/ui/app.slint:2729 rust/frontend/ui/labels.slint:377
+#: rust/frontend/ui/app.slint:2731 rust/frontend/ui/labels.slint:377
 msgid "Write with App"
 msgstr "アプリで書き込む"
 
-#: rust/frontend/ui/app.slint:2748
-msgid "Scan this code to open the Zaparoo Frontend guide on your phone."
-msgstr "スマートフォンでこのコードを読み取ると、Zaparoo Frontend のガイドが開きます。"
+#: rust/frontend/ui/app.slint:2750
+msgid "Scan this code to open the Zaparoo Frontend guide."
+msgstr "このコードを読み取ると、Zaparoo Frontend のガイドが開きます。"
 
-#: rust/frontend/ui/app.slint:2749
+#: rust/frontend/ui/app.slint:2751
 msgid "Scan this code with the Zaparoo App to write this game to a Zaparoo token."
 msgstr "Zaparoo App でこのコードを読み取ると、このゲームを Zaparoo トークンに書き込めます。"
 
-#: rust/frontend/ui/app.slint:2929
+#: rust/frontend/ui/app.slint:2931
 msgid "Downloading"
 msgstr "ダウンロード中"
 
-#: rust/frontend/ui/app.slint:2930
+#: rust/frontend/ui/app.slint:2932
 msgid "Extracting"
 msgstr "展開中"
 
-#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404
+#: rust/frontend/ui/app.slint:2933 rust/frontend/ui/browse_list.slint:404
 #: rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1527
-#: rust/frontend/ui/labels.slint:70 rust/frontend/ui/labels.slint:379
-#: rust/frontend/ui/labels.slint:385
+#: rust/frontend/ui/game_picker.slint:155 rust/frontend/ui/labels.slint:372
+#: rust/frontend/ui/labels.slint:382
 msgid "Loading…"
 msgstr "読み込み中…"
 
 #. The widest amount the row holds, so both sides keep one width.
-#: rust/frontend/ui/app.slint:2932 rust/frontend/ui/app.slint:2933
+#: rust/frontend/ui/app.slint:2934 rust/frontend/ui/app.slint:2935
 msgid "{} MB"
 msgstr "{} MB"
 
-#: rust/frontend/ui/app.slint:3346 rust/frontend/ui/app.slint:3933
+#: rust/frontend/ui/app.slint:3348 rust/frontend/ui/app.slint:3935
 #: rust/frontend/ui/labels.slint:183
 msgid "Decks"
 msgstr "デッキ"
 
-#: rust/frontend/ui/app.slint:3349 rust/frontend/ui/app.slint:3938
+#: rust/frontend/ui/app.slint:3351 rust/frontend/ui/app.slint:3940
 #: rust/frontend/ui/settings.slint:74
 msgid "Recommended"
 msgstr "推奨"
 
-#: rust/frontend/ui/app.slint:3351 rust/frontend/ui/app.slint:3932
+#: rust/frontend/ui/app.slint:3353 rust/frontend/ui/app.slint:3934
 #: rust/frontend/ui/labels.slint:184
 msgid "Recently played"
 msgstr "最近プレイしたゲーム"
 
-#: rust/frontend/ui/app.slint:3352 rust/frontend/ui/app.slint:3973
-#: rust/frontend/ui/app.slint:4086 rust/frontend/ui/app.slint:4548
+#: rust/frontend/ui/app.slint:3354 rust/frontend/ui/app.slint:3976
+#: rust/frontend/ui/app.slint:4090 rust/frontend/ui/app.slint:4562
 #: rust/frontend/ui/game_picker.slint:181 rust/frontend/ui/labels.slint:187
 msgid "Search"
 msgstr "検索"
 
-#: rust/frontend/ui/app.slint:3363
+#: rust/frontend/ui/app.slint:3365
 msgid "{n} deck"
 msgid_plural "{n} decks"
 msgstr[0] "{n} 個のデッキ"
 
-#: rust/frontend/ui/app.slint:3366
+#: rust/frontend/ui/app.slint:3368
 msgid "{n} group"
 msgid_plural "{n} groups"
 msgstr[0] "{n} 個のグループ"
 
-#: rust/frontend/ui/app.slint:3368
+#: rust/frontend/ui/app.slint:3370
 msgid "{} games"
 msgstr "{} ゲーム"
 
-#: rust/frontend/ui/app.slint:3530
+#: rust/frontend/ui/app.slint:3532
 msgid "Loading game…"
 msgstr "ゲームを読み込み中…"
 
-#: rust/frontend/ui/app.slint:3658
+#: rust/frontend/ui/app.slint:3660
 msgid "This deck is empty"
 msgstr "このデッキは空です"
 
-#: rust/frontend/ui/app.slint:3659
+#: rust/frontend/ui/app.slint:3661
 msgid "No decks yet"
 msgstr "デッキはまだありません"
 
-#: rust/frontend/ui/app.slint:3660
+#: rust/frontend/ui/app.slint:3662
 msgid "Nothing to recommend yet"
 msgstr "おすすめはまだありません"
 
-#: rust/frontend/ui/app.slint:3663 rust/frontend/ui/search.slint:103
+#: rust/frontend/ui/app.slint:3665 rust/frontend/ui/search.slint:103
 msgid "No matches"
 msgstr "一致なし"
 
-#: rust/frontend/ui/app.slint:3667 rust/frontend/ui/labels.slint:65
+#: rust/frontend/ui/app.slint:3669 rust/frontend/ui/labels.slint:65
 msgid "Loading deck…"
 msgstr "デッキを読み込み中…"
 
-#: rust/frontend/ui/app.slint:3668 rust/frontend/ui/labels.slint:64
+#: rust/frontend/ui/app.slint:3670 rust/frontend/ui/labels.slint:64
 msgid "Loading decks…"
 msgstr "デッキを読み込み中…"
 
-#: rust/frontend/ui/app.slint:3670 rust/frontend/ui/labels.slint:67
+#: rust/frontend/ui/app.slint:3672 rust/frontend/ui/labels.slint:67
 msgid "Loading top played…"
 msgstr "よく遊ぶゲームを読み込み中…"
 
-#: rust/frontend/ui/app.slint:3671 rust/frontend/ui/labels.slint:69
+#: rust/frontend/ui/app.slint:3673 rust/frontend/ui/labels.slint:69
 msgid "Loading recommended…"
 msgstr "おすすめを読み込み中…"
 
-#: rust/frontend/ui/app.slint:3672 rust/frontend/ui/labels.slint:62
+#: rust/frontend/ui/app.slint:3674 rust/frontend/ui/labels.slint:62
 msgid "Loading recently played…"
 msgstr "最近プレイしたゲームを読み込み中…"
 
-#: rust/frontend/ui/app.slint:3673 rust/frontend/ui/labels.slint:63
+#: rust/frontend/ui/app.slint:3675 rust/frontend/ui/labels.slint:63
 msgid "Searching…"
 msgstr "検索中…"
 
-#: rust/frontend/ui/app.slint:3673 rust/frontend/ui/labels.slint:60
+#: rust/frontend/ui/app.slint:3675 rust/frontend/ui/labels.slint:60
 msgid "Loading games…"
 msgstr "ゲームを読み込み中…"
 
-#: rust/frontend/ui/app.slint:3779
+#: rust/frontend/ui/app.slint:3781
 msgid "H {}  V {}"
 msgstr "H {}  V {}"
 
-#: rust/frontend/ui/app.slint:3781
+#: rust/frontend/ui/app.slint:3783
 msgid "H {}  V {}  W {}"
 msgstr "H {}  V {}  W {}"
 
-#: rust/frontend/ui/app.slint:3788
+#: rust/frontend/ui/app.slint:3790
 msgid "Arrows adjust margins"
 msgstr "方向キーで余白を調整"
 
-#: rust/frontend/ui/app.slint:3789
+#: rust/frontend/ui/app.slint:3791
 msgid "Left/Right adjust width"
 msgstr "左右キーで幅を調整"
 
-#: rust/frontend/ui/app.slint:3790
+#: rust/frontend/ui/app.slint:3792
 msgid "Arrows adjust position"
 msgstr "方向キーで位置を調整"
 
-#: rust/frontend/ui/app.slint:3813
+#: rust/frontend/ui/app.slint:3815
 msgid "Adjust position"
 msgstr "位置を調整"
 
-#: rust/frontend/ui/app.slint:3814
+#: rust/frontend/ui/app.slint:3816
 msgid "Adjust margins"
 msgstr "余白を調整"
 
-#: rust/frontend/ui/app.slint:3814
+#: rust/frontend/ui/app.slint:3816
 msgid "Adjust width"
 msgstr "幅を調整"
 
-#: rust/frontend/ui/app.slint:3821
+#: rust/frontend/ui/app.slint:3823
 msgid "Accept or Back saves"
 msgstr "決定または戻るで保存"
 
-#: rust/frontend/ui/app.slint:3942 rust/frontend/ui/rename.slint:61
+#: rust/frontend/ui/app.slint:3944 rust/frontend/ui/rename.slint:65
 msgid "New deck"
 msgstr "新しいデッキ"
 
-#: rust/frontend/ui/app.slint:3943 rust/frontend/ui/rename.slint:62
+#: rust/frontend/ui/app.slint:3945 rust/frontend/ui/rename.slint:66
 msgid "Rename deck"
 msgstr "デッキ名を変更"
 
-#: rust/frontend/ui/app.slint:3944 rust/frontend/ui/rename.slint:63
+#: rust/frontend/ui/app.slint:3946 rust/frontend/ui/rename.slint:67
 msgid "Rename profile"
 msgstr "プロフィール名を変更"
 
-#: rust/frontend/ui/app.slint:3945 rust/frontend/ui/rename.slint:64
+#: rust/frontend/ui/app.slint:3947 rust/frontend/ui/rename.slint:68
 msgid "New profile"
 msgstr "新しいプロフィール"
 
-#: rust/frontend/ui/app.slint:3946 rust/frontend/ui/rename.slint:65
+#: rust/frontend/ui/app.slint:3948 rust/frontend/ui/rename.slint:69
 msgid "MQTT reader"
 msgstr "MQTT リーダー"
 
-#: rust/frontend/ui/app.slint:3947 rust/frontend/ui/rename.slint:66
+#: rust/frontend/ui/app.slint:3949 rust/frontend/ui/rename.slint:70
 msgid "File reader"
 msgstr "ファイルリーダー"
 
-#: rust/frontend/ui/app.slint:3948 rust/frontend/ui/rename.slint:67
+#: rust/frontend/ui/app.slint:3950 rust/frontend/ui/game_edit.slint:83
+msgid "Edit details"
+msgstr "詳細を編集"
+
+#: rust/frontend/ui/app.slint:3951 rust/frontend/ui/rename.slint:72
 msgid "Rename tile"
 msgstr "タイル名を変更"
 
-#: rust/frontend/ui/app.slint:3952 rust/frontend/ui/file_browser.slint:96
+#: rust/frontend/ui/app.slint:3955 rust/frontend/ui/file_browser.slint:96
 msgid "Places"
 msgstr "場所"
 
-#: rust/frontend/ui/app.slint:3956 rust/frontend/ui/game_picker.slint:94
+#: rust/frontend/ui/app.slint:3959 rust/frontend/ui/game_picker.slint:94
 msgid "Choose a game"
 msgstr "ゲームを選択"
 
-#: rust/frontend/ui/app.slint:3958 rust/frontend/ui/profile_picker.slint:40
+#: rust/frontend/ui/app.slint:3961 rust/frontend/ui/profile_picker.slint:40
 msgid "Who is playing?"
 msgstr "誰がプレイしますか？"
 
-#: rust/frontend/ui/app.slint:3960 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3963 rust/frontend/ui/hub_items.slint:65
 msgid "Settings pages"
 msgstr "設定ページ"
 
-#: rust/frontend/ui/app.slint:3960 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3963 rust/frontend/ui/hub_items.slint:65
 msgid "Add item"
 msgstr "項目を追加"
 
-#: rust/frontend/ui/app.slint:3963 rust/frontend/ui/credits.slint:150
+#: rust/frontend/ui/app.slint:3966 rust/frontend/ui/credits.slint:150
 msgid "Credits"
 msgstr "クレジット"
 
-#: rust/frontend/ui/app.slint:3967 rust/frontend/ui/labels.slint:479
+#: rust/frontend/ui/app.slint:3970 rust/frontend/ui/labels.slint:479
 msgid "Browse music"
 msgstr "音楽を探す"
 
-#: rust/frontend/ui/app.slint:3969 rust/frontend/ui/music.slint:498
+#: rust/frontend/ui/app.slint:3972 rust/frontend/ui/music.slint:498
 msgid "Now playing"
 msgstr "再生中"
 
-#: rust/frontend/ui/app.slint:3969 rust/frontend/ui/labels.slint:193
+#: rust/frontend/ui/app.slint:3972 rust/frontend/ui/labels.slint:193
 #: rust/frontend/ui/settings.slint:235
 msgid "Background music"
 msgstr "BGM"
 
-#: rust/frontend/ui/app.slint:4008 rust/frontend/ui/app.slint:4558
+#: rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4572
 msgid "View"
 msgstr "表示"
 
-#: rust/frontend/ui/app.slint:4009 rust/frontend/ui/app.slint:4279
-#: rust/frontend/ui/app.slint:5043 rust/frontend/ui/app.slint:5059
-#: rust/frontend/ui/app.slint:5094 rust/frontend/ui/game_info.slint:397
+#: rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4283
+#: rust/frontend/ui/app.slint:5057 rust/frontend/ui/app.slint:5073
+#: rust/frontend/ui/app.slint:5108 rust/frontend/ui/game_info.slint:400
 #: rust/frontend/ui/music.slint:169
 msgid "Play"
 msgstr "再生"
 
-#: rust/frontend/ui/app.slint:4010 rust/frontend/ui/app.slint:4102
-#: rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4704
-#: rust/frontend/ui/app.slint:4735 rust/frontend/ui/app.slint:4773
-#: rust/frontend/ui/app.slint:4791 rust/frontend/ui/app.slint:4932
-#: rust/frontend/ui/app.slint:4967 rust/frontend/ui/app.slint:5050
-#: rust/frontend/ui/app.slint:5067 rust/frontend/ui/app.slint:5085
-#: rust/frontend/ui/app.slint:5101
+#: rust/frontend/ui/app.slint:4013 rust/frontend/ui/app.slint:4106
+#: rust/frontend/ui/app.slint:4227 rust/frontend/ui/app.slint:4718
+#: rust/frontend/ui/app.slint:4749 rust/frontend/ui/app.slint:4787
+#: rust/frontend/ui/app.slint:4805 rust/frontend/ui/app.slint:4946
+#: rust/frontend/ui/app.slint:4981 rust/frontend/ui/app.slint:5064
+#: rust/frontend/ui/app.slint:5081 rust/frontend/ui/app.slint:5099
+#: rust/frontend/ui/app.slint:5115
 msgid "Open"
 msgstr "開く"
 
-#: rust/frontend/ui/app.slint:4021
+#: rust/frontend/ui/app.slint:4014 rust/frontend/ui/game_info.slint:410
+msgid "Edit"
+msgstr "編集"
+
+#: rust/frontend/ui/app.slint:4025
 msgid "Page"
 msgstr "ページ"
 
-#: rust/frontend/ui/app.slint:4024
+#: rust/frontend/ui/app.slint:4028
 msgid "Whole page"
 msgstr "ページ全体"
 
-#: rust/frontend/ui/app.slint:4024
+#: rust/frontend/ui/app.slint:4028
 msgid "Fit width"
 msgstr "幅に合わせる"
 
-#: rust/frontend/ui/app.slint:4029 rust/frontend/ui/app.slint:4032
-#: rust/frontend/ui/app.slint:4086 rust/frontend/ui/app.slint:4102
-#: rust/frontend/ui/app.slint:4140 rust/frontend/ui/app.slint:4206
-#: rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4343
-#: rust/frontend/ui/app.slint:4391 rust/frontend/ui/app.slint:4434
-#: rust/frontend/ui/app.slint:4467 rust/frontend/ui/app.slint:4665
-#: rust/frontend/ui/app.slint:4867 rust/frontend/ui/app.slint:4977
+#: rust/frontend/ui/app.slint:4033 rust/frontend/ui/app.slint:4036
+#: rust/frontend/ui/app.slint:4090 rust/frontend/ui/app.slint:4106
+#: rust/frontend/ui/app.slint:4144 rust/frontend/ui/app.slint:4210
+#: rust/frontend/ui/app.slint:4227 rust/frontend/ui/app.slint:4347
+#: rust/frontend/ui/app.slint:4395 rust/frontend/ui/app.slint:4438
+#: rust/frontend/ui/app.slint:4471 rust/frontend/ui/app.slint:4661
+#: rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4968
+#: rust/frontend/ui/settings.slint:219
 msgid "Select"
 msgstr "選択"
 
-#: rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4057
-#: rust/frontend/ui/app.slint:4932
+#: rust/frontend/ui/app.slint:4036 rust/frontend/ui/app.slint:4061
+#: rust/frontend/ui/app.slint:4946
 msgid "Toggle"
 msgstr "切り替え"
 
-#: rust/frontend/ui/app.slint:4054 rust/frontend/ui/settings.slint:220
+#: rust/frontend/ui/app.slint:4058 rust/frontend/ui/settings.slint:220
 msgid "Start"
 msgstr "開始"
 
-#: rust/frontend/ui/app.slint:4056 rust/frontend/ui/app.slint:4207
-#: rust/frontend/ui/app.slint:4421 rust/frontend/ui/app.slint:4474
-#: rust/frontend/ui/app.slint:4484 rust/frontend/ui/app.slint:4559
-#: rust/frontend/ui/app.slint:4573 rust/frontend/ui/app.slint:4587
+#: rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4211
+#: rust/frontend/ui/app.slint:4425 rust/frontend/ui/app.slint:4478
+#: rust/frontend/ui/app.slint:4488 rust/frontend/ui/app.slint:4573
+#: rust/frontend/ui/app.slint:4587 rust/frontend/ui/app.slint:4601
 msgid "Close"
 msgstr "閉じる"
 
-#: rust/frontend/ui/app.slint:4058
+#: rust/frontend/ui/app.slint:4062
 msgid "Info"
 msgstr "情報"
 
-#: rust/frontend/ui/app.slint:4059 rust/frontend/ui/app.slint:4073
-#: rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4103
-#: rust/frontend/ui/app.slint:4120 rust/frontend/ui/app.slint:4135
-#: rust/frontend/ui/app.slint:4158 rust/frontend/ui/app.slint:4172
-#: rust/frontend/ui/app.slint:4201 rust/frontend/ui/app.slint:4218
-#: rust/frontend/ui/app.slint:4231 rust/frontend/ui/app.slint:4269
-#: rust/frontend/ui/app.slint:4282 rust/frontend/ui/app.slint:4292
-#: rust/frontend/ui/app.slint:4307 rust/frontend/ui/app.slint:4323
-#: rust/frontend/ui/app.slint:4359 rust/frontend/ui/app.slint:4384
-#: rust/frontend/ui/app.slint:4447 rust/frontend/ui/app.slint:4456
-#: rust/frontend/ui/app.slint:4512 rust/frontend/ui/app.slint:4523
-#: rust/frontend/ui/app.slint:4537 rust/frontend/ui/app.slint:4549
-#: rust/frontend/ui/app.slint:4608 rust/frontend/ui/app.slint:4633
-#: rust/frontend/ui/app.slint:4666 rust/frontend/ui/app.slint:4692
-#: rust/frontend/ui/app.slint:4707 rust/frontend/ui/app.slint:4749
-#: rust/frontend/ui/app.slint:4763 rust/frontend/ui/app.slint:4776
-#: rust/frontend/ui/app.slint:4793 rust/frontend/ui/app.slint:4807
-#: rust/frontend/ui/app.slint:4821 rust/frontend/ui/app.slint:4833
-#: rust/frontend/ui/app.slint:4852 rust/frontend/ui/app.slint:4868
-#: rust/frontend/ui/app.slint:4892 rust/frontend/ui/app.slint:4904
-#: rust/frontend/ui/app.slint:4921 rust/frontend/ui/app.slint:4933
-#: rust/frontend/ui/app.slint:4944 rust/frontend/ui/app.slint:4955
-#: rust/frontend/ui/app.slint:4968 rust/frontend/ui/app.slint:5010
-#: rust/frontend/ui/app.slint:5023 rust/frontend/ui/app.slint:5052
-#: rust/frontend/ui/app.slint:5070 rust/frontend/ui/app.slint:5087
-#: rust/frontend/ui/app.slint:5104
+#: rust/frontend/ui/app.slint:4063 rust/frontend/ui/app.slint:4077
+#: rust/frontend/ui/app.slint:4091 rust/frontend/ui/app.slint:4107
+#: rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4139
+#: rust/frontend/ui/app.slint:4162 rust/frontend/ui/app.slint:4176
+#: rust/frontend/ui/app.slint:4205 rust/frontend/ui/app.slint:4222
+#: rust/frontend/ui/app.slint:4235 rust/frontend/ui/app.slint:4273
+#: rust/frontend/ui/app.slint:4286 rust/frontend/ui/app.slint:4296
+#: rust/frontend/ui/app.slint:4311 rust/frontend/ui/app.slint:4327
+#: rust/frontend/ui/app.slint:4363 rust/frontend/ui/app.slint:4388
+#: rust/frontend/ui/app.slint:4451 rust/frontend/ui/app.slint:4460
+#: rust/frontend/ui/app.slint:4516 rust/frontend/ui/app.slint:4527
+#: rust/frontend/ui/app.slint:4541 rust/frontend/ui/app.slint:4551
+#: rust/frontend/ui/app.slint:4563 rust/frontend/ui/app.slint:4622
+#: rust/frontend/ui/app.slint:4647 rust/frontend/ui/app.slint:4680
+#: rust/frontend/ui/app.slint:4706 rust/frontend/ui/app.slint:4721
+#: rust/frontend/ui/app.slint:4763 rust/frontend/ui/app.slint:4777
+#: rust/frontend/ui/app.slint:4790 rust/frontend/ui/app.slint:4807
+#: rust/frontend/ui/app.slint:4821 rust/frontend/ui/app.slint:4835
+#: rust/frontend/ui/app.slint:4847 rust/frontend/ui/app.slint:4866
+#: rust/frontend/ui/app.slint:4882 rust/frontend/ui/app.slint:4906
+#: rust/frontend/ui/app.slint:4918 rust/frontend/ui/app.slint:4935
+#: rust/frontend/ui/app.slint:4947 rust/frontend/ui/app.slint:4958
+#: rust/frontend/ui/app.slint:4969 rust/frontend/ui/app.slint:4982
+#: rust/frontend/ui/app.slint:5024 rust/frontend/ui/app.slint:5037
+#: rust/frontend/ui/app.slint:5066 rust/frontend/ui/app.slint:5084
+#: rust/frontend/ui/app.slint:5101 rust/frontend/ui/app.slint:5118
 msgid "Back"
 msgstr "戻る"
 
-#: rust/frontend/ui/app.slint:4078 rust/frontend/ui/app.slint:4094
-#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4178
+#: rust/frontend/ui/app.slint:4082 rust/frontend/ui/app.slint:4098
+#: rust/frontend/ui/app.slint:4146 rust/frontend/ui/app.slint:4182
 #: rust/frontend/ui/settings.slint:667
 msgid "Delete"
 msgstr "削除"
 
-#: rust/frontend/ui/app.slint:4079 rust/frontend/ui/app.slint:4095
-#: rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4179
+#: rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4099
+#: rust/frontend/ui/app.slint:4147 rust/frontend/ui/app.slint:4183
 msgid "Space"
 msgstr "スペース"
 
-#: rust/frontend/ui/app.slint:4108 rust/frontend/ui/app.slint:4805
-#: rust/frontend/ui/settings.slint:222
+#: rust/frontend/ui/app.slint:4112 rust/frontend/ui/app.slint:4819
+#: rust/frontend/ui/game_edit.slint:72
 msgid "Change"
 msgstr "変更"
 
-#: rust/frontend/ui/app.slint:4134 rust/frontend/ui/app.slint:4141
+#: rust/frontend/ui/app.slint:4138 rust/frontend/ui/app.slint:4145
 msgid "Create"
 msgstr "作成"
 
-#: rust/frontend/ui/app.slint:4134 rust/frontend/ui/app.slint:4141
+#: rust/frontend/ui/app.slint:4138 rust/frontend/ui/app.slint:4145
 msgid "Save"
 msgstr "保存"
 
-#: rust/frontend/ui/app.slint:4185 rust/frontend/ui/settings.slint:661
+#: rust/frontend/ui/app.slint:4189 rust/frontend/ui/settings.slint:661
 msgid "Log in"
 msgstr "ログイン"
 
-#: rust/frontend/ui/app.slint:4185 rust/frontend/ui/music.slint:170
+#: rust/frontend/ui/app.slint:4189 rust/frontend/ui/music.slint:170
 msgid "Next"
 msgstr "次へ"
 
-#: rust/frontend/ui/app.slint:4193 rust/frontend/ui/app.slint:4358
-#: rust/frontend/ui/app.slint:4499
+#: rust/frontend/ui/app.slint:4197 rust/frontend/ui/app.slint:4362
+#: rust/frontend/ui/app.slint:4503
 msgid "Done"
 msgstr "完了"
 
-#: rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4230
-#: rust/frontend/ui/app.slint:4300 rust/frontend/ui/app.slint:4315
-#: rust/frontend/ui/app.slint:4691 rust/frontend/ui/app.slint:4706
-#: rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4737
-#: rust/frontend/ui/app.slint:4762 rust/frontend/ui/app.slint:5022
-#: rust/frontend/ui/app.slint:5069 rust/frontend/ui/app.slint:5103
+#: rust/frontend/ui/app.slint:4221 rust/frontend/ui/app.slint:4234
+#: rust/frontend/ui/app.slint:4304 rust/frontend/ui/app.slint:4319
+#: rust/frontend/ui/app.slint:4705 rust/frontend/ui/app.slint:4720
+#: rust/frontend/ui/app.slint:4738 rust/frontend/ui/app.slint:4751
+#: rust/frontend/ui/app.slint:4776 rust/frontend/ui/app.slint:5036
+#: rust/frontend/ui/app.slint:5083 rust/frontend/ui/app.slint:5117
 msgid "Menu"
 msgstr "メニュー"
 
-#: rust/frontend/ui/app.slint:4280 rust/frontend/ui/app.slint:4690
-#: rust/frontend/ui/app.slint:4723 rust/frontend/ui/app.slint:4774
-#: rust/frontend/ui/app.slint:4792 rust/frontend/ui/app.slint:4877
-#: rust/frontend/ui/app.slint:5051 rust/frontend/ui/app.slint:5086
+#: rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4704
+#: rust/frontend/ui/app.slint:4737 rust/frontend/ui/app.slint:4788
+#: rust/frontend/ui/app.slint:4806 rust/frontend/ui/app.slint:4891
+#: rust/frontend/ui/app.slint:5065 rust/frontend/ui/app.slint:5100
 #: rust/frontend/ui/labels.slint:492
 msgid "Options"
 msgstr "オプション"
 
-#: rust/frontend/ui/app.slint:4291 rust/frontend/ui/music.slint:169
+#: rust/frontend/ui/app.slint:4295 rust/frontend/ui/music.slint:169
 msgid "Pause"
 msgstr "一時停止"
 
-#: rust/frontend/ui/app.slint:4299 rust/frontend/ui/app.slint:4314
+#: rust/frontend/ui/app.slint:4303 rust/frontend/ui/app.slint:4318
 msgid "Track"
 msgstr "トラック"
 
-#: rust/frontend/ui/app.slint:4398 rust/frontend/ui/labels.slint:686
+#: rust/frontend/ui/app.slint:4402 rust/frontend/ui/labels.slint:686
 msgid "OK"
 msgstr "決定"
 
-#: rust/frontend/ui/app.slint:4433 rust/frontend/ui/app.slint:4493
-#: rust/frontend/ui/app.slint:4983
+#: rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4497
+#: rust/frontend/ui/app.slint:4997
 msgid "Choose"
 msgstr "選択"
 
-#: rust/frontend/ui/app.slint:4508 rust/frontend/ui/app.slint:4557
-#: rust/frontend/ui/app.slint:4572 rust/frontend/ui/app.slint:5049
-#: rust/frontend/ui/app.slint:5066 rust/frontend/ui/settings.slint:293
+#: rust/frontend/ui/app.slint:4512 rust/frontend/ui/app.slint:4571
+#: rust/frontend/ui/app.slint:4586 rust/frontend/ui/app.slint:5063
+#: rust/frontend/ui/app.slint:5080 rust/frontend/ui/settings.slint:293
 msgid "Image"
 msgstr "画像"
 
-#: rust/frontend/ui/app.slint:4521 rust/frontend/ui/app.slint:4535
-#: rust/frontend/ui/app.slint:4923
+#: rust/frontend/ui/app.slint:4525 rust/frontend/ui/app.slint:4539
+#: rust/frontend/ui/app.slint:4937
 msgid "Scroll"
 msgstr "スクロール"
 
-#: rust/frontend/ui/app.slint:4632 rust/frontend/ui/app.slint:4653
+#: rust/frontend/ui/app.slint:4646 rust/frontend/ui/app.slint:4667
 msgid "Adjust"
 msgstr "調整"
 
-#: rust/frontend/ui/app.slint:4654
+#: rust/frontend/ui/app.slint:4668
 msgid "Position"
 msgstr "位置"
 
-#: rust/frontend/ui/app.slint:4655
+#: rust/frontend/ui/app.slint:4669
 msgid "Margins"
 msgstr "余白"
 
-#: rust/frontend/ui/app.slint:4679
+#: rust/frontend/ui/app.slint:4693
 msgid "Reposition"
 msgstr "並べ替え"
 
-#: rust/frontend/ui/app.slint:4680
+#: rust/frontend/ui/app.slint:4694
 msgid "Place"
 msgstr "配置"
 
-#: rust/frontend/ui/app.slint:4876
+#: rust/frontend/ui/app.slint:4890
 msgid "Switch"
 msgstr "切り替え"
 
-#: rust/frontend/ui/app.slint:5031
+#: rust/frontend/ui/app.slint:5045
 msgid "Drop"
 msgstr "置く"
 
-#: rust/frontend/ui/app.slint:5389
+#: rust/frontend/ui/app.slint:5404
 msgid "{0} game has no cover"
 msgid_plural "{0} games have no cover"
 msgstr[0] "{0} 本のゲームにカバーがありません"
@@ -1082,7 +1092,7 @@ msgid "Game"
 msgstr "ゲーム"
 
 #: rust/frontend/ui/browse_list.slint:656 rust/frontend/ui/chrome.slint:981
-#: rust/frontend/ui/game_info.slint:361
+#: rust/frontend/ui/game_info.slint:363
 msgid "{}/{}"
 msgstr "{}/{}"
 
@@ -1303,48 +1313,85 @@ msgstr "プレイを始める"
 msgid "Games and covers appear as they're found."
 msgstr "ゲームとカバーは見つかり次第表示されます。"
 
-#: rust/frontend/ui/game_info.slint:266 rust/frontend/ui/labels.slint:535
+#: rust/frontend/ui/game_edit.slint:49 rust/frontend/ui/game_edit.slint:73
+msgid "Edit with App"
+msgstr "アプリで編集"
+
+#: rust/frontend/ui/game_edit.slint:50
+msgid "Every version of this game"
+msgstr "このゲームのすべてのバージョン"
+
+#: rust/frontend/ui/game_edit.slint:51
+msgid "This version only"
+msgstr "このバージョンのみ"
+
+#: rust/frontend/ui/game_edit.slint:52 rust/frontend/ui/rename.slint:87
+#: rust/frontend/ui/settings.slint:446
+msgid "Name"
+msgstr "名前"
+
+#: rust/frontend/ui/game_edit.slint:58
+msgid "Description"
+msgstr "説明"
+
+#: rust/frontend/ui/game_edit.slint:74
+msgid "Reset"
+msgstr "リセット"
+
+#: rust/frontend/ui/game_edit.slint:80
+msgid "Edited"
+msgstr "編集済み"
+
+#: rust/frontend/ui/game_edit.slint:80
+msgid "Edited: {}"
+msgstr "編集済み: {}"
+
+#: rust/frontend/ui/game_edit.slint:163
+msgid "Scan this code with the Zaparoo App to edit this game."
+msgstr "Zaparoo App でこのコードを読み取ると、このゲームを編集できます。"
+
+#: rust/frontend/ui/game_info.slint:268 rust/frontend/ui/labels.slint:535
 msgid "Loading details…"
 msgstr "詳細を読み込み中…"
 
-#: rust/frontend/ui/game_info.slint:332 rust/frontend/ui/game_info.slint:669
+#: rust/frontend/ui/game_info.slint:334 rust/frontend/ui/game_info.slint:677
 msgid "Loading image…"
 msgstr "画像を読み込み中…"
 
-#: rust/frontend/ui/game_info.slint:370
+#: rust/frontend/ui/game_info.slint:372
 msgid "Could not load details. Try again."
 msgstr "詳細を読み込めませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/game_info.slint:402
+#: rust/frontend/ui/game_info.slint:405
 msgctxt "game-document"
 msgid "Manual"
 msgstr "マニュアル"
 
-#: rust/frontend/ui/game_info.slint:408
+#: rust/frontend/ui/game_info.slint:416
 msgid "This game's file is missing."
 msgstr "このゲームのファイルが見つかりません。"
 
-#: rust/frontend/ui/game_info.slint:452
+#: rust/frontend/ui/game_info.slint:460
 msgid "Technical details"
 msgstr "技術的な詳細"
 
-#: rust/frontend/ui/game_info.slint:452 rust/frontend/ui/labels.slint:361
+#: rust/frontend/ui/game_info.slint:460 rust/frontend/ui/labels.slint:361
 msgid "Details"
 msgstr "詳細"
 
-#: rust/frontend/ui/game_info.slint:670
+#: rust/frontend/ui/game_info.slint:678
 msgid "Loading manual…"
 msgstr "マニュアルを読み込み中…"
 
-#: rust/frontend/ui/game_info.slint:670
+#: rust/frontend/ui/game_info.slint:678
 msgid "Loading page…"
 msgstr "ページを読み込み中…"
 
-#: rust/frontend/ui/game_info.slint:675
+#: rust/frontend/ui/game_info.slint:683
 msgid "This manual is too large to open."
 msgstr "このマニュアルは大きすぎて開けません。"
 
-#: rust/frontend/ui/game_info.slint:676
+#: rust/frontend/ui/game_info.slint:684
 msgid "Could not open the manual. Try again."
 msgstr "マニュアルを開けませんでした。もう一度お試しください。"
 
@@ -2858,470 +2905,478 @@ msgid "Media database is busy"
 msgstr "メディアデータベースは使用中です"
 
 #: rust/frontend/ui/labels.slint:717
+msgid "Edit failed"
+msgstr "編集できませんでした"
+
+#: rust/frontend/ui/labels.slint:718
 msgid "Add to Hub failed"
 msgstr "Hub への追加に失敗しました"
 
-#: rust/frontend/ui/labels.slint:718
+#: rust/frontend/ui/labels.slint:719
 msgid "Save to Hub failed"
 msgstr "Hub への保存に失敗しました"
 
-#: rust/frontend/ui/labels.slint:719
+#: rust/frontend/ui/labels.slint:720
 msgid "Media update failed"
 msgstr "メディア更新に失敗しました"
 
-#: rust/frontend/ui/labels.slint:720
+#: rust/frontend/ui/labels.slint:721
 msgid "Update metadata failed"
 msgstr "メタデータの更新に失敗しました"
 
-#: rust/frontend/ui/labels.slint:721
+#: rust/frontend/ui/labels.slint:722
 msgid "Could not load sources"
 msgstr "入手元を読み込めませんでした"
 
-#: rust/frontend/ui/labels.slint:722
+#: rust/frontend/ui/labels.slint:723
 msgid "Cancel failed"
 msgstr "キャンセルに失敗しました"
 
-#: rust/frontend/ui/labels.slint:723
+#: rust/frontend/ui/labels.slint:724
 msgid "Launcher update failed"
 msgstr "ランチャーの変更に失敗しました"
 
-#: rust/frontend/ui/labels.slint:724
+#: rust/frontend/ui/labels.slint:725
 msgid "Could not load discs"
 msgstr "ディスクを読み込めませんでした"
 
-#: rust/frontend/ui/labels.slint:725
+#: rust/frontend/ui/labels.slint:726
 msgid "Could not load versions"
 msgstr "バージョンを読み込めませんでした"
 
-#: rust/frontend/ui/labels.slint:726
+#: rust/frontend/ui/labels.slint:727
 msgid "Similar games unavailable"
 msgstr "似ているゲームを利用できません"
 
-#: rust/frontend/ui/labels.slint:727
+#: rust/frontend/ui/labels.slint:728
 msgid "QR code failed"
 msgstr "QR コードの作成に失敗しました"
 
-#: rust/frontend/ui/labels.slint:728
+#: rust/frontend/ui/labels.slint:729
 msgid "Token write failed"
 msgstr "トークンの書き込みに失敗しました"
 
-#: rust/frontend/ui/labels.slint:729
+#: rust/frontend/ui/labels.slint:730
 msgid "Image picker failed"
 msgstr "画像の選択に失敗しました"
 
-#: rust/frontend/ui/labels.slint:730
+#: rust/frontend/ui/labels.slint:731
 msgid "Setting not saved"
 msgstr "設定を保存できませんでした"
 
-#: rust/frontend/ui/labels.slint:731
+#: rust/frontend/ui/labels.slint:732
 msgid "Extra time not added"
 msgstr "延長できませんでした"
 
-#: rust/frontend/ui/labels.slint:733
+#: rust/frontend/ui/labels.slint:734
 msgid "Mapping not removed"
 msgstr "マッピングを削除できませんでした"
 
-#: rust/frontend/ui/labels.slint:733
+#: rust/frontend/ui/labels.slint:734
 msgid "Mapping not saved"
 msgstr "マッピングを保存できませんでした"
 
-#: rust/frontend/ui/labels.slint:735
+#: rust/frontend/ui/labels.slint:736
 msgid "Music control failed"
 msgstr "音楽を操作できませんでした"
 
-#: rust/frontend/ui/labels.slint:736
+#: rust/frontend/ui/labels.slint:737
 msgid "Pairing could not start"
 msgstr "ペアリングを開始できませんでした"
 
-#: rust/frontend/ui/labels.slint:737
+#: rust/frontend/ui/labels.slint:738
 msgid "Bluetooth request failed"
 msgstr "Bluetooth の操作に失敗しました"
 
-#: rust/frontend/ui/labels.slint:738
+#: rust/frontend/ui/labels.slint:739
 msgid "Online account unavailable"
 msgstr "オンラインアカウントを利用できません"
 
-#: rust/frontend/ui/labels.slint:739
+#: rust/frontend/ui/labels.slint:740
 msgid "Cloud backup failed"
 msgstr "クラウドバックアップに失敗しました"
 
-#: rust/frontend/ui/labels.slint:740
+#: rust/frontend/ui/labels.slint:741
 msgid "Backup not deleted"
 msgstr "バックアップを削除できませんでした"
 
-#: rust/frontend/ui/labels.slint:741
+#: rust/frontend/ui/labels.slint:742
 msgid "Config file not loaded"
 msgstr "設定ファイルを読み込めませんでした"
 
-#: rust/frontend/ui/labels.slint:742
+#: rust/frontend/ui/labels.slint:743
 msgid "Not allowed"
 msgstr "許可されていません"
 
-#: rust/frontend/ui/labels.slint:743
+#: rust/frontend/ui/labels.slint:744
 msgid "Page not opened"
 msgstr "ページを開けませんでした"
 
-#: rust/frontend/ui/labels.slint:744
+#: rust/frontend/ui/labels.slint:745
 msgid "Folder not removed"
 msgstr "フォルダーを外せませんでした"
 
-#: rust/frontend/ui/labels.slint:746
+#: rust/frontend/ui/labels.slint:747
 msgid "Device is busy"
 msgstr "デバイスは処理中です"
 
-#: rust/frontend/ui/labels.slint:747
+#: rust/frontend/ui/labels.slint:748
 msgid "Device not shut down"
 msgstr "シャットダウンできませんでした"
 
-#: rust/frontend/ui/labels.slint:748
+#: rust/frontend/ui/labels.slint:749
 msgid "Device not put to sleep"
 msgstr "スリープできませんでした"
 
-#: rust/frontend/ui/labels.slint:749
+#: rust/frontend/ui/labels.slint:750
 msgid "Device not restarted"
 msgstr "再起動できませんでした"
 
-#: rust/frontend/ui/labels.slint:751
+#: rust/frontend/ui/labels.slint:752
 msgid "Action failed"
 msgstr "操作に失敗しました"
 
-#: rust/frontend/ui/labels.slint:758
+#: rust/frontend/ui/labels.slint:759
 msgid "Could not start this item. Try again."
 msgstr "この項目を起動できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:759
+#: rust/frontend/ui/labels.slint:760
 msgid "Could not start {}. Try again."
 msgstr "{} を起動できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:764
+#: rust/frontend/ui/labels.slint:765
 msgid "Downloads are off while this device is locked."
 msgstr "このデバイスがロックされている間、ダウンロードはオフです。"
 
-#: rust/frontend/ui/labels.slint:765
+#: rust/frontend/ui/labels.slint:766
 msgid "{} can't play {} while this device is locked."
 msgstr "このデバイスがロックされている間、{} では {} をプレイできません。"
 
-#: rust/frontend/ui/labels.slint:766
+#: rust/frontend/ui/labels.slint:767
 msgid "This game can't be played while this device is locked."
 msgstr "このデバイスがロックされている間、このゲームはプレイできません。"
 
-#: rust/frontend/ui/labels.slint:771
+#: rust/frontend/ui/labels.slint:772
 msgid "Could not update this favorite. Try again."
 msgstr "お気に入りを更新できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:773
+#: rust/frontend/ui/labels.slint:774
 msgid "Could not update the collections of this game. Try again."
 msgstr "このゲームのコレクションを更新できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:774
+#: rust/frontend/ui/labels.slint:775
 msgid "Could not update the collections of {}. Try again."
 msgstr "{} のコレクションを更新できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:776
+#: rust/frontend/ui/labels.slint:777
 msgid "Could not load your decks. Try again."
 msgstr "デッキを読み込めませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:778
+#: rust/frontend/ui/labels.slint:779
 msgid "Could not update this deck. Try again."
 msgstr "このデッキを更新できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:779
+#: rust/frontend/ui/labels.slint:780
 msgid "Could not update {}. Try again."
 msgstr "{} を更新できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:782
+#: rust/frontend/ui/labels.slint:783
 msgid "Could not create the deck. Try again."
 msgstr "デッキを作成できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:783
+#: rust/frontend/ui/labels.slint:784
 msgid "Could not create {}. Try again."
 msgstr "{} を作成できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:785
+#: rust/frontend/ui/labels.slint:786
 msgid "Could not hide or unhide this game. Try again."
 msgstr "このゲームの表示・非表示を切り替えられませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:787
+#: rust/frontend/ui/labels.slint:788
 msgid "Zaparoo Core is updating the media database. Try again when it finishes."
 msgstr "Zaparoo Core がメディアデータベースを更新中です。完了してから、もう一度お試しください。"
 
 #: rust/frontend/ui/labels.slint:789
+msgid "Could not save your change. Try again."
+msgstr "変更を保存できませんでした。もう一度お試しください。"
+
+#: rust/frontend/ui/labels.slint:791
 msgid "Could not add this item to the Hub. Try again."
 msgstr "この項目を Hub に追加できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:790
+#: rust/frontend/ui/labels.slint:792
 msgid "Could not add {} to the Hub. Try again."
 msgstr "{} を Hub に追加できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:793
+#: rust/frontend/ui/labels.slint:795
 msgid "Could not save this search to the Hub. Try again."
 msgstr "この検索を Hub に保存できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:794
+#: rust/frontend/ui/labels.slint:796
 msgid "Could not save {} to the Hub. Try again."
 msgstr "{} を Hub に保存できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:796
+#: rust/frontend/ui/labels.slint:798
 msgid "Could not start the media database update. Try again."
 msgstr "メディアデータベースの更新を開始できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:797
+#: rust/frontend/ui/labels.slint:799
 msgid "Could not start updating metadata. Try again."
 msgstr "メタデータの更新を開始できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:798
+#: rust/frontend/ui/labels.slint:800
 msgid "Could not load the list of metadata sources. Try again."
 msgstr "メタデータソースの一覧を読み込めませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:799
+#: rust/frontend/ui/labels.slint:801
 msgid "Could not stop the update. Try again."
 msgstr "更新を停止できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:800
+#: rust/frontend/ui/labels.slint:802
 msgid "Could not change the launcher. Try again."
 msgstr "ランチャーを変更できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:801
+#: rust/frontend/ui/labels.slint:803
 msgid "Could not list the discs of this game. Try again."
 msgstr "このゲームのディスク一覧を取得できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:802
+#: rust/frontend/ui/labels.slint:804
 msgid "Could not list the versions of this game. Try again."
 msgstr "このゲームのバージョンを表示できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:803
+#: rust/frontend/ui/labels.slint:805
 msgid "Could not find games like this one. Try again."
 msgstr "似ているゲームを探せませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:804
+#: rust/frontend/ui/labels.slint:806
 msgid "Could not create the QR code for this item."
 msgstr "この項目の QR コードを作成できませんでした。"
 
-#: rust/frontend/ui/labels.slint:805
+#: rust/frontend/ui/labels.slint:807
 msgid "Could not write to this token. Check that it is writable and try again."
 msgstr "このトークンに書き込めませんでした。書き込み可能か確認して、もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:806
+#: rust/frontend/ui/labels.slint:808
 msgid "Could not open an image picker, or the image chosen could not be read."
 msgstr "画像ピッカーを開けないか、選んだ画像を読み込めませんでした。"
 
-#: rust/frontend/ui/labels.slint:807
+#: rust/frontend/ui/labels.slint:809
 msgid "Could not save this setting. Try again."
 msgstr "この設定を保存できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:808
+#: rust/frontend/ui/labels.slint:810
 msgid "Could not add extra time. Try again."
 msgstr "延長できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:811
+#: rust/frontend/ui/labels.slint:813
 msgid "Could not remove this mapping. Try again."
 msgstr "このマッピングを削除できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:812
+#: rust/frontend/ui/labels.slint:814
 msgid "Could not save this mapping. Try again."
 msgstr "このマッピングを保存できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:815
+#: rust/frontend/ui/labels.slint:817
 msgid "This folder has no tracks of its own."
 msgstr "このフォルダーの直下にトラックはありません。"
 
-#: rust/frontend/ui/labels.slint:816
+#: rust/frontend/ui/labels.slint:818
 msgid "Could not read this folder. Try again."
 msgstr "このフォルダーを読み込めませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:817
+#: rust/frontend/ui/labels.slint:819
 msgid "Could not control the music. Try again."
 msgstr "音楽を操作できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:821
+#: rust/frontend/ui/labels.slint:823
 msgid "A pairing is already in progress. Finish it or wait for its PIN to expire."
 msgstr "すでにペアリング中です。完了するか、PIN の期限が切れるまでお待ちください。"
 
-#: rust/frontend/ui/labels.slint:822
+#: rust/frontend/ui/labels.slint:824
 msgid "This device has reached its limit of paired devices. Unpair one first."
 msgstr "ペアリングできるデバイス数の上限に達しました。先に 1 台のペアリングを解除してください。"
 
-#: rust/frontend/ui/labels.slint:823
+#: rust/frontend/ui/labels.slint:825
 msgid "Could not start pairing. Try again."
 msgstr "ペアリングを開始できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:827
+#: rust/frontend/ui/labels.slint:829
 msgid "A backup or restore is running. Try again when it finishes."
 msgstr "バックアップまたは復元を実行中です。完了してからもう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:828
+#: rust/frontend/ui/labels.slint:830
 msgid "Could not shut down this device. Try again."
 msgstr "このデバイスをシャットダウンできませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:829
+#: rust/frontend/ui/labels.slint:831
 msgid "Could not put this device to sleep. Try again."
 msgstr "このデバイスをスリープできませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:830
+#: rust/frontend/ui/labels.slint:832
 msgid "Could not restart this device. Try again."
 msgstr "このデバイスを再起動できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:834
+#: rust/frontend/ui/labels.slint:836
 msgid "Could not forget this controller. Try again."
 msgstr "このコントローラーの登録を解除できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:835
+#: rust/frontend/ui/labels.slint:837
 msgid "Could not search for controllers. Try again."
 msgstr "コントローラーを検索できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:837
+#: rust/frontend/ui/labels.slint:839
 msgid "Core could not reach or update your Zaparoo Online account. Check the network connection and try again."
 msgstr "Core が Zaparoo Online アカウントに接続できないか、更新できませんでした。ネットワーク接続を確認して、もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:841
+#: rust/frontend/ui/labels.slint:843
 msgid "A backup was uploaded recently. Wait a few minutes, then try again."
 msgstr "少し前にバックアップをアップロードしました。数分待ってから、もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:844
+#: rust/frontend/ui/labels.slint:846
 msgid "Your cloud backup storage is full."
 msgstr "クラウドバックアップの保存容量がいっぱいです。"
 
-#: rust/frontend/ui/labels.slint:845
+#: rust/frontend/ui/labels.slint:847
 msgid "Zaparoo is busy with another backup or request. Wait for it to finish, then try again."
 msgstr "Zaparoo は別のバックアップまたはリクエストを処理中です。完了してから、もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:846
+#: rust/frontend/ui/labels.slint:848
 msgid "Stop the game that is running, then try again."
 msgstr "実行中のゲームを終了してから、もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:847
+#: rust/frontend/ui/labels.slint:849
 msgid "Restart Zaparoo to finish the previous restore, then try again."
 msgstr "Zaparoo を再起動して前回の復元を完了してから、もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:848
+#: rust/frontend/ui/labels.slint:850
 msgid "This backup was made by a newer Zaparoo. Update Zaparoo, then try again."
 msgstr "このバックアップは新しいバージョンの Zaparoo で作成されました。Zaparoo をアップデートしてから、もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:849
+#: rust/frontend/ui/labels.slint:851
 msgid "Free some storage space on this device, then try again."
 msgstr "このデバイスの空き容量を増やしてから、もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:850
+#: rust/frontend/ui/labels.slint:852
 msgid "Could not finish the cloud backup. Check the network connection and try again."
 msgstr "クラウドバックアップを完了できませんでした。ネットワーク接続を確認して、もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:852
+#: rust/frontend/ui/labels.slint:854
 msgid "Could not delete this backup. Try again."
 msgstr "このバックアップを削除できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:854
+#: rust/frontend/ui/labels.slint:856
 msgid "{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart."
 msgstr "{} を読み込めなかったため、既定値を使用しています。変更は保存されません。ファイルを修正または削除してから再起動してください。"
 
-#: rust/frontend/ui/labels.slint:855
+#: rust/frontend/ui/labels.slint:857
 msgid "Could not remove this folder. Try again."
 msgstr "このフォルダーを外せませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:857
+#: rust/frontend/ui/labels.slint:859
 msgid "Could not open a web browser. The page is {}"
 msgstr "ウェブブラウザーを開けませんでした。ページのアドレスは {} です"
 
-#: rust/frontend/ui/labels.slint:858
+#: rust/frontend/ui/labels.slint:860
 msgid "The action could not be completed. Try again."
 msgstr "操作を完了できませんでした。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:870
+#: rust/frontend/ui/labels.slint:872
 msgid "This launcher isn't installed."
 msgstr "このランチャーはインストールされていません。"
 
-#: rust/frontend/ui/labels.slint:871
+#: rust/frontend/ui/labels.slint:873
 msgid "{} isn't installed."
 msgstr "{} はインストールされていません。"
 
-#: rust/frontend/ui/labels.slint:874
+#: rust/frontend/ui/labels.slint:876
 msgid "This launcher is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "このランチャーはインストール済みですが、開けません。無効になっているか、再インストールが必要な可能性があります。"
 
-#: rust/frontend/ui/labels.slint:875
+#: rust/frontend/ui/labels.slint:877
 msgid "{} is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "{} はインストール済みですが、開けません。無効になっているか、再インストールが必要な可能性があります。"
 
-#: rust/frontend/ui/labels.slint:878
+#: rust/frontend/ui/labels.slint:880
 msgid "This launcher's plugin for this system isn't installed."
 msgstr "このランチャーには、このシステム用のプラグインがインストールされていません。"
 
-#: rust/frontend/ui/labels.slint:879
+#: rust/frontend/ui/labels.slint:881
 msgid "{}'s plugin for this system isn't installed."
 msgstr "{} には、このシステム用のプラグインがインストールされていません。"
 
-#: rust/frontend/ui/labels.slint:880
+#: rust/frontend/ui/labels.slint:882
 msgid "{}'s {} plugin isn't installed."
 msgstr "{0} の {1} プラグインがインストールされていません。"
 
-#: rust/frontend/ui/labels.slint:883
+#: rust/frontend/ui/labels.slint:885
 msgid "This version of the launcher can't play this. Install a different version."
 msgstr "このバージョンのランチャーではプレイできません。別のバージョンをインストールしてください。"
 
-#: rust/frontend/ui/labels.slint:884
+#: rust/frontend/ui/labels.slint:886
 msgid "This version of {} can't play this. Install a different version."
 msgstr "このバージョンの {} ではプレイできません。別のバージョンをインストールしてください。"
 
-#: rust/frontend/ui/labels.slint:887
+#: rust/frontend/ui/labels.slint:889
 msgid "This launcher can't play this media."
 msgstr "このランチャーでは、このメディアを再生できません。"
 
-#: rust/frontend/ui/labels.slint:888
+#: rust/frontend/ui/labels.slint:890
 msgid "{} can't play this media."
 msgstr "{} では、このメディアを再生できません。"
 
-#: rust/frontend/ui/labels.slint:891
+#: rust/frontend/ui/labels.slint:893
 msgid "This launcher can't start this with the options it was given."
 msgstr "このランチャーは、指定されたオプションでは起動できません。"
 
-#: rust/frontend/ui/labels.slint:892
+#: rust/frontend/ui/labels.slint:894
 msgid "{} can't start this with the options it was given."
 msgstr "{} は、指定されたオプションでは起動できません。"
 
-#: rust/frontend/ui/labels.slint:895
+#: rust/frontend/ui/labels.slint:897
 msgid "This launcher doesn't have the storage permission it needs."
 msgstr "このランチャーには、必要なストレージ権限がありません。"
 
-#: rust/frontend/ui/labels.slint:896
+#: rust/frontend/ui/labels.slint:898
 msgid "{} doesn't have the storage permission it needs."
 msgstr "{} には、必要なストレージ権限がありません。"
 
-#: rust/frontend/ui/labels.slint:899
+#: rust/frontend/ui/labels.slint:901
 msgid "This launcher can't read media from where it's stored."
 msgstr "このランチャーは、メディアの保存場所から読み込めません。"
 
-#: rust/frontend/ui/labels.slint:900
+#: rust/frontend/ui/labels.slint:902
 msgid "{} can't read media from where it's stored."
 msgstr "{} は、メディアの保存場所から読み込めません。"
 
-#: rust/frontend/ui/labels.slint:902
+#: rust/frontend/ui/labels.slint:904
 msgid "The storage holding this media isn't available."
 msgstr "このメディアが保存されているストレージを利用できません。"
 
-#: rust/frontend/ui/labels.slint:903
+#: rust/frontend/ui/labels.slint:905
 msgid "Could not find or open this game."
 msgstr "このゲームが見つからないか、開けませんでした。"
 
-#: rust/frontend/ui/labels.slint:904
+#: rust/frontend/ui/labels.slint:906
 msgid "Zaparoo can't open this game's folder any more. Choose it again in Settings > Set up Zaparoo."
 msgstr "このゲームのフォルダーを開けなくなりました。設定 > Zaparoo のセットアップ でもう一度選んでください。"
 
-#: rust/frontend/ui/labels.slint:905
+#: rust/frontend/ui/labels.slint:907
 msgid "This device isn't responding to Zaparoo. Try again."
 msgstr "このデバイスが Zaparoo に応答していません。もう一度お試しください。"
 
-#: rust/frontend/ui/labels.slint:906
+#: rust/frontend/ui/labels.slint:908
 msgid "Return to Zaparoo before launching this."
 msgstr "起動する前に Zaparoo に戻ってください。"
 
-#: rust/frontend/ui/labels.slint:907
+#: rust/frontend/ui/labels.slint:909
 msgid "The launch was cancelled before it started."
 msgstr "起動は開始前にキャンセルされました。"
 
-#: rust/frontend/ui/labels.slint:908
+#: rust/frontend/ui/labels.slint:910
 msgid "Zaparoo couldn't tell if the game started."
 msgstr "ゲームが起動したかどうかを確認できませんでした。"
 
-#: rust/frontend/ui/labels.slint:909
+#: rust/frontend/ui/labels.slint:911
 msgid "This device didn't let the game start."
 msgstr "このデバイスがゲームの起動を許可しませんでした。"
 
@@ -3481,17 +3536,13 @@ msgstr "ユーザー名"
 msgid "Logging in…"
 msgstr "ログイン中…"
 
-#: rust/frontend/ui/rename.slint:77
+#: rust/frontend/ui/rename.slint:82
 msgid "Broker and topic"
 msgstr "ブローカーとトピック"
 
-#: rust/frontend/ui/rename.slint:78
+#: rust/frontend/ui/rename.slint:83
 msgid "Path"
 msgstr "パス"
-
-#: rust/frontend/ui/rename.slint:79 rust/frontend/ui/search.slint:209
-msgid "Name"
-msgstr "名前"
 
 #: rust/frontend/ui/search.slint:86
 msgid "Search in {}"
@@ -4839,8 +4890,8 @@ msgid "Shows licenses for the fonts, artwork, and software used."
 msgstr "フォント、画像、ソフトウェアのライセンスを表示します。"
 
 #: rust/frontend/ui/settings.slint:579
-msgid "Shows a code for opening the Frontend guide on your phone."
-msgstr "スマートフォンで Frontend のガイドを開くためのコードを表示します。"
+msgid "Shows a code for opening the Frontend guide."
+msgstr "Frontend のガイドを開くためのコードを表示します。"
 
 #: rust/frontend/ui/settings.slint:580
 msgid "Adds troubleshooting detail to the logs. Restarts the menu."

@@ -1973,7 +1973,7 @@ its rows, so lists keep one size.
 ### Game Info
 
 Game Info follows the Zaparoo App's details modal: the art, an action row
-(Play, Manual), the description, then a Details table and Technical details.
+(Play, Manual, Edit), the description, then a Details table and Technical details.
 Play is there only when the panel was opened from Similar games, and is
 focused then; the details a menu's own Details row opens never offer it.
 Under the art of a similar or recommended game, one line says why it was
@@ -2000,10 +2000,18 @@ Left and Right always step
 the images. A new thing to do in Game Info is a new focus stop with its own
 A, never a button of its own. The selection fill travels between rows as
 it does in Settings (`SelectionCursor` with each row drawn again inside a
-`SelectionClip`); the art and the description take a ring, and the Play and
-Manual buttons each their own fill. Back from details opened from Similar
+`SelectionClip`); the art and the description take a ring, and the action
+buttons each their own fill. Back from details opened from Similar
 games returns to that page on the same row. Opening the panel, or coming back to it, scrolls
 straight to the focused row; only the user's moves glide.
+
+Edit shows the game's fields in the panel's place, as the manual does, in the
+list panel's rows. A heading says what the fields under it reach: every
+version of the game, or this one. A row with one thing to do does it at once;
+one with more (an edited field can be reset too) lists them on a page of
+its own. A field the user set says "Edited". Each change is saved as it is
+made, a checklist's when Back leaves it, so there is no Save button. Edit is
+hidden under the kiosk lock.
 
 ### First start
 

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2027-01-01 14:28+0000\n"
+"POT-Creation-Date: 2027-01-02 00:18+0000\n"
 "Language: ro\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -11,7 +11,7 @@ msgstr ""
 msgid "Version and license"
 msgstr "Versiune și licență"
 
-#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3904
+#: rust/frontend/ui/about.slint:111 rust/frontend/ui/app.slint:3906
 msgid "Zaparoo Frontend"
 msgstr "Zaparoo Frontend"
 
@@ -65,265 +65,265 @@ msgstr ""
 msgid "Full license texts in Settings > System > Credits."
 msgstr "Textele complete în Setări > Sistem > Credite."
 
-#: rust/frontend/ui/app.slint:629 rust/frontend/ui/app.slint:641
-#: rust/frontend/ui/app.slint:3374 rust/frontend/ui/setup.slint:108
+#: rust/frontend/ui/app.slint:631 rust/frontend/ui/app.slint:643
+#: rust/frontend/ui/app.slint:3376 rust/frontend/ui/setup.slint:108
 msgid "{} · {}"
 msgstr "{} · {}"
 
-#: rust/frontend/ui/app.slint:1464
+#: rust/frontend/ui/app.slint:1466
 msgid "Updating the media database"
 msgstr "Se actualizează baza de date media"
 
-#: rust/frontend/ui/app.slint:1464
+#: rust/frontend/ui/app.slint:1466
 msgid "No games found yet"
 msgstr "Niciun joc găsit încă"
 
-#: rust/frontend/ui/app.slint:1466
+#: rust/frontend/ui/app.slint:1468
 msgid "Your games appear here as Core finds them."
 msgstr "Jocurile apar aici pe măsură ce Core le găsește."
 
-#: rust/frontend/ui/app.slint:1467
+#: rust/frontend/ui/app.slint:1469
 msgid "Update media database in Settings > Library."
 msgstr "Actualizați baza de date media din Setări > Bibliotecă."
 
-#: rust/frontend/ui/app.slint:1488 rust/frontend/ui/app.slint:3348
-#: rust/frontend/ui/app.slint:3939
+#: rust/frontend/ui/app.slint:1490 rust/frontend/ui/app.slint:3350
+#: rust/frontend/ui/app.slint:3941
 msgid "Top played"
 msgstr "Cele mai jucate"
 
-#: rust/frontend/ui/app.slint:1497
+#: rust/frontend/ui/app.slint:1499
 msgid "{} systems"
 msgstr "{0} sisteme"
 
-#: rust/frontend/ui/app.slint:1693 rust/frontend/ui/info_line.slint:46
+#: rust/frontend/ui/app.slint:1695 rust/frontend/ui/info_line.slint:46
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} joc"
 msgstr[1] "{n} jocuri"
 msgstr[2] "{n} de jocuri"
 
-#: rust/frontend/ui/app.slint:1696 rust/frontend/ui/browse_list.slint:48
+#: rust/frontend/ui/app.slint:1698 rust/frontend/ui/browse_list.slint:48
 msgid "Hidden"
 msgstr "Ascuns"
 
-#: rust/frontend/ui/app.slint:1733 rust/frontend/ui/app.slint:3662
+#: rust/frontend/ui/app.slint:1735 rust/frontend/ui/app.slint:3664
 msgid "Nothing played yet"
 msgstr "Nimic jucat încă"
 
-#: rust/frontend/ui/app.slint:1734
+#: rust/frontend/ui/app.slint:1736
 msgid "No systems in this category"
 msgstr "Niciun sistem în această categorie"
 
-#: rust/frontend/ui/app.slint:1754 rust/frontend/ui/labels.slint:536
+#: rust/frontend/ui/app.slint:1756 rust/frontend/ui/game_edit.slint:78
 msgid "Saving…"
 msgstr "Se salvează…"
 
-#: rust/frontend/ui/app.slint:1763 rust/frontend/ui/chrome.slint:192
+#: rust/frontend/ui/app.slint:1765 rust/frontend/ui/chrome.slint:192
 #: rust/frontend/ui/chrome.slint:608 rust/frontend/ui/chrome.slint:979
 #: rust/frontend/ui/settings.slint:120 rust/frontend/ui/settings.slint:1079
 msgid "{}%"
 msgstr "{}%"
 
-#: rust/frontend/ui/app.slint:1874
+#: rust/frontend/ui/app.slint:1876
 msgid "{n}s left"
 msgid_plural "{n}s left"
 msgstr[0] "mai e {n} s"
 msgstr[1] "mai sunt {n} s"
 msgstr[2] "mai sunt {n} s"
 
-#: rust/frontend/ui/app.slint:1966 rust/frontend/ui/labels.slint:434
+#: rust/frontend/ui/app.slint:1968 rust/frontend/ui/labels.slint:434
 msgid "Go to…"
 msgstr "Salt la…"
 
 #. The status line in place of the grid, with the wait cue's hourglass.
-#: rust/frontend/ui/app.slint:1968
+#: rust/frontend/ui/app.slint:1970
 msgid "Loading sections…"
 msgstr "Se încarcă secțiunile…"
 
-#: rust/frontend/ui/app.slint:1969
+#: rust/frontend/ui/app.slint:1971
 msgid "Failed to load sections"
 msgstr "Secțiunile nu au putut fi încărcate"
 
-#: rust/frontend/ui/app.slint:1969
+#: rust/frontend/ui/app.slint:1971
 msgid "No sections"
 msgstr "Nicio secțiune"
 
-#: rust/frontend/ui/app.slint:2082
+#: rust/frontend/ui/app.slint:2084
 msgid "Could not write to this token"
 msgstr "Nu s-a putut scrie pe token"
 
-#: rust/frontend/ui/app.slint:2083
+#: rust/frontend/ui/app.slint:2085
 msgid "Hold a token on the reader"
 msgstr "Țineți un token pe cititor"
 
-#: rust/frontend/ui/app.slint:2107 rust/frontend/ui/app.slint:4268
-#: rust/frontend/ui/app.slint:4704 rust/frontend/ui/app.slint:4735
-#: rust/frontend/ui/app.slint:4761 rust/frontend/ui/app.slint:5009
-#: rust/frontend/ui/app.slint:5021 rust/frontend/ui/setup.slint:366
+#: rust/frontend/ui/app.slint:2109 rust/frontend/ui/app.slint:4272
+#: rust/frontend/ui/app.slint:4718 rust/frontend/ui/app.slint:4749
+#: rust/frontend/ui/app.slint:4775 rust/frontend/ui/app.slint:5023
+#: rust/frontend/ui/app.slint:5035 rust/frontend/ui/setup.slint:366
 msgid "Retry"
 msgstr "Reîncercare"
 
-#: rust/frontend/ui/app.slint:2108 rust/frontend/ui/app.slint:4984
+#: rust/frontend/ui/app.slint:2110 rust/frontend/ui/app.slint:4998
 msgid "Skip"
 msgstr "Omite"
 
-#: rust/frontend/ui/app.slint:2109 rust/frontend/ui/app.slint:2943
-#: rust/frontend/ui/app.slint:4055 rust/frontend/ui/app.slint:4194
-#: rust/frontend/ui/app.slint:4344 rust/frontend/ui/app.slint:4415
-#: rust/frontend/ui/app.slint:4433 rust/frontend/ui/app.slint:4487
-#: rust/frontend/ui/app.slint:4503 rust/frontend/ui/app.slint:4648
-#: rust/frontend/ui/app.slint:5032 rust/frontend/ui/settings.slint:654
+#: rust/frontend/ui/app.slint:2111 rust/frontend/ui/app.slint:2945
+#: rust/frontend/ui/app.slint:4059 rust/frontend/ui/app.slint:4198
+#: rust/frontend/ui/app.slint:4348 rust/frontend/ui/app.slint:4419
+#: rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4491
+#: rust/frontend/ui/app.slint:4507 rust/frontend/ui/app.slint:4662
+#: rust/frontend/ui/app.slint:5046 rust/frontend/ui/settings.slint:654
 msgid "Cancel"
 msgstr "Anulare"
 
-#: rust/frontend/ui/app.slint:2143
+#: rust/frontend/ui/app.slint:2145
 msgid "Token {} of {}"
 msgstr "Tokenul {} din {}"
 
-#: rust/frontend/ui/app.slint:2155
+#: rust/frontend/ui/app.slint:2157
 msgid "Check the token isn't locked."
 msgstr "Verificați că tokenul nu este blocat."
 
-#: rust/frontend/ui/app.slint:2199 rust/frontend/ui/settings.slint:381
+#: rust/frontend/ui/app.slint:2201 rust/frontend/ui/settings.slint:381
 msgid "Pair a device"
 msgstr "Împerechere dispozitiv"
 
-#: rust/frontend/ui/app.slint:2231 rust/frontend/ui/settings.slint:892
+#: rust/frontend/ui/app.slint:2233 rust/frontend/ui/settings.slint:892
 msgid "Member"
 msgstr "Membru"
 
-#: rust/frontend/ui/app.slint:2231 rust/frontend/ui/settings.slint:891
+#: rust/frontend/ui/app.slint:2233 rust/frontend/ui/settings.slint:891
 msgid "Admin"
 msgstr "Admin"
 
-#: rust/frontend/ui/app.slint:2253 rust/frontend/ui/settings.slint:171
+#: rust/frontend/ui/app.slint:2255 rust/frontend/ui/settings.slint:171
 msgid "Can change settings and manage profiles."
 msgstr "Poate schimba setările și gestiona profilurile."
 
-#: rust/frontend/ui/app.slint:2254 rust/frontend/ui/settings.slint:172
+#: rust/frontend/ui/app.slint:2256 rust/frontend/ui/settings.slint:172
 msgid "Can play games and switch profiles, but not change settings."
 msgstr "Poate juca și schimba profilul, dar nu și setările."
 
-#: rust/frontend/ui/app.slint:2264 rust/frontend/ui/app.slint:2369
+#: rust/frontend/ui/app.slint:2266 rust/frontend/ui/app.slint:2371
 msgid "Starting…"
 msgstr "Se pornește…"
 
-#: rust/frontend/ui/app.slint:2286
+#: rust/frontend/ui/app.slint:2288
 msgid "Enter this PIN on the device you are pairing."
 msgstr "Introduceți acest PIN pe dispozitivul pe care îl împerecheați."
 
-#: rust/frontend/ui/app.slint:2300 rust/frontend/ui/app.slint:2458
+#: rust/frontend/ui/app.slint:2302 rust/frontend/ui/app.slint:2460
 msgid "Expires in {n} minute"
 msgid_plural "Expires in {n} minutes"
 msgstr[0] "Expiră în {n} minut"
 msgstr[1] "Expiră în {n} minute"
 msgstr[2] "Expiră în {n} de minute"
 
-#: rust/frontend/ui/app.slint:2301 rust/frontend/ui/app.slint:2459
+#: rust/frontend/ui/app.slint:2303 rust/frontend/ui/app.slint:2461
 msgid "Expires in {n} second"
 msgid_plural "Expires in {n} seconds"
 msgstr[0] "Expiră în {n} secundă"
 msgstr[1] "Expiră în {n} secunde"
 msgstr[2] "Expiră în {n} de secunde"
 
-#: rust/frontend/ui/app.slint:2318
+#: rust/frontend/ui/app.slint:2320
 msgid "A device is now paired with Core."
 msgstr "Un dispozitiv este acum împerecheat cu Core."
 
-#: rust/frontend/ui/app.slint:2319
+#: rust/frontend/ui/app.slint:2321
 msgid "{} is now paired with Core."
 msgstr "{} este acum împerecheat cu Core."
 
-#: rust/frontend/ui/app.slint:2333
+#: rust/frontend/ui/app.slint:2335
 msgid "The PIN expired before a device used it. Pair again for a new one."
 msgstr "PIN-ul a expirat înainte de a fi folosit. Împerecheați din nou pentru unul nou."
 
-#: rust/frontend/ui/app.slint:2355
+#: rust/frontend/ui/app.slint:2357
 msgid "Link Online account"
 msgstr "Asociere cont Online"
 
-#: rust/frontend/ui/app.slint:2379
+#: rust/frontend/ui/app.slint:2381
 msgid "This device is now linked to your Zaparoo Online account."
 msgstr "Acest dispozitiv este acum asociat cu contul dvs. Zaparoo Online."
 
-#: rust/frontend/ui/app.slint:2380
+#: rust/frontend/ui/app.slint:2382
 msgid "The code expired before it was approved. Link again for a new one."
 msgstr "Codul a expirat înainte de a fi aprobat. Asociați din nou pentru unul nou."
 
-#: rust/frontend/ui/app.slint:2381
+#: rust/frontend/ui/app.slint:2383
 msgid "Linking failed. Check the network connection and try again."
 msgstr "Asocierea a eșuat. Verificați conexiunea la rețea și încercați din nou."
 
-#: rust/frontend/ui/app.slint:2395
-msgid "Scan this code with your phone, or open the address below and enter the code."
-msgstr "Scanați acest cod cu telefonul sau deschideți adresa de mai jos și introduceți codul."
+#: rust/frontend/ui/app.slint:2397
+msgid "Scan this code, or open the address below and enter the code."
+msgstr "Scanați acest cod sau deschideți adresa de mai jos și introduceți codul."
 
-#: rust/frontend/ui/app.slint:2408
+#: rust/frontend/ui/app.slint:2410
 msgid "Or press Accept to open it on this device."
 msgstr "Sau apăsați Accept pentru a o deschide pe acest dispozitiv."
 
-#: rust/frontend/ui/app.slint:2495 rust/frontend/ui/labels.slint:843
+#: rust/frontend/ui/app.slint:2497 rust/frontend/ui/labels.slint:845
 msgid "This device is not linked. Link your Zaparoo Online account, then try again."
 msgstr "Acest dispozitiv nu este asociat. Asociați contul Zaparoo Online, apoi încercați din nou."
 
-#: rust/frontend/ui/app.slint:2498 rust/frontend/ui/labels.slint:842
+#: rust/frontend/ui/app.slint:2500 rust/frontend/ui/labels.slint:844
 msgid "Cloud backup needs an active Zaparoo Warp subscription."
 msgstr "Backupul în cloud necesită un abonament Zaparoo Warp activ."
 
-#: rust/frontend/ui/app.slint:2502
+#: rust/frontend/ui/app.slint:2504
 msgid "Could not load this. Try again."
 msgstr "Încărcarea a eșuat. Încercați din nou."
 
-#: rust/frontend/ui/app.slint:2504
+#: rust/frontend/ui/app.slint:2506
 msgid "Could not load this. Check the network connection and try again."
 msgstr "Încărcarea a eșuat. Verificați conexiunea la rețea și încercați din nou."
 
-#: rust/frontend/ui/app.slint:2507
+#: rust/frontend/ui/app.slint:2509
 msgid "Back up now"
 msgstr "Backup acum"
 
-#: rust/frontend/ui/app.slint:2508
+#: rust/frontend/ui/app.slint:2510
 msgid "Created"
 msgstr "Creat"
 
-#: rust/frontend/ui/app.slint:2509 rust/frontend/ui/app.slint:4655
+#: rust/frontend/ui/app.slint:2511 rust/frontend/ui/app.slint:4669
 msgid "Size"
 msgstr "Dimensiune"
 
-#: rust/frontend/ui/app.slint:2510 rust/frontend/ui/settings.slint:842
+#: rust/frontend/ui/app.slint:2512 rust/frontend/ui/settings.slint:842
 msgid "Skipped"
 msgstr "Omis"
 
-#: rust/frontend/ui/app.slint:2511
+#: rust/frontend/ui/app.slint:2513
 msgid "Error"
 msgstr "Eroare"
 
-#: rust/frontend/ui/app.slint:2512 rust/frontend/ui/settings.slint:702
+#: rust/frontend/ui/app.slint:2514 rust/frontend/ui/settings.slint:702
 msgid "Zaparoo"
 msgstr "Zaparoo"
 
-#: rust/frontend/ui/app.slint:2513 rust/frontend/ui/labels.slint:189
+#: rust/frontend/ui/app.slint:2515 rust/frontend/ui/labels.slint:189
 #: rust/frontend/ui/settings.slint:195
 msgid "Settings"
 msgstr "Setări"
 
-#: rust/frontend/ui/app.slint:2514
+#: rust/frontend/ui/app.slint:2516
 msgid "Inputs"
 msgstr "Comenzi"
 
-#: rust/frontend/ui/app.slint:2515
+#: rust/frontend/ui/app.slint:2517
 msgid "Saves"
 msgstr "Salvări"
 
-#: rust/frontend/ui/app.slint:2516
+#: rust/frontend/ui/app.slint:2518
 msgid "Save states"
 msgstr "Stări salvate"
 
-#: rust/frontend/ui/app.slint:2517
+#: rust/frontend/ui/app.slint:2519
 msgid "Delete backup…"
 msgstr "Șterge backupul…"
 
-#: rust/frontend/ui/app.slint:2521
+#: rust/frontend/ui/app.slint:2523
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "{n} fișier"
@@ -331,597 +331,607 @@ msgstr[1] "{n} fișiere"
 msgstr[2] "{n} de fișiere"
 
 #. Core names no files when it only knows the backup is partial.
-#: rust/frontend/ui/app.slint:2525
+#: rust/frontend/ui/app.slint:2527
 msgid "Some files"
 msgstr "Unele fișiere"
 
-#: rust/frontend/ui/app.slint:2529 rust/frontend/ui/settings.slint:1512
+#: rust/frontend/ui/app.slint:2531 rust/frontend/ui/settings.slint:1512
 msgid "{}, {}"
 msgstr "{}, {}"
 
-#: rust/frontend/ui/app.slint:2533
+#: rust/frontend/ui/app.slint:2535
 msgid "{}, needs a newer Zaparoo"
 msgstr "{}, necesită un Zaparoo mai nou"
 
-#: rust/frontend/ui/app.slint:2534
+#: rust/frontend/ui/app.slint:2536
 msgid "{}, this device"
 msgstr "{}, acest dispozitiv"
 
-#: rust/frontend/ui/app.slint:2541
+#: rust/frontend/ui/app.slint:2543
 msgid "Cloud backups"
 msgstr "Backupuri în cloud"
 
-#: rust/frontend/ui/app.slint:2542 rust/frontend/ui/settings.slint:373
+#: rust/frontend/ui/app.slint:2544 rust/frontend/ui/settings.slint:373
 msgid "Local backups"
 msgstr "Backupuri locale"
 
-#: rust/frontend/ui/app.slint:2544
+#: rust/frontend/ui/app.slint:2546
 msgid "Remote activity"
 msgstr "Activitate la distanță"
 
-#: rust/frontend/ui/app.slint:2568
+#: rust/frontend/ui/app.slint:2570
 msgid "Backup paused while a game runs"
 msgstr "Backup în pauză cât rulează un joc"
 
-#: rust/frontend/ui/app.slint:2569
+#: rust/frontend/ui/app.slint:2571
 msgid "Backing up slowly while a game runs…"
 msgstr "Backup lent cât rulează un joc…"
 
-#: rust/frontend/ui/app.slint:2570
+#: rust/frontend/ui/app.slint:2572
 msgid "Backing up…"
 msgstr "Se face backup…"
 
-#: rust/frontend/ui/app.slint:2572
+#: rust/frontend/ui/app.slint:2574
 msgid "Restore paused while a game runs"
 msgstr "Restaurare în pauză cât rulează un joc"
 
-#: rust/frontend/ui/app.slint:2573
+#: rust/frontend/ui/app.slint:2575
 msgid "Restoring slowly while a game runs…"
 msgstr "Restaurare lentă cât rulează un joc…"
 
-#: rust/frontend/ui/app.slint:2574
+#: rust/frontend/ui/app.slint:2576
 msgid "Restoring…"
 msgstr "Se restaurează…"
 
-#: rust/frontend/ui/app.slint:2575
+#: rust/frontend/ui/app.slint:2577
 msgid "Deleting…"
 msgstr "Se șterge…"
 
-#: rust/frontend/ui/app.slint:2576
+#: rust/frontend/ui/app.slint:2578
 msgid "Loading backup…"
 msgstr "Se încarcă backupul…"
 
-#: rust/frontend/ui/app.slint:2577
+#: rust/frontend/ui/app.slint:2579
 msgid "Loading backups…"
 msgstr "Se încarcă backupurile…"
 
-#: rust/frontend/ui/app.slint:2578
+#: rust/frontend/ui/app.slint:2580
 msgid "Loading activity…"
 msgstr "Se încarcă activitatea…"
 
-#: rust/frontend/ui/app.slint:2589
+#: rust/frontend/ui/app.slint:2591
 msgid "No cloud backups yet."
 msgstr "Niciun backup în cloud încă."
 
-#: rust/frontend/ui/app.slint:2590
+#: rust/frontend/ui/app.slint:2592
 msgid "No local backups yet."
 msgstr "Încă nu există backupuri locale."
 
-#: rust/frontend/ui/app.slint:2591
+#: rust/frontend/ui/app.slint:2593
 msgid "Remote control hasn't been used yet."
 msgstr "Controlul la distanță nu a fost folosit încă."
 
-#: rust/frontend/ui/app.slint:2650
+#: rust/frontend/ui/app.slint:2652
 msgid "Dual SDRAM"
 msgstr "Dual SDRAM"
 
-#: rust/frontend/ui/app.slint:2651
+#: rust/frontend/ui/app.slint:2653
 msgid "Kodi TV"
 msgstr "Kodi: TV"
 
-#: rust/frontend/ui/app.slint:2652
+#: rust/frontend/ui/app.slint:2654
 msgid "Kodi music"
 msgstr "Kodi: muzică"
 
-#: rust/frontend/ui/app.slint:2653
+#: rust/frontend/ui/app.slint:2655
 msgid "MiSTer arcade"
 msgstr "Arcade MiSTer"
 
-#: rust/frontend/ui/app.slint:2654
+#: rust/frontend/ui/app.slint:2656
 msgid "Media players"
 msgstr "Playere media"
 
-#: rust/frontend/ui/app.slint:2655
+#: rust/frontend/ui/app.slint:2657
 msgid "Native"
 msgstr "Nativ"
 
-#: rust/frontend/ui/app.slint:2656
+#: rust/frontend/ui/app.slint:2658
 msgid "Unstable"
 msgstr "Instabil"
 
-#: rust/frontend/ui/app.slint:2657
+#: rust/frontend/ui/app.slint:2659
 msgid "Video"
 msgstr "Video"
 
-#: rust/frontend/ui/app.slint:2661
+#: rust/frontend/ui/app.slint:2663
 msgid "Add…"
 msgstr "Adaugă…"
 
-#: rust/frontend/ui/app.slint:2662 rust/frontend/ui/app.slint:4035
-#: rust/frontend/ui/app.slint:4052 rust/frontend/ui/app.slint:4077
-#: rust/frontend/ui/app.slint:4092 rust/frontend/ui/app.slint:4107
-#: rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4139
-#: rust/frontend/ui/app.slint:4162 rust/frontend/ui/app.slint:4176
-#: rust/frontend/ui/app.slint:4199 rust/frontend/ui/app.slint:4298
-#: rust/frontend/ui/app.slint:4312 rust/frontend/ui/app.slint:4342
-#: rust/frontend/ui/app.slint:4370 rust/frontend/ui/app.slint:4390
-#: rust/frontend/ui/app.slint:4413 rust/frontend/ui/app.slint:4452
-#: rust/frontend/ui/app.slint:4473 rust/frontend/ui/app.slint:4547
-#: rust/frontend/ui/app.slint:4564 rust/frontend/ui/app.slint:4579
-#: rust/frontend/ui/app.slint:4639 rust/frontend/ui/app.slint:4664
-#: rust/frontend/ui/app.slint:4798 rust/frontend/ui/app.slint:4812
-#: rust/frontend/ui/app.slint:4832 rust/frontend/ui/app.slint:4850
-#: rust/frontend/ui/app.slint:4866 rust/frontend/ui/app.slint:4890
-#: rust/frontend/ui/app.slint:4902 rust/frontend/ui/app.slint:4953
-#: rust/frontend/ui/app.slint:4966 rust/frontend/ui/app.slint:4982
+#: rust/frontend/ui/app.slint:2664 rust/frontend/ui/app.slint:4039
+#: rust/frontend/ui/app.slint:4056 rust/frontend/ui/app.slint:4081
+#: rust/frontend/ui/app.slint:4096 rust/frontend/ui/app.slint:4111
+#: rust/frontend/ui/app.slint:4128 rust/frontend/ui/app.slint:4143
+#: rust/frontend/ui/app.slint:4166 rust/frontend/ui/app.slint:4180
+#: rust/frontend/ui/app.slint:4203 rust/frontend/ui/app.slint:4302
+#: rust/frontend/ui/app.slint:4316 rust/frontend/ui/app.slint:4346
+#: rust/frontend/ui/app.slint:4374 rust/frontend/ui/app.slint:4394
+#: rust/frontend/ui/app.slint:4417 rust/frontend/ui/app.slint:4456
+#: rust/frontend/ui/app.slint:4477 rust/frontend/ui/app.slint:4554
+#: rust/frontend/ui/app.slint:4570 rust/frontend/ui/app.slint:4585
+#: rust/frontend/ui/app.slint:4645 rust/frontend/ui/app.slint:4660
+#: rust/frontend/ui/app.slint:4798 rust/frontend/ui/app.slint:4818
+#: rust/frontend/ui/app.slint:4833 rust/frontend/ui/app.slint:4857
+#: rust/frontend/ui/app.slint:4871 rust/frontend/ui/app.slint:4889
+#: rust/frontend/ui/app.slint:4910 rust/frontend/ui/app.slint:4922
+#: rust/frontend/ui/app.slint:4974 rust/frontend/ui/app.slint:4990
+#: rust/frontend/ui/app.slint:5044
 msgid "Move"
 msgstr "Mutare"
 
-#: rust/frontend/ui/app.slint:2663 rust/frontend/ui/labels.slint:696
+#: rust/frontend/ui/app.slint:2665 rust/frontend/ui/labels.slint:696
 msgid "Remove"
 msgstr "Elimină"
 
-#: rust/frontend/ui/app.slint:2669
+#: rust/frontend/ui/app.slint:2671
 msgid "Group"
 msgstr "Grup"
 
-#: rust/frontend/ui/app.slint:2669
+#: rust/frontend/ui/app.slint:2671
 msgid "Group, not installed"
 msgstr "Grup, neinstalat"
 
-#: rust/frontend/ui/app.slint:2673 rust/frontend/ui/settings.slint:804
+#: rust/frontend/ui/app.slint:2675 rust/frontend/ui/settings.slint:804
 msgid "Not installed"
 msgstr "Neinstalat"
 
-#: rust/frontend/ui/app.slint:2673
+#: rust/frontend/ui/app.slint:2675
 msgid "{}, not installed"
 msgstr "{}, neinstalat"
 
-#: rust/frontend/ui/app.slint:2679 rust/frontend/ui/app.slint:4200
+#: rust/frontend/ui/app.slint:2681 rust/frontend/ui/app.slint:4204
 msgid "Add"
 msgstr "Adaugă"
 
-#: rust/frontend/ui/app.slint:2680 rust/frontend/ui/settings.slint:345
+#: rust/frontend/ui/app.slint:2682 rust/frontend/ui/settings.slint:345
 msgid "Launcher preference"
 msgstr "Preferință lansator"
 
-#: rust/frontend/ui/app.slint:2729 rust/frontend/ui/settings.slint:384
+#: rust/frontend/ui/app.slint:2731 rust/frontend/ui/settings.slint:384
 msgid "Documentation"
 msgstr "Documentație"
 
-#: rust/frontend/ui/app.slint:2729 rust/frontend/ui/labels.slint:377
+#: rust/frontend/ui/app.slint:2731 rust/frontend/ui/labels.slint:377
 msgid "Write with App"
 msgstr "Scriere cu aplicația"
 
-#: rust/frontend/ui/app.slint:2748
-msgid "Scan this code to open the Zaparoo Frontend guide on your phone."
-msgstr "Scanați acest cod pentru a deschide ghidul Zaparoo Frontend pe telefon."
+#: rust/frontend/ui/app.slint:2750
+msgid "Scan this code to open the Zaparoo Frontend guide."
+msgstr "Scanați acest cod pentru a deschide ghidul Zaparoo Frontend."
 
-#: rust/frontend/ui/app.slint:2749
+#: rust/frontend/ui/app.slint:2751
 msgid "Scan this code with the Zaparoo App to write this game to a Zaparoo token."
 msgstr "Scanați acest cod cu Zaparoo App pentru a scrie acest joc pe un token Zaparoo."
 
-#: rust/frontend/ui/app.slint:2929
+#: rust/frontend/ui/app.slint:2931
 msgid "Downloading"
 msgstr "Se descarcă"
 
-#: rust/frontend/ui/app.slint:2930
+#: rust/frontend/ui/app.slint:2932
 msgid "Extracting"
 msgstr "Se extrage"
 
-#: rust/frontend/ui/app.slint:2931 rust/frontend/ui/browse_list.slint:404
+#: rust/frontend/ui/app.slint:2933 rust/frontend/ui/browse_list.slint:404
 #: rust/frontend/ui/chrome.slint:177 rust/frontend/ui/chrome.slint:1527
-#: rust/frontend/ui/labels.slint:70 rust/frontend/ui/labels.slint:379
-#: rust/frontend/ui/labels.slint:385
+#: rust/frontend/ui/game_picker.slint:155 rust/frontend/ui/labels.slint:372
+#: rust/frontend/ui/labels.slint:382
 msgid "Loading…"
 msgstr "Se încarcă…"
 
 #. The widest amount the row holds, so both sides keep one width.
-#: rust/frontend/ui/app.slint:2932 rust/frontend/ui/app.slint:2933
+#: rust/frontend/ui/app.slint:2934 rust/frontend/ui/app.slint:2935
 msgid "{} MB"
 msgstr "{} MB"
 
-#: rust/frontend/ui/app.slint:3346 rust/frontend/ui/app.slint:3933
+#: rust/frontend/ui/app.slint:3348 rust/frontend/ui/app.slint:3935
 #: rust/frontend/ui/labels.slint:183
 msgid "Decks"
 msgstr "Pachete"
 
-#: rust/frontend/ui/app.slint:3349 rust/frontend/ui/app.slint:3938
+#: rust/frontend/ui/app.slint:3351 rust/frontend/ui/app.slint:3940
 #: rust/frontend/ui/settings.slint:74
 msgid "Recommended"
 msgstr "Recomandat"
 
-#: rust/frontend/ui/app.slint:3351 rust/frontend/ui/app.slint:3932
+#: rust/frontend/ui/app.slint:3353 rust/frontend/ui/app.slint:3934
 #: rust/frontend/ui/labels.slint:184
 msgid "Recently played"
 msgstr "Jucate recent"
 
-#: rust/frontend/ui/app.slint:3352 rust/frontend/ui/app.slint:3973
-#: rust/frontend/ui/app.slint:4086 rust/frontend/ui/app.slint:4548
+#: rust/frontend/ui/app.slint:3354 rust/frontend/ui/app.slint:3976
+#: rust/frontend/ui/app.slint:4090 rust/frontend/ui/app.slint:4562
 #: rust/frontend/ui/game_picker.slint:181 rust/frontend/ui/labels.slint:187
 msgid "Search"
 msgstr "Căutare"
 
-#: rust/frontend/ui/app.slint:3363
+#: rust/frontend/ui/app.slint:3365
 msgid "{n} deck"
 msgid_plural "{n} decks"
 msgstr[0] "{n} pachet"
 msgstr[1] "{n} pachete"
 msgstr[2] "{n} de pachete"
 
-#: rust/frontend/ui/app.slint:3366
+#: rust/frontend/ui/app.slint:3368
 msgid "{n} group"
 msgid_plural "{n} groups"
 msgstr[0] "{n} grup"
 msgstr[1] "{n} grupuri"
 msgstr[2] "{n} de grupuri"
 
-#: rust/frontend/ui/app.slint:3368
+#: rust/frontend/ui/app.slint:3370
 msgid "{} games"
 msgstr "{} jocuri"
 
-#: rust/frontend/ui/app.slint:3530
+#: rust/frontend/ui/app.slint:3532
 msgid "Loading game…"
 msgstr "Se încarcă jocul…"
 
-#: rust/frontend/ui/app.slint:3658
+#: rust/frontend/ui/app.slint:3660
 msgid "This deck is empty"
 msgstr "Acest pachet este gol"
 
-#: rust/frontend/ui/app.slint:3659
+#: rust/frontend/ui/app.slint:3661
 msgid "No decks yet"
 msgstr "Încă nu există pachete"
 
-#: rust/frontend/ui/app.slint:3660
+#: rust/frontend/ui/app.slint:3662
 msgid "Nothing to recommend yet"
 msgstr "Încă nimic de recomandat"
 
-#: rust/frontend/ui/app.slint:3663 rust/frontend/ui/search.slint:103
+#: rust/frontend/ui/app.slint:3665 rust/frontend/ui/search.slint:103
 msgid "No matches"
 msgstr "Niciun rezultat"
 
-#: rust/frontend/ui/app.slint:3667 rust/frontend/ui/labels.slint:65
+#: rust/frontend/ui/app.slint:3669 rust/frontend/ui/labels.slint:65
 msgid "Loading deck…"
 msgstr "Se încarcă pachetul…"
 
-#: rust/frontend/ui/app.slint:3668 rust/frontend/ui/labels.slint:64
+#: rust/frontend/ui/app.slint:3670 rust/frontend/ui/labels.slint:64
 msgid "Loading decks…"
 msgstr "Se încarcă pachetele…"
 
-#: rust/frontend/ui/app.slint:3670 rust/frontend/ui/labels.slint:67
+#: rust/frontend/ui/app.slint:3672 rust/frontend/ui/labels.slint:67
 msgid "Loading top played…"
 msgstr "Se încarcă cele mai jucate…"
 
-#: rust/frontend/ui/app.slint:3671 rust/frontend/ui/labels.slint:69
+#: rust/frontend/ui/app.slint:3673 rust/frontend/ui/labels.slint:69
 msgid "Loading recommended…"
 msgstr "Se încarcă recomandările…"
 
-#: rust/frontend/ui/app.slint:3672 rust/frontend/ui/labels.slint:62
+#: rust/frontend/ui/app.slint:3674 rust/frontend/ui/labels.slint:62
 msgid "Loading recently played…"
 msgstr "Se încarcă recent jucatele…"
 
-#: rust/frontend/ui/app.slint:3673 rust/frontend/ui/labels.slint:63
+#: rust/frontend/ui/app.slint:3675 rust/frontend/ui/labels.slint:63
 msgid "Searching…"
 msgstr "Se caută…"
 
-#: rust/frontend/ui/app.slint:3673 rust/frontend/ui/labels.slint:60
+#: rust/frontend/ui/app.slint:3675 rust/frontend/ui/labels.slint:60
 msgid "Loading games…"
 msgstr "Se încarcă jocurile…"
 
-#: rust/frontend/ui/app.slint:3779
+#: rust/frontend/ui/app.slint:3781
 msgid "H {}  V {}"
 msgstr "H {}  V {}"
 
-#: rust/frontend/ui/app.slint:3781
+#: rust/frontend/ui/app.slint:3783
 msgid "H {}  V {}  W {}"
 msgstr "H {}  V {}  W {}"
 
-#: rust/frontend/ui/app.slint:3788
+#: rust/frontend/ui/app.slint:3790
 msgid "Arrows adjust margins"
 msgstr "Săgețile ajustează marginile"
 
-#: rust/frontend/ui/app.slint:3789
+#: rust/frontend/ui/app.slint:3791
 msgid "Left/Right adjust width"
 msgstr "Stânga/Dreapta ajustează lățimea"
 
-#: rust/frontend/ui/app.slint:3790
+#: rust/frontend/ui/app.slint:3792
 msgid "Arrows adjust position"
 msgstr "Săgețile ajustează poziția"
 
-#: rust/frontend/ui/app.slint:3813
+#: rust/frontend/ui/app.slint:3815
 msgid "Adjust position"
 msgstr "Ajustare poziție"
 
-#: rust/frontend/ui/app.slint:3814
+#: rust/frontend/ui/app.slint:3816
 msgid "Adjust margins"
 msgstr "Ajustare margini"
 
-#: rust/frontend/ui/app.slint:3814
+#: rust/frontend/ui/app.slint:3816
 msgid "Adjust width"
 msgstr "Ajustare lățime"
 
-#: rust/frontend/ui/app.slint:3821
+#: rust/frontend/ui/app.slint:3823
 msgid "Accept or Back saves"
 msgstr "Accept sau Înapoi salvează"
 
-#: rust/frontend/ui/app.slint:3942 rust/frontend/ui/rename.slint:61
+#: rust/frontend/ui/app.slint:3944 rust/frontend/ui/rename.slint:65
 msgid "New deck"
 msgstr "Pachet nou"
 
-#: rust/frontend/ui/app.slint:3943 rust/frontend/ui/rename.slint:62
+#: rust/frontend/ui/app.slint:3945 rust/frontend/ui/rename.slint:66
 msgid "Rename deck"
 msgstr "Redenumește pachetul"
 
-#: rust/frontend/ui/app.slint:3944 rust/frontend/ui/rename.slint:63
+#: rust/frontend/ui/app.slint:3946 rust/frontend/ui/rename.slint:67
 msgid "Rename profile"
 msgstr "Redenumește profilul"
 
-#: rust/frontend/ui/app.slint:3945 rust/frontend/ui/rename.slint:64
+#: rust/frontend/ui/app.slint:3947 rust/frontend/ui/rename.slint:68
 msgid "New profile"
 msgstr "Profil nou"
 
-#: rust/frontend/ui/app.slint:3946 rust/frontend/ui/rename.slint:65
+#: rust/frontend/ui/app.slint:3948 rust/frontend/ui/rename.slint:69
 msgid "MQTT reader"
 msgstr "Cititor MQTT"
 
-#: rust/frontend/ui/app.slint:3947 rust/frontend/ui/rename.slint:66
+#: rust/frontend/ui/app.slint:3949 rust/frontend/ui/rename.slint:70
 msgid "File reader"
 msgstr "Cititor de fișiere"
 
-#: rust/frontend/ui/app.slint:3948 rust/frontend/ui/rename.slint:67
+#: rust/frontend/ui/app.slint:3950 rust/frontend/ui/game_edit.slint:83
+msgid "Edit details"
+msgstr "Editează detaliile"
+
+#: rust/frontend/ui/app.slint:3951 rust/frontend/ui/rename.slint:72
 msgid "Rename tile"
 msgstr "Redenumește dala"
 
-#: rust/frontend/ui/app.slint:3952 rust/frontend/ui/file_browser.slint:96
+#: rust/frontend/ui/app.slint:3955 rust/frontend/ui/file_browser.slint:96
 msgid "Places"
 msgstr "Locații"
 
-#: rust/frontend/ui/app.slint:3956 rust/frontend/ui/game_picker.slint:94
+#: rust/frontend/ui/app.slint:3959 rust/frontend/ui/game_picker.slint:94
 msgid "Choose a game"
 msgstr "Alegeți un joc"
 
-#: rust/frontend/ui/app.slint:3958 rust/frontend/ui/profile_picker.slint:40
+#: rust/frontend/ui/app.slint:3961 rust/frontend/ui/profile_picker.slint:40
 msgid "Who is playing?"
 msgstr "Cine joacă?"
 
-#: rust/frontend/ui/app.slint:3960 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3963 rust/frontend/ui/hub_items.slint:65
 msgid "Settings pages"
 msgstr "Pagini de setări"
 
-#: rust/frontend/ui/app.slint:3960 rust/frontend/ui/hub_items.slint:65
+#: rust/frontend/ui/app.slint:3963 rust/frontend/ui/hub_items.slint:65
 msgid "Add item"
 msgstr "Adaugă element"
 
-#: rust/frontend/ui/app.slint:3963 rust/frontend/ui/credits.slint:150
+#: rust/frontend/ui/app.slint:3966 rust/frontend/ui/credits.slint:150
 msgid "Credits"
 msgstr "Credite"
 
-#: rust/frontend/ui/app.slint:3967 rust/frontend/ui/labels.slint:479
+#: rust/frontend/ui/app.slint:3970 rust/frontend/ui/labels.slint:479
 msgid "Browse music"
 msgstr "Răsfoiește muzica"
 
-#: rust/frontend/ui/app.slint:3969 rust/frontend/ui/music.slint:498
+#: rust/frontend/ui/app.slint:3972 rust/frontend/ui/music.slint:498
 msgid "Now playing"
 msgstr "Se redă acum"
 
-#: rust/frontend/ui/app.slint:3969 rust/frontend/ui/labels.slint:193
+#: rust/frontend/ui/app.slint:3972 rust/frontend/ui/labels.slint:193
 #: rust/frontend/ui/settings.slint:235
 msgid "Background music"
 msgstr "Muzică de fundal"
 
-#: rust/frontend/ui/app.slint:4008 rust/frontend/ui/app.slint:4558
+#: rust/frontend/ui/app.slint:4011 rust/frontend/ui/app.slint:4572
 msgid "View"
 msgstr "Vizualizare"
 
-#: rust/frontend/ui/app.slint:4009 rust/frontend/ui/app.slint:4279
-#: rust/frontend/ui/app.slint:5043 rust/frontend/ui/app.slint:5059
-#: rust/frontend/ui/app.slint:5094 rust/frontend/ui/game_info.slint:397
+#: rust/frontend/ui/app.slint:4012 rust/frontend/ui/app.slint:4283
+#: rust/frontend/ui/app.slint:5057 rust/frontend/ui/app.slint:5073
+#: rust/frontend/ui/app.slint:5108 rust/frontend/ui/game_info.slint:400
 #: rust/frontend/ui/music.slint:169
 msgid "Play"
 msgstr "Redă"
 
-#: rust/frontend/ui/app.slint:4010 rust/frontend/ui/app.slint:4102
-#: rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4704
-#: rust/frontend/ui/app.slint:4735 rust/frontend/ui/app.slint:4773
-#: rust/frontend/ui/app.slint:4791 rust/frontend/ui/app.slint:4932
-#: rust/frontend/ui/app.slint:4967 rust/frontend/ui/app.slint:5050
-#: rust/frontend/ui/app.slint:5067 rust/frontend/ui/app.slint:5085
-#: rust/frontend/ui/app.slint:5101
+#: rust/frontend/ui/app.slint:4013 rust/frontend/ui/app.slint:4106
+#: rust/frontend/ui/app.slint:4227 rust/frontend/ui/app.slint:4718
+#: rust/frontend/ui/app.slint:4749 rust/frontend/ui/app.slint:4787
+#: rust/frontend/ui/app.slint:4805 rust/frontend/ui/app.slint:4946
+#: rust/frontend/ui/app.slint:4981 rust/frontend/ui/app.slint:5064
+#: rust/frontend/ui/app.slint:5081 rust/frontend/ui/app.slint:5099
+#: rust/frontend/ui/app.slint:5115
 msgid "Open"
 msgstr "Deschidere"
 
-#: rust/frontend/ui/app.slint:4021
+#: rust/frontend/ui/app.slint:4014 rust/frontend/ui/game_info.slint:410
+msgid "Edit"
+msgstr "Editează"
+
+#: rust/frontend/ui/app.slint:4025
 msgid "Page"
 msgstr "Pagină"
 
-#: rust/frontend/ui/app.slint:4024
+#: rust/frontend/ui/app.slint:4028
 msgid "Whole page"
 msgstr "Pagina întreagă"
 
-#: rust/frontend/ui/app.slint:4024
+#: rust/frontend/ui/app.slint:4028
 msgid "Fit width"
 msgstr "Potrivire la lățime"
 
-#: rust/frontend/ui/app.slint:4029 rust/frontend/ui/app.slint:4032
-#: rust/frontend/ui/app.slint:4086 rust/frontend/ui/app.slint:4102
-#: rust/frontend/ui/app.slint:4140 rust/frontend/ui/app.slint:4206
-#: rust/frontend/ui/app.slint:4223 rust/frontend/ui/app.slint:4343
-#: rust/frontend/ui/app.slint:4391 rust/frontend/ui/app.slint:4434
-#: rust/frontend/ui/app.slint:4467 rust/frontend/ui/app.slint:4665
-#: rust/frontend/ui/app.slint:4867 rust/frontend/ui/app.slint:4977
+#: rust/frontend/ui/app.slint:4033 rust/frontend/ui/app.slint:4036
+#: rust/frontend/ui/app.slint:4090 rust/frontend/ui/app.slint:4106
+#: rust/frontend/ui/app.slint:4144 rust/frontend/ui/app.slint:4210
+#: rust/frontend/ui/app.slint:4227 rust/frontend/ui/app.slint:4347
+#: rust/frontend/ui/app.slint:4395 rust/frontend/ui/app.slint:4438
+#: rust/frontend/ui/app.slint:4471 rust/frontend/ui/app.slint:4661
+#: rust/frontend/ui/app.slint:4684 rust/frontend/ui/app.slint:4968
+#: rust/frontend/ui/settings.slint:219
 msgid "Select"
 msgstr "Selectare"
 
-#: rust/frontend/ui/app.slint:4032 rust/frontend/ui/app.slint:4057
-#: rust/frontend/ui/app.slint:4932
+#: rust/frontend/ui/app.slint:4036 rust/frontend/ui/app.slint:4061
+#: rust/frontend/ui/app.slint:4946
 msgid "Toggle"
 msgstr "Comutare"
 
-#: rust/frontend/ui/app.slint:4054 rust/frontend/ui/settings.slint:220
+#: rust/frontend/ui/app.slint:4058 rust/frontend/ui/settings.slint:220
 msgid "Start"
 msgstr "Pornire"
 
-#: rust/frontend/ui/app.slint:4056 rust/frontend/ui/app.slint:4207
-#: rust/frontend/ui/app.slint:4421 rust/frontend/ui/app.slint:4474
-#: rust/frontend/ui/app.slint:4484 rust/frontend/ui/app.slint:4559
-#: rust/frontend/ui/app.slint:4573 rust/frontend/ui/app.slint:4587
+#: rust/frontend/ui/app.slint:4060 rust/frontend/ui/app.slint:4211
+#: rust/frontend/ui/app.slint:4425 rust/frontend/ui/app.slint:4478
+#: rust/frontend/ui/app.slint:4488 rust/frontend/ui/app.slint:4573
+#: rust/frontend/ui/app.slint:4587 rust/frontend/ui/app.slint:4601
 msgid "Close"
 msgstr "Închidere"
 
-#: rust/frontend/ui/app.slint:4058
+#: rust/frontend/ui/app.slint:4062
 msgid "Info"
 msgstr "Info"
 
-#: rust/frontend/ui/app.slint:4059 rust/frontend/ui/app.slint:4073
-#: rust/frontend/ui/app.slint:4087 rust/frontend/ui/app.slint:4103
-#: rust/frontend/ui/app.slint:4120 rust/frontend/ui/app.slint:4135
-#: rust/frontend/ui/app.slint:4158 rust/frontend/ui/app.slint:4172
-#: rust/frontend/ui/app.slint:4201 rust/frontend/ui/app.slint:4218
-#: rust/frontend/ui/app.slint:4231 rust/frontend/ui/app.slint:4269
-#: rust/frontend/ui/app.slint:4282 rust/frontend/ui/app.slint:4292
-#: rust/frontend/ui/app.slint:4307 rust/frontend/ui/app.slint:4323
-#: rust/frontend/ui/app.slint:4359 rust/frontend/ui/app.slint:4384
-#: rust/frontend/ui/app.slint:4447 rust/frontend/ui/app.slint:4456
-#: rust/frontend/ui/app.slint:4512 rust/frontend/ui/app.slint:4523
-#: rust/frontend/ui/app.slint:4537 rust/frontend/ui/app.slint:4549
-#: rust/frontend/ui/app.slint:4608 rust/frontend/ui/app.slint:4633
-#: rust/frontend/ui/app.slint:4666 rust/frontend/ui/app.slint:4692
-#: rust/frontend/ui/app.slint:4707 rust/frontend/ui/app.slint:4749
-#: rust/frontend/ui/app.slint:4763 rust/frontend/ui/app.slint:4776
-#: rust/frontend/ui/app.slint:4793 rust/frontend/ui/app.slint:4807
-#: rust/frontend/ui/app.slint:4821 rust/frontend/ui/app.slint:4833
-#: rust/frontend/ui/app.slint:4852 rust/frontend/ui/app.slint:4868
-#: rust/frontend/ui/app.slint:4892 rust/frontend/ui/app.slint:4904
-#: rust/frontend/ui/app.slint:4921 rust/frontend/ui/app.slint:4933
-#: rust/frontend/ui/app.slint:4944 rust/frontend/ui/app.slint:4955
-#: rust/frontend/ui/app.slint:4968 rust/frontend/ui/app.slint:5010
-#: rust/frontend/ui/app.slint:5023 rust/frontend/ui/app.slint:5052
-#: rust/frontend/ui/app.slint:5070 rust/frontend/ui/app.slint:5087
-#: rust/frontend/ui/app.slint:5104
+#: rust/frontend/ui/app.slint:4063 rust/frontend/ui/app.slint:4077
+#: rust/frontend/ui/app.slint:4091 rust/frontend/ui/app.slint:4107
+#: rust/frontend/ui/app.slint:4124 rust/frontend/ui/app.slint:4139
+#: rust/frontend/ui/app.slint:4162 rust/frontend/ui/app.slint:4176
+#: rust/frontend/ui/app.slint:4205 rust/frontend/ui/app.slint:4222
+#: rust/frontend/ui/app.slint:4235 rust/frontend/ui/app.slint:4273
+#: rust/frontend/ui/app.slint:4286 rust/frontend/ui/app.slint:4296
+#: rust/frontend/ui/app.slint:4311 rust/frontend/ui/app.slint:4327
+#: rust/frontend/ui/app.slint:4363 rust/frontend/ui/app.slint:4388
+#: rust/frontend/ui/app.slint:4451 rust/frontend/ui/app.slint:4460
+#: rust/frontend/ui/app.slint:4516 rust/frontend/ui/app.slint:4527
+#: rust/frontend/ui/app.slint:4541 rust/frontend/ui/app.slint:4551
+#: rust/frontend/ui/app.slint:4563 rust/frontend/ui/app.slint:4622
+#: rust/frontend/ui/app.slint:4647 rust/frontend/ui/app.slint:4680
+#: rust/frontend/ui/app.slint:4706 rust/frontend/ui/app.slint:4721
+#: rust/frontend/ui/app.slint:4763 rust/frontend/ui/app.slint:4777
+#: rust/frontend/ui/app.slint:4790 rust/frontend/ui/app.slint:4807
+#: rust/frontend/ui/app.slint:4821 rust/frontend/ui/app.slint:4835
+#: rust/frontend/ui/app.slint:4847 rust/frontend/ui/app.slint:4866
+#: rust/frontend/ui/app.slint:4882 rust/frontend/ui/app.slint:4906
+#: rust/frontend/ui/app.slint:4918 rust/frontend/ui/app.slint:4935
+#: rust/frontend/ui/app.slint:4947 rust/frontend/ui/app.slint:4958
+#: rust/frontend/ui/app.slint:4969 rust/frontend/ui/app.slint:4982
+#: rust/frontend/ui/app.slint:5024 rust/frontend/ui/app.slint:5037
+#: rust/frontend/ui/app.slint:5066 rust/frontend/ui/app.slint:5084
+#: rust/frontend/ui/app.slint:5101 rust/frontend/ui/app.slint:5118
 msgid "Back"
 msgstr "Înapoi"
 
-#: rust/frontend/ui/app.slint:4078 rust/frontend/ui/app.slint:4094
-#: rust/frontend/ui/app.slint:4142 rust/frontend/ui/app.slint:4178
+#: rust/frontend/ui/app.slint:4082 rust/frontend/ui/app.slint:4098
+#: rust/frontend/ui/app.slint:4146 rust/frontend/ui/app.slint:4182
 #: rust/frontend/ui/settings.slint:667
 msgid "Delete"
 msgstr "Șterge"
 
-#: rust/frontend/ui/app.slint:4079 rust/frontend/ui/app.slint:4095
-#: rust/frontend/ui/app.slint:4143 rust/frontend/ui/app.slint:4179
+#: rust/frontend/ui/app.slint:4083 rust/frontend/ui/app.slint:4099
+#: rust/frontend/ui/app.slint:4147 rust/frontend/ui/app.slint:4183
 msgid "Space"
 msgstr "Spațiu"
 
-#: rust/frontend/ui/app.slint:4108 rust/frontend/ui/app.slint:4805
-#: rust/frontend/ui/settings.slint:222
+#: rust/frontend/ui/app.slint:4112 rust/frontend/ui/app.slint:4819
+#: rust/frontend/ui/game_edit.slint:72
 msgid "Change"
 msgstr "Schimbare"
 
-#: rust/frontend/ui/app.slint:4134 rust/frontend/ui/app.slint:4141
+#: rust/frontend/ui/app.slint:4138 rust/frontend/ui/app.slint:4145
 msgid "Create"
 msgstr "Creează"
 
-#: rust/frontend/ui/app.slint:4134 rust/frontend/ui/app.slint:4141
+#: rust/frontend/ui/app.slint:4138 rust/frontend/ui/app.slint:4145
 msgid "Save"
 msgstr "Salvare"
 
-#: rust/frontend/ui/app.slint:4185 rust/frontend/ui/settings.slint:661
+#: rust/frontend/ui/app.slint:4189 rust/frontend/ui/settings.slint:661
 msgid "Log in"
 msgstr "Conectare"
 
-#: rust/frontend/ui/app.slint:4185 rust/frontend/ui/music.slint:170
+#: rust/frontend/ui/app.slint:4189 rust/frontend/ui/music.slint:170
 msgid "Next"
 msgstr "Următorul"
 
-#: rust/frontend/ui/app.slint:4193 rust/frontend/ui/app.slint:4358
-#: rust/frontend/ui/app.slint:4499
+#: rust/frontend/ui/app.slint:4197 rust/frontend/ui/app.slint:4362
+#: rust/frontend/ui/app.slint:4503
 msgid "Done"
 msgstr "Gata"
 
-#: rust/frontend/ui/app.slint:4217 rust/frontend/ui/app.slint:4230
-#: rust/frontend/ui/app.slint:4300 rust/frontend/ui/app.slint:4315
-#: rust/frontend/ui/app.slint:4691 rust/frontend/ui/app.slint:4706
-#: rust/frontend/ui/app.slint:4724 rust/frontend/ui/app.slint:4737
-#: rust/frontend/ui/app.slint:4762 rust/frontend/ui/app.slint:5022
-#: rust/frontend/ui/app.slint:5069 rust/frontend/ui/app.slint:5103
+#: rust/frontend/ui/app.slint:4221 rust/frontend/ui/app.slint:4234
+#: rust/frontend/ui/app.slint:4304 rust/frontend/ui/app.slint:4319
+#: rust/frontend/ui/app.slint:4705 rust/frontend/ui/app.slint:4720
+#: rust/frontend/ui/app.slint:4738 rust/frontend/ui/app.slint:4751
+#: rust/frontend/ui/app.slint:4776 rust/frontend/ui/app.slint:5036
+#: rust/frontend/ui/app.slint:5083 rust/frontend/ui/app.slint:5117
 msgid "Menu"
 msgstr "Meniu"
 
-#: rust/frontend/ui/app.slint:4280 rust/frontend/ui/app.slint:4690
-#: rust/frontend/ui/app.slint:4723 rust/frontend/ui/app.slint:4774
-#: rust/frontend/ui/app.slint:4792 rust/frontend/ui/app.slint:4877
-#: rust/frontend/ui/app.slint:5051 rust/frontend/ui/app.slint:5086
+#: rust/frontend/ui/app.slint:4284 rust/frontend/ui/app.slint:4704
+#: rust/frontend/ui/app.slint:4737 rust/frontend/ui/app.slint:4788
+#: rust/frontend/ui/app.slint:4806 rust/frontend/ui/app.slint:4891
+#: rust/frontend/ui/app.slint:5065 rust/frontend/ui/app.slint:5100
 #: rust/frontend/ui/labels.slint:492
 msgid "Options"
 msgstr "Opțiuni"
 
-#: rust/frontend/ui/app.slint:4291 rust/frontend/ui/music.slint:169
+#: rust/frontend/ui/app.slint:4295 rust/frontend/ui/music.slint:169
 msgid "Pause"
 msgstr "Pauză"
 
-#: rust/frontend/ui/app.slint:4299 rust/frontend/ui/app.slint:4314
+#: rust/frontend/ui/app.slint:4303 rust/frontend/ui/app.slint:4318
 msgid "Track"
 msgstr "Piesă"
 
-#: rust/frontend/ui/app.slint:4398 rust/frontend/ui/labels.slint:686
+#: rust/frontend/ui/app.slint:4402 rust/frontend/ui/labels.slint:686
 msgid "OK"
 msgstr "OK"
 
-#: rust/frontend/ui/app.slint:4433 rust/frontend/ui/app.slint:4493
-#: rust/frontend/ui/app.slint:4983
+#: rust/frontend/ui/app.slint:4437 rust/frontend/ui/app.slint:4497
+#: rust/frontend/ui/app.slint:4997
 msgid "Choose"
 msgstr "Alege"
 
-#: rust/frontend/ui/app.slint:4508 rust/frontend/ui/app.slint:4557
-#: rust/frontend/ui/app.slint:4572 rust/frontend/ui/app.slint:5049
-#: rust/frontend/ui/app.slint:5066 rust/frontend/ui/settings.slint:293
+#: rust/frontend/ui/app.slint:4512 rust/frontend/ui/app.slint:4571
+#: rust/frontend/ui/app.slint:4586 rust/frontend/ui/app.slint:5063
+#: rust/frontend/ui/app.slint:5080 rust/frontend/ui/settings.slint:293
 msgid "Image"
 msgstr "Imagine"
 
-#: rust/frontend/ui/app.slint:4521 rust/frontend/ui/app.slint:4535
-#: rust/frontend/ui/app.slint:4923
+#: rust/frontend/ui/app.slint:4525 rust/frontend/ui/app.slint:4539
+#: rust/frontend/ui/app.slint:4937
 msgid "Scroll"
 msgstr "Derulare"
 
-#: rust/frontend/ui/app.slint:4632 rust/frontend/ui/app.slint:4653
+#: rust/frontend/ui/app.slint:4646 rust/frontend/ui/app.slint:4667
 msgid "Adjust"
 msgstr "Ajustare"
 
-#: rust/frontend/ui/app.slint:4654
+#: rust/frontend/ui/app.slint:4668
 msgid "Position"
 msgstr "Poziție"
 
-#: rust/frontend/ui/app.slint:4655
+#: rust/frontend/ui/app.slint:4669
 msgid "Margins"
 msgstr "Margini"
 
-#: rust/frontend/ui/app.slint:4679
+#: rust/frontend/ui/app.slint:4693
 msgid "Reposition"
 msgstr "Repoziționare"
 
-#: rust/frontend/ui/app.slint:4680
+#: rust/frontend/ui/app.slint:4694
 msgid "Place"
 msgstr "Plasare"
 
-#: rust/frontend/ui/app.slint:4876
+#: rust/frontend/ui/app.slint:4890
 msgid "Switch"
 msgstr "Comută"
 
-#: rust/frontend/ui/app.slint:5031
+#: rust/frontend/ui/app.slint:5045
 msgid "Drop"
 msgstr "Lasă"
 
-#: rust/frontend/ui/app.slint:5389
+#: rust/frontend/ui/app.slint:5404
 msgid "{0} game has no cover"
 msgid_plural "{0} games have no cover"
 msgstr[0] "{0} joc nu are copertă"
@@ -1098,7 +1108,7 @@ msgid "Game"
 msgstr "Joc"
 
 #: rust/frontend/ui/browse_list.slint:656 rust/frontend/ui/chrome.slint:981
-#: rust/frontend/ui/game_info.slint:361
+#: rust/frontend/ui/game_info.slint:363
 msgid "{}/{}"
 msgstr "{}/{}"
 
@@ -1325,48 +1335,85 @@ msgstr "Începe să joci"
 msgid "Games and covers appear as they're found."
 msgstr "Jocurile și copertele apar pe măsură ce sunt găsite."
 
-#: rust/frontend/ui/game_info.slint:266 rust/frontend/ui/labels.slint:535
+#: rust/frontend/ui/game_edit.slint:49 rust/frontend/ui/game_edit.slint:73
+msgid "Edit with App"
+msgstr "Editare cu aplicația"
+
+#: rust/frontend/ui/game_edit.slint:50
+msgid "Every version of this game"
+msgstr "Toate versiunile acestui joc"
+
+#: rust/frontend/ui/game_edit.slint:51
+msgid "This version only"
+msgstr "Doar această versiune"
+
+#: rust/frontend/ui/game_edit.slint:52 rust/frontend/ui/rename.slint:87
+#: rust/frontend/ui/settings.slint:446
+msgid "Name"
+msgstr "Nume"
+
+#: rust/frontend/ui/game_edit.slint:58
+msgid "Description"
+msgstr "Descriere"
+
+#: rust/frontend/ui/game_edit.slint:74
+msgid "Reset"
+msgstr "Resetare"
+
+#: rust/frontend/ui/game_edit.slint:80
+msgid "Edited"
+msgstr "Editat"
+
+#: rust/frontend/ui/game_edit.slint:80
+msgid "Edited: {}"
+msgstr "Editat: {}"
+
+#: rust/frontend/ui/game_edit.slint:163
+msgid "Scan this code with the Zaparoo App to edit this game."
+msgstr "Scanați acest cod cu Zaparoo App pentru a edita acest joc."
+
+#: rust/frontend/ui/game_info.slint:268 rust/frontend/ui/labels.slint:535
 msgid "Loading details…"
 msgstr "Se încarcă detaliile…"
 
-#: rust/frontend/ui/game_info.slint:332 rust/frontend/ui/game_info.slint:669
+#: rust/frontend/ui/game_info.slint:334 rust/frontend/ui/game_info.slint:677
 msgid "Loading image…"
 msgstr "Se încarcă imaginea…"
 
-#: rust/frontend/ui/game_info.slint:370
+#: rust/frontend/ui/game_info.slint:372
 msgid "Could not load details. Try again."
 msgstr "Detaliile nu au putut fi încărcate. Încercați din nou."
 
-#: rust/frontend/ui/game_info.slint:402
+#: rust/frontend/ui/game_info.slint:405
 msgctxt "game-document"
 msgid "Manual"
 msgstr "Manual"
 
-#: rust/frontend/ui/game_info.slint:408
+#: rust/frontend/ui/game_info.slint:416
 msgid "This game's file is missing."
 msgstr "Fișierul acestui joc lipsește."
 
-#: rust/frontend/ui/game_info.slint:452
+#: rust/frontend/ui/game_info.slint:460
 msgid "Technical details"
 msgstr "Detalii tehnice"
 
-#: rust/frontend/ui/game_info.slint:452 rust/frontend/ui/labels.slint:361
+#: rust/frontend/ui/game_info.slint:460 rust/frontend/ui/labels.slint:361
 msgid "Details"
 msgstr "Detalii"
 
-#: rust/frontend/ui/game_info.slint:670
+#: rust/frontend/ui/game_info.slint:678
 msgid "Loading manual…"
 msgstr "Se încarcă manualul…"
 
-#: rust/frontend/ui/game_info.slint:670
+#: rust/frontend/ui/game_info.slint:678
 msgid "Loading page…"
 msgstr "Se încarcă pagina…"
 
-#: rust/frontend/ui/game_info.slint:675
+#: rust/frontend/ui/game_info.slint:683
 msgid "This manual is too large to open."
 msgstr "Acest manual este prea mare pentru a fi deschis."
 
-#: rust/frontend/ui/game_info.slint:676
+#: rust/frontend/ui/game_info.slint:684
 msgid "Could not open the manual. Try again."
 msgstr "Manualul nu a putut fi deschis. Încercați din nou."
 
@@ -2902,470 +2949,478 @@ msgid "Media database is busy"
 msgstr "Baza de date media este ocupată"
 
 #: rust/frontend/ui/labels.slint:717
+msgid "Edit failed"
+msgstr "Editare eșuată"
+
+#: rust/frontend/ui/labels.slint:718
 msgid "Add to Hub failed"
 msgstr "Adăugare în Hub eșuată"
 
-#: rust/frontend/ui/labels.slint:718
+#: rust/frontend/ui/labels.slint:719
 msgid "Save to Hub failed"
 msgstr "Salvare în Hub eșuată"
 
-#: rust/frontend/ui/labels.slint:719
+#: rust/frontend/ui/labels.slint:720
 msgid "Media update failed"
 msgstr "Actualizare media eșuată"
 
-#: rust/frontend/ui/labels.slint:720
+#: rust/frontend/ui/labels.slint:721
 msgid "Update metadata failed"
 msgstr "Actualizare metadate eșuată"
 
-#: rust/frontend/ui/labels.slint:721
+#: rust/frontend/ui/labels.slint:722
 msgid "Could not load sources"
 msgstr "Sursele nu au putut fi încărcate"
 
-#: rust/frontend/ui/labels.slint:722
+#: rust/frontend/ui/labels.slint:723
 msgid "Cancel failed"
 msgstr "Anulare eșuată"
 
-#: rust/frontend/ui/labels.slint:723
+#: rust/frontend/ui/labels.slint:724
 msgid "Launcher update failed"
 msgstr "Actualizare lansator eșuată"
 
-#: rust/frontend/ui/labels.slint:724
+#: rust/frontend/ui/labels.slint:725
 msgid "Could not load discs"
 msgstr "Discurile nu au putut fi încărcate"
 
-#: rust/frontend/ui/labels.slint:725
+#: rust/frontend/ui/labels.slint:726
 msgid "Could not load versions"
 msgstr "Versiunile nu au putut fi încărcate"
 
-#: rust/frontend/ui/labels.slint:726
+#: rust/frontend/ui/labels.slint:727
 msgid "Similar games unavailable"
 msgstr "Jocuri similare indisponibile"
 
-#: rust/frontend/ui/labels.slint:727
+#: rust/frontend/ui/labels.slint:728
 msgid "QR code failed"
 msgstr "Generare cod QR eșuată"
 
-#: rust/frontend/ui/labels.slint:728
+#: rust/frontend/ui/labels.slint:729
 msgid "Token write failed"
 msgstr "Scriere token eșuată"
 
-#: rust/frontend/ui/labels.slint:729
+#: rust/frontend/ui/labels.slint:730
 msgid "Image picker failed"
 msgstr "Selectorul de imagini a eșuat"
 
-#: rust/frontend/ui/labels.slint:730
+#: rust/frontend/ui/labels.slint:731
 msgid "Setting not saved"
 msgstr "Setare nesalvată"
 
-#: rust/frontend/ui/labels.slint:731
+#: rust/frontend/ui/labels.slint:732
 msgid "Extra time not added"
 msgstr "Timpul suplimentar nu a fost adăugat"
 
-#: rust/frontend/ui/labels.slint:733
+#: rust/frontend/ui/labels.slint:734
 msgid "Mapping not removed"
 msgstr "Asocierea nu a fost eliminată"
 
-#: rust/frontend/ui/labels.slint:733
+#: rust/frontend/ui/labels.slint:734
 msgid "Mapping not saved"
 msgstr "Asocierea nu a fost salvată"
 
-#: rust/frontend/ui/labels.slint:735
+#: rust/frontend/ui/labels.slint:736
 msgid "Music control failed"
 msgstr "Controlul muzicii a eșuat"
 
-#: rust/frontend/ui/labels.slint:736
+#: rust/frontend/ui/labels.slint:737
 msgid "Pairing could not start"
 msgstr "Împerecherea nu a putut porni"
 
-#: rust/frontend/ui/labels.slint:737
+#: rust/frontend/ui/labels.slint:738
 msgid "Bluetooth request failed"
 msgstr "Cererea Bluetooth a eșuat"
 
-#: rust/frontend/ui/labels.slint:738
+#: rust/frontend/ui/labels.slint:739
 msgid "Online account unavailable"
 msgstr "Cont Online indisponibil"
 
-#: rust/frontend/ui/labels.slint:739
+#: rust/frontend/ui/labels.slint:740
 msgid "Cloud backup failed"
 msgstr "Backup în cloud eșuat"
 
-#: rust/frontend/ui/labels.slint:740
+#: rust/frontend/ui/labels.slint:741
 msgid "Backup not deleted"
 msgstr "Backupul nu a fost șters"
 
-#: rust/frontend/ui/labels.slint:741
+#: rust/frontend/ui/labels.slint:742
 msgid "Config file not loaded"
 msgstr "Configurație neîncărcată"
 
-#: rust/frontend/ui/labels.slint:742
+#: rust/frontend/ui/labels.slint:743
 msgid "Not allowed"
 msgstr "Nepermis"
 
-#: rust/frontend/ui/labels.slint:743
+#: rust/frontend/ui/labels.slint:744
 msgid "Page not opened"
 msgstr "Pagina nu s-a deschis"
 
-#: rust/frontend/ui/labels.slint:744
+#: rust/frontend/ui/labels.slint:745
 msgid "Folder not removed"
 msgstr "Folderul nu a fost eliminat"
 
-#: rust/frontend/ui/labels.slint:746
+#: rust/frontend/ui/labels.slint:747
 msgid "Device is busy"
 msgstr "Dispozitivul este ocupat"
 
-#: rust/frontend/ui/labels.slint:747
+#: rust/frontend/ui/labels.slint:748
 msgid "Device not shut down"
 msgstr "Dispozitivul nu s-a oprit"
 
-#: rust/frontend/ui/labels.slint:748
+#: rust/frontend/ui/labels.slint:749
 msgid "Device not put to sleep"
 msgstr "Dispozitivul nu a intrat în repaus"
 
-#: rust/frontend/ui/labels.slint:749
+#: rust/frontend/ui/labels.slint:750
 msgid "Device not restarted"
 msgstr "Dispozitivul nu a repornit"
 
-#: rust/frontend/ui/labels.slint:751
+#: rust/frontend/ui/labels.slint:752
 msgid "Action failed"
 msgstr "Acțiune eșuată"
 
-#: rust/frontend/ui/labels.slint:758
+#: rust/frontend/ui/labels.slint:759
 msgid "Could not start this item. Try again."
 msgstr "Elementul nu a putut fi pornit. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:759
+#: rust/frontend/ui/labels.slint:760
 msgid "Could not start {}. Try again."
 msgstr "{} nu a putut fi pornit. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:764
+#: rust/frontend/ui/labels.slint:765
 msgid "Downloads are off while this device is locked."
 msgstr "Descărcările sunt oprite cât timp acest dispozitiv este blocat."
 
-#: rust/frontend/ui/labels.slint:765
+#: rust/frontend/ui/labels.slint:766
 msgid "{} can't play {} while this device is locked."
 msgstr "{} nu poate juca {} cât timp acest dispozitiv este blocat."
 
-#: rust/frontend/ui/labels.slint:766
+#: rust/frontend/ui/labels.slint:767
 msgid "This game can't be played while this device is locked."
 msgstr "Acest joc nu poate fi jucat cât timp acest dispozitiv este blocat."
 
-#: rust/frontend/ui/labels.slint:771
+#: rust/frontend/ui/labels.slint:772
 msgid "Could not update this favorite. Try again."
 msgstr "Favoritul nu a putut fi actualizat. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:773
+#: rust/frontend/ui/labels.slint:774
 msgid "Could not update the collections of this game. Try again."
 msgstr "Colecțiile acestui joc nu au putut fi modificate. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:774
+#: rust/frontend/ui/labels.slint:775
 msgid "Could not update the collections of {}. Try again."
 msgstr "Colecțiile pentru {} nu au putut fi modificate. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:776
+#: rust/frontend/ui/labels.slint:777
 msgid "Could not load your decks. Try again."
 msgstr "Pachetele dvs. nu au putut fi încărcate. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:778
+#: rust/frontend/ui/labels.slint:779
 msgid "Could not update this deck. Try again."
 msgstr "Acest pachet nu a putut fi actualizat. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:779
+#: rust/frontend/ui/labels.slint:780
 msgid "Could not update {}. Try again."
 msgstr "{} nu a putut fi actualizat. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:782
+#: rust/frontend/ui/labels.slint:783
 msgid "Could not create the deck. Try again."
 msgstr "Pachetul nu a putut fi creat. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:783
+#: rust/frontend/ui/labels.slint:784
 msgid "Could not create {}. Try again."
 msgstr "{} nu a putut fi creat. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:785
+#: rust/frontend/ui/labels.slint:786
 msgid "Could not hide or unhide this game. Try again."
 msgstr "Jocul nu a putut fi ascuns sau reafișat. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:787
+#: rust/frontend/ui/labels.slint:788
 msgid "Zaparoo Core is updating the media database. Try again when it finishes."
 msgstr "Zaparoo Core actualizează baza de date media. Încercați din nou când termină."
 
 #: rust/frontend/ui/labels.slint:789
+msgid "Could not save your change. Try again."
+msgstr "Modificarea nu a putut fi salvată. Încercați din nou."
+
+#: rust/frontend/ui/labels.slint:791
 msgid "Could not add this item to the Hub. Try again."
 msgstr "Elementul nu a putut fi adăugat în Hub. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:790
+#: rust/frontend/ui/labels.slint:792
 msgid "Could not add {} to the Hub. Try again."
 msgstr "{} nu a putut fi adăugat în Hub. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:793
+#: rust/frontend/ui/labels.slint:795
 msgid "Could not save this search to the Hub. Try again."
 msgstr "Căutarea nu a putut fi salvată în Hub. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:794
+#: rust/frontend/ui/labels.slint:796
 msgid "Could not save {} to the Hub. Try again."
 msgstr "{} nu a putut fi salvat în Hub. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:796
+#: rust/frontend/ui/labels.slint:798
 msgid "Could not start the media database update. Try again."
 msgstr "Actualizarea bazei de date media nu a putut porni. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:797
+#: rust/frontend/ui/labels.slint:799
 msgid "Could not start updating metadata. Try again."
 msgstr "Actualizarea metadatelor nu a putut porni. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:798
+#: rust/frontend/ui/labels.slint:800
 msgid "Could not load the list of metadata sources. Try again."
 msgstr "Lista surselor de metadate nu a putut fi încărcată. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:799
+#: rust/frontend/ui/labels.slint:801
 msgid "Could not stop the update. Try again."
 msgstr "Actualizarea nu a putut fi oprită. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:800
+#: rust/frontend/ui/labels.slint:802
 msgid "Could not change the launcher. Try again."
 msgstr "Lansatorul nu a putut fi schimbat. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:801
+#: rust/frontend/ui/labels.slint:803
 msgid "Could not list the discs of this game. Try again."
 msgstr "Discurile acestui joc nu au putut fi listate. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:802
+#: rust/frontend/ui/labels.slint:804
 msgid "Could not list the versions of this game. Try again."
 msgstr "Versiunile acestui joc nu au putut fi listate. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:803
+#: rust/frontend/ui/labels.slint:805
 msgid "Could not find games like this one. Try again."
 msgstr "Nu s-au putut căuta jocuri similare. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:804
+#: rust/frontend/ui/labels.slint:806
 msgid "Could not create the QR code for this item."
 msgstr "Codul QR pentru acest element nu a putut fi creat."
 
-#: rust/frontend/ui/labels.slint:805
+#: rust/frontend/ui/labels.slint:807
 msgid "Could not write to this token. Check that it is writable and try again."
 msgstr "Nu s-a putut scrie pe acest token. Verificați că este inscriptibil și încercați din nou."
 
-#: rust/frontend/ui/labels.slint:806
+#: rust/frontend/ui/labels.slint:808
 msgid "Could not open an image picker, or the image chosen could not be read."
 msgstr "Nu s-a putut deschide un selector de imagini sau nu s-a putut citi imaginea aleasă."
 
-#: rust/frontend/ui/labels.slint:807
+#: rust/frontend/ui/labels.slint:809
 msgid "Could not save this setting. Try again."
 msgstr "Setarea nu a putut fi salvată. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:808
+#: rust/frontend/ui/labels.slint:810
 msgid "Could not add extra time. Try again."
 msgstr "Timpul suplimentar nu a putut fi adăugat. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:811
+#: rust/frontend/ui/labels.slint:813
 msgid "Could not remove this mapping. Try again."
 msgstr "Această asociere nu a putut fi eliminată. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:812
+#: rust/frontend/ui/labels.slint:814
 msgid "Could not save this mapping. Try again."
 msgstr "Această asociere nu a putut fi salvată. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:815
+#: rust/frontend/ui/labels.slint:817
 msgid "This folder has no tracks of its own."
 msgstr "Acest folder nu conține piese proprii."
 
-#: rust/frontend/ui/labels.slint:816
+#: rust/frontend/ui/labels.slint:818
 msgid "Could not read this folder. Try again."
 msgstr "Acest folder nu a putut fi citit. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:817
+#: rust/frontend/ui/labels.slint:819
 msgid "Could not control the music. Try again."
 msgstr "Muzica nu a putut fi controlată. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:821
+#: rust/frontend/ui/labels.slint:823
 msgid "A pairing is already in progress. Finish it or wait for its PIN to expire."
 msgstr "O împerechere este deja în curs. Finalizați-o sau așteptați să expire PIN-ul."
 
-#: rust/frontend/ui/labels.slint:822
+#: rust/frontend/ui/labels.slint:824
 msgid "This device has reached its limit of paired devices. Unpair one first."
 msgstr "Acest dispozitiv a atins limita de dispozitive împerecheate. Eliminați întâi unul."
 
-#: rust/frontend/ui/labels.slint:823
+#: rust/frontend/ui/labels.slint:825
 msgid "Could not start pairing. Try again."
 msgstr "Împerecherea nu a putut porni. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:827
+#: rust/frontend/ui/labels.slint:829
 msgid "A backup or restore is running. Try again when it finishes."
 msgstr "Un backup sau o restaurare este în curs. Încercați din nou la final."
 
-#: rust/frontend/ui/labels.slint:828
+#: rust/frontend/ui/labels.slint:830
 msgid "Could not shut down this device. Try again."
 msgstr "Acest dispozitiv nu a putut fi oprit. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:829
+#: rust/frontend/ui/labels.slint:831
 msgid "Could not put this device to sleep. Try again."
 msgstr "Acest dispozitiv nu a putut intra în repaus. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:830
+#: rust/frontend/ui/labels.slint:832
 msgid "Could not restart this device. Try again."
 msgstr "Acest dispozitiv nu a putut fi repornit. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:834
+#: rust/frontend/ui/labels.slint:836
 msgid "Could not forget this controller. Try again."
 msgstr "Acest controler nu a putut fi uitat. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:835
+#: rust/frontend/ui/labels.slint:837
 msgid "Could not search for controllers. Try again."
 msgstr "Nu s-au putut căuta controlere. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:837
+#: rust/frontend/ui/labels.slint:839
 msgid "Core could not reach or update your Zaparoo Online account. Check the network connection and try again."
 msgstr "Core nu a putut contacta sau actualiza contul dvs. Zaparoo Online. Verificați conexiunea la rețea și încercați din nou."
 
-#: rust/frontend/ui/labels.slint:841
+#: rust/frontend/ui/labels.slint:843
 msgid "A backup was uploaded recently. Wait a few minutes, then try again."
 msgstr "Un backup a fost încărcat recent. Așteptați câteva minute, apoi încercați din nou."
 
-#: rust/frontend/ui/labels.slint:844
+#: rust/frontend/ui/labels.slint:846
 msgid "Your cloud backup storage is full."
 msgstr "Spațiul de stocare pentru backup în cloud este plin."
 
-#: rust/frontend/ui/labels.slint:845
+#: rust/frontend/ui/labels.slint:847
 msgid "Zaparoo is busy with another backup or request. Wait for it to finish, then try again."
 msgstr "Zaparoo este ocupat cu alt backup sau altă solicitare. Așteptați să termine, apoi încercați din nou."
 
-#: rust/frontend/ui/labels.slint:846
+#: rust/frontend/ui/labels.slint:848
 msgid "Stop the game that is running, then try again."
 msgstr "Opriți jocul care rulează, apoi încercați din nou."
 
-#: rust/frontend/ui/labels.slint:847
+#: rust/frontend/ui/labels.slint:849
 msgid "Restart Zaparoo to finish the previous restore, then try again."
 msgstr "Reporniți Zaparoo pentru a finaliza restaurarea anterioară, apoi încercați din nou."
 
-#: rust/frontend/ui/labels.slint:848
+#: rust/frontend/ui/labels.slint:850
 msgid "This backup was made by a newer Zaparoo. Update Zaparoo, then try again."
 msgstr "Acest backup a fost creat de un Zaparoo mai nou. Actualizați Zaparoo, apoi încercați din nou."
 
-#: rust/frontend/ui/labels.slint:849
+#: rust/frontend/ui/labels.slint:851
 msgid "Free some storage space on this device, then try again."
 msgstr "Eliberați spațiu de stocare pe acest dispozitiv, apoi încercați din nou."
 
-#: rust/frontend/ui/labels.slint:850
+#: rust/frontend/ui/labels.slint:852
 msgid "Could not finish the cloud backup. Check the network connection and try again."
 msgstr "Backupul în cloud nu a putut fi finalizat. Verificați conexiunea la rețea și încercați din nou."
 
-#: rust/frontend/ui/labels.slint:852
+#: rust/frontend/ui/labels.slint:854
 msgid "Could not delete this backup. Try again."
 msgstr "Acest backup nu a putut fi șters. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:854
+#: rust/frontend/ui/labels.slint:856
 msgid "{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart."
 msgstr "{} nu a putut fi citit, așa că se folosesc valorile implicite, iar modificările nu vor fi salvate. Corectează sau șterge fișierul, apoi repornește."
 
-#: rust/frontend/ui/labels.slint:855
+#: rust/frontend/ui/labels.slint:857
 msgid "Could not remove this folder. Try again."
 msgstr "Acest folder nu a putut fi eliminat. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:857
+#: rust/frontend/ui/labels.slint:859
 msgid "Could not open a web browser. The page is {}"
 msgstr "Nu s-a putut deschide un browser web. Pagina este {}"
 
-#: rust/frontend/ui/labels.slint:858
+#: rust/frontend/ui/labels.slint:860
 msgid "The action could not be completed. Try again."
 msgstr "Acțiunea nu a putut fi finalizată. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:870
+#: rust/frontend/ui/labels.slint:872
 msgid "This launcher isn't installed."
 msgstr "Acest lansator nu este instalat."
 
-#: rust/frontend/ui/labels.slint:871
+#: rust/frontend/ui/labels.slint:873
 msgid "{} isn't installed."
 msgstr "{} nu este instalat."
 
-#: rust/frontend/ui/labels.slint:874
+#: rust/frontend/ui/labels.slint:876
 msgid "This launcher is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "Acest lansator este instalat, dar nu poate fi deschis. Poate fi dezactivat sau trebuie reinstalat."
 
-#: rust/frontend/ui/labels.slint:875
+#: rust/frontend/ui/labels.slint:877
 msgid "{} is installed but can't be opened. It may be turned off or need reinstalling."
 msgstr "{} este instalat, dar nu poate fi deschis. Poate fi dezactivat sau trebuie reinstalat."
 
-#: rust/frontend/ui/labels.slint:878
+#: rust/frontend/ui/labels.slint:880
 msgid "This launcher's plugin for this system isn't installed."
 msgstr "Pluginul acestui lansator pentru acest sistem nu este instalat."
 
-#: rust/frontend/ui/labels.slint:879
+#: rust/frontend/ui/labels.slint:881
 msgid "{}'s plugin for this system isn't installed."
 msgstr "Pluginul {} pentru acest sistem nu este instalat."
 
-#: rust/frontend/ui/labels.slint:880
+#: rust/frontend/ui/labels.slint:882
 msgid "{}'s {} plugin isn't installed."
 msgstr "Pluginul {1} pentru {0} nu este instalat."
 
-#: rust/frontend/ui/labels.slint:883
+#: rust/frontend/ui/labels.slint:885
 msgid "This version of the launcher can't play this. Install a different version."
 msgstr "Această versiune a lansatorului nu poate reda acest joc. Instalați altă versiune."
 
-#: rust/frontend/ui/labels.slint:884
+#: rust/frontend/ui/labels.slint:886
 msgid "This version of {} can't play this. Install a different version."
 msgstr "Această versiune de {} nu poate reda acest joc. Instalați altă versiune."
 
-#: rust/frontend/ui/labels.slint:887
+#: rust/frontend/ui/labels.slint:889
 msgid "This launcher can't play this media."
 msgstr "Acest lansator nu poate reda acest conținut media."
 
-#: rust/frontend/ui/labels.slint:888
+#: rust/frontend/ui/labels.slint:890
 msgid "{} can't play this media."
 msgstr "{} nu poate reda acest conținut media."
 
-#: rust/frontend/ui/labels.slint:891
+#: rust/frontend/ui/labels.slint:893
 msgid "This launcher can't start this with the options it was given."
 msgstr "Acest lansator nu poate porni jocul cu opțiunile primite."
 
-#: rust/frontend/ui/labels.slint:892
+#: rust/frontend/ui/labels.slint:894
 msgid "{} can't start this with the options it was given."
 msgstr "{} nu poate porni jocul cu opțiunile primite."
 
-#: rust/frontend/ui/labels.slint:895
+#: rust/frontend/ui/labels.slint:897
 msgid "This launcher doesn't have the storage permission it needs."
 msgstr "Acest lansator nu are permisiunea de stocare necesară."
 
-#: rust/frontend/ui/labels.slint:896
+#: rust/frontend/ui/labels.slint:898
 msgid "{} doesn't have the storage permission it needs."
 msgstr "{} nu are permisiunea de stocare necesară."
 
-#: rust/frontend/ui/labels.slint:899
+#: rust/frontend/ui/labels.slint:901
 msgid "This launcher can't read media from where it's stored."
 msgstr "Acest lansator nu poate citi conținutul media din locul în care este stocat."
 
-#: rust/frontend/ui/labels.slint:900
+#: rust/frontend/ui/labels.slint:902
 msgid "{} can't read media from where it's stored."
 msgstr "{} nu poate citi conținutul media din locul în care este stocat."
 
-#: rust/frontend/ui/labels.slint:902
+#: rust/frontend/ui/labels.slint:904
 msgid "The storage holding this media isn't available."
 msgstr "Spațiul de stocare cu acest conținut media nu este disponibil."
 
-#: rust/frontend/ui/labels.slint:903
+#: rust/frontend/ui/labels.slint:905
 msgid "Could not find or open this game."
 msgstr "Acest joc nu a putut fi găsit sau deschis."
 
-#: rust/frontend/ui/labels.slint:904
+#: rust/frontend/ui/labels.slint:906
 msgid "Zaparoo can't open this game's folder any more. Choose it again in Settings > Set up Zaparoo."
 msgstr "Zaparoo nu mai poate deschide folderul acestui joc. Alegeți-l din nou în Setări > Configurare Zaparoo."
 
-#: rust/frontend/ui/labels.slint:905
+#: rust/frontend/ui/labels.slint:907
 msgid "This device isn't responding to Zaparoo. Try again."
 msgstr "Acest dispozitiv nu răspunde la Zaparoo. Încercați din nou."
 
-#: rust/frontend/ui/labels.slint:906
+#: rust/frontend/ui/labels.slint:908
 msgid "Return to Zaparoo before launching this."
 msgstr "Reveniți la Zaparoo înainte de a lansa."
 
-#: rust/frontend/ui/labels.slint:907
+#: rust/frontend/ui/labels.slint:909
 msgid "The launch was cancelled before it started."
 msgstr "Lansarea a fost anulată înainte de a începe."
 
-#: rust/frontend/ui/labels.slint:908
+#: rust/frontend/ui/labels.slint:910
 msgid "Zaparoo couldn't tell if the game started."
 msgstr "Zaparoo nu a putut afla dacă jocul a pornit."
 
-#: rust/frontend/ui/labels.slint:909
+#: rust/frontend/ui/labels.slint:911
 msgid "This device didn't let the game start."
 msgstr "Acest dispozitiv nu a lăsat jocul să pornească."
 
@@ -3527,17 +3582,13 @@ msgstr "Nume de utilizator"
 msgid "Logging in…"
 msgstr "Se conectează…"
 
-#: rust/frontend/ui/rename.slint:77
+#: rust/frontend/ui/rename.slint:82
 msgid "Broker and topic"
 msgstr "Broker și topic"
 
-#: rust/frontend/ui/rename.slint:78
+#: rust/frontend/ui/rename.slint:83
 msgid "Path"
 msgstr "Cale"
-
-#: rust/frontend/ui/rename.slint:79 rust/frontend/ui/search.slint:209
-msgid "Name"
-msgstr "Nume"
 
 #: rust/frontend/ui/search.slint:86
 msgid "Search in {}"
@@ -4891,8 +4942,8 @@ msgid "Shows licenses for the fonts, artwork, and software used."
 msgstr "Arată licențele fonturilor, graficii și software-ului folosit."
 
 #: rust/frontend/ui/settings.slint:579
-msgid "Shows a code for opening the Frontend guide on your phone."
-msgstr "Afișează un cod pentru deschiderea ghidului Frontend pe telefon."
+msgid "Shows a code for opening the Frontend guide."
+msgstr "Afișează un cod pentru deschiderea ghidului Frontend."
 
 #: rust/frontend/ui/settings.slint:580
 msgid "Adds troubleshooting detail to the logs. Restarts the menu."

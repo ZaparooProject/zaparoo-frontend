@@ -425,6 +425,9 @@ pub fn route(method: &str, params: &Value, notifier: &Notifier) -> Option<Result
     }
     match method {
         "device.status" => Some(Ok(status())),
+        "device.endpoints" => Some(Ok(
+            json!({"deviceId": "00000000-0000-4000-8000-000000000650", "endpoints": []}),
+        )),
         "device.bluetooth.devices" => Some(Ok(with(|r| r.state()))),
         "device.bluetooth.scan.start" => Some(scan_start(params, notifier)),
         "device.bluetooth.scan.stop" => Some(Ok(with(|r| {

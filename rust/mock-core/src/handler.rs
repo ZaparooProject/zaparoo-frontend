@@ -1138,6 +1138,36 @@ mod tests {
     }
 
     #[test]
+    fn media_meta_update_keeps_edited_details_until_they_are_reset() {
+        let game = json!({"system": "SNES", "path": "/mock/games/SNES/Edited.sfc"});
+        let with = |media: Value| {
+            let mut params = game.clone();
+            params["media"] = media;
+            crate::fixtures::media_meta_update_response(&params).expect("edit accepted")
+        };
+        let edited = with(json!({
+            "name": "My name",
+            "tags": {"year": ["1999"], "developer": []},
+            "images": {"boxart": {"kind": "browse", "root": "sd", "path": "a.png"}}
+        }));
+        let title = &edited["media"]["title"];
+        assert_eq!(title["name"], "My name");
+        assert_eq!(title["tags"], json!([{"type": "year", "tag": "1999"}]));
+        assert_eq!(
+            title["userEdited"],
+            json!(["name", "tags.developer", "tags.year"])
+        );
+        assert_eq!(edited["media"]["userEdited"], json!(["images.boxart"]));
+
+        let reset = with(json!({
+            "name": null, "tags": {"year": null, "developer": null}, "images": {"boxart": null}
+        }));
+        assert_eq!(reset["media"]["title"]["name"], "Edited");
+        assert_eq!(reset["media"]["title"]["tags"][0]["tag"], "1994");
+        assert_eq!(reset["media"].get("userEdited"), None);
+    }
+
+    #[test]
     fn media_meta_update_rejects_unknown_launcher() {
         let update = r#"{"jsonrpc":"2.0","id":"1","method":"media.meta.update","params":{"system":"SNES","path":"/games/unknown.sfc","media":{"launcherOverride":"not-a-real-launcher"}}}"#;
         let resp = parse(&dispatch(update));

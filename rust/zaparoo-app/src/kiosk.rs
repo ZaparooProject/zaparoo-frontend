@@ -163,9 +163,10 @@ const LOCKED_ROWS: [&str; 33] = [
 ];
 
 /// Rows only a locked device hides that are not on any Options menu: the
-/// Hub's way out, the device's power, deck creation, and the music
-/// settings Core keeps.
-const LOCKED_PAGE_ROWS: [&str; 9] = [
+/// Hub's way out, the device's power, deck creation, the music settings
+/// Core keeps, and Edit in Game Info.
+const LOCKED_PAGE_ROWS: [&str; 10] = [
+    crate::game_edit::EDIT_ROW,
     "hub_settings",
     "hub_restart",
     "hub_shut_down",

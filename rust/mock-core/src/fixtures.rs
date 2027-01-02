@@ -1248,6 +1248,13 @@ pub fn media_meta_response(params: &Value) -> Value {
         if let Some(launcher_override) = launcher_override {
             media["launcherOverride"] = json!(launcher_override);
         }
+        if let Some(edits) = detail_edits()
+            .lock()
+            .ok()
+            .and_then(|edits| edits.get(&(system, path)).cloned())
+        {
+            apply_edits(&mut media, &edits);
+        }
         media
     }
 
@@ -1267,12 +1274,98 @@ pub fn media_meta_response(params: &Value) -> Value {
 /// launchers for the row's system, then returns the same shape
 /// `media.meta` would (via `media_meta_response`) so the caller sees its
 /// own write reflected immediately.
+/// The user's own details of a game: one flat key per field, as
+/// `userEdited` names it, and the value sent for it.
+type DetailEdits = std::collections::BTreeMap<String, Value>;
+
+static DETAIL_EDITS: OnceLock<Mutex<HashMap<(String, String), DetailEdits>>> = OnceLock::new();
+
+fn detail_edits() -> &'static Mutex<HashMap<(String, String), DetailEdits>> {
+    DETAIL_EDITS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// The detail fields of a `media.meta.update` patch under their
+/// `userEdited` keys.
+fn patch_fields(patch: &Value) -> DetailEdits {
+    let mut fields = DetailEdits::new();
+    for key in ["name", "description"] {
+        if let Some(value) = patch.get(key) {
+            fields.insert(key.to_string(), value.clone());
+        }
+    }
+    for group in ["tags", "images"] {
+        for (kind, value) in patch
+            .get(group)
+            .and_then(Value::as_object)
+            .into_iter()
+            .flatten()
+        {
+            fields.insert(format!("{group}.{kind}"), value.clone());
+        }
+    }
+    fields
+}
+
+fn apply_edits(media: &mut Value, edits: &DetailEdits) {
+    let mut of_title = Vec::new();
+    let mut of_media = Vec::new();
+    for (key, value) in edits {
+        if let Some(kind) = key.strip_prefix("images.") {
+            media["properties"][format!("property:image-{kind}")] = json!({"contentType": ""});
+            if let Some(kinds) = media["availableImageTypes"].as_array_mut() {
+                kinds.push(json!(kind));
+            }
+            of_media.push(key);
+            continue;
+        }
+        let title = &mut media["title"];
+        if let Some(kind) = key.strip_prefix("tags.") {
+            if let Some(tags) = title["tags"].as_array_mut() {
+                tags.retain(|tag| tag["type"] != kind);
+                tags.extend(
+                    value
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .map(|tag| json!({"type": kind, "tag": tag})),
+                );
+            }
+        } else if key == "description" {
+            title["properties"]["property:description"]["text"] = value.clone();
+        } else {
+            title["name"] = value.clone();
+        }
+        of_title.push(key);
+    }
+    // Core leaves the list out when it is empty.
+    if !of_title.is_empty() {
+        media["title"]["userEdited"] = json!(of_title);
+    }
+    if !of_media.is_empty() {
+        media["userEdited"] = json!(of_media);
+    }
+}
+
 pub fn media_meta_update_response(params: &Value) -> Result<Value, String> {
     let key = media_ref_key(params);
-    let Some(field) = params
-        .get("media")
-        .and_then(|media| media.get("launcherOverride"))
-    else {
+    let patch = params.get("media").cloned().unwrap_or_default();
+    let fields = patch_fields(&patch);
+    if !fields.is_empty() {
+        if let Ok(mut edits) = detail_edits().lock() {
+            let edits = edits.entry(key.clone()).or_default();
+            for (field, value) in fields {
+                if value.is_null() {
+                    edits.remove(&field);
+                } else {
+                    edits.insert(field, value);
+                }
+            }
+        }
+        if patch.get("launcherOverride").is_none() {
+            return Ok(media_meta_response(params));
+        }
+    }
+    let Some(field) = patch.get("launcherOverride") else {
         return Err("no supported media updates provided".to_string());
     };
     if field.is_null() {

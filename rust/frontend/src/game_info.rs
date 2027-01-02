@@ -16,24 +16,52 @@ use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use zaparoo_app::game_details::{self as rules, Stop};
 use zaparoo_core::input_actions::actions;
 
-/// Where Back from a tag search returns: the screen Game Info was opened
-/// on, as it was, with Game Info open again on the same row.
+/// The open panel, put away while another screen stands in front of the one
+/// it was opened on.
 #[derive(Debug)]
-pub struct Drill {
+struct Held {
     screen: crate::Screen,
-    games: crate::games::GamesModel,
-    search: zaparoo_core::persist::SearchState,
     entry: GameRow,
-    row: String,
-    /// Core's answer and the image on show, so Back lays the panel out in
-    /// the same turn as the screen behind it, with nothing to wait for.
+    /// Core's answer and the kind of image on show, so the way back lays
+    /// the panel out in the same turn as the screen behind it, with nothing
+    /// to wait for.
     meta: Option<Landed>,
-    image: usize,
+    image: Option<String>,
     /// The Options menu Details was opened from, with its rows, so Back
     /// from Game Info after the round trip still brings it back. Options
     /// on a result in between builds a menu of its own.
     menu: Option<crate::router::HeldReturn>,
     opened: Opened,
+}
+
+/// Where Back from a tag search returns: the screen Game Info was opened
+/// on, as it was, with Game Info open again on the same row.
+#[derive(Debug)]
+pub struct Drill {
+    held: Held,
+    games: crate::games::GamesModel,
+    search: zaparoo_core::persist::SearchState,
+    row: String,
+}
+
+/// Where focus lands when the panel is laid out again.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Refocus {
+    /// The table row of this kind.
+    Row(String),
+    Edit,
+}
+
+/// The game the open panel shows, for an edit of it.
+#[derive(Debug, Clone)]
+pub(crate) struct Subject {
+    /// The open it belongs to (`is_open_as`).
+    pub ticket: u64,
+    pub entry: GameRow,
+    pub system: String,
+    /// The path Core keeps the game under: a folder's disc, not the folder.
+    pub path: String,
+    pub meta: zaparoo_core::media_types::MediaMeta,
 }
 
 /// What the panel was opened for, beyond the game it shows.
@@ -60,6 +88,8 @@ pub struct GameInfoModel {
     fit: zaparoo_app::covers::Fit,
     /// The game's manual, read in the panel's place.
     pub manual: crate::manual::ManualModel,
+    /// The pages that edit the game, in the panel's place.
+    pub edit: crate::game_edit::Model,
     entry: Option<GameRow>,
     opened: Opened,
     system: String,
@@ -71,12 +101,14 @@ pub struct GameInfoModel {
     value_index: usize,
     /// The image the full-screen viewer shows.
     viewer: Option<MediaKey>,
-    /// The row a reopen after a tag search puts focus back on.
-    refocus: Option<String>,
-    /// The image the same reopen shows.
-    reselect: usize,
+    /// What the next layout puts focus back on.
+    refocus: Option<Refocus>,
+    /// The kind of image the same layout shows.
+    reselect: Option<String>,
     landed: Option<Landed>,
     drill: Option<Drill>,
+    /// The panel while one of the game's details is typed or picked.
+    away: Option<Held>,
 }
 
 impl GameInfoModel {
@@ -91,7 +123,13 @@ impl GameInfoModel {
         self.value_index = 0;
         self.viewer = None;
         self.landed = None;
+        self.edit = crate::game_edit::Model::default();
         self.ticket
+    }
+
+    /// The kind of the image on show.
+    fn image_kind(&self) -> Option<String> {
+        self.images.get(self.selected)?.image_type.clone()
     }
 
     /// The open in flight; a reply for another is dropped.
@@ -184,17 +222,7 @@ pub fn open_as(ctx: &Ctx, app: &App, entry: &GameRow, opened: Opened) {
     let wait = crate::cue::begin(ctx, app, crate::AppCue::LoadingDetails, "", "");
 
     let folder = entry.entry_type == zaparoo_app::media_list::EntryType::Directory;
-    let params = match entry.media_id.filter(|_| folder) {
-        Some(disc) => zaparoo_core::media_types::MediaMetaParams::for_folder_disc(
-            disc,
-            system.clone(),
-            entry.path.clone(),
-        ),
-        None => zaparoo_core::media_types::MediaMetaParams::for_media(
-            system.clone(),
-            entry.path.clone(),
-        ),
-    };
+    let params = meta_params(entry, &system);
     // A multi-disc folder follows the disc it launches, as the list does.
     let key = MediaKey {
         media_id: entry.media_id,
@@ -231,6 +259,19 @@ pub fn open_as(ctx: &Ctx, app: &App, entry: &GameRow, opened: Opened) {
             }
         });
     });
+}
+
+/// What `media.meta` is asked for the details of `entry`.
+pub(crate) fn meta_params(
+    entry: &GameRow,
+    system: &str,
+) -> zaparoo_core::media_types::MediaMetaParams {
+    use zaparoo_core::media_types::MediaMetaParams;
+    let folder = entry.entry_type == zaparoo_app::media_list::EntryType::Directory;
+    match entry.media_id.filter(|_| folder) {
+        Some(disc) => MediaMetaParams::for_folder_disc(disc, system, entry.path.clone()),
+        None => MediaMetaParams::for_media(system, entry.path.clone()),
+    }
 }
 
 /// Clears the panel for `entry`. `None` when the entry cannot be looked
@@ -274,6 +315,7 @@ fn prepare(
     close_viewer_view(app);
     view.set_values_open(false);
     crate::manual::clear(ctx, app);
+    crate::game_edit::closed(app);
     view.set_loading(false);
     let valid = !system.trim().is_empty() && !entry.path.trim().is_empty();
     if !valid {
@@ -314,11 +356,21 @@ fn landed(ctx: &Ctx, app: &App, key: &MediaKey, meta: &zaparoo_core::media_types
         .collect()
     };
     let searchable: Vec<bool> = rows.iter().map(InfoRow::searchable).collect();
-    let play = offers_play(&lock(&ctx.shared).game_info);
+    let (play, edit) = {
+        let shared = lock(&ctx.shared);
+        (
+            offers_play(&shared.game_info),
+            zaparoo_app::kiosk::allows_row(
+                crate::kiosk::now(&shared),
+                zaparoo_app::game_edit::EDIT_ROW,
+            ),
+        )
+    };
     let shown: Vec<Stop> = [
         (Stop::Image, !images.is_empty()),
         (Stop::Play, play),
         (Stop::Manual, has_manual),
+        (Stop::Edit, edit),
         (Stop::Description, !description.is_empty()),
     ]
     .into_iter()
@@ -347,20 +399,33 @@ fn landed(ctx: &Ctx, app: &App, key: &MediaKey, meta: &zaparoo_core::media_types
     {
         let mut shared = lock(&ctx.shared);
         let model = &mut shared.game_info;
-        // Back from a tag search lands on the row it searched from; a
-        // panel opened to choose a game opens on Play.
+        // Back from a tag search lands on the row it searched from, and
+        // from an edit on Edit; a panel opened to choose a game opens on
+        // Play.
         let refocus = model.refocus.take();
         model.focus = refocus
-            .and_then(|kind| {
-                stops.iter().position(|stop| {
-                    matches!(stop, Stop::Row(row) if rows.get(*row).is_some_and(|r| r.kind == kind))
+            .and_then(|refocus| {
+                stops.iter().position(|stop| match (&refocus, stop) {
+                    (Refocus::Row(kind), Stop::Row(row)) => {
+                        rows.get(*row).is_some_and(|r| r.kind == *kind)
+                    }
+                    (Refocus::Edit, stop) => *stop == Stop::Edit,
+                    (Refocus::Row(_), _) => false,
                 })
             })
             .or_else(|| stops.iter().position(|stop| *stop == Stop::Play))
             .unwrap_or(0);
         model.rows = rows;
         model.stops = stops;
-        model.selected = std::mem::take(&mut model.reselect).min(images.len().saturating_sub(1));
+        model.selected = model
+            .reselect
+            .take()
+            .and_then(|kind| {
+                images
+                    .iter()
+                    .position(|key| key.image_type.as_ref() == Some(&kind))
+            })
+            .unwrap_or(0);
         model.images = images;
         model.landed = Some((key.clone(), meta.clone()));
     }
@@ -436,7 +501,7 @@ fn seat_play_only(ctx: &Ctx, app: &App) {
 
 /// The stops and the focused one, for the view to ring.
 fn publish_focus(ctx: &Ctx, app: &App) {
-    let (focus, image, play, manual, description) = {
+    let (focus, image, play, manual, edit, description) = {
         let shared = lock(&ctx.shared);
         let model = &shared.game_info;
         (
@@ -448,6 +513,7 @@ fn publish_focus(ctx: &Ctx, app: &App) {
             model.stop_index(Stop::Image),
             model.stop_index(Stop::Play),
             model.stop_index(Stop::Manual),
+            model.stop_index(Stop::Edit),
             model.stop_index(Stop::Description),
         )
     };
@@ -455,6 +521,7 @@ fn publish_focus(ctx: &Ctx, app: &App) {
     view.set_image_stop(image);
     view.set_play_stop(play);
     view.set_manual_stop(manual);
+    view.set_edit_stop(edit);
     view.set_description_stop(description);
     view.set_focus(focus);
 }
@@ -506,6 +573,7 @@ fn publish_documents(
 pub fn close(ctx: &Ctx, app: &App) {
     lock(&ctx.shared).game_info.reset();
     crate::manual::clear(ctx, app);
+    crate::game_edit::closed(app);
     let view = app.global::<GameInfoView>();
     view.set_modal_open(false);
     view.set_loading(false);
@@ -544,9 +612,10 @@ fn show_image(ctx: &Ctx, app: &App) {
     if let Some(key) = key {
         if let Some(decoded) = ctx.media.get(&key) {
             cover_landed(ctx, app, &key, &decoded);
-        } else {
-            ctx.media.enqueue(key);
         }
+        // A cached image may be from before an edit or a scrape; one that
+        // is current is not asked for again.
+        ctx.media.enqueue(key);
     }
     if view.get_viewer_open() {
         show_viewer(ctx, app);
@@ -619,9 +688,8 @@ fn show_viewer(ctx: &Ctx, app: &App) {
     if let Some(key) = key {
         if let Some(decoded) = ctx.media.get(&key) {
             cover_landed(ctx, app, &key, &decoded);
-        } else {
-            ctx.media.enqueue(key);
         }
+        ctx.media.enqueue(key);
     }
 }
 
@@ -694,10 +762,7 @@ fn values_action(ctx: &Ctx, app: &App, action: &str) {
             lock(&ctx.shared).game_info.values = None;
             view.set_values_open(false);
             // Back on the row that opened the page, scrolled to it.
-            view.set_scroll_position(0.0);
-            let focus = view.get_focus();
-            view.set_focus(-1);
-            view.set_focus(focus);
+            refocus(app);
         }
         actions::UP | actions::DOWN => {
             let index = {
@@ -753,6 +818,7 @@ fn accept(ctx: &Ctx, app: &App) {
         }
         Some(Stop::Play) => play(ctx, app),
         Some(Stop::Manual) => crate::manual::open(ctx, app),
+        Some(Stop::Edit) => crate::game_edit::open(ctx, app, None),
         Some(Stop::Row(_)) => {
             let Some((index, row)) = row else { return };
             match row.values.as_slice() {
@@ -783,30 +849,64 @@ fn play(ctx: &Ctx, app: &App) {
 /// Search the game's system for one of its tags, as the app's tag links
 /// do. Back from the results comes back here.
 fn drill(ctx: &Ctx, app: &App, kind: &str, search: &str) {
-    let (system, entry) = {
-        let shared = lock(&ctx.shared);
-        let model = &shared.game_info;
-        (model.system.clone(), model.entry.clone())
-    };
-    let Some(entry) = entry else { return };
-    let screen = app.global::<crate::Shell>().get_active_screen();
-    {
+    let Some(held) = hold(ctx, app) else { return };
+    let system = {
         let mut shared = lock(&ctx.shared);
-        let drill = Drill {
-            screen,
+        shared.game_info.drill = Some(Drill {
+            held,
             games: shared.games.clone(),
             search: shared.persist.search.clone(),
-            entry,
             row: kind.to_string(),
-            meta: shared.game_info.landed.take(),
-            image: shared.game_info.selected,
-            menu: crate::router::take_menu_return(&mut shared),
-            opened: shared.game_info.opened.clone(),
-        };
-        shared.game_info.drill = Some(drill);
-    }
+        });
+        shared.game_info.system.clone()
+    };
     close(ctx, app);
     crate::search::enter_tag(ctx, app, &system, search);
+}
+
+/// The open panel, as `reopen` needs it. The caller closes it.
+fn hold(ctx: &Ctx, app: &App) -> Option<Held> {
+    let screen = app.global::<crate::Shell>().get_active_screen();
+    let mut shared = lock(&ctx.shared);
+    let model = &mut shared.game_info;
+    let entry = model.entry.clone()?;
+    let meta = model.landed.take();
+    let image = model.image_kind();
+    let opened = model.opened.clone();
+    Some(Held {
+        screen,
+        entry,
+        meta,
+        image,
+        menu: crate::router::take_menu_return(&mut shared),
+        opened,
+    })
+}
+
+/// The screen the panel was opened on and the panel over it, in this one
+/// turn.
+fn reopen(ctx: &Ctx, app: &App, held: Held, refocus: Refocus) {
+    crate::router::restore_menu_return(&mut lock(&ctx.shared), held.menu);
+    if held.screen == crate::Screen::Hub {
+        crate::router::return_to_hub(ctx, app);
+    } else {
+        crate::router::transition_to_screen(app, held.screen, -1);
+        crate::games::render(ctx, app);
+    }
+    let Some((key, meta)) = held.meta else {
+        lock(&ctx.shared).game_info.refocus = Some(refocus);
+        open_as(ctx, app, &held.entry, held.opened);
+        return;
+    };
+    if prepare(ctx, app, &held.entry, held.opened).is_some() {
+        {
+            let mut shared = lock(&ctx.shared);
+            shared.game_info.refocus = Some(refocus);
+            shared.game_info.reselect = held.image;
+        }
+        app.global::<GameInfoView>().set_modal_open(true);
+        landed(ctx, app, &key, &meta);
+    }
 }
 
 /// Back from a tag search Game Info opened: the screen it was opened on,
@@ -822,37 +922,96 @@ pub(crate) fn return_from_drill(ctx: &Ctx, app: &App) -> bool {
         shared.games.fill_task.cancel();
         shared.games = drill.games;
         shared.persist.search = drill.search;
-        shared.persist.active_screen = drill.screen.token().to_string();
-        crate::router::restore_menu_return(&mut shared, drill.menu);
+        shared.persist.active_screen = drill.held.screen.token().to_string();
     }
     crate::router::save_persist(&ctx.shared);
-    if drill.screen == crate::Screen::Hub {
-        crate::router::return_to_hub(ctx, app);
-    } else {
-        crate::router::transition_to_screen(app, drill.screen, -1);
-        crate::games::render(ctx, app);
-    }
-    // The screen and the panel over it change in this one turn.
-    let Some((key, meta)) = drill.meta else {
-        lock(&ctx.shared).game_info.refocus = Some(drill.row);
-        open_as(ctx, app, &drill.entry, drill.opened);
-        return true;
-    };
-    if prepare(ctx, app, &drill.entry, drill.opened).is_some() {
-        {
-            let mut shared = lock(&ctx.shared);
-            shared.game_info.refocus = Some(drill.row);
-            shared.game_info.reselect = drill.image;
-        }
-        app.global::<GameInfoView>().set_modal_open(true);
-        landed(ctx, app, &key, &meta);
-    }
+    reopen(ctx, app, drill.held, Refocus::Row(drill.row));
     true
+}
+
+/// The panel makes way for a screen that types or picks one of the game's
+/// details; `come_back` opens it again. The saved screen stays the one
+/// behind the panel, which is where a relaunch in between returns.
+pub(crate) fn go_away(ctx: &Ctx, app: &App) {
+    let held = hold(ctx, app);
+    lock(&ctx.shared).game_info.away = held;
+    close(ctx, app);
+}
+
+/// The panel again, on Edit, over the screen it was opened on.
+pub(crate) fn come_back(ctx: &Ctx, app: &App) {
+    let held = lock(&ctx.shared).game_info.away.take();
+    if let Some(held) = held {
+        reopen(ctx, app, held, Refocus::Edit);
+    } else {
+        crate::router::return_to_hub(ctx, app);
+    }
+}
+
+/// An edit page closed: the panel under it, scrolled to its focus.
+pub(crate) fn refocus(app: &App) {
+    let view = app.global::<GameInfoView>();
+    view.set_scroll_position(0.0);
+    let focus = view.get_focus();
+    view.set_focus(-1);
+    view.set_focus(focus);
+}
+
+/// The game on show, once Core has described it.
+pub(crate) fn subject(shared: &crate::router::Shared) -> Option<Subject> {
+    let model = &shared.game_info;
+    let (_, meta) = model.landed.as_ref()?;
+    let entry = model.entry.clone()?;
+    let path = if meta.path.trim().is_empty() {
+        entry.path.clone()
+    } else {
+        meta.path.clone()
+    };
+    Some(Subject {
+        ticket: model.ticket,
+        entry,
+        system: model.system.clone(),
+        path,
+        meta: meta.clone(),
+    })
+}
+
+/// Whether the panel `ticket` was read from is still the open one.
+pub(crate) fn is_open_as(shared: &crate::router::Shared, ticket: u64) -> bool {
+    shared.game_info.ticket == ticket
+}
+
+/// The game's details changed: lay the open panel out again from Core's
+/// new answer, on the image it showed, or on `image` when that one is new.
+pub(crate) fn relay(
+    ctx: &Ctx,
+    app: &App,
+    meta: &zaparoo_core::media_types::MediaMeta,
+    image: Option<String>,
+) {
+    let key = {
+        let mut shared = lock(&ctx.shared);
+        let model = &mut shared.game_info;
+        let Some((key, _)) = model.landed.clone() else {
+            return;
+        };
+        model.reselect = image.or_else(|| model.image_kind());
+        model.refocus = Some(Refocus::Edit);
+        if let Some(entry) = &mut model.entry {
+            entry.name.clone_from(&meta.title.name);
+        }
+        key
+    };
+    landed(ctx, app, &key, meta);
 }
 
 pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
     if lock(&ctx.shared).game_info.manual.is_open() {
         crate::manual::handle_action(ctx, app, action);
+        return;
+    }
+    if lock(&ctx.shared).game_info.edit.is_open() {
+        crate::game_edit::handle_action(ctx, app, action);
         return;
     }
     let view = app.global::<GameInfoView>();
