@@ -414,7 +414,7 @@ export component BrowseList inherits Rectangle {
             root.pan(-self.content-y);
         }
         // A flick's own glide moves the viewport without a `flicked`. Under
-        // Reduce motion the list stops where the finger left it.
+        // Reduce motion the list does not follow it, and lands at once.
         changed content-y => {
             if (root.pan-live && !root.pan-landing && Motion.enabled) { root.pan(-self.content-y); }
         }

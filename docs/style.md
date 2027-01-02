@@ -2867,18 +2867,19 @@ under the finger, so a release counts only for the area that saw its press. Wher
 a hold has nothing to do (`holds: false`) a slow press is still a tap. A mouse
 keeps its click, right click and wheel, and gets no hold or drag.
 
-A list panel, a menu, Settings and a grid put a `SwipeArea` under their rows, so
-a swipe can start in the gap between two of them. A browse list has a
-`Flickable` there instead. And a list never scrolls because a row was pressed:
-pressing focuses, and a list that centers on its focus would slide another row
-in under the finger before it lifts.
+A list panel, a menu and Settings put a `SwipeArea` under their rows, and a grid
+puts one under its tiles, so a swipe can start in the gap between two of them. A
+browse list has a `Flickable` there instead. And a list never scrolls because a
+row was pressed: pressing focuses, and a list that centers on its focus would
+slide another row in under the finger before it lifts.
 
 A browse list follows the finger exactly and carries on after a flick, then
-eases onto whole rows; under Reduce motion it stops where the finger left it.
-The selection stays where it is while it is on screen and otherwise rides the
-edge it would have left by (`browse_motion::pan`), so the buttons pick up from
-what is showing. The MiSTer has no touch screen: `TouchInput.available` is off
-there, and it builds neither the `SwipeArea`s nor the `Flickable`.
+eases onto whole rows. Under Reduce motion a flick does not carry on: the list
+snaps to the nearest whole row. The selection stays where it is while it is on
+screen and otherwise rides the edge it would have left by
+(`browse_motion::pan`), so the buttons pick up from what is showing. The MiSTer
+has no touch screen: `TouchInput.available` is off there, and it builds neither
+the `SwipeArea`s nor the `Flickable`.
 
 ### Reduce motion
 
