@@ -90,6 +90,16 @@ impl MediaKey {
         }
     }
 
+    /// The deck this key is the cover of; none for the art of an item in it.
+    pub(crate) fn deck_cover_id(&self) -> Option<&str> {
+        if self.system != DECK_ART_SYSTEM {
+            return None;
+        }
+        let mut parts = self.path.splitn(3, '/');
+        let deck_id = parts.next()?;
+        parts.next()?.is_empty().then_some(deck_id)
+    }
+
     /// The `decks.image` request a deck art key stands for.
     fn deck_art_params(&self) -> Option<DeckImageParams> {
         if self.system != DECK_ART_SYSTEM {

@@ -962,6 +962,11 @@ pub fn covers_landed(ctx: &Ctx, app: &App, keys: &[MediaKey]) {
                         && item.system == key.system
                         && item.path == key.path
                 })
+                || key.deck_cover_id().is_some_and(|id| {
+                    hub.entries.iter().any(|entry| {
+                        entry.kind == Some(Kind::Collection) && entry.id.eq_ignore_ascii_case(id)
+                    })
+                })
         })
     };
     if relevant {

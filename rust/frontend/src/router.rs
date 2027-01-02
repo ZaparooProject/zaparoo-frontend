@@ -1111,6 +1111,7 @@ pub(crate) fn retire_first_run(ctx: &Ctx, app: &App) {
 /// a saver goes now and not then, and none may start while nobody looks.
 #[cfg(any(feature = "hosted", all(test, feature = "mister")))]
 pub(crate) fn on_app_deactivated(app: &App) {
+    WINDOW_HIDDEN.with(|hidden| hidden.set(true));
     stop_idle();
     crate::screensaver::disarm(app);
 }
@@ -1119,6 +1120,7 @@ pub(crate) fn on_app_deactivated(app: &App) {
 /// Disarm a saver that may have started while the app was in the background.
 #[cfg(any(feature = "hosted", all(test, feature = "mister")))]
 pub(crate) fn on_app_activated(ctx: &Ctx, app: &App) {
+    window_shown();
     crate::screensaver::disarm(app);
     crate::device_setup::activated(ctx, app);
     reset_idle(ctx, app);
@@ -1131,7 +1133,17 @@ pub(crate) fn on_app_activated(ctx: &Ctx, app: &App) {
     }
 }
 
+/// The window can be seen again. A host action says so too: a host may hide the
+/// window and bring it back without its focus ever changing.
+#[cfg(any(feature = "hosted", all(test, feature = "mister")))]
+pub(crate) fn window_shown() {
+    WINDOW_HIDDEN.with(|hidden| hidden.set(false));
+}
+
 thread_local! {
+    // Set while the host hides the window: work that finishes meanwhile
+    // restarts the countdown, and no saver may start unseen.
+    static WINDOW_HIDDEN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static IDLE_TIMER: slint::Timer = slint::Timer::default();
     // Gathers the screensaver's art shortly before the countdown ends.
     static PREFETCH_TIMER: slint::Timer = slint::Timer::default();
@@ -1154,6 +1166,9 @@ pub(crate) fn idle_firings() -> usize {
 /// rather than leaving a ticketed callback queued for minutes.
 pub fn reset_idle(ctx: &Ctx, app: &App) {
     stop_idle();
+    if WINDOW_HIDDEN.with(std::cell::Cell::get) {
+        return;
+    }
     let timeout = lock(&ctx.shared)
         .persist
         .settings

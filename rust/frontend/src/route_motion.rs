@@ -7387,6 +7387,64 @@ fn a_hidden_window_drops_its_saver_and_arms_no_other() {
     );
     advance(3000);
     assert!(!shell.get_saver_armed(), "nothing arms while hidden");
+    // Core waking or the first catalog arriving restarts the countdown.
+    crate::router::reset_idle(&ctx, &app);
+    advance(3000);
+    assert!(
+        !shell.get_saver_armed(),
+        "nor after work that finishes then"
+    );
+    crate::router::on_app_activated(&ctx, &app);
+    let fired = crate::router::idle_firings();
+    advance(3000);
+    assert!(
+        crate::router::idle_firings() > fired,
+        "the countdown runs again once the window is back"
+    );
+}
+
+#[test]
+#[allow(clippy::expect_used, reason = "tests should fail fast")]
+fn a_pinned_decks_cover_shows_when_it_lands() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.decks.list = Some(vec![zaparoo_core::collections::Deck {
+            deck_id: "couch".into(),
+            name: "Couch co-op".into(),
+            has_image: true,
+            ..Default::default()
+        }]);
+        shared.hub.layout.items = vec![zaparoo_core::hub_layout::HubItem {
+            kind_raw: "collection".into(),
+            id: "couch".into(),
+            ..Default::default()
+        }];
+        shared.hub.categories_loaded = true;
+        shared.hub.restore_done = true;
+    }
+    crate::hub::rebuild(&ctx, &app);
+    let key = ctx
+        .media
+        .pending_keys()
+        .into_iter()
+        .find(|key| key.deck_cover_id() == Some("couch"))
+        .expect("the tile asks for the deck's cover");
+    ctx.media.seed(
+        key.clone(),
+        crate::media_cache::DecodedImage {
+            buffer: slint::SharedPixelBuffer::new(8, 8),
+        },
+    );
+    crate::hub::covers_landed(&ctx, &app, &[key]);
+    let tile = app
+        .global::<HubView>()
+        .get_cells()
+        .row_data(0)
+        .expect("pinned deck");
+    assert!(tile.has_cover);
 }
 
 #[test]

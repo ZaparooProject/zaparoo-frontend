@@ -388,6 +388,7 @@ impl Input {
             let name = action.name();
             let key = format!("host:{name}");
             if pressed {
+                crate::router::window_shown();
                 crate::input::gamepad_pressed(&ctx, &app, name, &key);
             } else {
                 crate::input::gamepad_released(&ctx, &app, &key);
@@ -412,7 +413,10 @@ impl Input {
     }
 
     /// The host is hiding its window: drops the saver while there is still a
-    /// surface to draw the screen under it on.
+    /// surface to draw the screen under it on, and starts no other until
+    /// [`Input::activated`] or an [`Input::action`] press. This is queued like every other call
+    /// here, so call it when the host first learns of it (Android's pause, not
+    /// its stop) and leave the event loop a frame before the surface goes.
     pub fn deactivated(&self) -> Result<(), slint::EventLoopError> {
         self.app
             .upgrade_in_event_loop(move |app| crate::router::on_app_deactivated(&app))
