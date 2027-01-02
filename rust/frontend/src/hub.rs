@@ -424,6 +424,7 @@ fn resolve_entries(ctx: &Ctx, app: &App) {
             update_enabled: crate::update::available(),
             internet_available: hub.internet_available,
             kiosk: crate::kiosk::of(&shared_ref.kiosk),
+            deck: crate::deck_filter::scope(shared_ref),
         };
         let page_size = hub.grid.page_size();
         let min_pages = if hub.move_armed() {
@@ -1025,6 +1026,7 @@ pub fn restore(ctx: &Ctx, app: &App) {
             selected_item: &persisted.selected_item,
         };
         let index = rules::restore_index(&hub.entries, &saved, &ids, resume_visible, fallback);
+        let index = rules::focus_in_range(&hub.entries, index).unwrap_or(index);
         hub.grid.set_current_index_immediate(index);
     }
     render(ctx, app);
@@ -1055,7 +1057,8 @@ fn commit_current(ctx: &Ctx) {
 }
 
 /// A removed last tile takes the layout's trailing gap with it, so focus
-/// moves to the tile before it instead of resting on padding.
+/// moves to the tile before it instead of resting on padding; nor does it
+/// rest on a tile the deck filter hides.
 fn keep_focus_in_range(ctx: &Ctx, app: &App) {
     let moved = {
         let mut shared = lock(&ctx.shared);
@@ -1329,8 +1332,11 @@ fn emit_activate(ctx: &Ctx, app: &App) {
 fn begin_move(ctx: &Ctx, app: &App, hub_index: i32) {
     {
         let mut shared = lock(&ctx.shared);
+        // Filtered by a deck, a place that looks empty may be a hidden
+        // tile's, so there is no telling where a tile would land.
+        let filtered = crate::deck_filter::active(&shared).is_some();
         let hub = &mut shared.hub;
-        if hub_index < 0 || hub.move_armed() {
+        if hub_index < 0 || hub.move_armed() || filtered {
             return;
         }
         let Some(current) = hub.current() else {
@@ -1629,8 +1635,15 @@ fn open_context_menu(ctx: &Ctx, app: &App) {
 
 /// Anchor the menu on the focused tile and show it.
 fn present_menu(ctx: &Ctx, app: &App, menu: menu::Menu, target: MenuTarget) {
-    let menu = menu.with_tile_edits();
-    lock(&ctx.shared).hub.menu_target = target;
+    let mut menu = menu.with_tile_edits();
+    {
+        let mut shared = lock(&ctx.shared);
+        shared.hub.menu_target = target;
+        if crate::deck_filter::active(&shared).is_some() {
+            menu.root.retain(|row| row.id != "hub_move");
+            menu.tile.retain(|row| row.id != "hub_move");
+        }
+    }
     crate::router::set_context_anchor(app, &context_anchor(ctx, app));
     crate::router::present_hub_context_menu(ctx, app, menu);
     crate::router::refresh_readers(ctx, app);
@@ -2013,14 +2026,22 @@ pub(crate) fn change_focused_icon(ctx: &Ctx, app: &App) {
 
 /// The Menu list, where the chip row is not on screen.
 fn open_page_menu(ctx: &Ctx, app: &App) {
-    let (kiosk, power) = {
+    let rows = {
         let shared = lock(&ctx.shared);
-        (crate::kiosk::now(&shared), crate::power::offered(&shared))
+        // The deck the Hub is filtered by leads while there is one.
+        crate::deck_filter::active(&shared)
+            .map(|_| crate::deck_filter::menu_row(&shared))
+            .into_iter()
+            .chain(
+                zaparoo_app::kiosk::hub_page_menu(
+                    crate::kiosk::now(&shared),
+                    &crate::power::offered(&shared),
+                )
+                .into_iter()
+                .map(crate::router::menu_row),
+            )
+            .collect()
     };
-    let rows = zaparoo_app::kiosk::hub_page_menu(kiosk, &power)
-        .into_iter()
-        .map(crate::router::menu_row)
-        .collect();
     crate::router::present_hub_page_menu(ctx, app, rows);
 }
 
@@ -2034,6 +2055,8 @@ pub fn page_menu_accept(ctx: &Ctx, app: &App, id: &str) {
         zaparoo_app::kiosk::UNLOCK_ROW => crate::pin::unlock_device(ctx, app),
         zaparoo_app::kiosk::LOCK_ROW => crate::kiosk::lock_now(ctx, app),
         "hub_search" => crate::search::enter(ctx, app, EntryMode::Fresh),
+        "hub_deck_filter" => crate::deck_filter::open_menu(ctx, app),
+        "hub_filter_clear" => crate::deck_filter::clear(ctx, app),
         "hub_add" => crate::hub_items::enter(ctx, app, EntryMode::Fresh),
         "hub_reset" => {
             let ids = lock(&ctx.shared).all_categories.clone();
@@ -2044,6 +2067,8 @@ pub fn page_menu_accept(ctx: &Ctx, app: &App, id: &str) {
                 hub.save(&ctx.handle);
             }
             rebuild(ctx, app);
+            // A deck filter may hide the tile now under the cursor.
+            keep_focus_in_range(ctx, app);
         }
         "hub_settings" => crate::settings::enter(ctx, app, EntryMode::Fresh),
         "hub_quit" => crate::router::open_quit_confirm(app),
@@ -2452,9 +2477,14 @@ pub fn set_resume(ctx: &Ctx, app: &App, resume: Resume) {
     rebuild(ctx, app);
     // A cold start on the Hub waits for this before it shows: the Resume
     // tile is part of the restored screen. A restore still filling another
-    // screen is a pending route, and its own commit ends it; one waiting
-    // for Core's word on the lock has not started.
-    if resume_settled(ctx)
+    // screen is a pending route, and its own commit ends it.
+    finish_start(ctx, app);
+}
+
+/// Lift the curtain of a cold start on the Hub once all it shows is in. A
+/// start waiting for Core's word on the lock has not started.
+pub(crate) fn finish_start(ctx: &Ctx, app: &App) {
+    if start_settled(ctx)
         && !crate::kiosk::holds_restore()
         && crate::router::restoring(app)
         && !app.global::<crate::Shell>().get_transitioning()
@@ -2463,10 +2493,13 @@ pub fn set_resume(ctx: &Ctx, app: &App, resume: Resume) {
     }
 }
 
-/// Core has answered what there is to resume, or that there is nothing.
-pub fn resume_settled(ctx: &Ctx) -> bool {
+/// Core has answered what there is to resume, or that there is nothing,
+/// and what a deck the Hub is filtered by holds.
+pub(crate) fn start_settled(ctx: &Ctx) -> bool {
     let shared = lock(&ctx.shared);
-    shared.hub.resume.requested && !shared.hub.resume.loading
+    shared.hub.resume.requested
+        && !shared.hub.resume.loading
+        && crate::deck_filter::settled(&shared)
 }
 
 pub fn set_internet(ctx: &Ctx, app: &App, available: bool) {

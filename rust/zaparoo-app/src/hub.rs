@@ -185,6 +185,9 @@ pub struct Live<'a> {
     /// Core's kiosk lock: a locked device drops the tiles that lead out of
     /// what it allows (`crate::kiosk`).
     pub kiosk: crate::kiosk::Kiosk,
+    /// What the deck the Hub is filtered by holds; a tile for anything
+    /// else in the library is left out.
+    pub deck: Option<&'a crate::deck_filter::Scope>,
 }
 
 /// What the caller knows about a pinned deck.
@@ -711,6 +714,35 @@ fn resolve_setting(resolver: &dyn Resolver, item: &LayoutItem) -> Option<Entry> 
     ))
 }
 
+/// Whether the deck filter keeps a tile. It narrows the library only: the
+/// lists, the settings, the decks themselves and a hand-written script are
+/// not part of one, and Resume stays whatever its game is.
+fn in_deck(live: &Live, item: &LayoutItem) -> bool {
+    let Some(deck) = live.deck else {
+        return true;
+    };
+    match item.kind.as_str() {
+        "category" => deck.has_category(&item.id),
+        "system" => deck.has_system(&item.id),
+        "folder" => deck.has_folder(&item.path),
+        "zapscript" if launches_own_game(item) => deck.has_game(&item.system, &item.path),
+        _ => true,
+    }
+}
+
+/// Whether a `zapscript` tile launches the one game its `system` and `path`
+/// name, as a pinned game does: by its path or by a title launch. On any
+/// other script those only pick the cover art.
+fn launches_own_game(item: &LayoutItem) -> bool {
+    let script = item.script.trim();
+    !item.system.is_empty()
+        && !item.path.is_empty()
+        && (!item.relative.is_empty()
+            || script.is_empty()
+            || script == item.path.trim()
+            || script.starts_with('@'))
+}
+
 fn resolve_item(
     live: &Live,
     resolver: &dyn Resolver,
@@ -739,6 +771,12 @@ fn resolve_item(
         }
         _ => None,
     }?;
+    // A tile the deck filter hides leaves its place empty, so the others
+    // stay where the user put them. It is not a gap of the layout's, so
+    // nothing can act on it.
+    if !in_deck(live, item) {
+        return Some(Entry::blank(-1));
+    }
     entry.hub_index = hub_index;
     Some(entry)
 }
@@ -818,6 +856,8 @@ pub fn entries(
                 list.push(entry);
             }
         }
+        // Places hidden past the last tile left need no page of their own.
+        list.truncate(first_pad_flat_index(&list));
     }
     pad_to_page_size(list, page_size, min_pages)
 }
@@ -964,24 +1004,39 @@ pub fn commit(entry: &Entry) -> Option<Commit> {
 }
 
 /// Flat index of the first synthetic tail-padding entry, or the length.
+/// The place of a tile the deck filter hides, between two others, is not
+/// padding.
 pub fn first_pad_flat_index(entries: &[Entry]) -> usize {
     entries
         .iter()
-        .position(|e| e.hub_index < 0)
-        .unwrap_or(entries.len())
+        .rposition(|e| e.hub_index >= 0)
+        .map_or(0, |last| last + 1)
 }
 
 /// Where focus goes when the focused tile is gone: removing the last tile
 /// takes the layout's trailing gap with it, leaving `current` on padding or
-/// past the end. Focus then lands on the last real tile; None leaves it be.
+/// past the end. Focus then lands on the last real tile. A tile the deck
+/// filter hid passes it to the nearest one left. None leaves it be.
 pub fn focus_in_range(entries: &[Entry], current: usize) -> Option<usize> {
     let end = first_pad_flat_index(entries);
-    (end > 0 && current >= end).then(|| end - 1)
+    let nearest = (0..end)
+        .filter(|&flat| !entries[flat].is_empty())
+        .min_by_key(|&flat| flat.abs_diff(current));
+    if end > 0 && current >= end {
+        // A gap of the layout's can come last once the tiles after it are
+        // hidden: it takes focus only when there is nothing else.
+        return nearest.or(Some(end - 1));
+    }
+    entries
+        .get(current)
+        .filter(|entry| entry.is_empty() && entry.hub_index < 0)?;
+    nearest
 }
 
 /// The layout position placing a tile at flat index `flat` means: the
 /// entry's own position when it is backed by the layout, else the
-/// position the tail padding would create, offset from `item_count`.
+/// position the tail padding would create, offset from `item_count`. A
+/// place the deck filter emptied is neither.
 pub fn real_index_for_flat(entries: &[Entry], flat: usize, item_count: usize) -> Option<usize> {
     let entry = entries.get(flat)?;
     if entry.hub_index >= 0 {
@@ -991,7 +1046,7 @@ pub fn real_index_for_flat(entries: &[Entry], flat: usize, item_count: usize) ->
     if first_pad >= entries.len() {
         return None;
     }
-    Some(item_count + (flat - first_pad))
+    Some(item_count + flat.checked_sub(first_pad)?)
 }
 
 /// Page floor for a Move session: the current real content's pages plus
@@ -1205,6 +1260,7 @@ mod tests {
             update_enabled: true,
             internet_available: false,
             kiosk: crate::kiosk::Kiosk::default(),
+            deck: None,
         }
     }
 
@@ -1392,6 +1448,97 @@ mod tests {
         assert_eq!(pad_to_page_size(list.clone(), 4, 3).len(), 12);
         assert_eq!(pad_to_page_size(Vec::new(), 4, 0).len(), 4);
         assert_eq!(pad_to_page_size(list, 0, 0).len(), 3);
+    }
+
+    #[test]
+    fn a_deck_filter_keeps_only_the_library_tiles_the_deck_holds() {
+        let confirmed = vec!["Arcade".to_string(), "Console".to_string()];
+        let game = |system: &str, path: &str| LayoutItem {
+            system: system.into(),
+            path: path.into(),
+            script: path.into(),
+            ..item("zapscript", "")
+        };
+        let folder = |path: &str| LayoutItem {
+            path: path.into(),
+            ..item("folder", "")
+        };
+        let items = [
+            item("action", "resume"),
+            item("category", "Arcade"),
+            item("category", "Console"),
+            item("blank", ""),
+            item("system", "SNES"),
+            item("system", "NES"),
+            game("SNES", "/g/SNES/a.sfc"),
+            game("SNES", "/g/SNES/b.sfc"),
+            folder("/g/SNES"),
+            folder("/g/NES"),
+            item("action", "settings"),
+        ];
+        let deck = crate::deck_filter::Scope::new(
+            [("SNES", "Console", 1)],
+            Some(vec![("SNES".into(), "/g/SNES/a.sfc".into())]),
+        );
+        let mut l = live(&confirmed);
+        let kept = |l: &Live| -> Vec<i32> {
+            entries(&items, false, l, &Names, 0, 0)
+                .iter()
+                .map(|entry| entry.hub_index)
+                .collect()
+        };
+        assert_eq!(kept(&l).len(), items.len());
+        l.deck = Some(&deck);
+        // Every tile left keeps its place, the layout's gap and Resume too;
+        // a hidden one's is empty and backed by nothing.
+        assert_eq!(kept(&l), [0, -1, 2, 3, 4, -1, 6, -1, 8, -1, 10]);
+        let filtered = entries(&items, false, &l, &Names, 4, 0);
+        assert!(filtered[1].is_empty() && filtered[3].is_empty());
+        assert_eq!(filtered.len(), 12);
+        assert_eq!(first_pad_flat_index(&filtered), 11);
+        // A hidden tile's place is not free to put another in.
+        assert_eq!(real_index_for_flat(&filtered, 1, items.len()), None);
+        assert_eq!(real_index_for_flat(&filtered, 11, items.len()), Some(11));
+        // Focus leaves a hidden tile for the nearest one, and only then.
+        assert_eq!(focus_in_range(&filtered, 1), Some(0));
+        assert_eq!(focus_in_range(&filtered, 5), Some(4));
+        assert_eq!(focus_in_range(&filtered, 4), None);
+        assert_eq!(focus_in_range(&filtered, 11), Some(10));
+        // A gap left at the end is no place for focus.
+        let gap = [
+            item("action", "resume"),
+            item("blank", ""),
+            item("system", "NES"),
+        ];
+        let gap = entries(&gap, false, &l, &Names, 4, 0);
+        assert_eq!(focus_in_range(&gap, 2), Some(0));
+        // Places hidden at the end add no empty page.
+        let ends = [item("action", "resume"), item("system", "NES")];
+        assert_eq!(entries(&ends, false, &l, &Names, 1, 0).len(), 1);
+    }
+
+    /// Under a script of the user's own, `system` and `path` only pick the
+    /// cover.
+    #[test]
+    fn a_deck_filter_hides_pinned_games_but_no_script_with_a_cover_hint() {
+        let deck = crate::deck_filter::Scope::new([("SNES", "Console", 1)], Some(Vec::new()));
+        let confirmed = Vec::new();
+        let mut l = live(&confirmed);
+        l.deck = Some(&deck);
+        let kept = |script: &str, relative: &str| {
+            let tile = LayoutItem {
+                system: "NES".into(),
+                path: "/g/NES/a.nes".into(),
+                relative: relative.into(),
+                script: script.into(),
+                ..item("zapscript", "")
+            };
+            in_deck(&l, &tile)
+        };
+        assert!(kept("**launch.random:NES", ""));
+        assert!(!kept("@NES/A", ""));
+        assert!(!kept("/g/NES/a.nes", ""));
+        assert!(!kept("**launch:NES/a.nes", "NES/a.nes"));
     }
 
     fn board() -> Vec<Entry> {

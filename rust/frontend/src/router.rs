@@ -65,6 +65,8 @@ pub struct Shared {
     pub systems: Vec<SystemInfo>,
     /// The TATE vertical filter's per-system counts.
     pub tate: crate::tate::TateState,
+    /// The Hub's deck filter: what the chosen deck holds.
+    pub deck_filter: crate::deck_filter::State,
     /// `MiSTer`'s `names.txt`, read once when Use names.txt is first on;
     /// `None` until then, empty when the file is missing or unreadable.
     pub mister_names: Option<std::collections::HashMap<String, String>>,
@@ -401,6 +403,7 @@ impl Shared {
             show_hidden,
             systems: Vec::new(),
             tate: crate::tate::TateState::default(),
+            deck_filter: crate::deck_filter::State::default(),
             mister_names: None,
             systems_model: crate::systems::SystemsModel::new(),
             games: crate::games::GamesModel::new(),

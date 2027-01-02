@@ -629,6 +629,10 @@ pub struct Landing {
 )]
 pub struct GamesModel {
     pub mode: GamesMode,
+    /// The deck filter a Browse list was asked for with
+    /// (`deck_filter::narrowing`): another one by now means the rows are
+    /// out of date.
+    pub narrowing: Option<(String, u64)>,
     pub rows: RowStore<GameRow>,
     /// The Show tags setting: off, a row's tags never reach its suffix.
     pub show_tags: bool,
@@ -735,6 +739,7 @@ impl GamesModel {
     pub fn new() -> Self {
         Self {
             mode: GamesMode::Browse,
+            narrowing: None,
             rows: RowStore::default(),
             show_tags: true,
             list_images: false,
@@ -1105,16 +1110,18 @@ pub fn recheck_vertical(ctx: &Ctx, app: &App) {
 /// and for its letters.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct BrowseFilter {
-    /// The filter's tags, then the vertical pair when the fill applies it.
+    /// The filter's tags, the deck's the Hub is filtered by, then the
+    /// vertical pair when the fill applies it.
     pub tags: Vec<String>,
-    /// One flat list of the matches from the folder down. A tag filter asks
-    /// for games, so folders would only be in the way. Vertical games alone
+    /// One flat list of the matches from the folder down. A tag filter and a
+    /// deck ask for games, and Core would keep every folder, also those
+    /// without one. Vertical games alone
     /// is a setting about the screen, which keeps the folders.
     pub recursive: bool,
 }
 
 pub(crate) fn browse_filter(shared: &Shared) -> BrowseFilter {
-    let tags = crate::browse_filter::active_tags(shared);
+    let tags = crate::deck_filter::request_tags(shared, crate::browse_filter::active_tags(shared));
     BrowseFilter {
         recursive: !tags.is_empty() && !shared.games.live,
         tags: crate::tate::request_tags(tags, shared.games.vertical),
@@ -2620,8 +2627,10 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
         shared.games.vertical = vertical;
         let filter = browse_filter(&shared);
         let include_hidden = include_hidden(&shared);
+        let narrowing = crate::deck_filter::narrowing(&shared);
         let model = &mut shared.games;
         model.mode = GamesMode::Browse;
+        model.narrowing = narrowing;
         model.browse_path = path.to_string();
         model.total_known = true;
         let ticket = begin_fill(model);
@@ -2678,6 +2687,37 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
     lock(&ctx.shared).games.fill_task.replace(task);
 }
 
+/// Whether the deck filter, or what is in its deck, changed since the
+/// Browse list was asked for.
+/// Files read from disk are not part of it.
+fn deck_outdated(shared: &Shared) -> bool {
+    let model = &shared.games;
+    model.mode == GamesMode::Browse
+        && !model.live
+        && model.narrowing != crate::deck_filter::narrowing(shared)
+}
+
+/// Ask for the Browse list again when the deck filter changed under the
+/// request that just came back. True when it did.
+fn refill_for_deck(ctx: &Ctx, app: &App, flip: bool) -> bool {
+    let (path, direction) = {
+        let mut shared = lock(&ctx.shared);
+        if !deck_outdated(&shared) {
+            return false;
+        }
+        // The letters are of the list as it was, like a fetch on its way.
+        shared.letter_seq += 1;
+        shared.letter_buckets.clear();
+        shared.letter_scope = None;
+        (
+            shared.games.browse_path.clone(),
+            shared.games.folder_direction,
+        )
+    };
+    browse_with_motion(ctx, app, &path, flip, direction);
+    true
+}
+
 /// A browse page's rows. A live page carries no tags, so its rows' favorite
 /// and hidden state is not known.
 pub(crate) fn browse_rows(entries: &[BrowseEntry], live: bool) -> Vec<GameRow> {
@@ -2716,7 +2756,7 @@ pub(crate) fn on_browse_ready(
     flip: bool,
     live: bool,
 ) {
-    if lock(&ctx.shared).games.ticket != ticket {
+    if lock(&ctx.shared).games.ticket != ticket || refill_for_deck(ctx, app, flip) {
         return;
     }
     let rows = browse_rows(&result.entries, live);
@@ -3750,6 +3790,9 @@ fn restart_after_failed_page(ctx: &Ctx, app: &App) {
 
 /// Restart source work retired by a canceled navigation's generation.
 pub(crate) fn resume_after_cancel(ctx: &Ctx, app: &App) {
+    if refill_for_deck(ctx, app, false) {
+        return;
+    }
     schedule_detail(ctx, app, true);
     drain_load_requests(ctx, app);
 }
