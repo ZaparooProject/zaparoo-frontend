@@ -1699,6 +1699,7 @@ component SystemsScreen inherits Rectangle {
             : (root.favorites
                 ? (SystemsView.label-count >= 0 ? Labels.list-count(Shell.active-list, SystemsView.label-count) : "")
                 : Labels.system-facts(SystemsView.label-hidden, Sizing.tier-240 ? "" : SystemsView.label-maker, SystemsView.label-year, SystemsView.label-count));
+        whole-tags: !root.top-played && !root.favorites;
         short-tags: root.top-played || root.favorites ? ""
             : Labels.system-facts(SystemsView.label-hidden, "", SystemsView.label-year, SystemsView.label-count);
         least-tags: root.top-played || root.favorites ? ""

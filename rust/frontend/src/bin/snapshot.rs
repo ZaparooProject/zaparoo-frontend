@@ -6032,7 +6032,7 @@ fn fixture_systems(app: &App, scene_w: f64, scene_h: f64, crt: bool, mode: Syste
     view.set_has_items_below(true);
     view.set_detail_title("Example System 15".into());
     view.set_detail_wordmark(true);
-    view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(vec![
+    let mut detail_rows = vec![
         generated::DetailRow {
             key: "category".into(),
             value: "Consoles".into(),
@@ -6045,11 +6045,14 @@ fn fixture_systems(app: &App, scene_w: f64, scene_h: f64, crt: bool, mode: Syste
             key: "manufacturer".into(),
             value: "Example Corp".into(),
         },
-        generated::DetailRow {
+    ];
+    if !favorites && !top {
+        detail_rows.push(generated::DetailRow {
             key: "games".into(),
             value: "247".into(),
-        },
-    ])));
+        });
+    }
+    view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(detail_rows)));
     view.set_category("Console".into());
     view.set_count(30);
     view.set_page(1);

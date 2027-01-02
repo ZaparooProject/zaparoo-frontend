@@ -12769,6 +12769,50 @@ fn sortable_catalog() -> Vec<zaparoo_core::media_types::SystemInfo> {
     .collect()
 }
 
+/// A system can have a maker and nothing else. Beside a name that leaves
+/// no room for it, the maker is left out like any other fact, never cut
+/// short.
+#[test]
+fn a_maker_that_does_not_fit_beside_the_system_name_is_left_out() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    crate::router::lock(&ctx.shared).systems = sortable_catalog();
+    crate::systems::enter(&ctx, &app, "Console", EntryMode::Fresh, false);
+    settle(&window);
+    // The maker is never shown at the default 240p size.
+    let (w, h) = (1280_u32, 720_u32);
+    window.set_size(slint::PhysicalSize::new(w, h));
+    crate::sizing::apply_scene(
+        &app,
+        crate::sizing::Scene::of(&app, f64::from(w), f64::from(h), false),
+    );
+    let view = app.global::<SystemsView>();
+    let shown = |name: &str, maker: &str| {
+        view.set_label_name(name.into());
+        view.set_label_hidden(false);
+        view.set_label_year("".into());
+        view.set_label_count(-1);
+        view.set_label_maker(maker.into());
+        window.request_redraw();
+        let mut buf = vec![Rgb565Pixel(0); (w * h) as usize];
+        assert!(window.draw_if_needed(|renderer| {
+            renderer.render(&mut buf, w as usize);
+        }));
+        buf
+    };
+    let maker = "Digital Equipment Corporation";
+    assert!(
+        shown("PDP-1", maker) != shown("PDP-1", ""),
+        "a maker that fits is shown"
+    );
+    let long = "A System Name That Takes Nearly All Of The Line There Is";
+    assert!(
+        shown(long, maker) == shown(long, ""),
+        "a maker that does not fit is left out whole"
+    );
+}
+
 #[test]
 #[allow(clippy::expect_used, reason = "isolated settings fixture")]
 fn a_systems_sort_keeps_the_system_covers_every_category_and_is_saved() {
