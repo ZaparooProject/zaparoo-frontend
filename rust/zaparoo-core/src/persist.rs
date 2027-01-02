@@ -755,6 +755,21 @@ pub struct SettingsState {
     /// How loud the menu sounds are: `off`, `quiet`, `normal` or `loud`.
     #[serde(default = "default_menu_sounds")]
     pub menu_sounds: String,
+    /// The menus are read aloud by a voice of our own or the host's.
+    #[serde(default)]
+    pub screen_reader: bool,
+    /// How fast: `slow`, `normal`, `fast`, `faster` or `fastest`.
+    #[serde(default = "default_speech_level")]
+    pub speech_speed: String,
+    /// How high: `low`, `normal` or `high`.
+    #[serde(default = "default_speech_level")]
+    pub speech_pitch: String,
+    /// How loud: `quiet`, `normal` or `loud`.
+    #[serde(default = "default_speech_level")]
+    pub speech_volume: String,
+    /// How much is said: `full` or `short`.
+    #[serde(default = "default_speech_detail")]
+    pub speech_detail: String,
     /// Open on "Who is playing?" at a fresh start (a power-on on `MiSTer`,
     /// every start on desktop). A state file from before the setting
     /// existed reads as off.
@@ -944,6 +959,11 @@ impl Default for SettingsState {
             mouse_enabled: default_mouse_enabled(),
             reduce_motion: false,
             menu_sounds: default_menu_sounds(),
+            screen_reader: false,
+            speech_speed: default_speech_level(),
+            speech_pitch: default_speech_level(),
+            speech_volume: default_speech_level(),
+            speech_detail: default_speech_detail(),
             choose_profile_at_startup: false,
             show_menu_row: default_show_menu_row(),
             show_help_bar: default_show_help_bar(),
@@ -1063,6 +1083,14 @@ fn default_color_intensity() -> String {
 
 fn default_menu_sounds() -> String {
     "normal".into()
+}
+
+fn default_speech_level() -> String {
+    "normal".into()
+}
+
+fn default_speech_detail() -> String {
+    "full".into()
 }
 
 /// Core ships this scraper in-tree and it supports every system, so it stays
@@ -1674,6 +1702,11 @@ mod tests {
                 mouse_enabled: false,
                 reduce_motion: true,
                 menu_sounds: "quiet".into(),
+                screen_reader: true,
+                speech_speed: "fast".into(),
+                speech_pitch: "high".into(),
+                speech_volume: "loud".into(),
+                speech_detail: "short".into(),
                 choose_profile_at_startup: true,
                 show_menu_row: true,
                 show_help_bar: true,

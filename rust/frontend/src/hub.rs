@@ -832,6 +832,14 @@ pub fn render(ctx: &Ctx, app: &App) {
     view.set_grid_height(geometry.grid_height as f32);
     view.set_label_y(geometry.label_y as f32);
     view.set_label_height(geometry.label_height as f32);
+    // Placed among the tiles there are: a grid can hold gaps.
+    let tiles = |entries: &[Entry]| entries.iter().filter(|entry| !entry.is_empty()).count();
+    let before = hub
+        .entries
+        .get(..hub.grid.current_index())
+        .unwrap_or_default();
+    view.set_focused_index(i32::try_from(tiles(before)).unwrap_or(0));
+    view.set_tile_count(i32::try_from(tiles(&hub.entries)).unwrap_or(0));
     view.set_page(i32::try_from(page).unwrap_or(0));
     view.set_total_pages(i32::try_from(hub.grid.total_page_count()).unwrap_or(1));
     view.set_has_pages_above(hub.grid.has_pages_above());

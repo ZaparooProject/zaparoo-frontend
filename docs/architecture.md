@@ -229,6 +229,41 @@ The search starts when Core says its music is playing, and takes a second or
 two. Until the queue has been found, nothing is written through `/dev/mem` and sounds
 stay silent while music plays.
 
+## Screen reader
+
+Settings > System > Accessibility > Screen reader reads the interface aloud. Three files share the work:
+
+- **The words** come from `SpokenWords` in `app.slint` (with `SpeechLabels` in
+  `speech.slint`), built from the same functions and labels the screens draw,
+  so they are translated once. `words()` goes through the surfaces in the
+  order the router hands out input and fills in one `SpokenLine`. It is idle
+  while `Speech.on` is false.
+- **What is news** is decided by `zaparoo_app::speech`: a title once per
+  surface, the value alone when only the value changed, a row without its
+  description on the way back from the list it opened, whether to cut in or
+  wait, holding back while a direction is held, the loop cues, the button hint
+  once per surface and run, and cleaning up names the voice would stumble on.
+- **The voice** is `speech.rs`, one handle with three ways out: Flite
+  (`kal16`, the `voice` feature, in `mister` and `kms` builds), the host's
+  voice (`Input::configure_speaker`), or an `accessible-live-region` in
+  `app.slint` that the desktop's own screen reader follows. Only the first two
+  have a Settings page; the desktop's has its own.
+
+Flite speaks English only, so the settings show only while the interface is in
+English. Its pitch (`speechPitch`) moves the playback rate along with the
+synthesizer's own pitch, in `tune`, which costs nothing. A second voice would
+have to be as light: a smoother Flite voice and SVOX Pico were both timed on
+MiSTer and left out for their load. Flite runs on its own thread, in pieces, at
+most two seconds ahead of what is heard, and loads only while speech is on and
+no game runs. Its audio goes to the sound thread in a queue of its own (`Mixer`
+in `zaparoo_app::sounds`), so it can be cut off without cutting off menu
+sounds, and turning menu sounds off does not silence it. On MiSTer the music
+already in the queue is turned down in the same pass that adds the speech.
+
+Holding both shoulders for two seconds turns it on or off anywhere
+(`input.rs`). A PIN and a password are never in a `SpokenLine`, only how many
+characters are in. `route_motion/speech.rs` fails for a screen with no words.
+
 ## Hosted library
 
 The `hosted` feature builds `rust/frontend` as a library another application
@@ -259,6 +294,12 @@ crate still owns all UI, navigation and input semantics.
   frontend's sound thread with one whole sound, 48 kHz stereo at the user's
   level, and should hand it to the host's own mixer and return. Without one,
   Settings > Appearance > Menu sounds is not offered.
+- `Input::configure_speaker(Some(HostVoice))` offers a voice for the screen
+  reader. `speak` gets a `Spoken` (text, language tag, speed, pitch, volume,
+  and whether it cuts off what is being said or waits for its end) and `stop`
+  ends everything at once; both are called on the UI thread and must return at
+  once. Without one the menus are not spoken, and Settings > System >
+  Accessibility and the first start's row are not there.
 - `Input::action(Action, pressed)` takes semantic actions as raw press and
   release; duplicate suppression and hold-repeat stay in `input.rs`, so
   framework key repeat must not be forwarded. `Input::clear` drops held
@@ -300,12 +341,11 @@ crate still owns all UI, navigation and input semantics.
   Settings, for the folders, emulators, covers, playtime access and home
   screen of a device whose platform grants each one. What is wrong leads
   the page, in the order it had when it opened, and the tile's badge
-  counts what is newly wrong there until then. A start with no folder and
-  no games from one opens on the first start instead of the index prompt
-  (`first_start.rs`, `Screen.first-start`): a welcome that asks for the
-  folder, then a page to leave from at once with the same choices as rows.
-  It waits until the host has said through `folder_list` what it holds, and
-  the Hub stays the saved screen under it. `folder_list`
+  counts what is newly wrong there until then. On the first
+  start (`first_start.rs`, `Screen.first-start`) such a host asks for a folder
+  where the others offer to find the games, and its page to leave from has
+  these choices as rows. It waits until the host has said through
+  `folder_list` what it holds. `folder_list`
   gives each folder's name, whether it opens right now (a card may be out)
   and a number of the host's choosing; `configure_folder_removal` gets that
   number back. A saved or removed folder asks Core for one index run by
@@ -486,6 +526,15 @@ half-filled list.
   (`boot_curtain_for` in `lib.rs`). Settings and About need no Core and paint
   final from the first frame. A first start, with no state file, has nothing to
   restore and paints its Hub optimistically instead.
+- The first start has an order of its own, on every platform: a
+  checklist (`first_start::open_setup`, from the first frame and without Core)
+  of the language, the screen reader, whose row opens its Settings page, where
+  the games are (a folder to choose on a host that has them to give, Core's own
+  search elsewhere) and the covers; the commercial notice, the Core version warning, then the page that
+  asks for the games, when none are indexed and the checklist did not look. The first page shows until the notice
+  is accepted, so nothing is saved to say it was seen and an install that has
+  accepted it never sees it. The Hub stays the saved screen under both pages,
+  and the start screen and the kiosk lock come before them.
 - `restore_screens` runs when the first catalog arrives and fills the target
   under the curtain. The Hub stays the (hidden) active screen until the target
   commits; a restored Games screen fills its category with

@@ -206,6 +206,11 @@ pub struct SettingsConfig {
     pub mouse_enabled: Option<bool>,
     pub reduce_motion: Option<bool>,
     pub menu_sounds: Option<String>,
+    pub screen_reader: Option<bool>,
+    pub speech_speed: Option<String>,
+    pub speech_pitch: Option<String>,
+    pub speech_volume: Option<String>,
+    pub speech_detail: Option<String>,
     pub choose_profile_at_startup: Option<bool>,
     pub start_screen: Option<String>,
     pub show_menu_row: Option<bool>,
@@ -289,6 +294,11 @@ pub struct SettingsMirror<'a> {
     pub mouse_enabled: bool,
     pub reduce_motion: bool,
     pub menu_sounds: &'a str,
+    pub screen_reader: bool,
+    pub speech_speed: &'a str,
+    pub speech_pitch: &'a str,
+    pub speech_volume: &'a str,
+    pub speech_detail: &'a str,
     pub choose_profile_at_startup: bool,
     pub start_screen: &'a str,
     pub show_menu_row: bool,
@@ -502,6 +512,11 @@ struct RawSettings {
     mouse_enabled: Option<bool>,
     reduce_motion: Option<bool>,
     menu_sounds: Option<String>,
+    screen_reader: Option<bool>,
+    speech_speed: Option<String>,
+    speech_pitch: Option<String>,
+    speech_volume: Option<String>,
+    speech_detail: Option<String>,
     choose_profile_at_startup: Option<bool>,
     start_screen: Option<String>,
     show_menu_row: Option<bool>,
@@ -716,6 +731,11 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         mouse_enabled: raw.mouse_enabled,
         reduce_motion: raw.reduce_motion,
         menu_sounds: trim_opt(raw.menu_sounds),
+        screen_reader: raw.screen_reader,
+        speech_speed: trim_opt(raw.speech_speed),
+        speech_pitch: trim_opt(raw.speech_pitch),
+        speech_volume: trim_opt(raw.speech_volume),
+        speech_detail: trim_opt(raw.speech_detail),
         choose_profile_at_startup: raw.choose_profile_at_startup,
         start_screen: trim_opt(raw.start_screen),
         show_menu_row: raw.show_menu_row,
@@ -1068,6 +1088,11 @@ pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(
     set_bool(settings, "mouse_enabled", mirror.mouse_enabled);
     set_bool(settings, "reduce_motion", mirror.reduce_motion);
     set_str(settings, "menu_sounds", mirror.menu_sounds.trim());
+    set_bool(settings, "screen_reader", mirror.screen_reader);
+    set_str(settings, "speech_speed", mirror.speech_speed.trim());
+    set_str(settings, "speech_pitch", mirror.speech_pitch.trim());
+    set_str(settings, "speech_volume", mirror.speech_volume.trim());
+    set_str(settings, "speech_detail", mirror.speech_detail.trim());
     set_bool(
         settings,
         "choose_profile_at_startup",
@@ -1433,6 +1458,11 @@ mod tests {
             mouse_enabled: true,
             reduce_motion: false,
             menu_sounds: "quiet",
+            screen_reader: true,
+            speech_speed: "fast",
+            speech_pitch: "high",
+            speech_volume: "loud",
+            speech_detail: "short",
             choose_profile_at_startup: false,
             start_screen: "hub",
             show_menu_row: true,
@@ -2110,6 +2140,11 @@ mod tests {
             mouse_enabled: false,
             reduce_motion: true,
             menu_sounds: "quiet",
+            screen_reader: true,
+            speech_speed: "fast",
+            speech_pitch: "high",
+            speech_volume: "loud",
+            speech_detail: "short",
             choose_profile_at_startup: false,
             start_screen: "hub",
             show_menu_row: false,
@@ -2191,6 +2226,11 @@ mod tests {
         );
         assert_eq!(cfg.settings.reduce_motion, Some(true));
         assert_eq!(cfg.settings.menu_sounds.as_deref(), Some("quiet"));
+        assert_eq!(cfg.settings.screen_reader, Some(true));
+        assert_eq!(cfg.settings.speech_speed.as_deref(), Some("fast"));
+        assert_eq!(cfg.settings.speech_pitch.as_deref(), Some("high"));
+        assert_eq!(cfg.settings.speech_volume.as_deref(), Some("loud"));
+        assert_eq!(cfg.settings.speech_detail.as_deref(), Some("short"));
         assert_eq!(cfg.settings.screensaver_timeout.as_deref(), Some("300"));
         assert_eq!(cfg.settings.screensaver_style.as_deref(), Some("pipes"));
         assert_eq!(cfg.settings.screensaver_bouncing.as_deref(), Some("clock"));
@@ -2250,6 +2290,11 @@ mod tests {
                 mouse_enabled: true,
                 reduce_motion: false,
                 menu_sounds: "quiet",
+                screen_reader: true,
+                speech_speed: "fast",
+                speech_pitch: "high",
+                speech_volume: "loud",
+                speech_detail: "short",
                 choose_profile_at_startup: false,
                 start_screen: "hub",
                 show_menu_row: true,
@@ -2382,6 +2427,7 @@ mod tests {
             crt_h_size: -99,
             crt_margin_h: 99,
             crt_margin_v: -99,
+            ..full_mirror()
         };
         save_settings_mirror(f.path(), mirror).expect("save");
         let written = std::fs::read_to_string(f.path()).expect("read");

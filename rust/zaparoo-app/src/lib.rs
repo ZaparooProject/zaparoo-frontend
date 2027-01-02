@@ -82,6 +82,7 @@ pub mod settings;
 pub mod showcase;
 pub mod sizing;
 pub mod sounds;
+pub mod speech;
 pub mod start_screen;
 pub mod status_line;
 pub mod suggestions;

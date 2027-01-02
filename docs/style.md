@@ -2007,14 +2007,15 @@ straight to the focused row; only the user's moves glide.
 
 ### First start
 
-`first_start.slint` is the one screen outside the list-in-a-card pattern: its
-way on is a raised button below the card (`PressableSurface`, title size) and
+`first_start.slint` is the one screen outside the list-in-a-card pattern. Its
+pages with rows are a card over one button: that button, the way on, is a raised button below the card (`PressableSurface`, title size) and
 has the focus from the first frame, since nothing on the page has to be done
 first. The card's rows are `SettingsRowView`s: what is wrong first, then
 choices, with a switch where Android turns the thing on or off. The job line
 over the card uses the header's `ProgressTrack`, and the header leaves its own
-out there. On the 240p tier the rows keep only their name and control, and the
-line under the button explains the focused one.
+out there. On the 240p tier, and wherever the rows a host has do not all fit at
+full height, they keep only their name and control, and the line under the
+button explains the focused one: the button never leaves the page.
 
 ### Back to Options
 

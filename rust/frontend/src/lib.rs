@@ -134,6 +134,7 @@ mod showcase;
 mod similar;
 mod sizing;
 mod sounds;
+mod speech;
 mod stand_in;
 mod start_screen;
 mod state_types;
@@ -466,6 +467,17 @@ fn merge_config_settings(
     s.reduce_motion = c.reduce_motion.unwrap_or(s.reduce_motion);
     if let Some(v) = &c.menu_sounds {
         s.menu_sounds.clone_from(v);
+    }
+    s.screen_reader = c.screen_reader.unwrap_or(s.screen_reader);
+    for (saved, setting) in [
+        (&c.speech_speed, &mut s.speech_speed),
+        (&c.speech_pitch, &mut s.speech_pitch),
+        (&c.speech_volume, &mut s.speech_volume),
+        (&c.speech_detail, &mut s.speech_detail),
+    ] {
+        if let Some(v) = saved {
+            setting.clone_from(v);
+        }
     }
     s.choose_profile_at_startup = c
         .choose_profile_at_startup
@@ -900,24 +912,33 @@ fn run_application(
     persisted.active_screen = start
         .opens_on(&persisted.active_screen, relaunched)
         .to_string();
+    // Main's saved lock, for the first frame: Core has yet to answer.
+    #[cfg(feature = "mister")]
+    let main_locked = kiosk::saved_by_main();
+    #[cfg(not(feature = "mister"))]
+    let main_locked = false;
+    // Until the notice is accepted the frontend opens on the language and
+    // the screen reader, which need nothing from Core: no screen to restore,
+    // no curtain and no Hub before them.
+    let language_first = !config.notice.commercial_ack && !start.replaces_hub() && !main_locked;
+    if language_first {
+        persisted.active_screen = Screen::Hub.token().to_string();
+    }
     let restore_pending = restores_screen(&persisted.active_screen);
     // The cold-launch curtain covers every Core-dependent restore until
     // the restored screen is complete, so nothing is shown in between.
     // Settings and About never need the catalog and paint final from the
     // first frame. A first start has nothing to restore, so its Hub paints
     // optimistically and fills in when Core answers.
-    let boot_curtain = boot_curtain_for(&persisted.active_screen, has_saved_state);
+    let boot_curtain =
+        !language_first && boot_curtain_for(&persisted.active_screen, has_saved_state);
     // "Who is playing?" on a fresh start. The curtain holds until Core has
     // said who there is.
-    let picker_owed = zaparoo_app::profile_picker::may_show(
-        persisted.settings.choose_profile_at_startup,
-        fresh_start,
-    );
-    // Main's saved lock, for the first frame: Core has yet to answer.
-    #[cfg(feature = "mister")]
-    let main_locked = kiosk::saved_by_main();
-    #[cfg(not(feature = "mister"))]
-    let main_locked = false;
+    let picker_owed = !language_first
+        && zaparoo_app::profile_picker::may_show(
+            persisted.settings.choose_profile_at_startup,
+            fresh_start,
+        );
     // Settings, About and Credits wait for Core's word on the lock too.
     let boot_curtain = boot_curtain || picker_owed || (main_locked && restore_pending);
 
@@ -1143,6 +1164,7 @@ fn run_application(
     let sounds = sounds::Sounds::open(sound_level, sound_files);
     #[cfg(feature = "hosted")]
     let sounds = sounds::Sounds::hosted(options.sounds.clone(), sound_level, sound_files);
+    let speech = speech::Speech::new(&sounds);
     let ctx = Arc::new(Ctx {
         folders: folder_picker::Model::default(),
         images: image_picker::Model::default(),
@@ -1166,6 +1188,7 @@ fn run_application(
         #[cfg(feature = "hosted")]
         log_uploader: options.log_upload.clone(),
         sounds,
+        speech,
         framebuffer_size: ui_framebuffer_size,
         shared: Arc::new(Mutex::new(Shared::new(
             persisted,
@@ -1325,6 +1348,7 @@ fn run_application(
     profile_picker::bind(&ctx, &app);
     start_screen::bind(&ctx, &app, config.insert_card_image.as_deref());
     music::bind(&ctx, &app);
+    speech::bind(&ctx, &app);
     settings::bind_input(&ctx, &app);
     media_setup::bind_input(&ctx, &app);
     game_info::bind(&ctx, &app);
@@ -1342,6 +1366,9 @@ fn run_application(
         profile_picker::owe(&mut lock(&ctx.shared));
     } else {
         let _ = restore_core_independent(&ctx, &app);
+    }
+    if language_first {
+        first_start::open_setup(&ctx, &app, true);
     }
     {
         let ctx = ctx.clone();
@@ -1664,6 +1691,7 @@ fn set_dormant(ctx: &Ctx, app: &App, dormant: bool) {
     ctx.dormant.send_replace(dormant);
     ctx.logos.suspend(dormant);
     ctx.sounds.suspend(dormant);
+    speech::apply(ctx, app);
     #[cfg(feature = "kms")]
     kms::follow_dormant(dormant);
     if dormant {
@@ -3185,6 +3213,11 @@ mod tests {
             mouse_enabled: false,
             reduce_motion: true,
             menu_sounds: "loud".to_string(),
+            screen_reader: true,
+            speech_speed: "faster".to_string(),
+            speech_pitch: "high".to_string(),
+            speech_volume: "quiet".to_string(),
+            speech_detail: "short".to_string(),
             choose_profile_at_startup: true,
             show_menu_row: false,
             show_help_bar: false,

@@ -1701,6 +1701,7 @@ pub(crate) fn confirm_answered(ctx: &Ctx, app: &App, yes: bool) {
 pub(crate) fn parent(page: SettingsPage) -> Option<(SettingsPage, &'static str)> {
     let (page, row) = match page {
         SettingsPage::Language => (SettingsPage::About, rules::LANGUAGE_PAGE),
+        SettingsPage::Accessibility => (SettingsPage::About, rules::ACCESSIBILITY_PAGE),
         SettingsPage::PairedDevices => (SettingsPage::About, rules::PAIRED_DEVICES_PAGE),
         SettingsPage::GameVersions => (SettingsPage::Library, rules::GAME_VERSIONS_PAGE),
         SettingsPage::SetupFolders => (SettingsPage::DeviceSetup, rules::SETUP_FOLDERS_PAGE),

@@ -4,7 +4,7 @@ export enum Screen { hub, systems, favorite-systems, games, favorites, recents, 
 // Appearance > Start screen).
 export enum StartScreenMode { hub, insert-card, blank }
 // The first start's two pages, and the work its second one reports.
-export enum FirstStartPage { welcome, ready }
+export enum FirstStartPage { setup, welcome, ready }
 export enum FirstStartJob { none, games, covers }
 // Why a game is on the Recommended screen (`media.recommended` signals).
 export enum PickSignal { none, played, favorite, liked, deck, play-later }
@@ -60,7 +60,7 @@ export enum SearchScope { none, folder, system, category, list }
 // `screensaver` is the page Appearance's Screensaver row opens. None of
 // those three is a root tile. The pages from `reader-detail` on open from
 // the Readers page and its rows.
-export enum SettingsPage { root, appearance, library, online, display, controls, language, about, controllers, paired-controllers, browsing, retro-achievements, screensaver, readers, reader-detail, add-reader, add-reader-port, add-reader-options, reader-types, launch-guard, mappings, token-inspector, profiles, profile-edit, playtime-limits, game-versions, paired-devices, ignored-systems, device-setup, setup-folders, setup-emulators }
+export enum SettingsPage { root, appearance, library, online, display, controls, language, about, controllers, paired-controllers, browsing, retro-achievements, screensaver, readers, reader-detail, add-reader, add-reader-port, add-reader-options, reader-types, launch-guard, mappings, token-inspector, profiles, profile-edit, playtime-limits, game-versions, paired-devices, ignored-systems, device-setup, setup-folders, setup-emulators, accessibility }
 // How a setup row stands (`zaparoo_app::device_setup::Tone`); `none` is
 // every other Settings row.
 export enum SetupTone { none, todo, optional, ready, busy, attention, waiting }
@@ -169,7 +169,7 @@ export enum LogPhase { uploading, done, failed }
 export enum PairPhase { closed, role, starting, showing, paired, expired }
 // The "link Online account" panel, on the same terms as pairing.
 export enum OnlineLinkPhase { closed, starting, showing, linked, failed, expired }
-export enum PressOwner { none, hub, systems, games, file-browser, settings, setup, context, list, online-list, letter, card-write, dialog, log, wake, update, launcher-prefs, core-picker, music, pin }
+export enum PressOwner { none, hub, systems, games, file-browser, settings, setup, context, list, online-list, letter, card-write, dialog, log, wake, update, launcher-prefs, core-picker, music, pin, first-start }
 export enum StatusKind {
     none, disconnected, reconnecting, connecting, core-error, indexing-paused,
     indexing, optimizing, importing-paused, importing, indexed-files,
@@ -190,8 +190,8 @@ export enum RowCheck { none, off, on }
 // `zaparoo_app::sizing`.
 export enum TileSize { small, medium, large }
 export enum VideoStandard { ntsc, pal }
-export enum DialogKind { none, quit-confirm, quit-blocked, restart-setting, notice, core-version, first-run, action-error, unlink-online, restore-online-backup, delete-local-backup, update-stop, ra-log-out, delete-deck, forget-controller, core-confirm, logo-support, revoke-device, delete-profile, delete-mapping, blank-token, setup-folder, setup-playtime, setup-manage-folder, setup-get-app, setup-add-core, restart-device, shut-down-device, keep-picture, hd-crt-warning }
-export enum DialogButton { ok, yes, no, retry, cancel, i-understand, start-media-update, link-account, write-game, choose-game, choose-folder, choose-again, remove, open-settings, not-now, open-page, revert, keep }
+export enum DialogKind { none, quit-confirm, quit-blocked, restart-setting, notice, core-version, action-error, unlink-online, restore-online-backup, delete-local-backup, update-stop, ra-log-out, delete-deck, forget-controller, core-confirm, logo-support, revoke-device, delete-profile, delete-mapping, blank-token, setup-folder, setup-playtime, setup-manage-folder, setup-get-app, setup-add-core, restart-device, shut-down-device, keep-picture, hd-crt-warning }
+export enum DialogButton { ok, yes, no, retry, cancel, i-understand, link-account, write-game, choose-game, choose-folder, choose-again, remove, open-settings, not-now, open-page, revert, keep }
 export enum PinPage { entry, admins }
 // The token write panel's buttons (`zaparoo_app::token_batch::Button`).
 export enum CardWriteButton { retry, skip, cancel }
@@ -237,6 +237,7 @@ export global StateTokens {
         if (page == SettingsPage.device-setup) { return "pageDeviceSetup"; }
         if (page == SettingsPage.setup-folders) { return "pageSetupFolders"; }
         if (page == SettingsPage.setup-emulators) { return "pageSetupEmulators"; }
+        if (page == SettingsPage.accessibility) { return "pageAccessibility"; }
         return "";
     }
     public pure function games(mode: GamesMode) -> string {

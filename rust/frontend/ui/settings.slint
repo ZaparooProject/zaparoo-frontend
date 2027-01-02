@@ -282,6 +282,12 @@ export global SettingsLabels {
         if (id == "headerLogoImage") { return @tr("Logo image"); }
         if (id == "reduceMotion") { return @tr("Reduce motion"); }
         if (id == "menuSounds") { return @tr("Menu sounds"); }
+        if (id == "pageAccessibility") { return @tr("Accessibility"); }
+        if (id == "screenReader" || id == "startScreenReader") { return @tr("Screen reader"); }
+        if (id == "speechSpeed") { return @tr("Voice speed"); }
+        if (id == "speechPitch") { return @tr("Voice pitch"); }
+        if (id == "speechVolume") { return @tr("Voice volume"); }
+        if (id == "speechDetail") { return @tr("Spoken detail"); }
         if (id == "chooseProfileAtStartup") { return @tr("Choose profile at startup"); }
         if (id == "screensaver") { return @tr("Screensaver"); }
         if (id == "screensaverTimeout") { return @tr("Start after"); }
@@ -324,6 +330,7 @@ export global SettingsLabels {
         if (id == "pageSetupEmulators" || id == "startApp") { return @tr("Emulators"); }
         if (id == "setupArt" || id == "startCovers") { return @tr("Covers"); }
         if (id == "startAddFolder") { return @tr("Add another folder"); }
+        if (id == "startFindGames") { return @tr("Find games"); }
         if (id == "setupPlaytime" || id == "startPlaytime") { return @tr("Playtime"); }
         if (id == "setupHome" || id == "startHome") { return @tr("Home screen"); }
         if (id == "noEmulators") { return @tr("No emulators found"); }
@@ -505,6 +512,11 @@ export global SettingsLabels {
         if (id == "headerLogoImage") { return @tr("Picks the image shown in place of the Zaparoo logo."); }
         if (id == "reduceMotion") { return @tr("Turns off animation throughout the interface."); }
         if (id == "menuSounds") { return @tr("Sets how loud sounds are when you move and choose."); }
+        if (id == "screenReader") { return @tr("Reads the menus aloud. To switch, hold both shoulder buttons."); }
+        if (id == "speechSpeed") { return @tr("Sets how fast the menus are read."); }
+        if (id == "speechPitch") { return @tr("Sets how high or low the voice is."); }
+        if (id == "speechVolume") { return @tr("Sets how loud the voice is."); }
+        if (id == "speechDetail") { return @tr("Full adds positions, descriptions and buttons to each item."); }
         if (id == "chooseProfileAtStartup") { return @tr("Asks who is playing at startup, not after each game."); }
         if (id == "screensaver") { return @tr("Sets when the screensaver starts and what it shows."); }
         if (id == "screensaverTimeout") { return @tr("Sets idle time before the screensaver starts. Off disables it."); }
@@ -580,6 +592,7 @@ export global SettingsLabels {
         if (id == "debugLogging") { return @tr("Adds troubleshooting detail to the logs. Restarts the menu."); }
         if (id == "uploadLog") { return @tr("Uploads the log and provides a link for problem reports."); }
         if (id == "pageLanguage") { return @tr("Sets the interface language and regional names."); }
+        if (id == "pageAccessibility") { return @tr("Screen reader, and how it sounds."); }
         if (id == "pagePairedDevices") { return @tr("Apps that can control Zaparoo. Use Options to unpair one."); }
         if (id == "encryption") { return @tr("Apps and devices must pair and use a secure connection."); }
         if (id == "errorReporting") { return @tr("Sends crash reports to the Zaparoo team to help fix problems."); }
@@ -771,6 +784,26 @@ export global SettingsLabels {
         if (id == "systemLogoStyle") {
             if (value == "color") { return @tr("Full color"); }
             return @tr("Tinted");
+        }
+        if (id == "speechPitch") {
+            if (value == "low") { return @tr("voice-pitch" => "Low"); }
+            if (value == "high") { return @tr("voice-pitch" => "High"); }
+            return @tr("Normal");
+        }
+        if (id == "speechSpeed") {
+            if (value == "slow") { return @tr("Slow"); }
+            if (value == "fast") { return @tr("Fast"); }
+            if (value == "faster") { return @tr("Faster"); }
+            if (value == "fastest") { return @tr("Fastest"); }
+            return @tr("Normal");
+        }
+        if (id == "speechVolume") {
+            if (value == "quiet") { return @tr("Quiet"); }
+            if (value == "loud") { return @tr("Loud"); }
+            return @tr("Normal");
+        }
+        if (id == "speechDetail") {
+            return value == "short" ? @tr("Short") : @tr("Full");
         }
         if (id == "menuSounds") {
             if (value == "off") { return @tr("Off"); }
@@ -1037,6 +1070,14 @@ export global SettingsLabels {
             if (row.value == "done") { return @tr("{0} game has a cover" | "{0} games have covers" % row.number, row.status-count); }
             return @tr("Download covers for your games");
         }
+        if (row.id == "language") { return self.value(row.id, row.value); }
+        if (row.id == "startScreenReader") { return @tr("Reads the menus aloud"); }
+        if (row.id == "startFindGames") {
+            if (row.value == "finding") { return @tr("Finding games"); }
+            if (row.value == "none") { return @tr("No games found"); }
+            if (row.value == "found") { return @tr("{0} game" | "{0} games" % row.number, row.status-count); }
+            return @tr("Looks for the games you have");
+        }
         if (row.id == "startAddFolder") { return @tr("Using {}", row.value-name); }
         if (row.id == "startCovers") {
             if (row.value == "unavailable") { return @tr("{} isn't answering. Choose another.", row.value-name); }
@@ -1080,6 +1121,7 @@ export global SettingsLabels {
         if (row.id == "startCovers") {
             return row.value == "off" ? @tr("Off") : row.value == "unavailable" ? "" : @tr("On");
         }
+        if (row.id == "startScreenReader") { return row.value == "on" ? @tr("On") : @tr("Off"); }
         return "";
     }
     public pure function is-item(id: string) -> bool {
@@ -1132,6 +1174,46 @@ export global SettingsLabels {
         if (row.driver != "") { return self.driver-name(row.driver, row.value-name); }
         if (row.value-name != "") { return row.value-name; }
         return self.value(row.id, row.value);
+    }
+
+    // What a row is called, and what it says at its right edge.
+    public pure function row-name(row: SettingsRow) -> string {
+        return (row.id == "foundDevice" || row.id == "pairedDevice")
+        ? self.device-name(row.value-name, row.name-tail, row.item + 1)
+        : self.is-item(row.id)
+            ? self.item-label(row)
+            : row.id == "startApp" && row.value == ""
+                ? @tr("Finish setting up {}", row.value-name)
+            : row.id == "startLostFolder" ? @tr("Can't open {}", row.value-name)
+                : self.label(row.id);
+    }
+    public pure function row-value(row: SettingsRow) -> string {
+        return row.device != DeviceValue.none
+        ? self.device-value(row.device)
+        : self.is-item(row.id)
+        ? self.item-value(row)
+        : self.shows-name(row.id)
+        ? self.field-value(row)
+        : (row.id == "systems" || row.id == "source")
+        ? self.scope(row.scope-kind, row.value-name)
+        : (row.id == "onlineStatus" && row.value == "linked" && row.value-name != "")
+            ? @tr("Linked as {}", row.value-name)
+            : (row.id == "raAccount" && row.value == "loggedIn" && row.value-name != "")
+                ? @tr("Logged in as {}", row.value-name)
+            // When it ended, after why.
+            : (row.id == "onlineBackupLastAttempt" && row.value-name != "")
+                ? @tr("{}, {}", self.value(row.id, row.value), row.value-name)
+                // A user color scheme, a chosen background or logo image,
+                // and the systems a RetroAchievements preference skips show
+                // their own names, as written.
+                : ((row.id == "colorScheme" || row.id == "raConflict" || row.id == "backgroundImage" || row.id == "headerLogoImage") && row.value-name != "")
+                    ? row.value-name
+                    : self.value(row.id, row.value);
+    }
+    // The line under the list about the focused row: why it is off, or
+    // what it does.
+    public pure function hint(row: SettingsRow, mister: bool) -> string {
+        return !row.enabled && self.disabled-reason(row) != "" ? self.disabled-reason(row) : self.row-description(row, mister);
     }
 
     public pure function shows-name(id: string) -> bool {
@@ -1361,14 +1443,7 @@ export component SettingsRowView inherits Rectangle {
         : label.height;
 
     // A controller or Bluetooth device row is named after the thing itself.
-    property <string> label-text: (root.entry.id == "foundDevice" || root.entry.id == "pairedDevice")
-        ? SettingsLabels.device-name(root.entry.value-name, root.entry.name-tail, root.entry.item + 1)
-        : SettingsLabels.is-item(root.entry.id)
-            ? SettingsLabels.item-label(root.entry)
-            : root.entry.id == "startApp" && root.entry.value == ""
-                ? @tr("Finish setting up {}", root.entry.value-name)
-            : root.entry.id == "startLostFolder" ? @tr("Can't open {}", root.entry.value-name)
-                : SettingsLabels.label(root.entry.id);
+    property <string> label-text: SettingsLabels.row-name(root.entry);
 
     label-measure := Text {
         visible: false;
@@ -1495,27 +1570,7 @@ export component SettingsRowView inherits Rectangle {
         font-weight: root.content-weight;
     }
 
-    property <string> value-text: root.entry.device != DeviceValue.none
-        ? SettingsLabels.device-value(root.entry.device)
-        : SettingsLabels.is-item(root.entry.id)
-        ? SettingsLabels.item-value(root.entry)
-        : SettingsLabels.shows-name(root.entry.id)
-        ? SettingsLabels.field-value(root.entry)
-        : (root.entry.id == "systems" || root.entry.id == "source")
-        ? SettingsLabels.scope(root.entry.scope-kind, root.entry.value-name)
-        : (root.entry.id == "onlineStatus" && root.entry.value == "linked" && root.entry.value-name != "")
-            ? @tr("Linked as {}", root.entry.value-name)
-            : (root.entry.id == "raAccount" && root.entry.value == "loggedIn" && root.entry.value-name != "")
-                ? @tr("Logged in as {}", root.entry.value-name)
-            // When it ended, after why.
-            : (root.entry.id == "onlineBackupLastAttempt" && root.entry.value-name != "")
-                ? @tr("{}, {}", SettingsLabels.value(root.entry.id, root.entry.value), root.entry.value-name)
-                // A user color scheme, a chosen background or logo image,
-                // and the systems a RetroAchievements preference skips show
-                // their own names, as written.
-                : ((root.entry.id == "colorScheme" || root.entry.id == "raConflict" || root.entry.id == "backgroundImage" || root.entry.id == "headerLogoImage") && root.entry.value-name != "")
-                    ? root.entry.value-name
-                    : SettingsLabels.value(root.entry.id, root.entry.value);
+    property <string> value-text: SettingsLabels.row-value(root.entry);
 
     // An info row only reports: its value sits flush right in the label
     // color, with no chevron, so it does not read as something to open.

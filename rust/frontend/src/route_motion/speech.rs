@@ -1,0 +1,907 @@
+// Zaparoo Frontend
+// Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+
+//! The screen reader on real screens, with a voice that writes down what it
+//! is given.
+
+use super::*;
+use crate::speech::Speech;
+use zaparoo_app::input::CHORD_WINDOW_MS;
+use zaparoo_app::speech::{OFFER_AGAIN_MS, SHORTCUT_HOLD_MS};
+
+struct Room {
+    app: App,
+    window: Rc<MinimalSoftwareWindow>,
+    _runtime: tokio::runtime::Runtime,
+    ctx: crate::router::Ctx,
+}
+
+impl Room {
+    fn press(&self, action: &str) -> Vec<String> {
+        self.ctx.speech.said();
+        crate::router::handle_action(&self.ctx, &self.app, action);
+        self.heard()
+    }
+    /// What has been said since, once the view has caught up.
+    fn heard(&self) -> Vec<String> {
+        settle(&self.window);
+        self.ctx.speech.said()
+    }
+    fn screen(&self) -> Screen {
+        self.app.global::<Shell>().get_active_screen()
+    }
+    fn on(&self) -> bool {
+        crate::router::lock(&self.ctx.shared)
+            .persist
+            .settings
+            .screen_reader
+    }
+}
+
+#[allow(clippy::expect_used, reason = "isolated settings fixture")]
+fn room(spoken: bool) -> Room {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (runtime, mut ctx) = offline_ctx();
+    ctx.speech = Speech::recorded();
+    app.global::<crate::Motion>().set_enabled(false);
+    ctx.config_path =
+        std::path::PathBuf::from(std::env::var("ZAPAROO_STATE_FILE").expect("isolated state"))
+            .with_file_name("frontend.toml");
+    crate::router::lock(&ctx.shared)
+        .persist
+        .settings
+        .screen_reader = spoken;
+    crate::speech::bind(&ctx, &app);
+    Room {
+        app,
+        window,
+        _runtime: runtime,
+        ctx,
+    }
+}
+
+fn keys() -> ModelRc<crate::KeyCell> {
+    ModelRc::new(VecModel::from(vec![crate::KeyCell {
+        kind: crate::KeyKind::Char,
+        text: "k".into(),
+        ..Default::default()
+    }]))
+}
+
+fn named(name: &str) -> ModelRc<GridCell> {
+    ModelRc::new(VecModel::from(vec![GridCell {
+        name: name.into(),
+        ..Default::default()
+    }]))
+}
+
+fn entries(label: &str) -> ModelRc<crate::MenuEntry> {
+    ModelRc::new(VecModel::from(vec![crate::MenuEntry {
+        label: label.into(),
+        enabled: true,
+        ..Default::default()
+    }]))
+}
+
+/// Every root screen. The `match` has no catch-all on purpose: a new screen
+/// does not build until it says here what its focused item is, and the test
+/// fails until `SpokenWords` in `app.slint` words it.
+#[allow(clippy::too_many_lines, reason = "one arm per screen")]
+fn seed(app: &App, screen: Screen) -> &'static str {
+    const ITEM: &str = "Focused thing";
+    match screen {
+        Screen::Hub => app.global::<HubView>().set_label_name(ITEM.into()),
+        Screen::Systems | Screen::FavoriteSystems | Screen::TopPlayedSystems => {
+            app.global::<SystemsView>().set_label_name(ITEM.into());
+        }
+        Screen::Games
+        | Screen::Favorites
+        | Screen::Recents
+        | Screen::SearchResults
+        | Screen::Decks
+        | Screen::Deck
+        | Screen::TopPlayed
+        | Screen::ListGroups
+        | Screen::TopPlayedGroups
+        | Screen::Recommended => {
+            app.global::<crate::GamesView>().set_mode(match screen {
+                Screen::Favorites => GamesMode::Favorites,
+                Screen::Recents => GamesMode::Recents,
+                Screen::SearchResults => GamesMode::Search,
+                Screen::Decks => GamesMode::Decks,
+                Screen::Deck => GamesMode::Deck,
+                Screen::TopPlayed => GamesMode::TopPlayed,
+                Screen::ListGroups => GamesMode::ListGroups,
+                Screen::TopPlayedGroups => GamesMode::TopPlayedGroups,
+                Screen::Recommended => GamesMode::Recommended,
+                _ => GamesMode::Browse,
+            });
+            app.global::<crate::GamesView>()
+                .set_info(crate::InfoLineData {
+                    name: ITEM.into(),
+                    item_count: -1,
+                    game_count: -1,
+                    ..Default::default()
+                });
+        }
+        Screen::Search => {
+            app.global::<crate::SearchView>().set_keys(keys());
+            return "k";
+        }
+        Screen::Rename => {
+            app.global::<crate::RenameView>().set_keys(keys());
+            return "k";
+        }
+        Screen::RaLogin => {
+            app.global::<crate::RaLoginView>().set_keys(keys());
+            return "k";
+        }
+        Screen::Settings => {
+            app.global::<crate::SettingsView>()
+                .set_cells(ModelRc::new(VecModel::from(vec![GridCell {
+                    label_key: "pageAppearance".into(),
+                    ..Default::default()
+                }])));
+            return "Appearance";
+        }
+        Screen::About => return "Version and license",
+        Screen::Credits => {
+            let view = app.global::<crate::CreditsView>();
+            view.set_list_rows(named(ITEM));
+            view.set_list_sel(0);
+        }
+        Screen::HubItems => app
+            .global::<crate::HubItemsView>()
+            .set_detail_title(ITEM.into()),
+        Screen::Update => return "Update",
+        Screen::FileBrowser => app
+            .global::<crate::FileBrowserView>()
+            .set_label_name(ITEM.into()),
+        Screen::Music => {
+            let view = app.global::<crate::MusicView>();
+            view.set_page(crate::MusicPage::Library);
+            view.set_list_rows(named(ITEM));
+            view.set_list_sel(0);
+        }
+        Screen::GamePicker => {
+            app.global::<crate::GamePickerView>()
+                .set_pane(crate::PickerPane::Games);
+            let games = app.global::<crate::PickerGamesView>();
+            games.set_list_rows(named(ITEM));
+            games.set_list_sel(0);
+        }
+        Screen::ProfilePicker => {
+            let view = app.global::<crate::ProfilePickerView>();
+            view.set_list_rows(named(ITEM));
+            view.set_list_sel(0);
+        }
+        Screen::FirstStart => return "Find my games",
+        Screen::Start => return "Insert game card",
+        Screen::None => return "",
+    }
+    ITEM
+}
+
+const SCREENS: &[Screen] = &[
+    Screen::Systems,
+    Screen::FavoriteSystems,
+    Screen::TopPlayedSystems,
+    Screen::Games,
+    Screen::Favorites,
+    Screen::Recents,
+    Screen::SearchResults,
+    Screen::Decks,
+    Screen::Deck,
+    Screen::TopPlayed,
+    Screen::ListGroups,
+    Screen::TopPlayedGroups,
+    Screen::Recommended,
+    Screen::Search,
+    Screen::Rename,
+    Screen::RaLogin,
+    Screen::Settings,
+    Screen::Credits,
+    Screen::HubItems,
+    Screen::Update,
+    Screen::FileBrowser,
+    Screen::Music,
+    Screen::GamePicker,
+    Screen::ProfilePicker,
+    Screen::FirstStart,
+    Screen::Start,
+    Screen::Hub,
+];
+
+#[test]
+fn every_screen_says_its_focused_item() {
+    let room = room(true);
+    room.app
+        .global::<crate::StartView>()
+        .set_mode(crate::StartScreenMode::InsertCard);
+    room.heard();
+    room.app.global::<Shell>().set_active_screen(Screen::About);
+    assert!(room
+        .heard()
+        .iter()
+        .any(|said| said.contains(seed(&room.app, Screen::About))));
+    for &screen in SCREENS {
+        // Each is come to from a screen that is not like it.
+        room.app.global::<Shell>().set_active_screen(Screen::About);
+        room.heard();
+        let item = seed(&room.app, screen);
+        room.app.global::<Shell>().set_active_screen(screen);
+        let heard = room.heard();
+        let first = heard.first().cloned().unwrap_or_default();
+        assert!(first.contains(item), "{screen:?} said {heard:?}");
+        assert!(!first.starts_with(" |"), "{screen:?} has no title: {first}");
+    }
+}
+
+type Panel = (&'static str, fn(&App), &'static str);
+
+/// Everything that opens over a screen, with something to say.
+fn panels() -> Vec<Panel> {
+    let mut panels = panels_with_a_view();
+    panels.extend(overlays());
+    panels
+}
+
+fn panels_with_a_view() -> Vec<Panel> {
+    vec![
+        (
+            "dialog",
+            |app| {
+                crate::router::open_dialog(
+                    app,
+                    DialogKind::QuitConfirm,
+                    "",
+                    "",
+                    &[DialogButton::No, DialogButton::Yes],
+                    0,
+                );
+            },
+            "button",
+        ),
+        (
+            "crt calibration",
+            |app| {
+                app.global::<crate::Overlays>()
+                    .set_crt_calibration_open(true);
+            },
+            "Position",
+        ),
+        (
+            "core picker",
+            |app| {
+                let view = app.global::<crate::CoreUiView>();
+                view.set_kind(crate::CoreUiKind::Picker);
+                view.set_rows(ModelRc::new(VecModel::from(vec![crate::CorePickerRow {
+                    label: "Pick me".into(),
+                    ..Default::default()
+                }])));
+            },
+            "Pick me",
+        ),
+        (
+            "core download",
+            |app| {
+                app.global::<crate::CoreUiView>()
+                    .set_kind(crate::CoreUiKind::Download);
+            },
+            "",
+        ),
+        (
+            "pin",
+            |app| app.global::<crate::PinView>().set_open(true),
+            "5",
+        ),
+        (
+            "log",
+            |app| app.global::<crate::LogUploadView>().set_open(true),
+            "",
+        ),
+        (
+            "setup",
+            |app| {
+                let view = app.global::<crate::SetupModalView>();
+                view.set_rows(ModelRc::new(VecModel::from(vec![crate::SettingsRow {
+                    kind: RowKind::Field,
+                    id: "screenReader".into(),
+                    control: ControlKind::Toggle,
+                    enabled: true,
+                    ..Default::default()
+                }])));
+                view.set_open(true);
+            },
+            "Screen reader",
+        ),
+        (
+            "game info",
+            |app| {
+                let view = app.global::<crate::GameInfoView>();
+                view.set_modal_name("Sonic".into());
+                view.set_modal_open(true);
+            },
+            "Sonic",
+        ),
+    ]
+}
+
+fn overlays() -> Vec<Panel> {
+    vec![
+        (
+            "qr",
+            |app| app.global::<crate::Overlays>().set_qr_open(true),
+            "",
+        ),
+        (
+            "pair",
+            |app| app.global::<crate::Overlays>().set_pair_open(true),
+            "Pair a device",
+        ),
+        (
+            "online link",
+            |app| app.global::<crate::Overlays>().set_online_open(true),
+            "Link Online account",
+        ),
+        (
+            "online list",
+            |app| app.global::<crate::Overlays>().set_online_list_open(true),
+            "",
+        ),
+        (
+            "launchers",
+            |app| {
+                app.global::<crate::Overlays>()
+                    .set_launcher_prefs_open(true);
+            },
+            "",
+        ),
+        (
+            "card write",
+            |app| app.global::<crate::Overlays>().set_card_write_open(true),
+            "",
+        ),
+        (
+            "go to",
+            |app| app.global::<crate::Overlays>().set_letter_open(true),
+            "Go to",
+        ),
+        (
+            "list",
+            |app| {
+                let ov = app.global::<crate::Overlays>();
+                ov.set_list_entries(entries("Choice"));
+                ov.set_list_open(true);
+            },
+            "",
+        ),
+        (
+            "context menu",
+            |app| {
+                let ov = app.global::<crate::Overlays>();
+                ov.set_context_entries(entries("Do it"));
+                ov.set_context_open(true);
+            },
+            "Do it",
+        ),
+    ]
+}
+
+#[test]
+fn every_panel_says_what_it_is() {
+    for (name, open, words) in panels() {
+        let app_room = PANEL_ROOM.with(|slot| slot.borrow_mut().take());
+        let room = app_room.unwrap_or_else(|| room(true));
+        room.heard();
+        open(&room.app);
+        let heard = room.heard();
+        let first = heard.first().cloned().unwrap_or_default();
+        assert!(
+            !first.is_empty() && first.contains(words),
+            "{name} said {heard:?}"
+        );
+        shut(&room.app);
+        room.heard();
+        PANEL_ROOM.with(|slot| *slot.borrow_mut() = Some(room));
+    }
+}
+
+thread_local! {
+    static PANEL_ROOM: RefCell<Option<Room>> = const { RefCell::new(None) };
+}
+
+fn shut(app: &App) {
+    let ov = app.global::<crate::Overlays>();
+    ov.set_dialog_open(false);
+    ov.set_crt_calibration_open(false);
+    ov.set_qr_open(false);
+    ov.set_pair_open(false);
+    ov.set_online_open(false);
+    ov.set_online_list_open(false);
+    ov.set_launcher_prefs_open(false);
+    ov.set_card_write_open(false);
+    ov.set_letter_open(false);
+    ov.set_list_open(false);
+    ov.set_context_open(false);
+    app.global::<crate::CoreUiView>()
+        .set_kind(crate::CoreUiKind::None);
+    app.global::<crate::PinView>().set_open(false);
+    app.global::<crate::LogUploadView>().set_open(false);
+    app.global::<crate::SetupModalView>().set_open(false);
+    app.global::<crate::GameInfoView>().set_modal_open(false);
+}
+
+#[test]
+fn nothing_is_said_with_screen_reader_off() {
+    let room = room(false);
+    for &screen in SCREENS {
+        seed(&room.app, screen);
+        room.app.global::<Shell>().set_active_screen(screen);
+    }
+    assert!(room.heard().is_empty());
+}
+
+/// Neither the password nor the PIN, in whole or in part, however it
+/// changes: only how many characters are in.
+#[test]
+fn a_password_and_a_pin_are_never_spoken() {
+    let room = room(true);
+    let login = room.app.global::<crate::RaLoginView>();
+    login.set_keys(keys());
+    login.set_step(crate::RaLoginStep::Password);
+    room.app
+        .global::<Shell>()
+        .set_active_screen(Screen::RaLogin);
+    let mut heard = room.heard();
+    for typed in ["Q", "QZ", "QZ7", "QZ7#"] {
+        login.set_before(typed.into());
+        heard.extend(room.heard());
+    }
+    assert!(
+        heard.iter().any(|said| said.contains("4 characters")),
+        "{heard:?}"
+    );
+    assert!(
+        !heard
+            .iter()
+            .any(|said| said.contains('Q') || said.contains("7#")),
+        "{heard:?}"
+    );
+
+    let pin = room.app.global::<crate::PinView>();
+    pin.set_focus(0);
+    pin.set_open(true);
+    let mut heard = room.heard();
+    for digits in 1..=4 {
+        pin.set_digits(digits);
+        heard.extend(room.heard());
+    }
+    assert!(heard.iter().any(|said| said.contains('4')), "{heard:?}");
+}
+
+/// A move says the item alone, and going around says so. The strip of
+/// collections is a part of the menu, not another one.
+#[test]
+fn a_menu_says_where_a_move_went() {
+    let room = room(true);
+    seat_visibility_list(&room.ctx, &room.app, GamesMode::Browse);
+    crate::games::render(&room.ctx, &room.app);
+    room.heard();
+    let opened = room.press("context_menu");
+    let ov = room.app.global::<crate::Overlays>();
+    assert!(ov.get_context_open());
+    let first = |said: &[String]| said.first().cloned().unwrap_or_default();
+    assert!(first(&opened).starts_with("Options"), "{opened:?}");
+    let strip = room.press("up");
+    assert!(ov.get_context_strip_index() >= 0);
+    assert!(!first(&strip).contains("Options"), "{strip:?}");
+    assert!(!first(&strip).is_empty());
+    for _ in 0..ov.get_context_entries().row_count() {
+        room.press("down");
+    }
+    let last = room.press("down");
+    assert!(ov.get_context_strip_index() >= 0, "{last:?}");
+
+    // A plain list goes around.
+    room.press("cancel");
+    let settings = room.app.global::<crate::SettingsView>();
+    crate::settings::enter(&room.ctx, &room.app, EntryMode::Fresh);
+    crate::settings::open_page(&room.ctx, &room.app, SettingsPage::Accessibility);
+    room.heard();
+    let up = room.press("up");
+    assert_eq!(settings.get_index(), 4);
+    assert!(first(&up).starts_with("Bottom"), "{up:?}");
+    let down = room.press("down");
+    assert!(first(&down).starts_with("Back to top"), "{down:?}");
+    let next = room.press("down");
+    assert!(first(&next).starts_with("Voice speed"), "{next:?}");
+}
+
+fn setup_room(voice: bool) -> Room {
+    let mut room = room(false);
+    if !voice {
+        room.ctx.speech = Speech::none();
+    }
+    seed_hub_tiles(&room.ctx, &room.app);
+    crate::router::lock(&room.ctx.shared).systems.clear();
+    room
+}
+
+fn first_rows(room: &Room) -> Vec<String> {
+    room.app
+        .global::<crate::FirstStartView>()
+        .get_rows()
+        .iter()
+        .map(|row| row.id.to_string())
+        .collect()
+}
+
+/// The first page offers speech aloud, once more after ten seconds, and Up
+/// as the first press takes it.
+#[test]
+fn up_on_the_first_start_turns_speech_on() {
+    let room = setup_room(true);
+    crate::first_start::open_setup(&room.ctx, &room.app, true);
+    let heard = room.heard();
+    assert_eq!(heard, ["To turn on the screen reader, press Up."]);
+    advance(OFFER_AGAIN_MS);
+    assert_eq!(room.heard(), ["To turn on the screen reader, press Up."]);
+    advance(OFFER_AGAIN_MS * 3);
+    assert!(room.heard().is_empty(), "twice is enough");
+    assert_eq!(
+        first_rows(&room),
+        [
+            "language",
+            "startScreenReader",
+            "startFindGames",
+            "startCovers"
+        ]
+    );
+
+    let heard = room.press("up");
+    assert_eq!(heard, ["Screen reader, on. Press Accept for its settings."]);
+    assert!(room.on());
+    assert_eq!(
+        room.app.global::<crate::FirstStartView>().get_index(),
+        1,
+        "on the row that opens its settings"
+    );
+    let heard = room.press("up");
+    assert!(
+        heard.first().is_some_and(|said| said.contains("Language")),
+        "{heard:?}"
+    );
+    // Accept opens its settings, as it said, and Back returns to the row.
+    // The notice waits, whatever asks for it meanwhile.
+    room.press("down");
+    let heard = room.press("accept");
+    settle(&room.window);
+    assert_eq!(room.screen(), Screen::Settings);
+    assert_eq!(
+        room.app.global::<crate::SettingsView>().get_page(),
+        SettingsPage::Accessibility
+    );
+    assert!(
+        heard
+            .first()
+            .is_some_and(|said| said.contains("Screen reader")),
+        "{heard:?}"
+    );
+    crate::router::maybe_open_startup_notices(&room.ctx, &room.app);
+    assert!(!room.app.global::<crate::Overlays>().get_dialog_open());
+    // Off from there, and the row says so on the way back.
+    room.press("accept");
+    assert!(!room.on());
+    room.press("accept");
+    assert!(room.on());
+    room.press("cancel");
+    settle(&room.window);
+    assert_eq!(room.screen(), Screen::FirstStart);
+    let view = room.app.global::<crate::FirstStartView>();
+    assert_eq!(view.get_page(), crate::FirstStartPage::Setup);
+    assert_eq!(view.get_index(), 1);
+    let row = view.get_rows().row_data(1).unwrap_or_default();
+    assert_eq!((&*row.id, &*row.value), ("startScreenReader", "on"));
+}
+
+#[test]
+fn any_other_first_press_lets_the_offer_go() {
+    let room = setup_room(true);
+    crate::first_start::open_setup(&room.ctx, &room.app, true);
+    room.heard();
+    room.press("down");
+    let index = || room.app.global::<crate::FirstStartView>().get_index();
+    assert_eq!(index(), 0, "around from the button to the top");
+    room.press("up");
+    assert!(!room.on(), "Up only moves now");
+    assert_eq!(index(), 4);
+    advance(OFFER_AGAIN_MS * 2);
+    assert!(room.heard().is_empty());
+}
+
+/// No voice, so nothing to offer and no row for it.
+#[test]
+fn a_first_start_without_a_voice_has_no_row_for_it() {
+    let room = setup_room(false);
+    crate::first_start::open_setup(&room.ctx, &room.app, true);
+    assert_eq!(
+        first_rows(&room),
+        ["language", "startFindGames", "startCovers"]
+    );
+    room.press("up");
+    assert!(!room.on());
+}
+
+/// The language, then the notice, then the games; and a start after the
+/// notice was accepted never sees the first page.
+#[test]
+fn the_first_start_goes_from_the_language_to_the_games() {
+    let room = setup_room(false);
+    let view = room.app.global::<crate::FirstStartView>();
+    let ov = room.app.global::<crate::Overlays>();
+    crate::router::lock(&room.ctx.shared).core_version_checked = true;
+    crate::first_start::open_setup(&room.ctx, &room.app, true);
+    assert_eq!(view.get_page(), crate::FirstStartPage::Setup);
+    crate::router::maybe_open_startup_notices(&room.ctx, &room.app);
+    assert!(!ov.get_dialog_open(), "the notice waits for the first page");
+    room.press("accept");
+    assert_eq!(room.screen(), Screen::Hub);
+    assert_eq!(ov.get_dialog_kind(), DialogKind::Notice);
+    assert!(ov.get_dialog_open());
+    room.press("accept");
+    crate::router::open_first_run(&room.ctx, &room.app);
+    settle(&room.window);
+    assert_eq!(room.screen(), Screen::FirstStart);
+    assert_eq!(view.get_page(), crate::FirstStartPage::Welcome);
+    assert!(!crate::first_start::setup_due(&room.ctx));
+}
+
+#[test]
+fn a_start_with_the_notice_accepted_skips_the_language() {
+    let room = setup_room(true);
+    crate::router::lock(&room.ctx.shared).notice_ack = true;
+    assert!(!crate::first_start::setup_due(&room.ctx));
+}
+
+/// The first page looks for games from its own row and stays where it is,
+/// whether or not Core had any already. The page that asks again is not
+/// shown after it.
+#[test]
+fn the_first_page_finds_the_games_itself() {
+    let room = setup_room(false);
+    let view = room.app.global::<crate::FirstStartView>();
+    crate::first_start::open_setup(&room.ctx, &room.app, true);
+    let games = || view.get_rows().row_data(1).unwrap_or_default();
+    assert_eq!(&*games().value, "");
+    room.press("down");
+    room.press("down");
+    assert_eq!(view.get_index(), 1);
+    room.press("accept");
+    assert_eq!(view.get_page(), crate::FirstStartPage::Setup);
+    assert_eq!(&*games().value, "finding");
+    assert_eq!(view.get_index(), 1);
+    crate::first_start::search_refused(&room.ctx, &room.app);
+    assert_eq!(view.get_page(), crate::FirstStartPage::Setup);
+    assert_eq!(&*games().value, "");
+    room.press("accept");
+    room.press("up");
+    room.press("up");
+    room.press("accept");
+    assert_eq!(room.screen(), Screen::Hub);
+    assert!(crate::router::lock(&room.ctx.shared).first_run_shown);
+}
+
+/// The focused row is one rounded bar wherever it stands. A row's height is a
+/// fraction of a pixel, and the last rows used to lose their lower corners.
+#[test]
+fn a_focused_row_is_round_at_every_corner() {
+    use slint::platform::software_renderer::TargetPixel as _;
+    const WIDE: u32 = 960;
+    const TALL: u32 = 540;
+    let room = setup_room(true);
+    room.window.set_size(slint::PhysicalSize::new(WIDE, TALL));
+    crate::sizing::apply_scene(
+        &room.app,
+        crate::sizing::Scene::of(&room.app, f64::from(WIDE), f64::from(TALL), false),
+    );
+    crate::first_start::open_setup(&room.ctx, &room.app, true);
+    let fill = room
+        .app
+        .global::<crate::Theme>()
+        .get_selection_fill()
+        .to_argb_u8();
+    let fill = Rgb565Pixel::from_rgb(fill.red, fill.green, fill.blue);
+    let view = room.app.global::<crate::FirstStartView>();
+    let rows = i32::try_from(view.get_rows().row_count()).unwrap_or_default();
+    assert_eq!(rows, 4);
+    for index in 0..rows {
+        crate::router::handle_action(&room.ctx, &room.app, "down");
+        assert_eq!(view.get_index(), index);
+        let mut drawn = vec![Rgb565Pixel(0); (WIDE * TALL) as usize];
+        for _ in 0..SETTLE_TICKS {
+            advance(TICK_MS);
+            room.window.request_redraw();
+            room.window.draw_if_needed(|renderer| {
+                renderer.render(&mut drawn, WIDE as usize);
+            });
+        }
+        let lines: Vec<&[Rgb565Pixel]> = drawn
+            .chunks(WIDE as usize)
+            .filter(|line| line.iter().filter(|p| **p == fill).count() > WIDE as usize / 3)
+            .collect();
+        let middle = lines[lines.len() / 2];
+        let left = middle.iter().position(|p| *p == fill).unwrap_or_default();
+        let right = middle.iter().rposition(|p| *p == fill).unwrap_or_default();
+        for (at, line) in [("top", lines[0]), ("bottom", lines[lines.len() - 1])] {
+            assert!(line[left] != fill, "row {index}, {at} left");
+            assert!(line[right] != fill, "row {index}, {at} right");
+        }
+    }
+}
+
+/// Every row and button on the page goes down under a press before it acts.
+#[test]
+fn a_press_on_the_first_start_is_seen() {
+    let room = setup_room(false);
+    let feedback = room.app.global::<crate::PressFeedback>();
+    room.app.global::<crate::Motion>().set_enabled(true);
+    {
+        // No notice over the page that comes after this one.
+        let mut shared = crate::router::lock(&room.ctx.shared);
+        (shared.notice_ack, shared.core_version_checked) = (true, true);
+    }
+    let view = room.app.global::<crate::FirstStartView>();
+    crate::first_start::open_setup(&room.ctx, &room.app, true);
+    for focus in [3, 0, 1, 2] {
+        settle(&room.window);
+        assert_eq!(view.get_index(), focus);
+        let target = crate::press_feedback::current(&room.app);
+        assert!(
+            target.is_some_and(|t| t.owner == PressOwner::FirstStart),
+            "{focus}"
+        );
+        room.press("down");
+    }
+    crate::router::handle_action(&room.ctx, &room.app, "accept");
+    assert!(feedback.invoke_active(PressOwner::FirstStart, 3));
+    assert_eq!(room.screen(), Screen::FirstStart, "the press shows first");
+    settle(&room.window);
+    assert!(!feedback.invoke_active(PressOwner::FirstStart, 3));
+    assert_eq!(room.screen(), Screen::Hub);
+
+    crate::first_start::open(&room.ctx, &room.app);
+    settle(&room.window);
+    crate::router::handle_action(&room.ctx, &room.app, "accept");
+    assert!(feedback.invoke_active(PressOwner::FirstStart, 0));
+    assert_eq!(view.get_page(), crate::FirstStartPage::Welcome);
+    settle(&room.window);
+    assert_eq!(view.get_page(), crate::FirstStartPage::Ready);
+}
+
+/// Find my games does not wait for Core; a Core that refuses brings the
+/// question back.
+#[test]
+fn finding_games_moves_on_at_once_and_a_refusal_returns() {
+    let room = setup_room(false);
+    let view = room.app.global::<crate::FirstStartView>();
+    crate::first_start::open(&room.ctx, &room.app);
+    settle(&room.window);
+    assert!(!view.get_folders());
+    room.press("accept");
+    assert_eq!(view.get_page(), crate::FirstStartPage::Ready);
+    assert_eq!(view.get_job(), crate::FirstStartJob::Games);
+    assert!(!view.get_nothing_found());
+    crate::first_start::search_refused(&room.ctx, &room.app);
+    assert_eq!(view.get_page(), crate::FirstStartPage::Welcome);
+
+    // Skip for now.
+    room.press("right");
+    room.press("accept");
+    assert_eq!(room.screen(), Screen::Hub);
+}
+
+/// Both shoulders for two seconds, anywhere. Shorter than that they are
+/// still Go to, and one alone still turns the page.
+#[test]
+fn both_shoulders_held_turn_speech_on_and_off() {
+    use slint::platform::Key;
+    let room = room(false);
+    let ctx = std::sync::Arc::new(room.ctx.clone());
+    let app = &room.app;
+    crate::sizing::apply_scene(
+        app,
+        crate::sizing::Scene::of(app, f64::from(W), f64::from(H), false),
+    );
+    crate::input::bind(&ctx, app, std::collections::HashMap::new());
+    lettered_folder(&ctx, app);
+    settle(&room.window);
+    let overlays = app.global::<crate::Overlays>();
+    let page = || crate::router::lock(&ctx.shared).games.grid.current_page();
+
+    for on in [true, false] {
+        key_down(app, Key::PageUp);
+        key_down(app, Key::PageDown);
+        assert!(overlays.get_letter_open(), "Go to opens at once");
+        pass(&ctx, SHORTCUT_HOLD_MS);
+        assert_eq!(room.on(), on);
+        assert!(!overlays.get_letter_open(), "and makes way");
+        assert_eq!(page(), 0, "no page turned on the way");
+        let words = if on {
+            "Screen reader on"
+        } else {
+            "Screen reader off"
+        };
+        assert!(ctx.speech.said().iter().any(|said| said == words));
+        key_up(app, Key::PageUp);
+        key_up(app, Key::PageDown);
+        pass(&ctx, 200);
+    }
+
+    // Let go in time: Go to, and nothing else.
+    key_down(app, Key::PageUp);
+    key_down(app, Key::PageDown);
+    pass(&ctx, SHORTCUT_HOLD_MS / 2);
+    key_up(app, Key::PageUp);
+    pass(&ctx, SHORTCUT_HOLD_MS);
+    assert!(!room.on());
+    assert!(overlays.get_letter_open());
+    key_up(app, Key::PageDown);
+    crate::router::handle_action(&ctx, app, "cancel");
+    pass(&ctx, 200);
+    key_down(app, Key::PageDown);
+    pass(&ctx, CHORD_WINDOW_MS);
+    assert_eq!(page(), 1, "a lone shoulder pages");
+    key_up(app, Key::PageDown);
+}
+
+/// The voice reads English. Another language says so, stops, and keeps the
+/// choice for a return to English.
+#[test]
+fn another_language_stops_an_english_voice_and_keeps_the_choice() {
+    let room = room(true);
+    room.heard();
+    crate::speech::before_language(&room.ctx, &room.app, "de");
+    assert!(room
+        .heard()
+        .iter()
+        .any(|said| said.contains("only in English")));
+    crate::router::lock(&room.ctx.shared)
+        .persist
+        .settings
+        .language = "de".into();
+    crate::speech::apply(&room.ctx, &room.app);
+    assert!(room.on());
+    assert!(!crate::speech::speaks(&room.ctx));
+    assert!(!crate::speech::offered(&room.ctx));
+    crate::router::lock(&room.ctx.shared)
+        .persist
+        .settings
+        .language = "en".into();
+    assert!(crate::speech::speaks(&room.ctx));
+}
+
+/// A game has the screen: nothing is said, and the way back says where the
+/// user is in full.
+#[test]
+fn a_game_silences_the_menus_until_it_ends() {
+    let room = room(true);
+    seed(&room.app, Screen::Hub);
+    room.heard();
+    let shell = room.app.global::<Shell>();
+    shell.set_dormant(true);
+    crate::speech::apply(&room.ctx, &room.app);
+    room.app.global::<HubView>().set_label_name("Other".into());
+    assert!(room.heard().is_empty());
+    shell.set_dormant(false);
+    crate::speech::apply(&room.ctx, &room.app);
+    let heard = room.heard();
+    assert!(
+        heard
+            .first()
+            .is_some_and(|said| said.contains("Hub") && said.contains("Other")),
+        "{heard:?}"
+    );
+}

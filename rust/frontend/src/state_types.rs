@@ -92,7 +92,7 @@ tokens!(SettingsPage {
     PlaytimeLimits => "pagePlaytimeLimits", GameVersions => "pageGameVersions",
     PairedDevices => "pagePairedDevices", IgnoredSystems => "pageIgnoredSystems",
     DeviceSetup => "pageDeviceSetup", SetupFolders => "pageSetupFolders",
-    SetupEmulators => "pageSetupEmulators",
+    SetupEmulators => "pageSetupEmulators", Accessibility => "pageAccessibility",
 });
 tokens!(Orientation { Horizontal => "horizontal", Cw => "cw", Ccw => "ccw" });
 tokens!(VideoStandard { Ntsc => "ntsc", Pal => "pal" });
@@ -486,6 +486,7 @@ mod tests {
             SettingsPage::PairedDevices,
             SettingsPage::IgnoredSystems,
             SettingsPage::DeviceSetup,
+            SettingsPage::Accessibility,
             SettingsPage::SetupFolders,
             SettingsPage::SetupEmulators,
         ] {

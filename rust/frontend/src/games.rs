@@ -4945,6 +4945,11 @@ pub fn render(ctx: &Ctx, app: &App) {
     view.set_activate_pulse(model.activate_pulse);
     view.set_release_pulse(model.release_pulse);
     view.set_info(crate::state_types::info_data(&info_line(model.current())));
+    view.set_focused_opens(
+        model
+            .current()
+            .is_some_and(|row| row.entry_type.is_folder()),
+    );
 
     // Detailed list: the window around the centered slot.
     let paging = rules::list_paging(

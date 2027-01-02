@@ -146,9 +146,11 @@ export component SelectionClip inherits Rectangle {
 
     // Round only the corners that are the fill's own ends. A row the fill
     // merely runs through keeps square edges, so two segments meeting at a
-    // row boundary read as one bar instead of pinching.
-    property <length> top-r: root.fill-top >= root.row-top ? root.radius : 0px;
-    property <length> bottom-r: root.fill-bottom <= root.row-top + root.row-height ? root.radius : 0px;
+    // row boundary read as one bar instead of pinching. Half a pixel of
+    // slack: the fill's edge and the row's are added up separately, and where
+    // the row height is a fraction they can differ in the last digit.
+    property <length> top-r: root.fill-top >= root.row-top - 0.5px ? root.radius : 0px;
+    property <length> bottom-r: root.fill-bottom <= root.row-top + root.row-height + 0.5px ? root.radius : 0px;
 
     x: 0;
     y: root.covered-top;

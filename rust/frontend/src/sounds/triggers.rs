@@ -295,6 +295,12 @@ fn moment(ctx: &Ctx, app: &App) -> Moment {
     }
 }
 
+/// What has focus, as keys: the surface, and the item on it.
+pub(crate) fn focus_key(ctx: &Ctx, app: &App) -> (String, (i32, i32)) {
+    let focus = focus(ctx, app);
+    (focus.surface, focus.item)
+}
+
 /// What has focus, in the order `router::route_action` hands out input.
 fn focus(ctx: &Ctx, app: &App) -> Focus {
     let shell = app.global::<Shell>();

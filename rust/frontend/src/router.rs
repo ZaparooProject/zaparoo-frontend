@@ -359,6 +359,8 @@ pub struct Ctx {
     pub log_uploader: Option<crate::log_upload::LogUploader>,
     /// The menu sounds; without a player Settings hides their row.
     pub sounds: crate::sounds::Sounds,
+    /// The screen reader's voice, where there is one.
+    pub speech: crate::speech::Speech,
     /// Physical framebuffer geometry, used to resize desktop previews
     /// and by the `MiSTer` renderer when orientation changes live.
     pub framebuffer_size: (u32, u32),
@@ -650,46 +652,37 @@ pub(crate) fn open_quit_confirm(app: &App) {
     );
 }
 
-/// A start with no games: the prompt to index, or, on a host that has folders
-/// to give and gave none, the page that sets the device up.
+/// A start with no games: the page that offers to find them, or, on a host
+/// that has folders to give, to choose one.
 pub(crate) fn open_first_run(ctx: &Ctx, app: &App) {
-    // Which of the two waits on the host's own answer.
+    // Whether there is a folder waits on the host's own answer.
     if ctx.folders.available() && !ctx.folders.known() {
         return;
     }
     // A start restored onto the page is already where it should be, and
-    // folders with a scan owed are indexed without asking.
+    // folders with a scan owed are indexed without asking. Folders that are
+    // there but hold nothing are the setup page's to explain.
     if crate::device_setup::on_screen(app)
         || (crate::device_setup::scan_owed(ctx) && !ctx.folders.known_empty())
     {
         lock(&ctx.shared).first_run_shown = true;
         return;
     }
-    if crate::device_setup::opens_first(ctx) {
-        // Never under a menu; closing one asks again.
-        if crate::input::modal_open(app) {
-            crate::device_setup::ask_again(ctx, app);
-            return;
-        }
-        if app.global::<crate::Shell>().get_active_screen() == crate::Screen::Hub {
-            lock(&ctx.shared).first_run_shown = true;
-            crate::first_start::open(ctx, app);
-        }
+    // Never under a menu; closing one asks again.
+    if crate::input::modal_open(app) {
+        crate::device_setup::ask_again(ctx, app);
         return;
     }
-    lock(&ctx.shared).first_run_shown = true;
-    open_dialog(
-        app,
-        DialogKind::FirstRun,
-        "",
-        "",
-        &[DialogButton::StartMediaUpdate],
-        0,
-    );
+    if app.global::<crate::Shell>().get_active_screen() == crate::Screen::Hub {
+        lock(&ctx.shared).first_run_shown = true;
+        crate::first_start::open(ctx, app);
+    } else {
+        crate::first_start::owe(ctx);
+    }
 }
 
 /// Advance the sequential startup chain: commercial notice ->
-/// core-version warning -> first-run index gate. Re-entered from each
+/// core-version warning -> the page that finds the games. Re-entered from each
 /// dialog's close and from the catalog/version fetch completions, so
 /// the modals never stack.
 pub fn maybe_open_startup_notices(ctx: &Ctx, app: &App) {
@@ -700,6 +693,7 @@ pub fn maybe_open_startup_notices(ctx: &Ctx, app: &App) {
         || !app.global::<crate::Shell>().get_boot_complete()
         || app.global::<crate::Shell>().get_boot_curtain()
         || crate::start_screen::is_active(app)
+        || crate::first_start::before_notices(ctx, app)
         || crate::display_revert::asking()
     {
         return;
@@ -729,6 +723,15 @@ pub fn maybe_open_startup_notices(ctx: &Ctx, app: &App) {
         )
     };
     if !notice_ack {
+        // A start that could not open on the language does before the notice.
+        if crate::first_start::setup_due(ctx)
+            && app.global::<crate::Shell>().get_active_screen() == crate::Screen::Hub
+            && !crate::input::modal_open(app)
+            && crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Settings)
+        {
+            crate::first_start::open_setup(ctx, app, false);
+            return;
+        }
         open_dialog(
             app,
             DialogKind::Notice,
@@ -889,17 +892,6 @@ fn dialog_accept(ctx: &Ctx, app: &App, kind: DialogKind, focus: usize) {
             close_dialog(app);
             maybe_open_startup_notices(ctx, app);
         }
-        DialogKind::FirstRun => {
-            close_dialog(app);
-            let media = media_state(ctx);
-            if !media.indexing
-                && !media.optimizing
-                && !media.scraping
-                && crate::kiosk::allows(ctx, zaparoo_app::kiosk::Area::Index)
-            {
-                start_index(ctx, app, None);
-            }
-        }
         DialogKind::KeepPicture => {
             let keep = app
                 .global::<crate::Overlays>()
@@ -1017,7 +1009,7 @@ fn dialog_accept(ctx: &Ctx, app: &App, kind: DialogKind, focus: usize) {
 fn dialog_cancel(ctx: &Ctx, app: &App, kind: DialogKind) {
     match kind {
         // Setup ends on Start media update; it never owns a running job.
-        DialogKind::Notice | DialogKind::FirstRun => {}
+        DialogKind::Notice => {}
         DialogKind::CoreVersion => {
             close_dialog(app);
             maybe_open_startup_notices(ctx, app);
@@ -1058,28 +1050,19 @@ pub fn refresh_startup_notices(ctx: &Ctx, app: &App) {
     // A run says the prompt to index is not needed. It does not give a
     // device without a folder one.
     let running = busy && !crate::device_setup::may_open_first(ctx);
-    let indexed = {
-        let mut shared = lock(&ctx.shared);
-        if running {
-            shared.first_run_shown = true;
-        }
-        zaparoo_core::systems_catalog::indexed_count(&shared.systems)
-    };
-    let overlays = app.global::<crate::Overlays>();
-    if overlays.get_dialog_kind() == DialogKind::FirstRun && (busy || indexed > 0) {
-        close_dialog(app);
+    if running {
+        lock(&ctx.shared).first_run_shown = true;
     }
+    crate::first_start::refresh(ctx, app);
     maybe_open_startup_notices(ctx, app);
 }
 
-/// The device locked under the setup prompt, which Cancel never closes:
-/// it goes, and comes back on a start the lock lets index.
+/// The device locked under the page that offers to find the games: it goes
+/// with the other pages the lock closes, and comes back on a start the lock
+/// lets index.
 pub(crate) fn retire_first_run(ctx: &Ctx, app: &App) {
-    let overlays = app.global::<crate::Overlays>();
-    if overlays.get_dialog_open() && overlays.get_dialog_kind() == DialogKind::FirstRun {
+    if app.global::<crate::Shell>().get_active_screen() == crate::Screen::FirstStart {
         lock(&ctx.shared).first_run_shown = false;
-        close_dialog(app);
-        dialog_surface_freed(ctx, app);
     }
 }
 
@@ -1358,6 +1341,9 @@ pub(crate) fn return_to_hub(ctx: &Ctx, app: &App) {
     }
     transition_to_screen(app, crate::Screen::Hub, -1);
     crate::hub::render(ctx, app);
+    if crate::first_start::take_owed(ctx) {
+        maybe_open_startup_notices(ctx, app);
+    }
 }
 
 /// Straight back to the Hub from wherever the user is: Back to Hub in the
@@ -1545,6 +1531,7 @@ pub(crate) fn transition_settings_page(
 }
 
 pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
+    crate::speech::before(ctx, app, action);
     if crate::press_feedback::pending(app) {
         if action == actions::ACCEPT {
             tracing::debug!("accept dropped: a press is already pending");
@@ -1575,6 +1562,7 @@ pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
     crate::sounds::during(ctx, app, crate::sounds::press_of(action), || {
         dispatch_with_focus(ctx, app, action);
     });
+    crate::speech::after(ctx, app);
 }
 
 fn focus_index(app: &App) -> i32 {
@@ -2558,7 +2546,7 @@ pub(crate) fn open_go_to(ctx: &Ctx, app: &App) {
     overlays.set_letter_open(true);
 }
 
-fn close_letter_jump(_ctx: &Ctx, app: &App) {
+pub(crate) fn close_go_to(app: &App) {
     crate::press_feedback::cancel(app);
     // The index in flight is still the scope's: the rail keeps it, and a
     // reopened picker fetches again under a newer ticket.
@@ -2596,10 +2584,10 @@ fn letter_action(ctx: &Ctx, app: &App, action: &str) {
                 };
                 offset
             };
-            close_letter_jump(ctx, app);
+            close_go_to(app);
             crate::games::jump_to_item(ctx, app, offset);
         }
-        actions::CANCEL | actions::PAGE_MENU => close_letter_jump(ctx, app),
+        actions::CANCEL | actions::PAGE_MENU => close_go_to(app),
         _ => {}
     }
 }
@@ -4142,6 +4130,7 @@ pub(crate) fn start_index(ctx: &Ctx, app: &App, systems: Option<Vec<String>>) {
             if let Err(e) = result {
                 tracing::warn!("start_index failed: {}", e.message);
                 report_action_error(&ctx2, &app, "media_index", "");
+                crate::first_start::search_refused(&ctx2, &app);
             }
         });
     });

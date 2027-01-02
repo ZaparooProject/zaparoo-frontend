@@ -87,13 +87,13 @@ pub fn action_label_key(row: Option<FormRow>, on_picker_page: bool, toggles: boo
     }
 }
 
-/// The form clamps at its ends rather than wrapping.
+/// One step along a short form or page, looping at the ends like every
+/// other menu.
 pub fn move_index(index: usize, len: usize, delta: i64) -> usize {
     if len == 0 {
         return 0;
     }
-    let last = (len - 1) as i64;
-    (index as i64 + delta).clamp(0, last) as usize
+    (index as i64 + delta).rem_euclid(len as i64) as usize
 }
 
 /// The one game a metadata update was opened on.
@@ -438,10 +438,10 @@ mod tests {
     }
 
     #[test]
-    fn the_form_cursor_clamps_at_both_ends() {
-        assert_eq!(move_index(0, 4, -1), 0);
+    fn the_form_cursor_loops_at_both_ends() {
+        assert_eq!(move_index(0, 4, -1), 3);
         assert_eq!(move_index(0, 4, 1), 1);
-        assert_eq!(move_index(3, 4, 1), 3);
+        assert_eq!(move_index(3, 4, 1), 0);
         assert_eq!(move_index(3, 4, -1), 2);
         assert_eq!(move_index(0, 0, 1), 0);
     }

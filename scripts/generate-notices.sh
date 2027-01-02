@@ -92,6 +92,7 @@ ASSETS = [
     ("Names_MiSTer", ["LICENSES/Names_MiSTer-ATTRIBUTION.txt"]),
 ]
 SOFTWARE_NOTICES = [
+    ("Flite voice", ["LICENSES/Flite-ATTRIBUTION.txt"]),
     ("zaparoo-update", ["LICENSES/zaparoo-update-NOTICE.txt"]),
 ]
 

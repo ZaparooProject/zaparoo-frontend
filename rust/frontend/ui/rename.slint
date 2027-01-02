@@ -29,6 +29,22 @@ export global RenameView {
     // The kind of key under the focus, for the help bar.
     in-out property <KeyKind> key-kind: KeyKind.char;
     in-out property <RenamePurpose> purpose: RenamePurpose.tile;
+
+    // The screen's title, and what its field holds.
+    public pure function title() -> string {
+        return self.purpose == RenamePurpose.new-deck ? @tr("New deck")
+            : self.purpose == RenamePurpose.rename-deck ? @tr("Rename deck")
+            : self.purpose == RenamePurpose.profile-name ? @tr("Rename profile")
+            : self.purpose == RenamePurpose.new-profile ? @tr("New profile")
+            : self.purpose == RenamePurpose.reader-address ? @tr("MQTT reader")
+            : self.purpose == RenamePurpose.reader-path ? @tr("File reader")
+            : @tr("Rename tile");
+    }
+    public pure function field() -> string {
+        return self.purpose == RenamePurpose.reader-address ? @tr("Broker and topic")
+            : self.purpose == RenamePurpose.reader-path ? @tr("Path")
+            : @tr("Name");
+    }
 }
 
 export global RenameInput {
@@ -58,13 +74,7 @@ export component RenameScreen inherits Rectangle {
         y: Sizing.header-bottom + Layout.top-margin;
         height: Layout.strip-height;
         slot-margin: Layout.slot-margin;
-        title: RenameView.purpose == RenamePurpose.new-deck ? @tr("New deck")
-            : RenameView.purpose == RenamePurpose.rename-deck ? @tr("Rename deck")
-            : RenameView.purpose == RenamePurpose.profile-name ? @tr("Rename profile")
-            : RenameView.purpose == RenamePurpose.new-profile ? @tr("New profile")
-            : RenameView.purpose == RenamePurpose.reader-address ? @tr("MQTT reader")
-            : RenameView.purpose == RenamePurpose.reader-path ? @tr("File reader")
-            : @tr("Rename tile");
+        title: RenameView.title();
         show-page-counter: false;
         visible: Layout.top-strip-visible;
     }
@@ -74,9 +84,7 @@ export component RenameScreen inherits Rectangle {
         y: root.top;
         width: root.keys-w;
         height: root.field-h;
-        label: RenameView.purpose == RenamePurpose.reader-address ? @tr("Broker and topic")
-            : RenameView.purpose == RenamePurpose.reader-path ? @tr("Path")
-            : @tr("Name");
+        label: RenameView.field();
         before: RenameView.before;
         at: RenameView.at;
         after: RenameView.after;

@@ -367,6 +367,18 @@ fn music_target(app: &App) -> Option<Target> {
     ))
 }
 
+/// The first start's buttons, and the rows that open or start something.
+fn first_start_target(app: &App) -> Option<Target> {
+    let view = app.global::<crate::FirstStartView>();
+    let (index, page) = (view.get_index(), view.get_page());
+    let rows = view.get_rows();
+    let buttons = page == crate::FirstStartPage::Welcome;
+    if !buttons && usize::try_from(index).is_ok_and(|at| at < rows.row_count()) {
+        return field_target(PressOwner::FirstStart, index, &format!("{page:?}"), &rows);
+    }
+    Some(target(PressOwner::FirstStart, index, format!("{page:?}")))
+}
+
 fn grid_target(app: &App) -> Option<Target> {
     // The Menu chip row has focus: no tile under it takes the push.
     if app.global::<crate::PageBar>().get_focused() {
@@ -441,6 +453,7 @@ fn grid_target(app: &App) -> Option<Target> {
                 view.get_cells(),
             )
         }
+        Screen::FirstStart => return first_start_target(app),
         _ => return None,
     };
     let cell = rows.row_data(usize::try_from(index).ok()?)?;

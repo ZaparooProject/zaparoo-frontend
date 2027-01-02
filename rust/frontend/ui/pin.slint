@@ -41,6 +41,25 @@ export global PinView {
     // A pad key or an admin row was clicked.
     callback pointer-key(int);
     callback pointer-admin(int);
+
+    public pure function title() -> string {
+        return self.page == PinPage.admins ? @tr("Choose an admin")
+        : self.first-admin ? @tr("Admin PIN for {}", self.name)
+        : self.setting ? @tr("New PIN for {}", self.name)
+        : self.name == "" ? @tr("Enter PIN")
+        : @tr("PIN for {}", self.name);
+    }
+    // A refusal shows for a few seconds (Rust clears it), then the line
+    // goes back to its standing hint.
+    public pure function caption() -> string {
+        return self.error == PinError.incorrect ? @tr("Wrong PIN. Try again.")
+        : self.error == PinError.not-admin ? @tr("Only an admin can unlock this.")
+        : self.error == PinError.failed ? (self.error-text == "" ? @tr("Could not check the PIN.") : self.error-text)
+        : self.setting ? @tr("Use 4 to 8 digits.")
+        : !self.can-scan ? ""
+        : self.unlocking ? @tr("Or scan an admin card")
+        : @tr("Or scan a switch card");
+    }
 }
 
 export component PinModal inherits ModalShell {
@@ -64,25 +83,13 @@ export component PinModal inherits ModalShell {
         easing: ease-out-quad;
     }
 
-    title: PinView.page == PinPage.admins ? @tr("Choose an admin")
-        : PinView.first-admin ? @tr("Admin PIN for {}", PinView.name)
-        : PinView.setting ? @tr("New PIN for {}", PinView.name)
-        : PinView.name == "" ? @tr("Enter PIN")
-        : @tr("PIN for {}", PinView.name);
+    title: PinView.title();
     panel-width: PinView.page == PinPage.admins ? ListPanel.width
         : Sizing.snap(Math.min(Sizing.pct-w(92), Math.max(root.pad-w, Sizing.pct-w(40)) + 2 * root.pad));
     content-height: PinView.page == PinPage.admins ? vp.height
         : root.pad-y + root.pad-h + root.gap + root.line-h;
 
-    // A refusal shows for a few seconds (Rust clears it), then the line
-    // goes back to its standing hint.
-    property <string> caption: PinView.error == PinError.incorrect ? @tr("Wrong PIN. Try again.")
-        : PinView.error == PinError.not-admin ? @tr("Only an admin can unlock this.")
-        : PinView.error == PinError.failed ? (PinView.error-text == "" ? @tr("Could not check the PIN.") : PinView.error-text)
-        : PinView.setting ? @tr("Use 4 to 8 digits.")
-        : !PinView.can-scan ? ""
-        : PinView.unlocking ? @tr("Or scan an admin card")
-        : @tr("Or scan a switch card");
+    property <string> caption: PinView.caption();
 
     if PinView.page == PinPage.entry: Rectangle {
         x: root.pad;
