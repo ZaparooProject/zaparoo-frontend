@@ -213,9 +213,9 @@ export global Labels {
     public pure function joined(first: string, second: string) -> string {
         return first == "" ? second : (second == "" ? first : @tr("{} · {}", first, second));
     }
-    // What the line under the grid says of a system beside its name: who
-    // made it, when it came out and how many games it has here. An empty
-    // value or a count below one is left out.
+    // What the line under the grid says of a system beside its name: that
+    // it is hidden, who made it, when it came out and how many games it has
+    // here. An empty value or a count below one is left out.
     public pure function system-facts(hidden: bool, maker: string, year: string, games: int) -> string {
         return Labels.joined(
             Labels.joined(hidden ? @tr("Hidden") : "", maker),

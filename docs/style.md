@@ -2215,12 +2215,13 @@ Where it shows:
   the focused system's maker, release year and game count as dim text
   (`Nintendo · 1990 · 247 games`, `Labels.system-facts`), after `Hidden`
   when it is. Facts Core does not have are left out, and so is a count of
-  zero. At 240p, and wherever the whole line does not fit beside the name,
-  the maker goes (`ActiveLabel.short-tags`), then the count (`least-tags`,
-  which keeps only `Hidden` for a hidden system), then the rest: a fact is
-  shown whole or not at all. The same facts are rows in the list's detail
-  pane. Favorite systems and Top played count their own games
-  there instead.
+  zero. The maker is never shown at 240p. At every size a fact is shown
+  whole or not at all (`ActiveLabel.whole-tags`): where the line does not
+  fit beside the name, the maker goes first (`short-tags`), then the count
+  (`least-tags`, which keeps only `Hidden` for a hidden system), then the
+  rest. The same facts are rows in the list's detail pane. Favorite systems
+  and Top played show only their own game count under the grid, cut short
+  where it does not fit, and no count in the detail pane.
 - **List with detail pane**: rows show the heart only; the pane adds one
   row each for Collections, Versions, Play time, Owner (with the lock)
   and Hidden, only those that apply.

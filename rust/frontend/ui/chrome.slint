@@ -1223,10 +1223,10 @@ export component TopStatusStrip inherits Rectangle {
 export component ActiveLabel inherits Rectangle {
     in property <string> text: "";
     in property <string> tags: "";
-    // What the tags say where all of them do not fit beside the name, and
-    // where those do not fit either. With these set nothing is cut short:
-    // the longest that fits whole is shown, or none. Empty cuts the full
-    // tags short instead.
+    // Show the tags whole or not at all: the longest of `tags`,
+    // `short-tags` and `least-tags` that fits beside the name, or none.
+    // Off, tags that do not fit are cut short.
+    in property <bool> whole-tags: false;
     in property <string> short-tags: "";
     in property <string> least-tags: "";
     // Margin reserved on each side; footer hosts bind it to their
@@ -1241,13 +1241,16 @@ export component ActiveLabel inherits Rectangle {
     property <length> short-tags-measured: Math.ceil(short-tags-measure.preferred-width / 1px) * 1px;
     property <length> least-tags-measured: Math.ceil(least-tags-measure.preferred-width / 1px) * 1px;
     property <length> tags-room: root.avail-width - root.name-measured - root.requested-gap;
-    property <bool> keep-full: root.short-tags == "" || root.full-tags-measured <= root.tags-room;
+    property <bool> keep-full: !root.whole-tags || root.full-tags-measured <= root.tags-room;
     property <bool> keep-short: root.short-tags-measured <= root.tags-room;
     property <bool> keep-least: root.least-tags-measured <= root.tags-room;
     property <string> shown-tags: root.keep-full ? root.tags
         : (root.keep-short ? root.short-tags : (root.keep-least ? root.least-tags : ""));
-    property <length> tags-measured: root.keep-full ? root.full-tags-measured
-        : (root.keep-short ? root.short-tags-measured : (root.keep-least ? root.least-tags-measured : 0px));
+    // No tags take no room: an empty Text still measures wider than zero,
+    // which would push the name off center.
+    property <length> tags-measured: root.shown-tags == "" ? 0px
+        : (root.keep-full ? root.full-tags-measured
+        : (root.keep-short ? root.short-tags-measured : root.least-tags-measured));
     property <length> name-width: Math.min(root.name-measured, root.avail-width);
     property <length> tags-width: Math.min(root.tags-measured, Math.max(0px, root.avail-width - root.name-width - root.requested-gap));
     property <length> gap: root.tags-width > 0px ? root.requested-gap : 0px;
