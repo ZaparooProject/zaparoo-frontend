@@ -299,11 +299,10 @@ fn current_with(app: &App, prepare_grid: impl FnOnce()) -> Option<Target> {
         ));
     }
     if ov.get_context_open() {
-        let index = ov.get_context_index();
-        let row = ov
-            .get_context_entries()
-            .row_data(usize::try_from(index).ok()?)?;
-        return Some(target(PressOwner::Context, index, row.id.to_string()));
+        return context_target(&ov);
+    }
+    if let Some(pressed) = game_edit_target(app) {
+        return Some(pressed);
     }
     if app.global::<crate::GameInfoView>().get_modal_open() || shell.get_transitioning() {
         return None;
@@ -316,6 +315,38 @@ fn current_with(app: &App, prepare_grid: impl FnOnce()) -> Option<Target> {
     }
     prepare_grid();
     grid_target(app)
+}
+
+fn context_target(ov: &Overlays<'_>) -> Option<Target> {
+    let index = ov.get_context_index();
+    let row = ov
+        .get_context_entries()
+        .row_data(usize::try_from(index).ok()?)?;
+    Some(target(PressOwner::Context, index, row.id.to_string()))
+}
+
+/// A row of Edit in Game Info, which stands in the panel's place.
+fn game_edit_target(app: &App) -> Option<Target> {
+    let view = app.global::<crate::GameEditView>();
+    if !app.global::<crate::GameInfoView>().get_modal_open()
+        || app.global::<Shell>().get_transitioning()
+        || view.get_page() == crate::GameEditPage::Closed
+    {
+        return None;
+    }
+    let index = view.get_index();
+    let row = view.get_rows().row_data(usize::try_from(index).ok()?)?;
+    Some(target(
+        PressOwner::GameEdit,
+        index,
+        format!(
+            "{:?}:{:?}:{:?}:{}",
+            view.get_page(),
+            row.item,
+            row.action,
+            row.text
+        ),
+    ))
 }
 
 fn settings_target(app: &App) -> Option<Target> {

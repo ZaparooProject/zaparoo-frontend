@@ -16,7 +16,9 @@
 use crate::collections::{
     Deck, DeckIdParams, DeckImageParams, DeckNewParams, DeckUpdateParams, DecksParams, DecksResult,
 };
-use crate::device::{BluetoothDeviceParams, BluetoothScanParams, BluetoothState, DeviceStatus};
+use crate::device::{
+    BluetoothDeviceParams, BluetoothScanParams, BluetoothState, DeviceEndpoints, DeviceStatus,
+};
 use crate::media_types::{
     ActiveMediaInfo, AuthLinkStatus, AuthStatusResult, BackupRemoteListResult,
     BackupRemoteRestoreResult, BackupRemoteRunResult, BackupStatusResponse, HealthResult,
@@ -1149,6 +1151,15 @@ impl Client {
         deserialize_timed("device.status", val)
     }
 
+    /// Who the device Core runs on is (`device.endpoints`). Core answers
+    /// localhost and authenticated clients only.
+    pub async fn device_endpoints(&self) -> Result<DeviceEndpoints, ClientError> {
+        let val = self
+            .call("device.endpoints", &serde_json::json!({}))
+            .await?;
+        deserialize_timed("device.endpoints", val)
+    }
+
     /// Change the device's power state: `method` is one of the
     /// `device::ACTION_POWER_*` methods. Core answers once it has accepted,
     /// before the device goes down, and refuses with `busy` while a backup
@@ -1342,10 +1353,10 @@ impl Client {
         deserialize_timed("media.lookup", val)
     }
 
-    /// Sets or clears the per-media launcher override, then returns the
-    /// updated metadata graph (same response shape as `media_meta`). Core
-    /// validates the launcher exists and supports the row's system before
-    /// saving it.
+    /// Changes a game's launcher override or the details the user sets by
+    /// hand, then returns the updated metadata (the `media_meta` shape).
+    /// Core checks every value and refuses the whole patch for a bad one.
+    /// It sends no notification: other clients read the game again.
     pub async fn media_meta_update(
         &self,
         params: MediaMetaUpdateParams,

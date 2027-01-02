@@ -38,6 +38,7 @@ pub mod form_list;
 pub mod format;
 pub mod frame_clock;
 pub mod game_details;
+pub mod game_edit;
 pub mod game_picker;
 pub mod han_fonts;
 pub mod hub;

@@ -836,19 +836,27 @@ pub enum Stop {
     /// a game rather than to read about the one in hand.
     Play,
     Manual,
+    /// Opens the page that changes the details by hand.
+    Edit,
     Description,
     /// A row of the table, by its index there.
     Row(usize),
 }
 
-/// The details' stops in reading order: those of the art, Play, Manual
-/// and the description that `shown` lists, then the table rows that
+/// The details' stops in reading order: those of the art, Play, Manual,
+/// Edit and the description that `shown` lists, then the table rows that
 /// `searchable` says A on searches.
 pub fn stops(shown: &[Stop], searchable: &[bool]) -> Vec<Stop> {
-    let mut stops: Vec<Stop> = [Stop::Image, Stop::Play, Stop::Manual, Stop::Description]
-        .into_iter()
-        .filter(|stop| shown.contains(stop))
-        .collect();
+    let mut stops: Vec<Stop> = [
+        Stop::Image,
+        Stop::Play,
+        Stop::Manual,
+        Stop::Edit,
+        Stop::Description,
+    ]
+    .into_iter()
+    .filter(|stop| shown.contains(stop))
+    .collect();
     stops.extend(
         searchable
             .iter()

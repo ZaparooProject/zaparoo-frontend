@@ -63,6 +63,7 @@ mod folder_picker;
 mod fonts;
 #[cfg(any(feature = "mister", test))]
 mod frame_transition;
+mod game_edit;
 mod game_info;
 mod game_info_data;
 mod game_picker;
@@ -1348,6 +1349,7 @@ fn run_application(
     settings::bind_input(&ctx, &app);
     media_setup::bind_input(&ctx, &app);
     game_info::bind(&ctx, &app);
+    game_edit::bind(&ctx, &app);
     manual::bind(&ctx, &app);
     log_upload::bind_input(&ctx, &app);
     update::bind(&ctx, &app);
@@ -1555,6 +1557,8 @@ fn bind_media_status(ctx: &Arc<Ctx>, app: &App, store: &Arc<Store>) {
                     hub::rebuild(&ctx, &app);
                     hub_refresh::schedule(&ctx, &app);
                     games::reproject(&ctx, &app);
+                    // Core imports a game's details again after a reset.
+                    game_edit::reread(&ctx, &app, false);
                     fetch_settings(&ctx, &app);
                 }
             });

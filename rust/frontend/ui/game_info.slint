@@ -1,9 +1,10 @@
 import { Theme, Sizing, Motion } from "theme.slint";
-import { ScrollAction, ManualState, ManualFit, RowKind, PickSignal } from "state_types.slint";
+import { ScrollAction, ManualState, ManualFit, RowKind, PickSignal, GameEditPage } from "state_types.slint";
 import { TagNames } from "tag_names.slint";
 import { GlyphSource, SectionHeader, ScrollCue, ModalShell, WaitCue } from "chrome.slint";
 import { Labels } from "labels.slint";
 import { FocusTarget, SelectionCursor, SelectionClip } from "focus.slint";
+import { GameEditView } from "game_edit.slint";
 
 // One row of the details table: a section heading (`key` "details" or
 // "technical"), or a fact whose label is `TagNames.label(key)`.
@@ -28,6 +29,7 @@ export global GameInfoView {
     in-out property <int> image-stop: -1;
     in-out property <int> play-stop: -1;
     in-out property <int> manual-stop: -1;
+    in-out property <int> edit-stop: -1;
     in-out property <int> description-stop: -1;
     // A row with several values lists them in the panel's place.
     in-out property <bool> values-open: false;
@@ -129,7 +131,7 @@ component ValueText inherits Rectangle {
     }
 }
 
-// A button of the details' action row (Play, Manual), filled while focused.
+// A button of the details' action row (Play, Manual, Edit), filled while focused.
 component ActionButton inherits Rectangle {
     in property <string> label;
     in property <bool> focused;
@@ -150,7 +152,7 @@ component ActionButton inherits Rectangle {
 
 export component GameInfoModal inherits ModalShell {
     visible: GameInfoView.modal-open && GameInfoView.manual-state == ManualState.closed
-        && !GameInfoView.viewer-open;
+        && !GameInfoView.viewer-open && GameEditView.page == GameEditPage.closed;
     property <bool> paging: GameInfoView.values-open;
     property <length> line-h: Math.ceil(Sizing.font-body * 1.362 / 1px) * 1px;
     property <length> body-h: GameInfoView.loading ? loading-label.height
@@ -382,9 +384,10 @@ export component GameInfoModal inherits ModalShell {
                 }
                 // Each button has its own fill, not the travelling one: a
                 // button is as wide as its word.
-                if GameInfoView.play-stop >= 0 || GameInfoView.has-manual: HorizontalLayout {
+                if GameInfoView.play-stop >= 0 || GameInfoView.has-manual || GameInfoView.edit-stop >= 0: HorizontalLayout {
                     property <bool> focused: (GameInfoView.focus == GameInfoView.play-stop && GameInfoView.play-stop >= 0)
-                        || (GameInfoView.focus == GameInfoView.manual-stop && GameInfoView.manual-stop >= 0);
+                        || (GameInfoView.focus == GameInfoView.manual-stop && GameInfoView.manual-stop >= 0)
+                        || (GameInfoView.focus == GameInfoView.edit-stop && GameInfoView.edit-stop >= 0);
                     // Which of its buttons has focus, so a move from Play to
                     // Manual reveals the row too.
                     property <int> focused-stop: self.focused ? GameInfoView.focus : -1;
@@ -402,6 +405,11 @@ export component GameInfoModal inherits ModalShell {
                         label: @tr("game-document" => "Manual");
                         line-h: root.line-h;
                         focused: GameInfoView.focus == GameInfoView.manual-stop && GameInfoView.manual-stop >= 0;
+                    }
+                    if GameInfoView.edit-stop >= 0: ActionButton {
+                        label: @tr("Edit");
+                        line-h: root.line-h;
+                        focused: GameInfoView.focus == GameInfoView.edit-stop;
                     }
                 }
                 if GameInfoView.media-missing: Text {
