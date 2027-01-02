@@ -373,6 +373,7 @@ fn offline_ctx() -> (tokio::runtime::Runtime, crate::router::Ctx) {
             vec![],
             vec![],
             String::new(),
+            zaparoo_app::systems::SystemSort::default(),
             std::path::PathBuf::new(),
         ))),
         clock_twelve_hour: Arc::new(std::sync::atomic::AtomicBool::new(false)),
@@ -1559,7 +1560,7 @@ fn a_pairing_core_refuses_closes_the_panel_and_takes_the_shared_alert() {
     crate::settings::open_page(&ctx, &app, SettingsPage::About);
 
     let ticket = crate::pairing::open(&ctx, &app);
-    crate::pairing::observe_failed(&ctx, &app, ticket);
+    crate::pairing::observe_failed(&ctx, &app, ticket, "too_large");
     let ov = app.global::<crate::Overlays>();
     assert!(!ov.get_pair_open());
     assert!(ov.get_dialog_open());
@@ -5635,7 +5636,7 @@ fn a_240p_help_bar_grows_only_while_its_entries_wrap() {
     assert!(sizing.get_tier_240());
     assert!(!app.get_help_entries_wrap());
     assert!(!sizing.get_help_bar_two_rows());
-    assert_eq!(sizing.get_help_bar_height().round() as i32, 20);
+    assert_eq!(sizing.get_help_bar_height().round() as i32, 15);
     assert_eq!(flips.get(), 0);
 
     // Too narrow: the entries wrap and the bar takes its second row. The
@@ -5643,13 +5644,13 @@ fn a_240p_help_bar_grows_only_while_its_entries_wrap() {
     lay_out(60);
     assert!(app.get_help_entries_wrap());
     assert!(sizing.get_help_bar_two_rows());
-    assert_eq!(sizing.get_help_bar_height().round() as i32, 38);
+    assert_eq!(sizing.get_help_bar_height().round() as i32, 28);
     assert_eq!(flips.get(), 1);
 
     // And gives it back when they fit again.
     lay_out(1000);
     assert!(!sizing.get_help_bar_two_rows());
-    assert_eq!(sizing.get_help_bar_height().round() as i32, 20);
+    assert_eq!(sizing.get_help_bar_height().round() as i32, 15);
     assert_eq!(flips.get(), 2);
 }
 
@@ -5699,12 +5700,12 @@ fn a_240p_help_bar_starts_at_one_row_when_the_window_is_sized_late() {
         lay_out(1000);
         assert!(!app.get_help_entries_wrap(), "curtain {curtain}");
         assert!(!sizing.get_help_bar_two_rows(), "curtain {curtain}");
-        assert_eq!(sizing.get_help_bar_height().round() as i32, 20);
+        assert_eq!(sizing.get_help_bar_height().round() as i32, 15);
 
         // Entries that really wrap still take the second row.
         lay_out(60);
         assert!(sizing.get_help_bar_two_rows(), "curtain {curtain}");
-        assert_eq!(sizing.get_help_bar_height().round() as i32, 38);
+        assert_eq!(sizing.get_help_bar_height().round() as i32, 28);
     }
 }
 
@@ -6763,6 +6764,33 @@ fn letter_columns_follow_each_windows_geometry() {
     );
 }
 
+/// The percentages follow the physical axes, so on a rotated screen `pct-w`
+/// measures the long side: at 240p a list panel sized by it alone ran off
+/// both edges and cut the first letter of every row.
+#[test]
+fn a_list_panel_fits_a_rotated_screen() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _) = boot();
+    let sizing = app.global::<Sizing>();
+    let panel = app.global::<crate::ListPanel>();
+    for (width, height, rotated) in [
+        (352.0, 240.0, false),
+        (240.0, 352.0, true),
+        (240.0, 320.0, true),
+        (1080.0, 1920.0, true),
+    ] {
+        sizing.set_swap_axes(rotated);
+        sizing.set_screen_width(width);
+        sizing.set_screen_height(height);
+        sizing.set_tier_240(f32::min(width, height) <= 240.0);
+        let share = panel.get_width() / width;
+        assert!(
+            (0.5..=0.93).contains(&share),
+            "{width}x{height}: the panel takes {share} of the width"
+        );
+    }
+}
+
 /// The tile that trades places with the held one slides home; it does not
 /// appear there. Only the held tile was ever animating, and a blink that
 /// takes the held tile away mid-move left the swap with nothing moving in
@@ -7288,6 +7316,78 @@ fn browse_list_focus_and_scroll_are_local_and_restore_the_saved_viewport() {
         1,
         "viewport comes from saved state, not incidental widget state"
     );
+}
+
+#[test]
+fn the_art_led_layouts_step_along_the_view_and_page_across_it() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let ctx = std::sync::Arc::new(ctx);
+    crate::showcase::start(&app, None);
+    crate::games::bind_input(&ctx, &app);
+    for (layout, along, back, page) in [
+        ("row", "right", "left", "down"),
+        ("cover-flow", "right", "left", "down"),
+        ("wheel", "down", "up", "right"),
+    ] {
+        {
+            let mut shared = crate::router::lock(&ctx.shared);
+            shared.persist.settings.games_browse_layout = layout.into();
+            shared.games.rows = game_rows("Game", 60).into();
+            shared.games.grid.set_item_count(60);
+            shared.games.grid.set_current_index_immediate(0);
+            shared.games.focus_armed = true;
+        }
+        app.global::<Shell>().set_active_screen(Screen::Games);
+        crate::showcase::set_games_layout(&app, layout);
+        crate::router::refresh_layout(&app);
+        crate::games::render(&ctx, &app);
+        settle(&window);
+        let at = || crate::router::lock(&ctx.shared).games.grid.current_index();
+        crate::games::handle_action(&ctx, &app, along);
+        crate::games::handle_action(&ctx, &app, along);
+        assert_eq!(at(), 2, "{layout}");
+        crate::games::handle_action(&ctx, &app, back);
+        assert_eq!(at(), 1, "{layout}");
+        crate::games::handle_action(&ctx, &app, page);
+        assert!(at() > 3, "{layout}: a page is more than a step or two");
+        let view = app.global::<crate::GamesView>();
+        assert_eq!(view.get_list_rows().row_count(), 0, "{layout}: no list");
+        // The mouse wheel steps too, but leaves a picked up item selected.
+        let before = at();
+        app.global::<crate::Showcase>().invoke_wheel(1);
+        assert_eq!(at(), before + 1, "{layout}");
+        crate::router::lock(&ctx.shared).games.moving = Some(Vec::new());
+        app.global::<crate::Showcase>().invoke_wheel(1);
+        assert_eq!(at(), before + 1, "{layout}: the held item stays held");
+        crate::router::lock(&ctx.shared).games.moving = None;
+    }
+    // The grid is back as it was.
+    crate::router::lock(&ctx.shared)
+        .persist
+        .settings
+        .games_browse_layout = "grid".into();
+    crate::showcase::set_games_layout(&app, "grid");
+    assert!(crate::games::showcase_step(&app, "right").is_none());
+    crate::router::refresh_layout(&app);
+    crate::games::render(&ctx, &app);
+    settle(&window);
+    let page = {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.games.grid.set_current_index_immediate(0);
+        shared.games.grid.page_size()
+    };
+    assert!(page > 2);
+    let at = || crate::router::lock(&ctx.shared).games.grid.current_index();
+    let pointer = app.global::<crate::GamesInput>();
+    pointer.invoke_cell_hovered(2);
+    assert_eq!(at(), 2);
+    crate::router::lock(&ctx.shared).games.moving = Some(Vec::new());
+    pointer.invoke_cell_hovered(1);
+    pointer.invoke_cell_clicked(1);
+    assert_eq!(at(), 2, "the held item stays held");
+    assert!(crate::decks::moving(&ctx));
 }
 
 /// Each orientation shows its own detail pane side, and a rotated list
@@ -8395,7 +8495,7 @@ fn a_rotated_arcade_browse_asks_core_for_vertical_games_only() {
         let shared = crate::router::lock(&ctx.shared);
         let case = format!("system {index} {orientation} setting {on}");
         assert_eq!(shared.games.vertical, expected, "{case}");
-        let tags = crate::games::browse_tags(&shared);
+        let tags = crate::games::browse_filter(&shared).tags;
         assert_eq!(
             pair.iter().all(|tag| tags.iter().any(|t| t == tag)),
             expected,
@@ -8454,7 +8554,7 @@ fn a_list_filled_before_the_catalog_decides_the_vertical_filter_again() {
     crate::games::recheck_vertical(&ctx, &app);
     let shared = crate::router::lock(&ctx.shared);
     assert!(shared.games.vertical);
-    let tags = crate::games::browse_tags(&shared);
+    let tags = crate::games::browse_filter(&shared).tags;
     assert!(tags.iter().any(|t| t == "~search:tate:cw"), "{tags:?}");
 }
 
@@ -8888,6 +8988,11 @@ fn fresh_shortcuts_keep_their_target_and_cancel_keeps_the_source() {
     }
 }
 
+/// Core's answer for a list with `games` of the deck's games.
+fn deck_page(games: usize) -> zaparoo_core::media_types::MediaBrowseResult {
+    position_page(0..games, None, Some(0), None, games)
+}
+
 /// Core drops the deck the Hub is filtered by.
 fn delete_filtered_deck(ctx: &crate::router::Ctx, app: &App) {
     crate::router::lock(&ctx.shared).decks.list = Some(Vec::new());
@@ -8927,7 +9032,7 @@ fn a_browse_answer_for_a_deck_no_longer_filtered_by_is_asked_again() {
     crate::games::enter_from_hub(&ctx, &app, &navigation_catalog()[8]);
     let ticket = crate::router::lock(&ctx.shared).games.ticket;
     delete_filtered_deck(&ctx, &app);
-    crate::games::on_deck_games(&ctx, &app, ticket, navigation_rows(), true, true);
+    crate::games::on_browse_ready(&ctx, &app, ticket, &deck_page(3), true, true, false);
     let next = {
         let shared = crate::router::lock(&ctx.shared);
         assert!(shared.games.loading && shared.games.rows.is_empty());
@@ -8970,7 +9075,7 @@ fn a_deck_edited_on_the_way_to_a_screen_refills_the_list_a_cancel_returns_to() {
     crate::deck_filter::land(&ctx, &app, deck_scope(&["/a", "/b"]));
     crate::games::enter_from_hub(&ctx, &app, &navigation_catalog()[8]);
     let ticket = crate::router::lock(&ctx.shared).games.ticket;
-    crate::games::on_deck_games(&ctx, &app, ticket, navigation_rows(), true, true);
+    crate::games::on_browse_ready(&ctx, &app, ticket, &deck_page(3), true, true, false);
     settle(&window);
     assert_eq!(
         app.global::<Shell>().get_active_screen(),
@@ -8978,13 +9083,26 @@ fn a_deck_edited_on_the_way_to_a_screen_refills_the_list_a_cancel_returns_to() {
         "an answer for the deck as it is lands"
     );
 
-    // The same deck again changes nothing; without one of its games it does.
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        assert!(
+            crate::games::go_to_available(&shared),
+            "a deck's games have letters"
+        );
+        let path = shared.games.browse_path.clone();
+        shared.letter_scope = Some(("System08".into(), path));
+        shared.letter_buckets = vec![zaparoo_core::media_types::BrowseIndexGroup::default()];
+    }
+
+    // The same deck again changes nothing; without one of its games it does,
+    // and the letters go with the old list.
     for (paths, stale) in [(&["/a", "/b"][..], false), (&["/a"][..], true)] {
         crate::navigation::stage(&ctx, &app);
         crate::deck_filter::land(&ctx, &app, deck_scope(paths));
         assert!(crate::navigation::cancel(&ctx, &app));
         let shared = crate::router::lock(&ctx.shared);
         assert_eq!(shared.games.loading, stale, "{paths:?}");
+        assert_eq!(shared.letter_buckets.is_empty(), stale, "{paths:?}");
     }
 }
 
@@ -9037,12 +9155,12 @@ fn a_restored_folder_without_deck_games_opens_the_system_instead() {
         shared.games.ticket
     };
     // A late answer to an older request changes nothing.
-    crate::games::on_deck_games(&ctx, &app, ticket - 1, Vec::new(), false, true);
+    crate::games::on_browse_ready(&ctx, &app, ticket - 1, &deck_page(0), false, true, false);
     assert_eq!(
         crate::router::lock(&ctx.shared).games.browse_path,
         "/other-folder"
     );
-    crate::games::on_deck_games(&ctx, &app, ticket, Vec::new(), false, true);
+    crate::games::on_browse_ready(&ctx, &app, ticket, &deck_page(0), false, true, false);
     let shared = crate::router::lock(&ctx.shared);
     assert_eq!(shared.games.browse_path, "");
     assert!(shared.games.loading && shared.games.ticket != ticket);
@@ -11617,7 +11735,13 @@ fn focus_zoom_by_size_grows_the_focused_cell_about_its_center_and_returns() {
             // Both directions cut: three frames in, the cell is already
             // at the size it settles at.
             assert_eq!(growing, grown, "the growth is a cut");
-            assert_eq!(shrinking, Some(rest), "and so is the return");
+            // The ring is still gliding away over the edge's right end, so
+            // the return reads the left end and the bottom.
+            assert_eq!(
+                shrinking.map(|(left, _, _, bottom)| (left, bottom)),
+                Some((rest.0, rest.3)),
+                "and so is the return"
+            );
         } else {
             // The software renderer ignores the transform, and the
             // geometry it scales is the cell's own, untouched.
@@ -11695,8 +11819,12 @@ fn cached_slides_match_the_live_strip_in_every_orientation_and_on_crt() {
                 } else {
                     slint::PhysicalSize::new(frame.0, frame.1)
                 });
-                let (scene_w, scene_h) =
-                    crate::scene_size(f64::from(frame.0), f64::from(frame.1), orientation, crt);
+                let (scene_w, scene_h) = crate::scene_size(
+                    f64::from(frame.0),
+                    f64::from(frame.1),
+                    orientation,
+                    crate::sizing::safe_area(&app),
+                );
                 sizing.set_screen_width(scene_w as f32);
                 sizing.set_screen_height(scene_h as f32);
                 crate::sizing::apply_scene(
@@ -11971,7 +12099,7 @@ fn tile_glyphs_and_logos_are_painted_at_their_own_pixel_size() {
             f64::from(frame.0),
             f64::from(frame.1),
             crate::Orientation::Horizontal,
-            crt,
+            crate::sizing::safe_area(&app),
         );
         let sizing = app.global::<Sizing>();
         sizing.set_screen_width(scene_w as f32);
@@ -12794,6 +12922,174 @@ fn hiding_the_help_bar_gives_its_height_to_the_screens() {
     assert!(sizing.get_help_bar_height() > 0.0);
 }
 
+/// Two categories whose systems come in a different order by every sort.
+fn sortable_catalog() -> Vec<zaparoo_core::media_types::SystemInfo> {
+    [
+        ("SysA", "Alpha", "Console", "1990-11-21", "Zenith", 5),
+        ("SysB", "Beta", "Console", "1977-09-11", "Acme", 20),
+        ("SysC", "Gamma", "Console", "", "", 90),
+        ("SysD", "Delta", "Console", "1985-01-01", "Acme", 0),
+        ("SysE", "Echo", "Handheld", "1999-01-01", "Zenith", 1),
+        ("SysF", "Foxtrot", "Handheld", "1989-01-01", "Acme", 2),
+    ]
+    .into_iter()
+    .map(
+        |(id, name, category, date, maker, games)| zaparoo_core::media_types::SystemInfo {
+            id: id.into(),
+            name: name.into(),
+            category: category.into(),
+            release_date: Some(date.into()),
+            manufacturer: Some(maker.into()),
+            media_count: Some(games),
+            ..Default::default()
+        },
+    )
+    .collect()
+}
+
+/// A system can have a maker and nothing else. Beside a name that leaves
+/// no room for it, the maker is left out like any other fact, never cut
+/// short.
+#[test]
+fn a_maker_that_does_not_fit_beside_the_system_name_is_left_out() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    crate::router::lock(&ctx.shared).systems = sortable_catalog();
+    crate::systems::enter(&ctx, &app, "Console", EntryMode::Fresh, false);
+    settle(&window);
+    // The maker is never shown at the default 240p size.
+    let (w, h) = (1280_u32, 720_u32);
+    window.set_size(slint::PhysicalSize::new(w, h));
+    crate::sizing::apply_scene(
+        &app,
+        crate::sizing::Scene::of(&app, f64::from(w), f64::from(h), false),
+    );
+    let view = app.global::<SystemsView>();
+    let shown = |name: &str, maker: &str| {
+        view.set_label_name(name.into());
+        view.set_label_hidden(false);
+        view.set_label_year("".into());
+        view.set_label_count(-1);
+        view.set_label_maker(maker.into());
+        window.request_redraw();
+        let mut buf = vec![Rgb565Pixel(0); (w * h) as usize];
+        assert!(window.draw_if_needed(|renderer| {
+            renderer.render(&mut buf, w as usize);
+        }));
+        buf
+    };
+    let maker = "Digital Equipment Corporation";
+    assert!(
+        shown("PDP-1", maker) != shown("PDP-1", ""),
+        "a maker that fits is shown"
+    );
+    let long = "A System Name That Takes Nearly All Of The Line There Is";
+    assert!(
+        shown(long, maker) == shown(long, ""),
+        "a maker that does not fit is left out whole"
+    );
+}
+
+#[test]
+#[allow(clippy::expect_used, reason = "isolated settings fixture")]
+fn a_systems_sort_keeps_the_system_covers_every_category_and_is_saved() {
+    use zaparoo_app::systems::SystemSort;
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    ctx.config_path =
+        std::path::PathBuf::from(std::env::var("ZAPAROO_STATE_FILE").expect("isolated state"))
+            .with_file_name("systems-sort.toml");
+    let overlays = app.global::<crate::Overlays>();
+    let view = app.global::<SystemsView>();
+    crate::router::lock(&ctx.shared).systems = sortable_catalog();
+    crate::sizing::apply_scene(&app, crate::sizing::Scene::of(&app, 1280.0, 720.0, false));
+    let order = |ctx: &crate::router::Ctx| -> Vec<String> {
+        crate::router::lock(&ctx.shared)
+            .systems_model
+            .rows
+            .iter()
+            .map(|row| row.id.clone())
+            .collect()
+    };
+    let pick = |ctx: &crate::router::Ctx, sort: SystemSort| {
+        crate::router::open_systems_sort_menu(ctx, &app);
+        assert!(overlays.get_list_open());
+        let index = SystemSort::ALL
+            .iter()
+            .position(|s| *s == sort)
+            .expect("offered");
+        overlays.set_list_index(i32::try_from(index).expect("small"));
+        crate::router::handle_action(ctx, &app, "accept");
+        advance(zaparoo_app::input::PRESS_FEEDBACK_MS + 10);
+        assert!(!overlays.get_list_open());
+    };
+
+    for list in [false, true] {
+        crate::router::lock(&ctx.shared).systems_sort = SystemSort::Name;
+        crate::router::lock(&ctx.shared)
+            .persist
+            .settings
+            .systems_browse_layout = if list { "list" } else { "grid" }.into();
+        crate::systems::enter(&ctx, &app, "Console", EntryMode::Fresh, false);
+        settle(&window);
+        assert_eq!(order(&ctx), ["SysA", "SysB", "SysD", "SysC"]);
+        for (sort, expected) in [
+            (SystemSort::ReleaseDate, ["SysB", "SysD", "SysA", "SysC"]),
+            (SystemSort::Manufacturer, ["SysB", "SysD", "SysA", "SysC"]),
+            (SystemSort::Games, ["SysC", "SysB", "SysA", "SysD"]),
+        ] {
+            pick(&ctx, sort);
+            assert_eq!(order(&ctx), expected, "{sort:?}");
+            let index = usize::try_from(view.get_current_index()).expect("index");
+            assert_eq!(expected[index], "SysA", "{sort:?} keeps the system");
+            assert_eq!(view.get_label_name(), "Alpha");
+        }
+        // What the line under the grid says of it.
+        assert_eq!(view.get_label_maker(), "Zenith");
+        assert_eq!(view.get_label_year(), "1990");
+        assert_eq!(view.get_label_count(), 5);
+        if list {
+            let details: Vec<(String, String)> = view
+                .get_detail_rows()
+                .iter()
+                .map(|row| (row.key.to_string(), row.value.to_string()))
+                .collect();
+            assert!(details.contains(&("release_date".into(), "1990".into())));
+            assert!(details.contains(&("games".into(), "5".into())));
+        }
+    }
+
+    // The other categories follow it, and it is kept where a lost state
+    // file cannot take it.
+    crate::systems::enter(&ctx, &app, "Handheld", EntryMode::Fresh, false);
+    settle(&window);
+    assert_eq!(order(&ctx), ["SysF", "SysE"]);
+    let config = zaparoo_core::config::load_config(&ctx.config_path);
+    assert_eq!(crate::systems_sort(&config), SystemSort::Games);
+
+    // A to Z is the default, so choosing it leaves no key behind.
+    pick(&ctx, SystemSort::Name);
+    let config = zaparoo_core::config::load_config(&ctx.config_path);
+    assert_eq!(config.settings.systems_sort, None);
+    assert_eq!(crate::systems_sort(&config), SystemSort::Name);
+
+    // A list's systems stay A to Z under any order.
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems_sort = SystemSort::Games;
+        shared.systems_model.mode = SystemsMode::Favorites;
+        shared.systems_model.favorites = crate::systems::catalog_systems(&sortable_catalog());
+    }
+    crate::systems::reproject_rows(&ctx, &app);
+    assert_eq!(
+        order(&ctx),
+        ["SysA", "SysB", "SysD", "SysE", "SysF", "SysC"]
+    );
+    let _ = std::fs::remove_file(&ctx.config_path);
+}
+
 #[test]
 fn search_here_sits_on_the_systems_screens_and_runs_from_menu_at_240p() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
@@ -12806,9 +13102,13 @@ fn search_here_sits_on_the_systems_screens_and_runs_from_menu_at_240p() {
     crate::systems::enter(&ctx, &app, "Console", EntryMode::Fresh, false);
     settle(&window);
     assert_eq!(shell.get_active_screen(), Screen::Systems);
-    assert_eq!(crate::page_bar::chip_ids(&app), ["search_here"]);
+    assert_eq!(
+        crate::page_bar::chip_ids(&app),
+        ["systems_sort", "search_here"]
+    );
     crate::router::handle_action(&ctx, &app, "page_menu");
     assert!(app.global::<crate::PageBar>().get_focused());
+    crate::router::handle_action(&ctx, &app, "right");
     crate::router::handle_action(&ctx, &app, "accept");
     assert_eq!(shell.get_active_screen(), Screen::Search);
     assert_eq!(
@@ -12818,13 +13118,22 @@ fn search_here_sits_on_the_systems_screens_and_runs_from_menu_at_240p() {
     crate::router::handle_action(&ctx, &app, "cancel");
     assert_eq!(shell.get_active_screen(), Screen::Systems);
 
-    // At 240p a category's one page action runs straight from Menu.
+    // At 240p Menu opens the same actions as a list.
     crate::sizing::apply_scene(
         &app,
         crate::sizing::Scene::of(&app, f64::from(W), f64::from(H), false),
     );
     crate::router::handle_action(&ctx, &app, "page_menu");
-    assert!(!overlays.get_list_open());
+    assert!(overlays.get_list_open());
+    let rows: Vec<String> = overlays
+        .get_list_entries()
+        .iter()
+        .map(|row| row.id.to_string())
+        .collect();
+    assert_eq!(rows, ["systems_sort", "search_here"]);
+    crate::router::handle_action(&ctx, &app, "down");
+    crate::router::handle_action(&ctx, &app, "accept");
+    advance(zaparoo_app::input::PRESS_FEEDBACK_MS + 10);
     assert_eq!(shell.get_active_screen(), Screen::Search);
     crate::router::handle_action(&ctx, &app, "cancel");
     assert_eq!(shell.get_active_screen(), Screen::Systems);
@@ -13098,15 +13407,103 @@ fn the_hub_tile_size_repages_the_same_tiles_and_leaves_settings_alone() {
         let view = app.global::<HubView>();
         assert_eq!(view.get_page() as usize, focused / (shape.0 * shape.1));
     }
-    // A low scene has no large: it lays out medium and says so, and the
-    // choice is still there for the next screen.
+    // The choice holds on a low scene, in that scene's own shape.
     resize(640.0, 480.0);
     assert_eq!(hub().0, (4, 2));
-    assert_eq!(value(), "medium");
-    assert!(!crate::settings::inputs(&ctx).large_hub_tiles);
+    assert_eq!(value(), "large");
     resize(1280.0, 720.0);
     assert_eq!(hub().0, (5, 2));
     assert_eq!(value(), "large");
+}
+
+#[test]
+fn the_grid_tile_size_repages_systems_and_games_around_the_same_item() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    seed_hub_pages(&ctx, &app);
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.systems_model.rows = (0..40)
+            .map(|i| zaparoo_app::systems::SystemRow {
+                id: format!("System{i}"),
+                name: format!("System {i}"),
+                cover_key: String::new(),
+                category: String::new(),
+                hidden: false,
+                zap_script: String::new(),
+                release_date: String::new(),
+                manufacturer: String::new(),
+                media_count: None,
+            })
+            .collect();
+        shared.systems_model.grid.set_item_count(40);
+        shared.systems_model.grid.set_current_index_immediate(17);
+        shared.games.loading = false;
+        shared.games.rows = game_rows("Game", 200).into();
+        shared.games.grid.set_item_count(200);
+        shared.games.grid.set_current_index_immediate(23);
+    }
+    let sizing = app.global::<Sizing>();
+    sizing.set_screen_width(1280.0);
+    sizing.set_screen_height(720.0);
+    crate::sizing::apply_scene(&app, crate::router::output_scene(&app));
+    crate::router::relayout(&ctx, &app);
+    let shell = app.global::<Shell>();
+    let systems = app.global::<SystemsView>();
+    let games = app.global::<crate::GamesView>();
+    let settings = app.global::<crate::SettingsView>();
+    let others = || {
+        crate::settings::open_page(&ctx, &app, SettingsPage::Root);
+        let hub = app.global::<HubView>();
+        (
+            (hub.get_columns(), hub.get_rows(), hub.get_cell_width()),
+            (settings.get_cell_width(), settings.get_cell_height()),
+        )
+    };
+    let before = others();
+    for (size, systems_shape, games_shape) in [
+        ("small", (5, 4), (7, 2)),
+        ("large", (3, 2), (4, 1)),
+        ("medium", (4, 3), (5, 2)),
+    ] {
+        shell.set_active_screen(Screen::Settings);
+        crate::settings::picker_selected(&ctx, &app, "gridTileSize", size);
+        crate::settings::open_page(&ctx, &app, SettingsPage::Browsing);
+        assert_eq!(settings_row(&app, "gridTileSize").value, size);
+        assert_eq!(others(), before, "{size} moved the Hub or Settings");
+
+        shell.set_active_screen(Screen::Systems);
+        crate::systems::render(&ctx, &app);
+        assert_eq!((systems.get_columns(), systems.get_rows()), systems_shape);
+        assert_eq!(
+            crate::router::lock(&ctx.shared)
+                .systems_model
+                .grid
+                .current_index(),
+            17,
+            "{size}"
+        );
+        assert_eq!(
+            systems.get_selected_local(),
+            17 % (systems_shape.0 * systems_shape.1),
+            "{size}"
+        );
+
+        shell.set_active_screen(Screen::Games);
+        crate::games::render(&ctx, &app);
+        assert_eq!((games.get_columns(), games.get_rows()), games_shape);
+        assert_eq!(
+            crate::router::lock(&ctx.shared).games.grid.current_index(),
+            23,
+            "{size}"
+        );
+        assert_eq!(
+            games.get_selected_local(),
+            23 % (games_shape.0 * games_shape.1),
+            "{size}"
+        );
+    }
 }
 
 #[test]
@@ -17916,11 +18313,13 @@ fn repainted_box(window: &Rc<MinimalSoftwareWindow>) -> Option<(usize, usize, us
     })
 }
 
-/// The compact header takes turns between its status icons and the
-/// controller batteries, inside the icons' own room: the title, the profile
-/// and the clock around them never move.
+/// The compact header shows the controller batteries in its row while they
+/// fit. In a full row they take turns with the status icons, inside the icons'
+/// own room: the title, the profile and the clock around them never move.
 #[test]
 fn the_compact_header_alternates_status_icons_and_controller_batteries() {
+    /// More status icons than leave room for the controllers.
+    const CROWDED: usize = 12;
     REUSE_BUFFER.with(|mode| mode.set(true));
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, window) = boot();
@@ -17952,12 +18351,24 @@ fn the_compact_header_alternates_status_icons_and_controller_batteries() {
     shell.set_clock_text("10:32".into());
     shell.set_profile_name("Sam".into());
     shell.set_status_icons_enabled(true);
-    shell.set_status_keys(ModelRc::new(VecModel::from(vec![
-        "WiFi".into(),
-        "Bluetooth".into(),
-    ])));
+    let status_icons =
+        |count: usize| ModelRc::new(VecModel::from(vec![SharedString::from("WiFi"); count]));
+    shell.set_status_keys(status_icons(2));
+    settle(&window);
+    let two_icons = pixels(&window);
 
-    // No controller with a battery: nothing to take turns with.
+    // Everything fits: the controllers join the row and nothing swaps.
+    shell.set_controller_batteries(pads(2));
+    settle(&window);
+    let in_row = pixels(&window);
+    assert_ne!(changed_box(&two_icons, &in_row), None);
+    advance(3100);
+    assert!(!shell.get_header_pads_shown());
+    assert_eq!(changed_box(&in_row, &pixels(&window)), None);
+    shell.set_controller_batteries(pads(0));
+
+    // A full row. No controller with a battery: nothing to take turns with.
+    shell.set_status_keys(status_icons(CROWDED));
     settle(&window);
     let idle = pixels(&window);
     advance(3100);
@@ -17973,10 +18384,10 @@ fn the_compact_header_alternates_status_icons_and_controller_batteries() {
     let repainted = repainted_box(&window);
     let batteries = pixels(&window);
     // The clock is five 6 px characters, in from the edge by the CRT's 6 px
-    // safe area and the header's 2 px margin; four controllers take a 16 px
-    // glyph and a 3 px gap each.
+    // safe area and the header's 2 px margin; each status icon is 8 px and a
+    // 3 px gap, more together than four controllers.
     let clock_left = W as usize - 6 - 2 - 5 * 6;
-    let icons_left = clock_left - 4 * (16 + 3);
+    let icons_left = clock_left - CROWDED * (8 + 3);
     // The 8 px status row starts at 22, and that glyph's square is centered
     // on it.
     let icons_bottom = 22 + 8 + (16 - 8) / 2;
@@ -18019,8 +18430,571 @@ fn the_compact_header_alternates_status_icons_and_controller_batteries() {
     assert_eq!(changed_box(&idle, &pixels(&window)), None);
 }
 
+mod crt_margins;
 mod device_setup;
+mod display_recovery;
+mod display_revert;
 mod menu_sounds;
 mod power;
 mod stand_ins;
 mod start_screen;
+
+/// A new background is one whole frame, not two: what changes next is drawn
+/// on its own.
+#[cfg(feature = "mister")]
+#[test]
+fn a_whole_redraw_leaves_the_next_change_small() {
+    REUSE_BUFFER.with(|mode| mode.set(true));
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    settle(&window);
+    let drawn = |whole: bool| {
+        let mut size = None;
+        window.request_redraw();
+        window.draw_if_needed(|renderer| {
+            if whole {
+                crate::mister::redraw_whole(renderer);
+            }
+            let mut buf = vec![Rgb565Pixel(0); (W * H) as usize];
+            let region = renderer.render(&mut buf, W as usize);
+            size = Some(region.bounding_box_size());
+        });
+        size.map(|size| (size.width, size.height))
+    };
+    assert_eq!(drawn(true), Some((W, H)));
+    assert_eq!(drawn(false), Some((0, 0)));
+    let shell = app.global::<Shell>();
+    shell.set_clock_text("12:34".into());
+    let (w, h) = drawn(false).unwrap_or_default();
+    assert!(w * h > 0 && w * h < W * H / 4, "{w}x{h}");
+}
+
+/// A system's folder in Games with two saved sets of tags, its config in
+/// its own directory.
+#[allow(clippy::expect_used, reason = "isolated settings fixture")]
+fn seat_saved_tags(ctx: &mut crate::router::Ctx, app: &App, test: &str) {
+    let dir =
+        std::path::PathBuf::from(std::env::var("ZAPAROO_STATE_FILE").expect("isolated state"))
+            .with_file_name(test);
+    std::fs::create_dir_all(&dir).expect("config directory");
+    ctx.config_path = dir.join("frontend.toml");
+    std::fs::write(
+        &ctx.config_path,
+        "[[saved_tags]]\nname = \"Shmups\"\nsystems = [\"Arcade\"]\n\
+         tags = [\"genre:shmup\", \"players:1\"]\n\n\
+         [[saved_tags]]\nname = \"Racers\"\nsystems = [\"Arcade\", \"PSX\"]\n\
+         tags = [\"~genre:racing\", \"~genre:sports\"]\n",
+    )
+    .expect("config");
+    let config = zaparoo_core::config::load_config(&ctx.config_path);
+    seat_position_list(ctx, app, "grid", "/target/3");
+    app.global::<crate::GamesView>().set_mode(GamesMode::Browse);
+    let mut shared = crate::router::lock(&ctx.shared);
+    shared.saved_tags = crate::browse_filter::saved_from_config(config.saved_tags);
+    shared.games.mode = GamesMode::Browse;
+    shared.games.system_id = "Arcade".into();
+    shared.games.loading = false;
+    shared.games.loading_more = false;
+    shared.persist.active_screen = Screen::Games.token().into();
+}
+
+/// Open the Tags page over the seated list, its tags loaded.
+fn open_tags_page(ctx: &crate::router::Ctx, app: &App) {
+    crate::browse_filter::begin(ctx, app);
+    crate::browse_filter::open(ctx, app);
+    crate::browse_filter::landed_for_test(
+        ctx,
+        app,
+        &[
+            ("genre", "shmup", "Shooter", 12),
+            ("genre", "rpg", "RPG", 4),
+            ("players", "1", "1", 9),
+        ],
+    );
+}
+
+fn list_row_ids(app: &App) -> Vec<String> {
+    app.global::<crate::Overlays>()
+        .get_list_entries()
+        .iter()
+        .map(|entry| entry.id.to_string())
+        .collect()
+}
+
+/// Press Accept on the open list's row `id`.
+fn pick_list_row(ctx: &crate::router::Ctx, app: &App, id: &str) {
+    let index = list_row_ids(app).iter().position(|row| row == id);
+    assert!(index.is_some(), "no row {id} in {:?}", list_row_ids(app));
+    app.global::<crate::Overlays>()
+        .set_list_index(index.unwrap_or(0) as i32);
+    crate::router::handle_action(ctx, app, "accept");
+    advance(zaparoo_app::input::PRESS_FEEDBACK_MS + 10);
+}
+
+fn arcade_filter(ctx: &crate::router::Ctx) -> Vec<String> {
+    crate::router::lock(&ctx.shared)
+        .persist
+        .games
+        .filter_for("Arcade")
+        .to_vec()
+}
+
+fn saved_names(ctx: &crate::router::Ctx) -> Vec<String> {
+    zaparoo_core::config::load_config(&ctx.config_path)
+        .saved_tags
+        .into_iter()
+        .map(|saved| format!("{} {}", saved.name, saved.systems.join("+")))
+        .collect()
+}
+
+#[test]
+fn a_tag_filter_asks_for_one_flat_list_and_vertical_alone_keeps_folders() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (_app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    let mut shared = crate::router::lock(&ctx.shared);
+    shared.games.system_id = "Arcade".into();
+    for (filter, vertical, live, recursive, tags) in [
+        (&[][..], false, false, false, 0),
+        (&[][..], true, false, false, 2),
+        (&["genre:shmup"][..], false, false, true, 1),
+        (&["genre:shmup"][..], true, false, true, 3),
+        (&["genre:shmup"][..], false, true, false, 1),
+    ] {
+        let filter: Vec<String> = filter.iter().map(|tag| (*tag).to_string()).collect();
+        shared.persist.games.set_filter("Arcade", filter.clone());
+        shared.games.vertical = vertical;
+        shared.games.live = live;
+        let request = crate::games::browse_filter(&shared);
+        let case = format!("{filter:?} vertical {vertical} live {live}");
+        assert_eq!(request.recursive, recursive, "{case}");
+        assert_eq!(request.tags.len(), tags, "{case}: {:?}", request.tags);
+
+        // The deck the Hub is filtered by narrows whatever else is asked for.
+        shared.persist.hub.deck_filter = "abc".into();
+        let in_deck = crate::games::browse_filter(&shared);
+        assert_eq!(in_deck.recursive, !live, "{case} in a deck");
+        assert_eq!(in_deck.tags.len(), tags + 1, "{case} in a deck");
+        assert!(in_deck.tags.contains(&"user:deck:abc".to_string()));
+        shared.persist.hub.deck_filter.clear();
+    }
+}
+
+#[test]
+fn a_core_that_ignores_recursive_still_lists_its_folders() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "older-core");
+    crate::router::lock(&ctx.shared)
+        .persist
+        .games
+        .set_filter("Arcade", vec!["genre:shmup".into()]);
+    let mut page = position_page(0..3, None, Some(0), None, 3);
+    page.entries[0].entry_type = "directory".into();
+    page.total_dirs = Some(1);
+    let ticket = crate::router::lock(&ctx.shared).games.ticket;
+    crate::games::on_browse_ready(&ctx, &app, ticket, &page, false, false, false);
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.games.rows.len(), 3);
+    assert!(shared.games.rows[0].is_dir());
+    assert!(!shared.games.rows[1].is_dir());
+}
+
+#[test]
+fn a_restored_flat_list_lands_on_the_title_whatever_version_it_shows() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "flat-restore");
+    let ticket = {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.persist.games.selected_at_level = vec!["/target/other version".into()];
+        shared.games.ticket
+    };
+    let first = crate::games::FirstPage {
+        rows: crate::games::browse_rows(
+            &position_page(0..50, None, None, None, 1000).entries,
+            false,
+        ),
+        cursor: Some("first".into()),
+        total: 1000,
+        pinned: 0,
+        totals: None,
+        flip: false,
+    };
+    crate::games::on_restore_page(
+        &ctx,
+        &app,
+        ticket,
+        first,
+        None,
+        Ok(Some(position_page(
+            400..450,
+            Some("next"),
+            Some(400),
+            Some(420),
+            1000,
+        ))),
+    );
+    let shared = crate::router::lock(&ctx.shared);
+    assert_eq!(shared.games.grid.current_index(), 420);
+    assert_eq!(shared.games.rows[420].path, "/target/420");
+}
+
+#[test]
+fn a_saved_set_applies_with_one_press_and_names_the_list() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "saved-apply");
+    let overlays = app.global::<crate::Overlays>();
+
+    // The sets are there before Core has answered with the tags, and the
+    // focus stays on its row when the categories land.
+    crate::browse_filter::begin(&ctx, &app);
+    crate::browse_filter::open(&ctx, &app);
+    assert_eq!(
+        list_row_ids(&app),
+        [
+            "",
+            "saved:Shmups",
+            "saved:Racers",
+            "",
+            "none",
+            "tags_manage"
+        ]
+    );
+    assert_eq!(overlays.get_list_index(), 1);
+    overlays.set_list_index(5);
+    crate::browse_filter::landed_for_test(&ctx, &app, &[("genre", "shmup", "Shooter", 12)]);
+    assert_eq!(
+        list_row_ids(&app),
+        [
+            "",
+            "saved:Shmups",
+            "saved:Racers",
+            "",
+            "cat:genre",
+            "tags_manage"
+        ]
+    );
+    assert_eq!(overlays.get_list_index(), 5);
+
+    let ticket = crate::router::lock(&ctx.shared).games.ticket;
+    pick_list_row(&ctx, &app, "saved:Shmups");
+    assert!(!overlays.get_list_open());
+    assert_eq!(arcade_filter(&ctx), ["genre:shmup", "players:1"]);
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.games.ticket, ticket + 1, "one refill");
+        assert!(crate::games::browse_filter(&shared).recursive);
+        assert_eq!(
+            crate::browse_filter::summary(&shared).as_deref(),
+            Some("Shmups")
+        );
+        // The folder the user is in stays open behind the filter.
+        assert_eq!(shared.games.browse_path, "/target");
+    }
+
+    // The set in use is marked and focused, with nothing new to save.
+    open_tags_page(&ctx, &app);
+    assert_eq!(
+        list_row_ids(&app),
+        [
+            "",
+            "saved:Shmups",
+            "saved:Racers",
+            "",
+            "cat:genre",
+            "cat:players",
+            "tags_manage",
+            "filter_clear"
+        ]
+    );
+    assert_eq!(overlays.get_list_index(), 1);
+    assert_eq!(
+        overlays.get_list_entries().row_data(1).map(|row| row.role),
+        Some(crate::MenuRole::Chosen)
+    );
+    // Switching to another set.
+    pick_list_row(&ctx, &app, "saved:Racers");
+    assert_eq!(arcade_filter(&ctx), ["~genre:racing", "~genre:sports"]);
+
+    // Another system lists only its own, and the Search screen none.
+    crate::router::lock(&ctx.shared).games.system_id = "PSX".into();
+    open_tags_page(&ctx, &app);
+    assert_eq!(
+        list_row_ids(&app)[..2],
+        [String::new(), "saved:Racers".into()]
+    );
+    crate::router::handle_action(&ctx, &app, "cancel");
+    crate::browse_filter::begin_for(&ctx, &app, crate::browse_filter::Target::Search);
+    crate::browse_filter::open(&ctx, &app);
+    assert!(list_row_ids(&app)
+        .iter()
+        .all(|id| !id.starts_with("saved:") && !id.starts_with("tags_")));
+}
+
+#[test]
+fn ticked_tags_are_saved_under_a_name_and_applied_once() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "saved-save");
+    let shell = app.global::<Shell>();
+    let rename = app.global::<crate::RenameView>();
+
+    open_tags_page(&ctx, &app);
+    assert!(!list_row_ids(&app).iter().any(|id| id == "tags_save"));
+    pick_list_row(&ctx, &app, "cat:genre");
+    pick_list_row(&ctx, &app, "v:rpg");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    let ticket = crate::router::lock(&ctx.shared).games.ticket;
+    pick_list_row(&ctx, &app, "tags_save");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Rename);
+    assert_eq!(rename.get_purpose(), crate::RenamePurpose::SaveTags);
+    assert!(!rename.get_can_save());
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.persist.rename.purpose, "save_tags:Arcade");
+        assert_eq!(shared.games.ticket, ticket, "nothing loads behind it");
+    }
+
+    for letter in "RPGs".chars() {
+        crate::rename::type_char(&ctx, &app, letter);
+    }
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Games);
+    assert_eq!(
+        saved_names(&ctx),
+        ["Shmups Arcade", "Racers Arcade+PSX", "RPGs Arcade"]
+    );
+    {
+        let shared = crate::router::lock(&ctx.shared);
+        assert_eq!(shared.games.ticket, ticket + 1, "one refill");
+        assert_eq!(shared.persist.active_screen, Screen::Games.token());
+        assert_eq!(shared.persist.rename.purpose, "");
+        assert_eq!(
+            crate::browse_filter::summary(&shared).as_deref(),
+            Some("RPGs")
+        );
+    }
+
+    // Back keeps the ticks and saves nothing.
+    open_tags_page(&ctx, &app);
+    pick_list_row(&ctx, &app, "cat:players");
+    pick_list_row(&ctx, &app, "v:1");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    pick_list_row(&ctx, &app, "tags_save");
+    settle(&window);
+    crate::rename::type_char(&ctx, &app, 'x');
+    crate::router::handle_action(&ctx, &app, "cancel");
+    settle(&window);
+    assert_eq!(shell.get_active_screen(), Screen::Games);
+    assert_eq!(saved_names(&ctx).len(), 3);
+    assert_eq!(arcade_filter(&ctx), ["genre:rpg", "players:1"]);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).games.ticket,
+        ticket + 2,
+        "the ticks apply on the way back"
+    );
+}
+
+#[test]
+fn a_saved_set_is_renamed_pinned_and_deleted_from_its_page() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "saved-manage");
+    let overlays = app.global::<crate::Overlays>();
+    let manage = |name: &str| {
+        open_tags_page(&ctx, &app);
+        pick_list_row(&ctx, &app, "tags_manage");
+        pick_list_row(&ctx, &app, &format!("saved:{name}"));
+    };
+
+    // Back climbs the pages one at a time, each on the row it came from.
+    manage("Racers");
+    assert_eq!(
+        list_row_ids(&app),
+        ["saved_rename", "saved_hub", "saved_delete"]
+    );
+    assert_eq!(overlays.get_list_arg(), "Racers");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert_eq!(list_row_ids(&app), ["saved:Shmups", "saved:Racers"]);
+    assert_eq!(overlays.get_list_index(), 1);
+    crate::router::handle_action(&ctx, &app, "cancel");
+    let index = usize::try_from(overlays.get_list_index()).unwrap_or(0);
+    assert_eq!(list_row_ids(&app)[index], "tags_manage");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert!(!overlays.get_list_open());
+
+    // The Hub gets the tile a search of this system for these tags makes.
+    let on_hub = |ctx: &crate::router::Ctx| {
+        crate::hub::has_search(
+            &crate::router::lock(&ctx.shared),
+            "",
+            &["Arcade".into()],
+            &["players:1".into(), "genre:shmup".into()],
+            "",
+        )
+    };
+    manage("Shmups");
+    pick_list_row(&ctx, &app, "saved_hub");
+    assert!(!overlays.get_list_open());
+    assert!(on_hub(&ctx));
+    manage("Shmups");
+    assert_eq!(
+        overlays
+            .get_list_entries()
+            .row_data(1)
+            .map(|row| row.label_key),
+        Some("hub:remove".into())
+    );
+    pick_list_row(&ctx, &app, "saved_hub");
+    assert!(!on_hub(&ctx));
+
+    // Renamed in this system alone; PSX keeps the set as it was.
+    manage("Racers");
+    pick_list_row(&ctx, &app, "saved_rename");
+    settle(&window);
+    let rename = app.global::<crate::RenameView>();
+    assert_eq!(rename.get_purpose(), crate::RenamePurpose::RenameTags);
+    assert_eq!(rename.get_before(), "Racers");
+    assert_eq!(
+        crate::router::lock(&ctx.shared).persist.rename.purpose,
+        "rename_tags:Arcade:Racers"
+    );
+    crate::rename::type_char(&ctx, &app, '!');
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Games);
+    assert_eq!(
+        saved_names(&ctx),
+        ["Shmups Arcade", "Racers PSX", "Racers! Arcade"]
+    );
+
+    // Delete asks first, with No focused.
+    open_tags_page(&ctx, &app);
+    pick_list_row(&ctx, &app, "saved:Shmups");
+    for confirmed in [false, true] {
+        manage("Shmups");
+        pick_list_row(&ctx, &app, "saved_delete");
+        assert_eq!(overlays.get_dialog_kind(), DialogKind::DeleteTags);
+        if confirmed {
+            crate::router::handle_action(&ctx, &app, "right");
+        }
+        crate::router::handle_action(&ctx, &app, "accept");
+        advance(zaparoo_app::input::PRESS_FEEDBACK_MS + 10);
+        assert_eq!(overlays.get_dialog_kind(), DialogKind::None);
+        assert_eq!(saved_names(&ctx).len(), if confirmed { 2 } else { 3 });
+    }
+    // The list keeps its tags, without the name.
+    assert_eq!(arcade_filter(&ctx), ["genre:shmup", "players:1"]);
+    assert_eq!(
+        crate::browse_filter::summary(&crate::router::lock(&ctx.shared)).as_deref(),
+        Some("Shooter +1")
+    );
+}
+
+#[test]
+fn a_locked_device_applies_saved_tags_and_cannot_change_them() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "saved-kiosk");
+    crate::router::lock(&ctx.shared).kiosk = kiosk_locked(true);
+    open_tags_page(&ctx, &app);
+    assert!(!list_row_ids(&app).iter().any(|id| id.starts_with("tags_")));
+    pick_list_row(&ctx, &app, "cat:genre");
+    pick_list_row(&ctx, &app, "v:rpg");
+    crate::router::handle_action(&ctx, &app, "cancel");
+    assert!(!list_row_ids(&app).iter().any(|id| id.starts_with("tags_")));
+    pick_list_row(&ctx, &app, "saved:Shmups");
+    assert_eq!(arcade_filter(&ctx), ["genre:shmup", "players:1"]);
+}
+
+#[test]
+fn a_name_for_saved_tags_comes_back_after_a_kill() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "saved-restore");
+    let restore = |purpose: &str| {
+        {
+            let mut shared = crate::router::lock(&ctx.shared);
+            shared.persist.active_screen = Screen::Rename.token().into();
+            shared.persist.rename = zaparoo_core::persist::RenameState {
+                purpose: purpose.into(),
+                draft: "Long ones".into(),
+                caret: 9,
+                ..zaparoo_core::persist::RenameState::default()
+            };
+        }
+        crate::rename::restore(&ctx, &app);
+        settle(&window);
+    };
+    let screen = || app.global::<Shell>().get_active_screen();
+    let rename = app.global::<crate::RenameView>();
+
+    // With nothing left to name, the saved screen becomes the Hub.
+    restore("rename_tags:Arcade:Gone");
+    assert_ne!(screen(), Screen::Rename);
+    assert_eq!(
+        crate::router::lock(&ctx.shared).persist.active_screen,
+        Screen::Hub.token()
+    );
+
+    restore("rename_tags:Arcade:Shmups");
+    assert_eq!(screen(), Screen::Rename);
+    assert_eq!(rename.get_purpose(), crate::RenamePurpose::RenameTags);
+    assert_eq!(rename.get_before(), "Long ones");
+    crate::rename::focus_key_for_test(&ctx, zaparoo_app::keyboard::Key::Submit);
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(screen(), Screen::Hub);
+    assert_eq!(saved_names(&ctx), ["Long ones Arcade", "Racers Arcade+PSX"]);
+
+    // The tags to save are the system's own filter, kept across the kill.
+    crate::router::lock(&ctx.shared)
+        .persist
+        .games
+        .set_filter("PSX", vec!["genre:rpg".into()]);
+    restore("save_tags:PSX");
+    assert_eq!(rename.get_purpose(), crate::RenamePurpose::SaveTags);
+    crate::rename::focus_key_for_test(&ctx, zaparoo_app::keyboard::Key::Submit);
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    let config = zaparoo_core::config::load_config(&ctx.config_path);
+    let last = config.saved_tags.last().cloned().unwrap_or_default();
+    assert_eq!(last.name, "Long ones");
+    assert_eq!(last.systems, ["PSX"]);
+    assert_eq!(last.tags, ["genre:rpg"]);
+}
+
+#[test]
+fn saved_tags_that_cannot_be_written_are_not_used() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, window) = boot();
+    let (_runtime, mut ctx) = offline_ctx();
+    seat_saved_tags(&mut ctx, &app, "saved-fault");
+    // A directory where the file should be.
+    ctx.config_path = ctx.config_path.with_file_name("");
+    crate::router::lock(&ctx.shared)
+        .persist
+        .games
+        .set_filter("Arcade", vec!["genre:rpg".into()]);
+    open_tags_page(&ctx, &app);
+    pick_list_row(&ctx, &app, "tags_save");
+    settle(&window);
+    crate::rename::type_char(&ctx, &app, 'R');
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Games);
+    let overlays = app.global::<crate::Overlays>();
+    assert_eq!(overlays.get_dialog_kind(), DialogKind::ActionError);
+    assert_eq!(crate::router::lock(&ctx.shared).saved_tags.len(), 2);
+}

@@ -209,7 +209,7 @@ pub fn open_as(ctx: &Ctx, app: &App, entry: &GameRow, opened: Opened) {
     let ctx = ctx.clone();
     let weak = app.as_weak();
     ctx.handle.clone().spawn(async move {
-        let result = ctx.store.client().media_meta(params).await;
+        let result = ctx.store.client().media_meta(params.with_launcher()).await;
         let _ = weak.upgrade_in_event_loop(move |app| {
             crate::cue::end(&ctx, &app, wait);
             if lock(&ctx.shared).game_info.ticket != ticket {
@@ -472,7 +472,7 @@ fn publish_reason(ctx: &Ctx, app: &App) {
     };
     let view = app.global::<GameInfoView>();
     view.set_pick(pick.as_ref().map_or(crate::PickSignal::None, |pick| {
-        crate::games::pick_signal(pick.signal)
+        crate::state_types::pick_signal(pick.signal)
     }));
     view.set_seed(pick.map(|pick| pick.seed).unwrap_or_default().into());
     view.set_shared_key(

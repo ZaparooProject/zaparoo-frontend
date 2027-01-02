@@ -858,9 +858,13 @@ pub struct SettingsState {
     pub detail_pane_side_portrait: String,
     /// How big the Hub's tiles are, and so how many a page holds:
     /// `"small"`, `"medium"` (default) or `"large"`
-    /// (`zaparoo_app::sizing::HubTileSize`).
-    #[serde(default = "default_hub_tile_size")]
+    /// (`zaparoo_app::sizing::TileSize`).
+    #[serde(default = "default_tile_size")]
     pub hub_tile_size: String,
+    /// How big the tiles of the system and game grids are, in the same
+    /// three sizes.
+    #[serde(default = "default_tile_size")]
+    pub grid_tile_size: String,
     /// When true, flips which physical button accepts vs cancels at the
     /// key->action dispatch seam (see the frontend's `input.rs`),
     /// compensating for a misconfigured OK/Cancel swap in `Main_MiSTer`'s own
@@ -888,11 +892,14 @@ pub struct SettingsState {
     #[serde(default)]
     pub mister_names: bool,
     /// Native CRT video standard: `"ntsc"` (352x240@60), `"pal"`
-    /// (352x288@50), or `"480i"` (720x480@60i, not exposed in the UI
-    /// yet). Restart-applied; only meaningful when the frontend runs
-    /// with `--crt`.
+    /// (352x288@50), or `"480i"` (720x480@60i). Restart-applied; only
+    /// meaningful when the frontend runs with `--crt`.
     #[serde(default = "default_crt_video_standard")]
     pub crt_video_standard: String,
+    /// Shape of the CRT's screen: `"4:3"`, or `"16:9"` for the 468-pixel
+    /// rasters. 480i has no wide raster and ignores it.
+    #[serde(default = "default_crt_aspect")]
+    pub crt_aspect: String,
     /// Native CRT centering trims in pixels/lines, within the Menu
     /// fork core's honored ranges (-8..=8 horizontal, -8..=2 vertical).
     #[serde(default)]
@@ -903,6 +910,11 @@ pub struct SettingsState {
     /// range (-8..=2, 1/64-pixel-period steps, 0 = unity).
     #[serde(default)]
     pub crt_h_size: i32,
+    /// Room added to each side of the CRT safe area (`config::CrtMargins`).
+    #[serde(default)]
+    pub crt_margin_h: i32,
+    #[serde(default)]
+    pub crt_margin_v: i32,
     /// The music player's visualizer over the art box, drawn from Core's
     /// level feed where Core has one.
     #[serde(default = "default_music_visualizer")]
@@ -962,15 +974,19 @@ impl Default for SettingsState {
             list_left_right: default_list_left_right(),
             detail_pane_side: default_detail_pane_side(),
             detail_pane_side_portrait: default_detail_pane_side_portrait(),
-            hub_tile_size: default_hub_tile_size(),
+            hub_tile_size: default_tile_size(),
+            grid_tile_size: default_tile_size(),
             swap_confirm_cancel: false,
             swap_options_view: false,
             region: default_region(),
             mister_names: false,
             crt_video_standard: default_crt_video_standard(),
+            crt_aspect: default_crt_aspect(),
             crt_h_offset: 0,
             crt_v_offset: 0,
             crt_h_size: 0,
+            crt_margin_h: 0,
+            crt_margin_v: 0,
             music_visualizer: default_music_visualizer(),
             music_visualizer_style: default_music_visualizer_style(),
             music_track_name: default_music_track_name(),
@@ -996,6 +1012,10 @@ fn default_interface_profile() -> String {
 
 fn default_region() -> String {
     "auto".into()
+}
+
+fn default_crt_aspect() -> String {
+    "4:3".into()
 }
 
 fn default_crt_video_standard() -> String {
@@ -1090,7 +1110,7 @@ fn default_detail_pane_side_portrait() -> String {
     "below".into()
 }
 
-fn default_hub_tile_size() -> String {
+fn default_tile_size() -> String {
     "medium".into()
 }
 
@@ -1686,14 +1706,18 @@ mod tests {
                 detail_pane_side: "left".into(),
                 detail_pane_side_portrait: "right".into(),
                 hub_tile_size: "small".into(),
+                grid_tile_size: "large".into(),
                 swap_confirm_cancel: true,
                 swap_options_view: true,
                 region: "us".into(),
                 mister_names: true,
                 crt_video_standard: "pal".into(),
+                crt_aspect: "16:9".into(),
                 crt_h_offset: -3,
                 crt_v_offset: 2,
                 crt_h_size: -5,
+                crt_margin_h: 7,
+                crt_margin_v: -4,
                 music_visualizer: false,
                 music_visualizer_style: "mirror".into(),
                 music_track_name: false,
@@ -2065,14 +2089,18 @@ resolution = "1920x1080"
         assert!(state.settings.mouse_enabled);
         assert!(!state.settings.debug_logging);
         assert_eq!(state.settings.crt_video_standard, "ntsc");
+        assert_eq!(state.settings.crt_aspect, "4:3");
         assert_eq!(state.settings.crt_h_offset, 0);
         assert_eq!(state.settings.crt_v_offset, 0);
         assert_eq!(state.settings.crt_h_size, 0);
+        assert_eq!(state.settings.crt_margin_h, 0);
+        assert_eq!(state.settings.crt_margin_v, 0);
         assert!(state.settings.show_tags);
         assert_eq!(state.settings.list_left_right, "page");
         assert_eq!(state.settings.detail_pane_side, "right");
         assert_eq!(state.settings.detail_pane_side_portrait, "below");
         assert_eq!(state.settings.hub_tile_size, "medium");
+        assert_eq!(state.settings.grid_tile_size, "medium");
         assert!(state.settings.music_visualizer);
         assert_eq!(state.settings.music_visualizer_style, "bars");
         assert!(state.settings.music_track_name);

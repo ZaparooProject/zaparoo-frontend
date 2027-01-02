@@ -117,6 +117,7 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
     };
     let rotated = crate::games::rotated(&lock(&ctx.shared));
     let (setup_folders, setup_apps, setup_missing) = crate::device_setup::list_sizes(ctx);
+    let display = crate::display_revert::host();
     let mut inputs = rules::Inputs {
         background_active,
         background_custom,
@@ -150,6 +151,9 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
         online_backup_last_attempt: online_backup.online_backup_last_attempt,
         is_mister: ctx.is_mister,
         crt_enabled: ctx.crt_enabled,
+        crt_aspect: display.crt_aspect,
+        hd_crt_offered: display.hd_crt,
+        hd_crt: display.hd_crt_on,
         rotated,
         debug_build: cfg!(debug_assertions),
         log_upload: ctx.log_uploader.is_some(),
@@ -158,7 +162,7 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
     };
     {
         let shared = lock(&ctx.shared);
-        inputs.large_hub_tiles = shared.hub.large_tiles;
+        inputs.crt_480i = shared.persist.settings.crt_video_standard == "480i";
         shared.controllers.fill_inputs(&mut inputs);
         crate::core_settings::fill_inputs(&shared, &mut inputs);
     }
@@ -174,6 +178,7 @@ fn current_value(ctx: &Ctx, id: &str) -> String {
         "resolution" => s.resolution.clone(),
         "interfaceProfile" => s.interface_profile.clone(),
         "crtVideoStandard" => s.crt_video_standard.clone(),
+        "crtAspect" => s.crt_aspect.clone(),
         "screensaverTimeout" => s.screensaver_timeout.clone(),
         "screensaverStyle" => Style::parse(&s.screensaver_style).token().to_string(),
         "screensaverBouncing" => Bouncing::parse(&s.screensaver_bouncing).token().to_string(),
@@ -189,9 +194,10 @@ fn current_value(ctx: &Ctx, id: &str) -> String {
         "listLeftRight" => s.list_left_right.clone(),
         "detailPaneSide" => s.detail_pane_side.clone(),
         "detailPaneSidePortrait" => s.detail_pane_side_portrait.clone(),
-        // What the Hub lays out, not a large this scene does not offer.
-        "hubTileSize" => zaparoo_app::sizing::HubTileSize::from_token(&s.hub_tile_size)
-            .offered(shared.hub.large_tiles)
+        "hubTileSize" => zaparoo_app::sizing::TileSize::from_token(&s.hub_tile_size)
+            .token()
+            .to_string(),
+        "gridTileSize" => zaparoo_app::sizing::TileSize::from_token(&s.grid_tile_size)
             .token()
             .to_string(),
         "gameBackground" => s.game_background.clone(),
@@ -298,6 +304,7 @@ fn checked(ctx: &Ctx, id: &str) -> bool {
         "swapConfirmCancel" => s.swap_confirm_cancel,
         "swapOptionsView" => s.swap_options_view,
         "crtEnabled" => ctx.crt_enabled,
+        "hdCrt" => crate::display_revert::host().hd_crt_on,
         "playtimeSync" => shared.online.features.play_history,
         "onlineRemoteControl" => shared.online.features.remote_control,
         "onlineLibrarySync" => shared.online.features.library,
@@ -617,6 +624,7 @@ fn rows(ctx: &Ctx, app: &App, page: crate::SettingsPage) -> Vec<SettingsRow> {
                             } else if id == "detectLaunchers" {
                                 let (status, detected, pending) = ctx.launcher_scan.status();
                                 out.status_key = status;
+                                out.number = i32::from(detected);
                                 out.status_count =
                                     zaparoo_app::format::count(i64::from(detected), &language)
                                         .into();
@@ -1492,6 +1500,11 @@ fn toggle(ctx: &Ctx, app: &App, id: &str) {
         crate::router::stage_restart(ctx, app, PendingRestart::CrtEnabled(!ctx.crt_enabled));
         return;
     }
+    if id == "hdCrt" {
+        let on = crate::display_revert::host().hd_crt_on;
+        crate::router::stage_restart(ctx, app, PendingRestart::HdCrt(!on));
+        return;
+    }
     // Core owns every Online consent setting; nothing is saved locally.
     if let Some(feature) = crate::online::Feature::from_id(id) {
         crate::online::toggle_feature(ctx, app, feature);
@@ -1680,6 +1693,12 @@ pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
         }
         return;
     }
+    if id == "crtAspect" {
+        if value != lock(&ctx.shared).persist.settings.crt_aspect {
+            crate::router::stage_restart(ctx, app, PendingRestart::CrtAspect(value.to_string()));
+        }
+        return;
+    }
     if id == "onlineBackupSchedule" {
         crate::online::set_backup_schedule(ctx, app, value);
         return;
@@ -1714,10 +1733,12 @@ pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
             "detailPaneSide" => s.detail_pane_side = value.to_string(),
             "detailPaneSidePortrait" => s.detail_pane_side_portrait = value.to_string(),
             "hubTileSize" => s.hub_tile_size = value.to_string(),
+            "gridTileSize" => s.grid_tile_size = value.to_string(),
             "startScreen" => s.start_screen = value.to_string(),
             "language" => {
                 s.language = value.to_string();
                 crate::apply_language(value);
+                crate::showcase::set_language(value);
                 crate::status::set_language(&ctx.status, &crate::effective_language(value));
             }
             "region" => s.region = value.to_string(),
@@ -1820,7 +1841,13 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
             // Same push as the Menu row: the page shape is in the sizing
             // table.
             app.global::<crate::Sizing>()
-                .set_hub_tile_size(crate::state_types::hub_tile_size(value));
+                .set_hub_tile_size(crate::state_types::tile_size(value));
+            crate::sizing::apply_scene(app, crate::router::output_scene(app));
+            crate::router::relayout(ctx, app);
+        }
+        "gridTileSize" => {
+            app.global::<crate::Sizing>()
+                .set_grid_tile_size(crate::state_types::tile_size(value));
             crate::sizing::apply_scene(app, crate::router::output_scene(app));
             crate::router::relayout(ctx, app);
         }
@@ -1845,10 +1872,7 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
             crate::systems::render(ctx, app);
         }
         "gamesLayout" => {
-            app.global::<crate::Shell>()
-                .set_browse_list_layout(value == "list" || value == "list-only");
-            app.global::<crate::Shell>()
-                .set_browse_list_only(value == "list-only");
+            crate::showcase::set_games_layout(app, value);
             crate::router::refresh_layout(app);
             crate::games::on_layout_changed(ctx, app);
         }
@@ -1903,34 +1927,58 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
         detail_pane_side: &s.detail_pane_side,
         detail_pane_side_portrait: &s.detail_pane_side_portrait,
         hub_tile_size: &s.hub_tile_size,
+        grid_tile_size: &s.grid_tile_size,
         start_screen: &s.start_screen,
         swap_confirm_cancel: s.swap_confirm_cancel,
         swap_options_view: s.swap_options_view,
         region: &s.region,
         mister_names: s.mister_names,
         crt_video_standard: &s.crt_video_standard,
+        crt_aspect: &s.crt_aspect,
         crt_h_offset: s.crt_h_offset,
         crt_v_offset: s.crt_v_offset,
         crt_h_size: s.crt_h_size,
+        crt_margin_h: s.crt_margin_h,
+        crt_margin_v: s.crt_margin_v,
     }
+}
+
+/// Mirror the durable settings into `frontend.toml` before there is an app
+/// to report a failure on. Whether the file took them.
+#[cfg(feature = "mister")]
+pub fn mirror_to_config(settings: &persist::SettingsState) -> bool {
+    let path = zaparoo_core::platform_paths::config_file_path();
+    zaparoo_core::config::save_settings_mirror(&path, mirror_of(settings))
+        .inspect_err(|e| tracing::warn!("could not mirror settings to config: {e}"))
+        .is_ok()
 }
 
 /// Persist the state file and mirror the durable half into
 /// `frontend.toml`.
 pub fn save(ctx: &Ctx, app: &App) {
+    // A config file with a fault in it has had its own warning.
+    if !try_save(ctx) && crate::router::config_writable(ctx) {
+        crate::router::report_action_error(ctx, app, "setting", "");
+    }
+}
+
+/// `save`, leaving it to the caller to say that the config file did not take
+/// the settings.
+pub fn try_save(ctx: &Ctx) -> bool {
     let snapshot = {
         let shared = lock(&ctx.shared);
         shared.persist.clone()
     };
     persist::save(&snapshot);
     if !crate::router::config_writable(ctx) {
-        return;
+        return false;
     }
     let mirror = mirror_of(&snapshot.settings);
     if let Err(e) = zaparoo_core::config::save_settings_mirror(&ctx.config_path, mirror) {
         tracing::warn!("could not mirror settings to config: {e}");
-        crate::router::report_action_error(ctx, app, "setting", "");
+        return false;
     }
+    true
 }
 
 /// Mirror semantic rows, then fit both route endpoints to the CRT's own geometry.

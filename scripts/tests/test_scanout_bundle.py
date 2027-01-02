@@ -150,8 +150,9 @@ class PackagingTests(unittest.TestCase):
         for mode in ('baseline', 'local', 'download', 'corrupt'):
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
-                (root / 'scripts').mkdir()
-                for name in ('package-mister-release.sh', 'scanout_bundle.py'):
+                (root / 'scripts/mister').mkdir(parents=True)
+                for name in ('package-mister-release.sh', 'scanout_bundle.py',
+                             'mister/zaparoo_frontend.sh'):
                     shutil.copyfile(scripts / name, root / 'scripts' / name)
                 inputs = {
                     'rust/Cargo.toml': '[workspace.package]\nversion = "0.0.1"\n',
@@ -197,6 +198,8 @@ else:
                 with zipfile.ZipFile(output) as release:
                     modules = [n for n in release.namelist() if n.endswith('.ko')]
                     self.assertEqual(len(modules), 0 if mode == 'baseline' else 1)
+                    script = release.getinfo('Scripts/zaparoo_frontend.sh')
+                    self.assertTrue(script.external_attr >> 16 & 0o100)
 
 
 if __name__ == '__main__':

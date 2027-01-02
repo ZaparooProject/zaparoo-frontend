@@ -55,6 +55,8 @@ pub enum Chip {
     SearchHere,
     /// The favorites order. Shows the current order.
     Sort,
+    /// The order of a category's systems. Shows the current order.
+    SystemsSort,
     /// The favorites grouping. Shows the current grouping.
     GroupBy,
     /// A random favorite.
@@ -101,6 +103,7 @@ impl Chip {
             Self::Filter => "filter",
             Self::SearchHere => "search_here",
             Self::Sort => "favorites_sort",
+            Self::SystemsSort => "systems_sort",
             Self::GroupBy => "favorites_grouping",
             Self::RandomFavorite => "launch_random_favorite",
             Self::EditSearch => "edit_search",
@@ -127,7 +130,7 @@ pub fn chips(surface: Surface) -> &'static [Chip] {
     match surface {
         Surface::Hub => &[Chip::Search, Chip::DeckFilter, Chip::AddItem, Chip::More],
         Surface::Games => &[Chip::GoTo, Chip::Filter, Chip::SearchHere],
-        Surface::Systems => &[Chip::SearchHere],
+        Surface::Systems => &[Chip::SystemsSort, Chip::SearchHere],
         Surface::Favorites => &[
             Chip::Sort,
             Chip::GroupBy,

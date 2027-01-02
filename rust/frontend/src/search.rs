@@ -1410,6 +1410,7 @@ mod tests {
             vec![],
             vec![],
             String::new(),
+            zaparoo_app::systems::SystemSort::default(),
             std::path::PathBuf::new(),
         )
     }

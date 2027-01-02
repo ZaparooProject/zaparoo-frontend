@@ -9,7 +9,7 @@
 // All geometry snaps to integer pixels; fractional geometry is a bug
 // at every resolution.
 
-import { HubTileSize } from "state_types.slint";
+import { TileSize } from "state_types.slint";
 
 export global Theme {
     pure callback preview-color(string, int) -> color;
@@ -237,6 +237,10 @@ export global Sizing {
     in-out property <length> screen-width: 1280px;
     in-out property <length> screen-height: 720px;
     in-out property <bool> crt: false;
+    // The user's room added to each side of the CRT safe area, in 240p
+    // pixels (`config::CrtMargins`).
+    in-out property <int> crt-margin-h: 0;
+    in-out property <int> crt-margin-v: 0;
     // Rotated scenes use swapped logical dimensions, but percentage
     // tokens stay based on the physical axes. This prevents portrait mode
     // from inflating type and vertical chrome against the long axis.
@@ -276,12 +280,13 @@ export global Sizing {
     out property <length> surface-pad: Sizing.pct-min(2);
     // Font size from a percentage of the vertical axis: minimum 8 px for
     // 240p legibility; the CRT path quantizes to 8 or 16 so the 6x8
-    // bitmap font only renders at integer multiples.
+    // bitmap font only renders at integer multiples. 480i gets 16 alone:
+    // its lines are half as high (`Inputs::font_size` is the same rule).
     public pure function font-size(p: float) -> length {
         return self.quantize(Math.max(8, self.pct-h(p) / 1px)) * 1px;
     }
     pure function quantize(size: int) -> int {
-        return self.bitmap-fonts ? (size < 12 ? 8 : 16) : size;
+        return self.bitmap-fonts ? (size < 12 && !(self.crt && !self.tier-240) ? 8 : 16) : size;
     }
     // Whole pixels wherever the 6x8 bitmap face is in use (CRT, and a
     // low-resolution MiSTer HDMI mode). The software renderer places glyphs
@@ -375,7 +380,9 @@ export global Sizing {
     in-out property <length> help-glyph-size: 29px;
     in-out property <int> visible-covers: 5;
     // The setting (Settings > Appearance), an input to the scene.
-    in-out property <HubTileSize> hub-tile-size: HubTileSize.medium;
+    in-out property <TileSize> hub-tile-size: TileSize.medium;
+    // The system and game grids' size (Settings > Browsing), another input.
+    in-out property <TileSize> grid-tile-size: TileSize.medium;
     // Hub page geometry (Settings previews reuse it).
     in-out property <int> hub-grid-columns: 5;
     in-out property <int> hub-grid-rows: 2;

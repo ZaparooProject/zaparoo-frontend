@@ -8,8 +8,8 @@
 // logic; forward orchestration lives in the router.
 
 import { Theme, Backdrop, GlassCard, Sizing, Motion, Layout } from "theme.slint";
-import { StartScreenMode, FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock } from "state_types.slint";
-export { StartScreenMode, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, HubTileSize, EmptyReason, KioskLock }
+import { BrowseShowcase, StartScreenMode, FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, TileSize, EmptyReason, KioskLock, CrtAdjust } from "state_types.slint";
+export { BrowseShowcase, StartScreenMode, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, TileSize, EmptyReason, KioskLock, CrtAdjust }
 import { FastScrollRail, GlyphSource, Brand, Buttons, HelpEntry, Status, HeaderBar, StatusLine, ProgressTrack, WaitCue, TopStatusStrip, FooterIndicator, ActiveLabel, HelpBar, SectionHeader, Divider, CheckBox, ScrollCue, ModalShell, QrPlate, StateCue } from "chrome.slint";
 import { GridCell, MarqueeCaption, PressableSurface, StandIn, Tile, PagedGridView, PageStrip } from "tiles.slint";
 import { ScrollOffset, SelectionCursor, SelectionClip, FocusCursor } from "focus.slint";
@@ -18,6 +18,9 @@ import { PressFeedback } from "press_feedback.slint";
 export { PressFeedback }
 import { DetailRow, MetaLabels, BrowseList, BrowseListDetailView } from "browse_list.slint";
 import { InfoLineData, InfoLineLabel } from "info_line.slint";
+import { Showcase } from "showcase_view.slint";
+import { ShowcaseView, ShowcaseSheet } from "showcase.slint";
+export { Showcase, ShowcaseSheet }
 import { SettingsRow, SettingsLabels, SettingsRowView } from "settings.slint";
 import { Saver, SaverSprite, ScreensaverOverlay } from "screensaver.slint";
 export { Saver, SaverSprite }
@@ -53,6 +56,7 @@ import { MusicView, MusicInput, MusicScreen, MusicButton, MusicLabels } from "mu
 export { MusicView, MusicInput, MusicButton }
 import { PinView, PinModal } from "pin.slint";
 export { PinView }
+export { ListPanel }
 import { UpdateView, UpdatePage, UpdateButton, UpdateOutcome, UpdateStatusKind, UpdateError, UpdateLinuxPhase, UpdateFilter, UpdateRowKind, UpdateRowStatus, UpdateFolderKind, UpdateHelpLabel, UpdateCounts, UpdateRow, UpdateMembership, UpdateHelp } from "update_view.slint";
 // The screen itself comes from the `zaparoo-update` crate: an empty stand-in
 // in public builds, the real module in official ones.
@@ -267,6 +271,10 @@ export global Shell {
     in-out property <Orientation> orientation: Orientation.horizontal;
     in-out property <bool> browse-list-layout: false;
     in-out property <bool> browse-list-only: false;
+    // Row, Cover flow or Wheel: a list whose rows Rust draws as art
+    // (`src/showcase/`). `browse-list-layout` and `browse-list-only` are on
+    // with it.
+    in-out property <BrowseShowcase> browse-showcase: BrowseShowcase.none;
     in-out property <bool> systems-list-layout: false;
     in-out property <bool> systems-list-only: false;
     in-out property <PaneSide> detail-pane-side: PaneSide.right;
@@ -433,7 +441,12 @@ export global SystemsView {
     // Focused row caption and its hidden flag (the worded reason).
     in-out property <string> label-name: "";
     in-out property <bool> label-hidden: false;
-    // Favorites in the focused system; -1 when unknown.
+    // Who made the focused system and the year it came out; empty when
+    // Core does not say.
+    in-out property <string> label-maker: "";
+    in-out property <string> label-year: "";
+    // Games in the focused system, or its games in the list on show; -1
+    // when unknown.
     in-out property <int> label-count: -1;
     in-out property <int> activate-pulse: 0;
     in-out property <int> release-pulse: 0;
@@ -900,10 +913,12 @@ export global Overlays {
     in-out property <bool> crt-calibration-open: false;
     in-out property <int> crt-h-offset: 0;
     in-out property <int> crt-v-offset: 0;
-    // Analog width stretch (word2 H size) and the calibration
-    // adjustment selector: false = position, true = size.
+    // Analog width stretch (word2 H size), the margins around the layout,
+    // and which of them the arrows change.
     in-out property <int> crt-h-size: 0;
-    in-out property <bool> crt-size-mode: false;
+    in-out property <int> crt-margin-h: 0;
+    in-out property <int> crt-margin-v: 0;
+    in-out property <CrtAdjust> crt-adjust: CrtAdjust.position;
 }
 
 // Settings: the root is a grid of six category tiles; a page is a card of
@@ -1683,7 +1698,12 @@ component SystemsScreen inherits Rectangle {
             ? (SystemsView.label-count >= 0 ? @tr("{n} game" | "{n} games" % SystemsView.label-count) : "")
             : (root.favorites
                 ? (SystemsView.label-count >= 0 ? Labels.list-count(Shell.active-list, SystemsView.label-count) : "")
-                : (SystemsView.label-hidden ? @tr("Hidden") : ""));
+                : Labels.system-facts(SystemsView.label-hidden, Sizing.tier-240 ? "" : SystemsView.label-maker, SystemsView.label-year, SystemsView.label-count));
+        whole-tags: !root.top-played && !root.favorites;
+        short-tags: root.top-played || root.favorites ? ""
+            : Labels.system-facts(SystemsView.label-hidden, "", SystemsView.label-year, SystemsView.label-count);
+        least-tags: root.top-played || root.favorites ? ""
+            : Labels.system-facts(SystemsView.label-hidden, "", SystemsView.label-hidden ? "" : SystemsView.label-year, 0);
         visible: !root.gate-hide && !PageBar.focused;
     }
 
@@ -1739,6 +1759,9 @@ component ListModal inherits ModalShell {
     // Set while picking a settings value; see Overlays.list-setting-id.
     in property <string> setting-id;
     in property <bool> windowed;
+    // The values only add to the names, as the core each launcher runs does:
+    // see `ListRow.value-yields`. Why a row cannot act is always shown.
+    in property <bool> values-yield: false;
 
     pure function entry-name(entry: MenuEntry, i: int) -> string {
         if (Overlays.launcher-saving-visible && i == root.current-index) { return @tr("Saving…"); }
@@ -1786,6 +1809,7 @@ component ListModal inherits ModalShell {
             role: entry.role;
             name: root.entry-name(entry, i);
             value: root.entry-value(entry);
+            value-yields: root.values-yield && entry.enabled;
             swatch-id: root.setting-id == "colorScheme" ? entry.id : "";
             level: entry.role == MenuRole.slider ? entry.detail.to-float() : 0;
             enabled: entry.enabled;
@@ -1810,6 +1834,7 @@ component ListModal inherits ModalShell {
             role: cell.entry.role;
             name: root.entry-name(cell.entry, cell.i);
             value: root.entry-value(cell.entry);
+            value-yields: root.values-yield && cell.entry.enabled;
             level: cell.entry.role == MenuRole.slider ? cell.entry.detail.to-float() : 0;
             enabled: cell.entry.enabled;
             fill-top: vp.fill-top;
@@ -2238,7 +2263,7 @@ component PairDeviceModal inherits ModalShell {
             role-hint := Text {
                 x: 0;
                 y: 0;
-                width: parent.width;
+                width: Sizing.even(parent.width);
                 horizontal-alignment: center;
                 text: Overlays.pair-admin ? @tr("Can change settings and manage profiles.")
                     : @tr("Can play games and switch profiles, but not change settings.");
@@ -2489,7 +2514,7 @@ component OnlineListModal inherits ModalShell {
         }
         // Local backups never leave this device: the network is not why.
         if (root.local || root.details) {
-            return @tr("Could not load this. Check Zaparoo Core and try again.");
+            return @tr("Could not load this. Try again.");
         }
         return @tr("Could not load this. Check the network connection and try again.");
     }
@@ -2578,7 +2603,7 @@ component OnlineListModal inherits ModalShell {
         text: Overlays.online-list-status == OnlineListStatus.failed ? root.failure-text()
             : root.backups ? @tr("No cloud backups yet.")
             : root.local ? @tr("No local backups yet.")
-            : @tr("Nothing has run through remote control yet.");
+            : @tr("Remote control hasn't been used yet.");
         color: Overlays.online-list-status == OnlineListStatus.failed ? Theme.accent : Theme.text-label;
         font-size: Sizing.font-body;
     }
@@ -2810,8 +2835,10 @@ component DialogModal inherits ModalShell {
         ? Math.min(root.width * 0.78, Sizing.pct-h(110))
         : Math.min(Math.min(root.width * 0.92,
                 // The height-derived cap gives way to a button row that
-                // would otherwise clip its captions (three at 240p).
-                Math.max(Sizing.pct-h(90), button-measure.preferred-width + 2 * root.pad)),
+                // would otherwise clip its captions (three at 240p), and to
+                // a title in the bitmap face, which is wide for its height.
+                Math.max(Sizing.pct-h(90), Math.max(button-measure.preferred-width,
+                    Sizing.pixel-grid ? title-measure.preferred-width : 0px) + 2 * root.pad)),
             Math.max(Sizing.pct-w(30), root.desired-w))) / root.panel-w-step) * root.panel-w-step;
     property <length> btn-h: Sizing.pct-h(7);
     property <length> btn-gap: Sizing.pct-w(2);
@@ -3317,6 +3344,16 @@ component GamesScreen inherits Rectangle {
     in property <bool> gated: false;
     property <bool> list-layout: Shell.browse-list-layout;
     property <bool> list-only: Shell.browse-list-only;
+    property <bool> showcase: Shell.browse-showcase != BrowseShowcase.none;
+    property <bool> showcase-ready: root.showcase && !root.gate-hide && root.state == ContentState.ready;
+    init => {
+        Showcase.ready = root.showcase-ready;
+        Showcase.woke();
+    }
+    changed showcase-ready => {
+        Showcase.ready = root.showcase-ready;
+        Showcase.woke();
+    }
     property <bool> tate-list: self.list-layout && Shell.orientation != Orientation.horizontal;
     property <bool> is-games: GamesView.mode == GamesMode.browse;
     property <string> title: GamesView.mode == GamesMode.favorites || GamesView.mode == GamesMode.list-groups
@@ -3353,6 +3390,9 @@ component GamesScreen inherits Rectangle {
     // The footer's left text, where the strip is hidden and the footer
     // keeps the count.
     property <string> footer-left-text: root.list-layout ? root.filter-line : root.filter-and-count;
+
+    // Row, Cover flow or Wheel, behind the screen's own parts.
+    if root.showcase-ready: ShowcaseView {}
 
     TopStatusStrip {
         x: 0;
@@ -3459,7 +3499,7 @@ component GamesScreen inherits Rectangle {
     // the list layout is on, loading or not, so the darker card area stays
     // put while the rows load.
     GlassCard {
-        shown: root.list-layout;
+        shown: root.list-layout && !root.showcase;
         x: root.list-card-x;
         y: root.list-card-y;
         width: root.list-card-w;
@@ -3510,7 +3550,7 @@ component GamesScreen inherits Rectangle {
     }
 
     // Text-only list: BrowseList standalone, no detail pane.
-    if root.list-only && !root.gate-hide: BrowseList {
+    if root.list-only && !root.showcase && !root.gate-hide: BrowseList {
         glass: Backdrop.glass;
         x: root.list-card-x;
         y: root.list-card-y;
@@ -3599,13 +3639,16 @@ component GamesScreen inherits Rectangle {
     // card's own padding: lined up with the border, a pixel of rounding
     // reads as a near miss. A detailed list with its pane on the left
     // takes the left edge, so the rail stays over the pane.
-    property <bool> rail-in-card: root.list-layout && !Sizing.crt;
-    property <bool> rail-leading: root.list-layout && !root.list-only && !Layout.list-vertical
-        && Shell.detail-pane-side == PaneSide.left;
+    property <bool> rail-in-card: root.list-layout && !root.showcase && !Sizing.crt;
+    // The wheel's logos have the right edge.
+    property <bool> rail-leading: (root.list-layout && !root.list-only && !Layout.list-vertical
+        && Shell.detail-pane-side == PaneSide.left)
+        || (Shell.browse-showcase == BrowseShowcase.wheel && Shell.orientation == Orientation.horizontal);
     property <length> rail-edge: Sizing.crt ? Layout.card-side-margin
         : root.rail-in-card ? root.list-card-x + (root.rail-leading ? Layout.card-padding-left : Layout.card-padding-right)
         : Sizing.pct-w(1);
-    FastScrollRail {
+    rail := FastScrollRail {
+        in-front-of-art: root.showcase;
         side: root.rail-leading ? PaneSide.left : PaneSide.right;
         x: root.rail-leading ? root.rail-edge : root.width - self.width - root.rail-edge;
         y: root.list-layout ? root.list-card-y + (root.rail-in-card ? Layout.card-padding-top : 0px) : GamesView.grid-y;
@@ -3647,6 +3690,18 @@ component GamesScreen inherits Rectangle {
     }
 }
 
+// The CRT safe area, both sides of one physical axis together: a tuned inset
+// (12 px along the lines, 5% down the picture) plus the user's margin. The
+// same figures as `scene_size` in `sizing.rs`.
+global CrtArea {
+    public pure function inset-h(length: length, margin: int) -> length {
+        return Math.max(0px, 12px + 2 * (length >= 640px ? 2 : 1) * margin * 1px);
+    }
+    public pure function inset-v(length: length, margin: int) -> length {
+        return Math.max(0px, 2 * Math.round(length * 0.05 / 1px) * 1px + 2 * (length >= 400px ? 2 : 1) * margin * 1px);
+    }
+}
+
 // Full-framebuffer 240p-test-suite style calibration pattern. Mounted
 // by App outside the rotated/safe-area scene so every guide maps to a
 // physical scanout pixel. Rust owns input and live DDR offset updates.
@@ -3657,6 +3712,14 @@ component CrtCalibrationPattern inherits Rectangle {
     property <length> action-y: Math.round(self.height * 0.05 / 1px) * 1px;
     property <length> title-x: Math.round(self.width * 0.10 / 1px) * 1px;
     property <length> title-y: Math.round(self.height * 0.10 / 1px) * 1px;
+    property <bool> margins: Overlays.crt-adjust == CrtAdjust.margins;
+    // Rotated, this window's axes are swapped, and the margins with them, as
+    // the scene's own insets are.
+    property <bool> tate: Shell.orientation == Orientation.cw || Shell.orientation == Orientation.ccw;
+    property <length> frame-w: root.tate ? CrtArea.inset-v(self.width, Overlays.crt-margin-v)
+        : CrtArea.inset-h(self.width, Overlays.crt-margin-h);
+    property <length> frame-h: root.tate ? CrtArea.inset-h(self.height, Overlays.crt-margin-h)
+        : CrtArea.inset-v(self.height, Overlays.crt-margin-v);
 
     for col in 17: Rectangle {
         x: Math.min(parent.width - root.stroke,
@@ -3679,7 +3742,7 @@ component CrtCalibrationPattern inherits Rectangle {
         border-width: root.stroke;
         border-color: Theme.text-primary;
     }
-    Rectangle {
+    if !root.margins: Rectangle {
         x: root.action-x;
         y: root.action-y;
         width: parent.width - 2 * root.action-x;
@@ -3687,13 +3750,24 @@ component CrtCalibrationPattern inherits Rectangle {
         border-width: root.stroke;
         border-color: Theme.accent;
     }
-    Rectangle {
+    if !root.margins: Rectangle {
         x: root.title-x;
         y: root.title-y;
         width: parent.width - 2 * root.title-x;
         height: parent.height - 2 * root.title-y;
         border-width: root.stroke;
         border-color: Theme.text-primary;
+    }
+
+    // Where the interface itself will stand, in place of the two safe-area
+    // guides it would be mistaken for.
+    if root.margins: Rectangle {
+        x: root.frame-w / 2;
+        y: root.frame-h / 2;
+        width: parent.width - root.frame-w;
+        height: parent.height - root.frame-h;
+        border-width: 2 * root.stroke;
+        border-color: Theme.accent;
     }
 
     // Readout plate. Sized by its own layout so no row can outgrow the
@@ -3716,15 +3790,18 @@ component CrtCalibrationPattern inherits Rectangle {
             spacing: Sizing.pct-h(1);
             Text {
                 horizontal-alignment: center;
-                text: "H \{Overlays.crt-h-offset}  V \{Overlays.crt-v-offset}  W \{Overlays.crt-h-size}";
+                text: root.margins
+                    ? @tr("H {}  V {}", root.tate ? Overlays.crt-margin-v : Overlays.crt-margin-h,
+                        root.tate ? Overlays.crt-margin-h : Overlays.crt-margin-v)
+                    : @tr("H {}  V {}  W {}", Overlays.crt-h-offset, Overlays.crt-v-offset, Overlays.crt-h-size);
                 color: Theme.text-primary;
                 font-size: Sizing.font-size(3.2);
                 font-weight: FontWeight.semi-bold;
             }
             Text {
                 horizontal-alignment: center;
-                text: Overlays.crt-size-mode
-                    ? @tr("Left/Right adjust width")
+                text: root.margins ? @tr("Arrows adjust margins")
+                    : Overlays.crt-adjust == CrtAdjust.width ? @tr("Left/Right adjust width")
                     : @tr("Arrows adjust position");
                 color: Theme.accent;
                 font-size: Sizing.font-size(2.4);
@@ -3748,7 +3825,8 @@ component CrtCalibrationPattern inherits Rectangle {
                 switch-label := Text {
                     x: Sizing.snap((parent.width - parent.row-w) / 2) + parent.glyph + parent.gap;
                     y: (parent.height - self.height) / 2;
-                    text: Overlays.crt-size-mode ? @tr("Adjust position") : @tr("Adjust width");
+                    text: root.margins ? @tr("Adjust position")
+                        : Overlays.crt-adjust == CrtAdjust.width ? @tr("Adjust margins") : @tr("Adjust width");
                     color: Theme.text-primary;
                     font-size: Sizing.font-size(2.4);
                 }
@@ -3850,12 +3928,10 @@ export component App inherits Window {
     // other axis (framebuffer height). In TATE the window axes swap, so
     // the formulas swap with them to stay on the correct physical axis.
     property <bool> tate: Shell.orientation == Orientation.cw || Shell.orientation == Orientation.ccw;
-    property <length> crt-inset-w: Theme.crt
-        ? (root.tate ? 2 * Math.round(self.width * 0.05 / 1px) * 1px : 12px)
-        : 0px;
-    property <length> crt-inset-h: Theme.crt
-        ? (root.tate ? 12px : 2 * Math.round(self.height * 0.05 / 1px) * 1px)
-        : 0px;
+    property <length> crt-inset-w: !Theme.crt ? 0px
+        : root.tate ? CrtArea.inset-v(self.width, Sizing.crt-margin-v) : CrtArea.inset-h(self.width, Sizing.crt-margin-h);
+    property <length> crt-inset-h: !Theme.crt ? 0px
+        : root.tate ? CrtArea.inset-h(self.height, Sizing.crt-margin-h) : CrtArea.inset-v(self.height, Sizing.crt-margin-v);
     property <length> scene-width: Math.max(1px, self.width - self.crt-inset-w);
     property <length> scene-height: Math.max(1px, self.height - self.crt-inset-h);
 
@@ -3880,6 +3956,8 @@ export component App inherits Window {
         if (Shell.active-screen == Screen.rename) {
             return RenameView.purpose == RenamePurpose.new-deck ? @tr("New deck")
                 : RenameView.purpose == RenamePurpose.rename-deck ? @tr("Rename deck")
+                : RenameView.purpose == RenamePurpose.save-tags ? @tr("Save tags")
+                : RenameView.purpose == RenamePurpose.rename-tags ? @tr("Rename saved tags")
                 : RenameView.purpose == RenamePurpose.profile-name ? @tr("Rename profile")
                 : RenameView.purpose == RenamePurpose.new-profile ? @tr("New profile")
                 : RenameView.purpose == RenamePurpose.reader-address ? @tr("MQTT reader")
@@ -3917,7 +3995,7 @@ export component App inherits Window {
     // The start screen is on show: no header, help bar or background image.
     property <bool> quiet: Shell.active-screen == Screen.start && !Shell.boot-curtain;
 
-    pure function has-modal() -> bool {
+    public pure function has-modal() -> bool {
         return LogUploadView.open || SetupModalView.open || GameInfoView.modal-open || Overlays.card-write-open || Overlays.qr-open
             || Overlays.pair-open || Overlays.online-open || Overlays.online-list-open || Overlays.launcher-prefs-open || Overlays.dialog-open || Overlays.list-open || Overlays.letter-open
             || Overlays.context-open || CoreUiView.kind == CoreUiKind.picker
@@ -4590,7 +4668,8 @@ export component App inherits Window {
         if (Overlays.crt-calibration-open) {
             return [
                 { buttons: ["Dpad"], label: @tr("Adjust") },
-                { buttons: ["ButtonX"], label: Overlays.crt-size-mode ? @tr("Position") : @tr("Size") },
+                { buttons: ["ButtonX"], label: Overlays.crt-adjust == CrtAdjust.margins ? @tr("Position")
+                    : Overlays.crt-adjust == CrtAdjust.width ? @tr("Margins") : @tr("Size") },
                 { buttons: ["ButtonA"], label: @tr("Save") },
             ];
         }
@@ -5330,6 +5409,7 @@ export component App inherits Window {
         entries: Overlays.list-entries;
         current-index: Overlays.list-index;
         windowed: Overlays.list-form;
+        values-yield: Overlays.list-title == "title:change_launcher";
     }
 
     if Overlays.letter-open: LetterJumpModal {

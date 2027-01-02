@@ -205,14 +205,16 @@ pub fn project(shared: &Shared, category: &str) -> Vec<SystemRow> {
 }
 
 fn rows_of(shared: &Shared, systems: &[CatalogSystem], category: &str) -> Vec<SystemRow> {
-    rules::rows_for_category(
+    let mut rows = rules::rows_for_category(
         systems,
         category,
         &shared.hidden_system_ids,
         shared.show_hidden,
         name_sources(shared),
         &user_name,
-    )
+    );
+    rules::sort_rows(&mut rows, shared.systems_sort);
+    rows
 }
 
 /// The rows the favorites catalog shows right now.
@@ -716,6 +718,15 @@ pub fn reproject(ctx: &Ctx, app: &App) {
     render(ctx, app);
 }
 
+/// Show the category in the order just picked, on the same system. The
+/// list finds its own place again: where it was scrolled to belongs to the
+/// old order.
+pub fn resort(ctx: &Ctx, app: &App) {
+    lock(&ctx.shared).persist.systems.list_top = None;
+    reproject(ctx, app);
+    crate::router::save_persist(&ctx.shared);
+}
+
 /// Re-run the projection without drawing it, for a Systems screen kept
 /// behind another one. True when the context menu's system dropped out.
 pub fn reproject_rows(ctx: &Ctx, app: &App) -> bool {
@@ -1049,8 +1060,10 @@ pub(crate) fn warm_logos(ctx: &Ctx, app: &App) {
         let focus = focus_bounds(app, &shared, &geometry);
         let style = &shared.persist.settings.system_logo_style;
         let built_from = format!(
-            "{style}|{list}|{bounds:?}|{focus:?}|{:?}|{}|{}|{}|{}|{:?}",
+            "{style}|{list}|{bounds:?}|{focus:?}|{:?}|{:?}|{}|{}|{}|{}|{:?}",
             region(&shared),
+            // The order decides each category's first tile.
+            shared.systems_sort,
             // names.txt renames re-sort a category, changing its first tile.
             shared.persist.settings.mister_names,
             shared.categories.len(),
@@ -1264,6 +1277,8 @@ fn publish_label(view: &SystemsView<'_>, shared: &Shared) {
     if let Some(row) = shared.systems_model.current() {
         view.set_label_name(SharedString::from(row.name.as_str()));
         view.set_label_hidden(row.hidden);
+        view.set_label_maker(SharedString::from(row.manufacturer.trim()));
+        view.set_label_year(SharedString::from(row.year()));
         view.set_label_count(
             row.media_count
                 .map_or(-1, |c| i32::try_from(c).unwrap_or(0)),
@@ -1271,6 +1286,8 @@ fn publish_label(view: &SystemsView<'_>, shared: &Shared) {
     } else {
         view.set_label_name(SharedString::default());
         view.set_label_hidden(false);
+        view.set_label_maker(SharedString::default());
+        view.set_label_year(SharedString::default());
         view.set_label_count(-1);
     }
 }
@@ -1360,9 +1377,16 @@ fn render_list(ctx: &Ctx, app: &App, shared: &Shared, bounds: zaparoo_app::logo_
                 } else {
                     cell.cover
                 });
+                // A category's systems count all their games. The other
+                // lists count only the games in them, in their own words.
+                let games = (model.mode == SystemsMode::Category)
+                    .then(|| row.games())
+                    .flatten()
+                    .map(|count| ("games", count.to_string()));
                 let rows: Vec<crate::DetailRow> = row
                     .detail_rows()
                     .into_iter()
+                    .chain(games)
                     .map(|(key, value)| crate::DetailRow {
                         key: SharedString::from(key),
                         value: SharedString::from(value.as_str()),
@@ -1589,7 +1613,7 @@ pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
             } else if favorites {
                 crate::router::open_favorite_systems_page_menu(ctx, app);
             } else {
-                crate::search::enter_scoped(ctx, app);
+                crate::router::open_systems_page_menu(ctx, app);
             }
         }
         actions::CANCEL => {

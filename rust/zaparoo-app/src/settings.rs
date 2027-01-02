@@ -275,6 +275,14 @@ pub struct Inputs {
     pub is_mister: bool,
     /// The frontend is already running the native CRT path.
     pub crt_enabled: bool,
+    /// Main can set up the 16:9 CRT rasters.
+    pub crt_aspect: bool,
+    /// The CRT standard is 480i, which has no 16:9 raster.
+    pub crt_480i: bool,
+    /// Main offers the 540p output for HD CRTs.
+    pub hd_crt_offered: bool,
+    /// The 540p output is on.
+    pub hd_crt: bool,
     /// The interface is rotated (TATE): the vertical games row shows, and
     /// the detail pane's side is the portrait one.
     pub rotated: bool,
@@ -299,9 +307,6 @@ pub struct Inputs {
     /// The header logo setting is a custom image: the row that picks the
     /// image shows then.
     pub header_logo_custom: bool,
-    /// The scene has a Large Hub tile size
-    /// (`sizing::Inputs::offers_large_hub_tiles`).
-    pub large_hub_tiles: bool,
     /// `retroachievements.cfg` holds a username and password.
     pub ra_logged_in: bool,
     /// `MiSTer_RA`, a `RetroAchievements` core, and the MiSTer.ini section
@@ -369,6 +374,7 @@ const TOGGLES: &[&str] = &[
     "showMenuRow",
     "showHelpBar",
     "crtEnabled",
+    "hdCrt",
     "swapConfirmCancel",
     "swapOptionsView",
     "playtimeSync",
@@ -570,7 +576,8 @@ fn library_rows(inputs: &Inputs) -> Vec<Row> {
 }
 
 /// Browsing: how the browse screens lay out and label what they list.
-/// Layouts first, then what Left and Right do in the list a layout picks,
+/// Layouts first, then the tile size of the grids, what Left and Right do in
+/// the list a layout picks,
 /// the artwork, then what a list shows.
 /// The detail pane's side is one row with a choice per orientation: the
 /// row on show is the one the screen is using.
@@ -578,6 +585,7 @@ fn browsing_rows(inputs: &Inputs) -> Vec<Row> {
     vec![
         field("systemsLayout"),
         field("gamesLayout"),
+        field("gridTileSize"),
         field("listLeftRight"),
         field(if inputs.rotated {
             "detailPaneSidePortrait"
@@ -880,8 +888,9 @@ pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
         "pageDisplayInterface" => {
             let mut rows = Vec::new();
             // The interface resolution is the HDMI path's own; under the
-            // CRT path the video standard sets it instead.
-            if inputs.is_mister && !inputs.crt_enabled {
+            // CRT path the video standard sets it instead, and 540p is drawn
+            // one to one.
+            if inputs.is_mister && !inputs.crt_enabled && !inputs.hd_crt {
                 rows.push(field("resolution"));
             }
             rows.push(field("interfaceProfile"));
@@ -898,7 +907,12 @@ pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
                 rows.push(field("crtEnabled"));
                 if inputs.crt_enabled {
                     rows.push(field("crtVideoStandard"));
+                    if inputs.crt_aspect && !inputs.crt_480i {
+                        rows.push(field("crtAspect"));
+                    }
                     rows.push(field("crtCalibration"));
+                } else if inputs.hd_crt_offered {
+                    rows.push(field("hdCrt"));
                 }
             }
             rows
@@ -1004,6 +1018,17 @@ pub const REGIONS: &[&str] = &["auto", "us", "eu", "jp"];
 pub const INTERFACE_PROFILES: &[&str] = &["device", "standard", "handheld"];
 pub const ORIENTATIONS: &[&str] = &["horizontal", "cw", "ccw"];
 pub const BROWSE_LAYOUTS: &[&str] = &["grid", "list", "list-only"];
+/// The game lists can also be drawn as art (`crate::showcase`).
+pub const GAMES_LAYOUTS: &[&str] = &["grid", "list", "list-only", "row", "cover-flow", "wheel"];
+
+/// A stored games layout, or the grid for one this version does not know.
+pub fn games_layout(value: &str) -> &'static str {
+    GAMES_LAYOUTS
+        .iter()
+        .copied()
+        .find(|known| *known == value)
+        .unwrap_or("grid")
+}
 /// What Left and Right do in the detailed list: turn a page, or step the
 /// detail pane through the game's images.
 pub const LIST_LEFT_RIGHT: &[&str] = &["page", "image"];
@@ -1012,8 +1037,9 @@ pub const LIST_LEFT_RIGHT: &[&str] = &["page", "image"];
 pub const DETAIL_PANE_SIDES: &[&str] = &["right", "left"];
 /// The same on a rotated screen, where the pane can also sit below.
 pub const DETAIL_PANE_SIDES_PORTRAIT: &[&str] = &["below", "right", "left"];
-/// The Hub's tile sizes; tokens read by `sizing::HubTileSize::from_token`.
-pub const HUB_TILE_SIZES: &[&str] = &["small", "medium", "large"];
+/// The tile sizes of the Hub and of the browse grids; tokens read by
+/// `sizing::TileSize::from_token`.
+pub const TILE_SIZES: &[&str] = &["small", "medium", "large"];
 pub const SYSTEM_LOGO_STYLES: &[&str] = &["tinted", "color"];
 pub const COLOR_INTENSITIES: &[&str] = &["subtle", "vivid"];
 pub const BUTTON_LAYOUTS: &[&str] = &[
@@ -1035,7 +1061,8 @@ pub const MEDIA_IMAGE_TYPES: &[&str] = &[
     "boxartside",
     "boxartback",
 ];
-pub const CRT_VIDEO_STANDARDS: &[&str] = &["ntsc", "pal"];
+pub const CRT_VIDEO_STANDARDS: &[&str] = &["ntsc", "pal", "480i"];
+pub const CRT_ASPECTS: &[&str] = &["4:3", "16:9"];
 pub const BACKUP_SCHEDULES: &[&str] = &["daily", "weekly", "manual"];
 pub const POPUP_POSITIONS: &[&str] = &["left", "center", "right"];
 pub const PROFILE_ROLES: &[&str] = &["member", "admin"];
@@ -1058,7 +1085,9 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "region" => REGIONS,
         "interfaceProfile" => INTERFACE_PROFILES,
         "orientation" => ORIENTATIONS,
-        "systemsLayout" | "gamesLayout" => BROWSE_LAYOUTS,
+        "systemsLayout" => BROWSE_LAYOUTS,
+        "gamesLayout" => GAMES_LAYOUTS,
+        "gridTileSize" => TILE_SIZES,
         "listLeftRight" => LIST_LEFT_RIGHT,
         "detailPaneSide" => DETAIL_PANE_SIDES,
         "detailPaneSidePortrait" => DETAIL_PANE_SIDES_PORTRAIT,
@@ -1068,6 +1097,7 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "buttonLayout" => BUTTON_LAYOUTS,
         "mediaImageType" => MEDIA_IMAGE_TYPES,
         "crtVideoStandard" => CRT_VIDEO_STANDARDS,
+        "crtAspect" => CRT_ASPECTS,
         "onlineBackupSchedule" => BACKUP_SCHEDULES,
         "raPopupPosition" => POPUP_POSITIONS,
         "profileRole" => PROFILE_ROLES,
@@ -1085,11 +1115,7 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "screensaverGames" => crate::screensaver::GAMES,
         "screensaverArtwork" => crate::screensaver::ARTWORKS,
         id if crate::readers::options(id).is_some() => crate::readers::options(id)?,
-        "hubTileSize" => {
-            let mut values = HUB_TILE_SIZES.to_vec();
-            values.retain(|value| inputs.large_hub_tiles || *value != "large");
-            return Some(values);
-        }
+        "hubTileSize" => TILE_SIZES,
         "screensaverTimeout" => {
             let mut values = SCREENSAVER_TIMEOUTS.to_vec();
             // A debug build can watch the screensaver arm immediately.
@@ -1173,7 +1199,13 @@ pub fn needs_ra_install(id: &str) -> bool {
 pub fn restarts(id: &str) -> bool {
     matches!(
         id,
-        "resolution" | "crtEnabled" | "crtVideoStandard" | "language" | "debugLogging"
+        "resolution"
+            | "crtEnabled"
+            | "crtVideoStandard"
+            | "crtAspect"
+            | "hdCrt"
+            | "language"
+            | "debugLogging"
     )
 }
 
@@ -1661,21 +1693,23 @@ pub struct RootGrid {
 /// geometry: the Hub's own insets and gaps, its band from the status
 /// strip to a bottom margin that clears the active label, and cells
 /// capped at the Hub's medium tile size so both grids read as the same
-/// object. The Hub tile size setting is the Hub's alone and does not move
+/// object. Two rows where they leave room for that tile, otherwise the Hub's
+/// own columns. The Hub tile size setting is the Hub's alone and does not move
 /// the cap.
 pub fn root_grid(inputs: &crate::sizing::Inputs, rotated: bool, count: usize) -> RootGrid {
-    use crate::sizing::{derive, less_hidden_bar, HubTileSize, Tier};
+    use crate::sizing::{derive, hub_fills_screen, less_hidden_bar, TileSize};
     let derived = derive(&crate::sizing::Inputs {
-        hub_tile_size: HubTileSize::Medium,
+        hub_tile_size: TileSize::Medium,
         ..*inputs
     });
     let profile = layouts::profile(ThemeId::current(inputs), View::GamesGrid, inputs);
-    let compact = derived.tier == Tier::T240;
-    let top_margin = inputs.pct_h(if compact { 1.0 } else { 2.0 });
+    let compact = hub_fills_screen(inputs);
+    // The strip holds the page's title, except at 240p, where it is empty and
+    // the title sits in the header.
     let y = derived.header_bottom
         + profile.status.top_margin
         + profile.status.strip_height
-        + top_margin;
+        + inputs.pct_h(if compact { 1.0 } else { 2.0 });
     let bottom = if compact {
         derived.help_bar_height + derived.hub_active_label_height
     } else {
@@ -1690,23 +1724,34 @@ pub fn root_grid(inputs: &crate::sizing::Inputs, rotated: bool, count: usize) ->
         column_gap: derived.hub_grid_column_gap,
         row_gap: derived.hub_grid_row_gap,
     };
+    let fields = i32::try_from(count).unwrap_or(1).max(1);
+    let fit_shape = |(columns, rows): (i32, i32)| {
+        let fit = paged_grid::fit(
+            columns,
+            rows,
+            inputs.screen_width as i32,
+            height,
+            None,
+            false,
+            &insets,
+        );
+        (columns, rows, fit)
+    };
     let (columns, rows) = root_grid_shape(count, rotated);
-    let columns = i32::try_from(columns).unwrap_or(3);
-    let rows = i32::try_from(rows).unwrap_or(2);
-    let mut fit = paged_grid::fit(
-        columns,
-        rows,
-        inputs.screen_width as i32,
-        height,
-        None,
-        false,
-        &insets,
-    );
+    let (mut columns, mut rows, mut fit) = fit_shape((
+        i32::try_from(columns).unwrap_or(3),
+        i32::try_from(rows).unwrap_or(2),
+    ));
+    // Two rows that would squeeze the tile below the Hub's take the Hub's own
+    // columns, and as many rows as that needs.
+    if fit.cell_width < derived.hub_tile_width || fit.cell_height < derived.hub_tile_height {
+        let hub_columns = derived.hub_grid_columns.max(1);
+        (columns, rows, fit) = fit_shape((hub_columns, (fields + hub_columns - 1) / hub_columns));
+    }
     // The Hub's medium tile size is the ceiling, per axis, and the block
     // re-centers on what the capped cells actually occupy.
     fit.cell_width = fit.cell_width.min(derived.hub_tile_width);
     fit.cell_height = fit.cell_height.min(derived.hub_tile_height);
-    let fields = i32::try_from(count).unwrap_or(columns);
     let visible_columns = columns.min(fields).max(1);
     let visible_rows = rows.min(((fields + columns - 1) / columns).max(1));
     fit.content_width =
@@ -2212,6 +2257,49 @@ mod tests {
     }
 
     #[test]
+    fn the_new_crt_rows_need_a_main_that_has_them() {
+        let ids = |inputs: &Inputs| -> Vec<&'static str> {
+            page_rows("pageDisplayInterface", inputs)
+                .into_iter()
+                .map(Row::id)
+                .skip_while(|id| *id != "analogVideo")
+                .collect()
+        };
+        let mut crt = Inputs {
+            crt_aspect: true,
+            hd_crt_offered: true,
+            ..mister(true)
+        };
+        assert_eq!(
+            ids(&crt),
+            [
+                "analogVideo",
+                "crtEnabled",
+                "crtVideoStandard",
+                "crtAspect",
+                "crtCalibration"
+            ]
+        );
+        crt.crt_480i = true;
+        assert!(!ids(&crt).contains(&"crtAspect"));
+
+        let mut hdmi = Inputs {
+            crt_aspect: true,
+            hd_crt_offered: true,
+            ..mister(false)
+        };
+        assert_eq!(ids(&hdmi), ["analogVideo", "crtEnabled", "hdCrt"]);
+        let has_resolution = |inputs: &Inputs| {
+            page_rows("pageDisplayInterface", inputs)
+                .into_iter()
+                .any(|row| row.id() == "resolution")
+        };
+        assert!(has_resolution(&hdmi));
+        hdmi.hd_crt = true;
+        assert!(!has_resolution(&hdmi));
+    }
+
+    #[test]
     fn library_page_leads_with_maintenance() {
         let rows = page_rows("pageLibraryData", &Inputs::default());
         let ids: Vec<&str> = rows.iter().map(|r| r.id()).collect();
@@ -2257,6 +2345,7 @@ mod tests {
             [
                 "systemsLayout",
                 "gamesLayout",
+                "gridTileSize",
                 "listLeftRight",
                 "detailPaneSide",
                 "mediaImageType",
@@ -2618,17 +2707,12 @@ mod tests {
     }
 
     #[test]
-    fn large_hub_tiles_are_offered_only_where_the_scene_has_them() {
+    fn every_screen_offers_the_three_hub_tile_sizes() {
         assert_eq!(control("hubTileSize"), Control::Picker);
         assert_eq!(
             options("hubTileSize", &Inputs::default()).unwrap(),
-            ["small", "medium"]
+            TILE_SIZES
         );
-        let large = Inputs {
-            large_hub_tiles: true,
-            ..Inputs::default()
-        };
-        assert_eq!(options("hubTileSize", &large).unwrap(), HUB_TILE_SIZES);
     }
 
     #[test]
@@ -2673,9 +2757,15 @@ mod tests {
             CLOCK_FORMATS
         );
         assert_eq!(
-            options("gamesLayout", &Inputs::default()).unwrap(),
+            options("systemsLayout", &Inputs::default()).unwrap(),
             BROWSE_LAYOUTS
         );
+        assert_eq!(
+            options("gamesLayout", &Inputs::default()).unwrap(),
+            GAMES_LAYOUTS
+        );
+        assert_eq!(games_layout("cover-flow"), "cover-flow");
+        assert_eq!(games_layout("carousel"), "grid");
         assert_eq!(options("resolution", &Inputs::default()), None);
         assert_eq!(options("colorScheme", &Inputs::default()), None);
         assert_eq!(options("showHidden", &Inputs::default()), None);
@@ -2833,6 +2923,61 @@ mod tests {
         assert_eq!(root_grid_shape(6, true), (2, 3));
     }
 
+    /// Settings' tiles are the Hub's medium tile on every scene, for every
+    /// number of categories a build can show.
+    #[test]
+    fn root_grid_tiles_match_the_hub() {
+        use crate::sizing::{derive, Inputs};
+        for (width, height, crt) in [
+            (340.0, 216.0, true),
+            (340.0, 260.0, true),
+            (456.0, 216.0, true),
+            (708.0, 432.0, true),
+            (320.0, 240.0, false),
+            (640.0, 480.0, false),
+            (1280.0, 720.0, false),
+            (1280.0, 960.0, false),
+            (1920.0, 1080.0, false),
+            (1920.0, 1200.0, false),
+        ] {
+            for rotated in [false, true] {
+                let (w, h) = if rotated {
+                    (height, width)
+                } else {
+                    (width, height)
+                };
+                let inputs = Inputs {
+                    screen_width: w,
+                    screen_height: h,
+                    crt_native_path: crt,
+                    bitmap_type: crt,
+                    swap_percentage_axes: rotated,
+                    ..Inputs::default()
+                };
+                let hub = derive(&inputs);
+                for count in 6..=12 {
+                    let grid = root_grid(&inputs, rotated, count);
+                    let at = format!("{w}x{h} with {count}: {grid:?}");
+                    assert!(grid.columns * grid.rows >= count as i32, "{at}");
+                    // The two bands round apart by a pixel, and 480i's title
+                    // strip takes its height out of the rows.
+                    let strip = if inputs.interlaced_crt() {
+                        inputs.pct_h(8.0).div_euclid(grid.rows) + 1
+                    } else {
+                        1
+                    };
+                    assert!(
+                        hub.hub_tile_width - grid.fit.cell_width <= 1
+                            && hub.hub_tile_height - grid.fit.cell_height <= strip,
+                        "{at}, Hub {}x{}",
+                        hub.hub_tile_width,
+                        hub.hub_tile_height
+                    );
+                }
+            }
+        }
+    }
+
     #[test]
     fn root_grid_moves_wrap_within_the_row_and_around_the_column() {
         // 6 tiles, 3 columns: 0 1 2 / 3 4 5.
@@ -2890,9 +3035,9 @@ mod tests {
     fn the_page_card_is_whole_pixels_that_add_up() {
         use super::page_geometry;
         let g = page_geometry(&crt_scene());
-        assert_eq!((g.card_y, g.card_height, g.pad), (33, 154, 4));
+        assert_eq!((g.card_y, g.card_height, g.pad), (33, 159, 4));
         assert_eq!(g.row_height, 17);
-        assert_eq!(g.rows_viewport, 120);
+        assert_eq!(g.rows_viewport, 125);
         // Top to bottom: lip, rows, lip, the clear line, the rule, lip,
         // hint, lip.
         for inputs in [
@@ -2924,11 +3069,11 @@ mod tests {
             help_bar_two_rows: true,
             ..crt_scene()
         });
-        // The bar grows from 20px to 38px and the card gives up exactly
+        // The bar grows from 15px to 28px and the card gives up exactly
         // that; nothing above it moves.
         assert_eq!(two.card_y, one.card_y);
-        assert_eq!(one.card_height - two.card_height, 18);
-        assert_eq!(one.rows_viewport - two.rows_viewport, 18);
+        assert_eq!(one.card_height - two.card_height, 13);
+        assert_eq!(one.rows_viewport - two.rows_viewport, 13);
     }
 
     #[test]

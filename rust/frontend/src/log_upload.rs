@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 //
-// The log uploader behind Settings > About > Upload log file: builds the
+// The log uploader behind Settings > System > Upload log file: builds the
 // support bundle (a summary plus both log tails), posts it, and shows the
 // resulting link as a scannable code. The bundle rules live in
 // `zaparoo_app::log_upload`.

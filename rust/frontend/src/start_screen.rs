@@ -306,7 +306,7 @@ pub(crate) fn prepare_image(ctx: &Ctx, app: &App) {
     let spawned = std::thread::Builder::new()
         .name("start-image".into())
         .spawn(move || {
-            crate::background::lowest_priority();
+            crate::cpu::spare_time();
             let pixels = crate::customization::screen_pixels(&path, edge);
             if pixels.is_none() {
                 tracing::warn!("insert card image cannot be shown: {}", path.display());

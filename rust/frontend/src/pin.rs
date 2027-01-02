@@ -423,28 +423,11 @@ fn open(ctx: &Ctx, app: &App) {
     });
     let setting = with(|m| setting(m));
     let device = with(|m| matches!(m.purpose, Some(Purpose::Unlock)));
-    let (readers, unsealed) = {
-        let shared = lock(&ctx.shared);
-        let unsealed: Vec<SharedString> = shared
-            .kiosk
-            .seal
-            .iter()
-            .flat_map(|seal| seal.unsealed.iter())
-            .map(|reason| SharedString::from(zaparoo_app::kiosk::unsealed_key(reason)))
-            .collect();
-        (shared.readers.iter().any(|r| r.connected), unsealed)
-    };
+    let readers = lock(&ctx.shared).readers.iter().any(|r| r.connected);
     let can_scan = !setting && !device && readers;
     let unlocking = with(|m| matches!(m.purpose, Some(Purpose::Gate(_) | Purpose::Unlock)));
     let view = app.global::<PinView>();
     view.set_unlocking(unlocking);
-    view.set_device(device);
-    // Why the lock is not sealed, said where an admin unlocks it.
-    view.set_unsealed(ModelRc::new(VecModel::from(if device {
-        unsealed
-    } else {
-        Vec::new()
-    })));
     view.set_can_scan(can_scan);
     view.set_error(PinError::None);
     view.set_error_text(SharedString::default());
@@ -617,7 +600,6 @@ pub(crate) fn close(ctx: &Ctx, app: &App) {
     view.set_open(false);
     view.set_setting(false);
     view.set_first_admin(false);
-    view.set_device(false);
 }
 
 fn render(app: &App) {

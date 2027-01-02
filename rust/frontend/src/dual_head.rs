@@ -533,6 +533,8 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_saver_armed => set_saver_armed,
         get_orientation => set_orientation,
         get_browse_list_layout => set_browse_list_layout,
+        get_browse_list_only => set_browse_list_only,
+        get_browse_showcase => set_browse_showcase,
         get_systems_list_layout => set_systems_list_layout,
         get_detail_pane_side => set_detail_pane_side,
         get_is_mister => set_is_mister,
@@ -582,12 +584,25 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_slide_title => set_slide_title,
         get_slide_left => set_slide_left,
     );
-    // The help bar setting is a sizing input, and the CRT head owns its
-    // own `Sizing`: copy it and re-solve that head's scene when it flips.
+    // The accepted margins, which the calibration page leaves alone until it
+    // closes. The CRT head's window re-solves when they change its scene.
+    let sizing = primary.global::<crate::Sizing>();
+    copy_properties!(sizing, crt.global::<crate::Sizing>();
+        get_crt_margin_h => set_crt_margin_h,
+        get_crt_margin_v => set_crt_margin_v,
+    );
+    // The help bar and grid tile size settings are sizing inputs, and the CRT
+    // head owns its own `Sizing`: copy them and re-solve that head's scene
+    // when one changes. The Hub's tile size is not copied: the CRT shows the
+    // HDMI head's Hub page.
     let help_bar = primary.global::<crate::Sizing>().get_help_bar_enabled();
+    let grid_tile_size = primary.global::<crate::Sizing>().get_grid_tile_size();
     let crt_sizing = crt.global::<crate::Sizing>();
-    if crt_sizing.get_help_bar_enabled() != help_bar {
+    if crt_sizing.get_help_bar_enabled() != help_bar
+        || crt_sizing.get_grid_tile_size() != grid_tile_size
+    {
         crt_sizing.set_help_bar_enabled(help_bar);
+        crt_sizing.set_grid_tile_size(grid_tile_size);
         let scene = crate::sizing::Scene::of(
             crt,
             f64::from(crt_sizing.get_screen_width()),
@@ -762,6 +777,8 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_has_pages_below => set_has_pages_below,
         get_label_name => set_label_name,
         get_label_hidden => set_label_hidden,
+        get_label_maker => set_label_maker,
+        get_label_year => set_label_year,
         get_label_count => set_label_count,
         get_activate_pulse => set_activate_pulse,
         get_release_pulse => set_release_pulse,
@@ -977,8 +994,6 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_setting => set_setting,
         get_first_admin => set_first_admin,
         get_unlocking => set_unlocking,
-        get_device => set_device,
-        get_unsealed => set_unsealed,
         get_admins => set_admins,
         get_admin_index => set_admin_index,
     );
@@ -1430,6 +1445,10 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_crt_calibration_open => set_crt_calibration_open,
         get_crt_h_offset => set_crt_h_offset,
         get_crt_v_offset => set_crt_v_offset,
+        get_crt_h_size => set_crt_h_size,
+        get_crt_margin_h => set_crt_margin_h,
+        get_crt_margin_v => set_crt_margin_v,
+        get_crt_adjust => set_crt_adjust,
     );
     let qr_image = source.get_qr_image();
     if !same_image(&target.get_qr_image(), &qr_image) {
@@ -1642,6 +1661,48 @@ mod tests {
             assert!(!target.get_slide_anim());
             sync_with_state(&primary, &crt, &mut state);
             assert!(target.get_slide_anim());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn accepted_crt_margins_reach_the_crt_head() -> Result<(), slint::PlatformError> {
+        assert!(slint::platform::set_platform(Box::new(TestPlatform)).is_ok());
+        let primary = App::new()?;
+        let crt = App::new()?;
+        let sizing = crt.global::<crate::Sizing>();
+        let margins = || (sizing.get_crt_margin_h(), sizing.get_crt_margin_v());
+        // The page's own values are a preview.
+        primary.global::<Overlays>().set_crt_margin_h(4);
+        sync(&primary, &crt);
+        assert_eq!(margins(), (0, 0));
+        crate::sizing::set_crt_margins(&primary, zaparoo_core::config::CrtMargins::new(4, -3));
+        sync(&primary, &crt);
+        assert_eq!(margins(), (4, -3));
+        Ok(())
+    }
+
+    #[test]
+    fn the_crt_follows_the_grid_tile_size_with_its_own_shapes() -> Result<(), slint::PlatformError>
+    {
+        use crate::TileSize;
+        assert!(slint::platform::set_platform(Box::new(TestPlatform)).is_ok());
+        let primary = App::new()?;
+        let crt = App::new()?;
+        crt.global::<crate::Sizing>().set_screen_width(320.0);
+        crt.global::<crate::Sizing>().set_screen_height(216.0);
+        crate::sizing::apply_scene(&crt, crate::sizing::Scene::of(&crt, 320.0, 216.0, true));
+        for (size, systems, games) in [
+            (TileSize::Small, (4, 4), (5, 2)),
+            (TileSize::Large, (2, 2), (3, 1)),
+            (TileSize::Medium, (3, 3), (3, 2)),
+        ] {
+            primary.global::<crate::Sizing>().set_grid_tile_size(size);
+            sync_with_state(&primary, &crt, &mut SyncState::default());
+            let view = crt.global::<SystemsView>();
+            assert_eq!((view.get_columns(), view.get_rows()), systems, "{size:?}");
+            let view = crt.global::<GamesView>();
+            assert_eq!((view.get_columns(), view.get_rows()), games, "{size:?}");
         }
         Ok(())
     }

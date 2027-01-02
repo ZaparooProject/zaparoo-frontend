@@ -10,16 +10,6 @@ import { Screen, PickSignal, UserFlag, AppCue, BootStatus, DisabledReason, Dialo
 
 // Key-to-copy vocabulary for labels Rust hands over as stable ids.
 export global Labels {
-    // Why the kiosk lock is not sealed, as `zaparoo_app::kiosk::unsealed_key`
-    // names it. A reason this build does not know is shown as Core gave it.
-    public pure function kiosk-unsealed(key: string) -> string {
-        if (key == "host_menus") { return @tr("the host's own menus are open"); }
-        if (key == "main_lock") { return @tr("MiSTer Main cannot lock its menu"); }
-        if (key == "main_controls") { return @tr("MiSTer Main still answers its controls"); }
-        if (key == "frontend") { return @tr("this frontend does not hide everything"); }
-        if (key == "idle_reset") { return @tr("idle reset cannot tell when it is used"); }
-        return key;
-    }
     // One of a game's image types, as Core names them (`boxart`, ...);
     // empty for one this list does not know.
     public pure function image-type(value: string) -> string {
@@ -219,6 +209,18 @@ export global Labels {
     public pure function count(n: int) -> string {
         return n;
     }
+    // Two facts on one line; either can be missing.
+    public pure function joined(first: string, second: string) -> string {
+        return first == "" ? second : (second == "" ? first : @tr("{} · {}", first, second));
+    }
+    // What the line under the grid says of a system beside its name: that
+    // it is hidden, who made it, when it came out and how many games it has
+    // here. An empty value or a count below one is left out.
+    public pure function system-facts(hidden: bool, maker: string, year: string, games: int) -> string {
+        return Labels.joined(
+            Labels.joined(hidden ? @tr("Hidden") : "", maker),
+            Labels.joined(year, games > 0 ? @tr("{n} game" | "{n} games" % games) : ""));
+    }
     // A built-in list's name, which titles its screens and a search of it.
     public pure function list-title(list: UserFlag) -> string {
         if (list == UserFlag.like) { return @tr("Liked"); }
@@ -279,6 +281,9 @@ export global Labels {
         if (key == "sort:name") { return @tr("A-Z"); }
         if (key == "sort:default") { return @tr("Default"); }
         if (key == "sort:added") { return @tr("Recently added"); }
+        if (key == "sort:release_date") { return @tr("Release date"); }
+        if (key == "sort:manufacturer") { return @tr("Manufacturer"); }
+        if (key == "sort:games") { return @tr("Most games"); }
         if (key == "group:none") { return @tr("None"); }
         if (key == "group:system") { return @tr("System"); }
         if (key == "group:publisher") { return @tr("Publisher"); }
@@ -328,7 +333,7 @@ export global Labels {
         if (key == "music_track_name") { return @tr("Show track name"); }
         if (key == "music_visualizer") { return @tr("Visualizer"); }
         if (key == "music_visualizer_style") { return @tr("Visualizer style"); }
-        if (key == "favorites_sort") { return @tr("Sort"); }
+        if (key == "favorites_sort" || key == "systems_sort") { return @tr("Sort"); }
         if (key == "favorites_grouping") { return @tr("Group by"); }
         return Labels.menu(key, name);
     }
@@ -339,7 +344,7 @@ export global Labels {
         if (key == "filter") { return Labels.filter-value(name); }
         if (key == "music_volume") { return @tr("{}%", name); }
         if (key == "music_visualizer_style") { return Labels.menu-value(name); }
-        if (key == "favorites_sort" || key == "favorites_grouping") { return Labels.menu-value(name); }
+        if (key == "favorites_sort" || key == "systems_sort" || key == "favorites_grouping") { return Labels.menu-value(name); }
         return "";
     }
 
@@ -455,6 +460,14 @@ export global Labels {
         // The tags picker, from the games Menu and the Search screen.
         if (key == "filter") { return @tr("Tags: {}", Labels.filter-value(name)); }
         if (key == "filter_clear") { return @tr("Clear tags"); }
+        // A system's saved tags; a set's own row and page go by its name.
+        if (key == "section:saved_tags") { return @tr("Saved tags"); }
+        if (key == "section:choose_tags") { return @tr("Choose tags"); }
+        if (key == "name:saved_tags") { return name; }
+        if (key == "tags_save") { return @tr("Save tags…"); }
+        if (key == "tags_manage" || key == "title:saved_tags") { return @tr("Manage saved tags"); }
+        if (key == "saved_rename") { return @tr("Rename…"); }
+        if (key == "saved_delete") { return @tr("Delete"); }
         if (key == "filter:any") { return @tr("Any"); }
         if (key == "filter:loading") { return @tr("Loading tags…"); }
         // The tags are in flight, not yet long enough to say so.
@@ -507,9 +520,10 @@ export global Labels {
         // The favorites Menu and its pages.
         // The two rows that show their current value; `name` carries the
         // value's own key so both halves get translated.
-        if (key == "favorites_sort") { return @tr("Sort: {}", Labels.menu-value(name)); }
+        if (key == "favorites_sort" || key == "systems_sort") { return @tr("Sort: {}", Labels.menu-value(name)); }
         if (key == "favorites_grouping") { return @tr("Group by: {}", Labels.menu-value(name)); }
         if (key == "sort:name" || key == "sort:default" || key == "sort:added"
+            || key == "sort:release_date" || key == "sort:manufacturer" || key == "sort:games"
             || key == "group:none" || key == "group:system" || key == "group:publisher"
             || key == "group:developer" || key == "group:genre" || key == "group:year") {
             return Labels.menu-value(key);
@@ -601,6 +615,8 @@ export global DialogLabels {
         if (kind == DialogKind.quit-confirm) { return @tr("Quit Zaparoo Frontend?"); }
         if (kind == DialogKind.quit-blocked) { return @tr("Game still running"); }
         if (kind == DialogKind.restart-setting) { return @tr("Quit and restart Zaparoo Frontend?"); }
+        if (kind == DialogKind.keep-picture) { return @tr("Keep this picture?"); }
+        if (kind == DialogKind.hd-crt-warning) { return @tr("Turn on 540p output?"); }
         if (kind == DialogKind.notice) { return @tr("Welcome to Zaparoo Frontend"); }
         if (kind == DialogKind.core-version) { return @tr("Update Zaparoo Core"); }
         if (kind == DialogKind.first-run) { return @tr("First-time setup"); }
@@ -615,6 +631,7 @@ export global DialogLabels {
         if (kind == DialogKind.delete-local-backup) { return @tr("Delete this backup?"); }
         if (kind == DialogKind.update-stop) { return @tr("Stop update?"); }
         if (kind == DialogKind.delete-deck) { return @tr("Delete deck?"); }
+        if (kind == DialogKind.delete-tags) { return @tr("Delete saved tags?"); }
         if (kind == DialogKind.forget-controller) { return @tr("Forget controller?"); }
         if (kind == DialogKind.logo-support) { return @tr("Support Zaparoo"); }
         if (kind == DialogKind.restart-device) { return @tr("Restart device?"); }
@@ -637,7 +654,10 @@ export global DialogLabels {
             return @tr("Any running game will close. Unsaved progress may be lost.");
         }
         if (kind == DialogKind.restart-setting) { return @tr("This setting needs a frontend restart to take effect."); }
-        if (kind == DialogKind.setup-folder) { return @tr("Choose the folder that holds a folder for each system, such as gb, psx and snes. Android opens its own folder picker, so you may need to touch the screen."); }
+        // `arg` is the seconds left.
+        if (kind == DialogKind.keep-picture) { return @tr("Your old settings come back in {n} second." | "Your old settings come back in {n} seconds." % Math.round(arg.to-float())); }
+        if (kind == DialogKind.hd-crt-warning) { return @tr("Only for HD CRT TVs. Other TVs and monitors may lose the picture, and older ones can be damaged. Restarts the frontend."); }
+        if (kind == DialogKind.setup-folder) { return @tr("Choose your games folder, with a folder inside for each system, such as gb, psx and snes. Android opens its own folder picker, so you may need to touch the screen."); }
         if (kind == DialogKind.setup-playtime) { return @tr("Zaparoo can record how long you play each game. Android calls this Usage Access. Zaparoo uses it to see when a game you started is on screen. On the next screen, choose Zaparoo and turn it on."); }
         if (kind == DialogKind.setup-manage-folder) { return @tr("Removing this folder hides its games. Choosing it again brings back their favorites and history."); }
         // `arg` is the emulator.
@@ -648,7 +668,8 @@ export global DialogLabels {
         if (kind == DialogKind.delete-local-backup) { return @tr("The local backup from {} is deleted from this device. This cannot be undone.", detail); }
         if (kind == DialogKind.update-stop) { return @tr("An update is still running. Leaving this screen stops it."); }
         if (kind == DialogKind.ra-log-out) { return @tr("Games stop earning achievements until you log in again."); }
-        if (kind == DialogKind.delete-deck) { return @tr("{} and the list of what is in it are deleted. This cannot be undone.", detail); }
+        if (kind == DialogKind.delete-deck) { return @tr("{} will be deleted. Your games stay. This cannot be undone.", detail); }
+        if (kind == DialogKind.delete-tags) { return @tr("{} will be deleted. Your games keep their tags. This cannot be undone.", detail); }
         if (kind == DialogKind.forget-controller) {
             // `arg` is the address tail that tells two of the same name apart.
             return @tr("{} has to be paired again before it can connect.", arg == "" ? detail : @tr("{} ({})", detail, arg));
@@ -659,7 +680,7 @@ export global DialogLabels {
         // `detail` is the mapping's label, empty when it has none.
         if (kind == DialogKind.delete-mapping) {
             return detail == ""
-                ? @tr("Its token will go back to running what's written on it.")
+                ? @tr("The token will do what's written on it again.")
                 : @tr("Scanning its token will no longer start {}.", detail);
         }
         // `detail` is the game in focus when the token was read.
@@ -675,7 +696,7 @@ export global DialogLabels {
                 : @tr("Zaparoo Frontend takes a lot of work to build, and showing the Zaparoo logo is important to us.\n\nTo replace or hide the logo, please support the project by buying Zaparoo Pro in the Zaparoo App or subscribing to Zaparoo Warp on Zaparoo Online, then link this device to your account.");
         }
         if (kind == DialogKind.notice) {
-            return @tr("Copyright 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.\n\nThis free source-available build is for personal and non-commercial use only. Commercial use requires a separate license.\n\nContact: legal@zaparoo.com\n\nFull details available any time under Settings > About > Version and license.\n\nCreated by\nAndrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo");
+            return @tr("Copyright 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.\n\nThis free source-available build is for personal and non-commercial use only. Commercial use requires a separate license.\n\nContact: legal@zaparoo.com\n\nFull details available any time under Settings > System > Version and license.\n\nCreated by\nAndrea Bogazzi, BossRighteous, Tim Wilsie, Wizzo");
         }
         if (kind == DialogKind.core-version) {
             return @tr("This frontend needs Zaparoo Core {} or newer. You're running {}. Some features may not work until you update.", detail, arg);
@@ -706,6 +727,8 @@ export global DialogLabels {
         if (key == DialogButton.open-settings) { return @tr("Open settings"); }
         if (key == DialogButton.not-now) { return @tr("Not now"); }
         if (key == DialogButton.open-page) { return @tr("Get it"); }
+        if (key == DialogButton.revert) { return @tr("Revert"); }
+        if (key == DialogButton.keep) { return @tr("Keep"); }
         return "";
     }
 
@@ -719,17 +742,17 @@ export global DialogLabels {
         if (kind == ErrorKind.deck-list) { return @tr("Deck list unavailable"); }
         if (kind == ErrorKind.deck-update) { return @tr("Deck update failed"); }
         if (kind == ErrorKind.deck-create) { return @tr("Deck not created"); }
-        if (kind == ErrorKind.media-visibility) { return @tr("Visibility update failed"); }
+        if (kind == ErrorKind.media-visibility) { return @tr("Could not hide or unhide"); }
         if (kind == ErrorKind.media-busy) { return @tr("Media database is busy"); }
         if (kind == ErrorKind.add-to-hub) { return @tr("Add to Hub failed"); }
         if (kind == ErrorKind.save-to-hub) { return @tr("Save to Hub failed"); }
         if (kind == ErrorKind.media-index) { return @tr("Media update failed"); }
         if (kind == ErrorKind.media-scrape) { return @tr("Update metadata failed"); }
-        if (kind == ErrorKind.media-scrapers) { return @tr("Source list unavailable"); }
+        if (kind == ErrorKind.media-scrapers) { return @tr("Could not load sources"); }
         if (kind == ErrorKind.media-cancel) { return @tr("Cancel failed"); }
         if (kind == ErrorKind.launcher || kind == ErrorKind.launcher-save) { return @tr("Launcher update failed"); }
-        if (kind == ErrorKind.disc-list) { return @tr("Disc list unavailable"); }
-        if (kind == ErrorKind.version-list) { return @tr("Version list unavailable"); }
+        if (kind == ErrorKind.disc-list) { return @tr("Could not load discs"); }
+        if (kind == ErrorKind.version-list) { return @tr("Could not load versions"); }
         if (kind == ErrorKind.similar-list) { return @tr("Similar games unavailable"); }
         if (kind == ErrorKind.qr-code) { return @tr("QR code failed"); }
         if (kind == ErrorKind.card-write) { return @tr("Token write failed"); }
@@ -762,8 +785,8 @@ export global DialogLabels {
         kind: ErrorKind, context: string, reason: string, launcher: string, plugin: string,
     ) -> string {
         if (kind == ErrorKind.launch) {
-            if (context == "") { return @tr("Could not start this item. Check Zaparoo Core and try again."); }
-            return @tr("Could not start {}. Check Zaparoo Core and try again.", context);
+            if (context == "") { return @tr("Could not start this item. Try again."); }
+            return @tr("Could not start {}. Try again.", context);
         }
         // The lock refused a launch: `launcher` is the profile's name,
         // empty for the shared profile, and `context` the game's.
@@ -775,39 +798,39 @@ export global DialogLabels {
         if (kind == ErrorKind.launch-repair) {
             return DialogLabels.launch-repair-body(reason, launcher, plugin, context);
         }
-        if (kind == ErrorKind.favorite) { return @tr("Could not update this favorite. Check Zaparoo Core and try again."); }
+        if (kind == ErrorKind.favorite) { return @tr("Could not update this favorite. Try again."); }
         if (kind == ErrorKind.collection) {
-            if (context == "") { return @tr("Could not update the collections of this game. Check Zaparoo Core and try again."); }
-            return @tr("Could not update the collections of {}. Check Zaparoo Core and try again.", context);
+            if (context == "") { return @tr("Could not update the collections of this game. Try again."); }
+            return @tr("Could not update the collections of {}. Try again.", context);
         }
-        if (kind == ErrorKind.deck-list) { return @tr("Could not load your decks. Check Zaparoo Core and try again."); }
+        if (kind == ErrorKind.deck-list) { return @tr("Could not load your decks. Try again."); }
         if (kind == ErrorKind.deck-update) {
-            if (context == "") { return @tr("Could not update this deck. Check Zaparoo Core and try again."); }
-            return @tr("Could not update {}. Check Zaparoo Core and try again.", context);
+            if (context == "") { return @tr("Could not update this deck. Try again."); }
+            return @tr("Could not update {}. Try again.", context);
         }
         if (kind == ErrorKind.deck-create) {
-            if (context == "") { return @tr("Could not create the deck. Check Zaparoo Core and try again."); }
-            return @tr("Could not create {}. Check Zaparoo Core and try again.", context);
+            if (context == "") { return @tr("Could not create the deck. Try again."); }
+            return @tr("Could not create {}. Try again.", context);
         }
-        if (kind == ErrorKind.media-visibility) { return @tr("Could not hide or unhide this game. Check Zaparoo Core and try again."); }
+        if (kind == ErrorKind.media-visibility) { return @tr("Could not hide or unhide this game. Try again."); }
         // Core refuses a tag write while a job owns the media database.
         if (kind == ErrorKind.media-busy) { return @tr("Zaparoo Core is updating the media database. Try again when it finishes."); }
         if (kind == ErrorKind.add-to-hub) {
-            if (context == "") { return @tr("Could not add this item to the Hub. Check Zaparoo Core and try again."); }
-            return @tr("Could not add {} to the Hub. Check Zaparoo Core and try again.", context);
+            if (context == "") { return @tr("Could not add this item to the Hub. Try again."); }
+            return @tr("Could not add {} to the Hub. Try again.", context);
         }
         if (kind == ErrorKind.save-to-hub) {
-            if (context == "") { return @tr("Could not save this search to the Hub. Check Zaparoo Core and try again."); }
-            return @tr("Could not save {} to the Hub. Check Zaparoo Core and try again.", context);
+            if (context == "") { return @tr("Could not save this search to the Hub. Try again."); }
+            return @tr("Could not save {} to the Hub. Try again.", context);
         }
-        if (kind == ErrorKind.media-index) { return @tr("Could not start the media database update. Check Zaparoo Core and try again."); }
-        if (kind == ErrorKind.media-scrape) { return @tr("Could not start updating metadata. Check Zaparoo Core and try again."); }
-        if (kind == ErrorKind.media-scrapers) { return @tr("Could not load the list of metadata sources. Check Zaparoo Core and try again."); }
-        if (kind == ErrorKind.media-cancel) { return @tr("Could not cancel the media operation. Check Zaparoo Core and try again."); }
-        if (kind == ErrorKind.launcher || kind == ErrorKind.launcher-save) { return @tr("Could not change the launcher. Check Zaparoo Core and try again."); }
-        if (kind == ErrorKind.disc-list) { return @tr("Could not list the discs of this game. Check Zaparoo Core and try again."); }
-        if (kind == ErrorKind.version-list) { return @tr("Could not list the versions of this game. Check Zaparoo Core and try again."); }
-        if (kind == ErrorKind.similar-list) { return @tr("Could not find games like this one. Check Zaparoo Core and try again."); }
+        if (kind == ErrorKind.media-index) { return @tr("Could not start the media database update. Try again."); }
+        if (kind == ErrorKind.media-scrape) { return @tr("Could not start updating metadata. Try again."); }
+        if (kind == ErrorKind.media-scrapers) { return @tr("Could not load the list of metadata sources. Try again."); }
+        if (kind == ErrorKind.media-cancel) { return @tr("Could not stop the update. Try again."); }
+        if (kind == ErrorKind.launcher || kind == ErrorKind.launcher-save) { return @tr("Could not change the launcher. Try again."); }
+        if (kind == ErrorKind.disc-list) { return @tr("Could not list the discs of this game. Try again."); }
+        if (kind == ErrorKind.version-list) { return @tr("Could not list the versions of this game. Try again."); }
+        if (kind == ErrorKind.similar-list) { return @tr("Could not find games like this one. Try again."); }
         if (kind == ErrorKind.qr-code) { return @tr("Could not create the QR code for this item."); }
         if (kind == ErrorKind.card-write) { return @tr("Could not write to this token. Check that it is writable and try again."); }
         if (kind == ErrorKind.image-picker) { return @tr("Could not open an image picker, or the image chosen could not be read."); }
@@ -815,26 +838,31 @@ export global DialogLabels {
         if (kind == ErrorKind.playtime-extend) { return @tr("Could not add extra time. Try again."); }
         // `context` is "delete" for a removal, empty for a save.
         if (kind == ErrorKind.mapping) {
-            if (context == "delete") { return @tr("Could not remove this mapping. Check Zaparoo Core and try again."); }
-            return @tr("Could not save this mapping. Check Zaparoo Core and try again.");
+            if (context == "delete") { return @tr("Could not remove this mapping. Try again."); }
+            return @tr("Could not save this mapping. Try again.");
         }
         if (kind == ErrorKind.music) {
             if (context == "empty") { return @tr("This folder has no tracks of its own."); }
-            if (context == "read") { return @tr("Could not read this folder. Check Zaparoo Core and try again."); }
-            return @tr("Could not control the music. Check Zaparoo Core and try again.");
+            if (context == "read") { return @tr("Could not read this folder. Try again."); }
+            return @tr("Could not control the music. Try again.");
         }
-        if (kind == ErrorKind.pairing) { return @tr("Core would not start a pairing. It may already have as many paired devices as it allows, or it may be running on another device."); }
+        // `context` is the category Core gave its refusal, or empty.
+        if (kind == ErrorKind.pairing) {
+            if (context == "busy") { return @tr("A pairing is already in progress. Finish it or wait for its PIN to expire."); }
+            if (context == "too_large") { return @tr("This device has reached its limit of paired devices. Unpair one first."); }
+            return @tr("Could not start pairing. Try again.");
+        }
         // `context` is the action, or "busy" when a backup or restore runs.
         if (kind == ErrorKind.power) {
             if (context == "busy") { return @tr("A backup or restore is running. Try again when it finishes."); }
-            if (context == "shut_down") { return @tr("Could not shut down this device. Check Zaparoo Core and try again."); }
-            if (context == "sleep") { return @tr("Could not put this device to sleep. Check Zaparoo Core and try again."); }
-            return @tr("Could not restart this device. Check Zaparoo Core and try again.");
+            if (context == "shut_down") { return @tr("Could not shut down this device. Try again."); }
+            if (context == "sleep") { return @tr("Could not put this device to sleep. Try again."); }
+            return @tr("Could not restart this device. Try again.");
         }
         // `context` is what was asked: a search, or forgetting a device.
         if (kind == ErrorKind.bluetooth) {
-            if (context == "forget") { return @tr("Could not forget this controller. Check Zaparoo Core and try again."); }
-            return @tr("Could not search for controllers. Check Zaparoo Core and try again.");
+            if (context == "forget") { return @tr("Could not forget this controller. Try again."); }
+            return @tr("Could not search for controllers. Try again.");
         }
         if (kind == ErrorKind.online) { return @tr("Core could not reach or update your Zaparoo Online account. Check the network connection and try again."); }
         // A cloud backup or restore Core refused. `context` is the cause
@@ -851,13 +879,13 @@ export global DialogLabels {
             if (context == "disk_space") { return @tr("Free some storage space on this device, then try again."); }
             return @tr("Could not finish the cloud backup. Check the network connection and try again.");
         }
-        if (kind == ErrorKind.local-backup) { return @tr("Could not delete this backup. Check Zaparoo Core and try again."); }
+        if (kind == ErrorKind.local-backup) { return @tr("Could not delete this backup. Try again."); }
         // `context` is the path of the file that did not load.
         if (kind == ErrorKind.config-file) { return @tr("{} could not be read, so defaults are in use and changes will not be saved. Fix or remove the file, then restart.", context); }
         if (kind == ErrorKind.folder-remove) { return @tr("Could not remove this folder. Try again."); }
         // `context` is the page's address.
         if (kind == ErrorKind.open-page) { return @tr("Could not open a web browser. The page is {}", context); }
-        return @tr("The action could not be completed. Check Zaparoo Core and try again.");
+        return @tr("The action could not be completed. Try again.");
     }
 
     // A `launch_repair` error's closed `reason` set (see
@@ -873,8 +901,8 @@ export global DialogLabels {
             return @tr("{} isn't installed.", launcher);
         }
         if (reason == "launcher_component_missing") {
-            if (launcher == "") { return @tr("This launcher is installed, but its entry point is missing or disabled."); }
-            return @tr("{} is installed, but its entry point is missing or disabled.", launcher);
+            if (launcher == "") { return @tr("This launcher is installed but can't be opened. It may be turned off or need reinstalling."); }
+            return @tr("{} is installed but can't be opened. It may be turned off or need reinstalling.", launcher);
         }
         if (reason == "launcher_plugin_missing") {
             if (launcher == "") { return @tr("This launcher's plugin for this system isn't installed."); }
@@ -882,16 +910,16 @@ export global DialogLabels {
             return @tr("{}'s {} plugin isn't installed.", launcher, plugin);
         }
         if (reason == "launcher_version_unsupported") {
-            if (launcher == "") { return @tr("This build of the launcher can't be used for this media. A different build is needed."); }
-            return @tr("This build of {} can't be used for this media. A different build is needed.", launcher);
+            if (launcher == "") { return @tr("This version of the launcher can't play this. Install a different version."); }
+            return @tr("This version of {} can't play this. Install a different version.", launcher);
         }
         if (reason == "launcher_unsupported_media") {
             if (launcher == "") { return @tr("This launcher can't play this media."); }
             return @tr("{} can't play this media.", launcher);
         }
         if (reason == "launcher_options_unsupported") {
-            if (launcher == "") { return @tr("This launcher doesn't support the requested launch options."); }
-            return @tr("{} doesn't support the requested launch options.", launcher);
+            if (launcher == "") { return @tr("This launcher can't start this with the options it was given."); }
+            return @tr("{} can't start this with the options it was given.", launcher);
         }
         if (reason == "storage_permission_required") {
             if (launcher == "") { return @tr("This launcher doesn't have the storage permission it needs."); }
@@ -902,13 +930,13 @@ export global DialogLabels {
             return @tr("{} can't read media from where it's stored.", launcher);
         }
         if (reason == "storage_unavailable") { return @tr("The storage holding this media isn't available."); }
-        if (reason == "media_unavailable") { return @tr("This media could not be resolved or opened."); }
-        if (reason == "media_access_revoked") { return @tr("Access to this media's folder was revoked. Re-grant it in Settings > Set up Zaparoo."); }
-        if (reason == "host_unavailable") { return @tr("The launcher service isn't responding."); }
+        if (reason == "media_unavailable") { return @tr("Could not find or open this game."); }
+        if (reason == "media_access_revoked") { return @tr("Zaparoo can't open this game's folder any more. Choose it again in Settings > Set up Zaparoo."); }
+        if (reason == "host_unavailable") { return @tr("This device isn't responding to Zaparoo. Try again."); }
         if (reason == "host_foreground_required") { return @tr("Return to Zaparoo before launching this."); }
         if (reason == "cancelled") { return @tr("The launch was cancelled before it started."); }
-        if (reason == "outcome_unknown") { return @tr("The launch was sent, but its outcome could not be confirmed."); }
-        if (reason == "refused") { return @tr("The system refused the launch request."); }
+        if (reason == "outcome_unknown") { return @tr("Zaparoo couldn't tell if the game started."); }
+        if (reason == "refused") { return @tr("This device didn't let the game start."); }
         return message;
     }
 }

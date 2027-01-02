@@ -176,10 +176,76 @@ impl Damage {
     pub(super) fn is_empty(self) -> bool {
         self.x1 <= self.x0 || self.y1 <= self.y0
     }
+    fn part(x0: u32, y0: u32, x1: u32, y1: u32) -> Self {
+        if x1 > x0 && y1 > y0 {
+            Self { x0, y0, x1, y1 }
+        } else {
+            Self::EMPTY
+        }
+    }
+    /// The part inside `band` and up to four parts around it.
+    pub(super) fn split(self, band: Self) -> (Self, [Self; 4]) {
+        let (x0, x1) = (self.x0.max(band.x0), self.x1.min(band.x1));
+        let (y0, y1) = (self.y0.max(band.y0), self.y1.min(band.y1));
+        if self.is_empty() || x1 <= x0 || y1 <= y0 {
+            return (Self::EMPTY, [self, Self::EMPTY, Self::EMPTY, Self::EMPTY]);
+        }
+        (
+            Self::part(x0, y0, x1, y1),
+            [
+                Self::part(self.x0, self.y0, self.x1, y0),
+                Self::part(self.x0, y1, self.x1, self.y1),
+                Self::part(self.x0, y0, x0, y1),
+                Self::part(x1, y0, self.x1, y1),
+            ],
+        )
+    }
+}
+
+impl From<zaparoo_app::showcase::Rect> for Damage {
+    fn from(r: zaparoo_app::showcase::Rect) -> Self {
+        let v = |v: i32| u32::try_from(v).unwrap_or(0);
+        Self::part(v(r.x0), v(r.y0), v(r.x1), v(r.y1))
+    }
+}
+
+/// The rectangles Slint drew, for a view that needs to know what changed
+/// behind it.
+pub(super) fn drawn(
+    region: &slint::platform::software_renderer::PhysicalRegion,
+) -> Vec<zaparoo_app::showcase::Rect> {
+    region
+        .iter()
+        .map(|(origin, size)| {
+            let (x, y) = (origin.x.max(0), origin.y.max(0));
+            zaparoo_app::showcase::Rect::new(x, y, x + size.width as i32, y + size.height as i32)
+        })
+        .collect()
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn damage_splits_around_a_band_without_overlap() {
+        let d = |x0, y0, x1, y1| Damage { x0, y0, x1, y1 };
+        let band = d(0, 10, 100, 60);
+        let (inside, around) = d(20, 0, 80, 100).split(band);
+        assert_eq!(inside, d(20, 10, 80, 60));
+        let area = |d: Damage| {
+            if d.is_empty() {
+                0
+            } else {
+                (d.x1 - d.x0) * (d.y1 - d.y0)
+            }
+        };
+        let total: u32 = around.iter().map(|d| area(*d)).sum();
+        assert_eq!(total + area(inside), 6000);
+        // Nothing in common: everything stays outside.
+        let (inside, around) = d(0, 70, 5, 80).split(band);
+        assert!(inside.is_empty());
+        assert_eq!(around[0], d(0, 70, 5, 80));
+    }
+
     use super::{expected_layout, Damage, Layout, GET_LAYOUT, WAIT_NATIVE_VBLANK};
 
     #[test]

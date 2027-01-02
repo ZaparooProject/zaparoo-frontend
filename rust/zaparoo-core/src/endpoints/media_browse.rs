@@ -37,6 +37,8 @@ pub struct BrowseArgs {
     /// browse carries no systems, tags or visibility; `with_live` clears
     /// them so the key and the request agree.
     pub live: bool,
+    /// List every match at or below `path` in one flat list.
+    pub recursive: bool,
 }
 
 impl BrowseArgs {
@@ -57,6 +59,7 @@ impl BrowseArgs {
             max_results,
             include_hidden: false,
             live: false,
+            recursive: false,
         }
     }
 
@@ -73,6 +76,13 @@ impl BrowseArgs {
     #[must_use]
     pub fn with_hidden(mut self, include_hidden: bool) -> Self {
         self.include_hidden = include_hidden;
+        self
+    }
+
+    /// Whether the browse lists everything below `path` in one flat list.
+    #[must_use]
+    pub fn with_recursive(mut self, recursive: bool) -> Self {
+        self.recursive = recursive;
         self
     }
 
@@ -119,6 +129,7 @@ impl Endpoint for MediaBrowseEndpoint {
                     sort: None,
                     root_view,
                     live: args.live,
+                    recursive: args.recursive,
                 })
                 .await
         })
@@ -131,11 +142,12 @@ impl Endpoint for MediaBrowseEndpoint {
             Tag::specific(
                 Self::NAME,
                 format!(
-                    "{}::{}::{}{}",
+                    "{}::{}::{}{}{}",
                     args.path,
                     args.systems.join(","),
                     args.tags.join(","),
-                    if args.live { "::live" } else { "" }
+                    if args.live { "::live" } else { "" },
+                    if args.recursive { "::recursive" } else { "" }
                 ),
             ),
             Tag::MEDIA_DB,
@@ -195,6 +207,20 @@ mod tests {
         let a = BrowseArgs::new(String::new(), vec!["NES".into()], 15, Vec::new());
         let b = BrowseArgs::new(String::new(), vec!["NES".into()], 30, Vec::new());
         assert_ne!(a, b);
+    }
+
+    #[test]
+    fn a_recursive_listing_is_cached_apart_from_the_folder() {
+        let args = || {
+            BrowseArgs::new(
+                "/roms/Arcade".into(),
+                vec!["Arcade".into()],
+                15,
+                vec!["genre:shmup".into()],
+            )
+        };
+        assert_ne!(args(), args().with_recursive(true));
+        assert_eq!(args(), args().with_recursive(false));
     }
 
     #[test]

@@ -26,6 +26,11 @@ mod core_settings;
 mod core_ui;
 mod cover_fade;
 mod cover_sources;
+#[cfg_attr(
+    not(feature = "mister"),
+    allow(dead_code, reason = "only the MiSTer build places its threads")
+)]
+mod cpu;
 mod credits;
 mod cue;
 #[cfg(not(feature = "hosted"))]
@@ -37,6 +42,11 @@ mod device_hud;
 mod device_setup;
 mod discs;
 mod display;
+#[cfg_attr(
+    not(feature = "mister"),
+    allow(dead_code, reason = "only a MiSTer start has settings to go back to")
+)]
+mod display_revert;
 mod drs;
 #[cfg(feature = "mister")]
 mod dual_head;
@@ -121,6 +131,7 @@ mod screensaver;
 mod screensaver_scene;
 mod search;
 mod settings;
+mod showcase;
 mod similar;
 mod sizing;
 mod sounds;
@@ -438,10 +449,7 @@ fn merge_config_settings(
         s.clock_format.clone_from(v);
     }
     if let Some(v) = &c.games_browse_layout {
-        s.games_browse_layout = match v.as_str() {
-            "list" | "list-only" => v.clone(),
-            _ => "grid".to_string(),
-        };
+        s.games_browse_layout = zaparoo_app::settings::games_layout(v).to_string();
     }
     if let Some(v) = &c.systems_browse_layout {
         s.systems_browse_layout = match v.as_str() {
@@ -492,6 +500,9 @@ fn merge_config_settings(
     if let Some(v) = &c.hub_tile_size {
         s.hub_tile_size.clone_from(v);
     }
+    if let Some(v) = &c.grid_tile_size {
+        s.grid_tile_size.clone_from(v);
+    }
     if let Some(v) = &c.start_screen {
         s.start_screen.clone_from(v);
     }
@@ -502,6 +513,9 @@ fn merge_config_settings(
     if let Some(v) = &c.crt_video_standard {
         s.crt_video_standard = zaparoo_core::config::normalize_crt_video_standard(v).to_string();
     }
+    if let Some(v) = &c.crt_aspect {
+        s.crt_aspect = zaparoo_core::config::normalize_crt_aspect(v).to_string();
+    }
     let (h, v) = zaparoo_core::config::clamp_crt_offsets(
         c.crt_h_offset.unwrap_or(s.crt_h_offset),
         c.crt_v_offset.unwrap_or(s.crt_v_offset),
@@ -509,6 +523,12 @@ fn merge_config_settings(
     s.crt_h_offset = h;
     s.crt_v_offset = v;
     s.crt_h_size = zaparoo_core::config::clamp_crt_h_size(c.crt_h_size.unwrap_or(s.crt_h_size));
+    let margins = zaparoo_core::config::CrtMargins::new(
+        c.crt_margin_h.unwrap_or(s.crt_margin_h),
+        c.crt_margin_v.unwrap_or(s.crt_margin_v),
+    );
+    s.crt_margin_h = margins.h;
+    s.crt_margin_v = margins.v;
     merge_list_views(persisted, c);
 }
 
@@ -532,6 +552,16 @@ fn merge_screensaver_settings(
     if let Some(v) = &c.screensaver_artwork {
         s.screensaver_artwork.clone_from(v);
     }
+}
+
+/// The order of a category's systems the user chose; A to Z without one.
+fn systems_sort(config: &zaparoo_core::config::Config) -> zaparoo_app::systems::SystemSort {
+    config
+        .settings
+        .systems_sort
+        .as_deref()
+        .and_then(zaparoo_app::systems::SystemSort::from_token)
+        .unwrap_or_default()
 }
 
 /// The other lists' order and grouping, which only the config keeps.
@@ -666,17 +696,19 @@ fn seed_display_globals(
 ) {
     app.global::<Theme>().set_crt(visual_crt);
     app.global::<Sizing>().set_crt(visual_crt);
+    sizing::set_crt_margins(
+        app,
+        zaparoo_core::config::CrtMargins::new(
+            persisted.settings.crt_margin_h,
+            persisted.settings.crt_margin_v,
+        ),
+    );
     let orientation = Orientation::try_from(persisted.settings.orientation.as_str())
         .unwrap_or(Orientation::Horizontal);
     let rotated = orientation != Orientation::Horizontal;
     app.global::<Sizing>().set_swap_axes(rotated);
     app.global::<Shell>().set_orientation(orientation);
-    app.global::<Shell>().set_browse_list_layout(matches!(
-        persisted.settings.games_browse_layout.as_str(),
-        "list" | "list-only"
-    ));
-    app.global::<Shell>()
-        .set_browse_list_only(persisted.settings.games_browse_layout == "list-only");
+    showcase::set_games_layout(app, &persisted.settings.games_browse_layout);
     app.global::<Shell>()
         .set_detail_pane_side(state_types::pane_side(games::detail_pane_side(
             &persisted.settings,
@@ -693,9 +725,9 @@ fn seed_display_globals(
     app.global::<Sizing>()
         .set_help_bar_enabled(persisted.settings.show_help_bar);
     app.global::<Sizing>()
-        .set_hub_tile_size(state_types::hub_tile_size(
-            &persisted.settings.hub_tile_size,
-        ));
+        .set_hub_tile_size(state_types::tile_size(&persisted.settings.hub_tile_size));
+    app.global::<Sizing>()
+        .set_grid_tile_size(state_types::tile_size(&persisted.settings.grid_tile_size));
     let embedded = cfg!(feature = "mister");
     let motion = app.global::<Motion>();
     motion.set_enabled(display::motion_enabled(
@@ -753,7 +785,7 @@ fn seed_display_globals(
         f64::from(framebuffer_size.0),
         f64::from(framebuffer_size.1),
         orientation,
-        visual_crt,
+        sizing::safe_area(app),
     );
     app.global::<Sizing>().set_screen_width(scene_w as f32);
     app.global::<Sizing>().set_screen_height(scene_h as f32);
@@ -776,7 +808,7 @@ fn run_application(
     #[cfg(any(feature = "desktop", feature = "kms"))]
     pin_logical_pixels_to_physical();
 
-    let config = zaparoo_core::config::load_config(&platform_paths::config_file_path());
+    let mut config = zaparoo_core::config::load_config(&platform_paths::config_file_path());
     // A hosted application leaves process-global logging to its owner.
     #[cfg(not(feature = "hosted"))]
     let _log_guard = zaparoo_core::logger::install(&config);
@@ -818,6 +850,7 @@ fn run_application(
 
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .enable_all()
+        .on_thread_start(cpu::ordinary)
         .build()
     {
         Ok(r) => r,
@@ -843,6 +876,22 @@ fn run_application(
     let mut persisted = persist::load();
     merge_config_settings(&mut persisted, &config);
     let screensaver_migrated = migrate_screensaver(&mut persisted.settings);
+    #[cfg(feature = "mister")]
+    let previous_display = {
+        display_revert::detect_host();
+        let crt = std::env::args().any(|a| a == "--crt");
+        match display_revert::startup(
+            config.fault.is_none(),
+            crt,
+            &mut persisted.settings,
+            settings::mirror_to_config,
+        ) {
+            display_revert::Startup::Continue => None,
+            display_revert::Startup::Ask(previous) => Some(previous),
+            // Main sets the output up again and starts a fresh process.
+            display_revert::Startup::Reload => std::process::exit(42),
+        }
+    };
     // A power-on on MiSTer, every process start on desktop, the host's
     // say-so when hosted.
     #[cfg(feature = "mister")]
@@ -908,8 +957,10 @@ fn run_application(
         && !args.iter().any(|a| a == "--fixed-render");
 
     let hdmi_framebuffer_size = (config.video_width, config.video_height);
-    let crt_framebuffer_size =
-        zaparoo_core::config::crt_video_dimensions(&persisted.settings.crt_video_standard);
+    let crt_framebuffer_size = zaparoo_core::config::crt_video_dimensions(
+        &persisted.settings.crt_video_standard,
+        display_revert::crt_wide(&persisted.settings),
+    );
     let visual_crt = crt && !dual_head;
     #[cfg(not(feature = "mister"))]
     if visual_crt {
@@ -919,9 +970,12 @@ fn run_application(
     let hdmi_framebuffer_size = if visual_crt {
         hdmi_framebuffer_size
     } else {
-        let requested = config.video_explicit.then_some(hdmi_framebuffer_size);
+        // 540p is drawn one to one, and the saved resolution waits for the
+        // output it was picked for.
+        let hd_crt = display_revert::host().hd_crt_on;
+        let requested = (config.video_explicit && !hd_crt).then_some(hdmi_framebuffer_size);
         let resolved = mister::video_mode::resolve(requested);
-        if resolved.saved_choice_unusable(requested) {
+        if !hd_crt && resolved.saved_choice_unusable(requested) {
             persisted.settings.resolution.clear();
         }
         resolved.render
@@ -992,6 +1046,7 @@ fn run_application(
     }
     fonts::register_embedded_fonts();
     apply_language(&persisted.settings.language);
+    showcase::set_language(&persisted.settings.language);
     let palette = theme::apply_palette(
         &app,
         &persisted.settings.color_scheme,
@@ -1054,6 +1109,8 @@ fn run_application(
     };
     #[cfg(not(feature = "mister"))]
     let crt_mirror: Option<App> = None;
+
+    showcase::start(&app, crt_mirror.as_ref());
 
     // The background starts before the first frame: a user image holds the
     // boot curtain until it is ready.
@@ -1133,9 +1190,12 @@ fn run_application(
             config.settings.hidden_categories.clone(),
             config.settings.hidden_system_ids.clone(),
             config.settings.favorites_sort.clone().unwrap_or_default(),
+            systems_sort(&config),
             platform_paths::config_file_path(),
         ))),
     });
+    lock(&ctx.shared).saved_tags =
+        browse_filter::saved_from_config(std::mem::take(&mut config.saved_tags));
     #[cfg(feature = "mister")]
     if main_locked {
         kiosk::seed_locked(&ctx, &app);
@@ -1156,7 +1216,7 @@ fn run_application(
         f64::from(ui_framebuffer_size.0),
         f64::from(ui_framebuffer_size.1),
         initial_orientation,
-        visual_crt,
+        sizing::safe_area(&app),
     );
     apply_grid_shapes(&app, initial_w, initial_h, visual_crt);
     {
@@ -1182,7 +1242,12 @@ fn run_application(
                 }
                 let orientation = app.global::<Shell>().get_orientation();
                 let (w, h) = output_size().map_or((f64::from(w), f64::from(h)), |(ow, oh)| {
-                    scene_size(f64::from(ow), f64::from(oh), orientation, visual_crt)
+                    scene_size(
+                        f64::from(ow),
+                        f64::from(oh),
+                        orientation,
+                        sizing::safe_area(&app),
+                    )
                 });
                 // Docking swaps which screen we are painting on, and the
                 // compositor tells us by resizing us. Re-resolve the
@@ -1220,7 +1285,7 @@ fn run_application(
             f64::from(crt_framebuffer_size.0),
             f64::from(crt_framebuffer_size.1),
             orientation,
-            true,
+            sizing::safe_area(mirror),
         );
         apply_grid_shapes(mirror, w, h, true);
         let weak = mirror.as_weak();
@@ -1317,12 +1382,12 @@ fn run_application(
     steam_host::start(&config.core_endpoint);
     bind_status_events(&ctx, &app, &client);
     bind_core_state(&ctx, &app, &client);
-    #[cfg(feature = "mister")]
-    if ctx.is_mister {
-        kiosk::announce_to_main(&ctx);
-    }
     bind_history_changes(&ctx, &app, &client);
     bind_collection_changes(&ctx, &app, &client);
+    #[cfg(feature = "mister")]
+    if let Some(previous) = previous_display {
+        display_revert::ask(&ctx, &app, previous);
+    }
     core_ui::bind(&ctx, &app, &client);
     decks::watch(&ctx, &app);
     pairing::bind_events(&ctx, &app, &client);
@@ -2705,7 +2770,7 @@ fn fetch_settings(ctx: &Arc<Ctx>, app: &App) {
                 core_settings::observe_settings(&mut shared, &result);
                 shared.system_defaults = result.system_defaults;
             }
-            launcher_prefs::observe(&ctx, result.launcher_preference);
+            launcher_prefs::observe(&ctx, result.launcher_preference.as_deref());
             let _ = weak.upgrade_in_event_loop(move |app| settings::refresh(&ctx, &app));
         }
     });
@@ -2967,21 +3032,44 @@ mod tests {
     }
 
     #[test]
+    fn crt_margins_add_to_the_tuned_safe_area_on_the_physical_axes() {
+        let scene = |w, h, orientation, side, top| {
+            scene_size(
+                w,
+                h,
+                orientation,
+                Some(zaparoo_core::config::CrtMargins::new(side, top)),
+            )
+        };
+        let level = Orientation::Horizontal;
+        assert_eq!(scene(352.0, 240.0, level, 0, 0), (340.0, 216.0));
+        assert_eq!(scene(352.0, 240.0, level, 10, 3), (320.0, 210.0));
+        assert_eq!(scene(352.0, 240.0, Orientation::Cw, 10, 3), (210.0, 320.0));
+        // The same step covers the same share of a 480-line picture.
+        assert_eq!(scene(720.0, 480.0, level, 10, 3), (668.0, 420.0));
+        assert_eq!(scene(468.0, 288.0, level, 10, 3), (436.0, 254.0));
+        // All the way out is the whole picture, never more.
+        assert_eq!(scene(352.0, 240.0, level, -99, -99), (352.0, 240.0));
+        assert_eq!(scene(720.0, 480.0, level, -99, -99), (720.0, 480.0));
+    }
+
+    #[test]
     fn scene_size_insets_then_rotates_crt_canvas() {
+        let tuned = Some(zaparoo_core::config::CrtMargins::default());
         assert_eq!(
-            scene_size(1280.0, 720.0, Orientation::Horizontal, false),
+            scene_size(1280.0, 720.0, Orientation::Horizontal, None),
             (1280.0, 720.0)
         );
         assert_eq!(
-            scene_size(720.0, 480.0, Orientation::Horizontal, true),
+            scene_size(720.0, 480.0, Orientation::Horizontal, tuned),
             (708.0, 432.0)
         );
         assert_eq!(
-            scene_size(720.0, 480.0, Orientation::Cw, true),
+            scene_size(720.0, 480.0, Orientation::Cw, tuned),
             (432.0, 708.0)
         );
         assert_eq!(
-            scene_size(720.0, 480.0, Orientation::Ccw, true),
+            scene_size(720.0, 480.0, Orientation::Ccw, tuned),
             (432.0, 708.0)
         );
     }
@@ -3151,15 +3239,19 @@ mod tests {
             detail_pane_side: "left".to_string(),
             detail_pane_side_portrait: "right".to_string(),
             hub_tile_size: "small".to_string(),
+            grid_tile_size: "large".to_string(),
             start_screen: "insert-card".to_string(),
             swap_confirm_cancel: true,
             swap_options_view: true,
             region: "jp".to_string(),
             mister_names: true,
             crt_video_standard: "pal".to_string(),
+            crt_aspect: "16:9".to_string(),
             crt_h_offset: 2,
             crt_v_offset: -1,
             crt_h_size: -3,
+            crt_margin_h: 5,
+            crt_margin_v: -2,
         };
         // A field left at its default would pass even if nothing saved it.
         let table = |s: &persist::SettingsState| toml::Table::try_from(s).expect("settings table");

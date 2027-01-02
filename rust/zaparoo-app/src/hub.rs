@@ -14,7 +14,7 @@
 
 use crate::media_list::StandIn;
 use crate::paged_grid::{self, Fit, Insets};
-use crate::sizing::{Derived, Inputs, Tier};
+use crate::sizing::{Derived, Inputs};
 
 /// The built-in action ids in their seed order (`hub_layout.rs`).
 pub const BUILT_IN_ACTIONS: [&str; 11] = [
@@ -1082,7 +1082,7 @@ pub fn geometry(inputs: &Inputs, d: &Derived) -> Geometry {
 pub fn geometry_of_shape(inputs: &Inputs, d: &Derived, columns: i32, rows: i32) -> Geometry {
     let columns = columns.max(1);
     let rows = rows.max(1);
-    let compact = d.tier == Tier::T240;
+    let compact = crate::sizing::hub_fills_screen(inputs);
     let insets = Insets {
         left: d.hub_grid_side_inset,
         right: d.hub_grid_side_inset,

@@ -13,7 +13,7 @@ use crate::games::GameRow;
 use crate::media_cache::MediaCache;
 use crate::navigation::EntryMode;
 use crate::sizing;
-use crate::{App, Sizing};
+use crate::{App, CrtAdjust, Sizing};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -58,6 +58,9 @@ pub struct Shared {
     /// empty for Core's default.
     /// Durable in `frontend.toml`, like the hidden-browse prefs.
     pub favorites_sort: String,
+    /// The order of every category's systems. Durable in `frontend.toml`
+    /// (`systems_sort`), so it is not in the state file.
+    pub systems_sort: zaparoo_app::systems::SystemSort,
     /// Full sorted systems list from the catalog.
     pub systems: Vec<SystemInfo>,
     /// The TATE vertical filter's per-system counts.
@@ -196,6 +199,9 @@ pub struct Shared {
     pub letter_seq: u64,
     /// The tag filter picker's list, for the system on screen or the search.
     pub filter: crate::browse_filter::Model,
+    /// The `[[saved_tags]]` of `frontend.toml` that can be used, in file
+    /// order.
+    pub saved_tags: Vec<zaparoo_app::saved_tags::SavedTags>,
     /// The Search screen: keyboard, focus and live matches.
     pub search: crate::search::Model,
     pub rename: crate::rename::Model,
@@ -260,7 +266,9 @@ use crate::{DialogButton, DialogKind, ErrorKind};
 pub enum PendingRestart {
     Resolution(String),
     CrtStandard(String),
+    CrtAspect(String),
     CrtEnabled(bool),
+    HdCrt(bool),
 }
 
 /// What the shared list panel is currently picking.
@@ -278,6 +286,9 @@ pub enum ListContext {
     /// Its "Group by" and "Sort" pages.
     FavoritesGrouping,
     FavoritesSort,
+    /// A category's Menu list on the Systems screen, and its "Sort" page.
+    SystemsPageMenu,
+    SystemsSort,
     /// The Search results' Menu list.
     SearchResultsPageMenu,
     /// The Decks screen's Menu list.
@@ -292,6 +303,9 @@ pub enum ListContext {
     /// of the category being chosen. Both stay inside one panel.
     FilterCategories,
     FilterValues(zaparoo_app::browse_filter::Category),
+    /// The system's saved tags, to manage, and one of them by its name.
+    SavedTags,
+    SavedTagsEntry(String),
     /// The Search screen's system picker.
     SearchSystem,
     /// A settings picker row; the payload is the field id.
@@ -373,11 +387,13 @@ impl Shared {
         hidden_categories: Vec<String>,
         hidden_system_ids: Vec<String>,
         favorites_sort: String,
+        systems_sort: zaparoo_app::systems::SystemSort,
         hub_layout_path: std::path::PathBuf,
     ) -> Self {
         let show_hidden = persist.settings.show_hidden;
         Self {
             favorites_sort,
+            systems_sort,
             categories: Vec::new(),
             all_categories: Vec::new(),
             hidden_categories,
@@ -441,6 +457,7 @@ impl Shared {
             letter_scope: None,
             letter_seq: 0,
             filter: crate::browse_filter::Model::default(),
+            saved_tags: Vec::new(),
             search: crate::search::Model::default(),
             rename: crate::rename::Model::default(),
             file_browser: crate::file_browser::Model::default(),
@@ -701,6 +718,7 @@ pub fn maybe_open_startup_notices(ctx: &Ctx, app: &App) {
         || !app.global::<crate::Shell>().get_boot_complete()
         || app.global::<crate::Shell>().get_boot_curtain()
         || crate::start_screen::is_active(app)
+        || crate::display_revert::asking()
     {
         return;
     }
@@ -900,7 +918,16 @@ fn dialog_accept(ctx: &Ctx, app: &App, kind: DialogKind, focus: usize) {
                 start_index(ctx, app, None);
             }
         }
-        DialogKind::RestartSetting => {
+        DialogKind::KeepPicture => {
+            let keep = app
+                .global::<crate::Overlays>()
+                .get_dialog_buttons()
+                .row_data(focus)
+                .is_some_and(|id| id == DialogButton::Keep);
+            crate::display_revert::answered(ctx, app, keep);
+            maybe_open_startup_notices(ctx, app);
+        }
+        DialogKind::RestartSetting | DialogKind::HdCrtWarning => {
             if confirmed {
                 confirm_pending_restart(ctx, app);
             } else {
@@ -952,6 +979,10 @@ fn dialog_accept(ctx: &Ctx, app: &App, kind: DialogKind, focus: usize) {
         DialogKind::DeleteDeck => {
             close_dialog(app);
             crate::decks::delete_answered(ctx, app, confirmed);
+        }
+        DialogKind::DeleteTags => {
+            close_dialog(app);
+            crate::browse_filter::delete_answered(ctx, app, confirmed);
         }
         DialogKind::ForgetController => {
             close_dialog(app);
@@ -1013,7 +1044,8 @@ fn dialog_cancel(ctx: &Ctx, app: &App, kind: DialogKind) {
             close_dialog(app);
             maybe_open_startup_notices(ctx, app);
         }
-        DialogKind::RestartSetting => {
+        DialogKind::KeepPicture => crate::display_revert::answered(ctx, app, false),
+        DialogKind::RestartSetting | DialogKind::HdCrtWarning => {
             lock(&ctx.shared).pending_restart = None;
             close_dialog(app);
         }
@@ -1024,6 +1056,10 @@ fn dialog_cancel(ctx: &Ctx, app: &App, kind: DialogKind) {
         DialogKind::DeleteDeck => {
             close_dialog(app);
             crate::decks::delete_answered(ctx, app, false);
+        }
+        DialogKind::DeleteTags => {
+            close_dialog(app);
+            crate::browse_filter::delete_answered(ctx, app, false);
         }
         DialogKind::ForgetController => {
             close_dialog(app);
@@ -1679,13 +1715,15 @@ fn dispatch_action(ctx: &Ctx, app: &App, action: &str) {
 
 /// Close whatever is over the screen, one Back at a time, as a press
 /// would: the kiosk lock just closed what they lead to. Core's own
-/// questions stay for their answer, and the screensaver stays up.
+/// questions stay for their answer, as does the one about a new picture,
+/// where Back changes the display again. The screensaver stays up.
 pub(crate) fn dismiss_overlays(ctx: &Ctx, app: &App) {
     // Bounded: a surface that ignores Back must not spin the loop.
     for _ in 0..16 {
         if !crate::input::back_owned(app)
             || crate::core_ui::owns_input(app)
             || crate::core_ui::asking(app)
+            || crate::display_revert::asking()
         {
             return;
         }
@@ -1962,33 +2000,15 @@ pub(crate) fn confirm_ra_log_out(app: &App) {
 }
 
 pub(crate) fn stage_restart(ctx: &Ctx, app: &App, pending: PendingRestart) {
+    // 540p can harm a screen that was not made for it, so turning it on
+    // warns instead of only announcing the restart.
+    let kind = if pending == PendingRestart::HdCrt(true) {
+        DialogKind::HdCrtWarning
+    } else {
+        DialogKind::RestartSetting
+    };
     lock(&ctx.shared).pending_restart = Some(pending);
-    open_dialog(
-        app,
-        DialogKind::RestartSetting,
-        "",
-        "",
-        &[DialogButton::No, DialogButton::Yes],
-        0,
-    );
-}
-
-#[cfg(feature = "mister")]
-fn write_crt_state_file(enabled: bool, standard: &str) -> Result<(), String> {
-    const PATH: &str = "/media/fat/config/zaparoo_launcher_crt.bin";
-    let mode = zaparoo_core::config::crt_mode_id(standard);
-    std::fs::write(PATH, [u8::from(enabled), mode])
-        .map_err(|e| format!("could not write {PATH}: {e}"))
-}
-
-#[cfg(not(feature = "mister"))]
-#[allow(
-    clippy::unnecessary_wraps,
-    reason = "desktop stub preserves the fallible MiSTer call-site contract"
-)]
-fn write_crt_state_file(enabled: bool, standard: &str) -> Result<(), String> {
-    let _ = (enabled, standard);
-    Ok(())
+    open_dialog(app, kind, "", "", &[DialogButton::No, DialogButton::Yes], 0);
 }
 
 fn confirm_pending_restart(ctx: &Ctx, app: &App) {
@@ -1997,73 +2017,99 @@ fn confirm_pending_restart(ctx: &Ctx, app: &App) {
         return;
     };
     close_dialog(app);
+    let mut next = crate::display_revert::current(ctx);
     match pending {
-        PendingRestart::Resolution(value) => {
-            lock(&ctx.shared).persist.settings.resolution = value;
-            crate::settings::save(ctx, app);
-            crate::request_restart();
-        }
+        PendingRestart::Resolution(value) => next.resolution = Some(value),
         PendingRestart::CrtStandard(value) => {
-            let standard = zaparoo_core::config::normalize_crt_video_standard(&value).to_string();
-            lock(&ctx.shared)
-                .persist
-                .settings
-                .crt_video_standard
-                .clone_from(&standard);
-            crate::settings::save(ctx, app);
-            if let Err(e) = write_crt_state_file(true, &standard) {
-                tracing::warn!("{e}");
-                report_action_error(ctx, app, "setting", "");
-                return;
-            }
-            crate::request_main_reload();
+            next.crt_standard = zaparoo_core::config::normalize_crt_video_standard(&value);
         }
+        PendingRestart::CrtAspect(value) => {
+            next.crt_aspect = zaparoo_core::config::normalize_crt_aspect(&value);
+        }
+        // One output carries one signal, so either CRT mode turns the other
+        // off.
         PendingRestart::CrtEnabled(enabled) => {
-            let standard = lock(&ctx.shared)
-                .persist
-                .settings
-                .crt_video_standard
-                .clone();
-            if let Err(e) = write_crt_state_file(enabled, &standard) {
-                tracing::warn!("{e}");
-                report_action_error(ctx, app, "setting", "");
-                return;
-            }
-            crate::request_main_reload();
+            next.crt_enabled = enabled;
+            next.hd_crt = false;
+        }
+        PendingRestart::HdCrt(enabled) => {
+            next.hd_crt = enabled;
+            next.crt_enabled &= !enabled;
         }
     }
+    crate::display_revert::change(ctx, app, &next);
 }
 
 pub(crate) fn open_crt_calibration(ctx: &Ctx, app: &App) {
     if !ctx.crt_enabled {
         return;
     }
-    let (h, v, w) = {
+    let (h, v, w, margins) = {
         let shared = lock(&ctx.shared);
+        let s = &shared.persist.settings;
         (
-            shared.persist.settings.crt_h_offset,
-            shared.persist.settings.crt_v_offset,
-            shared.persist.settings.crt_h_size,
+            s.crt_h_offset,
+            s.crt_v_offset,
+            s.crt_h_size,
+            zaparoo_core::config::CrtMargins::new(s.crt_margin_h, s.crt_margin_v),
         )
     };
     let overlays = app.global::<crate::Overlays>();
     overlays.set_crt_h_offset(h);
     overlays.set_crt_v_offset(v);
     overlays.set_crt_h_size(w);
-    overlays.set_crt_size_mode(false);
+    overlays.set_crt_margin_h(margins.h);
+    overlays.set_crt_margin_v(margins.v);
+    overlays.set_crt_adjust(CrtAdjust::Position);
     overlays.set_crt_calibration_open(true);
+}
+
+/// An arrow on the margins: the frame grows to the right and up, as the width
+/// does. Whether the action was one.
+fn crt_margin_action(ctx: &Ctx, app: &App, action: &str) -> bool {
+    let overlays = app.global::<crate::Overlays>();
+    let (mut h, mut v) = (overlays.get_crt_margin_h(), overlays.get_crt_margin_v());
+    // Rotated, the picture's sides are the screen's top and bottom.
+    let (across, down) = match app.global::<crate::Shell>().get_orientation() {
+        crate::Orientation::Cw | crate::Orientation::Ccw => (&mut v, &mut h),
+        crate::Orientation::Horizontal => (&mut h, &mut v),
+    };
+    match action {
+        actions::LEFT => *across += 1,
+        actions::RIGHT => *across -= 1,
+        actions::UP => *down -= 1,
+        actions::DOWN => *down += 1,
+        _ => return false,
+    }
+    let margins = zaparoo_core::config::CrtMargins::new(h, v);
+    {
+        let mut shared = lock(&ctx.shared);
+        shared.persist.settings.crt_margin_h = margins.h;
+        shared.persist.settings.crt_margin_v = margins.v;
+    }
+    overlays.set_crt_margin_h(margins.h);
+    overlays.set_crt_margin_v(margins.v);
+    true
 }
 
 fn crt_calibration_action(ctx: &Ctx, app: &App, action: &str) {
     let overlays = app.global::<crate::Overlays>();
-    let size_mode = overlays.get_crt_size_mode();
+    let adjust = overlays.get_crt_adjust();
+    if adjust == CrtAdjust::Margins && crt_margin_action(ctx, app, action) {
+        return;
+    }
+    let size_mode = adjust == CrtAdjust::Width;
     let (mut h, mut v) = (overlays.get_crt_h_offset(), overlays.get_crt_v_offset());
     let mut w = overlays.get_crt_h_size();
     match action {
-        // One selector, two adjustments (master plan packet 7): the
-        // context-menu button flips between position and size.
+        // One selector, three adjustments: the context-menu button steps
+        // through position, width and margins.
         actions::CONTEXT_MENU => {
-            overlays.set_crt_size_mode(!size_mode);
+            overlays.set_crt_adjust(match adjust {
+                CrtAdjust::Position => CrtAdjust::Width,
+                CrtAdjust::Width => CrtAdjust::Margins,
+                CrtAdjust::Margins => CrtAdjust::Position,
+            });
             return;
         }
         // Width stretch: left narrows (negative steps), right widens,
@@ -2078,6 +2124,14 @@ fn crt_calibration_action(ctx: &Ctx, app: &App, action: &str) {
         actions::ACCEPT | actions::CANCEL => {
             crate::settings::save(ctx, app);
             overlays.set_crt_calibration_open(false);
+            // The layout moves once, when the pattern has made way for it.
+            sizing::set_crt_margins(
+                app,
+                zaparoo_core::config::CrtMargins::new(
+                    overlays.get_crt_margin_h(),
+                    overlays.get_crt_margin_v(),
+                ),
+            );
             return;
         }
         _ => return,
@@ -2134,7 +2188,12 @@ pub(crate) fn output_scene(app: &App) -> sizing::Scene {
         },
         |(ow, oh)| {
             let orientation = app.global::<crate::Shell>().get_orientation();
-            crate::scene_size(f64::from(ow), f64::from(oh), orientation, crt)
+            crate::scene_size(
+                f64::from(ow),
+                f64::from(oh),
+                orientation,
+                sizing::safe_area(app),
+            )
         },
     );
     sizing::Scene::of(app, w, h, crt)
@@ -2193,10 +2252,7 @@ pub(crate) fn apply_clock_setting(ctx: &Ctx, app: &App) {
 pub(crate) fn open_view_menu(ctx: &Ctx, app: &App) {
     ensure_letter_index(ctx, app);
     crate::browse_filter::begin(ctx, app);
-    let mut entries = vec![menu_row("search_here")];
-    if !crate::deck_filter::flat_browse(&lock(&ctx.shared)) {
-        entries.insert(0, menu_row("jump_letter"));
-    }
+    let mut entries = vec![menu_row("jump_letter"), menu_row("search_here")];
     entries.extend(crate::browse_filter::view_rows(&lock(&ctx.shared)));
     present_list(ctx, app, ListContext::ViewMenu, "title:menu", entries);
 }
@@ -2246,7 +2302,10 @@ fn list_accept(ctx: &Ctx, app: &App, context: ListContext, id: &str) {
             "filter_clear" => crate::browse_filter::clear(ctx, app),
             _ => {}
         },
-        ListContext::FilterCategories | ListContext::FilterValues(_) => {
+        ListContext::FilterCategories
+        | ListContext::FilterValues(_)
+        | ListContext::SavedTags
+        | ListContext::SavedTagsEntry(_) => {
             crate::browse_filter::accept(ctx, app, &context, id);
         }
         ListContext::SearchSystem => crate::search::system_picked(ctx, app, id),
@@ -2267,6 +2326,12 @@ fn list_accept(ctx: &Ctx, app: &App, context: ListContext, id: &str) {
             });
         }
         ListContext::FavoritesSort => favorites_sort_picked(ctx, app, id),
+        ListContext::SystemsPageMenu => match id {
+            "systems_sort" => open_systems_sort_menu(ctx, app),
+            "search_here" => crate::search::enter_scoped(ctx, app),
+            _ => {}
+        },
+        ListContext::SystemsSort => systems_sort_picked(ctx, app, id),
         ListContext::TopPlayedPageMenu => {
             if id == "top_grouping" {
                 open_top_played_grouping_menu(ctx, app);
@@ -2365,7 +2430,9 @@ fn list_action(ctx: &Ctx, app: &App, action: &str) {
                     ListContext::SystemLauncher(_)
                     | ListContext::GameLauncher(_, _)
                     | ListContext::FilterCategories
-                    | ListContext::FilterValues(_) => true,
+                    | ListContext::FilterValues(_)
+                    | ListContext::SavedTags
+                    | ListContext::SavedTagsEntry(_) => true,
                     ListContext::ViewMenu => id == "filter",
                     ListContext::Covers(_) => crate::cover_sources::turns_page(&id),
                     ListContext::MusicMenu | ListContext::MusicMore => {
@@ -2394,7 +2461,10 @@ fn list_action(ctx: &Ctx, app: &App, action: &str) {
             let context = lock(&ctx.shared).list_context.clone();
             if matches!(
                 context,
-                ListContext::FilterCategories | ListContext::FilterValues(_)
+                ListContext::FilterCategories
+                    | ListContext::FilterValues(_)
+                    | ListContext::SavedTags
+                    | ListContext::SavedTagsEntry(_)
             ) {
                 crate::browse_filter::back(ctx, app, &context, action == actions::PAGE_MENU);
             } else if matches!(context, ListContext::Covers(page)
@@ -2417,15 +2487,11 @@ fn list_action(ctx: &Ctx, app: &App, action: &str) {
 /// properties and the fast-scroll rail as it lands; the seq ticket drops
 /// stale responses.
 pub(crate) fn fetch_letter_index(ctx: &Ctx, app: &App) {
-    // Core has no letter index for a folder read from disk, nor for a
-    // deck's games listed without their folders.
-    {
-        let shared = lock(&ctx.shared);
-        if shared.games.live || crate::deck_filter::flat_browse(&shared) {
-            return;
-        }
+    // Core has no letter index for a folder read from disk.
+    if lock(&ctx.shared).games.live {
+        return;
     }
-    let (browse_path, system_id, ticket, include_hidden, tags) = {
+    let (browse_path, system_id, ticket, include_hidden, filter) = {
         let mut guard = lock(&ctx.shared);
         guard.letter_seq += 1;
         guard.letter_buckets.clear();
@@ -2435,7 +2501,7 @@ pub(crate) fn fetch_letter_index(ctx: &Ctx, app: &App) {
             guard.games.system_id.clone(),
             guard.letter_seq,
             crate::games::include_hidden(&guard),
-            crate::games::browse_tags(&guard),
+            crate::games::browse_filter(&guard),
         )
     };
     app.global::<crate::Overlays>()
@@ -2461,8 +2527,9 @@ pub(crate) fn fetch_letter_index(ctx: &Ctx, app: &App) {
                 path: browse_path,
                 systems: vec![system_id],
                 include_hidden: Some(include_hidden),
-                tags,
+                tags: filter.tags,
                 sort: None,
+                recursive: filter.recursive,
             })
             .await;
         let _ = weak.upgrade_in_event_loop(move |app| {
@@ -3256,6 +3323,69 @@ fn favorites_sort_picked(ctx: &Ctx, app: &App, id: &str) {
         save_stored_view(ctx, app, list);
     }
     crate::games::refresh_list(ctx, app);
+}
+
+/// A category's Menu list on the Systems screen: the order of the systems
+/// and a search of them.
+pub(crate) fn open_systems_page_menu(ctx: &Ctx, app: &App) {
+    let sort = lock(&ctx.shared).systems_sort.label_key();
+    let entries = vec![
+        menu_row_keyed("systems_sort", "systems_sort", sort),
+        menu_row("search_here"),
+    ];
+    present_list(
+        ctx,
+        app,
+        ListContext::SystemsPageMenu,
+        "title:menu",
+        entries,
+    );
+}
+
+pub(crate) fn open_systems_sort_menu(ctx: &Ctx, app: &App) {
+    use zaparoo_app::systems::SystemSort;
+    let current = lock(&ctx.shared).systems_sort;
+    let index = SystemSort::ALL
+        .iter()
+        .position(|sort| *sort == current)
+        .unwrap_or(0);
+    let entries = mark_chosen(
+        SystemSort::ALL
+            .iter()
+            .map(|sort| menu_row_keyed(sort.token(), sort.label_key(), ""))
+            .collect(),
+        index,
+    );
+    present_list(ctx, app, ListContext::SystemsSort, "title:sort", entries);
+    app.global::<crate::Overlays>()
+        .set_list_index(i32::try_from(index).unwrap_or(0));
+}
+
+/// One order for every category, kept in `frontend.toml`. Picking the
+/// current one again retries a failed write.
+fn systems_sort_picked(ctx: &Ctx, app: &App, id: &str) {
+    use zaparoo_app::systems::SystemSort;
+    let Some(sort) = SystemSort::from_token(id) else {
+        return;
+    };
+    let changed = {
+        let mut shared = lock(&ctx.shared);
+        std::mem::replace(&mut shared.systems_sort, sort) != sort
+    };
+    if config_writable(ctx) {
+        let kept = if sort == SystemSort::default() {
+            ""
+        } else {
+            sort.token()
+        };
+        if let Err(e) = zaparoo_core::config::save_systems_sort(&ctx.config_path, kept) {
+            tracing::warn!("saving the systems sort failed: {e}");
+            report_action_error(ctx, app, "setting", "");
+        }
+    }
+    if changed {
+        crate::systems::resort(ctx, app);
+    }
 }
 
 /// Write a list's order and grouping to `frontend.toml`, where they

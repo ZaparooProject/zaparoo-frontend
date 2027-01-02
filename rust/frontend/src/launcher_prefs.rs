@@ -18,8 +18,10 @@
 
 use slint::{ComponentHandle, SharedString};
 use zaparoo_app::launcher_preference::{self as rules, Choice, EntryKind, LauncherRef};
+use zaparoo_core::endpoints::launchers::LaunchersEndpoint;
 use zaparoo_core::input_actions::actions;
 use zaparoo_core::media_types::{LauncherInfo, UpdateSettingsParams};
+use zaparoo_core::store::{Endpoint, Tag};
 
 use crate::router::{lock, Ctx};
 use crate::{App, LauncherPrefsPage, LauncherPrefsRow, LauncherPrefsRowKind, Overlays};
@@ -425,9 +427,7 @@ fn start_writer(ctx: &Ctx, app: &App, mut rx: tokio::sync::watch::Receiver<(u64,
             let result = client.settings_update(params).await;
             let ctx = ctx.clone();
             let _ = weak.upgrade_in_event_loop(move |app| match result {
-                Ok(()) => {
-                    lock(&ctx.shared).launcher_pref_confirmed = Some(list);
-                }
+                Ok(()) => confirm(&ctx, Some(&list)),
                 Err(error) => {
                     tracing::warn!("saving the launcher preference failed: {}", error.message);
                     refused(&ctx, &app, seq);
@@ -461,16 +461,53 @@ fn refused(ctx: &Ctx, app: &App, seq: u64) {
 
 /// Core's answer to `settings`: the list it holds, unless a change of ours
 /// is still on its way.
-pub(crate) fn observe(ctx: &Ctx, list: Option<Vec<String>>) {
-    let mut shared = lock(&ctx.shared);
-    let pending = shared.launcher_preference != shared.launcher_pref_confirmed;
-    shared.launcher_pref_confirmed.clone_from(&list);
-    if !pending || list.is_none() {
-        shared.launcher_preference = list;
+pub(crate) fn observe(ctx: &Ctx, list: Option<&[String]>) {
+    {
+        let mut shared = lock(&ctx.shared);
+        let pending = shared.launcher_preference != shared.launcher_pref_confirmed;
+        if !pending || list.is_none() {
+            shared.launcher_preference = list.map(<[String]>::to_vec);
+        }
     }
+    confirm(ctx, list);
+}
+
+/// Record the list Core holds. Core marks the launchers a list picks in its
+/// launcher inventory, so a new list makes the one already loaded stale.
+fn confirm(ctx: &Ctx, list: Option<&[String]>) {
+    let previous = std::mem::replace(
+        &mut lock(&ctx.shared).launcher_pref_confirmed,
+        list.map(<[String]>::to_vec),
+    );
+    if picks_changed(previous.as_deref(), list) {
+        ctx.store.invalidate(&Tag::any(LaunchersEndpoint::NAME));
+    }
+}
+
+/// Whether Core's launcher inventory was loaded under another list. The first
+/// list heard of is the one it was loaded under.
+fn picks_changed(previous: Option<&[String]>, list: Option<&[String]>) -> bool {
+    previous.is_some() && previous != list
 }
 
 #[cfg(all(test, feature = "mister"))]
 pub(crate) fn shown_for_test(ctx: &Ctx) -> Vec<String> {
     lock(&ctx.shared).launcher_prefs.list.clone()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::picks_changed;
+
+    #[test]
+    fn a_new_list_makes_the_loaded_launchers_stale() {
+        let ra = ["RetroAchievements".to_string()];
+        let both = ["DB9".to_string(), "RetroAchievements".to_string()];
+        assert!(picks_changed(Some(&[]), Some(&ra)));
+        assert!(picks_changed(Some(&ra), Some(&both)));
+        assert!(picks_changed(Some(&ra), Some(&[])));
+        assert!(!picks_changed(Some(&ra), Some(&ra)));
+        // The launchers are loaded beside the first list.
+        assert!(!picks_changed(None, Some(&ra)));
+    }
 }

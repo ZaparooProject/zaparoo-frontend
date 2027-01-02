@@ -82,13 +82,6 @@ pub(crate) fn request_tags(shared: &Shared, mut tags: Vec<String>) -> Vec<String
     tags
 }
 
-/// Whether the browse list on screen, or about to fill, lists the deck's
-/// games flat. Core leaves folders out of a tag filter, so a folder listing
-/// would keep every folder with none of the deck's games in it.
-pub(crate) fn flat_browse(shared: &Shared) -> bool {
-    active(shared).is_some() && shared.games.mode == crate::GamesMode::Browse && !shared.games.live
-}
-
 /// Core has said what the deck holds, or there is nothing to ask.
 pub(crate) fn settled(shared: &Shared) -> bool {
     active(shared).is_none() || shared.deck_filter.settled
@@ -452,6 +445,7 @@ mod tests {
             vec![],
             vec![],
             String::new(),
+            zaparoo_app::systems::SystemSort::default(),
             std::path::PathBuf::new(),
         );
         shared.systems = [("SNES", "Console"), ("NES", "Console"), ("CPS", "Arcade")]
@@ -479,7 +473,7 @@ mod tests {
         let mut shared = shared();
         shared.games.mode = crate::GamesMode::Browse;
         assert_eq!(systems(&shared, "Console").len(), 2);
-        assert!(settled(&shared) && !flat_browse(&shared));
+        assert!(settled(&shared) && !crate::games::browse_filter(&shared).recursive);
         assert!(request_tags(&shared, Vec::new()).is_empty());
 
         shared.persist.hub.deck_filter = "abc".into();
@@ -491,7 +485,8 @@ mod tests {
         shared.deck_filter.scope = Some(Scope::new([("SNES", "Console", 3)], Some(vec![])));
         assert_eq!(systems(&shared, "Console"), [("SNES".to_string(), Some(3))]);
         assert!(systems(&shared, "Arcade").is_empty());
-        assert!(settled(&shared) && flat_browse(&shared) && is_active(&shared, "ABC"));
+        assert!(settled(&shared) && is_active(&shared, "ABC"));
+        assert!(crate::games::browse_filter(&shared).recursive);
         assert_eq!(
             request_tags(&shared, vec!["genre:rpg".into()]),
             ["genre:rpg", "user:deck:abc"]
@@ -512,7 +507,7 @@ mod tests {
 
         // A folder read from disk is not part of the library.
         shared.games.live = true;
-        assert!(!flat_browse(&shared));
+        assert!(!crate::games::browse_filter(&shared).recursive);
 
         shared.persist.hub.deck_filter.clear();
         assert_eq!(systems(&shared, "Console").len(), 2);

@@ -165,6 +165,9 @@ fn entry(chip: Chip, surface: Surface, shared: &Shared) -> crate::MenuEntry {
             &crate::browse_filter::summary(shared).unwrap_or_default(),
         ),
         Chip::Sort => menu_row_keyed(chip.id(), "favorites_sort", favorites_sort_label(shared)),
+        Chip::SystemsSort => {
+            menu_row_keyed(chip.id(), "systems_sort", shared.systems_sort.label_key())
+        }
         Chip::GroupBy => menu_row_keyed(
             chip.id(),
             "favorites_grouping",
@@ -217,8 +220,6 @@ fn entries(surface: Surface, shared: &Shared) -> Vec<crate::MenuEntry> {
             // Unknown's games cannot be searched for.
             Chip::SearchHere => crate::search::group_searchable(shared),
             Chip::DeckFilter => crate::deck_filter::active(shared).is_some(),
-            // The deck's games are one flat list without letters.
-            Chip::GoTo => !crate::deck_filter::flat_browse(shared),
             _ => true,
         })
         .map(|&chip| entry(chip, surface, shared))
@@ -414,6 +415,7 @@ fn activate(ctx: &Ctx, app: &App, index: usize) {
         "search_here" => crate::search::enter_scoped(ctx, app),
         "edit_search" => crate::search::edit(ctx, app),
         "favorites_sort" => crate::router::open_favorites_sort_menu(ctx, app),
+        "systems_sort" => crate::router::open_systems_sort_menu(ctx, app),
         "favorites_grouping"
             if matches!(
                 surface,

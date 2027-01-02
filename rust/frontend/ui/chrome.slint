@@ -12,6 +12,7 @@
 import { Theme, Sizing, Motion, Layout, Backdrop } from "theme.slint";
 import { ContentState, StatusKind, HeaderPad, PadFill, HeaderLogo, PaneSide, KioskLock } from "state_types.slint";
 import { Labels } from "labels.slint";
+import { Showcase } from "showcase_view.slint";
 
 // Glyph provider implemented in Rust: the SVG sources under
 // resources/images are rasterized with resvg at the exact requested
@@ -38,11 +39,11 @@ export global GlyphSource {
     public pure function side(length: length) -> length {
         return Motion.zoom-by-size ? Math.round(length / 1px) * 1px : length;
     }
-    // The help bar's controller glyphs: the 16 px the button art is drawn
-    // at on the 240p tier, whose bar Rust sizes around them; 4% of the
-    // height above it.
+    // The help bar's controller glyphs: the 11 px of their pixel art on the
+    // 240p tier, whose bar Rust sizes around them; 4% of the height above it,
+    // and never under 16 px at 480i.
     public pure function help-side() -> length {
-        return Sizing.tier-240 ? Sizing.help-glyph-size : self.side(Sizing.pct-h(4));
+        return Sizing.tier-240 ? Sizing.help-glyph-size : self.side(Sizing.help-glyph-size);
     }
     // A scroll cue's side: 3% of the height, and on the bitmap-face scenes
     // never under the 7 px its pixel art needs to tell a filled arrow from
@@ -147,24 +148,24 @@ export global Status {
         if (self.kind == StatusKind.core-error) {
             return self.arg == "" ? @tr("Core error") : @tr("Core error: {}", self.arg);
         }
-        if (self.kind == StatusKind.indexing-paused) { return @tr("Indexing paused: game running"); }
+        if (self.kind == StatusKind.indexing-paused) { return @tr("Finding games paused: game running"); }
         if (self.kind == StatusKind.indexing) {
             // Core leaves the step display empty right at the start of a
-            // run; a bare "Indexing: " reads as broken.
-            return self.arg == "" ? @tr("Indexing…") : @tr("Indexing: {}", self.arg);
+            // run; a bare "Finding games: " reads as broken.
+            return self.arg == "" ? @tr("Finding games…") : @tr("Finding games: {}", self.arg);
         }
         if (self.kind == StatusKind.optimizing) {
-            return self.arg == "" ? @tr("Optimizing database…") : @tr("Optimizing database: {}", self.arg);
+            return self.arg == "" ? @tr("Finishing up…") : @tr("Finishing up: {}", self.arg);
         }
         if (self.kind == StatusKind.importing-paused) { return @tr("Importing paused: game running"); }
         if (self.kind == StatusKind.importing) {
             return self.arg == "" ? @tr("Importing…") : @tr("Importing: {}", self.arg);
         }
-        if (self.kind == StatusKind.indexed-files) { return @tr("Indexed {} files", self.arg); }
-        if (self.kind == StatusKind.indexing-complete) { return @tr("Indexing complete"); }
+        if (self.kind == StatusKind.indexed-files) { return @tr("Found {} files", self.arg); }
+        if (self.kind == StatusKind.indexing-complete) { return @tr("Games updated"); }
         if (self.kind == StatusKind.import-failed) { return @tr("Import failed: {}", self.arg); }
         if (self.kind == StatusKind.imported) { return @tr("Imported {} of {}", self.arg, self.arg2); }
-        if (self.kind == StatusKind.playtime-warning) { return @tr("Playtime limit in {}", self.arg); }
+        if (self.kind == StatusKind.playtime-warning) { return @tr("{} of playtime left", self.arg); }
         if (self.kind == StatusKind.playtime-session-reached) { return @tr("Session limit reached"); }
         if (self.kind == StatusKind.playtime-daily-reached) { return @tr("Daily limit reached"); }
         if (self.kind == StatusKind.playtime-extended) {
@@ -176,14 +177,14 @@ export global Status {
         if (self.kind == StatusKind.core-loader) { return self.arg == "" ? @tr("Loading…") : self.arg; }
         if (self.kind == StatusKind.core-notice) { return self.arg; }
         if (self.kind == StatusKind.token-read) { return @tr("Token read"); }
-        if (self.kind == StatusKind.scan-media-not-found) { return @tr("Token did not start: game not found"); }
-        if (self.kind == StatusKind.scan-invalid-script) { return @tr("Token did not start: its text isn't valid"); }
-        if (self.kind == StatusKind.scan-blocked) { return @tr("Token did not start: not allowed"); }
-        if (self.kind == StatusKind.scan-profile-required) { return @tr("Token did not start: choose a profile first"); }
-        if (self.kind == StatusKind.scan-playtime-limit) { return @tr("Token did not start: playtime limit reached"); }
-        if (self.kind == StatusKind.scan-busy) { return @tr("Token did not start: busy, try again"); }
+        if (self.kind == StatusKind.scan-media-not-found) { return @tr("Nothing started: game not found"); }
+        if (self.kind == StatusKind.scan-invalid-script) { return @tr("Nothing started: can't read this token"); }
+        if (self.kind == StatusKind.scan-blocked) { return @tr("Nothing started: not allowed"); }
+        if (self.kind == StatusKind.scan-profile-required) { return @tr("Nothing started: choose a profile first"); }
+        if (self.kind == StatusKind.scan-playtime-limit) { return @tr("Nothing started: playtime limit reached"); }
+        if (self.kind == StatusKind.scan-busy) { return @tr("Nothing started: busy, try again"); }
         if (self.kind == StatusKind.scan-blank) { return @tr("Token is blank"); }
-        if (self.kind == StatusKind.scan-failed) { return @tr("Token did not start"); }
+        if (self.kind == StatusKind.scan-failed) { return @tr("Nothing started"); }
         if (self.kind == StatusKind.profile-data-failed) { return @tr("Could not switch save files"); }
         return "";
     }
@@ -214,13 +215,13 @@ export component ProgressTrack inherits Rectangle {
     in property <bool> total-known: true;
     in property <int> current-step: 0;
     in property <int> total-steps: 0;
-    in property <int> cell-count: Sizing.tier-240 ? 8 : 12;
+    in property <int> cell-count: Sizing.tier-240 || Sizing.crt ? 8 : 12;
     in property <length> cell-height: Sizing.font-small;
     in property <length> cell-gap: Sizing.pct-w(0.3);
 
     out property <length> cell-width: Sizing.tier-240
         ? 4px
-        : Math.max(Sizing.stroke(2), root.cell-height * 1.6);
+        : Sizing.crt ? 8px : Math.max(Sizing.stroke(2), root.cell-height * 1.6);
     property <int> filled-cells: (!root.active || !root.total-known || root.total-steps <= 0)
         ? 0
         : Math.min(root.cell-count, Math.round(Math.max(0, Math.min(1, root.current-step / root.total-steps)) * root.cell-count));
@@ -366,8 +367,8 @@ export component HeaderBar inherits Rectangle {
     in property <bool> controller-battery-low: false;
     // Off where the screen reports the running task itself.
     in property <bool> show-status: true;
-    // A glyph per controller battery. Every other header has them in its
-    // row; the compact header alternates them with the status icons.
+    // A glyph per controller battery. They stand in the row; the compact
+    // header alternates them with the status icons when they do not fit.
     in property <[HeaderPad]> controller-batteries: [];
     in property <bool> reduce-motion: false;
     // Nobody can see the header, so the compact header's swap holds still.
@@ -444,16 +445,33 @@ export component HeaderBar inherits Rectangle {
     property <length> hud-spacing: Sizing.pct-w(1);
     property <int> music-slot: root.status-icons-enabled && root.music-playing ? 1 : 0;
     property <bool> compact-pads: Theme.crt || Sizing.tier-240;
+    // The compact header shows the controllers in the row as well when
+    // everything fits between the logo (and the title, where it shares the
+    // line) and the clock.
+    property <length> row-pads-width: root.controller-batteries.length == 0 ? 0px
+        : root.controller-batteries.length * (root.pad-width + root.hud-spacing)
+            + (root.controller-batteries[root.controller-batteries.length - 1].marks-before
+                + (root.controller-batteries[root.controller-batteries.length - 1].charging ? 1 : 0)) * root.mark-width;
+    property <length> row-room: root.width - Sizing.header-side-margin
+        - (root.clock-visible ? root.clock-width : 0px)
+        - root.playtime-width - root.lock-width - root.profile-width
+        - (Layout.hud-bottom-aligned && Layout.title-in-header && root.browse-title != ""
+            ? root.title-left + Math.ceil(title-measure.preferred-width / 1px) * 1px + root.title-gap
+            : Sizing.header-side-margin + root.logo-right + root.hud-spacing);
+    property <bool> pads-fit: root.row-pads-width + root.pads-before-x
+        + (root.battery-visible ? root.icon-size + root.hud-spacing : 0px)
+        + (root.battery-label-visible ? root.battery-label-width + root.hud-spacing : 0px) <= root.row-room;
+    property <bool> pads-in-row: !root.compact-pads || root.pads-fit;
     // Reduce motion itself, not `Motion.enabled`: the CRT head copies that
     // one from an HDMI head that may be off for its resolution alone.
-    property <bool> pads-cycle: root.status-icons-enabled && root.compact-pads
+    property <bool> pads-cycle: root.status-icons-enabled && !root.pads-in-row
         && root.controller-batteries.length > 0 && !root.reduce-motion;
     property <bool> pads-turn: root.pads-cycle && root.pads-shown;
-    property <int> controller-slot: root.status-icons-enabled && root.compact-pads && root.controller-battery-low ? 1 : 0;
-    property <int> pad-slots: root.status-icons-enabled && (!root.compact-pads || root.pads-cycle) ? root.controller-batteries.length : 0;
+    property <int> controller-slot: root.status-icons-enabled && !root.pads-in-row && root.controller-battery-low ? 1 : 0;
+    property <int> pad-slots: root.status-icons-enabled && (root.pads-in-row || root.pads-cycle) ? root.controller-batteries.length : 0;
     // The pads that share the row with the status icons, rather than
     // taking turns with them.
-    property <int> row-pad-slots: root.compact-pads ? 0 : root.pad-slots;
+    property <int> row-pad-slots: root.pads-in-row ? root.pad-slots : 0;
     // A charging mark tucks against its pad: the bolt's own margin
     // overlaps the glyph's, so it adds only part of a slot.
     property <length> mark-width: Sizing.snap(root.icon-size * 0.6);
@@ -1205,6 +1223,12 @@ export component TopStatusStrip inherits Rectangle {
 export component ActiveLabel inherits Rectangle {
     in property <string> text: "";
     in property <string> tags: "";
+    // Show the tags whole or not at all: the longest of `tags`,
+    // `short-tags` and `least-tags` that fits beside the name, or none.
+    // Off, tags that do not fit are cut short.
+    in property <bool> whole-tags: false;
+    in property <string> short-tags: "";
+    in property <string> least-tags: "";
     // Margin reserved on each side; footer hosts bind it to their
     // corner slot width so a long name elides before reaching a badge.
     in property <length> side-inset: Sizing.pct-w(3);
@@ -1213,7 +1237,20 @@ export component ActiveLabel inherits Rectangle {
     property <bool> has-tags: root.tags != "";
     property <length> requested-gap: root.has-tags ? Sizing.pct-w(1.5) : 0px;
     property <length> name-measured: Math.ceil(name-measure.preferred-width / 1px) * 1px;
-    property <length> tags-measured: root.has-tags ? Math.ceil(tags-measure.preferred-width / 1px) * 1px : 0px;
+    property <length> full-tags-measured: root.has-tags ? Math.ceil(tags-measure.preferred-width / 1px) * 1px : 0px;
+    property <length> short-tags-measured: Math.ceil(short-tags-measure.preferred-width / 1px) * 1px;
+    property <length> least-tags-measured: Math.ceil(least-tags-measure.preferred-width / 1px) * 1px;
+    property <length> tags-room: root.avail-width - root.name-measured - root.requested-gap;
+    property <bool> keep-full: !root.whole-tags || root.full-tags-measured <= root.tags-room;
+    property <bool> keep-short: root.short-tags-measured <= root.tags-room;
+    property <bool> keep-least: root.least-tags-measured <= root.tags-room;
+    property <string> shown-tags: root.keep-full ? root.tags
+        : (root.keep-short ? root.short-tags : (root.keep-least ? root.least-tags : ""));
+    // No tags take no room: an empty Text still measures wider than zero,
+    // which would push the name off center.
+    property <length> tags-measured: root.shown-tags == "" ? 0px
+        : (root.keep-full ? root.full-tags-measured
+        : (root.keep-short ? root.short-tags-measured : root.least-tags-measured));
     property <length> name-width: Math.min(root.name-measured, root.avail-width);
     property <length> tags-width: Math.min(root.tags-measured, Math.max(0px, root.avail-width - root.name-width - root.requested-gap));
     property <length> gap: root.tags-width > 0px ? root.requested-gap : 0px;
@@ -1233,6 +1270,18 @@ export component ActiveLabel inherits Rectangle {
         font-weight: FontWeight.medium;
         font-size: Sizing.font-hero;
     }
+    short-tags-measure := Text {
+        visible: false;
+        text: root.short-tags;
+        font-weight: FontWeight.medium;
+        font-size: Sizing.font-hero;
+    }
+    least-tags-measure := Text {
+        visible: false;
+        text: root.least-tags;
+        font-weight: FontWeight.medium;
+        font-size: Sizing.font-hero;
+    }
 
     Text {
         x: root.block-x;
@@ -1249,7 +1298,7 @@ export component ActiveLabel inherits Rectangle {
         y: Sizing.snap(root.text-y + (Sizing.font-hero - self.preferred-height) / 2);
         width: root.tags-width;
         overflow: elide;
-        text: root.tags;
+        text: root.shown-tags;
         color: Theme.text-variant;
         font-weight: FontWeight.medium;
         font-size: Sizing.font-hero;
@@ -1298,12 +1347,12 @@ export component HelpBar inherits Rectangle {
 
     height: Sizing.help-bar-height;
 
-    property <length> entry-height: Math.max(Sizing.tier-240 ? Sizing.help-glyph-size : Sizing.pct-h(4), Sizing.font-body);
+    property <length> entry-height: Math.max(Sizing.help-glyph-size, Sizing.font-body);
     property <length> row-spacing: Sizing.pct-h(1);
     property <length> entry-gap: Sizing.pct-w(2);
     property <int> split-index: Math.ceil(root.entries.length / 2);
     property <length> safe-width: Math.max(0px, root.width - 2 * root.side-margin);
-    out property <bool> wrap-entries: Sizing.tier-240 && root.safe-width > 0px && measure.preferred-width > root.safe-width;
+    out property <bool> wrap-entries: (Sizing.tier-240 || Sizing.crt) && root.safe-width > 0px && measure.preferred-width > root.safe-width;
 
     Rectangle {
         x: -root.bleed;
@@ -1505,7 +1554,7 @@ export component StateCue inherits Rectangle {
     in property <ContentState> state: ContentState.ready;
     in property <string> empty-text: @tr("Nothing here");
     in property <string> empty-detail: "";
-    in property <string> error-detail: @tr("Check Zaparoo Core and try again.");
+    in property <string> error-detail: @tr("Try again.");
     in property <string> loading-text: @tr("Loading…");
     // Vertical center of the loading cue, so a content rect that starts
     // below the header can still center the cue on the screen.
@@ -1572,6 +1621,33 @@ export component FastScrollRail inherits Rectangle {
     in property <int> current: -1;
     in property <string> letter: "";
     in property <float> fraction: 0;
+    // Over a view the presenter draws, which leaves the rail's place free.
+    in property <bool> in-front-of-art: false;
+
+    property <bool> over-art: root.in-front-of-art && root.opacity > 0;
+    changed over-art => { root.report(); }
+    changed bubble-y => { root.report(); }
+    changed bubble-shown => { root.report(); }
+    changed bubble-width => { root.report(); }
+    changed width => { root.report(); }
+    function report() {
+        Showcase.rail-shown = root.over-art;
+        Showcase.rail-x = root.absolute-position.x;
+        Showcase.rail-y = root.absolute-position.y;
+        Showcase.rail-width = root.width;
+        Showcase.rail-height = root.height;
+        Showcase.bubble-x = root.absolute-position.x + root.bubble-x;
+        Showcase.bubble-y = root.absolute-position.y + root.bubble-y;
+        Showcase.bubble-width = root.bubble-shown ? root.bubble-width : 0px;
+        Showcase.bubble-height = root.bubble-shown ? root.bubble : 0px;
+        Showcase.woke();
+    }
+    property <bool> bubble-shown: root.has-letters && root.letter != "";
+    property <length> bubble-x: root.side == PaneSide.left
+        ? root.width + Sizing.pct-h(1.5)
+        : -root.bubble-width - Sizing.pct-h(1.5);
+    property <length> bubble-y: Math.max(0px, Math.min(root.height - root.bubble, root.mark-y + root.cell / 2 - root.bubble / 2));
+    animate bubble-y { duration: root.glide; easing: ease-out; }
 
     property <bool> has-letters: root.letters.length > 0;
     property <length> cell: root.has-letters ? root.height / root.letters.length : 0px;
@@ -1663,18 +1739,15 @@ export component FastScrollRail inherits Rectangle {
 
     // The bubble: the current letter at reading size, level with the
     // highlight and kept inside the rail's span.
-    if root.has-letters && root.letter != "": Rectangle {
-        x: root.side == PaneSide.left
-            ? root.width + Sizing.pct-h(1.5)
-            : -root.bubble-width - Sizing.pct-h(1.5);
-        y: Math.max(0px, Math.min(parent.height - root.bubble, root.mark-y + root.cell / 2 - root.bubble / 2));
+    if root.bubble-shown: Rectangle {
+        x: root.bubble-x;
+        y: root.bubble-y;
         width: root.bubble-width;
         height: root.bubble;
         background: Theme.surface-card;
         border-width: Sizing.card-border-width;
         border-color: Theme.accent;
         border-radius: Sizing.radius-md;
-        animate y { duration: root.glide; easing: ease-out; }
 
         Text {
             // The bubble's own box: without one a Text is its preferred
@@ -1685,7 +1758,7 @@ export component FastScrollRail inherits Rectangle {
             property <length> ink-bias: Theme.crt ? self.font-size / 16 : 0px;
             x: self.ink-bias - (Sizing.crt ? 2px : 0px);
             y: self.ink-bias;
-            width: parent.width;
+            width: Sizing.even(parent.width);
             height: parent.height;
             text: root.letter;
             horizontal-alignment: center;

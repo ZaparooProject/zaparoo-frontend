@@ -422,7 +422,8 @@ and a tag.
    the GitHub release, and attests the ZIP.
 4. **Update the downloader database.** In `ZaparooProject/Zaparoo_MiSTer`,
    update `db.json` (`archives.zaparoo_frontend` url/hash/size and the
-   `summary_inline.files` hashes), then regenerate its distributed zip(s).
+   `summary_inline.files` hashes, `Scripts/zaparoo_frontend.sh` included),
+   then regenerate its distributed zip(s).
 5. **Verify** on a clean unit installed via the downloader.
 
 To bundle a specific menu or host build instead of latest, set the workflow's
@@ -430,7 +431,16 @@ To bundle a specific menu or host build instead of latest, set the workflow's
 `scripts/package-mister-release.sh` directly).
 
 The bundle layout: `zaparoo/frontend`, `zaparoo/MiSTer_Zaparoo`,
-`zaparoo/menu_zaparoo.rbf`, `README.txt`, and `LICENSE.txt`.
+`zaparoo/menu_zaparoo.rbf`, `Scripts/zaparoo_frontend.sh`, `README.txt`, and
+`LICENSE.txt`.
+
+`scripts/mister/zaparoo_frontend.sh` starts the frontend from the MiSTer
+Scripts menu when `MiSTer.ini` has no `main=zaparoo/MiSTer_Zaparoo` line. It
+stops the Main that is running and starts `MiSTer_Zaparoo` with
+`ZAPAROO_SESSION=1`, which tells it to ignore the `main` setting until the user
+quits the frontend or reboots (`support/zaparoo/session.h` in `Main_MiSTer`).
+It needs a `MiSTer_Zaparoo` with that support: an older one hands straight back
+to stock Main.
 
 ### Bundling scanout modules
 

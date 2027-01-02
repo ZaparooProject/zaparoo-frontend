@@ -250,18 +250,30 @@ pub struct SystemRow {
     pub zap_script: String,
     pub release_date: String,
     pub manufacturer: String,
-    /// Favorites in this system, when the catalog was scoped to them.
+    /// Games in this system, or its games in the list the catalog was
+    /// scoped to.
     pub media_count: Option<u32>,
 }
 
 impl SystemRow {
+    /// The year the system came out, as shown; empty when Core has none.
+    pub fn year(&self) -> &str {
+        release_year(&self.release_date)
+    }
+
+    /// The games the system has, `None` for none or not counted: a
+    /// launch-only system has nothing to count.
+    pub fn games(&self) -> Option<u32> {
+        self.media_count.filter(|&count| count > 0)
+    }
+
     /// The detail pane's rows (`detail_tags_for_system`): category,
-    /// release date and manufacturer, blanks dropped so a launch-only
+    /// release year and manufacturer, blanks dropped so a launch-only
     /// system shows only the fields it has.
     pub fn detail_rows(&self) -> Vec<(&'static str, String)> {
         [
             ("category", self.category.trim()),
-            ("release_date", self.release_date.trim()),
+            ("release_date", self.year()),
             ("manufacturer", self.manufacturer.trim()),
         ]
         .into_iter()
@@ -333,9 +345,96 @@ pub fn display_name(
         .unwrap_or_else(|| fallback.to_string())
 }
 
+/// The year of a release date Core sends (`YYYY-MM-DD`); empty for anything
+/// that does not open with one. Only the year is used: where the day is not
+/// known, Core's date says January 1.
+pub fn release_year(date: &str) -> &str {
+    let date = date.trim();
+    match date.get(..4) {
+        Some(year)
+            if year.bytes().all(|b| b.is_ascii_digit())
+                && !date[4..].starts_with(|c: char| c.is_ascii_digit()) =>
+        {
+            year
+        }
+        _ => "",
+    }
+}
+
+/// The order of a category's systems. Ties read A to Z, and a system
+/// without the value an order goes by comes after those with it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SystemSort {
+    /// A to Z.
+    #[default]
+    Name,
+    /// Oldest first, by year.
+    ReleaseDate,
+    /// A to Z by maker.
+    Manufacturer,
+    /// Most games first.
+    Games,
+}
+
+impl SystemSort {
+    /// The choices in the order the Sort picker lists them.
+    pub const ALL: [Self; 4] = [
+        Self::Name,
+        Self::ReleaseDate,
+        Self::Manufacturer,
+        Self::Games,
+    ];
+
+    /// The value the setting keeps.
+    pub const fn token(self) -> &'static str {
+        match self {
+            Self::Name => "name",
+            Self::ReleaseDate => "release_date",
+            Self::Manufacturer => "manufacturer",
+            Self::Games => "games",
+        }
+    }
+
+    /// A picked or kept value; `None` for an empty or unknown one.
+    pub fn from_token(token: &str) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|sort| sort.token() == token.trim())
+    }
+
+    /// The `Labels.menu-value` key naming the order.
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            Self::Name => "sort:name",
+            Self::ReleaseDate => "sort:release_date",
+            Self::Manufacturer => "sort:manufacturer",
+            Self::Games => "sort:games",
+        }
+    }
+}
+
 /// Case-insensitive by display name, then exact name, then id.
 pub fn sort_by_display_name(rows: &mut [SystemRow]) {
     rows.sort_by_cached_key(|row| (row.name.to_lowercase(), row.name.clone(), row.id.clone()));
+}
+
+/// Put the rows in `sort`'s order. Every sort here is stable, so the
+/// display name order set first is what settles ties.
+pub fn sort_rows(rows: &mut [SystemRow], sort: SystemSort) {
+    sort_by_display_name(rows);
+    match sort {
+        SystemSort::Name => {}
+        SystemSort::ReleaseDate => {
+            rows.sort_by_cached_key(|row| (row.year().is_empty(), row.year().to_string()));
+        }
+        SystemSort::Manufacturer => rows.sort_by_cached_key(|row| {
+            let maker = row.manufacturer.trim().to_lowercase();
+            (maker.is_empty(), maker)
+        }),
+        SystemSort::Games => {
+            rows.sort_by_key(|row| std::cmp::Reverse(row.games().unwrap_or(0)));
+        }
+    }
 }
 
 /// `systems_by_category`: a system with no category belongs to `Other`.
@@ -348,7 +447,8 @@ fn in_category(system: &CatalogSystem, category: &str) -> bool {
 }
 
 /// The rows of one category: hidden ids dropped (or kept and flagged when
-/// `show_hidden`), names localized for `region`, sorted by display name.
+/// `show_hidden`), names localized for `region`, in display name order.
+/// `sort_rows` puts them in the order the user chose.
 pub fn rows_for_category(
     systems: &[CatalogSystem],
     category: &str,
@@ -633,6 +733,73 @@ mod tests {
             category: "Consoles".into(),
             ..Default::default()
         }
+    }
+
+    fn facts(id: &str, date: &str, maker: &str, games: Option<u32>) -> SystemRow {
+        SystemRow {
+            id: id.into(),
+            name: id.into(),
+            release_date: date.into(),
+            manufacturer: maker.into(),
+            media_count: games,
+            ..SystemRow::default()
+        }
+    }
+
+    fn sorted(rows: &[SystemRow], sort: SystemSort) -> Vec<&str> {
+        let mut out = rows.to_vec();
+        sort_rows(&mut out, sort);
+        out.iter()
+            .filter_map(|row| rows.iter().find(|r| r.id == row.id))
+            .map(|row| row.id.as_str())
+            .collect()
+    }
+
+    #[test]
+    fn a_release_date_reads_as_its_year() {
+        assert_eq!(release_year("1990-11-21"), "1990");
+        assert_eq!(release_year(" 1993 "), "1993");
+        for not_a_date in ["", "N/A", "199", "19901121", "é990-01-01"] {
+            assert_eq!(release_year(not_a_date), "", "{not_a_date}");
+        }
+    }
+
+    #[test]
+    fn each_order_puts_missing_values_last_and_ties_a_to_z() {
+        let rows = [
+            facts("Zed", "1983-07-15", "Sega", Some(5)),
+            facts("bare", "", "", None),
+            facts("Apple", "1983-12-01", "sega", Some(5)),
+            facts("Mid", "1977-01-01", "Atari", Some(90)),
+            facts("Empty", "", " ", Some(0)),
+        ];
+        assert_eq!(
+            sorted(&rows, SystemSort::Name),
+            ["Apple", "bare", "Empty", "Mid", "Zed"]
+        );
+        // The same year is a tie, whatever the month.
+        assert_eq!(
+            sorted(&rows, SystemSort::ReleaseDate),
+            ["Mid", "Apple", "Zed", "bare", "Empty"]
+        );
+        // One maker however Core cased it.
+        assert_eq!(
+            sorted(&rows, SystemSort::Manufacturer),
+            ["Mid", "Apple", "Zed", "bare", "Empty"]
+        );
+        assert_eq!(
+            sorted(&rows, SystemSort::Games),
+            ["Mid", "Apple", "Zed", "bare", "Empty"]
+        );
+    }
+
+    #[test]
+    fn a_kept_order_reads_back_and_an_unknown_one_does_not() {
+        for sort in SystemSort::ALL {
+            assert_eq!(SystemSort::from_token(sort.token()), Some(sort));
+        }
+        assert_eq!(SystemSort::from_token(""), None);
+        assert_eq!(SystemSort::from_token("newest"), None);
     }
 
     #[test]

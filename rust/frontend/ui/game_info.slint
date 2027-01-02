@@ -367,7 +367,7 @@ export component GameInfoModal inherits ModalShell {
                 // Above Play, which a game chosen to play keeps without its
                 // details.
                 if GameInfoView.failed: Text {
-                    text: @tr("Could not load details. Check Zaparoo Core and try again.");
+                    text: @tr("Could not load details. Try again.");
                     font-size: Sizing.font-body;
                     color: Theme.text-primary;
                     wrap: word-wrap;
@@ -673,7 +673,7 @@ export component ManualReader inherits Rectangle {
             width: Math.min(self.preferred-width, parent.width);
             text: GameInfoView.manual-state == ManualState.too-large
                 ? @tr("This manual is too large to open.")
-                : @tr("Could not open the manual. Check Zaparoo Core and try again.");
+                : @tr("Could not open the manual. Try again.");
             font-size: Sizing.font-body;
             color: Theme.text-primary;
             wrap: word-wrap;

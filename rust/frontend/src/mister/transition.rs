@@ -9,8 +9,8 @@
 use super::scanout::Damage;
 use crate::frame_transition::{Active, Blend, CoverFades, Rect, Spec, Started, BLEND_ONE};
 use slint::platform::software_renderer::{
-    PhysicalRegion, PremultipliedRgbaColor, RepaintBufferType, Rgb565Pixel, SoftwareRenderer,
-    TargetPixel, TargetPixelBuffer,
+    PhysicalRegion, PremultipliedRgbaColor, Rgb565Pixel, SoftwareRenderer, TargetPixel,
+    TargetPixelBuffer,
 };
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -259,17 +259,25 @@ pub(super) fn render_with_backdrop<T: PresenterPixel + TargetPixel>(
 ) -> PhysicalRegion {
     let (image, changed) = slide.backdrop(stride, height);
     if changed {
-        renderer.set_repaint_buffer_type(RepaintBufferType::NewBuffer);
+        redraw_whole(renderer);
     }
-    let region = renderer.render_into_buffer(&mut BackdropBuffer {
+    renderer.render_into_buffer(&mut BackdropBuffer {
         data,
         stride,
         background: image.as_deref().map(Vec::as_slice),
-    });
-    if changed {
-        renderer.set_repaint_buffer_type(RepaintBufferType::ReusedBuffer);
-    }
-    region
+    })
+}
+
+/// Has the renderer's next frame cover the whole window. Changing its
+/// `RepaintBufferType` for one frame does that too, but the change back
+/// forgets where every item is, and the frame after, often the first of a
+/// press, draws the whole window again.
+pub(crate) fn redraw_whole(renderer: &SoftwareRenderer) {
+    use i_slint_core::lengths::{LogicalRect, LogicalSize};
+    use i_slint_core::renderer::RendererSealed;
+    // Larger than any window; the renderer clips it to the one it draws.
+    let all = LogicalRect::from_size(LogicalSize::new(65536.0, 65536.0));
+    renderer.mark_dirty_region(all.into());
 }
 
 /// Presenter pixels made the way Slint's software renderer draws an opaque

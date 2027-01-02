@@ -726,13 +726,30 @@ fn repeat_fire(ctx: &Ctx, app: &App) {
     // Modals take one row per repeat, never a page or letter. Their timer
     // must use that same tier rather than slowing down a one-row move as
     // the background browse hold crosses its acceleration thresholds.
-    let tier = if modal_open(app) {
-        rules::HoldTier::Row
-    } else {
-        rules::repeat_tier(&action, tier)
+    let modal = modal_open(app);
+    let showcase = (!modal)
+        .then(|| crate::games::showcase_step(app, &action))
+        .flatten();
+    let (tier, pace) = match showcase {
+        // A row of covers keeps one steady step for the whole hold, slow
+        // enough to follow, and then goes by letter.
+        Some(along) if tier != rules::HoldTier::Letter => (
+            rules::HoldTier::Row,
+            if along {
+                zaparoo_app::showcase::HOLD_STEP_MS
+            } else {
+                zaparoo_app::showcase::HOLD_PAGE_MS
+            },
+        ),
+        Some(_) => (tier, tier.repeat_ms()),
+        None if modal => (rules::HoldTier::Row, rules::HoldTier::Row.repeat_ms()),
+        None => {
+            let tier = rules::repeat_tier(&action, tier);
+            (tier, tier.repeat_ms())
+        }
     };
     dispatch_repeat(ctx, app, &action, tier);
-    schedule_repeat(ctx, app, tier.repeat_ms());
+    schedule_repeat(ctx, app, pace);
 }
 
 pub(crate) fn rapid_page(ctx: &Ctx) -> bool {
@@ -783,13 +800,16 @@ pub(crate) fn dispatch_repeat(ctx: &Ctx, app: &App, action: &str, tier: rules::H
     // Read before dispatch: a modal that owns input keeps this repeat
     // off the rapid flag even though the action still routes to it.
     let owns_input = !modal_open(app);
+    // Every direction can run by letter there.
+    let showcase = owns_input && crate::games::showcase_step(app, action).is_some();
     {
         let mut shared = lock(&ctx.shared);
-        shared.input.dispatch_tier = if owns_input && rules::is_rapid_navigation_action(action) {
-            tier
-        } else {
-            rules::HoldTier::Row
-        };
+        shared.input.dispatch_tier =
+            if owns_input && (showcase || rules::is_rapid_navigation_action(action)) {
+                tier
+            } else {
+                rules::HoldTier::Row
+            };
         shared.input.dispatching_repeat = owns_input;
         shared.input.dispatching_modal_repeat = !owns_input;
     }
@@ -803,6 +823,7 @@ pub(crate) fn dispatch_repeat(ctx: &Ctx, app: &App, action: &str, tier: rules::H
     if owns_input {
         // Publish the held state after dispatch. Qualified repeats preserve
         // the previous rapid state; early repeats still behave like taps.
+        let action = if showcase { "down" } else { action };
         note_rapid(ctx, app, action, tier.is_rapid());
     }
 }

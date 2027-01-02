@@ -28,6 +28,26 @@ with any gettext editor (Poedit, Lokalize, Weblate).
    done
    ```
 
+4. Fill the strings that are now empty in every catalog, in the same change
+   (see "Who fills the strings" below).
+
+## Who fills the strings
+
+Every catalog ships complete. A new or reworded string gets a machine
+translation in all languages in the change that adds it, and it ships like
+any other: there is no "machine translated" mark and no review to wait for.
+A translation with small mistakes is more useful than English, and easier
+for a contributor to correct than to write from nothing.
+
+- Keep a contributor's string for as long as its English is unchanged. Do
+  not rewrite it in passing.
+- When the English is reworded, start from the contributor's old string and
+  change what the new wording needs.
+- Use the words the catalog already uses for "token", "launcher", "reader"
+  and the like, and the same form of address.
+- Name pages in a path ("Settings > System > Credits") exactly as that
+  catalog labels them.
+
 ## Adding a language
 
 Language names are the directory names (`de`, `zh_CN`, ...). They must match

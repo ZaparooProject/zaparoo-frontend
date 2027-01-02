@@ -409,7 +409,7 @@ impl Ring {
             let search = std::thread::Builder::new()
                 .name("audio-queue".into())
                 .spawn(move || {
-                    crate::background::lowest_priority();
+                    crate::cpu::spare_time();
                     let _ = tx.send(search(find));
                 });
             match search {

@@ -425,6 +425,18 @@ impl MisterPlatform {
         self.make_hdmi_presenter()
     }
 
+    /// Moves the views that draw themselves on by one refresh.
+    fn move_showcases(&self, heads: usize) {
+        let now = Platform::duration_since_start(self);
+        for head in 0..heads {
+            crate::showcase::presenter::turn(head, now);
+        }
+    }
+
+    #[allow(
+        clippy::too_many_lines,
+        reason = "one turn of the loop, whose order is what matters"
+    )]
     fn run_dual_event_loop(
         &self,
         hdmi_window: &MinimalSoftwareWindow,
@@ -488,6 +500,7 @@ impl MisterPlatform {
             drs.before_render(hdmi.as_mut(), hdmi_window, rotation);
 
             let preparation = turn_started.elapsed();
+            self.move_showcases(2);
             let force_full_redraw = drs.needs_full_redraw();
             let mut hdmi_busy = hdmi.present_cached_transition();
             let hdmi_cached = hdmi_busy.is_some();
@@ -495,18 +508,17 @@ impl MisterPlatform {
                 || hdmi_window.draw_if_needed(|renderer| {
                     renderer.set_rendering_rotation(rotation);
                     if force_full_redraw {
-                        renderer.set_repaint_buffer_type(RepaintBufferType::NewBuffer);
+                        super::transition::redraw_whole(renderer);
                     }
                     hdmi_busy = Some(hdmi.render_and_present(renderer));
-                    if force_full_redraw {
-                        renderer.set_repaint_buffer_type(RepaintBufferType::ReusedBuffer);
-                    }
                 });
             if hdmi_rendered && force_full_redraw {
                 drs.full_redraw_complete();
             }
             if !hdmi_rendered {
-                hdmi_busy = hdmi.present_cover_fades();
+                hdmi_busy = hdmi
+                    .present_showcase()
+                    .or_else(|| hdmi.present_cover_fades());
             }
             let hdmi_rendered = hdmi_rendered || hdmi_busy.is_some();
             let mut crt_busy = None;
@@ -514,6 +526,9 @@ impl MisterPlatform {
                 renderer.set_rendering_rotation(rotation);
                 crt_busy = Some(crt.render_and_present(renderer));
             });
+            if crt_busy.is_none() {
+                crt_busy = crt.present_showcase();
+            }
             let total_busy = hdmi_busy.unwrap_or_default() + crt_busy.unwrap_or_default();
             if hdmi_rendered || crt_busy.is_some() {
                 pace.drew();
@@ -563,6 +578,7 @@ impl Platform for MisterPlatform {
         reason = "the frame loop reads best as one piece: pacing, DRS policy, and render belong together"
     )]
     fn run_event_loop(&self) -> Result<(), slint::PlatformError> {
+        crate::cpu::drawing();
         let windows = self.windows.borrow().clone();
         if self.dual_head {
             if windows.len() != 2 {
@@ -602,6 +618,7 @@ impl Platform for MisterPlatform {
         self.start_clock();
         let mut pace = Pace::new();
         let mut previous = None;
+        let mut late = false;
         loop {
             if self.queue.quit.load(Ordering::SeqCst) {
                 return Ok(());
@@ -630,7 +647,9 @@ impl Platform for MisterPlatform {
             // canonical destination buffer stays untouched between endpoint
             // renders, and pending timer dirt remains queued for the first
             // normal frame after the transition.
+            self.move_showcases(1);
             let preparation = turn_started.elapsed();
+            profile.moving(turn_started, period);
             if let Some(busy) = presenter.present_cached_transition() {
                 profile.record(busy, Duration::ZERO, period);
                 profile.record_turn(preparation, turn_started.elapsed());
@@ -639,17 +658,28 @@ impl Platform for MisterPlatform {
                 continue;
             }
 
+            // A step's own work and Slint's drawing of what it changed do not
+            // both fit in a refresh beside a moving view. Slint goes on the
+            // next one.
+            late = !late && preparation > LONG_STEP && crate::showcase::presenter::alone();
+            if late {
+                if let Some(busy) = presenter.present_showcase() {
+                    profile.record(busy, presenter.last_copy(), period);
+                    profile.record_turn(preparation, turn_started.elapsed());
+                    pace.drew();
+                    previous = Some(Turn::Presented);
+                    continue;
+                }
+            }
+
             let force_full_redraw = drs.needs_full_redraw();
             let mut busy = None;
             let rendered = window.draw_if_needed(|renderer| {
                 renderer.set_rendering_rotation(rotation);
                 if force_full_redraw {
-                    renderer.set_repaint_buffer_type(RepaintBufferType::NewBuffer);
+                    super::transition::redraw_whole(renderer);
                 }
                 busy = Some(presenter.render_and_present(renderer));
-                if force_full_redraw {
-                    renderer.set_repaint_buffer_type(RepaintBufferType::ReusedBuffer);
-                }
             });
             if rendered && force_full_redraw {
                 drs.full_redraw_complete();
@@ -657,7 +687,10 @@ impl Platform for MisterPlatform {
             // A cover fade still running when Slint has nothing to render
             // publishes its next step on its own.
             if !rendered {
-                if let Some(busy) = presenter.present_cover_fades() {
+                if let Some(busy) = presenter
+                    .present_showcase()
+                    .or_else(|| presenter.present_cover_fades())
+                {
                     profile.record(busy, presenter.last_copy(), period);
                     profile.record_turn(preparation, turn_started.elapsed());
                     pace.drew();
@@ -747,8 +780,25 @@ struct FrameProfile {
     turns: usize,
     preparation_max: Duration,
     turn_max: Duration,
+    /// The last turn's work: before drawing, and drawing.
+    last: (Duration, Duration),
+    motion: Motion,
 }
 
+/// One movement of a view that draws itself, from its first frame to rest.
+#[derive(Default)]
+struct Motion {
+    since: Option<Instant>,
+    frames: u32,
+    missed: u32,
+    /// What a refresh waited for at worst: the work before drawing, and the
+    /// drawing.
+    preparation: Duration,
+    busy: Duration,
+}
+
+/// Work before drawing that leaves no room for both Slint and a moving view.
+const LONG_STEP: Duration = Duration::from_micros(2500);
 const FRAME_BUDGET: Duration = Duration::from_micros(FRAME_PERIOD_US);
 const PROFILE_WINDOW: usize = 600;
 
@@ -757,6 +807,7 @@ impl FrameProfile {
     /// that never render. Total turn time also includes vsync waits.
     fn record_turn(&mut self, preparation: Duration, total: Duration) {
         self.turns += 1;
+        self.last.0 = preparation;
         self.preparation_max = self.preparation_max.max(preparation);
         self.turn_max = self.turn_max.max(total);
         if preparation > FRAME_BUDGET {
@@ -778,7 +829,34 @@ impl FrameProfile {
         }
     }
 
+    /// Counts the refreshes a moving view did not make, and says so once it
+    /// is at rest.
+    fn moving(&mut self, now: Instant, period: Duration) {
+        let last = std::mem::take(&mut self.last);
+        let m = &mut self.motion;
+        if let Some(since) = m.since {
+            let gap = now.duration_since(since).as_secs_f32() / period.as_secs_f32().max(1e-4);
+            m.frames += 1;
+            m.missed += (gap.round() as u32).saturating_sub(1);
+            m.preparation = m.preparation.max(last.0);
+            m.busy = m.busy.max(last.1);
+        }
+        if crate::showcase::presenter::pending(0) {
+            m.since = Some(now);
+        } else if m.since.is_some() {
+            tracing::debug!(
+                frames = m.frames,
+                missed = m.missed,
+                preparation_max_us = m.preparation.as_micros() as u64,
+                busy_max_us = m.busy.as_micros() as u64,
+                "view at rest"
+            );
+            *m = Motion::default();
+        }
+    }
+
     fn record(&mut self, busy: Duration, copy: Duration, budget: Duration) {
+        self.last.1 = busy;
         self.total_rendered += 1;
         if busy > budget {
             self.overruns += 1;

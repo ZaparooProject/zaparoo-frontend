@@ -164,15 +164,20 @@ const LOCKED_ROWS: [&str; 34] = [
 ];
 
 /// Rows only a locked device hides that are not on any Options menu: the
-/// Hub's way out, the device's power, deck creation, and the music
-/// settings Core keeps.
-const LOCKED_PAGE_ROWS: [&str; 9] = [
+/// Hub's way out, the device's power, deck creation, a system's saved tags
+/// (which a locked device still applies), and the music settings Core keeps.
+const LOCKED_PAGE_ROWS: [&str; 14] = [
     "hub_settings",
     "hub_restart",
     "hub_shut_down",
     "hub_sleep",
     "hub_quit",
     "new_deck",
+    "tags_save",
+    "tags_manage",
+    "saved_rename",
+    "saved_hub",
+    "saved_delete",
     "music_autoplay",
     "music_pause_games",
     "music_volume",
@@ -268,20 +273,6 @@ pub fn shows_action(kiosk: Kiosk, id: &str) -> bool {
 /// Whether a Settings page pinned to the Hub shows under `kiosk`.
 pub fn shows_setting_tile(kiosk: Kiosk) -> bool {
     !kiosk.locked()
-}
-
-/// Why Core reports the lock is not sealed (`seal.unsealed`), as the
-/// `Labels.kiosk-unsealed` keys the unlock panel words. A reason this
-/// build does not know is shown as Core gave it.
-pub fn unsealed_key(reason: &str) -> &str {
-    match reason {
-        "hostMenus" => "host_menus",
-        "mainLock" => "main_lock",
-        "mainControls" => "main_controls",
-        "frontend" => "frontend",
-        "idleReset" => "idle_reset",
-        other => other,
-    }
 }
 
 /// How long the unlock has left, `elapsed` after Core said it had
@@ -495,6 +486,7 @@ mod tests {
         for chip in [
             Chip::Search,
             Chip::Sort,
+            Chip::SystemsSort,
             Chip::GroupBy,
             Chip::Filter,
             Chip::More,
@@ -542,12 +534,6 @@ mod tests {
         assert!(shows_action(UNLOCKED, "settings"));
         assert!(!shows_setting_tile(LOCKED));
         assert!(shows_setting_tile(UNLOCKED));
-    }
-
-    #[test]
-    fn unsealed_reasons_map_to_keys_or_pass_through() {
-        assert_eq!(unsealed_key("mainControls"), "main_controls");
-        assert_eq!(unsealed_key("somethingNew"), "somethingNew");
     }
 
     #[test]

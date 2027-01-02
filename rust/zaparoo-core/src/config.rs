@@ -79,6 +79,10 @@ pub struct Config {
     /// Why each skipped `[[themes]]` entry was dropped, for the caller to
     /// log once the logger is up.
     pub theme_skips: Vec<String>,
+    /// The `[[saved_tags]]` entries, in file order. An entry with a key of
+    /// the wrong type reads as if the key were missing;
+    /// `zaparoo_app::saved_tags::usable` decides which apply.
+    pub saved_tags: Vec<SavedTagsConfig>,
     /// Why `frontend.toml` could not be used, when it exists but did not
     /// load. Everything above is then defaults, and nothing may be written
     /// back: a save would replace the user's file with those defaults.
@@ -198,6 +202,7 @@ pub struct SettingsConfig {
     pub systems_browse_layout: Option<String>,
     pub games_browse_layout: Option<String>,
     pub favorites_sort: Option<String>,
+    pub systems_sort: Option<String>,
     pub system_logo_style: Option<String>,
     pub color_scheme: Option<String>,
     pub color_intensity: Option<String>,
@@ -244,6 +249,7 @@ pub struct SettingsConfig {
     pub detail_pane_side: Option<String>,
     pub detail_pane_side_portrait: Option<String>,
     pub hub_tile_size: Option<String>,
+    pub grid_tile_size: Option<String>,
     pub swap_confirm_cancel: Option<bool>,
     pub swap_options_view: Option<bool>,
     /// Retired from Hub use (the Hub grid is a persisted `[[hub.items]]`
@@ -260,9 +266,12 @@ pub struct SettingsConfig {
     pub region: Option<String>,
     pub mister_names: Option<bool>,
     pub crt_video_standard: Option<String>,
+    pub crt_aspect: Option<String>,
     pub crt_h_offset: Option<i32>,
     pub crt_v_offset: Option<i32>,
     pub crt_h_size: Option<i32>,
+    pub crt_margin_h: Option<i32>,
+    pub crt_margin_v: Option<i32>,
 }
 
 #[allow(
@@ -316,14 +325,18 @@ pub struct SettingsMirror<'a> {
     pub detail_pane_side: &'a str,
     pub detail_pane_side_portrait: &'a str,
     pub hub_tile_size: &'a str,
+    pub grid_tile_size: &'a str,
     pub swap_confirm_cancel: bool,
     pub swap_options_view: bool,
     pub region: &'a str,
     pub mister_names: bool,
     pub crt_video_standard: &'a str,
+    pub crt_aspect: &'a str,
     pub crt_h_offset: i32,
     pub crt_v_offset: i32,
     pub crt_h_size: i32,
+    pub crt_margin_h: i32,
+    pub crt_margin_v: i32,
 }
 
 /// One `[[themes]]` entry: a color scheme the user wrote by hand. The
@@ -335,6 +348,14 @@ pub struct ThemeConfig {
     pub primary: String,
     pub accent: String,
     pub text: String,
+}
+
+/// One `[[saved_tags]]` entry: a named set of tags for the systems it lists.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SavedTagsConfig {
+    pub name: String,
+    pub systems: Vec<String>,
+    pub tags: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -362,6 +383,7 @@ impl Default for Config {
             artwork: HashMap::new(),
             themes: Vec::new(),
             theme_skips: Vec::new(),
+            saved_tags: Vec::new(),
             fault: None,
             recoded: false,
         }
@@ -390,6 +412,8 @@ struct RawConfig {
     artwork: HashMap<String, toml::Value>,
     #[serde(default)]
     themes: Vec<RawTheme>,
+    #[serde(default)]
+    saved_tags: Vec<toml::Value>,
 }
 
 #[derive(Deserialize, Default)]
@@ -446,6 +470,54 @@ fn themes_from_raw(raw: Vec<RawTheme>) -> (Vec<ThemeConfig>, Vec<String>) {
     (themes, skips)
 }
 
+fn saved_tags_from_raw(entry: &toml::Value) -> SavedTagsConfig {
+    let list = |key: &str| {
+        let values = entry.get(key).and_then(toml::Value::as_array);
+        clean_strings(values.into_iter().flatten().map(toml::Value::as_str))
+    };
+    SavedTagsConfig {
+        name: entry
+            .get("name")
+            .and_then(toml::Value::as_str)
+            .unwrap_or_default()
+            .trim()
+            .to_string(),
+        systems: list("systems"),
+        tags: list("tags"),
+    }
+}
+
+/// The strings of a list, trimmed, without the empty ones. A list that holds
+/// anything else is not read in part: it comes back empty.
+fn clean_strings<'a>(values: impl Iterator<Item = Option<&'a str>>) -> Vec<String> {
+    let strings: Option<Vec<&str>> = values.collect();
+    strings
+        .unwrap_or_default()
+        .into_iter()
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+/// The same entry read from the document being edited.
+fn saved_tags_from_table(table: &toml_edit::Table) -> SavedTagsConfig {
+    let list = |key: &str| {
+        let values = table.get(key).and_then(toml_edit::Item::as_array);
+        clean_strings(values.into_iter().flatten().map(toml_edit::Value::as_str))
+    };
+    SavedTagsConfig {
+        name: table
+            .get("name")
+            .and_then(toml_edit::Item::as_str)
+            .unwrap_or_default()
+            .trim()
+            .to_string(),
+        systems: list("systems"),
+        tags: list("tags"),
+    }
+}
+
 #[derive(Deserialize, Default)]
 struct RawGeneral {
     language: Option<String>,
@@ -488,6 +560,7 @@ struct RawSettings {
     systems_browse_layout: Option<String>,
     games_browse_layout: Option<String>,
     favorites_sort: Option<String>,
+    systems_sort: Option<String>,
     system_logo_style: Option<String>,
     color_scheme: Option<String>,
     color_intensity: Option<String>,
@@ -534,6 +607,7 @@ struct RawSettings {
     detail_pane_side: Option<String>,
     detail_pane_side_portrait: Option<String>,
     hub_tile_size: Option<String>,
+    grid_tile_size: Option<String>,
     swap_confirm_cancel: Option<bool>,
     swap_options_view: Option<bool>,
     #[serde(default)]
@@ -543,9 +617,12 @@ struct RawSettings {
     region: Option<String>,
     mister_names: Option<bool>,
     crt_video_standard: Option<String>,
+    crt_aspect: Option<String>,
     crt_h_offset: Option<i32>,
     crt_v_offset: Option<i32>,
     crt_h_size: Option<i32>,
+    crt_margin_h: Option<i32>,
+    crt_margin_v: Option<i32>,
 }
 
 #[derive(Deserialize, Default)]
@@ -649,6 +726,7 @@ pub fn load_config(path: &Path) -> Config {
     }
     cfg.settings = settings_config_from_raw(raw.settings);
     (cfg.themes, cfg.theme_skips) = themes_from_raw(raw.themes);
+    cfg.saved_tags = raw.saved_tags.iter().map(saved_tags_from_raw).collect();
     cfg.notice = NoticeConfig {
         commercial_ack: raw.notice.commercial_ack.unwrap_or(false),
     };
@@ -699,6 +777,7 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         games_browse_layout: trim_opt(raw.games_browse_layout)
             .or_else(|| trim_opt(raw.browse_layout)),
         favorites_sort: trim_opt(raw.favorites_sort),
+        systems_sort: trim_opt(raw.systems_sort),
         system_logo_style: trim_opt(raw.system_logo_style),
         color_scheme: trim_opt(raw.color_scheme),
         color_intensity: trim_opt(raw.color_intensity),
@@ -746,6 +825,7 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         detail_pane_side: trim_opt(raw.detail_pane_side),
         detail_pane_side_portrait: trim_opt(raw.detail_pane_side_portrait),
         hub_tile_size: trim_opt(raw.hub_tile_size),
+        grid_tile_size: trim_opt(raw.grid_tile_size),
         swap_confirm_cancel: raw.swap_confirm_cancel,
         swap_options_view: raw.swap_options_view,
         hidden_categories: normalize_string_list(raw.hidden_categories),
@@ -753,9 +833,12 @@ fn settings_config_from_raw(raw: RawSettings) -> SettingsConfig {
         region: trim_opt(raw.region),
         mister_names: raw.mister_names,
         crt_video_standard: trim_opt(raw.crt_video_standard),
+        crt_aspect: trim_opt(raw.crt_aspect),
         crt_h_offset: raw.crt_h_offset,
         crt_v_offset: raw.crt_v_offset,
         crt_h_size: raw.crt_h_size,
+        crt_margin_h: raw.crt_margin_h,
+        crt_margin_v: raw.crt_margin_v,
     }
 }
 
@@ -974,6 +1057,31 @@ fn set_detailed_list_settings(settings: &mut toml_edit::Table, mirror: &Settings
     );
 }
 
+/// The analog output: its standard, shape and calibration.
+fn set_crt_settings(settings: &mut toml_edit::Table, mirror: &SettingsMirror<'_>) {
+    set_str(
+        settings,
+        "crt_video_standard",
+        normalize_crt_video_standard(mirror.crt_video_standard),
+    );
+    set_str(
+        settings,
+        "crt_aspect",
+        normalize_crt_aspect(mirror.crt_aspect),
+    );
+    let (crt_h, crt_v) = clamp_crt_offsets(mirror.crt_h_offset, mirror.crt_v_offset);
+    set_int(settings, "crt_h_offset", i64::from(crt_h));
+    set_int(settings, "crt_v_offset", i64::from(crt_v));
+    set_int(
+        settings,
+        "crt_h_size",
+        i64::from(clamp_crt_h_size(mirror.crt_h_size)),
+    );
+    let margins = CrtMargins::new(mirror.crt_margin_h, mirror.crt_margin_v);
+    set_int(settings, "crt_margin_h", i64::from(margins.h));
+    set_int(settings, "crt_margin_v", i64::from(margins.v));
+}
+
 pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(), String> {
     let mut file = read_config_document(path)?;
     let doc = &mut file.doc;
@@ -1059,23 +1167,12 @@ pub fn save_settings_mirror(path: &Path, mirror: SettingsMirror<'_>) -> Result<(
     set_music_settings(settings, &mirror);
     set_detailed_list_settings(settings, &mirror);
     set_str(settings, "hub_tile_size", mirror.hub_tile_size.trim());
+    set_str(settings, "grid_tile_size", mirror.grid_tile_size.trim());
     set_bool(settings, "swap_confirm_cancel", mirror.swap_confirm_cancel);
     set_bool(settings, "swap_options_view", mirror.swap_options_view);
     set_str(settings, "region", mirror.region.trim());
     set_bool(settings, "mister_names", mirror.mister_names);
-    set_str(
-        settings,
-        "crt_video_standard",
-        normalize_crt_video_standard(mirror.crt_video_standard),
-    );
-    let (crt_h, crt_v) = clamp_crt_offsets(mirror.crt_h_offset, mirror.crt_v_offset);
-    set_int(settings, "crt_h_offset", i64::from(crt_h));
-    set_int(settings, "crt_v_offset", i64::from(crt_v));
-    set_int(
-        settings,
-        "crt_h_size",
-        i64::from(clamp_crt_h_size(mirror.crt_h_size)),
-    );
+    set_crt_settings(settings, &mirror);
 
     let logging = section_mut(doc, "logging", path)?;
     set_bool(logging, "debug", mirror.debug_logging);
@@ -1094,6 +1191,13 @@ pub fn save_favorites_sort(path: &Path, sort: &str) -> Result<(), String> {
 /// survives a power cycle on `MiSTer`. Empty removes the key.
 pub fn save_deck_filter(path: &Path, deck_id: &str) -> Result<(), String> {
     save_optional_setting(path, "deck_filter", deck_id)
+}
+
+/// Persist the order of a category's systems into `frontend.toml`.
+///
+/// Empty restores the default order and removes the optional key.
+pub fn save_systems_sort(path: &Path, sort: &str) -> Result<(), String> {
+    save_optional_setting(path, "systems_sort", sort)
 }
 
 /// The `[settings]` keys that keep the other lists' order and grouping.
@@ -1178,6 +1282,109 @@ pub fn save_artwork_choice(path: &Path, key: &str, value: Option<&str>) -> Resul
     file.write_if_changed(path)
 }
 
+/// Turn the `[[saved_tags]]` entries `before` into `after`, in its order. An
+/// entry that is in both keeps its text and comments, and so does one that
+/// changed but for what changed. An entry `before` does not hold (one that
+/// could not be used) is left as the user wrote it, and one the user has
+/// taken out of the file since stays out.
+pub fn save_saved_tags(
+    path: &Path,
+    before: &[SavedTagsConfig],
+    after: &[SavedTagsConfig],
+) -> Result<(), String> {
+    const KEY: &str = "saved_tags";
+    let mut file = read_config_document(path)?;
+    let tables = match file.doc.remove(KEY) {
+        Some(toml_edit::Item::Value(toml_edit::Value::Array(list))) if list.is_empty() => {
+            toml_edit::ArrayOfTables::new()
+        }
+        Some(item) => item
+            .into_array_of_tables()
+            .map_err(|_| format!("config key {KEY} in {} is not a list", path.display()))?,
+        None => toml_edit::ArrayOfTables::new(),
+    };
+
+    // A table `before` holds leaves its slot empty for whichever entry comes
+    // there in the new order.
+    let mut old: Vec<&SavedTagsConfig> = before.iter().collect();
+    let mut held: Vec<(SavedTagsConfig, toml_edit::Table)> = Vec::new();
+    let mut slots: Vec<Option<toml_edit::Table>> = Vec::new();
+    let mut positions = Vec::new();
+    for table in tables {
+        positions.push(table.position());
+        let entry = saved_tags_from_table(&table);
+        match old.iter().position(|known| **known == entry) {
+            Some(at) => {
+                old.remove(at);
+                held.push((entry, table));
+                slots.push(None);
+            }
+            None => slots.push(Some(table)),
+        }
+    }
+
+    // The unchanged entries first, so that no changed one takes their table.
+    let mut next: Vec<(&SavedTagsConfig, Option<toml_edit::Table>)> = Vec::new();
+    for entry in after {
+        let table = take_saved_tags(&mut held, |known| known == entry);
+        if table.is_none() {
+            // `old` is what the file no longer holds.
+            if let Some(at) = old.iter().position(|gone| *gone == entry) {
+                old.remove(at);
+                continue;
+            }
+        }
+        next.push((entry, table));
+    }
+    let mut written = Vec::with_capacity(next.len());
+    for (entry, table) in next {
+        written.push(table.unwrap_or_else(|| {
+            let mut table = take_saved_tags(&mut held, |known| known.tags == entry.tags)
+                .or_else(|| {
+                    take_saved_tags(&mut held, |known| {
+                        known.name.to_lowercase() == entry.name.to_lowercase()
+                    })
+                })
+                .unwrap_or_default();
+            write_saved_tags(&mut table, entry);
+            table
+        }));
+    }
+
+    let mut written = written.into_iter();
+    let mut list: Vec<toml_edit::Table> = Vec::new();
+    for slot in slots {
+        list.extend(slot.or_else(|| written.next()));
+    }
+    list.extend(written);
+    if !list.is_empty() {
+        // Tables are written by position, not in the order they are held.
+        let last = positions.last().copied().flatten();
+        let mut tables = toml_edit::ArrayOfTables::new();
+        for (index, mut table) in list.into_iter().enumerate() {
+            table.set_position(positions.get(index).copied().unwrap_or(last));
+            tables.push(table);
+        }
+        file.doc.insert(KEY, toml_edit::Item::ArrayOfTables(tables));
+    }
+    file.write_if_changed(path)
+}
+
+/// Take the first table whose entry `wanted` picks out of `held`.
+fn take_saved_tags(
+    held: &mut Vec<(SavedTagsConfig, toml_edit::Table)>,
+    wanted: impl Fn(&SavedTagsConfig) -> bool,
+) -> Option<toml_edit::Table> {
+    let at = held.iter().position(|(entry, _)| wanted(entry))?;
+    Some(held.remove(at).1)
+}
+
+fn write_saved_tags(table: &mut toml_edit::Table, entry: &SavedTagsConfig) {
+    set_str(table, "name", &entry.name);
+    set_string_list(table, "systems", &entry.systems);
+    set_string_list(table, "tags", &entry.tags);
+}
+
 /// Persist a first-run notice acknowledgement into `frontend.toml`.
 /// Mirrors `save_settings_mirror`'s atomic-write + section-preserving
 /// pattern so unrelated keys in the file (core endpoint, video, input
@@ -1204,11 +1411,33 @@ pub const CRT_V_OFFSET_MAX: i32 = 2;
 pub const CRT_H_SIZE_MIN: i32 = -8;
 pub const CRT_H_SIZE_MAX: i32 = 2;
 
-/// Canonical native CRT video standard names. `"480i"` is accepted so
-/// it can be hand-set in `frontend.toml` for hardware smoke tests, but
-/// the settings UI only offers `"ntsc"` and `"pal"` until the 480i
-/// flicker-discipline UI pass lands. Anything unrecognised falls back
-/// to `"ntsc"`.
+/// Room added to each side of the CRT safe area, in 240p pixels: 0 is the
+/// layout's own inset, negative gives some of it back. The low ends reach the
+/// edge of the picture, for a monitor that shows all of it.
+pub const CRT_MARGIN_H_MIN: i32 = -6;
+pub const CRT_MARGIN_H_MAX: i32 = 24;
+pub const CRT_MARGIN_V_MIN: i32 = -12;
+pub const CRT_MARGIN_V_MAX: i32 = 12;
+
+/// The user's correction to the CRT safe area, in range.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct CrtMargins {
+    pub h: i32,
+    pub v: i32,
+}
+
+impl CrtMargins {
+    #[must_use]
+    pub fn new(h: i32, v: i32) -> Self {
+        Self {
+            h: h.clamp(CRT_MARGIN_H_MIN, CRT_MARGIN_H_MAX),
+            v: v.clamp(CRT_MARGIN_V_MIN, CRT_MARGIN_V_MAX),
+        }
+    }
+}
+
+/// Canonical native CRT video standard names. Anything unrecognised falls
+/// back to `"ntsc"`.
 pub fn normalize_crt_video_standard(value: &str) -> &'static str {
     let trimmed = value.trim();
     if trimmed.eq_ignore_ascii_case("pal") {
@@ -1220,15 +1449,34 @@ pub fn normalize_crt_video_standard(value: &str) -> &'static str {
     }
 }
 
+/// The CRT screen shapes on offer. Anything unrecognised is 4:3.
+pub fn normalize_crt_aspect(value: &str) -> &'static str {
+    if value.trim() == "16:9" {
+        "16:9"
+    } else {
+        "4:3"
+    }
+}
+
+/// Whether a standard and screen shape use the wide raster. 480i would need
+/// 960 pixels a line, more than a frame slot holds, so it stays 4:3.
+#[must_use]
+pub fn crt_wide(standard: &str, aspect: &str) -> bool {
+    normalize_crt_aspect(aspect) == "16:9" && normalize_crt_video_standard(standard) != "480i"
+}
+
 /// Framebuffer geometry for a native CRT video standard. The Menu fork
 /// core derives its mode from these exact shapes (352x240 -> mode 0,
-/// 720x480 -> mode 1, 352x288 -> mode 2), as does the C++ writer's fb0
-/// validation.
-pub fn crt_video_dimensions(standard: &str) -> (u32, u32) {
-    match normalize_crt_video_standard(standard) {
-        "pal" => (352, 288),
-        "480i" => (720, 480),
-        _ => (352, 240),
+/// 720x480 -> mode 1, 352x288 -> mode 2, and 468 wide for a 16:9 screen),
+/// as does the C++ writer's fb0 validation.
+#[must_use]
+pub fn crt_video_dimensions(standard: &str, wide: bool) -> (u32, u32) {
+    match (normalize_crt_video_standard(standard), wide) {
+        ("480i", _) => (720, 480),
+        ("pal", false) => (352, 288),
+        ("pal", true) => (468, 288),
+        (_, false) => (352, 240),
+        (_, true) => (468, 240),
     }
 }
 
@@ -1343,8 +1591,9 @@ mod tests {
 
     use super::{
         backup_path, load_config, save_artwork_choice, save_deck_filter, save_favorites_sort,
-        save_hidden_browse_prefs, save_list_view, save_notice_ack, save_settings_mirror, Config,
-        ConfigFault, SettingsMirror,
+        save_hidden_browse_prefs, save_list_view, save_notice_ack, save_saved_tags,
+        save_settings_mirror, save_systems_sort, Config, ConfigFault, SavedTagsConfig,
+        SettingsMirror,
     };
     use std::io::Write;
 
@@ -1401,14 +1650,18 @@ mod tests {
             detail_pane_side: "right",
             detail_pane_side_portrait: "below",
             hub_tile_size: "medium",
+            grid_tile_size: "medium",
             swap_confirm_cancel: false,
             swap_options_view: false,
             region: "auto",
             mister_names: false,
             crt_video_standard: "ntsc",
+            crt_aspect: "4:3",
             crt_h_offset: 0,
             crt_v_offset: 0,
             crt_h_size: 0,
+            crt_margin_h: 0,
+            crt_margin_v: 0,
         }
     }
 
@@ -1737,6 +1990,21 @@ mod tests {
         save_favorites_sort(f.path(), "").expect("save default sort");
         let cfg = load_config(f.path());
         assert_eq!(cfg.settings.favorites_sort, None);
+    }
+
+    #[test]
+    fn save_systems_sort_keeps_other_settings_and_removes_default() {
+        let _env = env_guard();
+        let f = write_tmp("[settings]\nfavorites_sort = \"name\"\n");
+        save_systems_sort(f.path(), "manufacturer").expect("save systems sort");
+        let cfg = load_config(f.path());
+        assert_eq!(cfg.settings.systems_sort.as_deref(), Some("manufacturer"));
+        assert_eq!(cfg.settings.favorites_sort.as_deref(), Some("name"));
+
+        save_systems_sort(f.path(), "").expect("save default systems sort");
+        let cfg = load_config(f.path());
+        assert_eq!(cfg.settings.systems_sort, None);
+        assert_eq!(cfg.settings.favorites_sort.as_deref(), Some("name"));
     }
 
     #[test]
@@ -2087,14 +2355,18 @@ mod tests {
             detail_pane_side: "left",
             detail_pane_side_portrait: "right",
             hub_tile_size: "small",
+            grid_tile_size: "large",
             swap_confirm_cancel: true,
             swap_options_view: true,
             region: "us",
             mister_names: true,
             crt_video_standard: "pal",
+            crt_aspect: "16:9",
             crt_h_offset: -3,
             crt_v_offset: 1,
             crt_h_size: 0,
+            crt_margin_h: 0,
+            crt_margin_v: 0,
         }
     }
 
@@ -2157,11 +2429,13 @@ mod tests {
             Some("right")
         );
         assert_eq!(cfg.settings.hub_tile_size.as_deref(), Some("small"));
+        assert_eq!(cfg.settings.grid_tile_size.as_deref(), Some("large"));
         assert_eq!(cfg.settings.swap_confirm_cancel, Some(true));
         assert_eq!(cfg.settings.swap_options_view, Some(true));
         assert_eq!(cfg.settings.region.as_deref(), Some("us"));
         assert_eq!(cfg.settings.mister_names, Some(true));
         assert_eq!(cfg.settings.crt_video_standard.as_deref(), Some("pal"));
+        assert_eq!(cfg.settings.crt_aspect.as_deref(), Some("16:9"));
         assert_eq!(cfg.settings.crt_h_offset, Some(-3));
         assert_eq!(cfg.settings.crt_v_offset, Some(1));
         assert!(cfg.debug_logging);
@@ -2221,14 +2495,18 @@ mod tests {
                 detail_pane_side: "right",
                 detail_pane_side_portrait: "below",
                 hub_tile_size: "medium",
+                grid_tile_size: "medium",
                 swap_confirm_cancel: false,
                 swap_options_view: false,
                 region: "auto",
                 mister_names: false,
                 crt_video_standard: "ntsc",
+                crt_aspect: "4:3",
                 crt_h_offset: 0,
                 crt_v_offset: 0,
                 crt_h_size: 0,
+                crt_margin_h: 0,
+                crt_margin_v: 0,
             },
         )
         .expect("save");
@@ -2306,6 +2584,7 @@ mod tests {
             detail_pane_side: "right",
             detail_pane_side_portrait: "below",
             hub_tile_size: "medium",
+            grid_tile_size: "medium",
             swap_confirm_cancel: false,
             swap_options_view: false,
             region: "auto",
@@ -2313,9 +2592,12 @@ mod tests {
             // Out-of-range offsets and an unknown standard must be
             // normalised on the way to disk, not written verbatim.
             crt_video_standard: "secam",
+            crt_aspect: "21:9",
             crt_h_offset: 99,
             crt_v_offset: -99,
             crt_h_size: -99,
+            crt_margin_h: 99,
+            crt_margin_v: -99,
         };
         save_settings_mirror(f.path(), mirror).expect("save");
         let written = std::fs::read_to_string(f.path()).expect("read");
@@ -2351,6 +2633,7 @@ mod tests {
         assert_eq!(cfg.settings.reduce_motion, Some(false));
         assert_eq!(cfg.settings.screensaver_timeout.as_deref(), Some("off"));
         assert_eq!(cfg.settings.crt_video_standard.as_deref(), Some("ntsc"));
+        assert_eq!(cfg.settings.crt_aspect.as_deref(), Some("4:3"));
         assert_eq!(cfg.settings.crt_h_offset, Some(8));
         assert_eq!(cfg.settings.crt_v_offset, Some(-8));
         assert!(cfg.debug_logging);
@@ -2373,10 +2656,13 @@ mod tests {
     #[test]
     fn crt_video_dimensions_per_standard() {
         use super::crt_video_dimensions;
-        assert_eq!(crt_video_dimensions("ntsc"), (352, 240));
-        assert_eq!(crt_video_dimensions("pal"), (352, 288));
-        assert_eq!(crt_video_dimensions("480i"), (720, 480));
-        assert_eq!(crt_video_dimensions("garbage"), (352, 240));
+        assert_eq!(crt_video_dimensions("ntsc", false), (352, 240));
+        assert_eq!(crt_video_dimensions("pal", false), (352, 288));
+        assert_eq!(crt_video_dimensions("480i", false), (720, 480));
+        assert_eq!(crt_video_dimensions("garbage", false), (352, 240));
+        assert_eq!(crt_video_dimensions("ntsc", true), (468, 240));
+        assert_eq!(crt_video_dimensions("pal", true), (468, 288));
+        assert_eq!(crt_video_dimensions("480i", true), (720, 480));
     }
 
     #[test]
@@ -2395,6 +2681,16 @@ mod tests {
         assert_eq!(clamp_crt_offsets(-8, 2), (-8, 2));
         assert_eq!(clamp_crt_offsets(9, 3), (8, 2));
         assert_eq!(clamp_crt_offsets(-9, -9), (-8, -8));
+    }
+
+    #[test]
+    fn only_the_240p_and_288p_standards_go_wide() {
+        use super::{crt_wide, normalize_crt_aspect};
+        assert!(crt_wide("ntsc", "16:9"));
+        assert!(crt_wide("pal", " 16:9 "));
+        assert!(!crt_wide("480i", "16:9"));
+        assert!(!crt_wide("ntsc", "4:3"));
+        assert_eq!(normalize_crt_aspect("21:9"), "4:3");
     }
 
     #[test]
@@ -2631,5 +2927,182 @@ text = "#ffffff"
             }]
         );
         assert_eq!(cfg.theme_skips.len(), 3);
+    }
+
+    fn read(path: &std::path::Path) -> String {
+        std::fs::read_to_string(path).expect("read")
+    }
+
+    fn saved_set(name: &str, systems: &[&str], tags: &[&str]) -> SavedTagsConfig {
+        let strings = |values: &[&str]| values.iter().map(|v| (*v).to_string()).collect();
+        SavedTagsConfig {
+            name: name.into(),
+            systems: strings(systems),
+            tags: strings(tags),
+        }
+    }
+
+    const SAVED_TAGS: &str = r#"# mine
+[video]
+width = 1280 # keep
+
+# For the cabinet
+[[saved_tags]]
+name = "Shmups"
+systems = ["Arcade"]
+tags = ["genre:shmup", "players:1"] # solo
+
+# Not finished
+[[saved_tags]]
+name = "Broken"
+tags = "genre:rpg"
+
+[[saved_tags]]
+name = "RPGs"
+systems = ["SNES", "Genesis"]
+tags = ["genre:rpg"]
+
+[settings]
+language = "de"
+"#;
+
+    #[test]
+    fn saved_tags_load_in_order_with_bad_keys_left_empty() {
+        let f = write_tmp(SAVED_TAGS);
+        let cfg = load_config(f.path());
+        assert!(cfg.fault.is_none());
+        assert_eq!(
+            cfg.saved_tags,
+            [
+                saved_set("Shmups", &["Arcade"], &["genre:shmup", "players:1"]),
+                saved_set("Broken", &[], &[]),
+                saved_set("RPGs", &["SNES", "Genesis"], &["genre:rpg"]),
+            ]
+        );
+    }
+
+    #[test]
+    fn saving_tags_edits_only_what_changed() {
+        let f = write_tmp(SAVED_TAGS);
+        let shmups = saved_set("Shmups", &["Arcade"], &["genre:shmup", "players:1"]);
+        let rpgs = saved_set("RPGs", &["SNES", "Genesis"], &["genre:rpg"]);
+        let before = [shmups.clone(), rpgs.clone()];
+
+        save_saved_tags(f.path(), &before, &before).expect("save");
+        assert_eq!(read(f.path()), SAVED_TAGS);
+
+        let long = saved_set("Long ones", &["SNES", "Genesis"], &["genre:rpg"]);
+        let new = saved_set("Racers", &["SNES"], &["~genre:racing", "~genre:sports"]);
+        let after = [shmups.clone(), long.clone(), new.clone()];
+        save_saved_tags(f.path(), &before, &after).expect("save");
+        let text = read(f.path());
+        for kept in [
+            "width = 1280 # keep",
+            "# For the cabinet",
+            "# solo",
+            "# Not finished",
+            "tags = \"genre:rpg\"",
+            "language = \"de\"",
+        ] {
+            assert!(text.contains(kept), "{kept} is gone from:\n{text}");
+        }
+        let broken = saved_set("Broken", &[], &[]);
+        assert_eq!(
+            load_config(f.path()).saved_tags,
+            [shmups, broken.clone(), long, new]
+        );
+
+        save_saved_tags(f.path(), &after, &[]).expect("save");
+        assert_eq!(load_config(f.path()).saved_tags, [broken]);
+        assert!(read(f.path()).contains("width = 1280 # keep"));
+    }
+
+    #[test]
+    fn saved_tags_are_written_in_their_order() {
+        let set = |name: &str, tag: &str| saved_set(name, &["Arcade"], &[tag]);
+        let (a, b, c) = (
+            set("A", "genre:rpg"),
+            set("B", "genre:shmup"),
+            set("C", "genre:puzzle"),
+        );
+        let file = "# first\n[[saved_tags]]\nname = \"A\"\nsystems = [\"Arcade\"]\ntags = [\"genre:rpg\"]\n\n\
+                    # second\n[[saved_tags]]\nname = \"B\"\nsystems = [\"Arcade\"]\ntags = [\"genre:shmup\"]\n\n\
+                    # third\n[[saved_tags]]\nname = \"C\"\nsystems = [\"Arcade\"]\ntags = [\"genre:puzzle\"]\n\n\
+                    [settings]\nlanguage = \"de\"\n";
+        let before = [a.clone(), b.clone(), c.clone()];
+
+        // C takes A's name: its own comment stays with it.
+        let f = write_tmp(file);
+        let over = [b.clone(), set("A", "genre:puzzle")];
+        save_saved_tags(f.path(), &before, &over).expect("save");
+        assert_eq!(load_config(f.path()).saved_tags, over);
+        let text = read(f.path());
+        assert!(!text.contains("# first"), "{text}");
+        assert!(
+            text.contains("# third\n[[saved_tags]]\nname = \"A\""),
+            "{text}"
+        );
+        assert!(text.ends_with("[settings]\nlanguage = \"de\"\n"), "{text}");
+
+        // An entry split in two stays ahead of the next one.
+        let f = write_tmp(file);
+        let split = [a, set("New", "genre:rpg"), b, c];
+        save_saved_tags(f.path(), &before, &split).expect("save");
+        assert_eq!(load_config(f.path()).saved_tags, split);
+        assert!(read(f.path()).ends_with("[settings]\nlanguage = \"de\"\n"));
+    }
+
+    #[test]
+    fn saved_tags_taken_out_of_the_file_by_hand_stay_out() {
+        let f = write_tmp(SAVED_TAGS);
+        let shmups = saved_set("Shmups", &["Arcade"], &["genre:shmup", "players:1"]);
+        let rpgs = saved_set("RPGs", &["SNES", "Genesis"], &["genre:rpg"]);
+        let gone = saved_set("Gone", &["SNES"], &["genre:puzzle"]);
+        let new = saved_set("Racers", &["SNES"], &["genre:racing"]);
+        save_saved_tags(
+            f.path(),
+            &[shmups.clone(), gone.clone(), rpgs.clone()],
+            &[shmups.clone(), gone, rpgs.clone(), new.clone()],
+        )
+        .expect("save");
+        assert_eq!(
+            load_config(f.path()).saved_tags,
+            [shmups, saved_set("Broken", &[], &[]), rpgs, new]
+        );
+    }
+
+    #[test]
+    fn a_list_with_a_value_that_is_not_text_is_not_read_in_part() {
+        let text =
+            "[[saved_tags]]\nname = \"RPGs\"\nsystems = [\"SNES\"]\ntags = [\"genre:rpg\", 42]\n";
+        let f = write_tmp(text);
+        assert_eq!(
+            load_config(f.path()).saved_tags,
+            [saved_set("RPGs", &["SNES"], &[])]
+        );
+        let new = saved_set("Racers", &["SNES"], &["genre:racing"]);
+        save_saved_tags(f.path(), &[], &[new]).expect("save");
+        assert!(read(f.path()).starts_with(text));
+    }
+
+    #[test]
+    fn saved_tags_start_a_missing_file_and_take_an_inline_list() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("frontend.toml");
+        let set = saved_set("RPGs", &["SNES"], &["genre:rpg"]);
+        save_saved_tags(&path, &[], std::slice::from_ref(&set)).expect("save");
+        assert_eq!(load_config(&path).saved_tags, std::slice::from_ref(&set));
+
+        let f = write_tmp(
+            "saved_tags = [{ name = \"RPGs\", systems = [\"SNES\"], tags = [\"genre:rpg\"] }]\n",
+        );
+        let more = saved_set("Racers", &["SNES"], &["genre:racing"]);
+        let after = [set.clone(), more];
+        save_saved_tags(f.path(), &[set], &after).expect("save");
+        assert_eq!(load_config(f.path()).saved_tags, after);
+
+        let f = write_tmp("saved_tags = []\n");
+        save_saved_tags(f.path(), &[], &after).expect("save");
+        assert_eq!(load_config(f.path()).saved_tags, after);
     }
 }

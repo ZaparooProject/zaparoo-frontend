@@ -47,9 +47,9 @@ mod generated {
 }
 use generated::{
     ActionStatus, AppCue, ControlKind, DeviceValue, DialogButton, DialogKind, DisabledReason,
-    EmptyReason, ErrorKind, GamesMode, HeaderLogo, HubTileSize, LogPhase, OnlineLinkPhase,
-    Orientation, PairFailure, PairPhase, PaneSide, RowKind, ScopeKind, Screen, SettingsPage,
-    SetupKind, SetupPicker, StatusKind, SystemsMode, VideoStandard,
+    EmptyReason, ErrorKind, GamesMode, HeaderLogo, LogPhase, OnlineLinkPhase, Orientation,
+    PairFailure, PairPhase, PaneSide, RowKind, ScopeKind, Screen, SettingsPage, SetupKind,
+    SetupPicker, StatusKind, SystemsMode, TileSize, VideoStandard,
 };
 use generated::{
     App, Backdrop, Brand, GlyphSource, GridCell, LetterBucket, MenuEntry, Sizing, Theme,
@@ -81,6 +81,12 @@ mod aquarium_assets;
     reason = "the app's logo loader; the snapshot tool loads synchronously"
 )]
 mod brand;
+#[path = "../cpu.rs"]
+#[allow(
+    dead_code,
+    reason = "places the app's threads, which this tool has not"
+)]
+mod cpu;
 #[path = "../fonts.rs"]
 mod fonts;
 #[path = "../glyphs.rs"]
@@ -100,6 +106,12 @@ mod qr;
     reason = "the screensaver's scene; snapshots step it without the runtime"
 )]
 mod screensaver_scene;
+#[path = "../showcase/mod.rs"]
+#[allow(
+    dead_code,
+    reason = "the app's game views; snapshots draw them standing still"
+)]
+mod showcase;
 #[path = "../sizing.rs"]
 #[allow(
     dead_code,
@@ -108,6 +120,19 @@ mod screensaver_scene;
 mod sizing;
 #[path = "../theme.rs"]
 mod theme;
+
+use generated::{BrowseShowcase, InfoLineData, PickSignal, Showcase, ShowcaseSheet};
+/// Named here because the views look for them at the crate root.
+type Overlays<'a> = generated::Overlays<'a>;
+type PageBar<'a> = generated::PageBar<'a>;
+
+/// The views' titles run on a thread of their own, which takes the language
+/// for itself.
+fn apply_language(setting: &str) {
+    if slint::select_bundled_translation(setting).is_ok() {
+        fonts::set_han_preference(setting);
+    }
+}
 
 thread_local! {
     static WINDOW: RefCell<Option<Rc<MinimalSoftwareWindow>>> = const { RefCell::new(None) };
@@ -248,7 +273,18 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         f64::from(width),
         f64::from(height),
         shell.get_orientation(),
-        crt,
+        crt.then(|| {
+            // ZAPAROO_SNAPSHOT_MARGINS="<sides> <top>" renders with the
+            // Screen position page's margins.
+            let text = std::env::var("ZAPAROO_SNAPSHOT_MARGINS").unwrap_or_default();
+            let mut steps = text.split_whitespace().filter_map(|n| n.parse().ok());
+            let margins = zaparoo_core::config::CrtMargins::new(
+                steps.next().unwrap_or(0),
+                steps.next().unwrap_or(0),
+            );
+            sizing::set_crt_margins(&app, margins);
+            margins
+        }),
     );
     // ZAPAROO_SNAPSHOT_PROFILE renders an interface profile the host is
     // not: `handheld` is what a Steam Deck resolves `device` to, and it
@@ -270,8 +306,14 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         .set_help_bar_enabled(std::env::var("ZAPAROO_SNAPSHOT_HELP_BAR").as_deref() != Ok("off"));
     // ZAPAROO_SNAPSHOT_HUB_SIZE=small|large renders another Hub tile size.
     app.global::<Sizing>()
-        .set_hub_tile_size(state_types::hub_tile_size(
+        .set_hub_tile_size(state_types::tile_size(
             &std::env::var("ZAPAROO_SNAPSHOT_HUB_SIZE").unwrap_or_default(),
+        ));
+    // ZAPAROO_SNAPSHOT_GRID_SIZE=small|large does the same for the system
+    // and game grids.
+    app.global::<Sizing>()
+        .set_grid_tile_size(state_types::tile_size(
+            &std::env::var("ZAPAROO_SNAPSHOT_GRID_SIZE").unwrap_or_default(),
         ));
     sizing::apply_scene(&app, sizing::Scene::of(&app, scene_w, scene_h, crt));
     fixture_saver(&app, screen);
@@ -307,8 +349,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     }
     // "hub-kiosk-locked": the padlock after the profile name;
     // "hub-kiosk-unlocked": the open padlock and the unlock's time left;
-    // "hub-kiosk-unlock": the PIN panel unlocking a device that is not
-    // sealed.
+    // "hub-kiosk-unlock": the PIN panel unlocking the device.
     if screen.contains("hub-kiosk") {
         shell.set_profile_name("Sam".into());
         shell.set_playtime_hours(1);
@@ -320,17 +361,12 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         } else {
             shell.set_kiosk_lock(generated::KioskLock::Locked);
         }
-        if screen.ends_with("kiosk-unlock") {
+        if screen.trim_end_matches("-tate").ends_with("kiosk-unlock") {
             let pin = app.global::<generated::PinView>();
             pin.set_page(generated::PinPage::Entry);
             pin.set_digits(2);
             pin.set_focus(4);
             pin.set_unlocking(true);
-            pin.set_device(true);
-            pin.set_unsealed(slint::ModelRc::new(slint::VecModel::from(vec![
-                slint::SharedString::from("main_controls"),
-                slint::SharedString::from("frontend"),
-            ])));
             pin.set_name("Callan".into());
             pin.set_open(true);
         }
@@ -502,6 +538,7 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         }
     }
     if screen.ends_with("filter-picker")
+        || screen.ends_with("filter-saved")
         || screen.ends_with("filter-values")
         || screen.ends_with("system-picker")
     {
@@ -592,17 +629,35 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
                     value,
                 )
             };
-            (
-                "title:filter",
-                vec![
-                    chosen("genre", "Platformer +1"),
-                    any("year"),
-                    chosen("players", "2"),
-                    any("region"),
-                    row("filter_clear", "filter_clear", "", "", "", MenuRole::Action),
-                ],
-                0,
-            )
+            // "filter-saved" leads with a system's saved tags, one in use.
+            let saved_page = screen.ends_with("filter-saved");
+            let header = |key: &str| row("", key, "", "", "", MenuRole::Header);
+            let action = |id: &str| row(id, id, "", "", "", MenuRole::Action);
+            let mut rows = Vec::new();
+            if saved_page {
+                let saved = |name: &str, role: MenuRole| {
+                    row("saved", "name:saved_tags", name, "", "", role)
+                };
+                rows.extend([
+                    header("section:saved_tags"),
+                    saved("Couch platformers", MenuRole::Chosen),
+                    saved("Shmups for the cabinet", MenuRole::Option),
+                    header("section:choose_tags"),
+                ]);
+            }
+            rows.extend([
+                chosen("genre", "Platformer +1"),
+                any("year"),
+                chosen("players", "2"),
+                any("region"),
+            ]);
+            if saved_page {
+                rows.push(action("tags_manage"));
+            } else {
+                rows.push(action("tags_save"));
+            }
+            rows.push(action("filter_clear"));
+            ("title:filter", rows, i32::from(saved_page))
         };
         ov.set_list_title(title.into());
         ov.set_list_form(true);
@@ -1085,37 +1140,36 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     if screen.ends_with("launcher-picker") {
         let ov = app.global::<generated::Overlays>();
         ov.set_list_title("title:change_launcher".into());
+        let row = |id: &str, name: &str, detail: &str, reason_key: &str| MenuEntry {
+            role: generated::MenuRole::default(),
+            detail_key: slint::SharedString::default(),
+            id: id.into(),
+            label: name.into(),
+            label_key: if id == "default" {
+                "launcher:default".into()
+            } else {
+                "".into()
+            },
+            enabled: reason_key.is_empty(),
+            reason_key: reason_key.into(),
+            detail: detail.into(),
+        };
         ov.set_list_entries(slint::ModelRc::new(slint::VecModel::from(vec![
-            MenuEntry {
-                role: generated::MenuRole::default(),
-                detail_key: slint::SharedString::default(),
-                id: "default".into(),
-                label: "".into(),
-                label_key: "launcher:default".into(),
-                enabled: true,
-                reason_key: "".into(),
-                detail: "".into(),
-            },
-            MenuEntry {
-                role: generated::MenuRole::default(),
-                detail_key: slint::SharedString::default(),
-                id: "RetroArch".into(),
-                label: "RetroArch".into(),
-                label_key: "".into(),
-                enabled: true,
-                reason_key: "".into(),
-                detail: "".into(),
-            },
-            MenuEntry {
-                role: generated::MenuRole::default(),
-                detail_key: slint::SharedString::default(),
-                id: "DuckStation".into(),
-                label: "DuckStation".into(),
-                label_key: "".into(),
-                enabled: false,
-                reason_key: "launcher:not_installed".into(),
-                detail: "".into(),
-            },
+            row("default", "", "RetroAchievements", ""),
+            row("PSX", "PlayStation", "PSX_20260807.rbf", ""),
+            row("2XPSX", "2x CPU", "PSX2XCPU_20260413.rbf", ""),
+            row("DualRAMPSX", "Dual RAM", "PSX_20261120.rbf", ""),
+            row("LLAPIPSX", "LLAPI", "PSX_LLAPI_20251206.rbf", ""),
+            row("PhysicalDiscPSX", "Physical disc", "PSX_20260807.rbf", ""),
+            row("RAPSX", "RetroAchievements", "PSX.rbf", ""),
+            row("SindenPSX", "Sinden", "PSX_Sinden_20240705.rbf", ""),
+            row("DB9PSX", "DB9", "", "launcher:not_installed"),
+            row(
+                "DB9DualRAMPSX",
+                "DB9 + Dual RAM",
+                "",
+                "launcher:not_installed",
+            ),
         ])));
         ov.set_list_index(1);
         ov.set_list_open(true);
@@ -1528,10 +1582,15 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
             } else {
                 DialogKind::QuitConfirm
             });
-            overlays.set_dialog_buttons(slint::ModelRc::new(slint::VecModel::from(vec![
-                DialogButton::No,
-                DialogButton::Yes,
-            ])));
+            let mut buttons = vec![DialogButton::No, DialogButton::Yes];
+            if screen.ends_with("hd-crt-dialog") {
+                overlays.set_dialog_kind(DialogKind::HdCrtWarning);
+            } else if screen.ends_with("keep-picture-dialog") {
+                overlays.set_dialog_kind(DialogKind::KeepPicture);
+                overlays.set_dialog_arg("12".into());
+                buttons = vec![DialogButton::Revert, DialogButton::Keep];
+            }
+            overlays.set_dialog_buttons(slint::ModelRc::new(slint::VecModel::from(buttons)));
             overlays.set_dialog_focus(0);
         }
         overlays.set_dialog_open(true);
@@ -1764,8 +1823,15 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
         let overlays = app.global::<generated::Overlays>();
         overlays.set_crt_h_offset(4);
         overlays.set_crt_v_offset(-2);
-        // `calibration-width`: the mode the options button switches to.
-        overlays.set_crt_size_mode(screen == "calibration-width");
+        // `calibration-width` and `calibration-margins`: the modes the
+        // options button switches to.
+        overlays.set_crt_adjust(match screen {
+            "calibration-width" => generated::CrtAdjust::Width,
+            "calibration-margins" => generated::CrtAdjust::Margins,
+            _ => generated::CrtAdjust::Position,
+        });
+        overlays.set_crt_margin_h(8);
+        overlays.set_crt_margin_v(-3);
         overlays.set_crt_calibration_open(true);
     }
     // "update-*" renders the Update screen from a seeded `UpdateView`, with
@@ -1902,9 +1968,18 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     if background && rotation == RenderingRotation::NoRotation {
         apply_background(&app, &window, width, height);
     }
+    let mut buf = vec![PremultipliedRgbaColor::default(); width as usize * height as usize];
+    if let Some(layout) = showcase_layout(screen) {
+        // The scene reports its size to `Sizing` once it is drawn.
+        window.draw_if_needed(|renderer| {
+            renderer.set_rendering_rotation(rotation);
+            renderer.render(buf.as_mut_slice(), width as usize);
+        });
+        slint::platform::update_timers_and_animations();
+        fixture_showcase(&app, layout);
+    }
     slint::platform::update_timers_and_animations();
 
-    let mut buf = vec![PremultipliedRgbaColor::default(); width as usize * height as usize];
     let rendered = window.draw_if_needed(|renderer| {
         renderer.set_rendering_rotation(rotation);
         renderer.render(buf.as_mut_slice(), width as usize);
@@ -1945,6 +2020,91 @@ fn render(width: u32, height: u32, out: &str, screen: &str, help_two_rows: bool)
     img.save(out).expect("write png");
     println!("wrote {out}");
     true
+}
+
+/// `…games-row`, `…games-cover-flow` and `…games-wheel`: the game list as
+/// moving art.
+fn showcase_layout(screen: &str) -> Option<&'static str> {
+    ["row", "cover-flow", "wheel"]
+        .into_iter()
+        .find(|layout| screen.ends_with(&format!("games-{layout}")))
+}
+
+/// Fills a view from the games fixture's names. The art is generated, or
+/// `NN_boxart.png`, `NN_logo.png` and `NN_snap.png` from the folder
+/// `ZAPAROO_SNAPSHOT_ART` names.
+fn fixture_showcase(app: &App, layout: &str) {
+    use showcase::{Entry, Feed, Source};
+    const AT: usize = 6;
+    const TOTAL: usize = 21;
+    let folder = std::env::var_os("ZAPAROO_SNAPSHOT_ART").map(std::path::PathBuf::from);
+    let art = |index: usize, kind: &str| -> Source {
+        let image = match &folder {
+            Some(folder) => image::open(folder.join(format!("{index:02}_{kind}.png")))
+                .ok()
+                .map(|image| {
+                    let rgba = image.into_rgba8();
+                    let (w, h) = rgba.dimensions();
+                    slint::SharedPixelBuffer::clone_from_slice(&rgba, w, h)
+                }),
+            // Some games have no logo or screenshot: their name stands in.
+            None if kind != "boxart" && index % 3 == 1 => None,
+            None => fixture_cover(index as u32 + u32::from(kind == "snap")).to_rgba8(),
+        };
+        image.map_or(Source::Missing, |image| {
+            Source::Image((index * 10 + kind.len()) as u64, image)
+        })
+    };
+    if let Ok(language) = std::env::var("ZAPAROO_SNAPSHOT_LANG") {
+        showcase::set_language(&language);
+    }
+    showcase::set_games_layout(app, layout);
+    showcase::start(app, None);
+    app.global::<Showcase>().set_ready(true);
+    let names = slint::Model::iter(&app.global::<GamesView>().get_cells())
+        .map(|cell| cell.name.to_string())
+        .collect::<Vec<_>>();
+    let paging = zaparoo_app::media_list::list_paging(AT, TOTAL, Some(TOTAL), false, 5, false);
+    let view = app.global::<GamesView>();
+    view.set_current_index(AT as i32);
+    view.set_count(TOTAL as i32);
+    view.set_total_items(TOTAL as i32);
+    // One of them is a folder.
+    view.set_total_files(TOTAL as i32 - 1);
+    view.set_list_page(paging.current_page as i32);
+    view.set_list_total_pages(paging.total_pages as i32);
+    view.set_has_items_above(paging.has_items_above);
+    view.set_has_items_below(paging.has_items_below);
+    let entries = (0..TOTAL)
+        .map(|index| Entry {
+            index,
+            id: index as u64,
+            info: zaparoo_app::info_line::InfoLine {
+                name: names
+                    .get(index % names.len().max(1))
+                    .cloned()
+                    .unwrap_or_default(),
+                tags: "USA".into(),
+                ..Default::default()
+            },
+            icon: if index == 5 { "icons/Folder" } else { "" },
+            cover: if index == 5 {
+                Source::Missing
+            } else {
+                art(index, "boxart")
+            },
+            shot: art(index, "snap"),
+            logo: art(index, "logo"),
+        })
+        .collect();
+    showcase::feed(Feed {
+        list: 1,
+        at: AT,
+        total: TOTAL,
+        step_ms: 0,
+        entries,
+    });
+    showcase::settle(Duration::from_secs(20));
 }
 
 /// The header logo setting. `…logo-custom` shows a custom image, the one
@@ -2255,6 +2415,8 @@ fn off_grid_text(app: &App) -> Vec<String> {
     use i_slint_core::textlayout::DEFAULT_FONT_SIZE;
     use i_slint_core::window::WindowInner;
 
+    let sizing = app.global::<Sizing>();
+    let interlaced = sizing.get_crt() && !sizing.get_tier_240();
     let root = ItemRc::new_root(WindowInner::from_pub(app.window()).component());
     let mut found = Vec::new();
     root.visit_descendants(|item| {
@@ -2273,9 +2435,12 @@ fn off_grid_text(app: &App) -> Vec<String> {
         if let Some((text, align, font)) = text {
             if !text.trim().is_empty() && item.is_visible() && all_bitmap_face(&text) {
                 let size = font.pixel_size.unwrap_or(DEFAULT_FONT_SIZE).get();
-                if ![32, 64].contains(&((size * 4.0).round() as i32)) {
+                let quarters = (size * 4.0).round() as i32;
+                // 480i's lines are half as high, so 8 px is too small there.
+                if quarters != 64 && (interlaced || quarters != 32) {
                     found.push(format!(
-                        "{text:?} is set at {size} px, not 8 or 16{}",
+                        "{text:?} is set at {size} px, not {}{}",
+                        if interlaced { "16" } else { "8 or 16" },
                         element_path(item)
                     ));
                 }
@@ -3384,10 +3549,8 @@ fn fixture_screen(screen: &str) -> Screen {
     {
         Screen::Settings
     } else if screen.trim_start_matches("crt-").starts_with("saver")
-        || matches!(
-            screen,
-            "dialog" | "alert" | "config-alert" | "notice" | "calibration" | "calibration-width"
-        )
+        || screen.starts_with("calibration")
+        || matches!(screen, "dialog" | "alert" | "config-alert" | "notice")
     {
         Screen::Hub
     } else if screen.contains("about") {
@@ -4681,6 +4844,8 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
     let controls = screen.contains("settings-page-controls");
     let controllers_page = screen.contains("settings-page-controllers");
     let saver_page = screen.contains("settings-page-screensaver");
+    // "settings-page-display" is a MiSTer's: the display rows only it has.
+    let display_page = screen.contains("settings-page-display");
     let none_connected = screen.contains("controllers-none");
     let nothing_found = screen.contains("controllers-empty");
     let paired_page = screen.contains("settings-page-paired");
@@ -4813,6 +4978,8 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         SettingsPage::Browsing
     } else if saver_page {
         SettingsPage::Screensaver
+    } else if display_page {
+        SettingsPage::Display
     } else if readers_page {
         SettingsPage::Readers
     } else if types_page {
@@ -4847,8 +5014,10 @@ fn fixture_settings(app: &App, scene_w: f64, scene_h: f64, crt: bool, screen: &s
         SettingsPage::Root
     };
     let registry = rules::Inputs {
-        is_mister: crt,
+        is_mister: crt || display_page,
         crt_enabled: crt,
+        crt_aspect: true,
+        hd_crt_offered: true,
         debug_build: false,
         log_upload: system_page,
         can_pick_folder: device_page,
@@ -5548,14 +5717,17 @@ fn fixture_games(
         })
         .collect();
     // The `…-markers` screens focus the hidden game.
-    let selected = anchor_index.unwrap_or(if all_markers { 5 } else { 0 });
-    let label = cells[selected.min(cells.len() - 1)].clone();
-    if let Some(index) = anchor_index {
+    // A large grid tile size can leave the page shorter than the item asked for.
+    let selected = anchor_index
+        .unwrap_or(if all_markers { 5 } else { 0 })
+        .min(cells.len() - 1);
+    let label = cells[selected].clone();
+    if anchor_index.is_some() {
         let rect = zaparoo_app::paged_grid::cell_rect(
             &fit,
             &insets,
-            (index / columns.max(1) as usize) as i32,
-            (index % columns.max(1) as usize) as i32,
+            (selected / columns.max(1) as usize) as i32,
+            (selected % columns.max(1) as usize) as i32,
         );
         let overlays = app.global::<generated::Overlays>();
         overlays.set_context_anchor_x(rect.x as f32);
@@ -5699,7 +5871,7 @@ fn fixture_games(
     } else {
         (false, false, false, false)
     };
-    let mut info = generated::InfoLineData {
+    let mut info = InfoLineData {
         name: label.name.clone(),
         favorite,
         liked,
@@ -5723,7 +5895,7 @@ fn fixture_games(
         info.tags = "".into();
         view.set_count(i32::try_from(DECKS.len()).unwrap_or(0));
     } else if mode == GamesMode::Recommended {
-        info.pick = generated::PickSignal::Played;
+        info.pick = PickSignal::Played;
         info.seed = "Contra".into();
         info.tags = "".into();
     } else if mode == GamesMode::TopPlayed {
@@ -5808,7 +5980,10 @@ fn fixture_systems(app: &App, scene_w: f64, scene_h: f64, crt: bool, mode: Syste
                 chip("search_here", "search_here", ""),
             ]
         } else {
-            vec![chip("search_here", "search_here", "")]
+            vec![
+                chip("systems_sort", "systems_sort", "sort:manufacturer"),
+                chip("search_here", "search_here", ""),
+            ]
         })));
     let grid_y = derived.header_bottom
         + profile.status.top_margin
@@ -5859,7 +6034,9 @@ fn fixture_systems(app: &App, scene_w: f64, scene_h: f64, crt: bool, mode: Syste
     let view = app.global::<SystemsView>();
     view.set_mode(mode);
     view.set_favorites_total(if favorites { 87 } else { -1 });
-    view.set_label_count(if favorites || top { 12 } else { -1 });
+    view.set_label_count(if favorites || top { 12 } else { 247 });
+    view.set_label_maker("Example Corp".into());
+    view.set_label_year("1990".into());
     view.set_cells(slint::ModelRc::new(slint::VecModel::from(cells)));
     view.set_list_rows(slint::ModelRc::new(slint::VecModel::from(list_rows)));
     view.set_list_sel(2);
@@ -5874,7 +6051,7 @@ fn fixture_systems(app: &App, scene_w: f64, scene_h: f64, crt: bool, mode: Syste
     view.set_has_items_below(true);
     view.set_detail_title("Example System 15".into());
     view.set_detail_wordmark(true);
-    view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(vec![
+    let mut detail_rows = vec![
         generated::DetailRow {
             key: "category".into(),
             value: "Consoles".into(),
@@ -5887,7 +6064,14 @@ fn fixture_systems(app: &App, scene_w: f64, scene_h: f64, crt: bool, mode: Syste
             key: "manufacturer".into(),
             value: "Example Corp".into(),
         },
-    ])));
+    ];
+    if !favorites && !top {
+        detail_rows.push(generated::DetailRow {
+            key: "games".into(),
+            value: "247".into(),
+        });
+    }
+    view.set_detail_rows(slint::ModelRc::new(slint::VecModel::from(detail_rows)));
     view.set_category("Console".into());
     view.set_count(30);
     view.set_page(1);

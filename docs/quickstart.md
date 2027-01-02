@@ -114,8 +114,8 @@ ZAPAROO_CORE_ENDPOINT=ws://127.0.0.1:9000/api/v0.1 just run-dev
 
 `just run-dev --crt` lays the UI out for native CRT output at the resolution of
 the configured CRT video standard (352x240 for NTSC, 352x288 for PAL, 720x480
-for 480i). `just snapshots` renders every screen at the CRT tier offline as
-well.
+for 480i; 468 pixels wide for NTSC and PAL when `crt_aspect` is `16:9`).
+`just snapshots` renders every screen in the CRT modes offline as well.
 
 ### Window size and fullscreen
 

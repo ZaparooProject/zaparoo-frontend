@@ -25,6 +25,7 @@ use zaparoo_app::media_list::{
 use zaparoo_app::options_menu as menu;
 use zaparoo_app::paged_grid::{self, Grid, Insets, PageDirection};
 use zaparoo_app::row_store::{PagePlan, RowStore};
+use zaparoo_app::showcase::View as Showcase;
 use zaparoo_app::user_flags::{Flag, Flags};
 use zaparoo_core::collections::DecksParams;
 use zaparoo_core::endpoints::decks::{DeckEndpoint, DecksEndpoint};
@@ -954,15 +955,19 @@ impl Default for GamesModel {
 
 // ---------- Shared state helpers ----------
 
+/// The list is drawn as Row, Cover flow or Wheel (`crate::showcase`).
+/// Everywhere else such a layout is a text-only list: one game after
+/// another, with nothing beside it.
+fn showcase_layout(shared: &Shared) -> Option<Showcase> {
+    Showcase::from_setting(&shared.persist.settings.games_browse_layout)
+}
+
 fn list_layout(shared: &Shared) -> bool {
-    matches!(
-        shared.persist.settings.games_browse_layout.as_str(),
-        "list" | "list-only"
-    )
+    list_only_layout(shared) || shared.persist.settings.games_browse_layout == "list"
 }
 
 fn list_only_layout(shared: &Shared) -> bool {
-    shared.persist.settings.games_browse_layout == "list-only"
+    shared.persist.settings.games_browse_layout == "list-only" || showcase_layout(shared).is_some()
 }
 
 pub(crate) fn rotated(shared: &Shared) -> bool {
@@ -993,16 +998,32 @@ fn list_target_rows(ctx: &Ctx, shared: &Shared) -> usize {
 /// the row window, paging and the fetch size, from the same geometry the
 /// card is laid out with.
 fn list_rows_visible(ctx: &Ctx, app: &App, shared: &Shared) -> usize {
+    if showcase_layout(shared).is_some() {
+        return (crate::showcase::reach() * 2)
+            .saturating_sub(1)
+            .clamp(3, 10);
+    }
     list_geometry(ctx, app, shared).visible_rows.max(1)
 }
 
 /// The fetch page size: the grid page, or a screenful of list rows.
 fn page_size(ctx: &Ctx, app: &App, shared: &Shared) -> u32 {
+    if showcase_layout(shared).is_some() {
+        // More than a page of covers is on its way at any time.
+        return u32::try_from(showcase_reach() * 2 + 1)
+            .unwrap_or(24)
+            .max(24);
+    }
     if list_layout(shared) {
         return u32::try_from(list_rows_visible(ctx, app, shared)).unwrap_or(10);
     }
     let view = app.global::<GamesView>();
     (view.get_columns().max(1) * view.get_rows().max(1)) as u32
+}
+
+/// How many games either side of the selection a showcase view prepares.
+fn showcase_reach() -> usize {
+    crate::showcase::reach() + crate::showcase::SPARE
 }
 
 /// The list card's geometry from the games list profile (a TATE table on
@@ -1085,13 +1106,26 @@ pub fn recheck_vertical(ctx: &Ctx, app: &App) {
     }
 }
 
-/// A browse request's tags: the filter's, then the vertical pair when
-/// the fill applies it.
-pub(crate) fn browse_tags(shared: &Shared) -> Vec<String> {
-    crate::tate::request_tags(
-        crate::browse_filter::active_tags(shared),
-        shared.games.vertical,
-    )
+/// What a browse request filters on, the same for every page of a fill
+/// and for its letters.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct BrowseFilter {
+    /// The filter's tags, the deck's the Hub is filtered by, then the
+    /// vertical pair when the fill applies it.
+    pub tags: Vec<String>,
+    /// One flat list of the matches from the folder down. A tag filter and a
+    /// deck ask for games, and Core would keep every folder, also those
+    /// without one. Vertical games alone
+    /// is a setting about the screen, which keeps the folders.
+    pub recursive: bool,
+}
+
+pub(crate) fn browse_filter(shared: &Shared) -> BrowseFilter {
+    let tags = crate::deck_filter::request_tags(shared, crate::browse_filter::active_tags(shared));
+    BrowseFilter {
+        recursive: !tags.is_empty() && !shared.games.live,
+        tags: crate::tate::request_tags(tags, shared.games.vertical),
+    }
 }
 
 /// A built-in list's page request tags: the list's, then the vertical
@@ -1181,7 +1215,11 @@ fn saved_list_top(shared: &Shared) -> Option<usize> {
 /// list window.
 fn view_range(ctx: &Ctx, app: &App, shared: &Shared, index: usize) -> std::ops::Range<usize> {
     let model = &shared.games;
-    if list_layout(shared) {
+    if showcase_layout(shared).is_some() {
+        let reach = showcase_reach();
+        let end = model.grid.total_items().max(model.rows.len());
+        index.saturating_sub(reach)..(index + reach + 1).min(end)
+    } else if list_layout(shared) {
         let visible = list_rows_visible(ctx, app, shared);
         let count = model.rows.len();
         let previous = saved_list_top(shared)
@@ -1215,6 +1253,9 @@ fn list_restore_needs_rows(ctx: &Ctx, app: &App, shared: &Shared) -> bool {
     }
     let visible = list_rows_visible(ctx, app, shared).max(1);
     let selected = shared.games.grid.current_index();
+    if showcase_layout(shared).is_some() {
+        return shared.games.rows.len() < selected + showcase_reach();
+    }
     let top = saved_list_top(shared)
         .unwrap_or_else(|| selected.saturating_sub(visible / 2))
         .min(selected)
@@ -1432,8 +1473,8 @@ pub fn enter_folder_from_hub(ctx: &Ctx, app: &App, system_id: &str, path: &str) 
 }
 
 /// The browse filter changed: reload the folder on screen from its top.
-/// Core filters the games directly inside a folder and leaves its
-/// sub-folders alone, so the user stays where they are.
+/// A filter lists the matches from that folder down, so the user stays
+/// where they are and gets its folders back when it is cleared.
 pub(crate) fn refilter(ctx: &Ctx, app: &App) {
     let path = {
         let mut shared = lock(&ctx.shared);
@@ -2584,7 +2625,7 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
         let vertical = !shared.games.live
             && crate::tate::applies(&shared, std::slice::from_ref(&shared.games.system_id));
         shared.games.vertical = vertical;
-        let tags = browse_tags(&shared);
+        let filter = browse_filter(&shared);
         let include_hidden = include_hidden(&shared);
         let narrowing = crate::deck_filter::narrowing(&shared);
         let model = &mut shared.games;
@@ -2597,8 +2638,14 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
         let args = if model.live {
             BrowseArgs::live(path.to_string(), size)
         } else {
-            BrowseArgs::new(path.to_string(), vec![model.system_id.clone()], size, tags)
-                .with_hidden(include_hidden)
+            BrowseArgs::new(
+                path.to_string(),
+                vec![model.system_id.clone()],
+                size,
+                filter.tags,
+            )
+            .with_hidden(include_hidden)
+            .with_recursive(filter.recursive)
         };
         (ticket, args, model.live)
     };
@@ -2609,10 +2656,6 @@ fn browse_with_motion(ctx: &Ctx, app: &App, path: &str, flip: bool, direction: i
         render(ctx, app);
     }
 
-    if crate::deck_filter::flat_browse(&lock(&ctx.shared)) {
-        fill_deck_games(ctx, app, ticket, path, flip);
-        return;
-    }
     let resource = ctx.store.subscribe::<MediaBrowseEndpoint>(args);
     let mut rx = resource.subscribe();
     let weak = app.as_weak();
@@ -2658,10 +2701,14 @@ fn deck_outdated(shared: &Shared) -> bool {
 /// request that just came back. True when it did.
 fn refill_for_deck(ctx: &Ctx, app: &App, flip: bool) -> bool {
     let (path, direction) = {
-        let shared = lock(&ctx.shared);
+        let mut shared = lock(&ctx.shared);
         if !deck_outdated(&shared) {
             return false;
         }
+        // The letters are of the list as it was, like a fetch on its way.
+        shared.letter_seq += 1;
+        shared.letter_buckets.clear();
+        shared.letter_scope = None;
         (
             shared.games.browse_path.clone(),
             shared.games.folder_direction,
@@ -2669,58 +2716,6 @@ fn refill_for_deck(ctx: &Ctx, app: &App, flip: bool) -> bool {
     };
     browse_with_motion(ctx, app, &path, flip, direction);
     true
-}
-
-/// Fill Browse with the system's games in the deck the Hub is filtered by,
-/// at or below `path`, as one list without folders. One page holds them
-/// all: a deck has far fewer items than Core's page limit.
-fn fill_deck_games(ctx: &Ctx, app: &App, ticket: u64, path: &str, flip: bool) {
-    let params = {
-        let shared = lock(&ctx.shared);
-        MediaSearchParams {
-            systems: vec![shared.games.system_id.clone()],
-            tags: crate::deck_filter::request_tags(&shared, browse_tags(&shared)),
-            path_prefix: (!path.is_empty()).then(|| path.to_string()),
-            include_hidden: Some(include_hidden(&shared)),
-            sort: Some("name-asc".to_string()),
-            max_results: Some(rules::JUMP_FETCH_CEILING),
-            ..MediaSearchParams::default()
-        }
-    };
-    let at_root = path.is_empty();
-    let client = ctx.store.client();
-    let weak = app.as_weak();
-    let ctx2 = ctx.clone();
-    let task = ctx.handle.spawn(async move {
-        let outcome = client.media_search(params).await;
-        let _ = weak.upgrade_in_event_loop(move |app| match outcome {
-            Ok(result) => {
-                let rows = result.results.iter().map(GameRow::from).collect();
-                on_deck_games(&ctx2, &app, ticket, rows, at_root, flip);
-            }
-            Err(e) => show_error(&ctx2, &app, ticket, &e.message, flip),
-        });
-    });
-    lock(&ctx.shared).games.fill_task.replace(task);
-}
-
-pub(crate) fn on_deck_games(
-    ctx: &Ctx,
-    app: &App,
-    ticket: u64,
-    rows: Vec<GameRow>,
-    at_root: bool,
-    flip: bool,
-) {
-    if lock(&ctx.shared).games.ticket != ticket || refill_for_deck(ctx, app, flip) {
-        return;
-    }
-    // The remembered folder has none of the deck's games: the system may.
-    if rows.is_empty() && !at_root && fall_back_from_recalled_focus(ctx, app, flip) {
-        return;
-    }
-    let totals = Some((u32::try_from(rows.len()).unwrap_or(u32::MAX), 0));
-    apply_fill(ctx, app, ticket, rows, None, totals, flip);
 }
 
 /// A browse page's rows. A live page carries no tags, so its rows' favorite
@@ -2852,10 +2847,10 @@ fn restore_positional(ctx: &Ctx, app: &App, ticket: u64, first: FirstPage) {
         }
         let saved = saved_path(&shared);
         let chunk = positional_chunk(ctx, app, &shared);
-        let tags = browse_tags(&shared);
+        let filter = browse_filter(&shared);
         let include_hidden = include_hidden(&shared);
         let position = shared.games.reload_position.take();
-        let params = browse_page_params(&shared.games, tags, include_hidden, None);
+        let params = browse_page_params(&shared.games, filter, include_hidden, None);
         (saved, position, chunk, params)
     };
     let on_first = (!saved.is_empty())
@@ -3182,7 +3177,7 @@ fn fetch_cap(mode: GamesMode) -> u32 {
 /// path; Core rejects systems, tags and the root view there.
 fn browse_page_params(
     model: &GamesModel,
-    tags: Vec<String>,
+    filter: BrowseFilter,
     include_hidden: bool,
     cursor: Option<&str>,
 ) -> MediaBrowseParams {
@@ -3205,10 +3200,11 @@ fn browse_page_params(
         cursor,
         offset: None,
         anchor_path: None,
-        tags,
+        tags: filter.tags,
         letter: None,
         sort: None,
         live: false,
+        recursive: filter.recursive,
     }
 }
 
@@ -3299,7 +3295,7 @@ fn fetch_positional(ctx: &Ctx, app: &App) {
         let Some(plan) = positional_plan(ctx, app, &shared) else {
             return;
         };
-        let tags = browse_tags(&shared);
+        let filter = browse_filter(&shared);
         let include_hidden = include_hidden(&shared);
         let model = &mut shared.games;
         model.loading_more = true;
@@ -3311,7 +3307,7 @@ fn fetch_positional(ctx: &Ctx, app: &App) {
         let params = MediaBrowseParams {
             max_results: Some(u32::try_from(plan.limit).unwrap_or(rules::JUMP_FETCH_CEILING)),
             offset,
-            ..browse_page_params(model, tags, include_hidden, plan.cursor.as_deref())
+            ..browse_page_params(model, filter, include_hidden, plan.cursor.as_deref())
         };
         (params, plan, model.ticket)
     };
@@ -3503,7 +3499,7 @@ fn fetch_more(ctx: &Ctx, app: &App, limit: u32, bulk: bool) {
         let mut shared = lock(&ctx.shared);
         let search = crate::search::fill_args(&shared);
         let include_hidden = include_hidden(&shared);
-        let tags = browse_tags(&shared);
+        let filter = browse_filter(&shared);
         let list = list_page_params(&shared);
         let model = &mut shared.games;
         if model.loading_more || model.loading {
@@ -3517,7 +3513,7 @@ fn fetch_more(ctx: &Ctx, app: &App, limit: u32, bulk: bool) {
         if bulk {
             model.covers_paused = true;
         }
-        let browse = browse_page_params(model, tags, include_hidden, Some(&cursor));
+        let browse = browse_page_params(model, filter, include_hidden, Some(&cursor));
         (
             model.mode,
             cursor,
@@ -3996,6 +3992,190 @@ impl CoverSize {
             fit,
         }
     }
+
+    /// A showcase view's art: as decoded, for the view to cut to size.
+    fn showcase(app: &App) -> Self {
+        Self {
+            tier: crate::sizing::detail_cover_source_size(crate::router::output_scene(app)),
+            fit: zaparoo_app::covers::Fit::SOURCE,
+        }
+    }
+}
+
+/// The art a showcase view shows for a game, in the order it is asked for.
+const SHOWCASE_LOGO: &str = "wheel";
+const SHOWCASE_SHOT: &str = "screenshot";
+/// How far from the selection the wheel's screenshots are fetched.
+const SHOWCASE_SHOTS: usize = 3;
+
+/// A game's key for one named kind of art, or None for a row that has none
+/// of its own kinds: a folder, a deck, a group.
+fn typed_key(
+    row: &GameRow,
+    fallback_system: &str,
+    kind: &str,
+    size: CoverSize,
+) -> Option<MediaKey> {
+    if !row.wants_cover() || shows_own_art(row) || !row.media_capable {
+        return None;
+    }
+    Some(MediaKey {
+        media_id: row.media_id,
+        system: row.system_or(fallback_system).to_string(),
+        path: row.path.clone(),
+        folder: row.entry_type == EntryType::Directory,
+        max_size: size.tier,
+        fit: size.fit,
+        image_type: Some(kind.to_string()),
+        prefer: None,
+    })
+}
+
+fn usable(key: &MediaKey) -> bool {
+    !key.system.is_empty() && !key.path.is_empty()
+}
+
+/// The games a showcase view needs art for, the most wanted first.
+fn showcase_order(shared: &Shared) -> Vec<usize> {
+    let model = &shared.games;
+    let total = model.grid.total_items().max(model.rows.len());
+    // While the view moves the way it goes comes first.
+    let at = model.grid.current_index();
+    zaparoo_app::showcase::order(
+        at,
+        crate::showcase::direction(at),
+        crate::showcase::reach(),
+        crate::showcase::SPARE,
+        total,
+    )
+}
+
+fn wanted_showcase(ctx: &Ctx, app: &App, shared: &Shared) -> Vec<MediaKey> {
+    let model = &shared.games;
+    let size = CoverSize::showcase(app);
+    let wheel = showcase_layout(shared) == Some(Showcase::Wheel);
+    let at = model.grid.current_index();
+    let mut keys = Vec::new();
+    for i in showcase_order(shared) {
+        let Some(row) = model.rows.get(i).filter(|row| row.wants_cover()) else {
+            continue;
+        };
+        let near = i.abs_diff(at) <= SHOWCASE_SHOTS;
+        if wheel {
+            keys.extend(typed_key(row, &model.system_id, SHOWCASE_LOGO, size));
+            if near {
+                keys.extend(typed_key(row, &model.system_id, SHOWCASE_SHOT, size));
+            }
+        }
+        if !wheel || near {
+            keys.push(media_key(&ctx.media, row, &model.system_id, size));
+        }
+    }
+    keys.retain(usable);
+    keys
+}
+
+fn hash_of(value: &impl std::hash::Hash) -> u64 {
+    use std::hash::Hasher;
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    value.hash(&mut hasher);
+    hasher.finish()
+}
+
+/// What is drawn above the name of a row without art that is not a game.
+fn showcase_icon(row: &GameRow) -> &'static str {
+    use zaparoo_core::collections::DeckItemKind;
+    if row.deck_entry.is_some() {
+        return zaparoo_app::hub::DECK_GLYPH;
+    }
+    match row.deck_item.as_ref().map(|item| item.kind) {
+        Some(DeckItemKind::Card) => StandIn::Card.glyph(),
+        Some(DeckItemKind::Script) if row.system_id.is_empty() => StandIn::Script.glyph(),
+        _ if row.is_dir() => FOLDER_GLYPH,
+        _ => "",
+    }
+}
+
+/// Hands the games around the selection to the view, with the art that is
+/// in.
+fn feed_showcase(ctx: &Ctx, app: &App, shared: &Shared) {
+    use crate::showcase::{Entry, Feed, Source};
+    let model = &shared.games;
+    let size = CoverSize::showcase(app);
+    let wheel = showcase_layout(shared) == Some(Showcase::Wheel);
+    let at = model.grid.current_index();
+    let find = |key: Option<MediaKey>| match key.filter(usable) {
+        None => Source::Missing,
+        Some(key) => match ctx.media.get_with_id(&key) {
+            Some((id, image)) => Source::Image(id, image.buffer),
+            None if ctx.media.is_negative(&key) => Source::Missing,
+            None => Source::Waiting,
+        },
+    };
+    let own = |row: &GameRow| {
+        let key = media_key(&ctx.media, row, &model.system_id, size);
+        let system = key.system.clone();
+        match find(row.wants_cover().then_some(key)) {
+            // The user's own picture for games without art.
+            Source::Missing if !row.is_dir() && row.deck_entry.is_none() => {
+                match without_art(shared, row, &system, size, || None::<Filled<()>>) {
+                    Filled::Image(image) => image.to_rgba8().map_or(Source::Missing, |buffer| {
+                        Source::Image(hash_of(&("custom", &system)), buffer)
+                    }),
+                    _ => Source::Missing,
+                }
+            }
+            found => found,
+        }
+    };
+    let entries = showcase_order(shared)
+        .into_iter()
+        .filter_map(|index| {
+            let row = model.rows.get(index)?;
+            let near = index.abs_diff(at) <= SHOWCASE_SHOTS;
+            let typed = |kind: &str| find(typed_key(row, &model.system_id, kind, size));
+            Some(Entry {
+                index,
+                id: hash_of(&(&row.path, row.media_id, &row.display)),
+                info: info_line(Some(row)),
+                icon: showcase_icon(row),
+                cover: if !wheel || near {
+                    own(row)
+                } else {
+                    Source::Waiting
+                },
+                shot: if wheel && near {
+                    typed(SHOWCASE_SHOT)
+                } else {
+                    Source::Waiting
+                },
+                logo: if wheel {
+                    typed(SHOWCASE_LOGO)
+                } else {
+                    Source::Waiting
+                },
+            })
+        })
+        .collect();
+    let held = shared.input.list_follow(1).1 > 0 && !model.rapid.active;
+    crate::showcase::feed(Feed {
+        list: hash_of(&(
+            format!("{:?}", model.mode),
+            &model.browse_path,
+            &model.system_id,
+            &shared.persist.settings.games_browse_layout,
+            model.list_group.as_ref().map(|group| format!("{group:?}")),
+            model.deck.as_ref().map(|deck| deck.name.clone()),
+        )),
+        at,
+        total: model.grid.total_items().max(model.rows.len()),
+        step_ms: if held {
+            u32::try_from(zaparoo_app::showcase::HOLD_STEP_MS).unwrap_or(0)
+        } else {
+            0
+        },
+        entries,
+    });
 }
 
 /// The grid's cover size at the current output geometry: the decode tier
@@ -4320,6 +4500,17 @@ fn shows_own_art(row: &GameRow) -> bool {
         || (row.entry_type == EntryType::Directory && !row.media_capable)
 }
 
+/// The art the background takes from the focused row, if any.
+fn background_key(ctx: &Ctx, model: &GamesModel, art_tier: CoverSize) -> Option<MediaKey> {
+    crate::background::game_type()?;
+    let row = model.current().filter(|row| row.wants_cover())?;
+    if shows_own_art(row) {
+        Some(media_key(&ctx.media, row, &model.system_id, art_tier))
+    } else {
+        background_game_key(model)
+    }
+}
+
 /// Tell the background what the focused row puts behind the screen.
 fn report_background(ctx: &Ctx, model: &GamesModel, art_tier: CoverSize) {
     use crate::background::Focus;
@@ -4330,17 +4521,7 @@ fn report_background(ctx: &Ctx, model: &GamesModel, art_tier: CoverSize) {
         crate::background::focus(Focus::Moving);
         return;
     }
-    let key = model
-        .current()
-        .filter(|row| row.wants_cover())
-        .and_then(|row| {
-            if shows_own_art(row) {
-                Some(media_key(&ctx.media, row, &model.system_id, art_tier))
-            } else {
-                background_game_key(model)
-            }
-        });
-    let Some(key) = key else {
+    let Some(key) = background_key(ctx, model, art_tier) else {
         crate::background::focus(Focus::None);
         return;
     };
@@ -4691,7 +4872,8 @@ pub fn render(ctx: &Ctx, app: &App) {
             model.grid.set_current_index_immediate(current);
         }
     }
-    let covers_held = list && hold_list_covers(ctx, app);
+    let showcase = showcase_layout(&lock(&ctx.shared));
+    let covers_held = list && showcase.is_none() && hold_list_covers(ctx, app);
     let shared = lock(&ctx.shared);
     let model = &shared.games;
     let page = model.grid.current_page();
@@ -4823,7 +5005,7 @@ pub fn render(ctx: &Ctx, app: &App) {
     view.set_has_pages_below(model.grid.has_pages_below());
     view.set_activate_pulse(model.activate_pulse);
     view.set_release_pulse(model.release_pulse);
-    view.set_info(info_data(&info_line(model.current())));
+    view.set_info(crate::state_types::info_data(&info_line(model.current())));
 
     // Detailed list: the window around the centered slot.
     let paging = rules::list_paging(
@@ -4839,7 +5021,7 @@ pub fn render(ctx: &Ctx, app: &App) {
     view.set_list_total_pages(i32::try_from(paging.total_pages).unwrap_or(1));
     view.set_has_items_above(paging.has_items_above);
     view.set_has_items_below(paging.has_items_below);
-    if list {
+    if list && showcase.is_none() {
         let list_geometry = list_geometry(ctx, app, &shared);
         view.set_list_row_height(list_geometry.row_height as f32);
         let previous = saved_list_top(&shared).unwrap_or_else(|| {
@@ -4885,7 +5067,11 @@ pub fn render(ctx: &Ctx, app: &App) {
     } else {
         model.grid.page_size()
     };
-    let (art_start, art_window, art_tier) = if list {
+    let (art_start, art_window, art_tier) = if showcase.is_some() {
+        request_covers(ctx, model, wanted_showcase(ctx, app, &shared), false);
+        feed_showcase(ctx, app, &shared);
+        (model.grid.current_index(), 1, CoverSize::showcase(app))
+    } else if list {
         let detail_tier = CoverSize::detail(app);
         let wanted = if covers_held {
             Vec::new()
@@ -4971,7 +5157,7 @@ pub fn render(ctx: &Ctx, app: &App) {
     if refetch {
         fetch_positional(ctx, app);
     }
-    if list && stable_viewport {
+    if list && showcase.is_none() && stable_viewport {
         remember_list_top(
             &mut lock(&ctx.shared),
             view.get_list_scroll_top().max(0) as usize,
@@ -5121,6 +5307,19 @@ pub fn covers_landed(ctx: &Ctx, app: &App, keys: &[MediaKey]) {
     let relevant = {
         let shared = lock(&ctx.shared);
         let model = &shared.games;
+        if showcase_layout(&shared).is_some() {
+            if wanted_showcase(ctx, app, &shared)
+                .iter()
+                .any(|key| keys.contains(key))
+            {
+                feed_showcase(ctx, app, &shared);
+            }
+            let size = CoverSize::showcase(app);
+            if background_key(ctx, model, size).is_some_and(|key| keys.contains(&key)) {
+                report_background(ctx, model, size);
+            }
+            return;
+        }
         let list = list_layout(&shared);
         let (first, window, tier) = if list {
             (model.grid.current_index(), 1, CoverSize::detail(app))
@@ -5609,7 +5808,6 @@ fn letter_leading(shared: &Shared) -> usize {
 pub(crate) fn go_to_available(shared: &Shared) -> bool {
     shared.games.mode == GamesMode::Browse
         && !shared.games.live
-        && !crate::deck_filter::flat_browse(shared)
         && shared.games.state() == State::Ready
 }
 
@@ -5626,14 +5824,10 @@ pub(crate) fn current_letter_bucket(shared: &Shared) -> Option<usize> {
 }
 
 /// The scope's letter buckets, when the list is browsed by title and the
-/// fetched index belongs to the folder on screen. The index counts the whole
-/// folder, so a deck's games listed flat have none.
+/// fetched index belongs to the folder on screen.
 fn scope_letters(shared: &Shared) -> Option<&[zaparoo_core::media_types::BrowseIndexGroup]> {
     let model = &shared.games;
-    if model.mode != GamesMode::Browse
-        || shared.letter_buckets.is_empty()
-        || crate::deck_filter::flat_browse(shared)
-    {
+    if model.mode != GamesMode::Browse || shared.letter_buckets.is_empty() {
         return None;
     }
     let (system, path) = shared.letter_scope.as_ref()?;
@@ -5816,7 +6010,8 @@ fn grid_move(ctx: &Ctx, app: &App, d_col: i32, d_row: i32, page_delta: i32) {
 fn list_move(ctx: &Ctx, app: &App, delta: i64) {
     // A held page move stops at the list's ends, as a held grid page turn
     // does; a fresh press wraps.
-    let held = rules::is_page_move(delta) && crate::input::dispatching_repeat(ctx);
+    let held = (rules::is_page_move(delta) || showcase_layout(&lock(&ctx.shared)).is_some())
+        && crate::input::dispatching_repeat(ctx);
     let (outcome, size, tail, tail_target) = {
         let mut shared = lock(&ctx.shared);
         let size = page_size(ctx, app, &shared);
@@ -5879,6 +6074,20 @@ fn list_move(ctx: &Ctx, app: &App, delta: i64) {
     }
 }
 
+/// What a direction does on a showcase view: Some(true) steps along it,
+/// Some(false) turns a page across it. None on every other screen.
+pub(crate) fn showcase_step(app: &App, action: &str) -> Option<bool> {
+    let view = crate::showcase::view(app)?;
+    if !crate::state_types::is_game_list(app.global::<crate::Shell>().get_active_screen()) {
+        return None;
+    }
+    match action {
+        actions::LEFT | actions::RIGHT => Some(!view.vertical()),
+        actions::UP | actions::DOWN => Some(view.vertical()),
+        _ => None,
+    }
+}
+
 /// The action handler shared by Games, Favorites and Recently played.
 /// Menu on a list below 240p's chip row: the page menu its mode has.
 fn open_page_menu(ctx: &Ctx, app: &App, mode: GamesMode) {
@@ -5898,6 +6107,10 @@ fn open_page_menu(ctx: &Ctx, app: &App, mode: GamesMode) {
     }
 }
 
+#[allow(
+    clippy::too_many_lines,
+    reason = "one arm per action, and the paged and moving layouts share them"
+)]
 pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
     interrupt_page(ctx, app);
     if crate::decks::moving(ctx) {
@@ -5924,6 +6137,20 @@ pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
         )
     };
     let list_page = i64::try_from(lock(&ctx.shared).grid_or_list_page(ctx, app)).unwrap_or(10);
+    if let Some(along) = showcase_step(app, action) {
+        // One game along the row or wheel, a page of them across it.
+        if state == State::Ready {
+            let dir = if matches!(action, actions::LEFT | actions::UP) {
+                -1
+            } else {
+                1
+            };
+            if !(crate::input::letter_step(ctx) && letter_step(ctx, app, dir > 0)) {
+                list_move(ctx, app, if along { dir } else { dir * list_page });
+            }
+        }
+        return;
+    }
     match action {
         actions::LEFT | actions::RIGHT => {
             let dir: i64 = if action == actions::LEFT { -1 } else { 1 };
@@ -6003,6 +6230,9 @@ pub fn handle_action(ctx: &Ctx, app: &App, action: &str) {
 impl Shared {
     /// The list's own page size in list layout, the grid's otherwise.
     fn grid_or_list_page(&self, ctx: &Ctx, app: &App) -> usize {
+        if showcase_layout(self).is_some() {
+            return list_rows_visible(ctx, app, self);
+        }
         page_size(ctx, app, self) as usize
     }
 }
@@ -6319,6 +6549,17 @@ fn cell_anchor(ctx: &Ctx, app: &App) -> crate::router::ContextAnchor {
     let shared = lock(&ctx.shared);
     let model = &shared.games;
     let list = list_layout(&shared);
+    if showcase_layout(&shared).is_some() {
+        let [x, y, w, h] = crate::showcase::anchor().unwrap_or_default();
+        return crate::router::ContextAnchor {
+            x,
+            y,
+            w,
+            h,
+            radius: 0.0,
+            zoomed: false,
+        };
+    }
     if list {
         let g = list_geometry(ctx, app, &shared);
         let layout = app.global::<crate::Layout>();
@@ -6460,7 +6701,7 @@ fn item_menu(app: &App, shared: &Shared, row: &GameRow, system: &str) -> menu::M
 
 /// The focused item's info line: everything about it its tile does not
 /// carry. See `zaparoo_app::info_line`.
-fn info_line(row: Option<&GameRow>) -> zaparoo_app::info_line::InfoLine {
+pub(crate) fn info_line(row: Option<&GameRow>) -> zaparoo_app::info_line::InfoLine {
     let Some(row) = row else {
         return zaparoo_app::info_line::InfoLine::default();
     };
@@ -6485,56 +6726,6 @@ fn info_line(row: Option<&GameRow>) -> zaparoo_app::info_line::InfoLine {
         } else {
             row.suffix.clone()
         },
-    }
-}
-
-/// The info line as the views take it.
-fn info_data(line: &zaparoo_app::info_line::InfoLine) -> crate::InfoLineData {
-    let (hours, minutes) = line.play_time.map_or((0, -1), |time| {
-        let (hours, minutes) = time.parts();
-        (
-            i32::try_from(hours).unwrap_or(i32::MAX),
-            i32::try_from(minutes).unwrap_or(0),
-        )
-    });
-    crate::InfoLineData {
-        name: SharedString::from(line.name.as_str()),
-        favorite: line.flags.favorite,
-        liked: line.flags.liked,
-        disliked: line.flags.disliked,
-        play_later: line.flags.play_later,
-        versions: i32::try_from(line.versions).unwrap_or(i32::MAX),
-        has_play_time: line.play_time.is_some(),
-        hours,
-        minutes,
-        owner: SharedString::from(line.owner.as_str()),
-        locked: line.locked,
-        hidden: line.hidden,
-        item_count: line
-            .item_count
-            .map_or(-1, |n| i32::try_from(n).unwrap_or(i32::MAX)),
-        game_count: line
-            .game_count
-            .map_or(-1, |n| i32::try_from(n).unwrap_or(i32::MAX)),
-        pick: line
-            .pick
-            .as_ref()
-            .map_or(crate::PickSignal::None, |pick| pick_signal(pick.signal)),
-        seed: line.pick.as_ref().map_or_else(SharedString::new, |pick| {
-            SharedString::from(pick.seed.as_str())
-        }),
-        tags: SharedString::from(line.tags.as_str()),
-    }
-}
-
-pub(crate) fn pick_signal(signal: zaparoo_app::suggestions::Signal) -> crate::PickSignal {
-    use zaparoo_app::suggestions::Signal;
-    match signal {
-        Signal::Played => crate::PickSignal::Played,
-        Signal::Favorite => crate::PickSignal::Favorite,
-        Signal::Liked => crate::PickSignal::Liked,
-        Signal::Deck => crate::PickSignal::Deck,
-        Signal::PlayLater => crate::PickSignal::PlayLater,
     }
 }
 
@@ -7197,6 +7388,10 @@ fn pointer_select(ctx: &Ctx, app: &App, local: i32) -> bool {
         if index >= model.rows.len() {
             return false;
         }
+        if model.moving.is_some() {
+            // The item picked up stays selected until it is put down.
+            return index == model.grid.current_index();
+        }
         model.focus_armed = true;
         model.grid.set_current_index_immediate(index);
     }
@@ -7206,8 +7401,63 @@ fn pointer_select(ctx: &Ctx, app: &App, local: i32) -> bool {
     true
 }
 
+/// The pointer over a showcase view.
+fn bind_showcase(ctx: &Arc<Ctx>, app: &App) {
+    /// Selects the game at a point. True when it already was.
+    fn select(ctx: &Ctx, app: &App, x: f32, y: f32) -> Option<bool> {
+        let index = crate::showcase::hit(x, y)?;
+        {
+            let mut shared = lock(&ctx.shared);
+            let model = &mut shared.games;
+            if model.loading || !model.rows.is_loaded(index..index + 1) {
+                return None;
+            }
+            model.focus_armed = true;
+            if model.grid.current_index() == index {
+                return Some(true);
+            }
+            if model.moving.is_some() {
+                // The item picked up stays selected until it is put down.
+                return None;
+            }
+            model.grid.set_current_index_immediate(index);
+        }
+        persist_current(ctx);
+        render(ctx, app);
+        Some(false)
+    }
+    let input = app.global::<crate::Showcase>();
+    let (ctx2, weak) = (ctx.clone(), app.as_weak());
+    input.on_clicked(move |x, y| {
+        if let Some(app) = weak.upgrade() {
+            if select(&ctx2, &app, x, y) == Some(true) {
+                crate::router::handle_action(&ctx2, &app, actions::ACCEPT);
+            }
+        }
+    });
+    let (ctx2, weak) = (ctx.clone(), app.as_weak());
+    input.on_right_clicked(move |x, y| {
+        if let Some(app) = weak.upgrade() {
+            if select(&ctx2, &app, x, y).is_some() {
+                crate::sounds::opening(&ctx2, &app, || {
+                    handle_action(&ctx2, &app, actions::CONTEXT_MENU);
+                });
+            }
+        }
+    });
+    let (ctx2, weak) = (ctx.clone(), app.as_weak());
+    input.on_wheel(move |delta| {
+        if let Some(app) = weak.upgrade() {
+            if !gate_hide(&ctx2, &app) && !crate::decks::moving(&ctx2) {
+                list_move(&ctx2, &app, i64::from(delta));
+            }
+        }
+    });
+}
+
 /// Wire the pointer and page-cue callbacks.
 pub fn bind_input(ctx: &Arc<Ctx>, app: &App) {
+    bind_showcase(ctx, app);
     let input = app.global::<GamesInput>();
     {
         let ctx = ctx.clone();
@@ -7283,27 +7533,6 @@ pub fn bind_input(ctx: &Arc<Ctx>, app: &App) {
 
 #[cfg(test)]
 mod tests {
-    /// The letter index counts the whole folder; a deck's games are listed
-    /// flat, without it.
-    #[test]
-    fn a_deck_filtered_list_has_no_letters() {
-        let mut shared = Shared::new(
-            zaparoo_core::persist::PersistedState::default(),
-            false,
-            vec![],
-            vec![],
-            String::new(),
-            std::path::PathBuf::new(),
-        );
-        shared.games.mode = GamesMode::Browse;
-        shared.games.system_id = "SNES".into();
-        shared.letter_scope = Some(("SNES".into(), String::new()));
-        shared.letter_buckets = vec![zaparoo_core::media_types::BrowseIndexGroup::default()];
-        assert!(scope_letters(&shared).is_some());
-        shared.persist.hub.deck_filter = "abc".into();
-        assert!(scope_letters(&shared).is_none());
-    }
-
     /// The software renderer samples bitmaps nearest-neighbor, so a cover
     /// decoded for any box but the one its tile paints is resampled and
     /// pixelates. A system label rides over the art, so a labelled game, a

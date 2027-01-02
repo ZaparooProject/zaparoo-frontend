@@ -1,8 +1,8 @@
 //! Explicit text boundaries for UI enums. Disk/API vocabulary stays unchanged.
 
 use crate::{
-    ErrorKind, HubTileSize, OnlineLinkPhase, Orientation, PairPhase, PaneSide, Screen,
-    SettingsPage, VideoStandard,
+    ErrorKind, OnlineLinkPhase, Orientation, PairPhase, PaneSide, Screen, SettingsPage, TileSize,
+    VideoStandard,
 };
 
 /// The detail pane's side as the view's enum
@@ -26,24 +26,24 @@ pub fn pane_side_rule(side: PaneSide) -> zaparoo_app::media_list::PaneSide {
     }
 }
 
-/// The Hub tile size setting's token as the view's enum; anything unknown
-/// reads as medium (`sizing::HubTileSize::from_token`).
-pub fn hub_tile_size(token: &str) -> HubTileSize {
-    use zaparoo_app::sizing::HubTileSize as Rules;
+/// A tile size setting's token (the Hub's or the grids') as the view's enum;
+/// anything unknown reads as medium (`sizing::TileSize::from_token`).
+pub fn tile_size(token: &str) -> TileSize {
+    use zaparoo_app::sizing::TileSize as Rules;
     match Rules::from_token(token) {
-        Rules::Small => HubTileSize::Small,
-        Rules::Medium => HubTileSize::Medium,
-        Rules::Large => HubTileSize::Large,
+        Rules::Small => TileSize::Small,
+        Rules::Medium => TileSize::Medium,
+        Rules::Large => TileSize::Large,
     }
 }
 
-/// The view's Hub tile size as the sizing rules' own.
-pub fn hub_tile_size_rule(size: HubTileSize) -> zaparoo_app::sizing::HubTileSize {
-    use zaparoo_app::sizing::HubTileSize as Rules;
+/// The view's tile size as the sizing rules' own.
+pub fn tile_size_rule(size: TileSize) -> zaparoo_app::sizing::TileSize {
+    use zaparoo_app::sizing::TileSize as Rules;
     match size {
-        HubTileSize::Small => Rules::Small,
-        HubTileSize::Medium => Rules::Medium,
-        HubTileSize::Large => Rules::Large,
+        TileSize::Small => Rules::Small,
+        TileSize::Medium => Rules::Medium,
+        TileSize::Large => Rules::Large,
     }
 }
 
@@ -341,6 +341,79 @@ impl From<zaparoo_app::status_line::Kind> for crate::StatusKind {
             Kind::ScanFailed => Self::ScanFailed,
             Kind::ProfileDataFailed => Self::ProfileDataFailed,
         }
+    }
+}
+
+/// The screens that list games: a background follows their focused item,
+/// and the games layout setting is theirs.
+const GAME_LISTS: [Screen; 10] = [
+    Screen::Games,
+    Screen::Favorites,
+    Screen::Recents,
+    Screen::SearchResults,
+    Screen::Deck,
+    Screen::Decks,
+    Screen::TopPlayed,
+    Screen::Recommended,
+    Screen::ListGroups,
+    Screen::TopPlayedGroups,
+];
+
+/// Whether `screen` is a list of games.
+pub(crate) fn is_game_list(screen: Screen) -> bool {
+    GAME_LISTS.contains(&screen)
+}
+
+pub(crate) fn pick_signal(signal: zaparoo_app::suggestions::Signal) -> crate::PickSignal {
+    use zaparoo_app::suggestions::Signal;
+    match signal {
+        Signal::Played => crate::PickSignal::Played,
+        Signal::Favorite => crate::PickSignal::Favorite,
+        Signal::Liked => crate::PickSignal::Liked,
+        Signal::Deck => crate::PickSignal::Deck,
+        Signal::PlayLater => crate::PickSignal::PlayLater,
+    }
+}
+
+/// The info line as the views take it.
+pub(crate) fn info_data(line: &zaparoo_app::info_line::InfoLine) -> crate::InfoLineData {
+    let (hours, minutes) = line.play_time.map_or((0, -1), |time| {
+        let (hours, minutes) = time.parts();
+        (
+            i32::try_from(hours).unwrap_or(i32::MAX),
+            i32::try_from(minutes).unwrap_or(0),
+        )
+    });
+    crate::InfoLineData {
+        name: slint::SharedString::from(line.name.as_str()),
+        favorite: line.flags.favorite,
+        liked: line.flags.liked,
+        disliked: line.flags.disliked,
+        play_later: line.flags.play_later,
+        versions: i32::try_from(line.versions).unwrap_or(i32::MAX),
+        has_play_time: line.play_time.is_some(),
+        hours,
+        minutes,
+        owner: slint::SharedString::from(line.owner.as_str()),
+        locked: line.locked,
+        hidden: line.hidden,
+        item_count: line
+            .item_count
+            .map_or(-1, |n| i32::try_from(n).unwrap_or(i32::MAX)),
+        game_count: line
+            .game_count
+            .map_or(-1, |n| i32::try_from(n).unwrap_or(i32::MAX)),
+        pick: line
+            .pick
+            .as_ref()
+            .map_or(crate::PickSignal::None, |pick| pick_signal(pick.signal)),
+        seed: line
+            .pick
+            .as_ref()
+            .map_or_else(slint::SharedString::new, |pick| {
+                slint::SharedString::from(pick.seed.as_str())
+            }),
+        tags: slint::SharedString::from(line.tags.as_str()),
     }
 }
 

@@ -8,10 +8,11 @@
 # smears the 6x8 bitmap face, so every CRT label has to start on the pixel
 # grid, at one of the face's two sizes (docs/style.md, "Integer-pixel
 # drawing"). Renders each CRT fixture with the snapshot tool's text probe on:
-# at NTSC and PAL height, at NTSC with the help bar hidden, in Korean and
-# Arabic (their fallback glyphs have fractional widths, which push the bitmap
-# labels beside them off the grid), and 336 px wide (where centered cards come
-# out an odd width). Fallback text itself is antialiased and is not judged.
+# at NTSC and PAL height, in 4:3 and 16:9, at 480i, at NTSC with the help bar
+# hidden, in Korean and Arabic (their fallback glyphs have fractional widths,
+# which push the bitmap labels beside them off the grid), 336 px wide (where
+# centered cards come out an odd width), and at the largest, smallest and an
+# odd screen margin. Fallback text itself is antialiased and is not judged.
 #
 # The report names the label and what is wrong with it. Build with
 # SLINT_EMIT_DEBUG_INFO=1 to have it name the .slint elements as well.
@@ -31,18 +32,18 @@ trap 'rm -rf -- "$frame_dir"' EXIT
 
 # Prints a line per off-grid label; fails when the fixture does not render.
 probe() {
-    local width="$1" height="$2" help_bar="$3" lang="$4" screen="$5"
-    local frame="$frame_dir/$screen-$width-$height-$help_bar-$lang.png" output line
+    local width="$1" height="$2" help_bar="$3" lang="$4" margins="${5/,/ }" screen="$6"
+    local frame="$frame_dir/$screen-$width-$height-$help_bar-$lang-$5.png" output line
     if ! output="$(ZAPAROO_SNAPSHOT_TEXT_PROBE=1 ZAPAROO_SNAPSHOT_HELP_BAR="$help_bar" \
-        ZAPAROO_SNAPSHOT_LANG="$lang" "$snapshot" "$width" "$height" "$frame" "$screen" 2>&1)"; then
+        ZAPAROO_SNAPSHOT_LANG="$lang" ZAPAROO_SNAPSHOT_MARGINS="$margins" "$snapshot" "$width" "$height" "$frame" "$screen" 2>&1)"; then
         printf '%s\n' "$output" >&2
-        echo "$screen ${width}x$height help bar $help_bar $lang did not render" >&2
+        echo "$screen ${width}x$height help bar $help_bar $lang margins $5 did not render" >&2
         return 1
     fi
     rm -f -- "$frame"
     while IFS= read -r line; do
         if [[ "$line" == "off-grid text: "* ]]; then
-            echo "$screen ${width}x$height help bar $help_bar $lang: ${line#off-grid text: }"
+            echo "$screen ${width}x$height help bar $help_bar $lang margins $5: ${line#off-grid text: }"
         fi
     done <<< "$output"
 }
@@ -54,8 +55,10 @@ jobs="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"
 # still prints.
 failed=0
 report="$(
-    for pass in "352 240 on en" "352 288 on en" "352 240 off en" \
-        "352 240 on ko" "352 240 on ar" "336 240 on en"; do
+    for pass in "352 240 on en 0,0" "352 288 on en 0,0" "352 240 off en 0,0" \
+        "352 240 on ko 0,0" "352 240 on ar 0,0" "336 240 on en 0,0" \
+        "468 240 on en 0,0" "468 288 on en 0,0" "720 480 on en 0,0" \
+        "352 240 on en 24,12" "352 240 on en -6,-12" "352 240 on en 7,5"; do
         for screen in "${crt_screens[@]}"; do
             echo "$pass $screen"
         done

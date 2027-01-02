@@ -248,8 +248,54 @@ impl Fb0Presenter {
 }
 
 impl Fb0Presenter {
-    /// Copies a damage box, clamped to the screen, into the fb.
+    /// Copies a damage box, clamped to the screen, into the fb, around a
+    /// view that paints itself.
     fn copy_damage(&mut self, slide_frame: bool, damage: Damage) {
+        match crate::showcase::presenter::band(0).filter(|_| !slide_frame) {
+            Some(band) => {
+                for part in damage.split(band.into()).1 {
+                    self.copy_box(false, part);
+                }
+            }
+            None => self.copy_box(slide_frame, damage),
+        }
+    }
+
+    /// Brings such a view up to date, and gives back the place of one that
+    /// left.
+    fn copy_showcase(&mut self) {
+        use crate::showcase::presenter as showcase;
+        if let Some(band) = showcase::returned(0) {
+            self.copy_damage(false, band.into());
+        }
+        if showcase::band(0).is_none() {
+            return;
+        }
+        showcase::paint_own(0, |page, stride, changed| {
+            let changed = Damage::from(changed);
+            if changed.is_empty() {
+                return;
+            }
+            let (x0, x1) = (changed.x0 as usize, changed.x1 as usize);
+            for y in changed.y0 as usize..changed.y1 as usize {
+                let at = y * self.line_length + x0 * 4;
+                if at + (x1 - x0) * 4 > self.mapping.len() {
+                    return;
+                }
+                for (i, &px) in page[y * stride + x0..y * stride + x1].iter().enumerate() {
+                    let word = showcase::xrgb(px);
+                    let word = if self.red_offset == 0 {
+                        word.swap_bytes() >> 8
+                    } else {
+                        word
+                    };
+                    self.mapping.write_word(at + i * 4, word);
+                }
+            }
+        });
+    }
+
+    fn copy_box(&mut self, slide_frame: bool, damage: Damage) {
         if damage.is_empty() {
             return;
         }
@@ -329,6 +375,8 @@ impl Presenter for Fb0Presenter {
             height,
         );
         self.fades.rendered(&self.buffer, &region);
+        let drawn = super::scanout::drawn(&region);
+        crate::showcase::presenter::absorb(0, &self.buffer, stride, &drawn);
         let fading = self.fades.step().to_vec();
         let slide_step = self.slide.compose(&self.buffer, stride, height);
         let render_time = render_start.elapsed();
@@ -339,18 +387,15 @@ impl Presenter for Fb0Presenter {
         } else if let Some((damage, _)) = slide_step {
             self.copy_damage(true, damage);
         } else {
-            for (origin, size) in region.iter() {
-                let x0 = origin.x.max(0) as usize;
-                let y0 = origin.y.max(0) as usize;
-                let w = (size.width as usize).min(stride.saturating_sub(x0));
-                let h = (size.height as usize).min(height.saturating_sub(y0));
-                for row in y0..y0 + h {
-                    self.copy_row(false, row, x0, w);
-                }
+            for rect in &drawn {
+                self.copy_damage(false, (*rect).into());
             }
             for rect in fading {
                 self.copy_rect(rect);
             }
+        }
+        if slide_step.is_none() {
+            self.copy_showcase();
         }
         if matches!(slide_step, Some((_, true))) {
             self.slide.finish();
@@ -388,6 +433,26 @@ impl Presenter for Fb0Presenter {
         }
         self.last_copy = copy_start.elapsed();
         Some(compose_time + self.last_copy)
+    }
+
+    fn present_showcase(&mut self) -> Option<std::time::Duration> {
+        use crate::showcase::presenter as showcase;
+        if self.slide.is_active() {
+            return None;
+        }
+        let start = std::time::Instant::now();
+        if showcase::wants_ground(0) {
+            showcase::absorb(0, &self.buffer, self.width as usize, &[]);
+        }
+        if !showcase::pending(0) {
+            return None;
+        }
+        let ready = start.elapsed();
+        self.wait_vsync();
+        let copy_start = std::time::Instant::now();
+        self.copy_showcase();
+        self.last_copy = copy_start.elapsed();
+        Some(ready + self.last_copy)
     }
 
     fn present_cover_fades(&mut self) -> Option<std::time::Duration> {
