@@ -33,6 +33,28 @@ export global RenameView {
     // One of a game's details is being typed, from Edit in Game Info.
     out property <bool> game: root.purpose == RenamePurpose.game-name || root.purpose == RenamePurpose.game-year
         || root.purpose == RenamePurpose.game-developer || root.purpose == RenamePurpose.game-publisher;
+
+    // The screen's title, and what its field holds.
+    public pure function title() -> string {
+        return self.purpose == RenamePurpose.new-deck ? @tr("New deck")
+            : self.purpose == RenamePurpose.rename-deck ? @tr("Rename deck")
+            : self.purpose == RenamePurpose.save-tags ? @tr("Save tags")
+            : self.purpose == RenamePurpose.rename-tags ? @tr("Rename saved tags")
+            : self.purpose == RenamePurpose.profile-name ? @tr("Rename profile")
+            : self.purpose == RenamePurpose.new-profile ? @tr("New profile")
+            : self.purpose == RenamePurpose.reader-address ? @tr("MQTT reader")
+            : self.purpose == RenamePurpose.reader-path ? @tr("File reader")
+            : self.game ? @tr("Edit details")
+            : @tr("Rename tile");
+    }
+    public pure function field() -> string {
+        return self.purpose == RenamePurpose.reader-address ? @tr("Broker and topic")
+            : self.purpose == RenamePurpose.reader-path ? @tr("Path")
+            : self.purpose == RenamePurpose.game-year ? TagNames.label("year")
+            : self.purpose == RenamePurpose.game-developer ? TagNames.label("developer")
+            : self.purpose == RenamePurpose.game-publisher ? TagNames.label("publisher")
+            : @tr("Name");
+    }
 }
 
 export global RenameInput {
@@ -62,16 +84,7 @@ export component RenameScreen inherits Rectangle {
         y: Sizing.header-bottom + Layout.top-margin;
         height: Layout.strip-height;
         slot-margin: Layout.slot-margin;
-        title: RenameView.purpose == RenamePurpose.new-deck ? @tr("New deck")
-            : RenameView.purpose == RenamePurpose.rename-deck ? @tr("Rename deck")
-            : RenameView.purpose == RenamePurpose.save-tags ? @tr("Save tags")
-            : RenameView.purpose == RenamePurpose.rename-tags ? @tr("Rename saved tags")
-            : RenameView.purpose == RenamePurpose.profile-name ? @tr("Rename profile")
-            : RenameView.purpose == RenamePurpose.new-profile ? @tr("New profile")
-            : RenameView.purpose == RenamePurpose.reader-address ? @tr("MQTT reader")
-            : RenameView.purpose == RenamePurpose.reader-path ? @tr("File reader")
-            : RenameView.game ? @tr("Edit details")
-            : @tr("Rename tile");
+        title: RenameView.title();
         show-page-counter: false;
         visible: Layout.top-strip-visible;
     }
@@ -81,12 +94,7 @@ export component RenameScreen inherits Rectangle {
         y: root.top;
         width: root.keys-w;
         height: root.field-h;
-        label: RenameView.purpose == RenamePurpose.reader-address ? @tr("Broker and topic")
-            : RenameView.purpose == RenamePurpose.reader-path ? @tr("Path")
-            : RenameView.purpose == RenamePurpose.game-year ? TagNames.label("year")
-            : RenameView.purpose == RenamePurpose.game-developer ? TagNames.label("developer")
-            : RenameView.purpose == RenamePurpose.game-publisher ? TagNames.label("publisher")
-            : @tr("Name");
+        label: RenameView.field();
         before: RenameView.before;
         at: RenameView.at;
         after: RenameView.after;

@@ -158,6 +158,7 @@ pub(crate) fn inputs(ctx: &Ctx) -> rules::Inputs {
         debug_build: cfg!(debug_assertions),
         log_upload: ctx.log_uploader.is_some(),
         menu_sounds: ctx.sounds.available(),
+        screen_reader: crate::speech::offered(ctx),
         ..rules::Inputs::default()
     };
     {
@@ -190,6 +191,10 @@ fn current_value(ctx: &Ctx, id: &str) -> String {
         "colorScheme" => s.color_scheme.clone(),
         "colorIntensity" => s.color_intensity.clone(),
         "menuSounds" => Level::parse(&s.menu_sounds).token().to_string(),
+        "speechSpeed" => s.speech_speed.clone(),
+        "speechPitch" => s.speech_pitch.clone(),
+        "speechVolume" => s.speech_volume.clone(),
+        "speechDetail" => s.speech_detail.clone(),
         "mediaImageType" => s.media_image_type.clone(),
         "listLeftRight" => s.list_left_right.clone(),
         "detailPaneSide" => s.detail_pane_side.clone(),
@@ -297,6 +302,7 @@ fn checked(ctx: &Ctx, id: &str) -> bool {
         "verticalGamesOnly" => s.vertical_games_only,
         "misterNames" => s.mister_names,
         "reduceMotion" => s.reduce_motion,
+        "screenReader" => s.screen_reader,
         "chooseProfileAtStartup" => s.choose_profile_at_startup,
         "showMenuRow" => s.show_menu_row,
         "showHelpBar" => s.show_help_bar,
@@ -1549,6 +1555,7 @@ fn toggle(ctx: &Ctx, app: &App, id: &str) {
                 "verticalGamesOnly" => flip(&mut s.vertical_games_only),
                 "misterNames" => flip(&mut s.mister_names),
                 "reduceMotion" => flip(&mut s.reduce_motion),
+                "screenReader" => flip(&mut s.screen_reader),
                 "chooseProfileAtStartup" => flip(&mut s.choose_profile_at_startup),
                 "showMenuRow" => flip(&mut s.show_menu_row),
                 "showHelpBar" => flip(&mut s.show_help_bar),
@@ -1582,6 +1589,7 @@ fn toggle(ctx: &Ctx, app: &App, id: &str) {
             crate::router::reproject_hub(ctx, app);
         }
         "reduceMotion" => apply_reduce_motion(ctx, app, value),
+        "screenReader" => crate::speech::switched(ctx, app, value),
         "mouseEnabled" => app.global::<crate::Shell>().set_mouse_enabled(value),
         "showMenuRow" => {
             // The row's band is in the sizing table and every screen's
@@ -1603,7 +1611,7 @@ fn toggle(ctx: &Ctx, app: &App, id: &str) {
 }
 
 /// Open a picker over the row's options, focused on the current value.
-fn open_picker(ctx: &Ctx, app: &App, id: &str) {
+pub(crate) fn open_picker(ctx: &Ctx, app: &App, id: &str) {
     let values = options(ctx, id);
     if values.is_empty() {
         return;
@@ -1678,6 +1686,9 @@ pub(crate) fn present_picker(
 /// A picker row was accepted: stage the restart-applied ones, apply the
 /// rest at once.
 pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
+    if id == "language" {
+        crate::speech::before_language(ctx, app, value);
+    }
     if crate::core_settings::picker_selected(ctx, app, id, value) {
         return;
     }
@@ -1728,6 +1739,10 @@ pub fn picker_selected(ctx: &Ctx, app: &App, id: &str, value: &str) {
             "colorScheme" => s.color_scheme = value.to_string(),
             "colorIntensity" => s.color_intensity = value.to_string(),
             "menuSounds" => s.menu_sounds = value.to_string(),
+            "speechSpeed" => s.speech_speed = value.to_string(),
+            "speechPitch" => s.speech_pitch = value.to_string(),
+            "speechVolume" => s.speech_volume = value.to_string(),
+            "speechDetail" => s.speech_detail = value.to_string(),
             "mediaImageType" => s.media_image_type = value.to_string(),
             "listLeftRight" => s.list_left_right = value.to_string(),
             "detailPaneSide" => s.detail_pane_side = value.to_string(),
@@ -1791,7 +1806,11 @@ fn apply(ctx: &Ctx, app: &App, id: &str, value: &str) {
             crate::apply_interface_profile(app, value);
             crate::sizing::apply_scene(app, crate::router::output_scene(app));
         }
-        "language" | "clockFormat" => crate::router::apply_clock_setting(ctx, app),
+        "language" => {
+            crate::speech::apply(ctx, app);
+            crate::router::apply_clock_setting(ctx, app);
+        }
+        "clockFormat" => crate::router::apply_clock_setting(ctx, app),
         "buttonLayout" => crate::apply_buttons(ctx, app),
         "systemLogoStyle" | "region" => {
             crate::systems::reproject(ctx, app);
@@ -1899,6 +1918,11 @@ pub(crate) fn mirror_of(s: &persist::SettingsState) -> zaparoo_core::config::Set
         mouse_enabled: s.mouse_enabled,
         reduce_motion: s.reduce_motion,
         menu_sounds: &s.menu_sounds,
+        screen_reader: s.screen_reader,
+        speech_speed: &s.speech_speed,
+        speech_pitch: &s.speech_pitch,
+        speech_volume: &s.speech_volume,
+        speech_detail: &s.speech_detail,
         choose_profile_at_startup: s.choose_profile_at_startup,
         show_menu_row: s.show_menu_row,
         show_help_bar: s.show_help_bar,

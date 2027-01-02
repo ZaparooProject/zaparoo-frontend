@@ -636,12 +636,9 @@ pub(crate) fn handle_action(ctx: &Ctx, app: &App, action: &str) {
         match action {
             actions::UP | actions::DOWN => {
                 with(|m| {
-                    let last = m.admins.len().saturating_sub(1);
-                    m.admin_index = if action == actions::UP {
-                        m.admin_index.saturating_sub(1)
-                    } else {
-                        (m.admin_index + 1).min(last)
-                    };
+                    let delta = if action == actions::UP { -1 } else { 1 };
+                    m.admin_index =
+                        zaparoo_app::media_setup::move_index(m.admin_index, m.admins.len(), delta);
                 });
                 render(app);
             }

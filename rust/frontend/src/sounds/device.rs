@@ -22,6 +22,8 @@ mod native {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{Arc, Mutex, PoisonError};
     use std::time::{Duration, Instant};
+    #[cfg(feature = "voice")]
+    use zaparoo_app::sounds::Resampler;
     use zaparoo_app::sounds::{at_rate, Frame, Mixer};
 
     /// How long the device stays open after the last sound. Some HDMI
@@ -45,6 +47,21 @@ mod native {
         lost: Arc<AtomicBool>,
         /// When the last sound ends.
         until: Instant,
+        #[cfg(feature = "voice")]
+        speech: Resampler,
+    }
+
+    impl Open {
+        /// Something this long was just added.
+        fn plays(&mut self, frames: usize) {
+            let ends = Instant::now()
+                + Duration::from_millis(frames as u64 * 1000 / u64::from(self.rate.max(1)));
+            self.until = self.until.max(ends);
+        }
+
+        fn mixer(&self) -> std::sync::MutexGuard<'_, Mixer> {
+            self.mixer.lock().unwrap_or_else(PoisonError::into_inner)
+        }
     }
 
     #[derive(Default)]
@@ -53,8 +70,9 @@ mod native {
         refused: Option<Instant>,
     }
 
-    impl crate::sounds::Output for Device {
-        fn start(&mut self, sound: Arc<[Frame]>) -> Result<(), String> {
+    impl Device {
+        /// The open device, or `None` while one that refused is left alone.
+        fn opened(&mut self) -> Result<Option<&mut Open>, String> {
             if self
                 .open
                 .as_ref()
@@ -64,7 +82,7 @@ mod native {
             }
             if self.open.is_none() {
                 if self.refused.is_some_and(|at| at.elapsed() < RETRY) {
-                    return Ok(());
+                    return Ok(None);
                 }
                 match connect() {
                     Ok(open) => {
@@ -77,24 +95,52 @@ mod native {
                     }
                 }
             }
-            let Some(open) = &mut self.open else {
+            Ok(self.open.as_mut())
+        }
+    }
+
+    impl crate::sounds::Output for Device {
+        fn start(&mut self, sound: Arc<[Frame]>) -> Result<(), String> {
+            let Some(open) = self.opened()? else {
                 return Ok(());
             };
-            let ends = Instant::now()
-                + Duration::from_millis(
-                    sound.len() as u64 * 1000 / u64::from(zaparoo_app::sounds::RATE),
-                );
-            open.until = open.until.max(ends);
             let sound = if open.rate == zaparoo_app::sounds::RATE {
                 sound
             } else {
                 at_rate(&sound, open.rate).into()
             };
-            open.mixer
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .start(sound);
+            open.plays(sound.len());
+            open.mixer().start(sound);
             Ok(())
+        }
+
+        #[cfg(feature = "voice")]
+        fn say(&mut self, speech: &[Frame]) -> Result<(), String> {
+            let Some(open) = self.opened()? else {
+                return Ok(());
+            };
+            let speech = open.speech.push(speech);
+            let left = {
+                let mut mixer = open.mixer();
+                mixer.say(&speech);
+                mixer.speech_left()
+            };
+            open.plays(left);
+            Ok(())
+        }
+
+        #[cfg(feature = "voice")]
+        fn hush(&mut self) {
+            if let Some(open) = &self.open {
+                open.mixer().hush();
+            }
+        }
+
+        #[cfg(feature = "voice")]
+        fn speech_left(&self) -> usize {
+            self.open
+                .as_ref()
+                .map_or(0, |open| open.mixer().speech_left())
         }
 
         fn run(&mut self) -> Result<Option<Duration>, String> {
@@ -106,6 +152,11 @@ mod native {
             if left.is_zero() {
                 self.open = None;
                 return Ok(None);
+            }
+            // The speech thread waits for room, so it is told of it in time.
+            #[cfg(feature = "voice")]
+            if open.mixer().speech_left() > 0 {
+                return Ok(Some(left.min(Duration::from_millis(100))));
             }
             Ok(Some(left))
         }
@@ -184,6 +235,8 @@ mod native {
             rate: config.sample_rate,
             lost,
             until: Instant::now(),
+            #[cfg(feature = "voice")]
+            speech: Resampler::new(zaparoo_app::sounds::RATE, config.sample_rate),
         })
     }
 

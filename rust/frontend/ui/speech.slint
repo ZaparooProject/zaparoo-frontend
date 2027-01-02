@@ -1,0 +1,200 @@
+// Zaparoo Frontend
+// Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+
+// The screen reader's half of the view: the line that says what is on screen
+// and has the focus, and the words only a listener needs. `SpokenWords` in
+// app.slint fills the line in from the same text the screens draw;
+// `src/speech.rs` decides what of it is news and says it.
+
+import { KeyCell } from "keyboard.slint";
+import { KeyKind, ControlKind } from "state_types.slint";
+
+export struct SpokenLine {
+    title: string,
+    // What a panel or an error opens with.
+    body: string,
+    // A code to type on another device, said one character at a time.
+    spelled: string,
+    // What a text field holds. Never a password or a PIN.
+    typed: string,
+    name: string,
+    role: string,
+    value: string,
+    position: string,
+    // How the item's own work stands. Not worth interrupting for.
+    status: string,
+    description: string,
+}
+
+export global Speech {
+    // Something here can speak, so the line is worth composing.
+    in-out property <bool> on: false;
+    // What the desktop's screen reader is given to read.
+    in-out property <string> live;
+    // It replaces what is being read, rather than waiting for the end.
+    in-out property <bool> live-now;
+    // What has the focus changed, or how it reads.
+    callback heard(SpokenLine);
+    // Loading, a result or the header's line changed. It waits for the
+    // item to be said.
+    callback news(string);
+}
+
+export global SpeechLabels {
+    public pure function position(index: int, count: int) -> string {
+        return count > 1 && index >= 0 && index < count ? @tr("{0} of {1}", index + 1, count) : "";
+    }
+    public pure function page(index: int, count: int) -> string {
+        return @tr("Page {0} of {1}", index + 1, count);
+    }
+    public pure function control(kind: ControlKind) -> string {
+        if (kind == ControlKind.toggle || kind == ControlKind.tri-toggle) { return @tr("switch"); }
+        if (kind == ControlKind.picker) { return @tr("list"); }
+        if (kind == ControlKind.slider) { return @tr("slider"); }
+        if (kind == ControlKind.action) { return @tr("button"); }
+        if (kind == ControlKind.navigate) { return @tr("page"); }
+        return "";
+    }
+    public pure function button-role() -> string { return @tr("button"); }
+    public pure function field-role() -> string { return @tr("text field"); }
+    public pure function on-off(on: bool) -> string { return on ? @tr("On") : @tr("Off"); }
+    public pure function checked(on: bool) -> string { return on ? @tr("checked") : @tr("not checked"); }
+    public pure function chosen() -> string { return @tr("chosen"); }
+    public pure function unavailable() -> string { return @tr("not available"); }
+    public pure function favorite() -> string { return @tr("favorite"); }
+    public pure function folder() -> string { return @tr("folder"); }
+    public pure function hidden() -> string { return @tr("hidden"); }
+    public pure function locked() -> string { return @tr("locked"); }
+    public pure function low-battery() -> string { return @tr("low battery"); }
+    public pure function collapsed() -> string { return @tr("collapsed"); }
+    public pure function expanded() -> string { return @tr("expanded"); }
+    public pure function versions(count: int) -> string {
+        return @tr("{n} other version" | "{n} other versions" % count);
+    }
+    // `time` is a length of time, such as "3h 5m".
+    public pure function played(time: string) -> string { return @tr("Played for {}", time); }
+    public pure function filter(text: string) -> string { return @tr("Filter: {}", text); }
+    // Two things to say of one item; either can be missing.
+    public pure function also(first: string, second: string) -> string {
+        return first == "" ? second : (second == "" ? first : @tr("{}, {}", first, second));
+    }
+    public pure function playing() -> string { return @tr("playing"); }
+    public pure function held() -> string { return @tr("moving"); }
+    public pure function to-top() -> string { return @tr("Back to top"); }
+    public pure function to-bottom() -> string { return @tr("Bottom"); }
+    public pure function unreadable() -> string { return @tr("This name can't be read in English"); }
+    public pure function shortcut(on: bool) -> string {
+        return on ? @tr("Screen reader on") : @tr("Screen reader off");
+    }
+    public pure function language-stops() -> string {
+        return @tr("The screen reader works only in English on this device. It will stop now.");
+    }
+    // The first start's offer, and what taking it up says.
+    public pure function offer() -> string { return @tr("To turn on the screen reader, press Up."); }
+    public pure function offer-taken() -> string {
+        return @tr("Screen reader, on. Press Accept for its settings.");
+    }
+    public pure function digits(count: int) -> string {
+        return @tr("{n} digit entered" | "{n} digits entered" % count);
+    }
+    public pure function characters(count: int) -> string {
+        return @tr("{n} character entered" | "{n} characters entered" % count);
+    }
+    public pure function code-at(url: string) -> string {
+        return @tr("Open {} and enter this code.", url);
+    }
+    public pure function empty() -> string { return @tr("empty"); }
+
+    // A key of the on-screen keyboard, by what it types or does.
+    public pure function key(key: KeyCell, submit: string, shift: bool, locked: bool, symbols: bool) -> string {
+        if (key.kind == KeyKind.space) { return @tr("keyboard key" => "Space"); }
+        if (key.kind == KeyKind.backspace) { return @tr("Backspace"); }
+        if (key.kind == KeyKind.shift) {
+            return locked ? @tr("Shift, locked") : shift ? @tr("Shift, on") : @tr("Shift");
+        }
+        if (key.kind == KeyKind.symbols) { return symbols ? @tr("Letters") : @tr("Symbols"); }
+        if (key.kind == KeyKind.submit) { return submit; }
+        if (key.text == ".") { return @tr("period"); }
+        if (key.text == ",") { return @tr("comma"); }
+        if (key.text == "-") { return @tr("dash"); }
+        if (key.text == "_") { return @tr("underscore"); }
+        if (key.text == "'") { return @tr("apostrophe"); }
+        if (key.text == "\"") { return @tr("quote"); }
+        if (key.text == "!") { return @tr("exclamation mark"); }
+        if (key.text == "?") { return @tr("question mark"); }
+        if (key.text == ":") { return @tr("colon"); }
+        if (key.text == ";") { return @tr("semicolon"); }
+        if (key.text == "/") { return @tr("slash"); }
+        if (key.text == "\\") { return @tr("backslash"); }
+        if (key.text == "|") { return @tr("vertical bar"); }
+        if (key.text == "@") { return @tr("at sign"); }
+        if (key.text == "#") { return @tr("number sign"); }
+        if (key.text == "$") { return @tr("dollar sign"); }
+        if (key.text == "%") { return @tr("percent"); }
+        if (key.text == "^") { return @tr("caret"); }
+        if (key.text == "&") { return @tr("ampersand"); }
+        if (key.text == "*") { return @tr("asterisk"); }
+        if (key.text == "+") { return @tr("plus"); }
+        if (key.text == "=") { return @tr("equals"); }
+        if (key.text == "~") { return @tr("tilde"); }
+        if (key.text == "`") { return @tr("backtick"); }
+        if (key.text == "(") { return @tr("left parenthesis"); }
+        if (key.text == ")") { return @tr("right parenthesis"); }
+        if (key.text == "[") { return @tr("left bracket"); }
+        if (key.text == "]") { return @tr("right bracket"); }
+        if (key.text == "{") { return @tr("left brace"); }
+        if (key.text == "}") { return @tr("right brace"); }
+        if (key.text == "<") { return @tr("less than"); }
+        if (key.text == ">") { return @tr("greater than"); }
+        if (key.text == "€") { return @tr("euro sign"); }
+        if (key.text == "£") { return @tr("pound sign"); }
+        if (key.text == "¥") { return @tr("yen sign"); }
+        if (key.text == "°") { return @tr("degree sign"); }
+        if (key.text == "§") { return @tr("section sign"); }
+        if (key.text == "¿") { return @tr("upside-down question mark"); }
+        if (key.text == "¡") { return @tr("upside-down exclamation mark"); }
+        return key.text;
+    }
+
+    // What the button behind a help-bar glyph is called: its letter, its
+    // place where the style shows places, or its key.
+    // Two buttons that do the same.
+    public pure function either(one: string, other: string) -> string {
+        return @tr("buttons" => "{0} or {1}", one, other);
+    }
+    public pure function button(style: string, file: string) -> string {
+        if (file == "Dpad") { return style == "style_e" ? @tr("Arrow keys") : @tr("D-pad"); }
+        if (file == "DpadUp") { return @tr("Up"); }
+        if (file == "DpadDown") { return @tr("Down"); }
+        if (file == "DpadLeft") { return @tr("Left"); }
+        if (file == "DpadRight") { return @tr("Right"); }
+        if (style == "style_e") {
+            if (file == "FaceEast") { return @tr("Enter"); }
+            if (file == "FaceSouth") { return @tr("Escape"); }
+            if (file == "FaceNorth") { return @tr("Tab"); }
+            if (file == "FaceWest") { return @tr("keyboard key" => "Space"); }
+            if (file == "ShoulderL") { return @tr("Page up"); }
+            return @tr("Page down");
+        }
+        if (style == "style_d") {
+            if (file == "FaceEast") { return @tr("Right button"); }
+            if (file == "FaceSouth") { return @tr("Bottom button"); }
+            if (file == "FaceNorth") { return @tr("Top button"); }
+            if (file == "FaceWest") { return @tr("Left button"); }
+        }
+        if (style == "style_c") {
+            if (file == "FaceEast") { return @tr("Circle"); }
+            if (file == "FaceSouth") { return @tr("Cross"); }
+            if (file == "FaceNorth") { return @tr("Triangle"); }
+            if (file == "FaceWest") { return @tr("Square"); }
+            return file == "ShoulderL" ? "L1" : "R1";
+        }
+        if (file == "ShoulderL") { return style == "style_b" ? "LB" : "L"; }
+        if (file == "ShoulderR") { return style == "style_b" ? "RB" : "R"; }
+        if (style == "style_b") {
+            return file == "FaceEast" ? "B" : file == "FaceSouth" ? "A" : file == "FaceNorth" ? "Y" : "X";
+        }
+        return file == "FaceEast" ? "A" : file == "FaceSouth" ? "B" : file == "FaceNorth" ? "X" : "Y";
+    }
+}

@@ -8,7 +8,7 @@
 // logic; forward orchestration lives in the router.
 
 import { Theme, Backdrop, GlassCard, Sizing, Motion, Layout } from "theme.slint";
-import { BrowseShowcase, StartScreenMode, FirstStartPage, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, GameEditPage, GameEditItem, GameEditAction, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, TileSize, EmptyReason, KioskLock, CrtAdjust } from "state_types.slint";
+import { BrowseShowcase, StartScreenMode, FirstStartPage, FirstStartJob, RowCheck, SetupTone, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, GameEditPage, GameEditItem, GameEditAction, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, StateTokens, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, TileSize, EmptyReason, KioskLock, CrtAdjust } from "state_types.slint";
 export { BrowseShowcase, StartScreenMode, PickSignal, ScreensaverStyle, SaverBouncing, SaverLook, CoreUiKind, CoreDownloadStage, MenuRole, UserFlag, RenamePurpose, GameEditPage, GameEditItem, GameEditAction, ContextPage, KeyKind, SearchZone, SearchPane, SearchScope, FileBrowserMode, CreditsPage, MusicPage, MusicControl, PlaybackState, RepeatMode, MusicUnavailable, VisualizerStyle, Screen, GamesMode, SystemsMode, SettingsPage, InspectorState, ContentState, RowKind, ControlKind, DeviceValue, PairFailure, PairSearch, PadFill, HeaderPad, ActionStatus, SetupKind, SetupPicker, ScopeKind, LogPhase, PairPhase, OnlineLinkPhase, OnlineListKind, OnlineListRowKind, BackupActivity, OnlineListStatus, OnlineListFailure, PressOwner, StatusKind, Orientation, VideoStandard, ScrollAction, SetupAction, AppCue, BootStatus, DisabledReason, HeaderLogo, DialogKind, DialogButton, ErrorKind, ManualState, ManualFit, RaLoginStep, RaLoginStatus, LauncherPrefsPage, LauncherPrefsRowKind, PinPage, PinError, CardWriteButton, PickerPane, PickerPurpose, PaneSide, TileSize, EmptyReason, KioskLock, CrtAdjust }
 import { FastScrollRail, GlyphSource, Brand, Buttons, HelpEntry, Status, HeaderBar, StatusLine, ProgressTrack, WaitCue, TopStatusStrip, FooterIndicator, ActiveLabel, HelpBar, SectionHeader, Divider, CheckBox, ScrollCue, ModalShell, QrPlate, StateCue } from "chrome.slint";
 import { GridCell, MarqueeCaption, PressableSurface, StandIn, Tile, PagedGridView, PageStrip } from "tiles.slint";
@@ -17,7 +17,7 @@ import { ListPanel, ListViewport, ListRow } from "list_panel.slint";
 import { PressFeedback } from "press_feedback.slint";
 export { PressFeedback }
 import { DetailRow, MetaLabels, BrowseList, BrowseListDetailView } from "browse_list.slint";
-import { InfoLineData, InfoLineLabel } from "info_line.slint";
+import { InfoLineData, InfoLineLabel, InfoLabels } from "info_line.slint";
 import { Showcase } from "showcase_view.slint";
 import { ShowcaseView, ShowcaseSheet } from "showcase.slint";
 export { Showcase, ShowcaseSheet }
@@ -30,13 +30,15 @@ import { SetupPickerRow, SetupModal, LogUploadModal } from "setup.slint";
 import { Labels, DialogLabels } from "labels.slint";
 import { GameInfoView, GameInfoModal, ManualReader, InfoRow } from "game_info.slint";
 import { TagNames } from "tag_names.slint";
+import { Speech, SpeechLabels, SpokenLine } from "speech.slint";
+export { Speech, SpeechLabels, SpokenLine }
 import { AboutView, AboutScreen } from "about.slint";
 import { KeyCell } from "keyboard.slint";
 import { SearchView, SearchInput, SearchPaneRow, SearchScreen } from "search.slint";
 export { KeyCell, SearchView, SearchInput, SearchPaneRow }
 import { RenameView, RenameInput, RenameScreen } from "rename.slint";
 export { RenameView, RenameInput }
-import { FirstStartView, FirstStartInput, FirstStartScreen } from "first_start.slint";
+import { FirstStartView, FirstStartInput, FirstStartLabels, FirstStartScreen } from "first_start.slint";
 export { FirstStartView, FirstStartInput }
 import { RaLoginView, RaLoginInput, RaLoginScreen } from "ra_login.slint";
 export { RaLoginView, RaLoginInput }
@@ -365,6 +367,9 @@ export global HubView {
     // The focused tile's `GridCell.badge`, for the caption to say in words.
     in-out property <int> label-badge: 0;
     in-out property <bool> label-visible: true;
+    // The focused tile's place among all of them, for the screen reader.
+    in-out property <int> focused-index: 0;
+    in-out property <int> tile-count: 0;
     in-out property <bool> focused-is-category: false;
     // Focus paints only once the restore or the first input has seated it.
     in-out property <bool> focus-ready: false;
@@ -494,6 +499,10 @@ export global SystemsView {
     in-out property <image> focus-art;
     in-out property <image> focus-art-muted;
     in-out property <int> focus-art-local: -1;
+    public pure function empty-text() -> string {
+        return self.mode == SystemsMode.top-played ? @tr("Nothing played yet")
+            : self.mode == SystemsMode.favorites ? Labels.list-empty(Shell.active-list) : @tr("No systems in this category");
+    }
 }
 
 // Pointer and page-cue events from the Systems screen.
@@ -648,6 +657,41 @@ export global GamesView {
         let lead = self.title-head == "" ? scope : @tr("{} · {}", self.title-head, scope);
         return self.title-tail == "" ? lead : @tr("{} · {}", lead, self.title-tail);
     }
+    public pure function shown-title() -> string {
+        return self.mode == GamesMode.favorites || self.mode == GamesMode.list-groups
+        ? self.list-title(Labels.list-title(Shell.active-list))
+        : self.mode == GamesMode.decks ? @tr("Decks")
+        : self.mode == GamesMode.top-played || self.mode == GamesMode.top-played-groups
+        ? self.list-title(@tr("Top played"))
+        : self.mode == GamesMode.recommended ? @tr("Recommended")
+        : (self.mode == GamesMode.deck ? self.title
+        : (self.mode == GamesMode.recents ? @tr("Recently played")
+        : (self.mode == GamesMode.search && self.display-title() == "" ? @tr("Search") : self.display-title())));
+    }
+    public pure function empty-text() -> string {
+        return self.mode == GamesMode.favorites || self.mode == GamesMode.list-groups
+            ? Labels.list-empty(Shell.active-list)
+            : self.mode == GamesMode.deck ? @tr("This deck is empty")
+            : self.mode == GamesMode.decks ? @tr("No decks yet")
+            : self.mode == GamesMode.recommended ? @tr("Nothing to recommend yet")
+            : (self.mode == GamesMode.recents || self.mode == GamesMode.top-played
+                || self.mode == GamesMode.top-played-groups ? @tr("Nothing played yet")
+            : (self.mode == GamesMode.search ? @tr("No matches")
+            : Labels.games-empty(self.empty-reason)));
+    }
+    public pure function loading-text() -> string {
+        return self.mode == GamesMode.favorites || self.mode == GamesMode.list-groups
+            ? Labels.list-loading(Shell.active-list)
+            : self.mode == GamesMode.deck ? @tr("Loading deck…")
+            : self.mode == GamesMode.decks ? @tr("Loading decks…")
+            : self.mode == GamesMode.top-played || self.mode == GamesMode.top-played-groups
+            ? @tr("Loading top played…")
+            : self.mode == GamesMode.recommended ? @tr("Loading recommended…")
+            : (self.mode == GamesMode.recents ? @tr("Loading recently played…")
+            : (self.mode == GamesMode.search ? @tr("Searching…") : @tr("Loading games…")));
+    }
+    // Accept browses into the focused row: a folder that is not one game.
+    in-out property <bool> focused-opens: false;
     // Whether Options opens a menu on the focused row; the help bar offers
     // it only then.
     in-out property <bool> options-available: true;
@@ -694,6 +738,9 @@ export global GamesView {
     // The focused item's info line: the grid's footer, the detail pane's
     // fact rows and a text list's focused row all show it.
     in-out property <InfoLineData> info: { item-count: -1, game-count: -1 };
+    // The focused game's system in a list of several, which its tile names
+    // over the art and only the screen reader takes from here.
+    in-out property <string> label-system: "";
     in-out property <int> activate-pulse: 0;
     in-out property <int> release-pulse: 0;
     // Folder changes reuse the mounted strip horizontally; page changes move vertically.
@@ -890,9 +937,8 @@ export global Overlays {
     in-out property <image> qr-image;
     in-out property <int> qr-modules: 0;
     // Decision dialog: the confirm and action-error kinds plus the
-    // commercial notice and first-run bodies. Kinds never stack;
-    // the router's startup chain is strictly sequential: notice,
-    // core_version, first_run.
+    // commercial notice. Kinds never stack; the router's startup chain is
+    // strictly sequential: notice, then core_version.
     in-out property <bool> dialog-open: false;
     in-out property <DialogKind> dialog-kind: DialogKind.none;
     in-out property <ErrorKind> dialog-error: ErrorKind.generic;
@@ -921,6 +967,175 @@ export global Overlays {
     in-out property <int> crt-margin-h: 0;
     in-out property <int> crt-margin-v: 0;
     in-out property <CrtAdjust> crt-adjust: CrtAdjust.position;
+}
+
+// What the panels below say, in one place: they draw it and the spoken
+// menus read it out.
+global PanelLabels {
+    public pure function list-title() -> string {
+        return Overlays.list-title == "title:covers_missing"
+            ? @tr("{0} game has no cover" | "{0} games have no cover" % Overlays.list-number, Overlays.list-arg)
+            : Labels.menu(Overlays.list-title, Overlays.list-arg);
+    }
+    public pure function list-name(entry: MenuEntry, i: int) -> string {
+        if (Overlays.launcher-saving-visible && i == Overlays.list-index) { return @tr("Saving…"); }
+        // A settings value with a label of its own (a user color scheme) is
+        // shown as written.
+        if (Overlays.list-setting-id != "") { return entry.label != "" ? entry.label : SettingsLabels.value(Overlays.list-setting-id, entry.id); }
+        return entry.label-key != "" ? Labels.menu-name(entry.label-key, entry.label) : entry.label;
+    }
+    // The right-hand text: why a row cannot act, a value, or a count.
+    public pure function list-value(entry: MenuEntry) -> string {
+        if (!entry.enabled && entry.reason-key != "") { return Labels.launcher-reason(entry.reason-key); }
+        if (entry.role == MenuRole.slider) { return @tr("{}%", entry.detail); }
+        if (entry.detail-key != "") { return Labels.menu(entry.detail-key, entry.detail); }
+        if (entry.detail != "") { return entry.detail; }
+        if (Overlays.list-setting-id != "") { return SettingsLabels.picker-note(Overlays.list-setting-id, entry.id); }
+        return entry.label-key != "" ? Labels.menu-row-value(entry.label-key, entry.label) : "";
+    }
+    public pure function letters-status(state: ContentState) -> string {
+        return state == ContentState.loading ? @tr("Loading sections…")
+            : state == ContentState.error ? @tr("Failed to load sections") : @tr("No sections");
+    }
+    public pure function write-title() -> string {
+        return Overlays.card-write-failed
+            ? @tr("Could not write to this token")
+            : @tr("Hold a token on the reader");
+    }
+    public pure function write-button(button: CardWriteButton) -> string {
+        if (button == CardWriteButton.retry) { return @tr("Retry"); }
+        if (button == CardWriteButton.skip) { return @tr("Skip"); }
+        return @tr("Cancel");
+    }
+    public pure function write-step() -> string {
+        return @tr("Token {} of {}", Overlays.card-write-step, Overlays.card-write-count);
+    }
+    // Why the list could not load, in the user's terms: two causes they
+    // can fix themselves, and Core or the network for anything else.
+    public pure function online-failure() -> string {
+        if (Overlays.online-list-failure == OnlineListFailure.unlinked) {
+            return @tr("This device is not linked. Link your Zaparoo Online account, then try again.");
+        }
+        if (Overlays.online-list-failure == OnlineListFailure.needs-warp) {
+            return @tr("Cloud backup needs an active Zaparoo Warp subscription.");
+        }
+        // Local backups never leave this device: the network is not why.
+        if (Overlays.online-list-kind == OnlineListKind.local || Overlays.online-list-kind == OnlineListKind.local-details) {
+            return @tr("Could not load this. Try again.");
+        }
+        return @tr("Could not load this. Check the network connection and try again.");
+    }
+    public pure function online-name(row: OnlineListRow) -> string {
+        if (row.kind == OnlineListRowKind.run) { return @tr("Back up now"); }
+        if (row.kind == OnlineListRowKind.created) { return @tr("Created"); }
+        if (row.kind == OnlineListRowKind.size) { return @tr("Size"); }
+        if (row.kind == OnlineListRowKind.skipped) { return @tr("Skipped"); }
+        if (row.kind == OnlineListRowKind.error) { return @tr("Error"); }
+        if (row.kind == OnlineListRowKind.zaparoo) { return @tr("Zaparoo"); }
+        if (row.kind == OnlineListRowKind.settings) { return @tr("Settings"); }
+        if (row.kind == OnlineListRowKind.inputs) { return @tr("Inputs"); }
+        if (row.kind == OnlineListRowKind.saves) { return @tr("Saves"); }
+        if (row.kind == OnlineListRowKind.savestates) { return @tr("Save states"); }
+        if (row.kind == OnlineListRowKind.delete) { return @tr("Delete backup…"); }
+        return row.label;
+    }
+    public pure function files(count: int) -> string {
+        return @tr("{n} file" | "{n} files" % count);
+    }
+    public pure function online-detail(row: OnlineListRow) -> string {
+        // Core names no files when it only knows the backup is partial.
+        if (row.kind == OnlineListRowKind.skipped) { return row.count > 0 ? self.files(row.count) : @tr("Some files"); }
+        if (row.kind == OnlineListRowKind.zaparoo || row.kind == OnlineListRowKind.settings
+            || row.kind == OnlineListRowKind.inputs || row.kind == OnlineListRowKind.saves
+            || row.kind == OnlineListRowKind.savestates) {
+            return @tr("{}, {}", self.files(row.count), row.detail);
+        }
+        // The only row that cannot be accepted is a snapshot a newer
+        // Zaparoo made; it says so where its detail already is.
+        if (!row.enabled) { return @tr("{}, needs a newer Zaparoo", row.detail); }
+        return row.this-device ? @tr("{}, this device", row.detail) : row.detail;
+    }
+    public pure function online-title() -> string {
+        return Overlays.online-list-kind == OnlineListKind.backups ? @tr("Cloud backups")
+        : Overlays.online-list-kind == OnlineListKind.local ? @tr("Local backups")
+        : Overlays.online-list-kind == OnlineListKind.local-details ? Overlays.online-list-title
+        : @tr("Remote activity");
+    }
+    // A game can pause or slow a running backup or restore; the
+    // status says so rather than looking stuck.
+    public pure function online-wait() -> string {
+        return Overlays.online-list-status == OnlineListStatus.backing-up
+            ? (Overlays.backup-activity == BackupActivity.paused ? @tr("Backup paused while a game runs")
+                : Overlays.backup-activity == BackupActivity.slowed ? @tr("Backing up slowly while a game runs…")
+                : @tr("Backing up…"))
+            : Overlays.online-list-status == OnlineListStatus.restoring
+            ? (Overlays.backup-activity == BackupActivity.paused ? @tr("Restore paused while a game runs")
+                : Overlays.backup-activity == BackupActivity.slowed ? @tr("Restoring slowly while a game runs…")
+                : @tr("Restoring…"))
+            : Overlays.online-list-status == OnlineListStatus.deleting ? @tr("Deleting…")
+            : Overlays.online-list-kind == OnlineListKind.local-details ? @tr("Loading backup…")
+            : (Overlays.online-list-kind == OnlineListKind.backups || Overlays.online-list-kind == OnlineListKind.local) ? @tr("Loading backups…")
+            : @tr("Loading activity…");
+    }
+    public pure function online-status() -> string {
+        return Overlays.online-list-status == OnlineListStatus.failed ? self.online-failure()
+            : Overlays.online-list-kind == OnlineListKind.backups ? @tr("No cloud backups yet.")
+            : Overlays.online-list-kind == OnlineListKind.local ? @tr("No local backups yet.")
+            : @tr("Remote control hasn't been used yet.");
+    }
+    public pure function group-name(id: string) -> string {
+        if (id == "DualRAM") { return @tr("Dual SDRAM"); }
+        if (id == "KodiTV") { return @tr("Kodi TV"); }
+        if (id == "KodiMusic") { return @tr("Kodi music"); }
+        if (id == "MisterArcade") { return @tr("MiSTer arcade"); }
+        if (id == "MediaPlayers") { return @tr("Media players"); }
+        if (id == "Native") { return @tr("Native"); }
+        if (id == "Unstable") { return @tr("Unstable"); }
+        if (id == "Video") { return @tr("Video"); }
+        return id;
+    }
+    public pure function launcher-name(row: LauncherPrefsRow) -> string {
+        if (row.kind == LauncherPrefsRowKind.add) { return @tr("Add…"); }
+        if (row.kind == LauncherPrefsRowKind.move) { return @tr("Move"); }
+        if (row.kind == LauncherPrefsRowKind.remove) { return @tr("Remove"); }
+        if (row.kind == LauncherPrefsRowKind.group) { return self.group-name(row.id); }
+        return row.id;
+    }
+    public pure function launcher-detail(row: LauncherPrefsRow) -> string {
+        if (row.kind == LauncherPrefsRowKind.group) {
+            return row.enabled ? @tr("Group") : @tr("Group, not installed");
+        }
+        if (row.kind == LauncherPrefsRowKind.launcher) {
+            if (row.enabled) { return row.detail; }
+            return row.detail == "" ? @tr("Not installed") : @tr("{}, not installed", row.detail);
+        }
+        return "";
+    }
+    public pure function launcher-title() -> string {
+        return Overlays.launcher-prefs-page == LauncherPrefsPage.entry ? self.launcher-name(Overlays.launcher-prefs-entry)
+        : Overlays.launcher-prefs-page == LauncherPrefsPage.add ? @tr("Add")
+        : @tr("Launcher preference");
+    }
+    public pure function qr-title() -> string {
+        return Overlays.qr-documentation ? @tr("Documentation") : @tr("Write with App");
+    }
+    public pure function qr-body() -> string {
+        return Overlays.qr-documentation
+            ? @tr("Scan this code to open the Zaparoo Frontend guide.")
+            : @tr("Scan this code with the Zaparoo App to write this game to a Zaparoo token.");
+    }
+    public pure function download-title() -> string {
+        return CoreUiView.download-stage == CoreDownloadStage.download ? @tr("Downloading")
+        : CoreUiView.download-stage == CoreDownloadStage.extract ? @tr("Extracting")
+        : @tr("Loading…");
+    }
+    public pure function pair-access(admin: bool) -> string {
+        return admin ? @tr("Can change settings and manage profiles.")
+            : @tr("Can play games and switch profiles, but not change settings.");
+    }
+    public pure function pair-role(admin: bool) -> string {
+        return admin ? @tr("Admin") : @tr("Member");
+    }
 }
 
 // Settings: the root is a grid of six category tiles; a page is a card of
@@ -1067,9 +1282,7 @@ component SettingsScreen inherits Rectangle {
     // under the cursor.
     property <length> hint-h: SettingsView.hint-height;
     property <string> hint: root.index < 0 || root.index >= root.rows.length ? ""
-        : !root.rows[root.index].enabled && SettingsLabels.disabled-reason(root.rows[root.index]) != ""
-            ? SettingsLabels.disabled-reason(root.rows[root.index])
-            : SettingsLabels.row-description(root.rows[root.index], Shell.is-mister);
+        : SettingsLabels.hint(root.rows[root.index], Shell.is-mister);
     property <length> hint-y: self.card-h - self.pad - self.hint-h;
     property <length> hint-rule-y: self.hint-y - self.pad - Sizing.stroke(1);
 
@@ -1742,8 +1955,7 @@ component SystemsScreen inherits Rectangle {
         height: root.list-layout ? Math.max(0px, root.height - root.list-card-y - Layout.overlay-bottom-margin) : SystemsView.grid-height;
         cue-center-y: root.height / 2 - self.y;
         state: root.state;
-        empty-text: root.top-played ? @tr("Nothing played yet")
-            : (root.favorites ? Labels.list-empty(Shell.active-list) : @tr("No systems in this category"));
+        empty-text: SystemsView.empty-text();
     }
 }
 
@@ -1765,22 +1977,6 @@ component ListModal inherits ModalShell {
     // see `ListRow.value-yields`. Why a row cannot act is always shown.
     in property <bool> values-yield: false;
 
-    pure function entry-name(entry: MenuEntry, i: int) -> string {
-        if (Overlays.launcher-saving-visible && i == root.current-index) { return @tr("Saving…"); }
-        // A settings value with a label of its own (a user color scheme) is
-        // shown as written.
-        if (root.setting-id != "") { return entry.label != "" ? entry.label : SettingsLabels.value(root.setting-id, entry.id); }
-        return entry.label-key != "" ? Labels.menu-name(entry.label-key, entry.label) : entry.label;
-    }
-    // The right-hand text: why a row cannot act, a value, or a count.
-    pure function entry-value(entry: MenuEntry) -> string {
-        if (!entry.enabled && entry.reason-key != "") { return Labels.launcher-reason(entry.reason-key); }
-        if (entry.role == MenuRole.slider) { return @tr("{}%", entry.detail); }
-        if (entry.detail-key != "") { return Labels.menu(entry.detail-key, entry.detail); }
-        if (entry.detail != "") { return entry.detail; }
-        if (root.setting-id != "") { return SettingsLabels.picker-note(root.setting-id, entry.id); }
-        return entry.label-key != "" ? Labels.menu-row-value(entry.label-key, entry.label) : "";
-    }
     property <bool> on-toggle: root.current-index >= 0 && root.current-index < root.entries.length
         && (root.entries[root.current-index].role == MenuRole.toggle-off
             || root.entries[root.current-index].role == MenuRole.toggle-on);
@@ -1809,8 +2005,8 @@ component ListModal inherits ModalShell {
             width: vp.width;
             height: vp.row-h;
             role: entry.role;
-            name: root.entry-name(entry, i);
-            value: root.entry-value(entry);
+            name: PanelLabels.list-name(entry, i);
+            value: PanelLabels.list-value(entry);
             value-yields: root.values-yield && entry.enabled;
             swatch-id: root.setting-id == "colorScheme" ? entry.id : "";
             level: entry.role == MenuRole.slider ? entry.detail.to-float() : 0;
@@ -1834,8 +2030,8 @@ component ListModal inherits ModalShell {
             width: vp.width;
             height: vp.row-h;
             role: cell.entry.role;
-            name: root.entry-name(cell.entry, cell.i);
-            value: root.entry-value(cell.entry);
+            name: PanelLabels.list-name(cell.entry, cell.i);
+            value: PanelLabels.list-value(cell.entry);
             value-yields: root.values-yield && cell.entry.enabled;
             level: cell.entry.role == MenuRole.slider ? cell.entry.detail.to-float() : 0;
             enabled: cell.entry.enabled;
@@ -1982,8 +2178,7 @@ component LetterJumpModal inherits ModalShell {
 
     title: @tr("Go to…");
     // The status line in place of the grid, with the wait cue's hourglass.
-    property <string> status-text: root.state == ContentState.loading ? @tr("Loading sections…")
-        : root.state == ContentState.error ? @tr("Failed to load sections") : @tr("No sections");
+    property <string> status-text: PanelLabels.letters-status(root.state);
     title-measure := Text {
         visible: false;
         text: root.title;
@@ -2095,9 +2290,7 @@ component CardWriteModal inherits ModalShell {
     property <int> lines: Overlays.card-write-batch ? (Overlays.card-write-failed ? 3 : 2) : 0;
     property <length> info-h: root.lines * root.line-h + (root.art-side > 0 ? root.art-side + root.gap : 0);
 
-    title: Overlays.card-write-failed
-        ? @tr("Could not write to this token")
-        : @tr("Hold a token on the reader");
+    title: PanelLabels.write-title();
     panel-width: Sizing.even(Math.min(Math.min(root.width * 0.92, Sizing.pct-h(90)),
         Math.max(Math.max(Sizing.pct-w(30), buttons-measure.preferred-width + 2 * root.pad),
             root.title-width + 2 * root.pad)));
@@ -2116,15 +2309,10 @@ component CardWriteModal inherits ModalShell {
         spacing: root.btn-gap;
         for label in Overlays.card-write-buttons: Rectangle {
             width: caption.preferred-width + Sizing.pct-w(8);
-            caption := Text { text: root.button-label(label); font-size: Sizing.font-body; }
+            caption := Text { text: PanelLabels.write-button(label); font-size: Sizing.font-body; }
         }
     }
 
-    pure function button-label(button: CardWriteButton) -> string {
-        if (button == CardWriteButton.retry) { return @tr("Retry"); }
-        if (button == CardWriteButton.skip) { return @tr("Skip"); }
-        return @tr("Cancel");
-    }
 
     if root.art-side > 0: Rectangle {
         x: Sizing.snap((root.panel-width - self.width) / 2);
@@ -2157,7 +2345,7 @@ component CardWriteModal inherits ModalShell {
         height: root.line-h;
         horizontal-alignment: center;
         vertical-alignment: center;
-        text: @tr("Token {} of {}", Overlays.card-write-step, Overlays.card-write-count);
+        text: PanelLabels.write-step();
         color: Theme.text-label;
         font-size: Sizing.font-body;
     }
@@ -2191,7 +2379,7 @@ component CardWriteModal inherits ModalShell {
             y: Sizing.snap((button.face-height - self.height) / 2);
             max-width: parent.width - Sizing.pct-w(1);
             overflow: elide;
-            text: root.button-label(label);
+            text: PanelLabels.write-button(label);
             color: button.focused ? Theme.text-primary : Theme.text-label;
             font-size: Sizing.font-body;
         }
@@ -2245,7 +2433,7 @@ component PairDeviceModal inherits ModalShell {
                 current: Overlays.pair-admin ? 1 : 0;
                 scope: "pair-role";
 
-                for name[i] in [@tr("Member"), @tr("Admin")]: ListRow {
+                for name[i] in [PanelLabels.pair-role(false), PanelLabels.pair-role(true)]: ListRow {
                     x: 0;
                     y: i * role-list.stride;
                     width: role-list.width;
@@ -2267,8 +2455,7 @@ component PairDeviceModal inherits ModalShell {
                 y: 0;
                 width: Sizing.even(parent.width);
                 horizontal-alignment: center;
-                text: Overlays.pair-admin ? @tr("Can change settings and manage profiles.")
-                    : @tr("Can play games and switch profiles, but not change settings.");
+                text: PanelLabels.pair-access(Overlays.pair-admin);
                 color: Theme.text-label;
                 font-size: Sizing.font-caption;
                 wrap: word-wrap;
@@ -2505,60 +2692,12 @@ component OnlineListModal inherits ModalShell {
         || Overlays.online-list-status == OnlineListStatus.empty;
     property <bool> has-note: Overlays.online-list-note != "";
 
-    // Why the list could not load, in the user's terms: two causes they
-    // can fix themselves, and Core or the network for anything else.
-    pure function failure-text() -> string {
-        if (Overlays.online-list-failure == OnlineListFailure.unlinked) {
-            return @tr("This device is not linked. Link your Zaparoo Online account, then try again.");
-        }
-        if (Overlays.online-list-failure == OnlineListFailure.needs-warp) {
-            return @tr("Cloud backup needs an active Zaparoo Warp subscription.");
-        }
-        // Local backups never leave this device: the network is not why.
-        if (root.local || root.details) {
-            return @tr("Could not load this. Try again.");
-        }
-        return @tr("Could not load this. Check the network connection and try again.");
-    }
-    pure function row-label(row: OnlineListRow) -> string {
-        if (row.kind == OnlineListRowKind.run) { return @tr("Back up now"); }
-        if (row.kind == OnlineListRowKind.created) { return @tr("Created"); }
-        if (row.kind == OnlineListRowKind.size) { return @tr("Size"); }
-        if (row.kind == OnlineListRowKind.skipped) { return @tr("Skipped"); }
-        if (row.kind == OnlineListRowKind.error) { return @tr("Error"); }
-        if (row.kind == OnlineListRowKind.zaparoo) { return @tr("Zaparoo"); }
-        if (row.kind == OnlineListRowKind.settings) { return @tr("Settings"); }
-        if (row.kind == OnlineListRowKind.inputs) { return @tr("Inputs"); }
-        if (row.kind == OnlineListRowKind.saves) { return @tr("Saves"); }
-        if (row.kind == OnlineListRowKind.savestates) { return @tr("Save states"); }
-        if (row.kind == OnlineListRowKind.delete) { return @tr("Delete backup…"); }
-        return row.label;
-    }
-    pure function files(count: int) -> string {
-        return @tr("{n} file" | "{n} files" % count);
-    }
-    pure function row-detail(row: OnlineListRow) -> string {
-        // Core names no files when it only knows the backup is partial.
-        if (row.kind == OnlineListRowKind.skipped) { return row.count > 0 ? root.files(row.count) : @tr("Some files"); }
-        if (row.kind == OnlineListRowKind.zaparoo || row.kind == OnlineListRowKind.settings
-            || row.kind == OnlineListRowKind.inputs || row.kind == OnlineListRowKind.saves
-            || row.kind == OnlineListRowKind.savestates) {
-            return @tr("{}, {}", root.files(row.count), row.detail);
-        }
-        // The only row that cannot be accepted is a snapshot a newer
-        // Zaparoo made; it says so where its detail already is.
-        if (!row.enabled) { return @tr("{}, needs a newer Zaparoo", row.detail); }
-        return row.this-device ? @tr("{}, this device", row.detail) : row.detail;
-    }
 
     property <length> note-h: root.has-note ? Math.ceil(Sizing.font-caption / 1px * 1.6) * 1px + root.pad : 0px;
     property <length> status-h: root.has-status ? vp.row-h + (root.entries.length > 0 ? root.pad : 0px) : 0px;
     property <length> list-y: root.content-y + root.note-h + root.status-h;
 
-    title: root.backups ? @tr("Cloud backups")
-        : root.local ? @tr("Local backups")
-        : root.details ? Overlays.online-list-title
-        : @tr("Remote activity");
+    title: PanelLabels.online-title();
     panel-width: ListPanel.width;
     content-height: root.note-h + root.status-h + vp.height;
 
@@ -2579,20 +2718,7 @@ component OnlineListModal inherits ModalShell {
         height: vp.row-h;
         glyph: Sizing.font-body;
         waiting: root.waiting;
-        // A game can pause or slow a running backup or restore; the
-        // status says so rather than looking stuck.
-        text: Overlays.online-list-status == OnlineListStatus.backing-up
-            ? (Overlays.backup-activity == BackupActivity.paused ? @tr("Backup paused while a game runs")
-                : Overlays.backup-activity == BackupActivity.slowed ? @tr("Backing up slowly while a game runs…")
-                : @tr("Backing up…"))
-            : Overlays.online-list-status == OnlineListStatus.restoring
-            ? (Overlays.backup-activity == BackupActivity.paused ? @tr("Restore paused while a game runs")
-                : Overlays.backup-activity == BackupActivity.slowed ? @tr("Restoring slowly while a game runs…")
-                : @tr("Restoring…"))
-            : Overlays.online-list-status == OnlineListStatus.deleting ? @tr("Deleting…")
-            : root.details ? @tr("Loading backup…")
-            : (root.backups || root.local) ? @tr("Loading backups…")
-            : @tr("Loading activity…");
+        text: PanelLabels.online-wait();
     }
     if root.has-status && !wait.shown: Text {
         x: root.pad;
@@ -2602,10 +2728,7 @@ component OnlineListModal inherits ModalShell {
         horizontal-alignment: center;
         vertical-alignment: center;
         wrap: word-wrap;
-        text: Overlays.online-list-status == OnlineListStatus.failed ? root.failure-text()
-            : root.backups ? @tr("No cloud backups yet.")
-            : root.local ? @tr("No local backups yet.")
-            : @tr("Remote control hasn't been used yet.");
+        text: PanelLabels.online-status();
         color: Overlays.online-list-status == OnlineListStatus.failed ? Theme.accent : Theme.text-label;
         font-size: Sizing.font-body;
     }
@@ -2625,8 +2748,8 @@ component OnlineListModal inherits ModalShell {
             y: (i - vp.top) * vp.stride;
             width: vp.width;
             height: vp.row-h;
-            name: root.row-label(row);
-            value: root.row-detail(row);
+            name: PanelLabels.online-name(row);
+            value: PanelLabels.online-detail(row);
             // Muted, never hidden: a snapshot this Core cannot restore
             // still lists.
             enabled: row.enabled;
@@ -2663,38 +2786,8 @@ component LauncherPrefsModal inherits ModalShell {
         triggered => { root.blink-on = !root.blink-on; }
     }
 
-    pure function group-name(id: string) -> string {
-        if (id == "DualRAM") { return @tr("Dual SDRAM"); }
-        if (id == "KodiTV") { return @tr("Kodi TV"); }
-        if (id == "KodiMusic") { return @tr("Kodi music"); }
-        if (id == "MisterArcade") { return @tr("MiSTer arcade"); }
-        if (id == "MediaPlayers") { return @tr("Media players"); }
-        if (id == "Native") { return @tr("Native"); }
-        if (id == "Unstable") { return @tr("Unstable"); }
-        if (id == "Video") { return @tr("Video"); }
-        return id;
-    }
-    pure function row-label(row: LauncherPrefsRow) -> string {
-        if (row.kind == LauncherPrefsRowKind.add) { return @tr("Add…"); }
-        if (row.kind == LauncherPrefsRowKind.move) { return @tr("Move"); }
-        if (row.kind == LauncherPrefsRowKind.remove) { return @tr("Remove"); }
-        if (row.kind == LauncherPrefsRowKind.group) { return root.group-name(row.id); }
-        return row.id;
-    }
-    pure function row-detail(row: LauncherPrefsRow) -> string {
-        if (row.kind == LauncherPrefsRowKind.group) {
-            return row.enabled ? @tr("Group") : @tr("Group, not installed");
-        }
-        if (row.kind == LauncherPrefsRowKind.launcher) {
-            if (row.enabled) { return row.detail; }
-            return row.detail == "" ? @tr("Not installed") : @tr("{}, not installed", row.detail);
-        }
-        return "";
-    }
 
-    title: Overlays.launcher-prefs-page == LauncherPrefsPage.entry ? root.row-label(Overlays.launcher-prefs-entry)
-        : Overlays.launcher-prefs-page == LauncherPrefsPage.add ? @tr("Add")
-        : @tr("Launcher preference");
+    title: PanelLabels.launcher-title();
     panel-width: ListPanel.width;
     content-height: vp.height;
 
@@ -2714,8 +2807,8 @@ component LauncherPrefsModal inherits ModalShell {
             width: vp.width;
             height: vp.row-h;
             visible: !(row.held && !root.blink-on);
-            name: root.row-label(row);
-            value: root.row-detail(row);
+            name: PanelLabels.launcher-name(row);
+            value: PanelLabels.launcher-detail(row);
             // Muted, never hidden: Core keeps an entry that is not
             // installed yet.
             enabled: row.enabled;
@@ -2743,7 +2836,7 @@ component QrCodeModal inherits ModalShell {
         : 1px;
     property <length> qr-px: root.module-px * root.modules;
 
-    title: Overlays.qr-documentation ? @tr("Documentation") : @tr("Write with App");
+    title: PanelLabels.qr-title();
     // Not content-sized: the code fixes the width, so this takes the plain
     // 0.78 cap rather than the 0.92 a measured panel gets.
     panel-width: Sizing.snap(Math.min(root.width * 0.78, Sizing.pct-h(105)));
@@ -2761,9 +2854,7 @@ component QrCodeModal inherits ModalShell {
                 x: Sizing.snap((parent.width - self.width) / 2);
                 y: 0px;
                 width: Math.min(Math.ceil(self.preferred-width / 1px) * 1px, parent.width);
-                text: Overlays.qr-documentation
-                    ? @tr("Scan this code to open the Zaparoo Frontend guide.")
-                    : @tr("Scan this code with the Zaparoo App to write this game to a Zaparoo token.");
+                text: PanelLabels.qr-body();
                 color: Theme.text-primary;
                 font-size: Sizing.font-caption;
                 wrap: word-wrap;
@@ -2897,14 +2988,10 @@ component DialogModal inherits ModalShell {
             / Math.max(1, Overlays.dialog-buttons.length) / 1px) * 1px;
         // A one-word alert action sizes around its label like the panel does;
         // it must not inflate to nearly the full width of the panel.
-        // Setup's commitment is longer than a one-word alert, especially
-        // in the CRT bitmap font. Fit its caption instead of the usual cap.
-        property <length> btn-w: Overlays.dialog-kind == DialogKind.first-run
-            ? Math.min(self.available-btn-w, button-measure.preferred-width)
-            : Math.min(Sizing.pct-w(28),
-                Overlays.dialog-kind == DialogKind.action-error && Overlays.dialog-buttons.length == 1
-                    ? Math.min(self.available-btn-w, button-measure.preferred-width)
-                    : self.available-btn-w);
+        property <length> btn-w: Math.min(Sizing.pct-w(28),
+            Overlays.dialog-kind == DialogKind.action-error && Overlays.dialog-buttons.length == 1
+                ? Math.min(self.available-btn-w, button-measure.preferred-width)
+                : self.available-btn-w);
         for label[i] in Overlays.dialog-buttons: button := PressableSurface {
             x: Sizing.snap((root.panel-width
                 - (Overlays.dialog-buttons.length * parent.btn-w
@@ -2943,9 +3030,7 @@ component DialogModal inherits ModalShell {
 // while Core lets it.
 component CoreDownloadModal inherits ModalShell {
     property <bool> known: CoreUiView.download-percent >= 0;
-    property <string> title-text: CoreUiView.download-stage == CoreDownloadStage.download ? @tr("Downloading")
-        : CoreUiView.download-stage == CoreDownloadStage.extract ? @tr("Extracting")
-        : @tr("Loading…");
+    property <string> title-text: PanelLabels.download-title();
     property <string> done-text: @tr("{} MB", CoreUiView.download-done);
     property <string> total-text: CoreUiView.download-total == "" ? "" : @tr("{} MB", CoreUiView.download-total);
 
@@ -3358,15 +3443,7 @@ component GamesScreen inherits Rectangle {
     }
     property <bool> tate-list: self.list-layout && Shell.orientation != Orientation.horizontal;
     property <bool> is-games: GamesView.mode == GamesMode.browse;
-    property <string> title: GamesView.mode == GamesMode.favorites || GamesView.mode == GamesMode.list-groups
-        ? GamesView.list-title(Labels.list-title(Shell.active-list))
-        : GamesView.mode == GamesMode.decks ? @tr("Decks")
-        : GamesView.mode == GamesMode.top-played || GamesView.mode == GamesMode.top-played-groups
-        ? GamesView.list-title(@tr("Top played"))
-        : GamesView.mode == GamesMode.recommended ? @tr("Recommended")
-        : (GamesView.mode == GamesMode.deck ? GamesView.title
-        : (GamesView.mode == GamesMode.recents ? @tr("Recently played")
-        : (GamesView.mode == GamesMode.search && GamesView.display-title() == "" ? @tr("Search") : GamesView.display-title())));
+    property <string> title: GamesView.shown-title();
     property <ContentState> state: GamesView.error != "" ? ContentState.error
         : (GamesView.loading ? ContentState.loading : (GamesView.count == 0 ? ContentState.empty : ContentState.ready));
     property <bool> gate-hide: root.gated || GamesView.loading || cue.loading-visible || GamesView.error != "";
@@ -3670,24 +3747,8 @@ component GamesScreen inherits Rectangle {
         height: root.list-layout ? Math.max(0px, root.height - root.list-card-y - Layout.overlay-bottom-margin) : GamesView.grid-height;
         cue-center-y: root.height / 2 - self.y;
         state: GamesView.folder-slide ? ContentState.ready : root.state;
-        empty-text: GamesView.mode == GamesMode.favorites || GamesView.mode == GamesMode.list-groups
-            ? Labels.list-empty(Shell.active-list)
-            : GamesView.mode == GamesMode.deck ? @tr("This deck is empty")
-            : GamesView.mode == GamesMode.decks ? @tr("No decks yet")
-            : GamesView.mode == GamesMode.recommended ? @tr("Nothing to recommend yet")
-            : (GamesView.mode == GamesMode.recents || GamesView.mode == GamesMode.top-played
-                || GamesView.mode == GamesMode.top-played-groups ? @tr("Nothing played yet")
-            : (GamesView.mode == GamesMode.search ? @tr("No matches")
-            : Labels.games-empty(GamesView.empty-reason)));
-        loading-text: GamesView.mode == GamesMode.favorites || GamesView.mode == GamesMode.list-groups
-            ? Labels.list-loading(Shell.active-list)
-            : GamesView.mode == GamesMode.deck ? @tr("Loading deck…")
-            : GamesView.mode == GamesMode.decks ? @tr("Loading decks…")
-            : GamesView.mode == GamesMode.top-played || GamesView.mode == GamesMode.top-played-groups
-            ? @tr("Loading top played…")
-            : GamesView.mode == GamesMode.recommended ? @tr("Loading recommended…")
-            : (GamesView.mode == GamesMode.recents ? @tr("Loading recently played…")
-            : (GamesView.mode == GamesMode.search ? @tr("Searching…") : @tr("Loading games…")));
+        empty-text: GamesView.empty-text();
+        loading-text: GamesView.loading-text();
         error-detail: GamesView.error;
     }
 }
@@ -3843,6 +3904,800 @@ component CrtCalibrationPattern inherits Rectangle {
     }
 }
 
+// What is on screen and has the focus, in the words the screens draw, for
+// the screen reader (`src/speech.rs`). One function per surface, asked in the
+// order `router::route_action` hands out input, as `sounds::triggers` does.
+// Nothing is said by itself: a new screen, panel or fact on an old screen gets
+// its words here, or `src/spoken_coverage.rs` fails (docs/content-style.md,
+// "Spoken text").
+component SpokenWords {
+    in property <string> screen-title;
+    in property <string> cue;
+    // What Accept does on the context menu's collection strip.
+    in property <string> strip-action;
+
+    property <SpokenLine> line: Speech.on ? root.words() : root.nothing;
+    property <string> news: Speech.on ? root.standing() : "";
+    property <SpokenLine> nothing;
+    changed line => { Speech.heard(root.line); }
+    changed news => { Speech.news(root.news); }
+
+    pure function setting(row: SettingsRow, title: string, index: int, count: int) -> SpokenLine {
+        return {
+            title: title,
+            name: SpeechLabels.also(SettingsLabels.row-name(row), row.premium ? SettingsLabels.premium() : ""),
+            role: SpeechLabels.control(row.control),
+            value: row.control == ControlKind.toggle ? SpeechLabels.on-off(row.checked)
+                // As the row draws it: `row-value` has no words for a setup
+                // row's own values.
+                : row.tone != SetupTone.none ? SettingsLabels.setup-value(row)
+                : row.control == ControlKind.action ? ""
+                : SettingsLabels.row-value(row),
+            position: SpeechLabels.position(index, count),
+            status: row.tone != SetupTone.none ? SettingsLabels.setup-text(row)
+                : row.status-key == ActionStatus.none ? ""
+                : SettingsLabels.action-status(row.status-key, row.number, row.status-count),
+            description: SettingsLabels.hint(row, Shell.is-mister),
+        };
+    }
+    pure function setting-at(rows: [SettingsRow], index: int, title: string, place: int, count: int) -> SpokenLine {
+        if (index < 0 || index >= rows.length) { return { title: title }; }
+        return root.setting(rows[index], title, place, count);
+    }
+    pure function cell(row: GridCell, title: string, index: int, count: int) -> SpokenLine {
+        return {
+            title: title,
+            name: row.label-key == "" ? (row.custom-name == "" ? row.name : row.custom-name)
+                : Labels.hub-tile(row.label-key, row.name, row.custom-name),
+            value: row.check != RowCheck.none ? SpeechLabels.checked(row.check == RowCheck.on)
+                : row.disabled ? SpeechLabels.unavailable()
+                : row.now-playing ? SpeechLabels.playing()
+                : row.opens ? SpeechLabels.folder()
+                : row.favorite ? SpeechLabels.favorite()
+                : row.hidden ? SpeechLabels.hidden() : row.tags,
+            position: SpeechLabels.position(index, count),
+        };
+    }
+    // A browse list's rows are a window onto it: `view-top + sel` is the
+    // focused one.
+    pure function row-at(rows: [GridCell], sel: int, title: string, index: int, count: int) -> SpokenLine {
+        if (sel < 0 || sel >= rows.length) { return { title: title }; }
+        return root.cell(rows[sel], title, index, count);
+    }
+    pure function key-at(keys: [KeyCell], index: int, submit: string, shift: bool, locked: bool, symbols: bool) -> string {
+        return index >= 0 && index < keys.length ? SpeechLabels.key(keys[index], submit, shift, locked, symbols) : "";
+    }
+    pure function menu(entries: [MenuEntry], index: int, title: string, name: string, value: string) -> SpokenLine {
+        if (index < 0 || index >= entries.length) { return { title: title }; }
+        let role = entries[index].role;
+        return {
+            title: title,
+            name: name,
+            role: role == MenuRole.toggle-on || role == MenuRole.toggle-off ? SpeechLabels.control(ControlKind.toggle)
+                : role == MenuRole.slider ? SpeechLabels.control(ControlKind.slider)
+                : role == MenuRole.submenu ? SpeechLabels.control(ControlKind.navigate) : "",
+            value: role == MenuRole.toggle-on || role == MenuRole.toggle-off ? SpeechLabels.on-off(role == MenuRole.toggle-on)
+                : role == MenuRole.check-on || role == MenuRole.check-off ? SpeechLabels.checked(role == MenuRole.check-on)
+                : role == MenuRole.chosen ? SpeechLabels.chosen()
+                : value != "" ? value
+                : entries[index].enabled ? "" : SpeechLabels.unavailable(),
+        };
+    }
+
+    pure function words() -> SpokenLine {
+        if (Shell.saver-armed) { return root.nothing; }
+        if (Overlays.crt-calibration-open) { return root.calibration(); }
+        if (Overlays.dialog-open) { return root.dialog(); }
+        if (CoreUiView.kind == CoreUiKind.picker) { return root.core-picker(); }
+        if (CoreUiView.kind == CoreUiKind.download) {
+            return {
+                title: PanelLabels.download-title(),
+                body: CoreUiView.download-name,
+                name: CoreUiView.dismissible ? @tr("Cancel") : "",
+                role: CoreUiView.dismissible ? SpeechLabels.button-role() : "",
+            };
+        }
+        if (Shell.boot-curtain) { return { title: Labels.boot(Shell.boot-status) }; }
+        if (PinView.open) { return root.pin(); }
+        if (LogUploadView.open) { return root.log(); }
+        if (SetupModalView.open) { return root.setup(); }
+        if (Overlays.qr-open) {
+            return { title: PanelLabels.qr-title(), body: PanelLabels.qr-body() };
+        }
+        if (Overlays.pair-open) { return root.pair(); }
+        if (Overlays.online-open) { return root.online(); }
+        if (Overlays.online-list-open) { return root.online-list(); }
+        if (Overlays.launcher-prefs-open) { return root.launchers(); }
+        if (Overlays.card-write-open) { return root.write(); }
+        if (Overlays.letter-open) { return root.letters(); }
+        if (Overlays.list-open) { return root.list(); }
+        if (Overlays.context-open) { return root.context(); }
+        if (GameInfoView.modal-open) {
+            return GameEditView.page != GameEditPage.closed ? root.edit() : root.info();
+        }
+        if (PageBar.focused) { return root.chips(); }
+        return root.screen();
+    }
+
+    pure function calibration() -> SpokenLine {
+        if (Overlays.crt-adjust == CrtAdjust.margins) {
+            return {
+                title: SettingsLabels.label("crtCalibration"),
+                name: @tr("Margins"),
+                value: @tr("H {}  V {}", Overlays.crt-margin-h, Overlays.crt-margin-v),
+            };
+        }
+        return {
+            title: SettingsLabels.label("crtCalibration"),
+            name: Overlays.crt-adjust == CrtAdjust.width ? @tr("Width") : @tr("Position"),
+            value: @tr("H {}  V {}  W {}", Overlays.crt-h-offset, Overlays.crt-v-offset, Overlays.crt-h-size),
+        };
+    }
+    pure function dialog() -> SpokenLine {
+        return {
+            title: DialogLabels.title(Overlays.dialog-kind, Overlays.dialog-error, Overlays.dialog-detail, Overlays.dialog-arg),
+            body: DialogLabels.body(Overlays.dialog-kind, Overlays.dialog-error, Overlays.dialog-detail, Overlays.dialog-arg,
+                Overlays.dialog-repair-reason, Overlays.dialog-repair-launcher, Overlays.dialog-repair-plugin),
+            name: Overlays.dialog-focus >= 0 && Overlays.dialog-focus < Overlays.dialog-buttons.length
+                ? DialogLabels.button(Overlays.dialog-buttons[Overlays.dialog-focus]) : "",
+            role: Overlays.dialog-buttons.length > 0 ? SpeechLabels.button-role() : "",
+            position: SpeechLabels.position(Overlays.dialog-focus, Overlays.dialog-buttons.length),
+        };
+    }
+    pure function core-picker() -> SpokenLine {
+        if (CoreUiView.index < 0 || CoreUiView.index >= CoreUiView.rows.length) { return { title: CoreUiView.title }; }
+        return {
+            title: CoreUiView.title,
+            name: CoreUiView.rows[CoreUiView.index].label,
+            value: CoreUiView.rows[CoreUiView.index].detail,
+            position: SpeechLabels.position(CoreUiView.index, CoreUiView.rows.length),
+        };
+    }
+    // Never a digit: only how many are in.
+    pure function pin() -> SpokenLine {
+        if (PinView.page == PinPage.admins) {
+            return {
+                title: PinView.title(),
+                name: PinView.admin-index >= 0 && PinView.admin-index < PinView.admins.length
+                    ? PinView.admins[PinView.admin-index] : "",
+                position: SpeechLabels.position(PinView.admin-index, PinView.admins.length),
+            };
+        }
+        return {
+            title: PinView.title(),
+            body: PinView.error == PinError.none ? PinView.caption() : "",
+            name: PinView.focus == 9 ? @tr("Backspace") : PinView.focus == 10 ? "0"
+                : PinView.focus == 11 ? @tr("OK") : PinView.focus + 1,
+            typed: PinView.digits == 0 ? SpeechLabels.empty() : SpeechLabels.digits(PinView.digits),
+        };
+    }
+    pure function log() -> SpokenLine {
+        return {
+            title: @tr("Upload log file"),
+            body: LogUploadView.phase == LogPhase.done ? LogUploadView.url
+                : LogUploadView.phase == LogPhase.failed
+                    ? @tr("Upload failed. Check the network connection and try again.")
+                    : @tr("Uploading log file. This may take a moment."),
+            name: LogUploadView.phase == LogPhase.failed ? @tr("Retry")
+                : LogUploadView.phase == LogPhase.done ? @tr("Done") : "",
+            role: LogUploadView.phase == LogPhase.uploading ? "" : SpeechLabels.button-role(),
+        };
+    }
+    pure function setup() -> SpokenLine {
+        if (!SetupModalView.picker-page) {
+            return root.setting-at(SetupModalView.rows, SetupModalView.index, SettingsLabels.setup-title(SetupModalView.kind),
+                SetupModalView.index, SetupModalView.rows.length);
+        }
+        let index = SetupModalView.picker-top + SetupModalView.picker-sel;
+        let title = SettingsLabels.label(StateTokens.picker(SetupModalView.picker-title));
+        if (index < SetupModalView.picker-first
+            || index - SetupModalView.picker-first >= SetupModalView.picker-rows.length) {
+            return { title: title };
+        }
+        let row = SetupModalView.picker-rows[index - SetupModalView.picker-first];
+        return {
+            title: title,
+            name: SettingsLabels.scope(row.kind, row.name),
+            value: row.kind == ScopeKind.system ? SpeechLabels.checked(row.checked)
+                : row.checked ? SpeechLabels.chosen() : "",
+        };
+    }
+    pure function pair() -> SpokenLine {
+        if (Overlays.pair-phase == PairPhase.role) {
+            return {
+                title: @tr("Pair a device"),
+                name: PanelLabels.pair-role(Overlays.pair-admin),
+                position: SpeechLabels.position(Overlays.pair-admin ? 1 : 0, 2),
+                description: PanelLabels.pair-access(Overlays.pair-admin),
+            };
+        }
+        // The PIN to type on the other device: the listener needs it.
+        return {
+            title: @tr("Pair a device"),
+            body: Overlays.pair-phase == PairPhase.starting ? @tr("Starting…")
+                : Overlays.pair-phase == PairPhase.showing ? @tr("Enter this PIN on the device you are pairing.")
+                : Overlays.pair-phase == PairPhase.expired
+                    ? @tr("The PIN expired before a device used it. Pair again for a new one.")
+                : Overlays.pair-client == "" ? @tr("A device is now paired with Core.")
+                : @tr("{} is now paired with Core.", Overlays.pair-client),
+            spelled: Overlays.pair-phase == PairPhase.showing ? Overlays.pair-pin : "",
+        };
+    }
+    pure function online() -> SpokenLine {
+        return {
+            title: @tr("Link Online account"),
+            body: Overlays.online-phase == OnlineLinkPhase.starting ? @tr("Starting…")
+                : Overlays.online-phase == OnlineLinkPhase.showing
+                    ? SpeechLabels.code-at(Overlays.online-url)
+                : Overlays.online-phase == OnlineLinkPhase.linked
+                    ? @tr("This device is now linked to your Zaparoo Online account.")
+                : Overlays.online-phase == OnlineLinkPhase.expired
+                    ? @tr("The code expired before it was approved. Link again for a new one.")
+                : @tr("Linking failed. Check the network connection and try again."),
+            spelled: Overlays.online-phase == OnlineLinkPhase.showing ? Overlays.online-code : "",
+            description: Overlays.online-phase == OnlineLinkPhase.showing && Overlays.online-can-open-url
+                ? @tr("Or press Accept to open it on this device.") : "",
+        };
+    }
+    pure function online-list() -> SpokenLine {
+        let index = Overlays.online-list-index;
+        if (index < 0 || index >= Overlays.online-list-rows.length) {
+            return { title: PanelLabels.online-title(), body: Overlays.online-list-note };
+        }
+        return {
+            title: PanelLabels.online-title(),
+            body: Overlays.online-list-note,
+            name: PanelLabels.online-name(Overlays.online-list-rows[index]),
+            value: PanelLabels.online-detail(Overlays.online-list-rows[index]),
+            position: SpeechLabels.position(index, Overlays.online-list-rows.length),
+        };
+    }
+    pure function launchers() -> SpokenLine {
+        let index = Overlays.launcher-prefs-index;
+        if (index < 0 || index >= Overlays.launcher-prefs-rows.length) { return { title: PanelLabels.launcher-title() }; }
+        return {
+            title: PanelLabels.launcher-title(),
+            name: PanelLabels.launcher-name(Overlays.launcher-prefs-rows[index]),
+            role: Overlays.launcher-prefs-rows[index].held ? SpeechLabels.held() : "",
+            value: PanelLabels.launcher-detail(Overlays.launcher-prefs-rows[index]),
+            position: SpeechLabels.position(index, Overlays.launcher-prefs-rows.length),
+        };
+    }
+    pure function write() -> SpokenLine {
+        return {
+            title: PanelLabels.write-title(),
+            body: Overlays.card-write-batch ? @tr("{0}. {1}", Overlays.card-write-name, PanelLabels.write-step()) : "",
+            name: Overlays.card-write-focus >= 0 && Overlays.card-write-focus < Overlays.card-write-buttons.length
+                ? PanelLabels.write-button(Overlays.card-write-buttons[Overlays.card-write-focus]) : "",
+            role: SpeechLabels.button-role(),
+            position: SpeechLabels.position(Overlays.card-write-focus, Overlays.card-write-buttons.length),
+        };
+    }
+    pure function letters() -> SpokenLine {
+        let index = Overlays.letter-index;
+        if (Overlays.letter-state != ContentState.ready || index < 0 || index >= Overlays.letter-buckets.length) {
+            return { title: @tr("Go to…") };
+        }
+        return {
+            title: @tr("Go to…"),
+            name: Overlays.letter-buckets[index].label,
+            value: @tr("{n} game" | "{n} games" % Overlays.letter-buckets[index].count),
+            position: SpeechLabels.position(index, Overlays.letter-buckets.length),
+        };
+    }
+    pure function list() -> SpokenLine {
+        let index = Overlays.list-index;
+        let title = Overlays.list-setting-id != "" ? SettingsLabels.label(Overlays.list-setting-id) : PanelLabels.list-title();
+        if (index < 0 || index >= Overlays.list-entries.length) { return { title: title }; }
+        return root.menu(Overlays.list-entries, index, title,
+            PanelLabels.list-name(Overlays.list-entries[index], index), PanelLabels.list-value(Overlays.list-entries[index]));
+    }
+    pure function context() -> SpokenLine {
+        let strip = Overlays.context-strip-index;
+        if (strip >= 0) {
+            return {
+                title: @tr("Options"),
+                name: root.strip-action,
+                role: SpeechLabels.button-role(),
+                position: SpeechLabels.position(strip, Overlays.context-strip.length),
+            };
+        }
+        let index = Overlays.context-index;
+        if (index < 0 || index >= Overlays.context-entries.length) { return { title: @tr("Options") }; }
+        let entry = Overlays.context-entries[index];
+        return root.menu(Overlays.context-entries, index, @tr("Options"),
+            entry.label-key != "" ? Labels.menu(entry.label-key, entry.label) : entry.label, "");
+    }
+    // A details row is found by its stop, which Rust does (`speech.rs`).
+    // Headings are rows too, so Rust counts the position.
+    pure function edit() -> SpokenLine {
+        let index = GameEditView.index;
+        if (GameEditView.page == GameEditPage.with-app) {
+            return { title: GameEditView.title(), body: GameEditView.app-text() };
+        }
+        if (GameEditView.waiting || index < 0 || index >= GameEditView.rows.length) {
+            return { title: GameEditView.title() };
+        }
+        let row = GameEditView.rows[index];
+        return {
+            title: GameEditView.title(),
+            name: GameEditView.row-name(row),
+            value: row.saving || (row.role != MenuRole.check-on && row.role != MenuRole.check-off)
+                ? GameEditView.row-value(row) : SpeechLabels.checked(row.role == MenuRole.check-on),
+        };
+    }
+    pure function info() -> SpokenLine {
+        if (GameInfoView.manual-state != ManualState.closed) {
+            return {
+                title: @tr("game-document" => "Manual"),
+                name: GameInfoView.manual-pages > 0 ? SpeechLabels.page(GameInfoView.manual-page, GameInfoView.manual-pages) : "",
+            };
+        }
+        if (GameInfoView.viewer-open) {
+            return {
+                title: GameInfoView.modal-name,
+                name: Labels.image-type(GameInfoView.image-kind),
+                position: SpeechLabels.position(GameInfoView.image-index, GameInfoView.image-count),
+            };
+        }
+        if (GameInfoView.values-open) {
+            let at = GameInfoView.values-index;
+            return {
+                title: TagNames.label(GameInfoView.values-kind),
+                name: at >= 0 && at < GameInfoView.values.length ? GameInfoView.values[at] : "",
+                position: SpeechLabels.position(at, GameInfoView.values.length),
+            };
+        }
+        let focus = GameInfoView.focus;
+        let body = GameInfoView.media-missing ? @tr("This game's file is missing.")
+            : GameInfoView.pick != PickSignal.none ? Labels.pick(GameInfoView.pick, GameInfoView.seed)
+            : GameInfoView.shared-key != "" ? Labels.menu(GameInfoView.shared-key, "") : "";
+        if (focus < 0) {
+            return { title: GameInfoView.modal-name, body: body, description: GameInfoView.modal-description };
+        }
+        if (focus == GameInfoView.image-stop) {
+            return {
+                title: GameInfoView.modal-name,
+                body: body,
+                name: Labels.image-type(GameInfoView.image-kind),
+                position: SpeechLabels.position(GameInfoView.image-index, GameInfoView.image-count),
+            };
+        }
+        if (focus == GameInfoView.play-stop || focus == GameInfoView.manual-stop || focus == GameInfoView.edit-stop) {
+            return {
+                title: GameInfoView.modal-name,
+                body: body,
+                name: focus == GameInfoView.play-stop ? @tr("Play")
+                    : focus == GameInfoView.edit-stop ? @tr("Edit") : @tr("game-document" => "Manual"),
+                role: SpeechLabels.button-role(),
+            };
+        }
+        return {
+            title: GameInfoView.modal-name,
+            body: body,
+            name: focus == GameInfoView.description-stop ? @tr("Description") : "",
+            value: focus == GameInfoView.description-stop ? GameInfoView.modal-description : "",
+        };
+    }
+    pure function chip(chips: [MenuEntry]) -> SpokenLine {
+        let index = PageBar.index;
+        if (index < 0 || index >= chips.length) { return { title: @tr("Menu") }; }
+        return {
+            title: @tr("Menu"),
+            name: chips[index].label-key != "" ? Labels.menu(chips[index].label-key, chips[index].label) : chips[index].label,
+            role: SpeechLabels.button-role(),
+            position: SpeechLabels.position(index, chips.length),
+        };
+    }
+    pure function chips() -> SpokenLine {
+        if (Shell.active-screen == Screen.hub) { return root.chip(PageBar.hub-chips); }
+        if (Shell.active-screen == SystemsView.screen) { return root.chip(PageBar.systems-chips); }
+        if (Shell.active-screen == Screen.music) { return root.chip(PageBar.music-chips); }
+        return root.chip(PageBar.games-chips);
+    }
+
+    pure function screen() -> SpokenLine {
+        let screen = Shell.active-screen;
+        if (screen == Screen.hub) {
+            return {
+                title: @tr("Hub"),
+                name: HubView.label-key == "" && HubView.label-name == "" ? ""
+                    : Labels.hub-tile(HubView.label-key, HubView.label-name, HubView.label-custom),
+                role: HubView.move-armed ? SpeechLabels.held() : "",
+                value: HubView.label-reason != DisabledReason.none ? Labels.hub-reason(HubView.label-reason) : "",
+                status: Labels.badge(HubView.label-badge),
+                position: SpeechLabels.position(HubView.focused-index, HubView.tile-count),
+            };
+        }
+        if (screen == Screen.systems || screen == Screen.favorite-systems || screen == Screen.top-played-systems) {
+            return {
+                title: root.screen-title,
+                name: SystemsView.label-name,
+                value: SystemsView.label-hidden ? SpeechLabels.hidden() : "",
+                status: SystemsView.label-count > 0 || (SystemsView.label-count == 0 && screen != Screen.systems)
+                    ? @tr("{n} game" | "{n} games" % SystemsView.label-count) : "",
+                position: SpeechLabels.position(SystemsView.current-index, SystemsView.count),
+                // Said on the screen that shows them, at 240p too, where
+                // the line under the grid has no room for the maker.
+                description: screen == Screen.systems ? SpeechLabels.also(SystemsView.label-maker, SystemsView.label-year) : "",
+            };
+        }
+        if (screen == Screen.settings) { return root.settings(); }
+        if (screen == Screen.search) { return root.search(); }
+        if (screen == Screen.rename) {
+            return {
+                title: RenameView.title(),
+                body: RenameView.field(),
+                name: root.key-at(RenameView.keys, RenameView.key-index, @tr("Save"), RenameView.shift-active, RenameView.shift-locked, RenameView.symbols-active),
+                typed: RenameView.before + RenameView.at + RenameView.after == "" ? SpeechLabels.empty()
+                    : RenameView.before + RenameView.at + RenameView.after,
+            };
+        }
+        // Never the password itself: only how long it is.
+        if (screen == Screen.ra-login) {
+            let length = RaLoginView.before.character-count + RaLoginView.at.character-count + RaLoginView.after.character-count;
+            return {
+                title: RaLoginView.service,
+                body: RaLoginView.field(),
+                name: root.key-at(RaLoginView.keys, RaLoginView.key-index, @tr("Continue"), RaLoginView.shift-active, RaLoginView.shift-locked, RaLoginView.symbols-active),
+                typed: length == 0 ? SpeechLabels.empty()
+                    : RaLoginView.step == RaLoginStep.password || RaLoginView.key-only ? SpeechLabels.characters(length)
+                    : RaLoginView.before + RaLoginView.at + RaLoginView.after,
+            };
+        }
+        if (screen == Screen.file-browser) {
+            return {
+                title: root.screen-title,
+                name: FileBrowserView.label-name,
+                value: FileBrowserView.focused-opens ? SpeechLabels.folder() : "",
+                position: SpeechLabels.position(FileBrowserView.current-index, FileBrowserView.count),
+            };
+        }
+        if (screen == Screen.music) { return root.music(); }
+        if (screen == Screen.hub-items) {
+            return {
+                title: root.screen-title,
+                name: HubItemsView.detail-title,
+                value: HubItemsView.list-sel >= 0 && HubItemsView.list-sel < HubItemsView.list-rows.length
+                    && HubItemsView.list-rows[HubItemsView.list-sel].check != RowCheck.none
+                    ? SpeechLabels.checked(HubItemsView.list-rows[HubItemsView.list-sel].check == RowCheck.on) : "",
+                position: SpeechLabels.position(HubItemsView.current-index, HubItemsView.count),
+                description: HubItemsView.detail-description,
+            };
+        }
+        if (screen == Screen.credits) {
+            // Rust reads out the text of a license from the reading page.
+            if (CreditsView.page == CreditsPage.reading) { return { title: CreditsView.title }; }
+            return root.row-at(CreditsView.list-rows, CreditsView.list-sel, root.screen-title,
+                CreditsView.current-index, CreditsView.count);
+        }
+        if (screen == Screen.game-picker) { return root.game-picker(); }
+        if (screen == Screen.profile-picker) {
+            return root.row-at(ProfilePickerView.list-rows, ProfilePickerView.list-sel, root.screen-title, -1, 0);
+        }
+        if (screen == Screen.first-start) { return root.first-start(); }
+        if (screen == Screen.start) {
+            return { title: StartView.mode == StartScreenMode.insert-card ? @tr("Insert game card") : "" };
+        }
+        if (screen == Screen.update) { return root.update(); }
+        if (screen == Screen.about) {
+            return {
+                title: @tr("Version and license"),
+                body: @tr("Version {} · {} · {}", AboutView.version, AboutView.commit, AboutView.channel),
+                description: @tr("Source available under the PolyForm Noncommercial License 1.0.0. Free for personal, non-commercial use. Commercial use requires a separate license."),
+            };
+        }
+        if (screen == Screen.none) { return root.nothing; }
+        return {
+            title: GamesView.shown-title(),
+            body: root.filter(),
+            name: GamesView.info.name,
+            role: GamesView.moving ? SpeechLabels.held() : GamesView.label-system,
+            value: SpeechLabels.also(GamesView.focused-opens ? SpeechLabels.folder() : "", root.marks(GamesView.info)),
+            position: GamesView.total-known ? SpeechLabels.position(GamesView.current-index, GamesView.total-items)
+                : GamesView.current-index + 1,
+            description: SpeechLabels.also(InfoLabels.trailing(GamesView.info), root.record(GamesView.info)),
+        };
+    }
+    // The icons of the info line, in its order.
+    pure function marks(info: InfoLineData) -> string {
+        return SpeechLabels.also(
+            SpeechLabels.also(
+                SpeechLabels.also(info.favorite ? SpeechLabels.favorite() : "", info.liked ? Labels.list-title(UserFlag.like) : ""),
+                SpeechLabels.also(info.disliked ? Labels.list-title(UserFlag.dislike) : "",
+                    info.play-later ? Labels.list-title(UserFlag.play-later) : "")),
+            SpeechLabels.also(
+                SpeechLabels.also(info.locked ? SpeechLabels.locked() : "", info.owner != "" ? @tr("By {}", info.owner) : ""),
+                info.hidden ? SpeechLabels.hidden() : ""));
+    }
+    // The info line's numbers, which are only an icon and a figure there.
+    pure function record(info: InfoLineData) -> string {
+        return SpeechLabels.also(info.versions > 0 ? SpeechLabels.versions(info.versions) : "",
+            info.has-play-time ? SpeechLabels.played(Labels.play-time(info.hours, info.minutes)) : "");
+    }
+    // What narrows the list on show.
+    pure function filter() -> string {
+        let line = Labels.filter-line(GamesView.filter-vertical, GamesView.filter-values, GamesView.filter-text);
+        return line == "" ? "" : SpeechLabels.filter(line);
+    }
+    // The connected controllers are cards that never take the focus.
+    pure function pad(index: int) -> string {
+        if (index >= ControllersView.slots.length || !ControllersView.slots[index].filled) { return ""; }
+        let pad = ControllersView.slots[index];
+        return SpeechLabels.also(
+            SpeechLabels.also(SettingsLabels.device-name(pad.name, pad.tail, index + 1),
+                SettingsLabels.card-reading(pad.reading, pad.percent)),
+            pad.charging && pad.reading != DeviceValue.charging ? SettingsLabels.card-reading(DeviceValue.charging, 0)
+                : pad.low ? SpeechLabels.low-battery() : "");
+    }
+    pure function pads() -> string {
+        if (ControllersView.connected == 0) { return ControllersView.none-text(); }
+        return SpeechLabels.also(
+            SpeechLabels.also(SpeechLabels.also(root.pad(0), root.pad(1)), SpeechLabels.also(root.pad(2), root.pad(3))),
+            ControllersView.overflow > 0 ? ControllersView.more-text() : "");
+    }
+    pure function settings() -> SpokenLine {
+        let index = SettingsView.index;
+        if (SettingsView.page == SettingsPage.root) {
+            if (index < 0 || index >= SettingsView.cells.length) { return { title: root.screen-title }; }
+            return {
+                title: @tr("Settings"),
+                name: SettingsLabels.label(SettingsView.cells[index].label-key),
+                position: SpeechLabels.position(index, SettingsView.cells.length),
+            };
+        }
+        let row = root.setting-at(SettingsView.rows, index, SettingsLabels.page-title(SettingsView.page),
+            SettingsView.field-index, SettingsView.field-count);
+        if (SettingsView.page != SettingsPage.controllers) { return row; }
+        return {
+            title: row.title, body: root.pads(), name: row.name, role: row.role, value: row.value,
+            position: row.position, status: row.status, description: row.description,
+        };
+    }
+    pure function search() -> SpokenLine {
+        let typed = SearchView.before + SearchView.at + SearchView.after;
+        let shown = typed == "" ? SpeechLabels.empty() : typed;
+        if (SearchView.zone == SearchZone.system) {
+            return { title: SearchView.title(), name: @tr("System"), role: SpeechLabels.control(ControlKind.picker),
+                value: SearchView.system-text(), typed: shown };
+        }
+        if (SearchView.zone == SearchZone.filter) {
+            return { title: SearchView.title(), name: @tr("Tags"), role: SpeechLabels.control(ControlKind.picker),
+                value: SearchView.filter-text == "" && !SearchView.filter-vertical ? @tr("Any")
+                    : Labels.filter-line(SearchView.filter-vertical, SearchView.filter-values, SearchView.filter-text),
+                typed: shown };
+        }
+        if (SearchView.zone == SearchZone.pane) {
+            if (SearchView.pane-on-clear) {
+                return { title: SearchView.title(), name: @tr("Clear recent searches"), role: SpeechLabels.button-role(), typed: shown };
+            }
+            let at = SearchView.pane-index;
+            if (at < 0 || at >= SearchView.pane-rows.length) { return { title: SearchView.title(), typed: shown }; }
+            return {
+                title: SearchView.title(),
+                name: SearchView.pane-rows[at].title,
+                value: SearchView.pane-rows[at].detail,
+                position: SpeechLabels.position(at, SearchView.pane-rows.length),
+                typed: shown,
+            };
+        }
+        return {
+            title: SearchView.title(),
+            name: root.key-at(SearchView.keys, SearchView.key-index, @tr("Search"), SearchView.shift-active, false, SearchView.symbols-active),
+            typed: shown,
+        };
+    }
+    pure function music() -> SpokenLine {
+        if (MusicView.page != MusicPage.player) {
+            return root.row-at(MusicView.list-rows, MusicView.list-sel, root.screen-title,
+                MusicView.current-index, MusicView.count);
+        }
+        let button = MusicView.focused-button();
+        return {
+            title: root.screen-title,
+            body: !MusicView.has-track ? @tr("Not playing")
+                : MusicView.artist == "" ? MusicView.title : @tr("{}, {}", MusicView.title, MusicView.artist),
+            name: MusicLabels.control(button.control),
+            role: SpeechLabels.button-role(),
+            value: button.unavailable != MusicUnavailable.none ? MusicLabels.reason(button.unavailable)
+                : button.control == MusicControl.shuffle ? SpeechLabels.on-off(MusicView.shuffle)
+                : button.control == MusicControl.repeat ? MusicLabels.repeat(MusicView.repeat) : "",
+        };
+    }
+    pure function game-picker() -> SpokenLine {
+        if (GamePickerView.pane == PickerPane.sources) {
+            return root.row-at(PickerSourcesView.list-rows, PickerSourcesView.list-sel, @tr("Choose a game"), -1, 0);
+        }
+        if (GamePickerView.pane == PickerPane.games) {
+            return root.row-at(PickerGamesView.list-rows, PickerGamesView.list-sel, GamePickerView.source-name,
+                GamePickerView.current-index, GamePickerView.count);
+        }
+        let typed = GamePickerView.before + GamePickerView.at + GamePickerView.after;
+        return {
+            title: @tr("Search"),
+            name: root.key-at(GamePickerView.keys, GamePickerView.key-index, @tr("Search"), false, false, false),
+            typed: typed == "" ? SpeechLabels.empty() : typed,
+        };
+    }
+    pure function first-start() -> SpokenLine {
+        let at = FirstStartView.index;
+        let buttons = FirstStartView.page == FirstStartPage.welcome;
+        if (buttons || at < 0 || at >= FirstStartView.rows.length) {
+            return {
+                title: FirstStartLabels.title(),
+                body: root.first-start-body(),
+                name: FirstStartLabels.button(buttons ? at : 0),
+                role: SpeechLabels.button-role(),
+            };
+        }
+        let row = root.setting(FirstStartView.rows[at], FirstStartLabels.title(), at, FirstStartView.rows.length + 1);
+        return {
+            title: row.title, body: root.first-start-body(), name: row.name, role: row.role, value: row.value,
+            position: row.position, status: row.status == row.value ? "" : row.status,
+        };
+    }
+    // A count that climbs while the page is open is not news each time.
+    pure function first-start-body() -> string {
+        return FirstStartView.page != FirstStartPage.welcome && FirstStartView.job == FirstStartJob.games
+            ? "" : FirstStartLabels.body();
+    }
+    pure function update-row-name(row: UpdateRow) -> string {
+        return row.label != "" ? row.label : row.database;
+    }
+    pure function update-counts(counts: UpdateCounts) -> string {
+        return SpeechLabels.also(
+            SpeechLabels.also(
+                counts.installed > 0 ? @tr("{}: {}", @tr("Installed"), counts.installed) : "",
+                counts.updated > 0 ? @tr("{}: {}", @tr("Updated"), counts.updated) : ""),
+            SpeechLabels.also(
+                counts.removed > 0 ? @tr("{}: {}", @tr("Removed"), counts.removed) : "",
+                counts.failed > 0 ? @tr("{}: {}", @tr("Failed"), counts.failed) : ""));
+    }
+    pure function update-message() -> string {
+        let index = UpdateView.membership-index;
+        if (index < 0 || index >= UpdateView.membership.length) { return ""; }
+        let message = UpdateView.membership[index];
+        return SpeechLabels.also(message.topic, message.message);
+    }
+    pure function update-row-status(status: UpdateRowStatus) -> string {
+        return status == UpdateRowStatus.installed ? @tr("Installed")
+            : status == UpdateRowStatus.updated ? @tr("Updated")
+            : status == UpdateRowStatus.removed ? @tr("Removed")
+            : status == UpdateRowStatus.failed ? @tr("Failed") : "";
+    }
+    // The module that draws this screen words it too; these are the parts
+    // its interface names.
+    pure function update() -> SpokenLine {
+        if (UpdateView.info-open) {
+            return {
+                title: root.update-row-name(UpdateView.info-row),
+                value: root.update-row-status(UpdateView.info-row.status),
+                description: UpdateView.info-row.reason,
+            };
+        }
+        if (UpdateView.filter-visible && UpdateView.filter-focused) {
+            return {
+                title: @tr("Update"),
+                name: UpdateView.filter-focus == UpdateFilter.installed ? @tr("Installed")
+                    : UpdateView.filter-focus == UpdateFilter.updated ? @tr("Updated")
+                    : UpdateView.filter-focus == UpdateFilter.removed ? @tr("Removed")
+                    : UpdateView.filter-focus == UpdateFilter.failed ? @tr("Failed") : @tr("All"),
+                role: SpeechLabels.button-role(),
+                value: UpdateView.filter == UpdateView.filter-focus ? SpeechLabels.chosen() : "",
+            };
+        }
+        let row = UpdateView.focused-row;
+        if (row >= 0 && row < UpdateView.rows.length) {
+            let at = UpdateView.rows[row];
+            return {
+                title: @tr("Update"),
+                name: root.update-row-name(at),
+                value: SpeechLabels.also(at.kind != UpdateRowKind.folder ? ""
+                    : at.collapsed ? SpeechLabels.collapsed() : SpeechLabels.expanded(), root.update-row-status(at.status)),
+                position: SpeechLabels.position(row, UpdateView.row-count),
+                description: at.reason,
+            };
+        }
+        let at = UpdateView.button-focus;
+        let has = at >= 0 && at < UpdateView.buttons.length;
+        return {
+            title: @tr("Update"),
+            body: UpdateView.page == UpdatePage.running || UpdateView.page == UpdatePage.linux ? @tr("Updating")
+                : UpdateView.page == UpdatePage.stopping ? @tr("Stopping")
+                : UpdateView.page == UpdatePage.rebooting ? @tr("Restarting")
+                : UpdateView.page != UpdatePage.finished ? ""
+                : UpdateView.outcome == UpdateOutcome.failed || UpdateView.outcome == UpdateOutcome.linux-failed
+                    || UpdateView.outcome == UpdateOutcome.unavailable ? @tr("The update failed")
+                : UpdateView.outcome == UpdateOutcome.up-to-date ? @tr("Everything is up to date")
+                : SpeechLabels.also(
+                    SpeechLabels.also(UpdateView.outcome == UpdateOutcome.complete-with-errors
+                        ? @tr("Updated, with some errors") : @tr("Update finished"), root.update-counts(UpdateView.counts)),
+                    root.update-message()),
+            name: !has ? ""
+                : UpdateView.buttons[at] == UpdateButton.start ? @tr("Start")
+                : UpdateView.buttons[at] == UpdateButton.back ? @tr("Back")
+                : UpdateView.buttons[at] == UpdateButton.details ? @tr("Details")
+                : UpdateView.buttons[at] == UpdateButton.errors ? @tr("Errors")
+                : UpdateView.buttons[at] == UpdateButton.reboot ? @tr("Restart")
+                : @tr("OK"),
+            role: has ? SpeechLabels.button-role() : "",
+            position: SpeechLabels.position(at, UpdateView.buttons.length),
+        };
+    }
+
+    // What changes without a press: loading, an empty or failed list, how
+    // many games a search found, and the header's line.
+    pure function state-of(state: ContentState, empty: string, loading: string, problem: string) -> string {
+        return state == ContentState.loading ? loading
+            : state == ContentState.empty ? empty
+            : state == ContentState.error ? @tr("Failed to load. {}", problem) : "";
+    }
+    pure function list-state(error: string, loading: bool, count: int) -> ContentState {
+        return error != "" ? ContentState.error : loading ? ContentState.loading
+            : count == 0 ? ContentState.empty : ContentState.ready;
+    }
+    pure function standing() -> string {
+        let own = root.own-standing();
+        if (own != "") { return own; }
+        if (root.cue != "") { return root.cue; }
+        return Status.label();
+    }
+    pure function own-standing() -> string {
+        if (Overlays.letter-open) {
+            return Overlays.letter-state == ContentState.ready ? "" : PanelLabels.letters-status(Overlays.letter-state);
+        }
+        if (Overlays.online-list-open && Overlays.online-list-status != OnlineListStatus.ready) {
+            return Overlays.online-list-status == OnlineListStatus.failed || Overlays.online-list-status == OnlineListStatus.empty
+                ? PanelLabels.online-status() : PanelLabels.online-wait();
+        }
+        if (PinView.open) { return PinView.error == PinError.none ? "" : PinView.caption(); }
+        if (Overlays.launcher-saving-visible) { return @tr("Saving…"); }
+        if (GameInfoView.modal-open && GameEditView.page != GameEditPage.closed) {
+            return GameEditView.waiting ? @tr("Loading…") : "";
+        }
+        if (GameInfoView.modal-open) {
+            return GameInfoView.manual-state == ManualState.loading ? @tr("Loading manual…")
+                : GameInfoView.manual-state == ManualState.too-large ? @tr("This manual is too large to open.")
+                : GameInfoView.manual-state == ManualState.failed ? @tr("Could not open the manual. Try again.")
+                : GameInfoView.loading ? @tr("Loading details…")
+                : GameInfoView.failed ? @tr("Could not load details. Try again.") : "";
+        }
+        let screen = Shell.active-screen;
+        if (screen == Screen.search) { return SearchView.pane == SearchPane.preview || SearchView.failed ? SearchView.count-text() : ""; }
+        if (screen == Screen.ra-login) {
+            return RaLoginView.status == RaLoginStatus.verifying ? @tr("Logging in…") : RaLoginView.status-text();
+        }
+        if (screen == Screen.settings && SettingsView.page == SettingsPage.controllers) {
+            if (!ControllersView.can-pair) { return ""; }
+            return ControllersView.search == PairSearch.searching && SettingsView.rows.length <= 1
+                ? ControllersView.how-to-pair() : SettingsLabels.pair-search(ControllersView.search);
+        }
+        if (screen == Screen.hub) {
+            return HubView.hub-error != "" ? HubView.hub-error
+                : HubView.loaded && HubView.catalog-empty && !HubView.indexing ? @tr("No games found yet") : "";
+        }
+        if (screen == SystemsView.screen) {
+            return root.state-of(root.list-state(SystemsView.error, SystemsView.loading, SystemsView.count),
+                SystemsView.empty-text(), @tr("Loading…"), SystemsView.error);
+        }
+        if (screen == GamesView.screen) {
+            return root.state-of(root.list-state(GamesView.error, GamesView.loading, GamesView.count),
+                GamesView.empty-text(), GamesView.loading-text(), GamesView.error);
+        }
+        if (screen == Screen.file-browser) {
+            return root.state-of(FileBrowserView.state, @tr("Nothing here"), @tr("Loading…"), @tr("This folder can't be opened."));
+        }
+        if (screen == Screen.music && MusicView.page != MusicPage.player) {
+            return root.state-of(MusicView.state, @tr("No music found"), @tr("Loading…"), @tr("This folder can't be opened."));
+        }
+        if (screen == Screen.game-picker && GamePickerView.pane != PickerPane.sources) {
+            return root.state-of(GamePickerView.games-state, @tr("No games here"), @tr("Loading…"),
+                @tr("Could not load these games. Try again."));
+        }
+        return "";
+    }
+}
+
 component RouteScreen inherits Rectangle {
     in property <Screen> screen-token: Screen.hub;
     in property <bool> outgoing: false;
@@ -3938,7 +4793,17 @@ export component App inherits Window {
     property <length> scene-height: Math.max(1px, self.height - self.crt-inset-h);
 
     pure function browse-header-title() -> string {
-        if (!Layout.title-in-header) { return ""; }
+        return Layout.title-in-header ? root.screen-title() : "";
+    }
+    // The router's own line in the header: a route that is taking a while,
+    // or what a press came to.
+    pure function header-cue() -> string {
+        return Shell.transition-cue && !Shell.boot-curtain ? Labels.loading(Shell.transition-target, Shell.active-list)
+            : Shell.status-text == AppCue.loading-list ? Labels.loading(Shell.active-screen, Shell.active-list)
+            : Labels.status(Shell.status-text, Shell.status-arg, Shell.status-arg2);
+    }
+    // What the active screen is called.
+    pure function screen-title() -> string {
         if (Shell.active-screen == Screen.settings) { return SettingsLabels.page-title(SettingsView.page); }
         if (Shell.active-screen == Screen.systems) { return Labels.hub("category:" + SystemsView.category, SystemsView.category); }
         if (Shell.active-screen == Screen.favorite-systems) { return Labels.list-title(Shell.active-list); }
@@ -3956,16 +4821,7 @@ export component App inherits Window {
         if (Shell.active-screen == Screen.top-played-systems) { return @tr("Top played"); }
         if (Shell.active-screen == Screen.search) { return SearchView.title(); }
         if (Shell.active-screen == Screen.rename) {
-            return RenameView.purpose == RenamePurpose.new-deck ? @tr("New deck")
-                : RenameView.purpose == RenamePurpose.rename-deck ? @tr("Rename deck")
-                : RenameView.purpose == RenamePurpose.save-tags ? @tr("Save tags")
-                : RenameView.purpose == RenamePurpose.rename-tags ? @tr("Rename saved tags")
-                : RenameView.purpose == RenamePurpose.profile-name ? @tr("Rename profile")
-                : RenameView.purpose == RenamePurpose.new-profile ? @tr("New profile")
-                : RenameView.purpose == RenamePurpose.reader-address ? @tr("MQTT reader")
-                : RenameView.purpose == RenamePurpose.reader-path ? @tr("File reader")
-                : RenameView.game ? @tr("Edit details")
-                : @tr("Rename tile");
+            return RenameView.title();
         }
         if (Shell.active-screen == Screen.ra-login) { return RaLoginView.service; }
         if (Shell.active-screen == Screen.file-browser) {
@@ -4344,7 +5200,7 @@ export component App inherits Window {
             { buttons: ["ButtonB"], label: @tr("Back") },
         ];
     }
-    pure function help-entries() -> [HelpEntry] {
+    public pure function help-entries() -> [HelpEntry] {
         if (Shell.boot-curtain) {
             return [];
         }
@@ -5343,9 +6199,7 @@ export component App inherits Window {
         browse-title: root.browse-header-title();
         // The curtain carries its own cue; a restore filling beneath it
         // does not add a second one here.
-        app-text: Shell.transition-cue && !Shell.boot-curtain ? Labels.loading(Shell.transition-target, Shell.active-list)
-            : Shell.status-text == AppCue.loading-list ? Labels.loading(Shell.active-screen, Shell.active-list)
-            : Labels.status(Shell.status-text, Shell.status-arg, Shell.status-arg2);
+        app-text: root.header-cue();
     }
 
     // Modal scrims swallow pointer events rather than forwarding them to
@@ -5423,9 +6277,7 @@ export component App inherits Window {
     }
 
     if Overlays.list-open: ListModal {
-        title-text: Overlays.list-title == "title:covers_missing"
-            ? @tr("{0} game has no cover" | "{0} games have no cover" % Overlays.list-number, Overlays.list-arg)
-            : Labels.menu(Overlays.list-title, Overlays.list-arg);
+        title-text: PanelLabels.list-title();
         setting-id: Overlays.list-setting-id;
         entries: Overlays.list-entries;
         current-index: Overlays.list-index;
@@ -5450,6 +6302,22 @@ export component App inherits Window {
     if CoreUiView.kind == CoreUiKind.download: CoreDownloadModal {}
 
     if Overlays.dialog-open: DialogModal {}
+
+    SpokenWords {
+        screen-title: root.screen-title();
+        cue: root.header-cue();
+        strip-action: root.context-accept-label();
+    }
+
+    // What the desktop's screen reader follows. Nothing is drawn: a region
+    // outside the window or without a size would be skipped.
+    if Speech.live != "": Rectangle {
+        width: 1px;
+        height: 1px;
+        accessible-role: text;
+        accessible-label: Speech.live;
+        accessible-live-region: Speech.live-now ? AccessibleLiveness.assertive : AccessibleLiveness.polite;
+    }
 
     // The help bar band for the background's bake: from the bar's top to
     // the window's bottom edge, or nothing with the bar off.

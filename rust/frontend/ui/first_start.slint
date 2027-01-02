@@ -2,20 +2,21 @@
 // Copyright (c) 2026 Wizzo Pty Ltd and the Zaparoo Project contributors.
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 //
-// The first start of a host that has to be shown where the games are: a
-// welcome that asks for the folder, then a page that is ready to leave from
-// its first frame, with the few choices worth making now. Everything else
-// about setup lives on the Settings page (`pageDeviceSetup`). Pure view.
+// The first start: a checklist of what is worth choosing now, which opens
+// before anything else, then, with no games found yet, a page that asks for
+// them and one that is ready to leave from its first frame. Everything else
+// about setup lives in Settings. Pure view.
 //
 // On the 240p tier the rows drop their second line, and the one line under
 // the button explains whichever row has the focus instead.
 
+import { PressFeedback } from "press_feedback.slint";
 import { Theme, Sizing, Layout, GlassCard, Backdrop } from "theme.slint";
 import { Brand, GlyphSource, ProgressTrack } from "chrome.slint";
 import { PressableSurface } from "tiles.slint";
 import { SelectionCursor, SelectionClip } from "focus.slint";
 import { SettingsRow, SettingsRowView, SettingsLabels } from "settings.slint";
-import { FirstStartPage, FirstStartJob, ActionStatus } from "state_types.slint";
+import { FirstStartPage, FirstStartJob, ActionStatus, PressOwner } from "state_types.slint";
 
 export global FirstStartView {
     in-out property <FirstStartPage> page: FirstStartPage.welcome;
@@ -23,14 +24,52 @@ export global FirstStartView {
     // The focused row; one past the last is the button. On the welcome, the
     // focused button.
     in-out property <int> index: 0;
-    in-out property <int> pressed: -1;
     // What the folder picker last came back with, when it was no folder.
     in-out property <ActionStatus> problem: ActionStatus.none;
+    // The host has folders to choose. Elsewhere Core looks by itself.
+    in-out property <bool> folders: false;
+    // The search ended with nothing.
+    in-out property <bool> nothing-found: false;
     in-out property <FirstStartJob> job: FirstStartJob.none;
     in-out property <string> games;
     in-out property <int> games-number;
     in-out property <int> step;
     in-out property <int> total;
+}
+
+// What the pages say, drawn here and read out by the screen reader.
+export global FirstStartLabels {
+    public pure function title() -> string {
+        if (FirstStartView.page == FirstStartPage.setup) { return @tr("Welcome to Zaparoo"); }
+        if (FirstStartView.page == FirstStartPage.welcome) { return @tr("Let's find your games"); }
+        return FirstStartView.nothing-found ? @tr("No games found") : @tr("You're ready to play");
+    }
+    // The line under the title.
+    public pure function body() -> string {
+        if (FirstStartView.page == FirstStartPage.setup && FirstStartView.job == FirstStartJob.none) {
+            return @tr("You can change these later in Settings.");
+        }
+        if (FirstStartView.page == FirstStartPage.welcome) {
+            return FirstStartView.problem != ActionStatus.none
+                ? SettingsLabels.action-status(FirstStartView.problem, 0, "")
+                : FirstStartView.folders ? @tr("Choose your games folder, with a folder inside for each system.")
+                : @tr("Zaparoo looks for the games on your device. You can play while it works.");
+        }
+        if (FirstStartView.nothing-found) {
+            return @tr("Add some games, then look again in Settings > Library.");
+        }
+        return FirstStartView.job == FirstStartJob.games
+            ? @tr("{0} game so far" | "{0} games so far" % FirstStartView.games-number, FirstStartView.games)
+            : FirstStartView.job == FirstStartJob.covers ? @tr("Downloading covers")
+            : @tr("{0} game" | "{0} games" % FirstStartView.games-number, FirstStartView.games);
+    }
+    // A button, by its place after the rows.
+    public pure function button(slot: int) -> string {
+        if (FirstStartView.page == FirstStartPage.setup) { return @tr("Continue"); }
+        if (FirstStartView.page == FirstStartPage.ready) { return @tr("Start playing"); }
+        return slot == 1 ? @tr("Skip for now")
+            : FirstStartView.folders ? @tr("Choose folder") : @tr("Find my games");
+    }
 }
 
 export global FirstStartInput {
@@ -44,7 +83,7 @@ component CommitButton inherits PressableSurface {
     in property <length> size: Sizing.font-body;
     out property <length> natural-width: Math.ceil(measure.preferred-width / 1px) * 1px + Sizing.pct-w(8);
     focused: FirstStartView.index == root.slot;
-    pressed: FirstStartView.pressed == root.slot;
+    pressed: PressFeedback.active(PressOwner.first-start, root.slot);
     measure := Text { visible: false; text: root.text; font-size: root.size; }
     Text {
         x: Sizing.snap((parent.width - self.width) / 2);
@@ -117,7 +156,9 @@ component WelcomePage inherits Rectangle {
     property <length> button-h: Sizing.tier-240 ? Sizing.pct-h(8) : Sizing.pct-h(7);
     property <length> button-w: Math.max(choose.natural-width, skip.natural-width);
     property <length> stack: logo.height + root.gap + title.height + Sizing.pct-h(1.5) + body.height
-        + root.gap + picture.height + root.gap + root.button-h;
+        + root.picture-h + root.gap + root.button-h;
+    // The folders to look for, where choosing one is the point.
+    property <length> picture-h: FirstStartView.folders ? root.gap + picture.height : 0px;
     property <length> top: Sizing.snap(Math.max(0px, (root.height - root.stack) / 2));
 
     logo := Image {
@@ -132,7 +173,7 @@ component WelcomePage inherits Rectangle {
         y: logo.y + logo.height + root.gap;
         area: root.width;
         room: root.room;
-        text: @tr("Let's find your games");
+        text: FirstStartLabels.title();
         color: Theme.text-primary;
         font-size: Sizing.font-hero;
     }
@@ -143,28 +184,27 @@ component WelcomePage inherits Rectangle {
         width: Math.min(Math.ceil(body-measure.preferred-width / 1px) * 1px, root.room);
         wrap: word-wrap;
         horizontal-alignment: center;
-        text: FirstStartView.problem != ActionStatus.none
-            ? SettingsLabels.action-status(FirstStartView.problem, 0, "")
-            : @tr("Choose your games folder, with a folder inside for each system.");
+        text: FirstStartLabels.body();
         color: Theme.text-label;
         font-size: Sizing.font-body;
     }
     picture := FolderPicture {
+        visible: FirstStartView.folders;
         x: Sizing.snap((parent.width - self.width) / 2);
         y: body.y + body.height + root.gap;
         width: Sizing.tier-240 ? Sizing.pct-w(64) : Math.min(Sizing.pct-w(40), Sizing.pct-h(60));
     }
     choose := CommitButton {
         slot: 0;
-        text: @tr("Choose folder");
+        text: FirstStartLabels.button(0);
         x: Sizing.snap((parent.width - 2 * root.button-w - Sizing.pct-w(2)) / 2);
-        y: picture.y + picture.height + root.gap;
+        y: body.y + body.height + root.picture-h + root.gap;
         width: root.button-w;
         height: root.button-h;
     }
     skip := CommitButton {
         slot: 1;
-        text: @tr("Skip for now");
+        text: FirstStartLabels.button(1);
         x: choose.x + root.button-w + Sizing.pct-w(2);
         y: choose.y;
         width: root.button-w;
@@ -172,23 +212,34 @@ component WelcomePage inherits Rectangle {
     }
 }
 
-component ReadyPage inherits Rectangle {
+// A card of choices over one button: language and speech first, and later
+// the page to leave for the games from.
+component ChoicesPage inherits Rectangle {
     property <bool> on-button: FirstStartView.index >= FirstStartView.rows.length;
     property <length> gap: Sizing.tier-240 ? Sizing.pct-h(3) : Sizing.pct-h(3.4);
     property <length> card-w: Math.min(root.width - 2 * Sizing.pct-w(3), Sizing.tier-240 ? root.width : Sizing.pct-w(70));
     property <length> card-x: Sizing.snap((root.width - root.card-w) / 2);
     property <length> pad: Sizing.surface-pad;
-    property <length> row-h: Sizing.tier-240 ? Sizing.pct-h(7.5) : Sizing.pct-h(9);
+    property <length> full-row-h: Sizing.tier-240 ? Sizing.pct-h(7.5) : Sizing.pct-h(9);
+    // Every row a host can have at once is more than a page holds at full
+    // height: they close up, on one line each, so the button stays on it.
+    property <length> around-rows: title.height + status.height + 2 * root.gap + 2 * root.pad
+        + root.button-h + 2 * Sizing.pct-h(2) + hint-line.preferred-height;
+    property <length> row-h: Math.min(root.full-row-h,
+        Math.floor((root.height - root.around-rows) / Math.max(1, FirstStartView.rows.length) / 1px) * 1px);
+    property <bool> one-line: Sizing.tier-240 || root.row-h < root.full-row-h;
     property <length> button-h: Sizing.tier-240 ? Sizing.pct-h(9) : Sizing.pct-h(8.5);
     property <length> stack: title.height + root.gap + status.height + Sizing.pct-h(2) + card.height
         + root.gap + root.button-h + Sizing.pct-h(2) + hint.height;
     property <length> top: Sizing.snap(Math.max(0px, (root.height - root.stack) / 2));
 
+    // The hint's height, apart from what it says: that depends on the rows.
+    hint-line := Text { visible: false; text: "Ag"; font-size: Sizing.font-body; }
     title := CenteredLine {
         y: root.top;
         area: root.width;
         room: root.card-w;
-        text: @tr("You're ready to play");
+        text: FirstStartLabels.title();
         color: Theme.text-primary;
         font-size: Sizing.font-hero;
     }
@@ -198,16 +249,17 @@ component ReadyPage inherits Rectangle {
         x: root.card-x;
         y: title.y + title.height + root.gap;
         width: root.card-w;
-        height: Math.ceil(status-text.preferred-height / 1px) * 1px;
+        height: Math.ceil(status-text.height / 1px) * 1px;
+        status-measure := Text { visible: false; text: status-text.text; font-size: Sizing.font-body; }
         status-text := Text {
             x: track.visible ? root.pad : Sizing.snap((parent.width - self.width) / 2);
-            width: Math.min(Math.ceil(self.preferred-width / 1px) * 1px,
+            width: Math.min(Math.ceil(status-measure.preferred-width / 1px) * 1px,
                 parent.width - 2 * root.pad - (track.visible ? track.width + Sizing.pct-w(2) : 0px));
+            // Beside the track it keeps to one line; alone it has room.
+            wrap: track.visible ? no-wrap : word-wrap;
+            horizontal-alignment: track.visible ? left : center;
             overflow: elide;
-            text: FirstStartView.job == FirstStartJob.games
-                ? @tr("{0} game so far" | "{0} games so far" % FirstStartView.games-number, FirstStartView.games)
-                : FirstStartView.job == FirstStartJob.covers ? @tr("Downloading covers")
-                : @tr("{0} game" | "{0} games" % FirstStartView.games-number, FirstStartView.games);
+            text: FirstStartLabels.body();
             color: Theme.text-label;
             font-size: Sizing.font-body;
         }
@@ -239,7 +291,7 @@ component ReadyPage inherits Rectangle {
             height: parent.height - 2 * root.pad;
             sel := SelectionCursor {
                 radius: Layout.row-radius;
-                press-held: FirstStartView.pressed == FirstStartView.index;
+                press-held: PressFeedback.active(PressOwner.first-start, FirstStartView.index);
                 target: { x: 0px, y: FirstStartView.index * root.row-h, w: band.width, h: root.row-h,
                     column: 0, row: FirstStartView.index, scope: "first-start", valid: !root.on-button };
             }
@@ -248,13 +300,13 @@ component ReadyPage inherits Rectangle {
                 y: i * root.row-h;
                 height: root.row-h;
                 property <bool> lit: !root.on-button && sel.fill-bottom > self.y && sel.fill-top < self.y + self.height;
-                SettingsRowView { entry: row; one-line: Sizing.tier-240; }
+                SettingsRowView { entry: row; one-line: root.one-line; }
                 if lit: SelectionClip {
                     radius: Layout.row-radius;
                     row-top: parent.y; row-height: parent.height;
                     fill-top: sel.fill-top; fill-bottom: sel.fill-bottom;
                     fill: sel.fill;
-                    SettingsRowView { entry: row; focused: true; flashing: sel.flashing; one-line: Sizing.tier-240; }
+                    SettingsRowView { entry: row; focused: true; flashing: sel.flashing; one-line: root.one-line; }
                 }
                 TouchArea {
                     mouse-cursor: pointer;
@@ -267,7 +319,7 @@ component ReadyPage inherits Rectangle {
     play := CommitButton {
         slot: FirstStartView.rows.length;
         size: Sizing.font-title;
-        text: @tr("Start playing");
+        text: FirstStartLabels.button(0);
         x: Sizing.snap((parent.width - self.width) / 2);
         y: card.y + card.height + root.gap;
         width: Math.max(self.natural-width, Sizing.tier-240 ? Sizing.pct-w(50) : Sizing.pct-w(32));
@@ -277,7 +329,7 @@ component ReadyPage inherits Rectangle {
         y: play.y + play.height + Sizing.pct-h(2);
         area: root.width;
         room: root.card-w;
-        text: Sizing.tier-240 && !root.on-button && FirstStartView.index >= 0
+        text: root.one-line && !root.on-button && FirstStartView.index >= 0
             ? SettingsLabels.setup-text(FirstStartView.rows[FirstStartView.index])
             : FirstStartView.job == FirstStartJob.none ? "" : @tr("Games and covers appear as they're found.");
         color: Theme.text-label;
@@ -286,7 +338,7 @@ component ReadyPage inherits Rectangle {
 }
 
 export component FirstStartScreen inherits Rectangle {
-    // The welcome is the whole page, logo and all; the ready page sits under
+    // The welcome is the whole page, logo and all; the others sit under
     // the header.
     if FirstStartView.page == FirstStartPage.welcome: WelcomePage {
         x: 0;
@@ -294,7 +346,7 @@ export component FirstStartScreen inherits Rectangle {
         width: parent.width;
         height: parent.height - self.y - Sizing.help-bar-height;
     }
-    if FirstStartView.page == FirstStartPage.ready: ReadyPage {
+    if FirstStartView.page != FirstStartPage.welcome: ChoicesPage {
         x: 0;
         y: Sizing.header-bottom;
         width: parent.width;

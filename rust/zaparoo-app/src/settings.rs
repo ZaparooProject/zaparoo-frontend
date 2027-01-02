@@ -161,6 +161,10 @@ pub const PAGES: &[Page] = &[
     },
 ];
 
+/// The screen reader's settings, opened from System where the frontend has a
+/// voice for the interface language.
+pub const ACCESSIBILITY_PAGE: &str = "pageAccessibility";
+
 /// The readers Core scans tokens with, and what a scan does.
 pub const READERS_PAGE: &str = "pageReaders";
 
@@ -224,6 +228,7 @@ pub const MUSIC_PAGE: &str = "pageMusic";
 pub fn page_glyph(id: &str) -> Option<&'static str> {
     match id {
         LANGUAGE_PAGE => Some("icons/Language"),
+        ACCESSIBILITY_PAGE => Some("icons/Speaker"),
         _ => PAGES.iter().find(|p| p.id == id).map(|p| p.glyph),
     }
 }
@@ -294,6 +299,9 @@ pub struct Inputs {
     /// Something can play the menu sounds: always when standalone, and with
     /// an embedding host only when it offers to.
     pub menu_sounds: bool,
+    /// The frontend has a voice of its own, or its host's, for the
+    /// interface language.
+    pub screen_reader: bool,
     /// Core has a global launcher preference to edit (v2.21.0 and later).
     pub launcher_preference: bool,
     /// The frontend runs on a `MiSTer` and can set up `MiSTer_RA` there.
@@ -370,6 +378,7 @@ const TOGGLES: &[&str] = &[
     "misterNames",
     "debugLogging",
     "reduceMotion",
+    "screenReader",
     "chooseProfileAtStartup",
     "showMenuRow",
     "showHelpBar",
@@ -408,6 +417,7 @@ const NAVIGATES: &[&str] = &[
     "pageBrowsing",
     "pageRetroAchievements",
     "pageOnline",
+    ACCESSIBILITY_PAGE,
     "pageSupportAbout",
     "launcherPreference",
     "backgroundImage",
@@ -722,7 +732,7 @@ fn paired_rows(inputs: &Inputs) -> Vec<Row> {
 }
 
 /// System. Pairing leads, with the devices already paired and the
-/// encryption they must use; then language, then help in task order (turn
+/// encryption they must use; then language and accessibility, then help in task order (turn
 /// on debug logging, report errors, upload the log, read the guide), and
 /// identity closes the page. Core's own rows wait for its settings.
 fn system_rows(inputs: &Inputs) -> Vec<Row> {
@@ -730,7 +740,12 @@ fn system_rows(inputs: &Inputs) -> Vec<Row> {
     if inputs.core_settings {
         rows.push(field("encryption"));
     }
-    rows.extend([field(LANGUAGE_PAGE), field("debugLogging")]);
+    rows.push(field(LANGUAGE_PAGE));
+    // The screen reader is all it holds, and a desktop has its own.
+    if inputs.screen_reader {
+        rows.push(field(ACCESSIBILITY_PAGE));
+    }
+    rows.push(field("debugLogging"));
     if inputs.core_settings {
         rows.push(field("errorReporting"));
     }
@@ -878,6 +893,16 @@ fn appearance_rows(inputs: &Inputs) -> Vec<Row> {
     rows
 }
 
+fn accessibility_rows() -> Vec<Row> {
+    vec![
+        field("screenReader"),
+        field("speechSpeed"),
+        field("speechPitch"),
+        field("speechVolume"),
+        field("speechDetail"),
+    ]
+}
+
 /// The rows of one page; the empty page id is the root category grid.
 pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
     match page {
@@ -917,6 +942,7 @@ pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
             }
             rows
         }
+        ACCESSIBILITY_PAGE => accessibility_rows(),
         LANGUAGE_PAGE => language_rows(inputs),
         GAME_VERSIONS_PAGE => game_version_rows(inputs),
         PAIRED_DEVICES_PAGE => paired_device_rows(inputs),
@@ -995,6 +1021,7 @@ pub fn page_rows(page: &str, inputs: &Inputs) -> Vec<Row> {
 pub fn opens_page(id: &str) -> Option<&'static str> {
     const SUB_PAGES: &[&str] = &[
         LANGUAGE_PAGE,
+        ACCESSIBILITY_PAGE,
         GAME_VERSIONS_PAGE,
         PAIRED_DEVICES_PAGE,
         PLAYTIME_LIMITS_PAGE,
@@ -1013,6 +1040,26 @@ pub const LANGUAGES: &[&str] = &[
     "auto", "ar", "eu", "zh_CN", "zh_TW", "nl", "en", "fr", "de", "el", "he", "hi", "it_IT", "ja",
     "ko", "ro", "ru", "sk", "es", "uk",
 ];
+/// The translation catalogs in the binary, by the names of their folders.
+/// English is the source text and has none.
+pub const CATALOGS: &[&str] = &[
+    "ar", "de", "el", "es", "eu", "fr", "he", "hi", "it", "ja", "ko", "nl", "ro", "ru", "sk", "uk",
+    "zh_CN", "zh_TW",
+];
+
+/// The catalogs to try for a `ll_CC` tag, in order: its own, then its
+/// language's.
+pub fn catalog_candidates(tag: &str) -> [&str; 2] {
+    [tag, tag.split('_').next().unwrap_or_default()]
+}
+
+/// Whether the interface can be in this language, rather than in the English
+/// that stands in for one it has no catalog for.
+pub fn has_catalog(tag: &str) -> bool {
+    let [own, base] = catalog_candidates(tag);
+    base == "en" || CATALOGS.contains(&own) || CATALOGS.contains(&base)
+}
+
 pub const CLOCK_FORMATS: &[&str] = &["auto", "12h", "24h", "off"];
 pub const REGIONS: &[&str] = &["auto", "us", "eu", "jp"];
 pub const INTERFACE_PROFILES: &[&str] = &["device", "standard", "handheld"];
@@ -1094,6 +1141,10 @@ pub fn options(id: &str, inputs: &Inputs) -> Option<Vec<&'static str>> {
         "systemLogoStyle" => SYSTEM_LOGO_STYLES,
         "colorIntensity" => COLOR_INTENSITIES,
         "menuSounds" => crate::sounds::LEVELS,
+        "speechSpeed" => crate::speech::SPEEDS,
+        "speechPitch" => crate::speech::PITCHES,
+        "speechVolume" => crate::speech::VOLUMES,
+        "speechDetail" => crate::speech::DETAILS,
         "buttonLayout" => BUTTON_LAYOUTS,
         "mediaImageType" => MEDIA_IMAGE_TYPES,
         "crtVideoStandard" => CRT_VIDEO_STANDARDS,
@@ -3283,12 +3334,14 @@ mod profile_rules_tests {
             ids(&with(|i| {
                 i.core_settings = true;
                 i.log_upload = true;
+                i.screen_reader = true;
             })),
             [
                 "pairDevice",
                 PAIRED_DEVICES_PAGE,
                 "encryption",
                 LANGUAGE_PAGE,
+                ACCESSIBILITY_PAGE,
                 "debugLogging",
                 "errorReporting",
                 "uploadLog",
@@ -3310,6 +3363,7 @@ mod profile_rules_tests {
             ]
         );
         assert_eq!(opens_page(LANGUAGE_PAGE), Some(LANGUAGE_PAGE));
+        assert_eq!(opens_page(ACCESSIBILITY_PAGE), Some(ACCESSIBILITY_PAGE));
         assert_eq!(control(PAIRED_DEVICES_PAGE), Control::Navigate);
     }
 

@@ -180,7 +180,7 @@ pub fn open(ctx: &Ctx, app: &App, purpose: Purpose) {
             caller
         };
         model.sources = rules::sources(decks);
-        model.source_index = rules::step(&model.sources, 0, 0);
+        model.source_index = rules::step(&model.sources, 0, 0, true);
     }
     app.global::<GamePickerView>().set_purpose(kind);
     if two_panes(ctx, app) {
@@ -538,10 +538,11 @@ pub(crate) fn relayout(ctx: &Ctx, app: &App) {
 // ---------- Input ----------
 
 fn move_source(ctx: &Ctx, app: &App, delta: i64) {
+    let held = list_rules::is_page_move(delta) && crate::input::dispatching_repeat(ctx);
     let moved = {
         let mut shared = lock(&ctx.shared);
         let model = &mut shared.game_picker;
-        let next = rules::step(&model.sources, model.source_index, delta);
+        let next = rules::step(&model.sources, model.source_index, delta, held);
         let moved = next != model.source_index;
         model.source_index = next;
         moved

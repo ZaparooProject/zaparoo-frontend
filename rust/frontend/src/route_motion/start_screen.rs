@@ -140,12 +140,12 @@ fn a_press_opens_the_hub_and_back_returns() {
     );
 }
 
-/// The notices of a first start never cover the start screen; they open
-/// once the user goes on to the Hub.
+/// The first start never covers the start screen; it opens once the user
+/// goes on to the Hub, and the notice follows its first page.
 #[test]
 fn startup_notices_wait_for_the_hub() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
-    let (app, _window) = boot();
+    let (app, window) = boot();
     let (_runtime, ctx) = offline_ctx();
     seed_hub_tiles(&ctx, &app);
     started(&app, &ctx, StartScreen::InsertCard, false, None);
@@ -154,8 +154,14 @@ fn startup_notices_wait_for_the_hub() {
     let overlays = app.global::<crate::Overlays>();
     crate::router::maybe_open_startup_notices(&ctx, &app);
     assert!(!overlays.get_dialog_open());
+    let screen = || app.global::<Shell>().get_active_screen();
+    assert_eq!(screen(), Screen::Start);
     crate::router::handle_action(&ctx, &app, "accept");
-    assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Hub);
+    assert_eq!(screen(), Screen::FirstStart);
+    assert!(!overlays.get_dialog_open());
+    crate::router::handle_action(&ctx, &app, "accept");
+    settle(&window);
+    assert_eq!(screen(), Screen::Hub);
     assert!(overlays.get_dialog_open());
 }
 

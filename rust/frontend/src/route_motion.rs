@@ -384,6 +384,7 @@ fn offline_ctx() -> (tokio::runtime::Runtime, crate::router::Ctx) {
         is_mister: false,
         log_uploader: None,
         sounds: crate::sounds::Sounds::none(),
+        speech: crate::speech::Speech::none(),
         framebuffer_size: (W, H),
     };
     (runtime, ctx)
@@ -5077,7 +5078,11 @@ fn a_config_file_that_did_not_load_alerts_once_and_blocks_saves() {
 
     // Dismissing it hands the surface to the rest of the startup ladder.
     crate::router::handle_action(&ctx, &app, "accept");
-    assert_eq!(ov.get_dialog_kind(), DialogKind::Notice);
+    assert!(!ov.get_dialog_open());
+    assert_eq!(
+        app.global::<Shell>().get_active_screen(),
+        Screen::FirstStart
+    );
 
     // A save while the file is unusable neither writes nor raises its own
     // alert: the fixture's config path would fail the write otherwise.
@@ -9431,39 +9436,6 @@ fn leaving_update_persists_hub_before_returning() {
         "hub"
     );
     assert_eq!(zaparoo_core::persist::load().active_screen, "hub");
-}
-
-#[test]
-fn first_time_setup_closes_before_rpc_and_returns_input_to_screen() {
-    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
-    let (app, window) = boot();
-    // This runtime never runs: dismissal cannot depend on any RPC reply.
-    let (_runtime, ctx) = offline_ctx();
-    app.global::<crate::Motion>().set_enabled(false);
-    app.global::<Shell>().set_active_screen(Screen::Settings);
-    crate::settings::open_page(&ctx, &app, SettingsPage::Display);
-    let overlays = app.global::<crate::Overlays>();
-    overlays.set_dialog_kind(DialogKind::FirstRun);
-    overlays.set_dialog_buttons(ModelRc::new(VecModel::from(vec![
-        DialogButton::StartMediaUpdate,
-    ])));
-    overlays.set_dialog_open(true);
-    crate::router::lock(&ctx.shared).first_run_shown = true;
-    crate::router::handle_action(&ctx, &app, "accept");
-    distinct_frames(&window, 4);
-    assert!(
-        !overlays.get_dialog_open(),
-        "setup ends without waiting for Core"
-    );
-    assert_eq!(overlays.get_dialog_kind(), DialogKind::None);
-    let before = app.global::<crate::SettingsView>().get_index();
-    crate::router::handle_action(&ctx, &app, "down");
-    assert_ne!(
-        app.global::<crate::SettingsView>().get_index(),
-        before,
-        "screen input remains usable"
-    );
-    assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Settings);
 }
 
 #[test]
@@ -18178,6 +18150,7 @@ fn a_start_waits_for_the_lock_and_the_deck_filter_in_either_order() {
 fn a_settings_restore_waiting_on_the_lock_gives_up_on_the_hub() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, window, _runtime, ctx) = cold_start("settings");
+    crate::router::lock(&ctx.shared).notice_ack = true;
     let shell = app.global::<Shell>();
     shell.set_boot_complete(true);
     crate::kiosk::seed_locked(&ctx, &app);
@@ -18577,25 +18550,30 @@ fn a_device_without_folders_starts_on_the_setup_page() {
     assert_eq!(shell.get_active_screen(), Screen::Hub);
 }
 
-/// Everyone else keeps the prompt to index: no folders to give, or one
+/// Everyone else is asked to let Core look: no folders to give, or one
 /// already given.
 #[test]
-fn a_device_with_games_to_index_keeps_the_prompt() {
+fn a_device_with_games_to_index_offers_to_find_them() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     for picker in [false, true] {
         let (app, window) = boot();
         let (_runtime, ctx) = offline_ctx();
         seed_hub_tiles(&ctx, &app);
+        crate::router::lock(&ctx.shared).systems.clear();
         if picker {
             ctx.folders.configure(std::sync::Arc::new(|| true));
             ctx.folders.set_folders(vec![setup_folder(1, "ROMs")]);
         }
         crate::router::open_first_run(&ctx, &app);
         settle(&window);
-        let overlays = app.global::<crate::Overlays>();
-        assert!(overlays.get_dialog_open());
-        assert_eq!(overlays.get_dialog_kind(), DialogKind::FirstRun);
-        assert_eq!(app.global::<Shell>().get_active_screen(), Screen::Hub);
+        assert!(!app.global::<crate::Overlays>().get_dialog_open());
+        assert_eq!(
+            app.global::<Shell>().get_active_screen(),
+            Screen::FirstStart
+        );
+        let view = app.global::<crate::FirstStartView>();
+        assert_eq!(view.get_page(), crate::FirstStartPage::Welcome);
+        assert!(!view.get_folders(), "there is no folder to choose first");
     }
 }
 
@@ -18659,25 +18637,22 @@ fn setup_folders_are_added_and_removed() {
     assert_eq!(view.get_page(), SettingsPage::DeviceSetup);
 }
 
-/// Locking under the setup prompt, which Cancel never closes, retires it.
+/// Locking under the page that offers to find the games closes it, and a
+/// start the lock lets index asks again.
 #[test]
-fn a_lock_retires_the_setup_prompt() {
+fn a_lock_retires_the_offer_to_find_games() {
     assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
     let (app, window) = boot();
     let (_runtime, ctx) = offline_ctx();
     seed_hub_tiles(&ctx, &app);
-    crate::router::lock(&ctx.shared).first_run_shown = true;
-    crate::router::open_dialog(
-        &app,
-        DialogKind::FirstRun,
-        "",
-        "",
-        &[DialogButton::StartMediaUpdate],
-        0,
-    );
+    crate::router::lock(&ctx.shared).systems.clear();
+    crate::router::open_first_run(&ctx, &app);
+    settle(&window);
+    let shell = app.global::<Shell>();
+    assert_eq!(shell.get_active_screen(), Screen::FirstStart);
     crate::kiosk::store(&ctx, &app, kiosk_locked(true));
     settle(&window);
-    assert!(!app.global::<crate::Overlays>().get_dialog_open());
+    assert_eq!(shell.get_active_screen(), Screen::Hub);
     assert!(!crate::router::lock(&ctx.shared).first_run_shown);
 }
 
@@ -18872,6 +18847,7 @@ mod display_recovery;
 mod display_revert;
 mod menu_sounds;
 mod power;
+mod speech;
 mod stand_ins;
 mod start_screen;
 

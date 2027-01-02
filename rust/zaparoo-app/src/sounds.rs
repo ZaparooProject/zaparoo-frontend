@@ -8,6 +8,7 @@
 //! Every output takes the same thing, 16-bit stereo at [`RATE`], so a user's
 //! own file is converted once when it is loaded and never while it plays.
 
+use std::collections::VecDeque;
 use std::sync::Arc;
 
 /// The rate every sound is played at, in frames a second. It is what the
@@ -324,6 +325,51 @@ fn resample(source: Vec<Frame>, from: u32, to: u32) -> Vec<Frame> {
         .collect()
 }
 
+/// The same change of rate for a stream that arrives in pieces: the pieces
+/// join without a step between them.
+#[derive(Debug, Clone)]
+pub struct Resampler {
+    from: u32,
+    to: u32,
+    /// How far the next frame out is past `last`, in `to`ths of a frame in.
+    at: u32,
+    last: Option<Frame>,
+}
+
+impl Resampler {
+    /// A rate of 0 passes everything through as it is.
+    pub fn new(from: u32, to: u32) -> Self {
+        Self {
+            from,
+            to,
+            at: 0,
+            last: None,
+        }
+    }
+
+    pub fn push(&mut self, frames: &[Frame]) -> Vec<Frame> {
+        if self.from == self.to || self.from == 0 || self.to == 0 {
+            return frames.to_vec();
+        }
+        let mut out = Vec::new();
+        for frame in frames {
+            if let Some(last) = self.last {
+                while self.at < self.to {
+                    let part = self.at as f32 / self.to as f32;
+                    out.push([0, 1].map(|c| {
+                        let (a, b) = (f32::from(last[c]), f32::from(frame[c]));
+                        (a + (b - a) * part).round() as i16
+                    }));
+                    self.at += self.from;
+                }
+                self.at -= self.to;
+            }
+            self.last = Some(*frame);
+        }
+        out
+    }
+}
+
 /// `frames` at `gain`, held inside 16 bits.
 pub fn scaled(frames: &[Frame], gain: f32) -> Arc<[Frame]> {
     frames
@@ -349,10 +395,35 @@ const VOICES: usize = 4;
 
 /// The sounds playing now, summed into whatever buffer an output fills, so
 /// a tick can land on the tail of the sound before it.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct Mixer {
     voices: Vec<(Arc<[Frame]>, usize)>,
+    /// What is being said, which grows at the end while it is spoken.
+    speech: VecDeque<Frame>,
+    /// How long other music stays turned down after the last word.
+    hold: u32,
+    music: f32,
 }
+
+impl Default for Mixer {
+    fn default() -> Self {
+        Self {
+            voices: Vec::new(),
+            speech: VecDeque::new(),
+            hold: 0,
+            music: 1.0,
+        }
+    }
+}
+
+/// How loud other music stays while something is said over it.
+const MUSIC_UNDER_SPEECH: f32 = 0.3;
+
+/// Long enough to bridge the pauses inside what is said.
+const MUSIC_HOLD_FRAMES: u32 = RATE * 2 / 5;
+
+/// A full turn down or up takes about 40 ms, too slow to click.
+const MUSIC_STEP: f32 = 1.0 / (RATE as f32 * 0.04);
 
 impl Mixer {
     pub fn start(&mut self, sound: Arc<[Frame]>) {
@@ -362,12 +433,56 @@ impl Mixer {
         self.voices.push((sound, 0));
     }
 
-    pub fn clear(&mut self) {
+    /// Add to what is being said.
+    pub fn say(&mut self, speech: &[Frame]) {
+        self.speech.extend(speech);
+    }
+
+    /// Stop talking at once. Menu sounds play on.
+    pub fn hush(&mut self) {
+        self.speech.clear();
+    }
+
+    /// Drop the menu sounds. What is being said goes on.
+    pub fn clear_sounds(&mut self) {
         self.voices.clear();
     }
 
+    /// Frames of speech still to play.
+    pub fn speech_left(&self) -> usize {
+        self.speech.len()
+    }
+
+    pub fn clear(&mut self) {
+        self.voices.clear();
+        self.hush();
+        self.hold = 0;
+        self.music = 1.0;
+    }
+
     pub fn is_idle(&self) -> bool {
-        self.voices.is_empty()
+        self.voices.is_empty() && self.speech.is_empty()
+    }
+
+    /// Nothing left to play, and other music is back at its own level.
+    pub fn is_settled(&self) -> bool {
+        self.is_idle() && self.hold == 0 && self.music >= 1.0
+    }
+
+    /// The level for the music under the next frame, for an output that
+    /// mixes into it. Called once for every frame.
+    pub fn music_gain(&mut self) -> f32 {
+        if self.speech.is_empty() {
+            self.hold = self.hold.saturating_sub(1);
+        } else {
+            self.hold = MUSIC_HOLD_FRAMES;
+        }
+        self.music = if self.hold > 0 {
+            (self.music - MUSIC_STEP).max(MUSIC_UNDER_SPEECH)
+        } else {
+            (self.music + MUSIC_STEP).min(1.0)
+        };
+        self.music
     }
 
     /// The next frame of everything playing.
@@ -384,7 +499,10 @@ impl Mixer {
         if ended {
             self.voices.retain(|(sound, at)| *at < sound.len());
         }
-        out
+        match self.speech.pop_front() {
+            Some(frame) => add(out, frame),
+            None => out,
+        }
     }
 }
 
@@ -408,6 +526,61 @@ mod tests {
         out.extend((data.len() as u32 * 2).to_le_bytes());
         out.extend(data.iter().flat_map(|s| s.to_le_bytes()));
         out
+    }
+
+    #[test]
+    fn a_stream_in_pieces_joins_into_the_same_sound() {
+        let ramp: Vec<Frame> = (0..160).map(|i| [i * 100, -i * 100]).collect();
+        let whole = Resampler::new(16_000, 48_000).push(&ramp);
+        let mut pieces = Resampler::new(16_000, 48_000);
+        let joined: Vec<Frame> = ramp.chunks(7).flat_map(|c| pieces.push(c)).collect();
+        assert_eq!(joined, whole);
+        assert_eq!(whole.len(), 159 * 3);
+        assert_eq!(&whole[..4], &[[0, 0], [33, -33], [67, -67], [100, -100]]);
+        // Down, to a rate that does not divide evenly.
+        let down = Resampler::new(48_000, 44_100).push(&vec![[5, 5]; 48_000]);
+        assert!((44_098..=44_100).contains(&down.len()), "{}", down.len());
+    }
+
+    #[test]
+    fn speech_is_cut_off_without_the_sounds_around_it() {
+        let mut mixer = Mixer::default();
+        mixer.start(vec![[1, 1]; 3].into());
+        mixer.say(&[[10, 10]; 5]);
+        mixer.say(&[[20, 20]; 5]);
+        assert_eq!(mixer.speech_left(), 10);
+        assert_eq!(mixer.next_frame(), [11, 11]);
+        mixer.hush();
+        assert_eq!(mixer.next_frame(), [1, 1]);
+        assert!(!mixer.is_idle());
+        mixer.next_frame();
+        assert!(mixer.is_idle());
+    }
+
+    #[test]
+    fn music_goes_down_under_speech_and_comes_back_after_a_while() {
+        let mut mixer = Mixer::default();
+        assert!((mixer.music_gain() - 1.0).abs() < f32::EPSILON);
+        // A menu sound alone leaves the music as it is.
+        mixer.start(vec![[1, 1]; 10].into());
+        assert!((mixer.music_gain() - 1.0).abs() < f32::EPSILON);
+        mixer.clear();
+        mixer.say(&vec![[1, 1]; RATE as usize / 10]);
+        while mixer.speech_left() > 0 {
+            mixer.next_frame();
+            mixer.music_gain();
+        }
+        assert!((mixer.music_gain() - MUSIC_UNDER_SPEECH).abs() < 0.01);
+        assert!(mixer.is_idle() && !mixer.is_settled());
+        // A short pause does not bring it back.
+        for _ in 0..RATE / 5 {
+            mixer.music_gain();
+        }
+        assert!((mixer.music_gain() - MUSIC_UNDER_SPEECH).abs() < 0.01);
+        for _ in 0..RATE {
+            mixer.music_gain();
+        }
+        assert!(mixer.is_settled());
     }
 
     fn did(focus: bool, surface: bool, pressed: bool, held_ms: u64) -> Outcome {

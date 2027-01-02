@@ -269,6 +269,10 @@ const SOURCES: &[(&str, &str)] = &[
         include_str!("../../../resources/images/icons/Settings.svg"),
     ),
     (
+        "icons/Speaker",
+        include_str!("../../../resources/images/icons/Speaker.svg"),
+    ),
+    (
         "icons/Setup",
         include_str!("../../../resources/images/icons/Setup.svg"),
     ),
@@ -993,6 +997,14 @@ const PIXEL_ART: &[(&str, &str)] = &[
     (
         "icons/Clock",
         include_str!("../../../resources/images/pixel/icons/Clock.txt"),
+    ),
+    (
+        "icons/Language",
+        include_str!("../../../resources/images/pixel/icons/Language.txt"),
+    ),
+    (
+        "icons/Speaker",
+        include_str!("../../../resources/images/pixel/icons/Speaker.txt"),
     ),
     (
         "icons/EyeOff",

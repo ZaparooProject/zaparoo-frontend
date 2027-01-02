@@ -82,6 +82,10 @@ pub struct InputModel {
     /// ticket its timer carries.
     chord: rules::ShoulderChord,
     chord_seq: u64,
+    /// The keys holding L1 and R1 down, and the ticket of the timer both
+    /// together arm: held to its end, the screen reader goes on or off.
+    shoulders: [Option<String>; 2],
+    shoulders_seq: u64,
     /// Non-text navigation count for embedding-host input diagnostics.
     #[cfg(feature = "hosted")]
     navigation_events: u64,
@@ -115,6 +119,8 @@ impl InputModel {
             shift_lock_seq: 0,
             chord: rules::ShoulderChord::new(),
             chord_seq: 0,
+            shoulders: [None, None],
+            shoulders_seq: 0,
             #[cfg(feature = "hosted")]
             navigation_events: 0,
             #[cfg(all(test, feature = "mister"))]
@@ -145,6 +151,12 @@ impl InputModel {
     /// Retire the repeat ticket and report whether release needs a persist flush.
     fn release(&mut self, key: &str) -> bool {
         self.pressed_keys.remove(key);
+        for shoulder in &mut self.shoulders {
+            if shoulder.as_deref() == Some(key) {
+                *shoulder = None;
+                self.shoulders_seq += 1;
+            }
+        }
         if !self.hold.release(key) {
             return false;
         }
@@ -398,12 +410,14 @@ fn route_press(ctx: &Ctx, app: &App, action: &str, key: &str) {
         match step {
             rules::ChordPress::Wait => {
                 schedule_chord(ctx, app);
+                shoulder_held(ctx, app, &action, key);
                 return;
             }
             rules::ChordPress::Chord => {
                 lock(&ctx.shared).input.chord_seq += 1;
                 crate::router::reset_idle(ctx, app);
                 crate::router::open_go_to(ctx, app);
+                shoulder_held(ctx, app, &action, key);
                 return;
             }
             rules::ChordPress::Pass => {}
@@ -411,6 +425,60 @@ fn route_press(ctx: &Ctx, app: &App, action: &str, key: &str) {
     }
     flush_chord(ctx, app);
     dispatch_press(ctx, app, &action, key);
+    shoulder_held(ctx, app, &action, key);
+}
+
+/// A shoulder went down. With the other already held, the two stop paging,
+/// and held together for `SHORTCUT_HOLD_MS` they turn the screen reader on or
+/// off. A shorter L1+R1 means what it always did.
+fn shoulder_held(ctx: &Ctx, app: &App, action: &str, key: &str) {
+    let side = match action {
+        actions::PAGE_PREV => 0,
+        actions::PAGE_NEXT => 1,
+        _ => return,
+    };
+    if !crate::speech::offered(ctx) {
+        return;
+    }
+    {
+        let mut shared = lock(&ctx.shared);
+        let input = &mut shared.input;
+        // The press may have ended its own hold: a game took the screen.
+        if !input.pressed_keys.contains(key) {
+            return;
+        }
+        input.shoulders[side] = Some(key.to_string());
+        input.shoulders_seq += 1;
+        if input.shoulders.iter().any(Option::is_none) {
+            return;
+        }
+    }
+    // The first was held past the chord window, so this one is no Go to: it
+    // pages now, not when the window closes and under the two being held.
+    flush_chord(ctx, app);
+    let seq = {
+        let mut shared = lock(&ctx.shared);
+        let input = &mut shared.input;
+        input.hold.stop();
+        input.repeat_seq += 1;
+        input.shoulders_seq
+    };
+    let ctx = ctx.clone();
+    let weak = app.as_weak();
+    slint::Timer::single_shot(
+        Duration::from_millis(zaparoo_app::speech::SHORTCUT_HOLD_MS),
+        move || {
+            let Some(app) = weak.upgrade() else {
+                return;
+            };
+            if lock(&ctx.shared).input.shoulders_seq != seq {
+                return;
+            }
+            // Go to opened on the way here, where it has somewhere to go.
+            crate::router::close_go_to(&app);
+            crate::speech::shortcut(&ctx, &app);
+        },
+    );
 }
 
 /// Route one press and arm its repeat. A Back a screen would take waits
@@ -581,6 +649,8 @@ pub fn stop_repeat(ctx: &Ctx) {
         // A chord half or a Back hold dies with the input it came from.
         shared.input.chord.take();
         shared.input.chord_seq += 1;
+        shared.input.shoulders = [None, None];
+        shared.input.shoulders_seq += 1;
         shared.input.back_hold = None;
         shared.input.back_hold_seq += 1;
         shared.input.hold.stop()

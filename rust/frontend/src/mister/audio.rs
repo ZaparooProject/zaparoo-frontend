@@ -189,13 +189,15 @@ impl Block {
         unsafe { self.word(at).read_volatile() }
     }
 
-    /// Only for a block mapped to be written.
-    fn mix(&self, at: u32, frame: Frame) {
+    /// Only for a block mapped to be written. What is there already is
+    /// played at `gain`.
+    fn mix(&self, at: u32, frame: Frame, gain: f32) {
         let word = self.word(at);
         // SAFETY: `word` is inside the mapping and aligned; the caller
         // mapped it writable.
         unsafe {
-            word.write_volatile(join(add(split(word.read_volatile()), frame)));
+            let there = under(split(word.read_volatile()), gain);
+            word.write_volatile(join(add(there, frame)));
         }
     }
 }
@@ -207,6 +209,14 @@ impl Drop for Block {
             libc::munmap(self.ptr.cast(), RING as usize);
         }
     }
+}
+
+/// `frame` turned down to `gain`, which is at most 1.
+fn under(frame: Frame, gain: f32) -> Frame {
+    if gain >= 1.0 {
+        return frame;
+    }
+    frame.map(|s| (f32::from(s) * gain) as i16)
 }
 
 fn split(word: u32) -> Frame {
@@ -440,6 +450,9 @@ enum Way {
     Mixing { cursor: Option<u32> },
 }
 
+/// How long words wait for a way into the music.
+const SPEECH_WAITS: Duration = Duration::from_secs(2);
+
 /// How long after the last run what is queued can still be ours.
 const OURS_FOR: Duration = Duration::from_millis(100);
 
@@ -512,8 +525,10 @@ impl Queue {
 
     fn mix_in(&mut self, cursor: Option<u32>) -> Result<(), String> {
         let Some(block) = self.ring.get() else {
-            // Late is worse than silent, and nothing can be put on time.
-            self.mixer.clear();
+            // Late is worse than silent, and no sound can be put on time.
+            // Words can wait for the queue to be found.
+            self.mixer.clear_sounds();
+            give_up_late_speech(&mut self.mixer, &mut self.waiting);
             return Ok(());
         };
         let (start, room) = stretch(position()?, cursor);
@@ -521,14 +536,16 @@ impl Queue {
             // Hardly anything is queued: there may be in a moment.
             let since = *self.waiting.get_or_insert_with(Instant::now);
             if since.elapsed() > Duration::from_millis(LATE_MS) {
-                self.mixer.clear();
+                self.mixer.clear_sounds();
             }
+            give_up_late_speech(&mut self.mixer, &mut self.waiting);
             return Ok(());
         }
         self.waiting = None;
         let mut done = 0;
-        while done < room && !self.mixer.is_idle() {
-            block.mix(start + done, self.mixer.next_frame());
+        while done < room && !self.mixer.is_settled() {
+            let gain = self.mixer.music_gain();
+            block.mix(start + done, self.mixer.next_frame(), gain);
             done += FRAME;
         }
         std::sync::atomic::fence(std::sync::atomic::Ordering::SeqCst);
@@ -536,6 +553,18 @@ impl Queue {
             cursor: Some((start + done) % RING),
         };
         Ok(())
+    }
+}
+
+/// Nothing can be said now: wait a while, then let it go.
+fn give_up_late_speech(mixer: &mut Mixer, waiting: &mut Option<Instant>) {
+    let since = *waiting.get_or_insert_with(Instant::now);
+    if since.elapsed() > SPEECH_WAITS {
+        mixer.hush();
+    }
+    if mixer.is_idle() {
+        mixer.clear();
+        *waiting = None;
     }
 }
 
@@ -551,8 +580,27 @@ impl crate::sounds::Output for Queue {
         Ok(())
     }
 
+    fn say(&mut self, speech: &[Frame]) -> Result<(), String> {
+        self.mixer.say(speech);
+        Ok(())
+    }
+
+    fn hush(&mut self) {
+        self.mixer.hush();
+    }
+
+    fn speech_left(&self) -> usize {
+        self.mixer.speech_left()
+    }
+
     fn run(&mut self) -> Result<Option<Duration>, String> {
-        if self.mixer.is_idle() {
+        // Music that was turned down has to come back up.
+        let done = if matches!(self.way, Way::Mixing { .. }) {
+            self.mixer.is_settled()
+        } else {
+            self.mixer.is_idle()
+        };
+        if done {
             // The end of a sound is still queued. The next one joins it
             // rather than taking it for someone else's.
             if !matches!(self.way, Way::Direct { .. }) {

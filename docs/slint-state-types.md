@@ -40,6 +40,8 @@ and consumers, the snapshot binary, and the MiSTer dual-head mirror/tests.
 | Game picker | `PickerPane`, `PickerPurpose`: where the cursor is (the sources, a source's games, Search's keyboard) and who asked for the game (write a token, map a token, change a mapping), on `GamePickerView`; `zaparoo_app::game_picker::Pane` maps onto the pane explicitly. The route is `Screen.game-picker` |
 | Core UI events | `CoreUiKind`, `CoreDownloadStage`: what Core's event puts on screen (none, picker, confirm, loader or notice in the header line, the download panel) and what a download is doing (downloading, extracting, a stage the frontend does not know); `zaparoo_app::core_ui::DownloadStage` maps onto it explicitly |
 | RetroAchievements | `RaLoginStep`, `RaLoginStatus`: the login screen's field (username or password) and what the last login check came to; `zaparoo_app::retro_achievements::LoginOutcome` maps onto the status explicitly |
+| First start | `FirstStartPage`, `FirstStartJob`: its page (setup, welcome, ready) and the work the last one reports (none, games, covers) |
+| Screen reader | None of its own: `SpokenLine` carries display text from `SpokenWords`, and its control type comes from `ControlKind` |
 
 UI-owned browse and dialog enums are reused directly by Rust. Toolkit-free
 rules (`zaparoo-app`) retain their own enums; exhaustive `From` matches in

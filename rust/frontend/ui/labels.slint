@@ -194,6 +194,7 @@ export global Labels {
         if (key == "setting:pageAppearance") { return @tr("Appearance"); }
         if (key == "setting:pageDisplayInterface") { return @tr("Display"); }
         if (key == "setting:pageControlsInput") { return @tr("Controls"); }
+        if (key == "setting:pageAccessibility") { return @tr("Accessibility"); }
         if (key == "setting:pageLanguage") { return @tr("Language and region"); }
         if (key == "setting:pageReaders") { return @tr("Readers"); }
         if (key == "setting:pageProfiles") { return @tr("Profiles"); }
@@ -619,7 +620,6 @@ export global DialogLabels {
         if (kind == DialogKind.hd-crt-warning) { return @tr("Turn on 540p output?"); }
         if (kind == DialogKind.notice) { return @tr("Welcome to Zaparoo Frontend"); }
         if (kind == DialogKind.core-version) { return @tr("Update Zaparoo Core"); }
-        if (kind == DialogKind.first-run) { return @tr("First-time setup"); }
         if (kind == DialogKind.setup-folder) { return @tr("Where are your games?"); }
         if (kind == DialogKind.setup-playtime) { return @tr("Track your playtime?"); }
         if (kind == DialogKind.setup-manage-folder) { return detail; }
@@ -701,9 +701,6 @@ export global DialogLabels {
         if (kind == DialogKind.core-version) {
             return @tr("This frontend needs Zaparoo Core {} or newer. You're running {}. Some features may not work until you update.", detail, arg);
         }
-        if (kind == DialogKind.first-run) {
-            return @tr("Start a media database update to find your games. It runs in the background, and systems appear as they are indexed.");
-        }
         if (kind == DialogKind.action-error) {
             return DialogLabels.error-body(error, arg, repair-reason, repair-launcher, repair-plugin);
         }
@@ -717,7 +714,6 @@ export global DialogLabels {
         if (key == DialogButton.retry) { return @tr("Retry"); }
         if (key == DialogButton.cancel) { return @tr("Cancel"); }
         if (key == DialogButton.i-understand) { return @tr("I understand"); }
-        if (key == DialogButton.start-media-update) { return @tr("Start media update"); }
         if (key == DialogButton.link-account) { return @tr("Link account"); }
         if (key == DialogButton.write-game) { return @tr("Write game"); }
         if (key == DialogButton.choose-game) { return @tr("Choose a game"); }

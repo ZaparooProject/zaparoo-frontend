@@ -385,6 +385,28 @@ fn mirror_profile_picker(primary: &App, crt: &App) {
     target.set_row_height(g.row_height as f32);
 }
 
+/// The first start, which lays itself out from the scene it is on.
+fn mirror_first_start(primary: &App, crt: &App) {
+    let source = primary.global::<crate::FirstStartView>();
+    let target = crt.global::<crate::FirstStartView>();
+    copy_properties!(source, target;
+        get_page => set_page,
+        get_index => set_index,
+        get_problem => set_problem,
+        get_folders => set_folders,
+        get_nothing_found => set_nothing_found,
+        get_job => set_job,
+        get_games => set_games,
+        get_games_number => set_games_number,
+        get_step => set_step,
+        get_total => set_total,
+    );
+    // The rows hold no geometry of their own: both heads draw one model.
+    if target.get_rows() != source.get_rows() {
+        target.set_rows(source.get_rows());
+    }
+}
+
 /// The music player at the CRT head's own geometry: the now-playing card
 /// and its list solved for the CRT scene, showing the slice of the HDMI
 /// list around the focus.
@@ -1079,6 +1101,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
     mirror_hub_items(primary, crt);
     mirror_game_picker(primary, crt);
     mirror_profile_picker(primary, crt);
+    mirror_first_start(primary, crt);
     mirror_music(primary, crt);
 
     let source = primary.global::<GamesView>();
@@ -1112,6 +1135,7 @@ fn sync_with_state(primary: &App, crt: &App, state: &mut SyncState) {
         get_has_pages_above => set_has_pages_above,
         get_has_pages_below => set_has_pages_below,
         get_info => set_info,
+        get_label_system => set_label_system,
         get_activate_pulse => set_activate_pulse,
         get_release_pulse => set_release_pulse,
         get_rail_visible => set_rail_visible,
@@ -1608,9 +1632,9 @@ mod tests {
         primary
             .global::<crate::RenameView>()
             .set_purpose(crate::RenamePurpose::GameYear);
-        source.set_dialog_kind(crate::DialogKind::FirstRun);
+        source.set_dialog_kind(crate::DialogKind::Notice);
         source.set_dialog_buttons(ModelRc::new(VecModel::from(vec![
-            crate::DialogButton::StartMediaUpdate,
+            crate::DialogButton::IUnderstand,
         ])));
         sync_with_state(&primary, &crt, &mut state);
         assert_eq!(
@@ -1618,10 +1642,10 @@ mod tests {
             crate::RenamePurpose::GameYear,
             "the keyboard names the same field on both heads"
         );
-        assert_eq!(target.get_dialog_kind(), crate::DialogKind::FirstRun);
+        assert_eq!(target.get_dialog_kind(), crate::DialogKind::Notice);
         assert_eq!(
             target.get_dialog_buttons().row_data(0),
-            Some(crate::DialogButton::StartMediaUpdate)
+            Some(crate::DialogButton::IUnderstand)
         );
         Ok(())
     }

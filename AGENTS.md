@@ -131,6 +131,14 @@ private `_` recipe. Container builds write to `rust/target/docker/`.
   translators can reorder values. Rust publishes stable keys and values; the
   `.slint` side composes the sentence. Run `just tr-extract` after any `@tr`
   edit. See `docs/translations.md`.
+- Say what you draw. The screen reader says only what `SpokenWords`
+  (`ui/app.slint`) words by hand, so a new screen, panel, icon, badge, state
+  or fact on an old screen needs its words there in the same change.
+  `rust/frontend/src/spoken_coverage.rs` fails for what is neither said nor
+  listed in its `SILENT` with a reason; do not list something there to get past
+  the test. It cannot see a sentence written straight into a view: put that in
+  a function both the view and `SpokenWords` call. See
+  `docs/content-style.md` → "Spoken text".
 - After editing Rust or `.slint` files, run `just lint`. Run `just test` when
   the change can affect runtime behavior.
 - Keep user-visible state persistent, in the right file. MiSTer's wrapper can
@@ -286,7 +294,8 @@ update rules, in short:
 | `rust/frontend/src/{rename,file_browser}.rs` | Rename tile (shared keyboard, which also names decks and saved tags) and the reusable file browser with its image-preview mode |
 | `rust/frontend/src/{music,music_layout}.rs` | The music player for Core's music slots, background and native audio on primary (player and library pages, the once-a-second clock while music plays, the level visualizer) and its geometry, shared with the CRT mirror and snapshots |
 | `rust/frontend/src/{launcher_prefs,retro_achievements,ra_login}.rs` | Core's global launcher preference modal; `MiSTer_RA`'s cfg and install check; the RetroAchievements login screen (masked password, checked with RetroAchievements before saving) |
-| `rust/frontend/src/{first_start,device_setup,cover_sources}.rs` | The first start of a host with folders to give; Settings > Set up Zaparoo; the covers panel and its sources |
+| `rust/frontend/src/{first_start,device_setup,cover_sources}.rs` | The first start on every platform (a checklist of language, screen reader, games and covers, then the page that asks for the games when there are none, then one to leave from); Settings > Set up Zaparoo; the covers panel and its sources |
+| `rust/frontend/src/speech.rs`, `ui/speech.slint` | The screen reader: the built-in voice (Flite, `mister` and `kms`), a host's voice, or a live region for the desktop's own screen reader. `SpokenWords` in `app.slint` words every screen and overlay (a new one adds its arm there), rules in `zaparoo_app::speech`. See `docs/architecture.md` → "Screen reader" |
 | `rust/frontend/src/{game_info,media_setup,log_upload,launchers,card_write,qr}.rs` | Modal drivers |
 | `rust/frontend/src/core_settings.rs` | The Settings rows that are Core's own: Readers and its pages, Profiles, System's pairing and security rows, Library's preferred game versions; the admin gate's page and row rules (`zaparoo_app::settings::gated_page`/`gated_row`) |
 | `rust/frontend/src/{pin,token_inspector,mappings,blank_token}.rs` | The PIN panel (`ui/pin.slint`: the admin gate and switching to a profile with a PIN, a switch card through `profiles.verify` with `scan`); Read a token, which holds `settings.zapscript.hold` on its own connection while open; the Mappings page; the blank-token panel in the decision dialog |
@@ -362,7 +371,9 @@ When adding a new screen or routing path, follow this contract:
    directional moves (selection persist is debounced 250 ms and flushed on
    Accept, Back and hold release).
 
-6. **A cold start shows the curtain, then the restored screen.** Nothing
+6. **It speaks.** Give the screen its arm in `SpokenWords` and its entries in
+   `route_motion/speech.rs`, at the same place in the input order.
+7. **A cold start shows the curtain, then the restored screen.** Nothing
    else is ever painted in between. The one exception is a fresh start with
    Settings > Profiles > Choose profile at startup on: the curtain lifts onto
    the profile picker, and the saved screen comes after the pick as a

@@ -58,13 +58,23 @@ pub fn sources(decks: impl IntoIterator<Item = (String, String)>) -> Vec<Source>
     list
 }
 
-/// Where a step of `delta` rows from `current` lands: it stops at either
-/// end and passes over headings.
-pub fn step(sources: &[Source], current: usize, delta: i64) -> usize {
+/// Where a step of `delta` rows from `current` lands, passing over
+/// headings. Like the games beside it, a step past either end lands on that
+/// end first and only one from the end itself loops; with `stop_at_ends` (a
+/// held page move) it stays there instead.
+pub fn step(sources: &[Source], current: usize, delta: i64, stop_at_ends: bool) -> usize {
     if sources.is_empty() {
         return 0;
     }
     let last = sources.len() - 1;
+    if !stop_at_ends {
+        if delta < 0 && current == 0 {
+            return last;
+        }
+        if delta > 0 && current == last {
+            return 0;
+        }
+    }
     let wanted = if delta < 0 {
         current.saturating_sub(usize::try_from(delta.unsigned_abs()).unwrap_or(usize::MAX))
     } else {
@@ -215,26 +225,33 @@ mod tests {
     fn a_step_passes_over_the_heading_both_ways() {
         let list = sources(decks());
         // Play later (3) down: over the heading (4) to the first deck.
-        assert_eq!(step(&list, 3, 1), 5);
+        assert_eq!(step(&list, 3, 1, false), 5);
         // The first deck up: over the heading to Play later.
-        assert_eq!(step(&list, 5, -1), 3);
+        assert_eq!(step(&list, 5, -1, false), 3);
     }
 
     #[test]
-    fn a_step_stops_at_either_end() {
+    fn a_step_lands_on_the_end_and_loops_from_it() {
         let list = sources(decks());
-        assert_eq!(step(&list, 0, -1), 0);
-        assert_eq!(step(&list, 7, 1), 7);
-        assert_eq!(step(&list, 0, 100), 7);
-        assert_eq!(step(&list, 7, -100), 0);
-        assert_eq!(step(&[], 0, 1), 0);
+        assert_eq!(step(&list, 0, -1, false), 7);
+        assert_eq!(step(&list, 7, 1, false), 0);
+        assert_eq!(step(&list, 1, 100, false), 7);
+        assert_eq!(step(&list, 6, -100, false), 0);
+        assert_eq!(step(&[], 0, 1, false), 0);
+    }
+
+    #[test]
+    fn a_held_page_step_stays_at_the_end() {
+        let list = sources(decks());
+        assert_eq!(step(&list, 0, -4, true), 0);
+        assert_eq!(step(&list, 7, 4, true), 7);
     }
 
     #[test]
     fn a_page_step_landing_on_the_heading_moves_on_past_it() {
         let list = sources(decks());
-        assert_eq!(step(&list, 0, 4), 5);
-        assert_eq!(step(&list, 7, -3), 3);
+        assert_eq!(step(&list, 0, 4, false), 5);
+        assert_eq!(step(&list, 7, -3, false), 3);
     }
 
     #[test]
