@@ -342,6 +342,22 @@ pub fn rebuild(ctx: &Ctx, app: &App) {
     render(ctx, app);
 }
 
+/// Paint the Hub the user comes back to. The cover cache is shared with
+/// every other screen, so enough large covers elsewhere push the Hub's own
+/// out of it. Only resolving the entries asks for art again, so do that when
+/// any of it has gone.
+pub(crate) fn render_returning(ctx: &Ctx, app: &App) {
+    let lost = lock(&ctx.shared).hub.entries.iter().any(|entry| {
+        decode_media_key(&ctx.media, &entry.cover_key)
+            .is_some_and(|key| ctx.media.get(&key).is_none() && !ctx.media.is_negative(&key))
+    });
+    if lost {
+        rebuild(ctx, app);
+    } else {
+        render(ctx, app);
+    }
+}
+
 /// Rebuild after tiles came or went (the kiosk lock): the focus stays on
 /// the tile it was on rather than on whatever moved into its cell.
 pub(crate) fn rebuild_keeping_focus(ctx: &Ctx, app: &App) {

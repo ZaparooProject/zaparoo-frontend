@@ -4419,6 +4419,55 @@ fn entering_systems_paints_the_focused_tile_zoomed_from_the_first_frame() {
 }
 
 #[test]
+#[allow(clippy::expect_used, reason = "tests should fail fast")]
+fn returning_to_the_hub_asks_again_for_art_other_screens_pushed_out() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    {
+        let mut shared = crate::router::lock(&ctx.shared);
+        shared.hub.layout.items = vec![zaparoo_core::hub_layout::HubItem {
+            kind_raw: "zapscript".into(),
+            path: "/g/Pinned.nes".into(),
+            script: "@NES/Pinned".into(),
+            name: "Pinned".into(),
+            system: "NES".into(),
+            ..Default::default()
+        }];
+        shared.hub.categories_loaded = true;
+        shared.hub.restore_done = true;
+    }
+    crate::hub::rebuild(&ctx, &app);
+    let wanted = || {
+        ctx.media
+            .pending_keys()
+            .into_iter()
+            .find(|key| key.path == "/g/Pinned.nes")
+    };
+    let key = wanted().expect("the tile asks for its cover");
+    ctx.media.seed(
+        key,
+        crate::media_cache::DecodedImage {
+            buffer: slint::SharedPixelBuffer::new(8, 8),
+        },
+    );
+    crate::hub::rebuild(&ctx, &app);
+    let tile = || {
+        app.global::<HubView>()
+            .get_cells()
+            .row_data(0)
+            .expect("pinned tile")
+    };
+    assert!(tile().has_cover);
+    ctx.media.settle_pending();
+    ctx.media.clear_decoded();
+
+    app.global::<Shell>().set_active_screen(Screen::Games);
+    crate::router::return_to_hub(&ctx, &app);
+    assert!(wanted().is_some(), "only the tile can ask for it again");
+}
+
+#[test]
 #[allow(
     clippy::expect_used,
     reason = "the Hub fixture pins one system with embedded artwork"
@@ -7316,6 +7365,28 @@ fn browse_list_focus_and_scroll_are_local_and_restore_the_saved_viewport() {
         1,
         "viewport comes from saved state, not incidental widget state"
     );
+}
+
+#[test]
+fn a_hidden_window_drops_its_saver_and_arms_no_other() {
+    assert!(slint::platform::set_platform(Box::new(ProbePlatform)).is_ok());
+    let (app, _window) = boot();
+    let (_runtime, ctx) = offline_ctx();
+    crate::router::lock(&ctx.shared)
+        .persist
+        .settings
+        .screensaver_timeout = "1".into();
+    let shell = app.global::<Shell>();
+    shell.set_boot_complete(true);
+    crate::router::reset_idle(&ctx, &app);
+    shell.set_saver_armed(true);
+    crate::router::on_app_deactivated(&app);
+    assert!(
+        !shell.get_saver_armed(),
+        "the last frame is the screen's own"
+    );
+    advance(3000);
+    assert!(!shell.get_saver_armed(), "nothing arms while hidden");
 }
 
 #[test]

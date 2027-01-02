@@ -411,6 +411,13 @@ impl Input {
             .upgrade_in_event_loop(move |app| crate::router::on_app_activated(&ctx, &app))
     }
 
+    /// The host is hiding its window: drops the saver while there is still a
+    /// surface to draw the screen under it on.
+    pub fn deactivated(&self) -> Result<(), slint::EventLoopError> {
+        self.app
+            .upgrade_in_event_loop(move |app| crate::router::on_app_deactivated(&app))
+    }
+
     /// Focus loss retires held inputs so no repeat survives app switching.
     pub fn clear(&self) -> Result<(), slint::EventLoopError> {
         let ctx = self.ctx.clone();

@@ -649,7 +649,10 @@ pub fn hub_grid_shape(inputs: &Inputs) -> GridShape {
     let rotated = inputs.swap_percentage_axes;
     // Small, medium, large.
     let [small, medium, large] = match (inputs.tier(), rotated) {
-        (Tier::T240 | Tier::T480 | Tier::T960, false) => [(6, 4), (5, 3), (4, 2)],
+        (Tier::T240 | Tier::T480, false) => [(6, 4), (5, 3), (4, 2)],
+        // Six fit at the tile three rows allow; five left a sixth of the
+        // width empty either side.
+        (Tier::T960, false) => [(6, 4), (6, 3), (4, 2)],
         // Tiles stretch to fill both axes here, so a rotated page is the
         // same table on its side.
         (Tier::T240, true) => [(4, 6), (3, 5), (2, 4)],
@@ -1512,13 +1515,9 @@ mod tests {
                 &[(800.0, 600.0), (1024.0, 768.0), (1280.0, 1024.0)],
                 [(9, 4), (7, 3), (5, 2)],
             ),
+            (&[(1280.0, 960.0)], [(6, 4), (6, 3), (4, 2)]),
             (
-                &[
-                    (1280.0, 960.0),
-                    (640.0, 480.0),
-                    (854.0, 480.0),
-                    (320.0, 240.0),
-                ],
+                &[(640.0, 480.0), (854.0, 480.0), (320.0, 240.0)],
                 [(6, 4), (5, 3), (4, 2)],
             ),
             (

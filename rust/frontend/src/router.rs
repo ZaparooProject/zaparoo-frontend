@@ -1106,6 +1106,15 @@ pub(crate) fn retire_first_run(ctx: &Ctx, app: &App) {
     }
 }
 
+/// The host is about to hide this window (the device sleeps, another app
+/// comes up). Whatever is drawn last is what shows first when it returns, so
+/// a saver goes now and not then, and none may start while nobody looks.
+#[cfg(any(feature = "hosted", all(test, feature = "mister")))]
+pub(crate) fn on_app_deactivated(app: &App) {
+    stop_idle();
+    crate::screensaver::disarm(app);
+}
+
 /// A host showing this window again counts as activity even without a key press.
 /// Disarm a saver that may have started while the app was in the background.
 #[cfg(any(feature = "hosted", all(test, feature = "mister")))]
@@ -1380,7 +1389,7 @@ pub(crate) fn return_to_hub(ctx: &Ctx, app: &App) {
         return;
     }
     transition_to_screen(app, crate::Screen::Hub, -1);
-    crate::hub::render(ctx, app);
+    crate::hub::render_returning(ctx, app);
 }
 
 /// Straight back to the Hub from wherever the user is: Back to Hub in the

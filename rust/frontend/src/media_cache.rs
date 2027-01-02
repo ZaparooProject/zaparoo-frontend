@@ -635,6 +635,14 @@ impl MediaCache {
         self.wake.notify_one();
     }
 
+    /// Every request so far was answered.
+    #[cfg(all(test, feature = "mister"))]
+    pub(crate) fn settle_pending(&self) {
+        let mut inner = lock_inner(&self.inner);
+        inner.pending.clear();
+        inner.queued.clear();
+    }
+
     #[cfg(test)]
     pub(crate) fn pending_keys(&self) -> Vec<MediaKey> {
         lock_inner(&self.inner).pending.iter().cloned().collect()
